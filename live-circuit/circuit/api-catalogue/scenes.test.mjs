@@ -1,5 +1,5 @@
 // Every scene of the API catalogue maintenance design (sfx-website, at the revision the adoption commit names; designs/api-catalogue-maintenance/data/scenes:
-// catalogue, engineering, retire, sql) replays against the API catalogue's own step: each beat from the start through js/scene.js, each click,
+// catalogue, engineering, retire, sql, ssms) replays against the API catalogue's own step: each beat from the start through js/scene.js, each click,
 // hover and field held to the screen the state before it draws (a target not drawn, or disabled, fails), every screen drawn
 // with no undefined, NaN or [object (a route's {name} is sfx-api's own path syntax); and each scene ends where the design
 // says it does. As the design's scripts/check.mjs replays them, through the platform's code and the platform's own words,
@@ -19,7 +19,8 @@ import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, view } from './js/app.js';
 import { findingsOf, genOf, verifyOf } from './js/model.js';
 import { credOf, fileOf, objectOf, revisionsOf, sourceOf } from './js/engineering.js';
-import { scriptOf, tabOf } from './js/sql.js';
+import { scriptOf, tabOf, uiOf } from './js/sql.js';
+import { spanOf } from './js/sql-grid.js';
 import { designD } from './design-answers.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
@@ -47,8 +48,8 @@ function played(id) {
   return { scene, beats, found, after, S };
 }
 
-test('the design names the four scenes', () => {
-  assert.deepEqual(Object.keys(D.scenes).sort(), ['catalogue', 'engineering', 'retire', 'sql']);
+test('the design names the five scenes', () => {
+  assert.deepEqual(Object.keys(D.scenes).sort(), ['catalogue', 'engineering', 'retire', 'sql', 'ssms']);
 });
 
 test('catalogue: every beat plays on a clean screen; its candidate activates verified, and the rollback puts the pointer back on the active generation', () => {
@@ -85,6 +86,23 @@ test('sql: every beat plays on a clean screen; F5 installs its change, its histo
   assert.equal(objectOf(after.created, D, made)?.state, 'created', `${made || 'no object'} was not created`);
   assert(objectOf(S0, D, drifted)?.drift && !objectOf(S, D, drifted)?.drift, `${drifted} did not go from changed outside the record to recorded`);
   assert.equal(S.X.record.length, S0.X.record.length + 5, 'the record does not hold its five new changes (the change, its rollback, the new procedure, the grant, the recording)');
+});
+
+test('ssms: every beat plays on a clean screen; Execute is the square while it runs and cancels it, Shift selects rows, they copy with headers and save whole, and the layout resets', () => {
+  const { found, after, S } = played('ssms');
+  assert.deepEqual(found, []);
+  const t = (/** @type {any} */ s) => tabOf(s);
+  const ran = view(after.execute, D), pick = t(after.rows)?.pick, span = pick ? spanOf(pick) : null, csv = after.csv?.fx?.download;
+  assert(t(after.execute)?.run && targetIn(ran, 'sql:cancel') && !targetIn(ran, 'sql:exec'), 'while it runs, Execute is not the square that cancels it');
+  assert(t(after.cancel)?.out?.state === 'canceled' && t(after.cancel).out.msgs.some((/** @type {any} */ m) => m.need === 'sql-cancel'), 'cancelling did not stop it with its need');
+  assert.equal(span?.rows.length, 5, 'Shift did not select 5 whole rows');
+  assert.equal(span.cols.length, t(after.rows).out.grids[0].cols.length, 'Shift did not select whole rows');
+  assert.equal(String(after.copy?.fx?.copy ?? '').split('\r\n').length, 6, 'Copy with Headers did not copy a header and 5 rows');
+  assert(String(csv?.name ?? '').endsWith('.csv'), 'the save is not a CSV');
+  assert.equal(String(csv?.text ?? '').trim().split(/\r?\n/).length, t(after.csv).out.grids[0].rows.length + 1, 'the CSV is not the whole grid');
+  assert.equal(t(after.text)?.out?.to, 'text', 'Results to Text did not print as text');
+  assert.deepEqual(after.reset?.Q.ui, uiOf(D), 'Reset Window Layout left the layout changed');
+  assert(String(t(S)?.text ?? '').includes('EXEC @return_value'), 'Script as Execute did not open its EXEC');
 });
 
 test('engineering: every beat plays on a clean screen; its file is applied from its plan, its credential is stored as the next version, and the revision before is served again', () => {

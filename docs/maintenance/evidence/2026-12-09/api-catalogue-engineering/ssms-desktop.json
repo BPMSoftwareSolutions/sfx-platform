@@ -1,0 +1,241 @@
+[
+ {
+  "at": "0.9 s",
+  "what": "desktop",
+  "v": "0.2.3 at C:\\lab\\repos\\sfx-platform\\desktop\\node_modules\\.pnpm\\electron@44.7.0_supports-color@7.2.0\\node_modules\\electron\\dist\\electron.exe"
+ },
+ {
+  "at": "25.0 s",
+  "what": "OK   menu bar, toolbar and status bar drawn",
+  "v": {
+   "menus": [
+    "File",
+    "Edit",
+    "View",
+    "Query",
+    "Results",
+    "Window",
+    "Help"
+   ],
+   "toolbar": 19,
+   "status": {
+    "cls": "sx-status st-idle",
+    "text": "Connected. estate Operator execute-estate-sql Ln 1 Col 1 Ch 1 INS 100% 100%"
+   }
+  }
+ },
+ {
+  "at": "87.4 s",
+  "what": "Object Explorer settled",
+  "v": {
+   "objects": 19,
+   "absent": []
+  }
+ },
+ {
+  "at": "87.5 s",
+  "what": "OK   F8 hides Object Explorer to its dock"
+ },
+ {
+  "at": "87.6 s",
+  "what": "OK   F8 brings it back"
+ },
+ {
+  "at": "87.7 s",
+  "what": "OK   F4 toggles Properties"
+ },
+ {
+  "at": "94.3 s",
+  "what": "OK   Ctrl+K Ctrl+C comments the selection (and the shell palette stays shut)",
+  "v": "--SELECT TOP (5) name, type_desc FROM sys.objects ORDER BY name;"
+ },
+ {
+  "at": "94.3 s",
+  "what": "OK   Ctrl+Z takes the comment back"
+ },
+ {
+  "at": "94.8 s",
+  "what": "OK   Ctrl+F5 Parse says it is not available yet and sends nothing",
+  "v": {
+   "status": {
+    "cls": "sx-status st-unavailable",
+    "text": "Not available yet. sidefx Operator execute-estate-sql 00:00:00 0 rows Ln 1 Col 1 Ch 1 INS 100% 100%"
+   },
+   "msgs": [
+    "Parse is not available yet: execute-estate-sql does not compile without running yet. Nothing was sent, and nothing ran. Not published yet · execute-estate-sql"
+   ]
+  }
+ },
+ {
+  "at": "95.2 s",
+  "what": "OK   while it runs, Execute is the square, the tab spins and the status bar runs",
+  "v": {
+   "cls": "sx-status st-running",
+   "text": "Executing query… sidefx Operator execute-estate-sql 00:00:00 0 rows Ln 1 Col 63 Ch 63 INS 100% 100%"
+  }
+ },
+ {
+  "at": "96.8 s",
+  "what": "clock after 1.5 s",
+  "v": {
+   "cls": "sx-status st-running",
+   "text": "Executing query… sidefx Operator execute-estate-sql 00:00:01 0 rows Ln 1 Col 63 Ch 63 INS 100% 100%"
+  }
+ },
+ {
+  "at": "99.2 s",
+  "what": "admission answered",
+  "v": {
+   "status": 202,
+   "body": "{\"status\":\"ADMITTED\",\"runId\":\"549e1343-6ee6-1a6a-a0c7-2ebb785bd0d2\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-09T14:02:45.9222858Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"execute-estate-sql\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:7f6360"
+  }
+ },
+ {
+  "at": "135.7 s",
+  "what": "OK   F5 answers: the status bar says how it ended, and its rows are drawn",
+  "v": {
+   "ended": {
+    "cls": "sx-status st-ok",
+    "text": "Query executed successfully. sidefx Operator execute-estate-sql 00:00:40 5 rows Ln 1 Col 63 Ch 63 INS 100% 100%"
+   },
+   "rows": 5,
+   "msgs": []
+  }
+ },
+ {
+  "at": "136.0 s",
+  "what": "OK   a click then Shift+click selects the block between",
+  "v": {
+   "on": 6
+  }
+ },
+ {
+  "at": "136.1 s",
+  "what": "OK   a right-click opens the grid menu"
+ },
+ {
+  "at": "136.2 s",
+  "what": "OK   Escape closes it"
+ },
+ {
+  "at": "137.8 s",
+  "what": "OK   Save as CSV saves the grid",
+  "v": [
+   "blob_storage",
+   "Cache",
+   "Code Cache",
+   "declarative_performance_observer.db",
+   "declarative_performance_observer.db-journal",
+   "DevToolsActivePort",
+   "GPUPersistentCache",
+   "GrShaderCache",
+   "Local State",
+   "Local Storage",
+   "lockfile",
+   "Network",
+   "Preferences",
+   "Query 2.csv",
+   "ShaderCache",
+   "Shared Dictionary"
+  ]
+ },
+ {
+  "at": "138.6 s",
+  "what": "OK   Ctrl+R hides the results pane and does not reload the page",
+  "v": {
+   "stayed": true
+  }
+ },
+ {
+  "at": "139.2 s",
+  "what": "OK   Ctrl+Shift+. zooms the editor in and Ctrl+0 resets it",
+  "v": {
+   "z0": "100",
+   "z1": "110",
+   "z2": "100",
+   "devicePixelRatio": 1
+  }
+ },
+ {
+  "at": "139.5 s",
+  "what": "OK   Shift+Alt+Enter: full screen covers the window",
+  "v": {
+   "is": true,
+   "top": 0,
+   "left": 0,
+   "w": 1584,
+   "h": 935,
+   "vw": 1584,
+   "vh": 935,
+   "topbar": false
+  }
+ },
+ {
+  "at": "139.9 s",
+  "what": "OK   Escape leaves full screen"
+ },
+ {
+  "at": "140.3 s",
+  "what": "OK   Help › Keyboard Shortcuts opens"
+ },
+ {
+  "at": "155.9 s",
+  "what": "OK   the layout is kept across a reload"
+ },
+ {
+  "at": "157.9 s",
+  "what": "admission answered",
+  "v": {
+   "status": 202,
+   "body": "{\"status\":\"ADMITTED\",\"runId\":\"4ff0c451-2a86-c481-f078-5fa0c62970cf\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-09T14:03:44.7141570Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"execute-estate-sql\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:c505bf"
+  }
+ },
+ {
+  "at": "163.4 s",
+  "what": "admission answered",
+  "v": {
+   "status": 422,
+   "body": "{\"error\":{\"code\":\"CAPABILITY_NOT_DECLARED\",\"capabilityId\":\"cancel-estate-sql\",\"providers\":null,\"namespaceId\":\"sidefx:capabilities\",\"authorityRevision\":\"26@sha256:436bd6fcf36d9bff0e284594037f0f25251a0516cca3589d515ca74360ba5ba2\"}}"
+  }
+ },
+ {
+  "at": "163.4 s",
+  "what": "OK   Cancel admits cancel-estate-sql and says what became of it; the run goes on",
+  "v": {
+   "cancelMsgs": [
+    "cancel-estate-sql is not available yet: The query runs on to its end, and each batch commits as it finishes. Not published yet · cancel-estate-sql"
+   ],
+   "running": true
+  }
+ },
+ {
+  "at": "192.8 s",
+  "what": "the WAITFOR ended",
+  "v": {
+   "cls": "sx-status st-ok",
+   "text": "Query executed successfully. estate Operator execute-estate-sql 00:00:36 0 rows Ln 1 Col 26 Ch 26 INS 100% 100%"
+  }
+ },
+ {
+  "at": "193.1 s",
+  "what": "requests but a GET",
+  "v": [
+   "POST /workspace/runs"
+  ]
+ },
+ {
+  "at": "193.1 s",
+  "what": "errors",
+  "v": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ]
+ },
+ {
+  "at": "193.1 s",
+  "what": "failed",
+  "v": []
+ }
+]

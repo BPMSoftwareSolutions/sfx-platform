@@ -289,14 +289,44 @@
         {
           "required": [
             "explorerW",
-            "line",
-            "gutter",
+            "explorerMin",
+            "explorerMax",
+            "propsW",
+            "propsMin",
+            "propsMax",
             "paneH",
-            "openUnder"
+            "paneMin",
+            "editorMin",
+            "split",
+            "splitStep",
+            "dock",
+            "menubar",
+            "toolbar",
+            "status",
+            "line",
+            "font",
+            "gutter",
+            "zoom",
+            "zoomMin",
+            "zoomMax",
+            "zoomStep",
+            "gridZoom",
+            "batchMs",
+            "tickMs",
+            "colMin",
+            "colMax",
+            "colChar",
+            "colPad",
+            "page",
+            "suggestRows",
+            "suggestW",
+            "openUnder",
+            "tabSize",
+            "rowHead"
           ]
         }
       ],
-      "description": "SQL’s sizes: Object Explorer’s width, a line of source and its gutter, the pane under the editor, and how few objects a folder holds to open on its own."
+      "description": "SQL’s sizes: each window’s width or height, its least and most, the splitters and docks, the menu bar, toolbar and status bar, a line of source, its font and gutter, the editor’s and the grid’s zoom, a batch’s simulated time and the page’s clock, a grid’s columns and rows, IntelliSense’s list, a tab’s width, and how few objects a folder holds to open on its own."
     }
   }
 }

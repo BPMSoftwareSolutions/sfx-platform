@@ -230,6 +230,23 @@
     "completedAt": { "$ref": "#/$defs/at" }
    }
   },
+  "cancel-estate-sql-request.v1": {
+   "type": "object", "additionalProperties": false, "required": ["runId"],
+   "description": "cancel-estate-sql's request: the execute-estate-sql run the red square or Alt+Break cancels, by the run ID its admission answered.",
+   "properties": {
+    "runId": { "$ref": "#/$defs/runId" }
+   }
+  },
+  "cancel-estate-sql-result.v1": {
+   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "runId"],
+   "description": "cancel-estate-sql's answer. CANCELED: the run was stopped; the batch in progress was rolled back, and the execute run answers what completed before it. ENDED: the run had already ended, and its own answer stands. REFUSED: nothing was canceled, and its code says why.",
+   "properties": {
+    "contractId": { "const": "cancel-estate-sql-result.v1" },
+    "status": { "enum": ["CANCELED", "ENDED", "REFUSED"] },
+    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }], "description": "Why nothing was canceled, when REFUSED; null otherwise." },
+    "runId": { "$ref": "#/$defs/runId" }
+   }
+  },
   "estate-sql-change-request.v1": {
    "type": "object", "additionalProperties": false, "required": ["database", "object", "type", "verb", "mode", "baseDigest", "statement", "digest"],
    "description": "apply-estate-sql-change's request: the whole statement the change runs, its SHA-256, what it does to the object, and the mode. A preflight runs it in one transaction and rolls it back; a commit names the preflight run of the same digest.",

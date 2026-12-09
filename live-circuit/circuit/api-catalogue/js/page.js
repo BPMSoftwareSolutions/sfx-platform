@@ -23,11 +23,18 @@
  * change stays staged. A credential's value is sent only to a command a published read names as served, and is kept nowhere. The area open
  * is in the address (area); the staged engineering changes are kept in the tab's session storage (sfx.api-catalogue.engineering).
  *
- * SQL (js/sql.js) is one click from anywhere, laid out as SSMS is, and stands in the address (view=sql, db for the identity database). Its
- * Object Explorer draws each database's inventory read; clicking an object reads it whole (read-estate-sql-object) into its tab. F5, Ctrl+E,
- * Alt+X or Execute admits execute-estate-sql on the person's word with what the tab holds, or what is selected in it, in its batches, and the
- * answer is drawn under the editor; Record what's installed admits record-estate-sql-object. A command not published says so on its message,
- * and nothing changes. Alt+N opens a new query, Tab indents, and Enter in the filter opens the first match.
+ * SQL (js/sql.js, drawn by js/sql-draw.js) is one click from anywhere, laid out as SSMS is, and stands in the address (view=sql, db for the
+ * identity database). Its Object Explorer draws each database's inventory read; clicking an object reads it whole (read-estate-sql-object)
+ * into its tab, and Refresh reads the inventories again. F5, Ctrl+E, Alt+X or Execute admits execute-estate-sql on the person's word with what
+ * the tab holds, or what is selected in it, in its batches: Execute becomes the red square, the tab spins and the status bar's clock runs on
+ * the page's clock (look.json `sql.tickMs`) until the answer is drawn under the editor. The square, Alt+Break or closing the running tab
+ * admits cancel-estate-sql with the run's ID; Parse sends nothing, as execute-estate-sql does not compile without running yet; Record
+ * what's installed admits record-estate-sql-object. A command not published says so on its message, and nothing changes. Its keys are
+ * kinds.json `sql.commands`, chords too (a chord begins only with the focus in SQL, so Ctrl+K stays the shell's palette elsewhere); its
+ * splitters and a grid's column edges are dragged; a grid's cells are selected by click, drag, Shift, Ctrl and the keys; a right-click
+ * opens the menu a part names; tabs are dragged to reorder and closed by a middle click; an object is dragged into the editor as its name;
+ * Ctrl+wheel zooms. What a command asks of the page (`fx`: the clipboard, a download, a file to open, an edit through the text box's own
+ * undo, a selection, a focus) is done here, and the layout a person leaves is kept in the browser (sfx.api-catalogue.sql-ui).
  */
 import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
@@ -49,12 +56,17 @@ import { activeOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { partOf } from './lens.js';
 import { draftOfEditor } from './areas.js';
 import { changeOf } from './engineering.js';
-import { execRequestOf, tabOf } from './sql.js';
+import { cancelRequestOf, cmdOf, enabledOf, execRequestOf, runningOf, tabOf, uiOf } from './sql.js';
+import { widthsOf } from './sql-grid.js';
+import { posOf } from './sql-text.js';
 import { engineeringParts, commandOf, objectLoaded, readsOf, routeOf, runByOf } from './engineering-of.js';
 import { admissionOf as engAdmissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './engineering-runs.js';
 
 const KEPT = 'sfx.api-catalogue.changes';
 const KEPT_ENG = 'sfx.api-catalogue.engineering';
+/** SQL's layout as the person left it, on this device: its windows, their sizes, its zooms, how results show (never full screen). */
+const KEPT_UI = 'sfx.api-catalogue.sql-ui';
+const keptUi = (() => { try { return JSON.parse(localStorage.getItem(KEPT_UI) ?? 'null') ?? undefined; } catch { return undefined; } })();
 const P = A.surface.catalogue.page;
 const R = A.surface.engineering.runs;
 const ADDRESS = '/circuit/api-catalogue';
@@ -143,19 +155,25 @@ function restateEngineering() {
   if (S && S.X.active == null && D.engineering.releases.serving != null) S = { ...S, X: { ...S.X, active: D.engineering.releases.serving } };
   if (S) render({ glide: false });
 }
-/** Each engineering read, one at a time: the estate's record every page of it, by its cursor. */
-async function readEngineering() {
-  for (const r of readsOf(A)) {
-    let a = await call(r.path).catch(() => ({ status: 0, body: null, code: 'NETWORK' }));
-    for (let page = 0; a.status === 200 && a.body?.next && page < 200; page += 1) {
-      const more = await call(`${r.path}?${new URLSearchParams({ after: a.body.next })}`).catch(() => null);
-      if (more?.status !== 200) break;
-      a = { ...a, body: { ...a.body, changes: [...a.body.changes, ...more.body.changes], next: more.body.next } };
-    }
-    answers[r.path] = a;
+/** One engineering read: the estate's record every page of it, by its cursor. @param {string} path */
+async function readWhole(path) {
+  let a = await call(path).catch(() => ({ status: 0, body: null, code: 'NETWORK' }));
+  for (let page = 0; a.status === 200 && a.body?.next && page < 200; page += 1) {
+    const more = await call(`${path}?${new URLSearchParams({ after: a.body.next })}`).catch(() => null);
+    if (more?.status !== 200) break;
+    a = { ...a, body: { ...a.body, changes: [...a.body.changes, ...more.body.changes], next: more.body.next } };
+  }
+  return a;
+}
+/** Each engineering read, one at a time. @param {(r: { id: string }) => boolean} [which] */
+async function readEngineering(which = () => true) {
+  for (const r of readsOf(A).filter(which)) {
+    answers[r.path] = await readWhole(r.path);
     restateEngineering();
   }
 }
+/** The reads SQL's Object Explorer and History are drawn from (the inventories and the record), read again: Refresh. */
+const sqlReads = (/** @type {{ id: string }} */ r) => A.kinds.areas.order.some((/** @type {string} */ a) => A.kinds.areas[a].kind === 'sql' && (A.kinds.areas[a].reads ?? []).includes(r.id));
 /** An object opened, read whole once: its source, what it uses and is used by, and the steps that run it. @param {string} key db:schema.name */
 const reading = new Set();
 async function openObject(key) {
@@ -296,15 +314,8 @@ function render(o = {}) {
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', surface.classList.contains('is-expanded'));
-  syncCode();
+  if (S.view === 'sql') afterSql();
 }
-
-/** The highlighted source under SQL's editor follows the editor's scroll. */
-function syncCode() {
-  const ta = /** @type {HTMLTextAreaElement | null} */ (app.querySelector('.sx-ta')), hl = /** @type {HTMLElement | null} */ (app.querySelector('.sx-hl'));
-  if (ta && hl) { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; }
-}
-app.addEventListener('scroll', (ev) => { if (/** @type {HTMLElement} */ (ev.target).matches?.('.sx-ta')) syncCode(); }, true);
 
 /** Frame the drawing: what is open while following (gliding when it changes), otherwise where the person left it. @param {boolean} glide */
 function camera(glide) {
@@ -381,9 +392,20 @@ function intro() { surface.classList.add('estate-intro'); setTimeout(() => surfa
 
 // ------------------------------------------------------------------ commands
 
-/** One command, as a click sends it. @param {any} c */
+/** One command, as a click or a key sends it. @param {any} c */
 async function dispatch(c) {
   if (c.theme) return theme.set(theme.now() === 'dark' ? 'light' : 'dark');
+  if (S.view === 'sql') {
+    if (c.exec) return sqlExec();
+    if (c.cancel) return sqlCancel(typeof c.cancel === 'string' ? c.cancel : S.Q.at);
+    if (c.recordNow) return sqlRecord(c.recordNow);
+    if (c.refresh) return sqlRefresh();
+    // Parse sends nothing: execute-estate-sql does not compile without running yet.
+    if (c.parse) c = { ...c, live: true };
+    // Closing a running tab stops its run: cancel-estate-sql admitted for it, the tab closed at once.
+    const closing = c.close && c.force ? S.Q.tabs.find((/** @type {any} */ t) => t.id === c.close && t.run?.live) : null;
+    if (closing) void sqlCancel(closing.id, closing.title);
+  }
   if (c.cam) return camCommand(c.cam);
   if (c.open && !S.E.circuits[c.open] && !(await circuitFor(c.open))) return toast(fill(P.circuitUnread, { id: c.open }));
   if (S.publishing && (c.edit || c.commit || c.discard || ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act))) return;
@@ -409,15 +431,15 @@ async function dispatch(c) {
     if (reason) return toast(reason);
     return publisher({ operation: c.act === 'rollback' ? 'rollback' : 'activate', candidateDigest: g.digest });
   }
-  if (c.exec && S.view === 'sql') return sqlExec();
-  if (c.recordNow && S.view === 'sql') return sqlRecord(c.recordNow);
   if (c.preflight) return engPreflight();
   if (c.apply) return engApply(c.apply);
   if (c.store) return engStore();
   const was = S;
   S = step(S, c, D);
+  sqlFx('before');
   unpop();
   render();
+  sqlFx('after');
   if (was.view !== S.view) intro();
   stand(was.view !== S.view || was.cap !== S.cap || was.area !== S.area || was.sel !== S.sel);
   const { kind, key } = partOf(S.sel);
@@ -431,30 +453,76 @@ function readOpenTab() {
   if (t?.key && t.text == null && !S.X.src[t.key]) void openObject(t.key);
 }
 
-/** F5: what the open tab holds, or what is selected in it, executed by execute-estate-sql on the person's word; its answer drawn under the editor. */
-async function sqlExec() {
-  const ta = /** @type {HTMLTextAreaElement | null} */ (app.querySelector('.sx-ta'));
-  const sel = ta && ta.selectionEnd > ta.selectionStart ? { from: ta.selectionStart, to: ta.selectionEnd } : {};
-  const tab = tabOf(S), q = execRequestOf(S, D, sel);
-  if (!tab || !q) return;
-  const ran = await engRun(q);
-  S = step(S, { exec: true, ...sel, tabId: tab.id, whole: String(tab.text), batches: q.request.batches, ran }, D);
+/** A step and its drawing, with what it asks of the page done around it. @param {any} c */
+function sqlApply(c) {
+  S = step(S, c, D);
+  sqlFx('before');
   render({ glide: false });
+  sqlFx('after');
+  clockRun();
+}
+
+/** Each live run's ID, by its tab, once its admission answers (null where it never ran): what the square cancels. @type {Map<string, Promise<string | null>>} */
+const runIds = new Map();
+
+/**
+ * F5: what the open tab holds, or what is selected in it, executed by execute-estate-sql on the person's word. The run starts at once (the
+ * square, the spinning tab, the clock); its ID is kept once admitted; its answer is folded in and drawn under the editor. An answer for a tab
+ * closed while it ran is not drawn: the inventories are read again, so what it changed is drawn where it stands.
+ */
+async function sqlExec() {
+  syncCaret();
+  const tab = tabOf(S), q = execRequestOf(S, D);
+  if (!tab || !q || tab.run) return;
+  sqlApply({ exec: true, live: true });
+  /** @type {(id: string | null) => void} */
+  let said = () => {};
+  runIds.set(tab.id, new Promise((r) => { said = r; }));
+  const ran = await engRun(q, (runId) => { said(runId); S = step(S, { running: { tab: tab.id, runId } }, D); });
+  said(null);
+  runIds.delete(tab.id);
+  const open = S.Q.tabs.some((/** @type {any} */ t) => t.id === tab.id);
+  sqlApply({ executed: tab.id, ran });
+  if (!open && ran.ok) void readEngineering(sqlReads);
+}
+
+/**
+ * Cancel a tab's run, as Cancel Executing Query does: cancel-estate-sql admitted with the run's ID, once its admission has answered. Not
+ * published, the query runs on to its end and its message says so; sent, the execute run's own answer says what completed. A tab closed
+ * while it ran is gone already: a toast says what became of its query.
+ * @param {string} id @param {string} [closed] the title of a tab closed as it ran
+ */
+async function sqlCancel(id, closed) {
+  const runId = await runIds.get(id);
+  if (!runId) return;
+  const q = cancelRequestOf(S, id) ?? { command: 'cancel-estate-sql', request: { runId } };
+  const ran = await engRun(q);
+  if (closed) { if (!ran.ok) toast(ran.absent ? fill(A.surface.sql.toasts.closedRunning, { title: closed }) : unrun(q, ran)); return; }
+  sqlApply({ cancel: id, ran });
+}
+
+/** Refresh: Object Explorer's inventories and the record read again, then drawn. */
+async function sqlRefresh() {
+  toast(fill(R.reading, { command: A.kinds.areas.sql.reads[0] }));
+  await readEngineering(sqlReads);
+  sqlApply({ refresh: true });
 }
 
 /** Record what's installed of an object changed outside the record: record-estate-sql-object admitted on the person's word. @param {string} key */
 async function sqlRecord(key) {
   const q = requestOf(S, D, changeOf(S, D, { area: 'sql', verb: 'record', key }), 'commit');
   const ran = await engRun(q);
-  S = step(S, { recordNow: key, ran }, D);
-  render({ glide: false });
+  sqlApply({ recordNow: key, ran });
 }
 
-/** A command admitted on the person's word, followed to its answer: what it said (js/engineering-runs.js ranOf). @param {{ command: string, request: any }} q */
-async function engRun(q) {
+/**
+ * A command admitted on the person's word, followed to its answer: what it said (js/engineering-runs.js ranOf).
+ * @param {{ command: string, request: any }} q @param {(runId: string) => void} [onRunId]
+ */
+async function engRun(q, onRunId) {
   toast(fill(R.admitting, q));
   const t0 = performance.now();
-  const r = await started(call, stream, engAdmissionOf(D, q), (/** @type {string} */ runId) => toast(fill(R.following, { command: q.command, run: runId.slice(0, 8) })));
+  const r = await started(call, stream, engAdmissionOf(D, q), (/** @type {string} */ runId) => { onRunId?.(runId); toast(fill(R.following, { command: q.command, run: runId.slice(0, 8) })); });
   return ranOf(D, q, r, new Date().toISOString().replace(/\.\d+Z$/, 'Z'), Math.round(performance.now() - t0));
 }
 /** What a run that did not answer says: not published yet, or it did not run, and nothing changed. @param {any} q @param {any} ran */
@@ -562,7 +630,7 @@ let drag = /** @type {{ x: number, y: number, box: any, moved: boolean } | null}
 let swallowClick = false;
 app.addEventListener('pointerdown', (ev) => {
   const cv = /** @type {HTMLElement} */ (ev.target).closest('.canvas');
-  if (!cv || ev.button !== 0) return;
+  if (!cv || ev.button !== 0 || S?.view === 'sql') return;
   const svg = svgOf();
   drag = { x: ev.clientX, y: ev.clientY, box: cam.box ?? (svg ? wholeOf(svg) : null), moved: false };
 });
@@ -593,40 +661,442 @@ app.addEventListener('click', (ev) => {
   if (swallowClick) { ev.preventDefault(); return; }
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
   if (!el || /** @type {any} */ (el).disabled) return;
-  void dispatch(JSON.parse(el.dataset.cmd ?? '{}'));
+  // A grid's headers and corner are pressed on pointerdown (with Shift, Ctrl and a drag); their click is the keyboard's.
+  if (S.view === 'sql' && ev.detail > 0 && el.closest('.sx-grid')) return;
+  let c = JSON.parse(el.dataset.cmd ?? '{}');
+  if (c.pick && (ev.shiftKey || ev.ctrlKey || ev.metaKey)) c = { ...c, pick: { ...c.pick, shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey } };
+  if (S.view === 'sql') syncCaret();
+  void dispatch(c);
 }, true);
 app.addEventListener('keydown', (ev) => {
   const el = /** @type {HTMLElement} */ (ev.target);
   if ((ev.key === 'Enter' || ev.key === ' ') && el.matches?.('[role="button"][data-cmd]:not(button)')) { ev.preventDefault(); void dispatch(JSON.parse(el.dataset.cmd ?? '{}')); }
 });
-addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !document.querySelector('[data-pp-overlay]:not([hidden]), dialog[open]')) void dispatch({ up: true }); });
-// SQL's keys, as SSMS has them: F5, Ctrl+E or Alt+X executes; Alt+N a new query (a browser keeps Ctrl+N); Tab indents; Enter in the filter opens the first match.
+/** The shell's sheet, palette or a dialog over the page: its keys are its own. */
+const overlaid = () => !!document.querySelector('[data-pp-overlay]:not([hidden]), dialog[open]');
+// SQL's keys first, before the shell's (a capture on the window): only for a key pressed in the page, or with nothing focused.
 addEventListener('keydown', (ev) => {
-  if (S?.view !== 'sql' || document.querySelector('[data-pp-overlay]:not([hidden]), dialog[open]')) return;
-  const el = /** @type {HTMLElement} */ (ev.target), k = ev.key.toLowerCase();
-  if (ev.key === 'F5' || (ev.ctrlKey && k === 'e') || (ev.altKey && k === 'x')) { ev.preventDefault(); if (!app.querySelector('[data-t="sql:exec"]:disabled')) void dispatch({ exec: true }); return; }
-  if (ev.altKey && k === 'n') { ev.preventDefault(); /** @type {HTMLElement | null} */ (app.querySelector('[data-t="sql:new"]'))?.click(); return; }
-  if (ev.key === 'Enter' && el.matches?.('[data-form="filter"]')) { ev.preventDefault(); /** @type {HTMLElement | null} */ (app.querySelector('.sx-tree [data-first]'))?.click(); return; }
-  if (ev.key === 'Tab' && !ev.shiftKey && el.matches?.('.sx-ta')) {
-    ev.preventDefault();
-    const ta = /** @type {HTMLTextAreaElement} */ (el);
-    ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end');
-    S = step(S, { form: { sql: ta.value } }, D);
-    render({ glide: false });
-  }
-});
+  if (S?.view !== 'sql' || overlaid()) return;
+  const el = /** @type {HTMLElement} */ (ev.target);
+  if (el !== document.body && !app.contains(el)) return;
+  if (sqlKey(ev)) ev.stopPropagation();
+}, true);
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !ev.defaultPrevented && !overlaid()) void dispatch({ up: true }); });
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
+  if (muted) return;
+  if (el.dataset.ui) { void dispatch({ ui: { [el.dataset.ui]: Number(el.value) } }); return; }
   if (!el.dataset.form) return;
+  if (el.matches('.sx-ta')) { typeSql(/** @type {any} */ (el), /** @type {InputEvent} */ (ev)); return; }
   S = step(S, { form: { [el.dataset.form]: el.value } }, D);
   render({ glide: false });
 });
-app.addEventListener('pointerover', (ev) => { if (drag?.moved) return; const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]'); if (el) pop(/** @type {string} */ (/** @type {HTMLElement} */ (el).dataset.t)); });
+/** A part's popup: in SQL only an object's, in Object Explorer. @param {Element | null} el */
+const popFor = (el) => { const t = /** @type {HTMLElement | null} */ (el)?.dataset.t; if (t && (S.view !== 'sql' || t.startsWith('obj:'))) pop(t); };
+app.addEventListener('pointerover', (ev) => { if (drag?.moved) return; popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]')); });
 app.addEventListener('pointerout', (ev) => { const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]'); if (el && !el.contains(/** @type {Node | null} */ (ev.relatedTarget))) unpop(); });
-app.addEventListener('focusin', (ev) => { const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]'); if (el) pop(/** @type {string} */ (/** @type {HTMLElement} */ (el).dataset.t)); });
+app.addEventListener('focusin', (ev) => popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]')));
 app.addEventListener('focusout', () => unpop());
 addEventListener('resize', () => { cam.key = ''; render({ glide: false }); });
 addEventListener('popstate', () => { S = at({ ...S, toast: null }); unpop(); render(); });
+
+// ------------------------------------------------------------------ SQL: the clock, what a command asks of the page, and the person's hands
+
+const L = A.look.sql, KS = A.kinds.sql;
+const taOf = () => /** @type {HTMLTextAreaElement | null} */ (app.querySelector('.sx-ta'));
+/** A point in the page, where it is in SQL's workspace (a right-click menu stands there). @param {number} x @param {number} y @returns {[number, number]} */
+const atOf = (x, y) => { const r = app.querySelector('.sx')?.getBoundingClientRect(); return r ? [x - r.left, y - r.top] : [x, y]; };
+const clampTo = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.round(Math.max(lo, Math.min(hi, v)));
+
+// The clock: a running query's elapsed time moves on in real time; its answer ends it.
+let clockId = 0, clockAt = 0;
+function clockRun() {
+  if (clockId || !S || !runningOf(S)) return;
+  clockAt = performance.now();
+  clockId = window.setTimeout(clockTick, L.tickMs);
+}
+function clockTick() {
+  clockId = 0;
+  if (!runningOf(S)) return;
+  const now = performance.now(), ms = now - clockAt;
+  clockAt = now;
+  S = step(S, { tick: ms }, D);
+  if (S.view === 'sql') render({ glide: false });
+  clockRun();
+}
+
+// What a command asks of the page.
+let muted = false;
+/** An edit made through the text box's own undo: only the part that differs is replaced, so Ctrl+Z takes it back. @param {HTMLTextAreaElement} ta @param {string} b */
+function editThrough(ta, b) {
+  const a = ta.value;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  let j = 0;
+  while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j += 1;
+  const top = ta.scrollTop, left = ta.scrollLeft, put = b.slice(i, b.length - j);
+  muted = true;
+  try {
+    ta.focus({ preventScroll: true });
+    ta.setSelectionRange(i, a.length - j);
+    if (!document.execCommand(put ? 'insertText' : 'delete', false, put) || ta.value !== b) ta.value = b;
+  } finally { muted = false; }
+  ta.scrollTop = top; ta.scrollLeft = left;
+}
+/** Scroll the editor so a place in it shows. @param {HTMLTextAreaElement} ta @param {number} at */
+function revealCaret(ta, at) {
+  const cs = getComputedStyle(ta), lh = parseFloat(cs.lineHeight) || L.line, pad = parseFloat(cs.paddingTop) || 0;
+  const y = pad + (posOf(ta.value, at).ln - 1) * lh;
+  if (y < ta.scrollTop || y + lh > ta.scrollTop + ta.clientHeight) ta.scrollTop = Math.max(0, y - ta.clientHeight / 3);
+  syncCode();
+}
+const FOCUS = /** @type {Record<string, string>} */ ({ find: '[data-t="input:find"]', goto: '[data-t="input:line"]', editor: '.sx-ta', db: '.sx-db-b.on' });
+/** @param {string} text */
+function copyText(text) {
+  const by = () => { const was = /** @type {HTMLElement | null} */ (document.activeElement); const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;left:-9999px;opacity:0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); was?.focus?.({ preventScroll: true }); };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(by); else by();
+}
+/** @param {{ name: string, type: string, text: string }} f */
+function download(f) {
+  const u = URL.createObjectURL(new Blob([f.text], { type: f.type }));
+  const a = Object.assign(document.createElement('a'), { href: u, download: f.name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+/** The text box's own command: undo, redo, cut, copy, paste, select all. @param {HTMLTextAreaElement} ta @param {string} op */
+function nativeOp(ta, op) {
+  ta.focus({ preventScroll: true });
+  if (op === 'selectAll') { ta.select(); return; }
+  if (op === 'paste') { navigator.clipboard?.readText?.().then((t) => { ta.focus({ preventScroll: true }); document.execCommand('insertText', false, t); }, () => {}); return; }
+  document.execCommand(op);
+}
+const fileIn = Object.assign(document.createElement('input'), { type: 'file', accept: '.sql,.txt,text/plain', hidden: true });
+surface.appendChild(fileIn);
+fileIn.addEventListener('change', async () => { const f = fileIn.files?.[0]; fileIn.value = ''; if (f) void dispatch({ opened: { name: f.name, text: await f.text() } }); });
+
+/** Before drawing, an edit through the text box's undo; after, the selection, the focus, the clipboard, a download, a file to open, the text box's own command. @param {'before' | 'after'} phase */
+function sqlFx(phase) {
+  const fx = S.fx;
+  if (!fx) return;
+  const ta = taOf();
+  if (phase === 'before') { if (fx.text != null && ta && ta.value !== fx.text) editThrough(ta, fx.text); return; }
+  S = { ...S, fx: null };
+  const sel = fx.sel ?? fx.select;
+  if (sel && ta) { try { ta.setSelectionRange(sel[0], sel[1]); } catch { /* not a text box now */ } if (!fx.keep) ta.focus({ preventScroll: true }); revealCaret(ta, sel[0]); }
+  if (fx.focus) { const el = /** @type {HTMLElement | null} */ (app.querySelector(FOCUS[fx.focus] ?? '')); el?.focus({ preventScroll: true }); if (el instanceof HTMLInputElement) el.select(); }
+  if (fx.copy != null) copyText(fx.copy);
+  if (fx.download) download(fx.download);
+  if (fx.open) fileIn.click();
+  if (fx.native && ta) nativeOp(ta, fx.native);
+}
+
+// The editor: the source under it follows its scroll (and IntelliSense's list with it); the caret is kept in the state; each tab keeps its place.
+/** Each tab's scroll, for the page's life. @type {Map<string, [number, number]>} */
+const scrolls = new Map();
+let lastTab = /** @type {string | null} */ (null);
+function syncCode() {
+  const ta = taOf(), hl = /** @type {HTMLElement | null} */ (app.querySelector('.sx-hl'));
+  if (!ta || !hl) return;
+  hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
+  const code = /** @type {HTMLElement} */ (ta.parentElement);
+  code.style.setProperty('--st', `${ta.scrollTop}px`); code.style.setProperty('--sl', `${ta.scrollLeft}px`);
+  if (S.Q.at && lastTab === S.Q.at) scrolls.set(S.Q.at, [ta.scrollTop, ta.scrollLeft]);
+}
+app.addEventListener('scroll', (ev) => { if (/** @type {HTMLElement} */ (ev.target).matches?.('.sx-ta')) syncCode(); }, true);
+/** The caret and selection the person left, into the state. Returns whether they moved. */
+function syncCaret() {
+  const ta = taOf(), tab = S?.view === 'sql' ? tabOf(S) : null;
+  if (!ta || !tab || tab.text == null || ta.value !== tab.text) return false;
+  const c = [ta.selectionStart, ta.selectionEnd];
+  if (tab.sel?.[0] === c[0] && tab.sel?.[1] === c[1]) return false;
+  S = step(S, { caret: c }, D);
+  return true;
+}
+let caretFrame = 0;
+document.addEventListener('selectionchange', () => {
+  if (muted || caretFrame || document.activeElement !== taOf()) return;
+  caretFrame = requestAnimationFrame(() => { caretFrame = 0; if (syncCaret()) render({ glide: false }); });
+});
+/** A keystroke in the editor: the text and the caret, and IntelliSense's list as a word is typed. @param {HTMLTextAreaElement} ta @param {InputEvent} ev */
+function typeSql(ta, ev) {
+  S = step(S, { form: { sql: ta.value } }, D);
+  S = step(S, { caret: [ta.selectionStart, ta.selectionEnd] }, D);
+  const how = ev.inputType ?? '';
+  if ((how === 'insertText' && /[\w.[]$/.test(ev.data ?? '')) || (S.Q.suggest && how.startsWith('delete'))) S = step(S, { suggest: 'auto' }, D);
+  render({ glide: false });
+}
+
+let revealAt = false;
+let keptJson = JSON.stringify(keptUi ?? null);
+/** After SQL is drawn: a tab switched to gets back its caret and scroll, the grid's active cell shows, a right-click menu stays on the screen, and the layout is kept. */
+function afterSql() {
+  const ta = taOf(), tab = tabOf(S);
+  if (ta && tab && tab.id !== lastTab) {
+    const sel = tab.sel ?? [0, 0];
+    try { ta.setSelectionRange(sel[0], sel[1]); } catch { /* not a text box now */ }
+    const sc = scrolls.get(tab.id) ?? [0, 0];
+    ta.scrollTop = sc[0]; ta.scrollLeft = sc[1];
+  }
+  lastTab = tab?.id ?? null;
+  syncCode();
+  if (revealAt) { revealAt = false; app.querySelector('.sx-gw:focus-within td.at, .sx-gw:focus td.at')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  const ctx = /** @type {HTMLElement | null} */ (app.querySelector('.sx-ctx:not(.at-default)')), box = app.querySelector('.sx')?.getBoundingClientRect();
+  if (ctx && box) {
+    const r = ctx.getBoundingClientRect();
+    if (r.right > box.right - 4) ctx.style.left = `${Math.max(4, box.width - r.width - 4)}px`;
+    if (r.bottom > box.bottom - 4) ctx.style.top = `${Math.max(4, box.height - r.height - 4)}px`;
+  }
+  const { full, ...keep } = S.Q.ui;
+  const j = JSON.stringify(keep);
+  if (j !== keptJson) { keptJson = j; try { localStorage.setItem(KEPT_UI, j); } catch { /* the browser keeps nothing */ } }
+}
+
+// The keys: kinds.json `sql.commands`, as SSMS has them, chords too; a key the text box owns (native) is left to it.
+/** A key as the commands name it: Ctrl, Shift, Alt, then the key. @param {string} spec */
+const normKey = (spec) => { const p = spec.split('+'); const k = /** @type {string} */ (p.pop()); return `${p.includes('Ctrl') ? 'Ctrl+' : ''}${p.includes('Shift') ? 'Shift+' : ''}${p.includes('Alt') ? 'Alt+' : ''}${k}`; };
+/** @param {KeyboardEvent} ev */
+const strokeOf = (ev) => {
+  const c = ev.code;
+  const k = /^Key[A-Z]$/.test(c) ? c.slice(3) : /^Digit\d$/.test(c) ? c.slice(5) : c === 'Period' ? '.' : c === 'Comma' ? ',' : c === 'Space' ? 'Space' : c === 'Pause' ? 'Pause' : ev.key;
+  return `${ev.ctrlKey || ev.metaKey ? 'Ctrl+' : ''}${ev.shiftKey ? 'Shift+' : ''}${ev.altKey ? 'Alt+' : ''}${k}`;
+};
+const KEYMAP = Object.entries(KS.commands).flatMap(([id, c]) => (/** @type {any} */ (c).keys ?? []).map((/** @type {string} */ k) => ({ id, strokes: k.split(' ').map(normKey), native: !!(/** @type {any} */ (c).native), in: /** @type {any} */ (c).in ?? null })));
+let chord = /** @type {string | null} */ (null);
+
+/** One of SQL's keys, as SSMS answers it. Returns whether it was SQL's. @param {KeyboardEvent} ev */
+function sqlKey(ev) {
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(ev.key)) return false;
+  const el = /** @type {HTMLElement} */ (ev.target);
+  const gw = /** @type {HTMLElement | null} */ (el.closest?.('.sx-gw'));
+  const where = el.matches?.('.sx-ta') ? 'editor' : gw ? 'grid' : null;
+  const g = gw ? Number(gw.dataset.g) : undefined;
+  const run = (/** @type {string} */ id) => { ev.preventDefault(); syncCaret(); if (enabledOf(S, D, id, { g })) void dispatch(cmdOf(S, D, id, { g })); return true; };
+  // A dialog takes its own keys.
+  if (S.Q.dialog) {
+    if (ev.key === 'Enter' && el.matches?.('[data-form="line"]')) { ev.preventDefault(); void dispatch({ gotoLine: true }); return true; }
+    return false;
+  }
+  // A menu open: up and down through its items, left and right through the menu bar.
+  if (S.Q.menu && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+    ev.preventDefault();
+    const items = /** @type {HTMLElement[]} */ ([...app.querySelectorAll('.sx-menu .sx-mi:not(:disabled)')]);
+    const i = items.indexOf(/** @type {HTMLElement} */ (document.activeElement)), d = ev.key === 'ArrowDown' ? 1 : -1;
+    items[i < 0 ? (d > 0 ? 0 : items.length - 1) : (i + d + items.length) % items.length]?.focus();
+    return true;
+  }
+  if (S.Q.menu?.bar && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
+    ev.preventDefault();
+    const bars = KS.menus.map((/** @type {any} */ m) => m.id), i = bars.indexOf(S.Q.menu.bar);
+    const next = bars[(i + (ev.key === 'ArrowRight' ? 1 : -1) + bars.length) % bars.length];
+    void dispatch({ menu: { bar: next, hover: true } });
+    /** @type {HTMLElement | null} */ (app.querySelector(`.sx-mbb[data-bar="${CSS.escape(next)}"]`))?.focus();
+    return true;
+  }
+  // IntelliSense's list, while it is open.
+  const sg = S.Q.suggest;
+  if (sg && where === 'editor') {
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); void dispatch({ suggestMove: ev.key === 'ArrowDown' ? 1 : -1 }); return true; }
+    if (ev.key === 'PageDown' || ev.key === 'PageUp') { ev.preventDefault(); void dispatch({ suggestMove: (ev.key === 'PageDown' ? 1 : -1) * L.suggestRows }); return true; }
+    if ((ev.key === 'Enter' || ev.key === 'Tab') && !ev.shiftKey && !ev.ctrlKey) { ev.preventDefault(); void dispatch({ suggestPick: sg.i }); return true; }
+  }
+  // A splitter, moved by the arrow keys.
+  const split = /** @type {HTMLElement | null} */ (el.closest?.('[data-split]'));
+  if (split && /^Arrow/.test(ev.key)) {
+    const id = /** @type {string} */ (split.dataset.split), u = S.Q.ui;
+    const d = id === 'pane' ? (ev.key === 'ArrowUp' ? 1 : ev.key === 'ArrowDown' ? -1 : 0) : (ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0) * (id === 'props' ? -1 : 1);
+    if (!d) return false;
+    ev.preventDefault();
+    const key = id === 'explorer' ? 'explorerW' : id === 'props' ? 'propsW' : 'paneH';
+    void dispatch({ ui: { [key]: u[key] + d * L.splitStep } }).then(() => /** @type {HTMLElement | null} */ (app.querySelector(`[data-split="${id}"]`))?.focus());
+    return true;
+  }
+  // A grid's active cell, moved by the keys (Shift grows the selection).
+  if (where === 'grid' && el === gw && !ev.altKey) {
+    const big = 1e6, pg = L.page;
+    const mv = /** @type {Record<string, [number, number]>} */ ({ ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1], PageDown: [pg, 0], PageUp: [-pg, 0], Home: ev.ctrlKey ? [-big, -big] : [0, -big], End: ev.ctrlKey ? [big, big] : [0, big] })[ev.key];
+    if (mv) { ev.preventDefault(); revealAt = true; void dispatch({ pick: { g, move: mv, shift: ev.shiftKey } }); return true; }
+  }
+  // The fields' Enter: the filter opens its first match, Find finds the next (Shift the one before), Replace replaces.
+  if (ev.key === 'Enter') {
+    if (el.matches?.('[data-form="filter"]')) { ev.preventDefault(); /** @type {HTMLElement | null} */ (app.querySelector('.sx-tree [data-first]'))?.click(); return true; }
+    if (el.matches?.('[data-form="find"]')) { ev.preventDefault(); void dispatch({ findNext: ev.shiftKey ? -1 : 1 }).then(() => /** @type {HTMLElement | null} */ (app.querySelector('[data-t="input:find"]'))?.focus()); return true; }
+    if (el.matches?.('[data-form="with"]')) { ev.preventDefault(); void dispatch({ replaceOne: true }).then(() => /** @type {HTMLElement | null} */ (app.querySelector('[data-t="input:with"]'))?.focus()); return true; }
+  }
+  // The commands' keys: a chord's second key, a chord begun (only with the focus in SQL: elsewhere Ctrl+K is the shell's palette), or a key
+  // of its own (the one for where the focus is, first).
+  const s = strokeOf(ev);
+  const fits = (/** @type {any} */ b) => !b.in || b.in === where;
+  if (chord) {
+    const first = chord;
+    chord = null;
+    const b = KEYMAP.find((x) => x.strokes.length === 2 && x.strokes[0] === first && x.strokes[1] === s && fits(x));
+    if (b) return run(b.id);
+  }
+  if (app.querySelector('.sx')?.contains(el) && KEYMAP.some((x) => x.strokes.length === 2 && x.strokes[0] === s && fits(x))) { ev.preventDefault(); chord = s; return true; }
+  const hits = KEYMAP.filter((x) => x.strokes.length === 1 && x.strokes[0] === s && fits(x));
+  const b = hits.find((x) => x.in) ?? hits[0];
+  if (!b || b.native) return false;
+  return run(b.id);
+}
+
+// The pointer: splitters and a grid's column edges dragged, a grid's cells selected by press and drag, a menu closed by a press outside it.
+/** @type {any} */
+let sx = null;
+const VAR = /** @type {Record<string, string>} */ ({ explorer: '--sx-ew', props: '--sx-pw', pane: '--sx-ph' });
+const UIKEY = /** @type {Record<string, string>} */ ({ explorer: 'explorerW', props: 'propsW', pane: 'paneH' });
+/** What a press in a grid picks: a cell, a row's number, a column's header, or the corner. @param {Element} el */
+function gridPart(el) {
+  const p = /** @type {HTMLElement | null} */ (el.closest('.sx-grid td[data-cell], .sx-grid th[data-rowh], .sx-grid th[data-colh], .sx-grid th.sx-corner'));
+  if (!p) return null;
+  const gw = /** @type {HTMLElement} */ (p.closest('.sx-gw')), g = Number(gw.dataset.g);
+  if (p.dataset.cell) { const [, r, c] = p.dataset.cell.split(':').map(Number); return { gw, g, kind: 'cell', r, c }; }
+  if (p.dataset.rowh) return { gw, g, kind: 'row', r: Number(p.dataset.rowh.split(':')[1]), c: 0 };
+  if (p.dataset.colh) return { gw, g, kind: 'col', r: 0, c: Number(p.dataset.colh.split(':')[1]) };
+  return { gw, g, kind: 'all', r: 0, c: 0 };
+}
+app.addEventListener('pointerdown', (ev) => {
+  if (S?.view !== 'sql') return;
+  const el = /** @type {HTMLElement} */ (ev.target);
+  if (ev.button === 1 && el.closest('.sx-tab')) { ev.preventDefault(); return; }
+  if (S.Q.menu && !el.closest('.sx-menu, .sx-mbb, [data-cmd]')) void dispatch({ menu: null });
+  if (ev.button !== 0) return;
+  const split = /** @type {HTMLElement | null} */ (el.closest('[data-split]'));
+  if (split) {
+    const id = /** @type {string} */ (split.dataset.split), u = S.Q.ui;
+    const main = app.querySelector('.sx-main');
+    const hiPane = main ? main.clientHeight - L.editorMin - [...main.querySelectorAll(':scope > .sx-tabs, :scope > .sx-info')].reduce((a, x) => a + /** @type {HTMLElement} */ (x).offsetHeight, 0) - L.split : u.paneH;
+    sx = { kind: 'split', id, x: ev.clientX, y: ev.clientY, from: u[UIKEY[id]], v: null, lo: id === 'explorer' ? L.explorerMin : id === 'props' ? L.propsMin : L.paneMin, hi: id === 'explorer' ? L.explorerMax : id === 'props' ? L.propsMax : Math.max(L.paneMin, hiPane) };
+    split.classList.add('is-dragging');
+    document.body.classList.add('sx-dragging', id === 'pane' ? 'sx-row' : 'sx-col');
+    ev.preventDefault();
+    return;
+  }
+  const cr = /** @type {HTMLElement | null} */ (el.closest('[data-colw]'));
+  if (cr) {
+    const [g, c] = /** @type {string} */ (cr.dataset.colw).split(':').map(Number);
+    const tab = tabOf(S), grid = tab?.out?.grids?.[g];
+    if (!grid) return;
+    const w = tab.colw?.[g] ?? widthsOf(D, grid);
+    sx = { kind: 'col', g, c, x: ev.clientX, from: w[c], sum: L.rowHead + w.reduce((/** @type {number} */ a, /** @type {number} */ x) => a + x, 0), table: cr.closest('table'), v: null };
+    document.body.classList.add('sx-dragging', 'sx-col');
+    ev.preventDefault(); ev.stopPropagation();
+    return;
+  }
+  const p = gridPart(el);
+  if (p) {
+    const mods = { shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey };
+    const pick = p.kind === 'all' ? { g: p.g, all: true } : p.kind === 'row' ? { g: p.g, r: p.r, row: true, ...mods } : p.kind === 'col' ? { g: p.g, c: p.c, col: true, ...mods } : { g: p.g, r: p.r, c: p.c, ...mods };
+    ev.preventDefault();
+    p.gw.focus({ preventScroll: true });
+    void dispatch({ pick });
+    sx = p.kind === 'all' ? null : { kind: 'pick', g: p.g, what: p.kind, last: `${p.r}:${p.c}`, next: null, frame: 0 };
+  }
+}, true);
+addEventListener('pointermove', (ev) => {
+  if (!sx) return;
+  if (sx.kind === 'split') {
+    const d = sx.id === 'explorer' ? ev.clientX - sx.x : sx.id === 'props' ? sx.x - ev.clientX : sx.y - ev.clientY;
+    sx.v = clampTo(sx.from + d, sx.lo, sx.hi);
+    /** @type {HTMLElement | null} */ (app.querySelector('.sx'))?.style.setProperty(VAR[sx.id], `${sx.v}px`);
+  } else if (sx.kind === 'col') {
+    const gz = S.Q.ui.gridZoom / 100;
+    sx.v = clampTo(sx.from + (ev.clientX - sx.x) / gz, L.colMin, L.colMax);
+    const col = /** @type {HTMLElement | undefined} */ (sx.table?.querySelectorAll('col')[sx.c + 1]);
+    if (col) col.style.width = `calc(${sx.v}px * var(--sx-gz))`;
+    if (sx.table) sx.table.style.width = `calc(${sx.sum - sx.from + sx.v}px * var(--sx-gz))`;
+  } else if (sx.kind === 'pick' && ev.buttons & 1) {
+    const under = document.elementFromPoint(ev.clientX, ev.clientY);
+    const p = under ? gridPart(under) : null;
+    if (!p || p.g !== sx.g || p.kind === 'all') return;
+    const k = sx.what === 'row' ? `${p.r}:0` : sx.what === 'col' ? `0:${p.c}` : `${p.r}:${p.c}`;
+    if (k === sx.last) return;
+    sx.last = k;
+    sx.next = { g: sx.g, r: p.r, c: p.c, drag: true, ...(sx.what === 'row' ? { row: true } : sx.what === 'col' ? { col: true } : {}) };
+    if (!sx.frame) sx.frame = requestAnimationFrame(() => { if (!sx || sx.kind !== 'pick') return; sx.frame = 0; if (sx.next) void dispatch({ pick: sx.next }); sx.next = null; });
+  }
+});
+addEventListener('pointerup', () => {
+  if (!sx) return;
+  const was = sx;
+  sx = null;
+  document.body.classList.remove('sx-dragging', 'sx-row', 'sx-col');
+  for (const x of app.querySelectorAll('.sx-split.is-dragging')) x.classList.remove('is-dragging');
+  if (was.kind === 'split' && was.v != null) void dispatch({ ui: { [UIKEY[was.id]]: was.v } });
+  if (was.kind === 'col' && was.v != null) void dispatch({ colw: { g: was.g, c: was.c, w: was.v } });
+  if (was.kind === 'pick' && was.next) { cancelAnimationFrame(was.frame); void dispatch({ pick: was.next }); }
+});
+app.addEventListener('dblclick', (ev) => {
+  if (S?.view !== 'sql') return;
+  const el = /** @type {HTMLElement} */ (ev.target);
+  const split = /** @type {HTMLElement | null} */ (el.closest('[data-split]'));
+  if (split) { const k = UIKEY[/** @type {string} */ (split.dataset.split)]; void dispatch({ ui: { [k]: uiOf(D)[k] } }); return; }
+  const cr = /** @type {HTMLElement | null} */ (el.closest('[data-colw]'));
+  if (cr) { const [g, c] = /** @type {string} */ (cr.dataset.colw).split(':').map(Number); void dispatch({ colw: { g, c, fit: true } }); }
+});
+
+// A right-click opens the menu the part names, where it was pressed; the menu bar's menus follow the pointer once one is open.
+app.addEventListener('contextmenu', (ev) => {
+  if (S?.view !== 'sql') return;
+  const t = /** @type {HTMLElement} */ (ev.target), el = /** @type {HTMLElement | null} */ (t.closest('[data-menu]'));
+  if (!el) return;
+  ev.preventDefault();
+  const m = { ...JSON.parse(el.dataset.menu ?? '{}').menu, at: atOf(ev.clientX, ev.clientY) };
+  const td = /** @type {HTMLElement | null} */ (t.closest('td[data-cell]'));
+  if (td) { const [, r, c] = /** @type {string} */ (td.dataset.cell).split(':').map(Number); m.r = r; m.c = c; }
+  syncCaret();
+  void dispatch({ menu: m });
+});
+app.addEventListener('pointerover', (ev) => {
+  if (S?.view !== 'sql' || !S.Q.menu?.bar) return;
+  const b = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('.sx-mbb'));
+  if (b && b.dataset.bar !== S.Q.menu.bar) void dispatch({ menu: { bar: b.dataset.bar, hover: true } });
+});
+
+// Tabs: a middle click closes one; a tab dragged along the strip moves. An object dragged from Object Explorer drops its name into the editor.
+app.addEventListener('auxclick', (ev) => {
+  if (ev.button !== 1 || S?.view !== 'sql') return;
+  const t = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('.sx-tab[data-tab]'));
+  if (t) { ev.preventDefault(); void dispatch({ close: t.dataset.tab }); }
+});
+const TABMIME = 'application/x-sql-tab';
+app.addEventListener('dragstart', (ev) => {
+  const el = /** @type {HTMLElement} */ (ev.target);
+  const t = /** @type {HTMLElement | null} */ (el.closest?.('.sx-tab[data-tab]'));
+  if (t && ev.dataTransfer) { ev.dataTransfer.setData(TABMIME, /** @type {string} */ (t.dataset.tab)); ev.dataTransfer.effectAllowed = 'move'; t.classList.add('is-dragged'); return; }
+  const o = /** @type {HTMLElement | null} */ (el.closest?.('.sx-obj[data-drag]'));
+  if (o && ev.dataTransfer) { ev.dataTransfer.setData('text/plain', /** @type {string} */ (o.dataset.drag)); ev.dataTransfer.effectAllowed = 'copy'; unpop(); }
+});
+app.addEventListener('dragover', (ev) => {
+  if (!ev.dataTransfer?.types.includes(TABMIME)) return;
+  const el = /** @type {HTMLElement} */ (ev.target);
+  if (!el.closest('.sx-tabs')) return;
+  ev.preventDefault();
+  const t = el.closest('.sx-tab[data-tab]');
+  for (const x of app.querySelectorAll('.sx-tab.drop-before')) if (x !== t) x.classList.remove('drop-before');
+  t?.classList.add('drop-before');
+});
+app.addEventListener('drop', (ev) => {
+  const id = ev.dataTransfer?.getData(TABMIME);
+  if (!id) return;
+  ev.preventDefault();
+  const t = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('.sx-tab[data-tab]'));
+  void dispatch({ moveTab: { id, before: t?.dataset.tab ?? null } });
+});
+app.addEventListener('dragend', () => { for (const x of app.querySelectorAll('.is-dragged, .drop-before')) x.classList.remove('is-dragged', 'drop-before'); });
+
+// Ctrl+wheel zooms the editor, or the results under the pointer.
+let wheelSum = 0;
+app.addEventListener('wheel', (ev) => {
+  if (S?.view !== 'sql' || !(ev.ctrlKey || ev.metaKey)) return;
+  const el = /** @type {HTMLElement} */ (ev.target);
+  const k = el.closest('.sx-code') ? 'zoom' : el.closest('.sx-gw, .sx-text') ? 'gridZoom' : null;
+  if (!k) return;
+  ev.preventDefault();
+  wheelSum += ev.deltaY;
+  if (Math.abs(wheelSum) < 50) return;
+  void dispatch({ ui: { [k]: wheelSum < 0 ? '+' : '-' } });
+  wheelSum = 0;
+}, { passive: false });
 
 // ------------------------------------------------------------------ start: the reads, once everything above stands
 
@@ -652,7 +1122,7 @@ try {
   // A circuit the address opens is read before the page stands on it.
   const open = new URLSearchParams(location.search).get('open');
   if (open && !D.active?.circuits[open] && (D.estate.includes(open) || Object.hasOwn(OWN, open))) { said(fill(W.surface.page.readingCircuit, { id: open })); await circuitFor(open); }
-  S = at(kept(initial({ ...D, circuits: { ...D.circuits, ...D.active?.circuits } }, { framed: true })));
+  S = at(kept(initial({ ...D, circuits: { ...D.circuits, ...D.active?.circuits } }, { framed: true, ui: keptUi })));
   render({ glide: false });
   app.removeAttribute('aria-busy');
   stand(false);

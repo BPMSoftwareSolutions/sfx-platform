@@ -18,6 +18,8 @@ import { absentCode } from './engineering-of.js';
 const DONE = Object.freeze({
   // A batch's own error is SQL Server's answer, drawn in Messages as SSMS draws it; the batches after it ran.
   'execute-estate-sql': ['EXECUTED', 'BATCH_FAILED'],
+  // A run that ended before the cancel reached it is not canceled: its own answer stands.
+  'cancel-estate-sql': ['CANCELED', 'ENDED'],
   'apply-estate-sql-change': ['PREFLIGHTED', 'COMMITTED'],
   'record-estate-sql-object': ['RECORDED'],
   'plan-infrastructure-change': ['PLANNED'],

@@ -348,7 +348,7 @@
     },
     "sql": {
       "$ref": "#/$defs/words",
-      "description": "SQL’s words: Object Explorer, the tabs, the toolbar, the panes and every message a run answers."
+      "description": "SQL’s words: the menu bar, the toolbar and every command, Object Explorer, Properties, the tabs, the editor, find and go to, the panes, the grid, the status bar, the dialogs, the toasts and every message a run answers."
     }
   }
 }

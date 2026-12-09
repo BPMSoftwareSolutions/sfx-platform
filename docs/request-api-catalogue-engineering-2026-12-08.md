@@ -68,6 +68,15 @@ would own takes one of their IDs. Each capability named under "Today" in the tab
   [maintenance record](maintenance/README.md#f5-executes-2026-12-09).
 - The other commands of this request are not published yet. Each is declared in the catalogue the same way.
 
+## Status, 2026-12-09, SQL's Cancel and Parse
+
+- The design's revision `d78f9548` works SQL the way SSMS does: Execute becomes a red square while a query runs, and
+  the square, Alt+Break or closing the running tab cancels it. Parse (Ctrl+F5) compiles without running.
+- Cancel needs one more command, `cancel-estate-sql`. Parse needs a parse-only mode of `execute-estate-sql`. Both
+  are asked [below](#5-sqls-cancel-and-parse-added-2026-12-09).
+- On api-staging, admitting `cancel-estate-sql` answers `422 CAPABILITY_NOT_DECLARED`. The page draws that as not
+  available yet, and the query runs on to its end.
+
 ## What the page does until each command is published
 
 | Where | Until it is published |
@@ -245,6 +254,38 @@ Until it is published, F5 admits it, and the Messages pane says it is not availa
 yet*. Nothing changes, and the tab keeps what was typed. *Record what's installed* on an object's history admits
 `record-estate-sql-object`, as the Estate SQL area does.
 
+### 5. SQL's Cancel and Parse, added 2026-12-09
+
+The design's revision `d78f9548` ("SQL, the way SSMS works it") makes Execute a red square while a query runs, and
+adds Parse.
+
+| Command | Takes | Answers | Status | Today |
+| --- | --- | --- | --- | --- |
+| `cancel-estate-sql` | `cancel-estate-sql-request.v1`: the `runId` of a running `execute-estate-sql` run | `cancel-estate-sql-result.v1`: `CANCELED`, `ENDED` or `REFUSED` | Needed | — |
+| `execute-estate-sql`, parse only | its request with each batch compiled and none run | its answer: each syntax error as SQL Server gives it, or that the commands completed | Needed | — |
+
+**`cancel-estate-sql`**
+
+- Cancels a running `execute-estate-sql` run, named by its run ID, as SSMS's Cancel Executing Query does.
+- The batch in progress is rolled back. The batches that finished before it stay committed and recorded.
+- It answers `CANCELED` when it stopped the run, and `ENDED` when the run had already ended. `REFUSED` means nothing
+  was stopped, and its `code` says why.
+- The `execute-estate-sql` run then answers as it ended: the batches that completed, and the one canceled.
+
+**Parse only**
+
+- `execute-estate-sql` takes a parse-only mode, as SSMS's Parse sets `PARSEONLY`: each batch is compiled and nothing
+  runs.
+- It answers each syntax error with its message number and line, or that the commands completed.
+
+What the page does until each is published:
+
+- The square, Alt+Break, and closing a running tab admit `cancel-estate-sql` once the execute run's admission has
+  answered with its ID. A code the page counts as not published says so on the Messages pane, marked *Not published
+  yet*, and the query runs on to its end. Closing the tab says so in a toast.
+- Parse admits nothing. Sending today's `execute-estate-sql` would run the batches, so the Messages pane says Parse is
+  not available yet, and that nothing was sent.
+
 ## Where the design was resolved
 
 The design named some steps with capabilities that are already the estate's, or that do another thing. The
@@ -282,6 +323,8 @@ The platform's tests hold everything above before anything is drawn (`live-circu
   definition. No catalogue command reuses an estate ID. Every read is unpublished today and forwarded by the workspace
   adapter. The design's data, as each read would answer it, holds to the read's contract and projects back to what
   the design draws. Every request a scene's change sends holds to its command's request, and so does every
-  `execute-estate-sql` request the sql scene's F5 sends. A run's answer reads as done, refused or not published.
-- `scenes.test.mjs`: all four of the design's scenes (`catalogue`, `retire`, `sql`, `engineering`) replay on that
-  projection, and each ends where the design says.
+  `execute-estate-sql` request the sql scene's F5 sends. A run's answer reads as done, refused or not published. The
+  square's `cancel-estate-sql` request holds to its contract, and its answers are drawn as not published or sent.
+  Parse sends nothing.
+- `scenes.test.mjs`: all five of the design's scenes (`catalogue`, `retire`, `sql`, `ssms`, `engineering`) replay on
+  that projection, and each ends where the design says.

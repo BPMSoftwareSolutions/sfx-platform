@@ -803,9 +803,19 @@
         "types",
         "views",
         "columns",
-        "keywords"
+        "keywords",
+        "parse",
+        "scripts",
+        "commands",
+        "menus",
+        "toolbar",
+        "context",
+        "gridBar",
+        "explorerBar",
+        "formats",
+        "worded"
       ],
-      "description": "SQL as SSMS shows it: Object Explorer’s folders by kind, the script a table opens with, the patterns that say what a batch does, the catalog views a SELECT is answered from, and the words the editor lights.",
+      "description": "SQL as SSMS shows it: Object Explorer’s folders by kind, the script a table opens with, the patterns that say what a batch does (a WAITFOR’s delay, a procedure’s parameters, the name under the caret), the catalog views a SELECT is answered from and the words the editor lights; how a batch is parsed, the scripts an object is scripted as, and the workspace itself as data: every command with what it sends and its keys, the menu bar, the toolbar, the right-click menus and the formats results are saved in.",
       "properties": {
         "folders": {
           "type": "array",
@@ -867,7 +877,12 @@
             "createTable",
             "select",
             "like",
-            "top"
+            "top",
+            "waitfor",
+            "params",
+            "header",
+            "ident",
+            "verb"
           ],
           "properties": {
             "go": {
@@ -903,6 +918,26 @@
               "minLength": 1
             },
             "top": {
+              "type": "string",
+              "minLength": 1
+            },
+            "waitfor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "params": {
+              "type": "string",
+              "minLength": 1
+            },
+            "header": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ident": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verb": {
               "type": "string",
               "minLength": 1
             }
@@ -984,6 +1019,536 @@
           "items": {
             "type": "string",
             "pattern": "^[A-Z_][A-Z0-9_]*$"
+          }
+        },
+        "parse": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "open",
+            "close",
+            "case"
+          ],
+          "description": "How a batch’s blocks are counted to find one left open: BEGIN that opens a block, END that closes one, and CASE whose END is its own.",
+          "properties": {
+            "open": {
+              "type": "string",
+              "minLength": 1
+            },
+            "close": {
+              "type": "string",
+              "minLength": 1
+            },
+            "case": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "scripts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drop",
+            "exec",
+            "param",
+            "file",
+            "results"
+          ],
+          "description": "What Script as DROP and Script as EXECUTE write, one parameter of an EXECUTE, and the names a saved query and saved results take.",
+          "properties": {
+            "drop": {
+              "type": "string",
+              "pattern": "\\{kind\\}.*\\{schema\\}.*\\{name\\}"
+            },
+            "exec": {
+              "type": "string",
+              "pattern": "\\{params\\}"
+            },
+            "param": {
+              "type": "string",
+              "pattern": "\\{name\\}"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "\\{title\\}"
+            },
+            "results": {
+              "type": "string",
+              "pattern": "\\{title\\}.*\\{ext\\}"
+            }
+          }
+        },
+        "commands": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Every command the workspace has: what it sends to the one step (a $db, $tab, $key, $g or $i is filled from where it is invoked), its glyph, its keys as SSMS has them (a chord is two keys with a space; a key a browser keeps for itself is left out), whether the text box handles the key itself (native), where the key works (the editor or a results grid; anywhere in SQL otherwise), and the setting a toggle lights.",
+          "propertyNames": {
+            "pattern": "^[a-z][a-zA-Z]*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "glyph",
+              "cmd",
+              "keys"
+            ],
+            "properties": {
+              "glyph": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "cmd": {
+                "type": "object",
+                "minProperties": 1
+              },
+              "keys": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^((Ctrl|Shift|Alt)\\+)*([A-Z0-9]|F[0-9]{1,2}|Tab|Enter|Space|Pause|[.,])( ((Ctrl|Shift|Alt)\\+)*([A-Z0-9]|F[0-9]{1,2}))?$"
+                }
+              },
+              "native": {
+                "const": true
+              },
+              "in": {
+                "enum": [
+                  "editor",
+                  "grid"
+                ]
+              },
+              "on": {
+                "enum": [
+                  "explorer",
+                  "props",
+                  "pane",
+                  "paneMax",
+                  "full",
+                  "wrap",
+                  "lines",
+                  "guides",
+                  "grid",
+                  "text",
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "menus": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The menu bar, in order: each menu and its items, a command, a separator (-) or the open tabs (@tabs).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "items"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(-|@tabs|[a-z][a-zA-Z]*)$"
+                }
+              }
+            }
+          }
+        },
+        "toolbar": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The toolbar, in order: commands, separators (|), the database picker (@db) and Execute, which is the square while a query runs (@exec).",
+          "items": {
+            "type": "string",
+            "pattern": "^(\\||@db|@exec|[a-z][a-zA-Z]*)$"
+          }
+        },
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "obj",
+            "tab",
+            "editor",
+            "grid",
+            "msg"
+          ],
+          "description": "The right-click menus: an object in Object Explorer (an item may be only for some kinds, or only for an object changed outside the record), a tab, the editor, a results grid and a message.",
+          "properties": {
+            "obj": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "-"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+                      },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "P",
+                            "FN",
+                            "IF",
+                            "TF",
+                            "V",
+                            "TR",
+                            "U"
+                          ]
+                        }
+                      },
+                      "drift": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "tab": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "-"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+                      },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "P",
+                            "FN",
+                            "IF",
+                            "TF",
+                            "V",
+                            "TR",
+                            "U"
+                          ]
+                        }
+                      },
+                      "drift": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "editor": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "-"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+                      },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "P",
+                            "FN",
+                            "IF",
+                            "TF",
+                            "V",
+                            "TR",
+                            "U"
+                          ]
+                        }
+                      },
+                      "drift": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "grid": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "-"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+                      },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "P",
+                            "FN",
+                            "IF",
+                            "TF",
+                            "V",
+                            "TR",
+                            "U"
+                          ]
+                        }
+                      },
+                      "drift": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "msg": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  {
+                    "const": "-"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+                      },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "P",
+                            "FN",
+                            "IF",
+                            "TF",
+                            "V",
+                            "TR",
+                            "U"
+                          ]
+                        }
+                      },
+                      "drift": {
+                        "const": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "gridBar": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The commands over each results grid.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z]*$"
+          }
+        },
+        "explorerBar": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The commands in Object Explorer’s header.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z]*$"
+          }
+        },
+        "formats": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "csv",
+            "txt",
+            "json",
+            "rpt",
+            "sql"
+          ],
+          "description": "What results and queries are saved as: comma-separated, tab-delimited text, JSON, Results to File’s report, and a query’s own .sql.",
+          "properties": {
+            "csv": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "pattern": "^[a-z]+/[a-z+-]+$"
+                },
+                "sep": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1
+                },
+                "quote": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "txt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "pattern": "^[a-z]+/[a-z+-]+$"
+                },
+                "sep": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1
+                },
+                "quote": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "json": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "pattern": "^[a-z]+/[a-z+-]+$"
+                },
+                "sep": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1
+                },
+                "quote": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "rpt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "pattern": "^[a-z]+/[a-z+-]+$"
+                },
+                "sep": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1
+                },
+                "quote": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "sql": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "pattern": "^[a-z]+/[a-z+-]+$"
+                },
+                "sep": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1
+                },
+                "quote": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "worded": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "The toolbar commands drawn with their words beside their icon (every other is its icon, its words and key in its title).",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z]*$"
           }
         }
       }

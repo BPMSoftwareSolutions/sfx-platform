@@ -18,12 +18,13 @@ import { activate, activeOf, addCommand, catalogueOf, commandOf, edit, findingsO
 import { catalogPopupOf, cmdKey, commitOf, formOf, lensOf, partOf } from './lens.js';
 import { areaLensOf, areaOf, areaPopupOf, drawArea, engStep } from './areas.js';
 import { engineeringOf } from './engineering.js';
-import { drawSql, sqlOf, sqlStep, tabOf } from './sql.js';
+import { sqlOf, sqlStep, tabOf } from './sql.js';
+import { drawSql } from './sql-draw.js';
 
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
 export function initial(D, start = {}) {
   /** @type {any} */
-  const S = { view: 'catalogue', cap: null, area: null, wb: null, sel: null, editor: null, panel: null, form: {}, changes: [], run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D), X: engineeringOf(D), Q: sqlOf(D) };
+  const S = { view: 'catalogue', cap: null, area: null, wb: null, sel: null, editor: null, panel: null, form: {}, changes: [], run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D), X: engineeringOf(D), Q: sqlOf(D, start.ui) };
   if (start.cap) { S.view = 'circuit'; S.cap = start.cap; }
   if (start.area) { S.view = 'area'; S.area = start.area; }
   if (start.sel) S.sel = start.sel;
@@ -43,7 +44,9 @@ function openEditor(S, D, id) {
  * @param {any} S @param {any} c @param {any} D
  */
 export function step(S, c, D) {
-  const T = { ...S, toast: null, n: S.n + 1 };
+  // The page's clock moving a running query on, the caret moving, and a live run's ID keep what the screen says.
+  if (c.tick != null || c.finish || c.caret || c.running) return sqlStep(S, c, D) ?? S;
+  const T = { ...S, toast: null, fx: null, n: S.n + 1 };
   const Tw = D.surface.toasts, refresh = D.catalogue.host?.store?.refreshSeconds ?? '—';
   const q = sqlStep(T, c, D);
   if (q) return q;
@@ -161,7 +164,7 @@ export function view(S, D) {
   const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
   const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap], ['area', { area: S.area && D.kinds.areas[S.area].kind !== 'sql' ? S.area : D.kinds.areas.order.find((/** @type {string} */ a) => D.kinds.areas[a].kind !== 'sql') }, D.surface.catalogue.rows.engineering.glyph, false], ['sql', { sql: true }, 'database', false]];
   const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${S.view === id ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[S.view])}</p><div class="cam"${S.view === 'sql' ? ' hidden' : ''}>${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
-  if (S.view === 'sql') return `${top}${viewbar}<main class="stage v-sql"><div class="canvas" data-canvas="sql">${drawSql(S, D)}</div></main>${S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : ''}`;
+  if (S.view === 'sql') return `${S.Q.ui.full ? '' : `${top}${viewbar}`}<main class="stage v-sql${S.Q.ui.full ? ' is-full' : ''}"><div class="canvas" data-canvas="sql">${drawSql(S, D)}</div></main>${S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : ''}`;
   const canvas = S.view === 'circuit' ? circuitOf(S, D).svg : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
   const below = S.view === 'area' && S.panel !== 'changes' ? areaLensOf(S, D) : lensOf(S, D);
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';

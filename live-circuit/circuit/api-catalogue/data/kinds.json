@@ -461,6 +461,7 @@
    ],
    "capabilities": [
     "execute-estate-sql",
+    "cancel-estate-sql",
     "apply-estate-sql-change",
     "record-estate-sql-object",
     "read-estate-sql-inventory",
@@ -482,6 +483,7 @@
    "about": "The identity database’s objects as it holds them: the run evidence and the agent conversations. Changed the same way as the estate’s, on the identity database. The identity database keeps no record of changes, so none is drawn as drifted.",
    "capabilities": [
     "execute-estate-sql",
+    "cancel-estate-sql",
     "apply-estate-sql-change",
     "read-estate-sql-inventory",
     "read-estate-sql-object"
@@ -704,6 +706,16 @@
     "capability": "execute-estate-sql",
     "word": "Runs any T-SQL",
     "what": "Everything SSMS runs: grants, users, data, several statements, GO between batches, a SELECT’s rows. Today apply-estate-sql-change takes one object’s whole source and refuses the rest; execute-estate-sql runs it all and records each change."
+   },
+   "sql-cancel": {
+    "capability": "cancel-estate-sql",
+    "word": "Cancels a running query",
+    "what": "The square (or Alt+Break) ends the execute-estate-sql run by its identity, as SSMS's Cancel Executing Query does: the batch it is in is rolled back, the batches before it stay committed and recorded, and the run answers canceled with how long it ran."
+   },
+   "sql-parse": {
+    "capability": "execute-estate-sql",
+    "word": "Parses without running",
+    "what": "execute-estate-sql takes parse only (SET PARSEONLY ON, SSMS's Parse): each batch is compiled and nothing runs. It answers each syntax error with its message number and line, or that the commands completed."
    }
   }
  },
@@ -769,7 +781,12 @@
    "createTable": "^\\s*CREATE\\s+TABLE\\s+(\\[?[A-Za-z_]\\w*\\]?)\\.(\\[?[A-Za-z_]\\w*\\]?)\\s*\\(",
    "select": "^\\s*(SELECT|WITH)\\b",
    "like": "\\b(name|schema_name|ROUTINE_NAME|SCHEMA_NAME\\(schema_id\\))\\s*(?:LIKE|=)\\s*N?'([^']*)'",
-   "top": "\\bTOP\\s*\\(?\\s*(\\d+)"
+   "top": "\\bTOP\\s*\\(?\\s*(\\d+)",
+   "waitfor": "\\bWAITFOR\\s+DELAY\\s+N?'(\\d{1,2}):(\\d{2}):(\\d{2})(?:\\.(\\d{1,3}))?'",
+   "params": "@(\\w+)\\s+((?:\\[?[A-Za-z_]\\w*\\]?\\.)?\\[?[A-Za-z]\\w*\\]?(?:\\s*\\([^)]*\\))?)",
+   "header": "^[\\s\\S]*?\\b(?:PROCEDURE|PROC)\\s+\\S+([\\s\\S]*?)\\bAS\\b",
+   "ident": "(?:\\[[^\\]\\n]+\\]|[A-Za-z_][\\w#$]*)(?:\\.(?:\\[[^\\]\\n]*\\]?|[A-Za-z_][\\w#$]*)?)?",
+   "verb": "^((?:\\s|--[^\\n]*\\n|/\\*[\\s\\S]*?\\*/)*)(CREATE\\s+OR\\s+ALTER|CREATE|ALTER)\\s+(PROCEDURE|PROC|FUNCTION|VIEW|TRIGGER)\\b"
   },
   "types": {
    "PROCEDURE": "P",
@@ -944,7 +961,1035 @@
    "NULLIF",
    "IIF",
    "STRING_AGG",
-   "CONCAT"
+   "CONCAT",
+   "WAITFOR",
+   "DELAY",
+   "NOCHECK",
+   "PARSEONLY"
+  ],
+  "parse": {
+   "open": "\\bBEGIN\\b(?!\\s+(?:TRAN|TRANSACTION|DISTRIBUTED|DIALOG|CONVERSATION)\\b)",
+   "close": "\\bEND\\b",
+   "case": "\\bCASE\\b"
+  },
+  "scripts": {
+   "drop": "DROP {kind} IF EXISTS [{schema}].[{name}];\nGO\n",
+   "exec": "DECLARE @return_value int;\n\nEXEC @return_value = [{schema}].[{name}]{params};\n\nSELECT N'Return Value' = @return_value;\nGO\n",
+   "param": "\n    @{name} = NULL",
+   "file": "{title}.sql",
+   "results": "{title}.{ext}"
+  },
+  "commands": {
+   "new": {
+    "glyph": "plus",
+    "cmd": {
+     "newq": "$db"
+    },
+    "keys": [
+     "Alt+N"
+    ]
+   },
+   "open": {
+    "glyph": "folder",
+    "cmd": {
+     "op": "open"
+    },
+    "keys": [
+     "Ctrl+O"
+    ]
+   },
+   "save": {
+    "glyph": "download",
+    "cmd": {
+     "op": "save",
+     "tab": "$tab"
+    },
+    "keys": [
+     "Ctrl+S"
+    ]
+   },
+   "close": {
+    "glyph": "x",
+    "cmd": {
+     "close": "$tab"
+    },
+    "keys": []
+   },
+   "closeOthers": {
+    "glyph": "folder-x",
+    "cmd": {
+     "closeOthers": "$tab"
+    },
+    "keys": []
+   },
+   "closeAll": {
+    "glyph": "folder-x",
+    "cmd": {
+     "closeAll": true
+    },
+    "keys": []
+   },
+   "undo": {
+    "glyph": "undo",
+    "cmd": {
+     "op": "undo"
+    },
+    "keys": [
+     "Ctrl+Z"
+    ],
+    "native": true
+   },
+   "redo": {
+    "glyph": "redo",
+    "cmd": {
+     "op": "redo"
+    },
+    "keys": [
+     "Ctrl+Y"
+    ],
+    "native": true
+   },
+   "cut": {
+    "glyph": "minus",
+    "cmd": {
+     "op": "cut"
+    },
+    "keys": [
+     "Ctrl+X"
+    ],
+    "native": true
+   },
+   "copy": {
+    "glyph": "copy",
+    "cmd": {
+     "op": "copy"
+    },
+    "keys": [
+     "Ctrl+C"
+    ],
+    "native": true
+   },
+   "paste": {
+    "glyph": "clip",
+    "cmd": {
+     "op": "paste"
+    },
+    "keys": [
+     "Ctrl+V"
+    ],
+    "native": true
+   },
+   "selectAll": {
+    "glyph": "blocks",
+    "cmd": {
+     "op": "selectAll"
+    },
+    "keys": [
+     "Ctrl+A"
+    ],
+    "native": true
+   },
+   "find": {
+    "glyph": "search",
+    "cmd": {
+     "find": "find"
+    },
+    "keys": [
+     "Ctrl+F"
+    ]
+   },
+   "replace": {
+    "glyph": "redo",
+    "cmd": {
+     "find": "replace"
+    },
+    "keys": [
+     "Ctrl+H"
+    ]
+   },
+   "findNext": {
+    "glyph": "arrow-right",
+    "cmd": {
+     "findNext": 1
+    },
+    "keys": [
+     "F3"
+    ]
+   },
+   "findPrev": {
+    "glyph": "step-back",
+    "cmd": {
+     "findNext": -1
+    },
+    "keys": [
+     "Shift+F3"
+    ]
+   },
+   "goto": {
+    "glyph": "route",
+    "cmd": {
+     "dialog": "goto"
+    },
+    "keys": [
+     "Ctrl+G"
+    ]
+   },
+   "comment": {
+    "glyph": "chat",
+    "cmd": {
+     "op": "comment"
+    },
+    "keys": [
+     "Ctrl+K Ctrl+C"
+    ]
+   },
+   "uncomment": {
+    "glyph": "statement",
+    "cmd": {
+     "op": "uncomment"
+    },
+    "keys": [
+     "Ctrl+K Ctrl+U"
+    ]
+   },
+   "indent": {
+    "glyph": "arrow-right",
+    "cmd": {
+     "op": "indent"
+    },
+    "keys": [
+     "Tab"
+    ],
+    "in": "editor"
+   },
+   "outdent": {
+    "glyph": "step-back",
+    "cmd": {
+     "op": "outdent"
+    },
+    "keys": [
+     "Shift+Tab"
+    ],
+    "in": "editor"
+   },
+   "upper": {
+    "glyph": "heading",
+    "cmd": {
+     "op": "upper"
+    },
+    "keys": [
+     "Ctrl+Shift+U"
+    ]
+   },
+   "lower": {
+    "glyph": "pilcrow",
+    "cmd": {
+     "op": "lower"
+    },
+    "keys": [
+     "Ctrl+Shift+L"
+    ]
+   },
+   "complete": {
+    "glyph": "wand",
+    "cmd": {
+     "suggest": true
+    },
+    "keys": [
+     "Ctrl+Space",
+     "Ctrl+J"
+    ],
+    "in": "editor"
+   },
+   "definition": {
+    "glyph": "external",
+    "cmd": {
+     "definition": true
+    },
+    "keys": [
+     "F12"
+    ],
+    "in": "editor"
+   },
+   "explorer": {
+    "glyph": "sidebar",
+    "cmd": {
+     "ui": {
+      "explorerHide": "toggle"
+     }
+    },
+    "keys": [
+     "F8"
+    ],
+    "on": "explorer"
+   },
+   "props": {
+    "glyph": "panel-right",
+    "cmd": {
+     "ui": {
+      "propsHide": "toggle"
+     }
+    },
+    "keys": [
+     "F4"
+    ],
+    "on": "props"
+   },
+   "pane": {
+    "glyph": "rows",
+    "cmd": {
+     "ui": {
+      "paneHide": "toggle"
+     }
+    },
+    "keys": [
+     "Ctrl+R"
+    ],
+    "on": "pane"
+   },
+   "paneMax": {
+    "glyph": "expand",
+    "cmd": {
+     "ui": {
+      "paneMax": "toggle"
+     }
+    },
+    "on": "paneMax",
+    "keys": []
+   },
+   "full": {
+    "glyph": "fit",
+    "cmd": {
+     "ui": {
+      "full": "toggle"
+     }
+    },
+    "keys": [
+     "Shift+Alt+Enter"
+    ],
+    "on": "full"
+   },
+   "wrap": {
+    "glyph": "pilcrow",
+    "cmd": {
+     "ui": {
+      "wrap": "toggle"
+     }
+    },
+    "on": "wrap",
+    "keys": []
+   },
+   "lines": {
+    "glyph": "list",
+    "cmd": {
+     "ui": {
+      "lines": "toggle"
+     }
+    },
+    "on": "lines",
+    "keys": []
+   },
+   "guides": {
+    "glyph": "info",
+    "cmd": {
+     "ui": {
+      "guides": "toggle"
+     }
+    },
+    "on": "guides",
+    "keys": []
+   },
+   "zoomIn": {
+    "glyph": "zoom-in",
+    "cmd": {
+     "ui": {
+      "zoom": "+"
+     }
+    },
+    "keys": [
+     "Ctrl+Shift+."
+    ]
+   },
+   "zoomOut": {
+    "glyph": "zoom-out",
+    "cmd": {
+     "ui": {
+      "zoom": "-"
+     }
+    },
+    "keys": [
+     "Ctrl+Shift+,"
+    ]
+   },
+   "zoomReset": {
+    "glyph": "equal",
+    "cmd": {
+     "ui": {
+      "zoom": "="
+     }
+    },
+    "keys": [
+     "Ctrl+0"
+    ]
+   },
+   "reset": {
+    "glyph": "layout",
+    "cmd": {
+     "ui": "reset"
+    },
+    "keys": []
+   },
+   "exec": {
+    "glyph": "play",
+    "cmd": {
+     "exec": true
+    },
+    "keys": [
+     "F5",
+     "Ctrl+E",
+     "Alt+X"
+    ]
+   },
+   "cancel": {
+    "glyph": "stop",
+    "cmd": {
+     "cancel": "$tab"
+    },
+    "keys": [
+     "Alt+Pause",
+     "Ctrl+Pause"
+    ]
+   },
+   "parse": {
+    "glyph": "check",
+    "cmd": {
+     "parse": true
+    },
+    "keys": [
+     "Ctrl+F5"
+    ]
+   },
+   "grid": {
+    "glyph": "rows",
+    "cmd": {
+     "ui": {
+      "to": "grid"
+     }
+    },
+    "keys": [
+     "Ctrl+D"
+    ],
+    "on": "grid"
+   },
+   "text": {
+    "glyph": "list",
+    "cmd": {
+     "ui": {
+      "to": "text"
+     }
+    },
+    "on": "text",
+    "keys": []
+   },
+   "file": {
+    "glyph": "file",
+    "cmd": {
+     "ui": {
+      "to": "file"
+     }
+    },
+    "keys": [
+     "Ctrl+Shift+F"
+    ],
+    "on": "file"
+   },
+   "db": {
+    "glyph": "database",
+    "cmd": {
+     "op": "db"
+    },
+    "keys": [
+     "Ctrl+U"
+    ]
+   },
+   "copyCells": {
+    "glyph": "copy",
+    "cmd": {
+     "copy": "cells",
+     "g": "$g"
+    },
+    "keys": [
+     "Ctrl+C"
+    ],
+    "in": "grid"
+   },
+   "copyHeaders": {
+    "glyph": "copy",
+    "cmd": {
+     "copy": "headers",
+     "g": "$g"
+    },
+    "keys": [
+     "Ctrl+Shift+C"
+    ],
+    "in": "grid"
+   },
+   "copyCsv": {
+    "glyph": "copy",
+    "cmd": {
+     "copy": "csv",
+     "g": "$g"
+    },
+    "keys": []
+   },
+   "copyJson": {
+    "glyph": "braces",
+    "cmd": {
+     "copy": "json",
+     "g": "$g"
+    },
+    "keys": []
+   },
+   "selectGrid": {
+    "glyph": "blocks",
+    "cmd": {
+     "pick": {
+      "g": "$g",
+      "all": true
+     }
+    },
+    "keys": [
+     "Ctrl+A"
+    ],
+    "in": "grid"
+   },
+   "saveCsv": {
+    "glyph": "download",
+    "cmd": {
+     "save": "csv",
+     "g": "$g"
+    },
+    "keys": []
+   },
+   "saveTxt": {
+    "glyph": "download",
+    "cmd": {
+     "save": "txt",
+     "g": "$g"
+    },
+    "keys": []
+   },
+   "saveJson": {
+    "glyph": "download",
+    "cmd": {
+     "save": "json",
+     "g": "$g"
+    },
+    "keys": []
+   },
+   "keys": {
+    "glyph": "keyboard",
+    "cmd": {
+     "dialog": "keys"
+    },
+    "keys": [
+     "F1"
+    ]
+   },
+   "modify": {
+    "glyph": "pencil",
+    "cmd": {
+     "obj": "$key"
+    },
+    "keys": []
+   },
+   "selectTop": {
+    "glyph": "rows",
+    "cmd": {
+     "script": "select",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "scriptExec": {
+    "glyph": "play",
+    "cmd": {
+     "script": "exec",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "scriptCreate": {
+    "glyph": "statement",
+    "cmd": {
+     "script": "create",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "scriptAlter": {
+    "glyph": "statement",
+    "cmd": {
+     "script": "alter",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "scriptCreateOrAlter": {
+    "glyph": "statement",
+    "cmd": {
+     "script": "createOrAlter",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "scriptDrop": {
+    "glyph": "trash",
+    "cmd": {
+     "script": "drop",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "scriptDropCreate": {
+    "glyph": "statement",
+    "cmd": {
+     "script": "dropCreate",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "copyName": {
+    "glyph": "copy",
+    "cmd": {
+     "copy": "name",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "copyScript": {
+    "glyph": "copy",
+    "cmd": {
+     "copy": "script",
+     "key": "$key"
+    },
+    "keys": []
+   },
+   "record": {
+    "glyph": "ledger",
+    "cmd": {
+     "recordNow": "$key"
+    },
+    "keys": []
+   },
+   "properties": {
+    "glyph": "panel-right",
+    "cmd": {
+     "props": "$key"
+    },
+    "keys": []
+   },
+   "refresh": {
+    "glyph": "refresh",
+    "cmd": {
+     "refresh": true
+    },
+    "keys": []
+   },
+   "collapse": {
+    "glyph": "collapse",
+    "cmd": {
+     "collapse": true
+    },
+    "keys": []
+   },
+   "copyTitle": {
+    "glyph": "copy",
+    "cmd": {
+     "copy": "title",
+     "tab": "$tab"
+    },
+    "keys": []
+   },
+   "copyMsg": {
+    "glyph": "copy",
+    "cmd": {
+     "copy": "msg",
+     "i": "$i"
+    },
+    "keys": []
+   },
+   "copyMsgs": {
+    "glyph": "copy",
+    "cmd": {
+     "copy": "msgs"
+    },
+    "keys": []
+   }
+  },
+  "menus": [
+   {
+    "id": "file",
+    "items": [
+     "new",
+     "open",
+     "save",
+     "-",
+     "close",
+     "closeOthers",
+     "closeAll"
+    ]
+   },
+   {
+    "id": "edit",
+    "items": [
+     "undo",
+     "redo",
+     "-",
+     "cut",
+     "copy",
+     "paste",
+     "selectAll",
+     "-",
+     "find",
+     "replace",
+     "findNext",
+     "findPrev",
+     "goto",
+     "-",
+     "comment",
+     "uncomment",
+     "indent",
+     "outdent",
+     "upper",
+     "lower",
+     "-",
+     "complete",
+     "definition"
+    ]
+   },
+   {
+    "id": "view",
+    "items": [
+     "explorer",
+     "props",
+     "pane",
+     "paneMax",
+     "-",
+     "full",
+     "wrap",
+     "lines",
+     "guides",
+     "-",
+     "zoomIn",
+     "zoomOut",
+     "zoomReset",
+     "-",
+     "reset"
+    ]
+   },
+   {
+    "id": "query",
+    "items": [
+     "exec",
+     "cancel",
+     "parse",
+     "-",
+     "grid",
+     "text",
+     "file",
+     "-",
+     "db"
+    ]
+   },
+   {
+    "id": "results",
+    "items": [
+     "copyCells",
+     "copyHeaders",
+     "copyCsv",
+     "copyJson",
+     "selectGrid",
+     "-",
+     "saveCsv",
+     "saveTxt",
+     "saveJson"
+    ]
+   },
+   {
+    "id": "window",
+    "items": [
+     "@tabs",
+     "-",
+     "closeOthers",
+     "closeAll",
+     "-",
+     "reset"
+    ]
+   },
+   {
+    "id": "help",
+    "items": [
+     "keys"
+    ]
+   }
+  ],
+  "toolbar": [
+   "new",
+   "open",
+   "save",
+   "|",
+   "@db",
+   "|",
+   "@exec",
+   "parse",
+   "|",
+   "comment",
+   "uncomment",
+   "outdent",
+   "indent",
+   "|",
+   "grid",
+   "text",
+   "file",
+   "|",
+   "find",
+   "|",
+   "explorer",
+   "props",
+   "pane",
+   "full"
+  ],
+  "context": {
+   "obj": [
+    {
+     "id": "modify",
+     "types": [
+      "P",
+      "FN",
+      "IF",
+      "TF",
+      "V",
+      "TR"
+     ]
+    },
+    {
+     "id": "selectTop",
+     "types": [
+      "U"
+     ]
+    },
+    {
+     "id": "scriptExec",
+     "types": [
+      "P"
+     ]
+    },
+    "-",
+    {
+     "id": "scriptCreate",
+     "types": [
+      "P",
+      "FN",
+      "IF",
+      "TF",
+      "V",
+      "TR"
+     ]
+    },
+    {
+     "id": "scriptAlter",
+     "types": [
+      "P",
+      "FN",
+      "IF",
+      "TF",
+      "V",
+      "TR"
+     ]
+    },
+    {
+     "id": "scriptCreateOrAlter",
+     "types": [
+      "P",
+      "FN",
+      "IF",
+      "TF",
+      "V",
+      "TR"
+     ]
+    },
+    {
+     "id": "scriptDrop"
+    },
+    {
+     "id": "scriptDropCreate",
+     "types": [
+      "P",
+      "FN",
+      "IF",
+      "TF",
+      "V",
+      "TR"
+     ]
+    },
+    "-",
+    {
+     "id": "copyName"
+    },
+    {
+     "id": "copyScript",
+     "types": [
+      "P",
+      "FN",
+      "IF",
+      "TF",
+      "V",
+      "TR"
+     ]
+    },
+    "-",
+    {
+     "id": "record",
+     "drift": true
+    },
+    {
+     "id": "properties"
+    },
+    {
+     "id": "refresh"
+    }
+   ],
+   "tab": [
+    {
+     "id": "save"
+    },
+    "-",
+    {
+     "id": "close"
+    },
+    {
+     "id": "closeOthers"
+    },
+    {
+     "id": "closeAll"
+    },
+    "-",
+    {
+     "id": "copyTitle"
+    }
+   ],
+   "editor": [
+    {
+     "id": "exec"
+    },
+    {
+     "id": "parse"
+    },
+    "-",
+    {
+     "id": "cut"
+    },
+    {
+     "id": "copy"
+    },
+    {
+     "id": "paste"
+    },
+    "-",
+    {
+     "id": "comment"
+    },
+    {
+     "id": "uncomment"
+    },
+    "-",
+    {
+     "id": "definition"
+    },
+    {
+     "id": "complete"
+    },
+    "-",
+    {
+     "id": "find"
+    },
+    {
+     "id": "goto"
+    }
+   ],
+   "grid": [
+    {
+     "id": "copyCells"
+    },
+    {
+     "id": "copyHeaders"
+    },
+    {
+     "id": "copyCsv"
+    },
+    {
+     "id": "copyJson"
+    },
+    "-",
+    {
+     "id": "selectGrid"
+    },
+    "-",
+    {
+     "id": "saveCsv"
+    },
+    {
+     "id": "saveTxt"
+    },
+    {
+     "id": "saveJson"
+    }
+   ],
+   "msg": [
+    {
+     "id": "copyMsg"
+    },
+    {
+     "id": "copyMsgs"
+    }
+   ]
+  },
+  "gridBar": [
+   "copyCells",
+   "copyHeaders",
+   "copyJson",
+   "saveCsv",
+   "saveJson"
+  ],
+  "explorerBar": [
+   "refresh",
+   "collapse",
+   "explorer"
+  ],
+  "formats": {
+   "csv": {
+    "type": "text/csv",
+    "sep": ",",
+    "quote": true
+   },
+   "txt": {
+    "type": "text/plain",
+    "sep": "\t",
+    "quote": false
+   },
+   "json": {
+    "type": "application/json"
+   },
+   "rpt": {
+    "type": "text/plain"
+   },
+   "sql": {
+    "type": "text/plain"
+   }
+  },
+  "worded": [
+   "new"
   ]
  }
 }

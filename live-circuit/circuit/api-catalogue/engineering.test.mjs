@@ -17,7 +17,7 @@ import { initial, step, view } from './js/app.js';
 import { applyChange, objectOf, objectsOf, preflightOf, revisionsOf, stageChange, changeOf } from './js/engineering.js';
 import { commandOf, engineeringParts, engineeringRead, readsOf, routeOf } from './js/engineering-of.js';
 import { admissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './js/engineering-runs.js';
-import { execRequestOf, tabOf } from './js/sql.js';
+import { cancelRequestOf, execRequestOf, tabOf } from './js/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
@@ -275,8 +275,15 @@ function sqlOpen() {
 }
 
 test('F5\'s answer is folded in as execute-estate-sql answers it: SQL Server\'s messages, a SELECT\'s rows, each object read back by its digest and recorded', () => {
-  const { D, S, key } = sqlOpen();
+  const { D, S: S0, key } = sqlOpen();
+  const S = step(S0, { form: { sql: `${tabOf(S0).text}
+GO
+SELECT name, type FROM sys.objects
+GO
+SELECT * FROM analysis.nothing
+` } }, D);
   const o = objectOf(S, D, key), q = execRequestOf(S, D), run = '11111111-2222-4333-8444-555555555555';
+  assert.equal(q.request.batches.length, 3, 'the batches between GO lines are not sent each as its own');
   const after = 'e'.repeat(64), changeId = '33333333-4444-4555-8666-777777777777';
   const answer = {
     contractId: 'execute-estate-sql-result.v1', status: 'BATCH_FAILED', code: null, database: 'estate', completedAt: '2026-12-09T10:00:00Z',
@@ -289,11 +296,15 @@ test('F5\'s answer is folded in as execute-estate-sql answers it: SQL Server\'s 
   assert.deepEqual(departs('execute-estate-sql-result.v1', answer), []);
   const r = ranOf(D, q, { runId: run, output: answer }, '2026-12-09T10:00:00Z', 900);
   assert.equal(r.ok, true, 'a failed batch is SQL Server\'s answer, not a refusal');
-  const S1 = step(S, { exec: true, tabId: tabOf(S).id, whole: tabOf(S).text, batches: [...q.request.batches, 'SELECT name, type FROM sys.objects', 'SELECT * FROM analysis.nothing'], ran: r }, D);
+  const Sr = step(S, { exec: true, live: true }, D);
+  assert(tabOf(Sr).run?.live, 'F5 did not start the run');
+  assert.equal(objectOf(step(Sr, { tick: 60000 }, D), D, key).digest, o.digest, 'the clock ran a live query by itself');
+  const S1 = step(Sr, { executed: tabOf(S).id, ran: r }, D);
+  assert.equal(tabOf(S1).run, null, 'the answer did not end the run');
   assert.equal(objectOf(S1, D, key).digest, after, 'the object is not at the digest it was read back with');
   assert.deepEqual([S1.X.record.at(-1)[0], ...S1.X.record.at(-1)[7][0].slice(2)], [changeId, o.digest, after], 'the record does not keep the change the run recorded');
   const out = tabOf(S1).out;
-  assert.deepEqual(out.grids, [{ cols: ['name', 'type'], rows: [['finance_position_analysis_step', 'P'], ['NULL', 'V']] }]);
+  assert.deepEqual(out.grids, [{ cols: ['name', 'type'], rows: [['finance_position_analysis_step', 'P'], [null, 'V']] }]);
   assert(out.msgs.some((m) => m.sev === 'error' && m.text.includes('Msg 208')), 'SQL Server\'s error is not drawn');
   assert(out.msgs.some((m) => m.sev === 'ok' && m.text.includes(after.slice(0, 12))), 'the read-back digest is not said');
   assert.equal(S1.Q.pane, 'results');
@@ -308,7 +319,8 @@ test('F5 with execute-estate-sql not published says so once on its message, as n
   const q = execRequestOf(S, D);
   for (const code of A.commands.absent) {
     const r = ranOf(D, q, { code }, '2026-12-09T10:00:00Z', 40);
-    const S1 = step(S, { exec: true, tabId: tabOf(S).id, whole: tabOf(S).text, batches: q.request.batches, ran: r }, D);
+    const S1 = step(step(S, { exec: true, live: true }, D), { executed: tabOf(S).id, ran: r }, D);
+    assert.equal(tabOf(S1).out.state, 'unavailable', 'the status bar does not say it is not available yet');
     assert.equal(objectOf(S1, D, key).digest, objectOf(S, D, key).digest, 'an unpublished command changed the object');
     assert.equal(S1.X.record.length, S.X.record.length, 'an unpublished command was recorded');
     const m = tabOf(S1).out.msgs[0];
@@ -320,9 +332,53 @@ test('F5 with execute-estate-sql not published says so once on its message, as n
     assert(html.includes('Not published yet · execute-estate-sql'), 'the need is not drawn on the message');
     assert(!html.includes('backend must add'), "a command the catalogue publishes is drawn as the backend's to add");
   }
-  const failed = step(S, { exec: true, tabId: tabOf(S).id, whole: tabOf(S).text, batches: q.request.batches, ran: ranOf(D, q, { runId: '11111111-2222-4333-8444-555555555555', code: 'RUN_FAILED' }, '2026-12-09T10:00:00Z', 40) }, D);
+  const failed = step(step(S, { exec: true, live: true }, D), { executed: tabOf(S).id, ran: ranOf(D, q, { runId: '11111111-2222-4333-8444-555555555555', code: 'RUN_FAILED' }, '2026-12-09T10:00:00Z', 40) }, D);
   assert.equal(tabOf(failed).out.msgs[0].sev, 'error');
   assert.equal(objectOf(failed, D, key).digest, objectOf(S, D, key).digest);
+});
+
+test('the square sends cancel-estate-sql for the run F5 admitted: not published, the query runs on and says so; sent, its answer says what completed', () => {
+  const { D, S } = sqlOpen();
+  const id = tabOf(S).id, run = '11111111-2222-4333-8444-555555555555';
+  const Sr = step(S, { exec: true, live: true }, D);
+  assert.equal(cancelRequestOf(Sr), null, 'a cancel was asked before the run had an ID');
+  assert.deepEqual(tabOf(step(Sr, { cancel: id }, D)), tabOf(Sr), 'a cancel with no answer changed the run');
+  const St = step(Sr, { running: { tab: id, runId: run } }, D);
+  const cq = cancelRequestOf(St);
+  assert.deepEqual(cq, { command: 'cancel-estate-sql', request: { runId: run } });
+  assert.deepEqual(departs('cancel-estate-sql-request.v1', cq.request), []);
+  for (const code of A.commands.absent) {
+    const S1 = step(St, { cancel: id, ran: ranOf(D, cq, { code }, '2026-12-09T10:00:00Z', 40) }, D);
+    assert(tabOf(S1).run?.live, 'an unpublished cancel stopped the run');
+    const m = tabOf(S1).out.msgs.at(-1);
+    assert.equal(m.need, 'sql-cancel');
+    assert.equal(m.text, `cancel-estate-sql is not available yet: ${A.commands.commands.find((/** @type {any} */ c) => c.id === 'cancel-estate-sql').why}`);
+    const html = view(S1, D);
+    assert(html.includes('Not published yet · cancel-estate-sql'), 'the need is not drawn on the message');
+    assert(!bad.test(html), `the screen draws ${bad.exec(html)?.[0]}`);
+  }
+  const answer = { contractId: 'cancel-estate-sql-result.v1', status: 'CANCELED', code: null, runId: run };
+  assert.deepEqual(departs('cancel-estate-sql-result.v1', answer), []);
+  const sent = ranOf(D, cq, { runId: '22222222-2222-4333-8444-555555555555', output: answer }, '2026-12-09T10:00:00Z', 40);
+  assert.equal(sent.ok, true, 'a cancel that answered CANCELED is not done');
+  const S2 = step(St, { cancel: id, ran: sent }, D);
+  assert(tabOf(S2).run?.live, 'the cancel ended the run before its own answer');
+  assert.equal(tabOf(S2).out.msgs.at(-1).sev, 'info');
+  assert(tabOf(S2).out.msgs.at(-1).text.includes(run.slice(0, 8)), 'the cancel does not name the run it was sent to');
+});
+
+test('Parse sends nothing: execute-estate-sql does not compile without running yet, so it says so and nothing ran', () => {
+  const { D, S, key } = sqlOpen();
+  const S1 = step(S, { parse: true, live: true }, D);
+  const out = tabOf(S1).out;
+  assert(!tabOf(S1).run, 'Parse started a run');
+  assert.equal(out.state, 'unavailable');
+  assert.deepEqual(out.msgs.map((m) => [m.sev, m.need, m.text]), [['need', 'sql-parse', D.surface.sql.msg.parseNotYet]]);
+  assert.equal(objectOf(S1, D, key).digest, objectOf(S, D, key).digest);
+  assert.equal(S1.X.record.length, S.X.record.length);
+  const html = view(S1, D);
+  assert(html.includes(D.surface.sql.status.unavailable), 'the status bar does not say it is not available yet');
+  assert(!bad.test(html), `the screen draws ${bad.exec(html)?.[0]}`);
 });
 
 test('SQL with nothing read: the SQL button opens it from anywhere, each database says what it reads, and an object\'s tab whose source is not read says why', () => {
