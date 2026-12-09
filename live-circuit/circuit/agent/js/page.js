@@ -11,6 +11,9 @@
  * approval, Stop, Resume, taking back a queued message, a file), each the catalogue command data/commands.json names, its request whole.
  * A command the catalogue does not publish yet is said, with what follows, and a message that was not sent stays in the composer.
  *
+ * A line about an attached code file opens onto its program, read from the output of the run its object names (contracts/program.schema.json)
+ * once that line is opened or shown, and drawn with Maintenance's engine, loaded only then. A read only: it admits nothing.
+ *
  * The page keeps nothing of a conversation. This device keeps only its own screen of each: which lines are open, the anchor, whether it
  * follows the latest, the draft and the attachment's name (localStorage sfx.agent.screen.<id>), so leaving for Explorer or Maintenance
  * and coming back, or a reload, lands where it was.
@@ -21,7 +24,7 @@ import { morph } from '../../workbench/js/morph.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed } from './app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, programsWanted, programReading, programRead, programFailed } from './app.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation';
@@ -44,7 +47,7 @@ surface.innerHTML = '<div class="ca-root" aria-busy="true"></div>';
 shell.page.append(surface);
 theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; themed(); });
 /** A run's circuits are drawn in Maintenance's styles, which take the shell's theme on their own surface. */
-function themed() { for (const el of surface.querySelectorAll('.ca-circuit')) /** @type {HTMLElement} */ (el).dataset.theme = surface.dataset.theme ?? 'dark'; }
+function themed() { for (const el of surface.querySelectorAll('.ca-circuit, .ca-bp')) /** @type {HTMLElement} */ (el).dataset.theme = surface.dataset.theme ?? 'dark'; }
 const root = /** @type {HTMLElement} */ (surface.querySelector('.ca-root'));
 
 let S = initial(at, keptScreen(at), Date.now());
@@ -90,7 +93,7 @@ function draw() {
   const view$ = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
   const anchorEl = !S.screen.follow && S.screen.anchor ? root.querySelector(`[data-t="d:${CSS.escape(S.screen.anchor)}"]`) : null;
   const before = anchorEl?.getBoundingClientRect().top ?? null;
-  morph(root, view(S, W));
+  morph(root, view(S, cm ? { ...W, cm } : W));
   root.removeAttribute('aria-busy');
   const v = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
   if (v) {
@@ -111,6 +114,40 @@ function draw() {
   // A run's circuits the person opened, read once each, after this drawing.
   const wanted = circuitsWanted(S);
   if (wanted.length) queueMicrotask(() => { for (const run of wanted) void readCircuits(run); });
+  // The programs a line about an attached code file opened or shows, each read once.
+  const programs = programsWanted(S);
+  if (programs.length) queueMicrotask(() => { for (const run of programs) void readProgram(run); });
+}
+
+// ------------------------------------------------------------------ an attached code file's program, in the conversation
+
+/** The console's emblem art by subject ID (console/registry.json emblems), read once for every circuit the page draws. @type {Promise<Record<string, string>> | null} */
+let emblemArt = null;
+const emblemsRead = () => (emblemArt ??= fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({})));
+
+/** Maintenance's engine as a program's circuit is drawn with it (program.js engineOf), once a program is first read. @type {any} */
+let cm = null;
+/** @type {Promise<any> | null} */
+let programEngine = null;
+/**
+ * A program, read from the output of the run a line's object names and held to its contract; Maintenance's engine is loaded beside the
+ * first. A read only: it admits nothing. @param {string} run
+ */
+async function readProgram(run) {
+  if (S.programs[run]) return;
+  S = programReading(S, run); draw();
+  programEngine ??= Promise.all([import('./program.js'), import('../../workbench/js/layout.js'), import('../../workbench/js/draw.js'),
+    import('../../workbench/js/lights.js'), import('../../workbench/js/data.js'), emblemsRead()])
+    .then(([p, l, d, li, data, emblems]) => p.engineOf(data.W, { layoutCircuit: l.layoutCircuit, drawCircuit: d.drawCircuit, routeOf: li.routeOf, lightsOf: li.lightsOf, emblems }));
+  const [engineLoaded, r] = await Promise.all([programEngine.catch(() => null), call(`/workspace/runs/${encodeURIComponent(run)}/output`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }))]);
+  if (!S.programs[run]) return;
+  if (!engineLoaded) { programEngine = null; S = programFailed(S, run, 'ENGINE_UNAVAILABLE'); return draw(); }
+  cm = engineLoaded;
+  if (r.status !== 200) { S = programFailed(S, run, failureOf(r).code); return draw(); }
+  const doc = r.body && typeof r.body === 'object' && 'output' in r.body ? r.body.output : r.body;
+  const h = held('contracts/program.schema.json', doc);
+  S = h.ok ? programRead(S, run, doc) : programFailed(S, run, h.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT');
+  draw();
 }
 
 // ------------------------------------------------------------------ a turn's run on its circuits, in the conversation
@@ -144,8 +181,7 @@ async function readCircuits(run) {
   const mine = ++asks;
   circuitAsks.set(run, mine);
   S = circuitReading(S, run); draw();
-  engine ??= Promise.all([import('../../workbench/js/run-circuits.js'), import('../../workbench/js/reads.js'), import('../../workbench/js/data.js'),
-    fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({}))])
+  engine ??= Promise.all([import('../../workbench/js/run-circuits.js'), import('../../workbench/js/reads.js'), import('../../workbench/js/data.js'), emblemsRead()])
     .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), W: data.W, emblems }));
   try {
     const e = await engine;
@@ -305,15 +341,23 @@ async function follow(restart = false) {
       if (f.state === 'absent') return;
       throw new Error(f.code);
     }
-    S = linked(S); wait = LOOK.stream.retry; draw();
+    if (S.link.state !== 'live') { S = linked(S); draw(); }
+    wait = LOOK.stream.retry;
+    /** @type {number | null} */
+    let again = null;
     await readEventStream(response, (kind, data, eventId) => {
       const ev = { event: kind, id: eventId ?? '', data };
       // An occurrence that departs from the stream's contract, or carries a line or turn that departs from the conversation's, is not drawn.
       if (!held('contracts/stream.schema.json', ev).ok || !partHeld(ev)) return;
       S = apply({ ...S, now: Date.now() }, ev);
       draw();
-    });
-    throw new Error('STREAM_ENDED');
+    }, { retry: (ms) => { again = ms; } });
+    // A stream that named its reconnection time and then closed is followed again after it, from the last ID it sent: it is still live
+    // (server-sent events). One that closed without naming it dropped.
+    if (again === null || mine.signal.aborted || streaming !== mine) throw new Error('STREAM_ENDED');
+    const after = Math.min(Math.max(again, LOOK.stream.least), LOOK.stream.most);
+    setTimeout(() => { if (streaming === mine) void follow(); }, after);
+    return;
   } catch {
     if (mine.signal.aborted || streaming !== mine) return;
     S = lost({ ...S, now: Date.now() }); draw();

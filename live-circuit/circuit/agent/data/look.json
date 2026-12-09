@@ -6,6 +6,7 @@
  },
  "stream": {
   "retry": 1000,
+  "least": 1000,
   "most": 30000
  },
  "circuit": {

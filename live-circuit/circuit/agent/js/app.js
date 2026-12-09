@@ -24,7 +24,14 @@
  *   whenOf(S) / keyCmd(S, W, key, where)   the states a key binding asks for, and the binding a key sends
  *   observe(html)                   the facts a rendered screen shows, measured on the markup
  *   transcriptOf(S, W)              the open conversation as words, every detail closed: what Export downloads
+ *   programsWanted(S)               the runs whose output is a program a line about an attached code file names, opened or shown and not
+ *                                   read yet; programReading / programRead / programFailed: each as its read goes
+ *
+ * Code is drawn in colour (js/syntax.js): a fenced block in a line's words, and everything a line about an attached code file opens onto
+ * (js/program.js), which W.cm, Maintenance's engine, draws once the page has loaded it.
  */
+import { wordsOf } from './syntax.js';
+import { PROGRAM_KINDS, programNode } from './program.js';
 
 /** @param {any} s */
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -58,9 +65,34 @@ export function initial(at = null, screen = null, now = 0) {
     refused: /** @type {any} */ (null),
     /** Each run's circuits as the page read them, by run, once the person opened a turn's: { state: reading | drawn | refused, svg, reading, code }. */
     circuits: /** @type {Record<string, any>} */ ({}),
+    /** Each program a line about an attached code file names, by the run whose output it is: { state: reading | read | refused, doc, code }. */
+    programs: /** @type {Record<string, any>} */ ({}),
     now,
   };
 }
+
+/**
+ * The programs the screen needs and has not asked for: each named by a line about an attached code file that is open, or that shows its
+ * object without being opened, or by an open member of a group. Asked for once each.
+ * @param {any} S
+ */
+export function programsWanted(S) {
+  const open = new Set(S.screen.open), runs = [];
+  for (const t of S.conv?.turns ?? []) {
+    for (const l of t.lines) {
+      const key = `${t.turnId}/${l.lineId}`;
+      const named = [[l.object, l.kind === 'show' || open.has(key)], ...(l.members ?? []).map((/** @type {any} */ m, /** @type {number} */ i) => [m.object, open.has(key) && open.has(`${key}/m${i}`)])];
+      for (const [o, on] of named) if (on && o && PROGRAM_KINDS.has(o.kind) && o.program && !S.programs[o.program]) runs.push(o.program);
+    }
+  }
+  return [...new Set(runs)];
+}
+/** A program asked for. @param {any} S @param {string} run */
+export const programReading = (S, run) => ({ ...S, programs: { ...S.programs, [run]: { state: 'reading', doc: null, code: null } } });
+/** A program its run's output answered, held to contracts/program.schema.json. @param {any} S @param {string} run @param {any} doc */
+export const programRead = (S, run, doc) => ({ ...S, programs: { ...S.programs, [run]: { state: 'read', doc, code: null } } });
+/** A program that could not be read, with why. @param {any} S @param {string} run @param {string} code */
+export const programFailed = (S, run, code) => ({ ...S, programs: { ...S.programs, [run]: { state: 'refused', doc: null, code } } });
 
 /** The run a read turn was worked in, as its lines name it. @param {any} t */
 const runOfTurn = (t) => t.lines.find((/** @type {any} */ l) => typeof l.run === 'string' && l.run)?.run ?? null;
@@ -255,8 +287,9 @@ export function step(S, c, W) {
     }) };
   }
   if (c.latest) return { S: withScreen(S, (s) => ({ ...s, follow: true, anchor: null })) };
-  // A run's circuits read again on the person's word.
+  // A run's circuits, or a program that could not be read, read again on the person's word.
   if (c.redraw) return { S: { ...S, circuits: Object.fromEntries(Object.entries(S.circuits).filter(([k]) => k !== String(c.redraw))) } };
+  if (c.reread) return { S: { ...S, programs: Object.fromEntries(Object.entries(S.programs).filter(([k]) => k !== String(c.reread))) } };
   if (c.follow != null) return { S: withScreen(S, (s) => (s.follow === !!c.follow ? s : { ...s, follow: !!c.follow, anchor: c.follow ? null : s.anchor })) };
   if (c.stop) {
     const t = lastOf(S);
@@ -288,6 +321,9 @@ function occurrencesOf(t) {
   const steers = t.steers.map((/** @type {any} */ s) => ({ kind: 'steer', key: s.messageId, at: s.sent, words: s.text, taken: s.taken, object: null, run: null }));
   return [...lines, ...steers].map((e, i) => ({ e, i })).sort((a, b) => a.e.at - b.e.at || (a.e.kind === 'steer' ? 1 : 0) - (b.e.kind === 'steer' ? 1 : 0) || a.i - b.i).map(({ e }) => e);
 }
+
+/** Words that hold a fenced block of code (```name … ```), drawn in colour (js/syntax.js wordsOf). */
+const FENCE = /^```[^\n`]*\n[\s\S]*?^```[ \t]*$/m;
 
 /** What a finish says, in order, each with its glyph. @type {[string, string][]} */
 const DONE = [['changed', 'check-circle'], ['checked', 'checklist'], ['open', 'question']];
@@ -442,11 +478,34 @@ const kv = (rows) => `<dl class="ca-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</d
 const runLink = (W, run) => `<a class="ca-run" href="/circuit/explorer?run=${esc(encodeURIComponent(run))}" data-t="run:${esc(run)}">${icon('replay')}<span>${esc(fill(W.surface.inspect.openRun, { run: run.slice(0, 8) }))}</span></a>`;
 
 /**
+ * A node drawn with the relations the person has opened, and only those: each closed relation is its summary alone (the design's
+ * js/inspect.js drawNode). @param {any} node @param {string} key @param {Set<string>} open @returns {string}
+ */
+function drawNode(node, key, open) {
+  return `${node.body}${node.more.map((/** @type {any} */ r) => { const k = `${key}/${r.id}`, on = open.has(k); return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(r.word)}</span>`, on ? drawNode(r.node(), k, open) : '', on, 'ca-rel'); }).join('')}`;
+}
+
+/**
+ * What a line about an attached code file opens onto: the part of its program the line names, read from the output of the run the object
+ * names, drawn once that is read and Maintenance's engine is loaded (W.cm). @param {any} S @param {any} W @param {any} t the line's turn
+ * @param {any} o @param {string} key @param {Set<string>} open
+ */
+function programInside(S, W, t, o, key, open) {
+  const Pw = W.surface.program, pr = S.programs[o.program];
+  if (pr?.state === 'refused') return `<p class="ca-p ca-quiet" role="status">${esc(fill(Pw.refused, { code: pr.code ?? '' }))}</p><p class="ca-circuit-to">${btn(`reread:${key}`, { reread: o.program }, `${icon('refresh', 'wb-i-xs')}<span>${esc(W.surface.circuit.again)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</p>`;
+  if (pr?.state !== 'read' || !W.cm) return `<p class="ca-p ca-quiet" role="status">${esc(Pw.reading)}</p>`;
+  const node = programNode(o, { P: pr.doc, L: W.languages.languages, W, cm: W.cm, turn: t });
+  return node ? drawNode(node, key, open) : `<p class="ca-p ca-quiet">${esc(W.surface.inspect.nothing)}</p>`;
+}
+
+/**
  * What a line opens onto, one level at a time: the object it names by identity, revision and digest, and the run whose evidence it rests
  * on, which opens in Explorer. The declaration at that revision is read by its digest with read-declaration, which the catalogue does not
- * publish yet, and says so when it is opened. @param {any} W @param {any} e @param {string} key @param {Set<string>} open
+ * publish yet, and says so when it is opened. A part of an attached code file opens onto its program instead.
+ * @param {any} S @param {any} W @param {any} t @param {any} e @param {string} key @param {Set<string>} open
  */
-function insideOf(W, e, key, open) {
+function insideOf(S, W, t, e, key, open) {
+  if (e.object && PROGRAM_KINDS.has(e.object.kind) && e.object.program) return programInside(S, W, t, e.object, key, open);
   const I = W.surface.inspect, T = W.surface.thread, o = e.object, parts = [];
   if (o) {
     parts.push(kv([[I.kind, o.kind], [I.id, o.id], ...(o.revision != null ? [[I.revision, fill(T.revision, { n: o.revision })]] : []), ...(o.digest ? [[I.digest, o.digest]] : [])].map(([k, v]) => [String(k), String(v)])));
@@ -466,17 +525,18 @@ function entryHtml(S, W, t, v, answered) {
   const rev = v.revision != null ? `<span class="ca-rev" data-rev="${v.revision}">${esc(fill(T.revision, { n: v.revision }))}</span>` : '';
   const before = v.before ? ' data-before="1"' : '';
   const tag = `data-entry="${esc(v.key)}"`;
-  const inner = () => insideOf(W, e, v.key, open);
+  const inner = () => insideOf(S, W, t, e, v.key, open);
   switch (v.kind) {
     case 'say':
-      if (!v.inspectable) return `<p class="ca-say" ${tag}${before}>${esc(v.words)}</p>`;
+      // Words with a fenced block draw it in colour, in the profile its fence names.
+      if (!v.inspectable) return FENCE.test(v.words) ? `<div class="ca-words" ${tag}${before}>${wordsOf(W.languages.languages, v.words)}</div>` : `<p class="ca-say" ${tag}${before}>${esc(v.words)}</p>`;
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `<span class="ca-prose">${esc(v.words)}</span>${icon('chev-right', 'wb-i-xs ca-chev')}`, v.open ? inner() : '', v.open, 'ca-say-d')}</div>`;
     case 'did':
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span>${rev}`, v.open ? inner() : '', v.open, 'ca-did')}</div>`;
     case 'group': {
       const members = v.open ? e.members.map((/** @type {any} */ m, /** @type {number} */ i) => {
         const k = `${v.key}/m${i}`;
-        return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(m.words)}</span>`, open.has(k) ? insideOf(W, m, k, open) : '', open.has(k), 'ca-did');
+        return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(m.words)}</span>`, open.has(k) ? insideOf(S, W, t, m, k, open) : '', open.has(k), 'ca-did');
       }).join('') : '';
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span><span class="ca-count">${e.members.length}</span>`, members, v.open, 'ca-did ca-group')}</div>`;
     }
@@ -489,7 +549,7 @@ function entryHtml(S, W, t, v, answered) {
       return `<div class="ca-decision" ${tag}><p class="ca-say">${esc(v.words)}</p><p class="ca-consequence">${icon('info', 'wb-i-xs')}<span>${esc(e.consequence)}</span></p><div class="ca-decide">${btn(`approve:${v.key}`, cmd, `${icon('check', 'wb-i-xs')}<span>${esc(e.approve.word)}</span><span class="ca-rev">${esc(e.approve.revision)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', answered || !!S.pending)}<span class="ca-quiet">${esc(answered ? T.answered : T.approveOr)}</span></div></div>`;
     }
     case 'done':
-      return `<div class="ca-done" ${tag}>${v.words ? `<p class="ca-say">${esc(v.words)}</p>` : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
+      return `<div class="ca-done" ${tag}>${v.words ? (FENCE.test(v.words) ? wordsOf(W.languages.languages, v.words) : `<p class="ca-say">${esc(v.words)}</p>`) : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
     case 'show':
       return `<div class="ca-show" ${tag}><p class="ca-say">${esc(v.words)}</p>${inner()}</div>`;
     case 'ack':
@@ -527,10 +587,10 @@ function circuitHtml(S, W, tv) {
   return `<div class="ca-turn-run">${disclose(key, summary, inside, K.open, 'ca-did ca-circuit-d')}${runLink(W, tv.run)}</div>`;
 }
 
-/** The composer's menu: a file from this computer. @param {any} W */
+/** The composer's menu: a file from this computer, of the kinds the composer takes (surface.json composer.accept). @param {any} W */
 function plusMenu(W) {
   const C = W.surface.composer;
-  return `<div class="wb-pop wb-pop-wide ca-pop" role="menu"><p class="wb-mlabel">${esc(C.attach)}</p><label class="wb-mi ca-local">${icon('file', 'wb-i-sm')}<span class="wb-mi-text">${esc(C.local)}<small>${esc(C.localSub)}</small></span><input type="file" data-t="input:file" accept=".json,.md,.txt,.feature" hidden></label></div>`;
+  return `<div class="wb-pop wb-pop-wide ca-pop" role="menu"><p class="wb-mlabel">${esc(C.attach)}</p><label class="wb-mi ca-local">${icon('file', 'wb-i-sm')}<span class="wb-mi-text">${esc(C.local)}<small>${esc(C.localSub)}</small></span><input type="file" data-t="input:file" accept="${esc(C.accept.join(','))}" hidden></label></div>`;
 }
 
 /** The dock: the way back to the latest, what's queued, and the composer. @param {any} W @param {any} V */

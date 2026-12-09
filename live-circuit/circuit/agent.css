@@ -216,7 +216,51 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .ca-p{margin: 6px 0; font-size: 14px; line-height: 1.6;}
 .ca-warn{color: var(--gold);}
 .ca-quiet{color: var(--muted); font-size: 13px;}
-.ca-code{font: 12.5px/1.6 var(--mono); overflow: auto; padding: 10px 12px; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; max-height: 340px;}
+/* Code in colour (js/syntax.js): every block and value of code or JSON is the app's editor's own, from sfx-website
+   public/css/workbench-learning.css: its tokens in the editor's palette (wb-ls-syn-<role>), its lines (wb-ls-line, wb-ls-num,
+   wb-ls-text), the indentation guides at the language's tab stops and a long line hung under its own indentation. Only the block's
+   frame is the conversation's. */
+.ca-code{font: 12.5px/1.7 var(--mono); color: var(--text); overflow: auto; padding: 8px 12px; margin: 6px 0; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; max-height: 340px; scrollbar-width: thin;}
+.ca-code > code{font: inherit; color: inherit;}
+.ca-code .ca-cl,.ca-code .ca-cl > .wb-ls-text{display: block;}
+.ca-code .ca-cl{white-space: pre-wrap;}
+.ca-code .wb-ls-num{user-select: none;}
+.ca-json{font: 12px/1.6 var(--mono); color: var(--text); overflow-wrap: anywhere;}
+.ca-trace code.ca-json,.ca-p code.ca-json{font-size: 12px; color: var(--text);}
+.ca-code .ca-cl.ca-del{background: color-mix(in srgb, var(--danger) 12%, transparent); box-shadow: inset 2px 0 0 var(--danger);}
+.ca-code .ca-cl.ca-add{background: color-mix(in srgb, var(--green) 12%, transparent); box-shadow: inset 2px 0 0 var(--green);}
+/* workbench-learning.css */
+.wb-ls-line{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:12px}
+.wb-ls-num{min-width:3ch;text-align:right;color:var(--muted-2)}
+.wb-ls-text{--wb-ls-in:0ch;--wb-ls-tab:4;tab-size:var(--wb-ls-tab);min-height:1.7em;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--wb-ls-in) + 4ch);text-indent:calc(-1 * (var(--wb-ls-in) + 4ch))}
+.wb-ls-tab-2{--wb-ls-tab:2}
+.wb-ls-tab-4{--wb-ls-tab:4}
+.wb-ls-indent{background:repeating-linear-gradient(to right,var(--line-2) 0 1px,transparent 1px calc(var(--wb-ls-tab) * 1ch))}
+.wb-ls-syn-keyword{color:var(--accent-light)}
+.wb-ls-syn-branch{color:var(--orchid)}
+.wb-ls-syn-type{color:var(--green)}
+.wb-ls-syn-function{color:var(--accent-3)}
+.wb-ls-syn-annotation{color:var(--accent-2)}
+.wb-ls-syn-literal{color:var(--danger)}
+.wb-ls-syn-string{color:var(--gold);font-style:normal}
+.wb-ls-syn-comment{color:var(--muted);font-style:italic}
+.wb-ls-syn-property{color:var(--accent-light)}
+.wb-ls-syn-operator,.wb-ls-syn-punctuation{color:var(--muted)}
+.wb-ls-in-0{--wb-ls-in:0ch}.wb-ls-in-2{--wb-ls-in:2ch}.wb-ls-in-4{--wb-ls-in:4ch}.wb-ls-in-6{--wb-ls-in:6ch}.wb-ls-in-8{--wb-ls-in:8ch}
+.wb-ls-in-10{--wb-ls-in:10ch}.wb-ls-in-12{--wb-ls-in:12ch}.wb-ls-in-14{--wb-ls-in:14ch}.wb-ls-in-16{--wb-ls-in:16ch}.wb-ls-in-18{--wb-ls-in:18ch}
+.wb-ls-in-20{--wb-ls-in:20ch}.wb-ls-in-22{--wb-ls-in:22ch}.wb-ls-in-24{--wb-ls-in:24ch}
+/* An attached code file: its lines numbered, the ones the agent read marked; the SEJ beside them; its circuit as Circuit Maintenance draws it. */
+.ca-src{padding: 8px 0;}
+.ca-src .wb-ls-line{padding-right: 12px;}
+.ca-src .ca-ln.is-read{background: rgba(var(--accent-2-rgb), .1); box-shadow: inset 2px 0 0 var(--accent-2);}
+.ca-beside{table-layout: fixed;}
+.ca-beside th,.ca-beside td{vertical-align: top;}
+.ca-beside th:first-child,.ca-beside td:first-child{width: 56%;}
+.ca-beside .ca-code{max-height: 220px; margin: 2px 0;}
+.ca-beside small{display: block; margin-top: 4px; overflow-wrap: anywhere;}
+.ca-table tr.is-bad td{color: var(--danger);}
+.ca-show-v{display: inline-flex; flex-direction: column; margin-left: 14px; vertical-align: top;}
+.ca-show-v small{color: var(--muted); font-size: 11.5px;}
 .ca-del{color: var(--danger); text-decoration: line-through; text-decoration-color: rgba(var(--danger-rgb, 255, 143, 143), .5);}
 .ca-add{color: var(--green);}
 .ca-ba{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;}
@@ -316,4 +360,20 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .ca-circuit.wb-surface.is-full svg.estate{width:auto;max-width:none}
 .ca-circuit .chip{cursor:pointer}
 .ca-circuit-to{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:2px 0 0}
+/* An attached file's circuit, as Maintenance's engine lays it out and draws it, in Maintenance's styles on its own surface. A circuit is
+   never faded: a selected part is marked by its own light and the run's lights by theirs, and every other part stays at full strength. */
+.ca-bp.wb-surface{height:auto;margin:8px 0;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.ca-bp > svg{display:block;width:100%;min-width:620px;height:auto}
+.ca-bp .part.is-dim, .ca-bp .w.is-dim { opacity: 1; }
+/* The outcome as the capability's experience says it (the Workbench's result card, workbench.css). */
+.wb-result{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border-radius:14px;border:1px solid rgba(var(--green-rgb),.28);background:linear-gradient(135deg,rgba(var(--green-rgb),.075),rgba(255,255,255,.015) 55%)}
+.wb-result-ico{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;color:var(--green);background:rgba(var(--green-rgb),.1);border:1px solid rgba(var(--green-rgb),.3)}
+.wb-result.is-warn{border-color:rgba(var(--gold-rgb),.34);background:linear-gradient(135deg,rgba(var(--gold-rgb),.07),rgba(255,255,255,.015) 55%)}
+.wb-result.is-warn .wb-result-ico{color:var(--gold);background:rgba(var(--gold-rgb),.1);border-color:rgba(var(--gold-rgb),.32)}
+.wb-result-t{font-size:14.5px;font-weight:600;line-height:1.35}
+.wb-result-m{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:4px;font-size:12px;color:var(--muted)}
+@media (max-width: 560px) {
+  .wb-result{grid-template-columns:40px minmax(0,1fr);gap:12px}
+  .wb-result-ico{width:40px;height:40px}
+}
 }

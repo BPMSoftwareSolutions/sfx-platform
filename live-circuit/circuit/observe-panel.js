@@ -89,7 +89,7 @@ function fieldControl(field, write) {
   return { field, control, label };
 }
 
-export async function readEventStream(response, receive) {
+export async function readEventStream(response, receive, { retry } = {}) {
   if (!response.ok) {
     const error = new Error(`Event stream unavailable (${response.status}).`);
     error.status = response.status; error.runRead = true;
@@ -104,6 +104,9 @@ export async function readEventStream(response, receive) {
       while ((end = pending.indexOf('\n\n')) >= 0) {
         const frame = pending.slice(0, end); pending = pending.slice(end + 2);
         const lines = frame.split('\n'), data = lines.filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n');
+        // The stream's reconnection time (the server-sent events `retry` field), for a reader that follows the stream again when it closes.
+        const again = lines.find(line => /^retry:\s*\d+\s*$/.test(line));
+        if (again && retry) retry(Number(again.slice(6).trim()));
         if (data) {
           const kind = lines.find(line => line.startsWith('event:'))?.slice(6).trim() ?? 'message';
           if (kind === 'session-ended') {

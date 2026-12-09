@@ -15,6 +15,7 @@
   "composer",
   "inspect",
   "circuit",
+  "program",
   "transcript"
  ],
  "properties": {
@@ -214,7 +215,8 @@
     "queueTitle",
     "steer",
     "send",
-    "note"
+    "note",
+    "accept"
    ],
    "properties": {
     "label": {
@@ -273,6 +275,16 @@
     },
     "note": {
      "$ref": "#/$defs/words"
+    },
+    "accept": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^\\.[a-z0-9]{1,10}$"
+     },
+     "description": "The files the composer takes, by extension: a code file in the kernels' languages (Node, Python, C#, Java), and text, Markdown, JSON or a feature file."
     }
    }
   },
@@ -364,6 +376,456 @@
      "$ref": "#/$defs/words"
     }
    }
+  },
+  "program": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "languages",
+    "code",
+    "construct",
+    "call",
+    "sej",
+    "built",
+    "parity",
+    "live",
+    "reading",
+    "refused",
+    "blueprint"
+   ],
+   "properties": {
+    "languages": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "node",
+      "python",
+      "csharp",
+      "java"
+     ],
+     "properties": {
+      "node": {
+       "$ref": "#/$defs/words"
+      },
+      "python": {
+       "$ref": "#/$defs/words"
+      },
+      "csharp": {
+       "$ref": "#/$defs/words"
+      },
+      "java": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "code": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "language",
+      "function",
+      "lines",
+      "digest",
+      "constructs",
+      "ran",
+      "example",
+      "returned",
+      "raised",
+      "stale"
+     ],
+     "properties": {
+      "file": {
+       "$ref": "#/$defs/words"
+      },
+      "language": {
+       "$ref": "#/$defs/words"
+      },
+      "function": {
+       "$ref": "#/$defs/words"
+      },
+      "lines": {
+       "$ref": "#/$defs/words"
+      },
+      "digest": {
+       "$ref": "#/$defs/words"
+      },
+      "constructs": {
+       "$ref": "#/$defs/words"
+      },
+      "ran": {
+       "$ref": "#/$defs/words"
+      },
+      "example": {
+       "$ref": "#/$defs/words"
+      },
+      "returned": {
+       "$ref": "#/$defs/words"
+      },
+      "raised": {
+       "$ref": "#/$defs/words"
+      },
+      "stale": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "construct": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "becomes",
+      "step",
+      "part",
+      "sej"
+     ],
+     "properties": {
+      "becomes": {
+       "$ref": "#/$defs/words"
+      },
+      "step": {
+       "$ref": "#/$defs/words"
+      },
+      "part": {
+       "$ref": "#/$defs/words"
+      },
+      "sej": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "call": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "searched",
+      "match",
+      "reads",
+      "gives",
+      "whole",
+      "raisesWord",
+      "raises",
+      "never",
+      "part",
+      "answer"
+     ],
+     "properties": {
+      "searched": {
+       "$ref": "#/$defs/words"
+      },
+      "match": {
+       "$ref": "#/$defs/words"
+      },
+      "reads": {
+       "$ref": "#/$defs/words"
+      },
+      "gives": {
+       "$ref": "#/$defs/words"
+      },
+      "whole": {
+       "$ref": "#/$defs/words"
+      },
+      "raisesWord": {
+       "$ref": "#/$defs/words"
+      },
+      "raises": {
+       "$ref": "#/$defs/words"
+      },
+      "never": {
+       "$ref": "#/$defs/words"
+      },
+      "part": {
+       "$ref": "#/$defs/words"
+      },
+      "answer": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "sej": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "code",
+      "sej",
+      "missing",
+      "before",
+      "after",
+      "besideWord",
+      "whole",
+      "worked"
+     ],
+     "properties": {
+      "code": {
+       "$ref": "#/$defs/words"
+      },
+      "sej": {
+       "$ref": "#/$defs/words"
+      },
+      "missing": {
+       "$ref": "#/$defs/words"
+      },
+      "before": {
+       "$ref": "#/$defs/words"
+      },
+      "after": {
+       "$ref": "#/$defs/words"
+      },
+      "besideWord": {
+       "$ref": "#/$defs/words"
+      },
+      "whole": {
+       "$ref": "#/$defs/words"
+      },
+      "worked": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "built": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "aria",
+      "fields",
+      "steps",
+      "providers",
+      "models",
+      "outcomes",
+      "edits",
+      "edit",
+      "request",
+      "result"
+     ],
+     "properties": {
+      "aria": {
+       "$ref": "#/$defs/words"
+      },
+      "fields": {
+       "$ref": "#/$defs/words"
+      },
+      "steps": {
+       "$ref": "#/$defs/words"
+      },
+      "providers": {
+       "$ref": "#/$defs/words"
+      },
+      "models": {
+       "$ref": "#/$defs/words"
+      },
+      "outcomes": {
+       "$ref": "#/$defs/words"
+      },
+      "edits": {
+       "$ref": "#/$defs/words"
+      },
+      "edit": {
+       "$ref": "#/$defs/words"
+      },
+      "request": {
+       "$ref": "#/$defs/words"
+      },
+      "result": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "parity": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "against",
+      "example",
+      "code",
+      "circuit",
+      "member",
+      "admission",
+      "raises",
+      "allSame",
+      "oneDiffers",
+      "someDiffer",
+      "sameWord",
+      "differsWord",
+      "args",
+      "input",
+      "where",
+      "steps",
+      "answered",
+      "observed"
+     ],
+     "properties": {
+      "against": {
+       "$ref": "#/$defs/words"
+      },
+      "example": {
+       "$ref": "#/$defs/words"
+      },
+      "code": {
+       "$ref": "#/$defs/words"
+      },
+      "circuit": {
+       "$ref": "#/$defs/words"
+      },
+      "member": {
+       "$ref": "#/$defs/words"
+      },
+      "admission": {
+       "$ref": "#/$defs/words"
+      },
+      "raises": {
+       "$ref": "#/$defs/words"
+      },
+      "allSame": {
+       "$ref": "#/$defs/words"
+      },
+      "oneDiffers": {
+       "$ref": "#/$defs/words"
+      },
+      "someDiffer": {
+       "$ref": "#/$defs/words"
+      },
+      "sameWord": {
+       "$ref": "#/$defs/words"
+      },
+      "differsWord": {
+       "$ref": "#/$defs/words"
+      },
+      "args": {
+       "$ref": "#/$defs/words"
+      },
+      "input": {
+       "$ref": "#/$defs/words"
+      },
+      "where": {
+       "$ref": "#/$defs/words"
+      },
+      "steps": {
+       "$ref": "#/$defs/words"
+      },
+      "answered": {
+       "$ref": "#/$defs/words"
+      },
+      "observed": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "live": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "run",
+      "input",
+      "revision",
+      "state",
+      "running",
+      "observing",
+      "returning",
+      "at",
+      "step",
+      "provider",
+      "request",
+      "part",
+      "result",
+      "code",
+      "same",
+      "differs"
+     ],
+     "properties": {
+      "run": {
+       "$ref": "#/$defs/words"
+      },
+      "input": {
+       "$ref": "#/$defs/words"
+      },
+      "revision": {
+       "$ref": "#/$defs/words"
+      },
+      "state": {
+       "$ref": "#/$defs/words"
+      },
+      "running": {
+       "$ref": "#/$defs/words"
+      },
+      "observing": {
+       "$ref": "#/$defs/words"
+      },
+      "returning": {
+       "$ref": "#/$defs/words"
+      },
+      "at": {
+       "$ref": "#/$defs/words"
+      },
+      "step": {
+       "$ref": "#/$defs/words"
+      },
+      "provider": {
+       "$ref": "#/$defs/words"
+      },
+      "request": {
+       "$ref": "#/$defs/words"
+      },
+      "part": {
+       "$ref": "#/$defs/words"
+      },
+      "result": {
+       "$ref": "#/$defs/words"
+      },
+      "code": {
+       "$ref": "#/$defs/words"
+      },
+      "same": {
+       "$ref": "#/$defs/words"
+      },
+      "differs": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "reading": {
+     "$ref": "#/$defs/words"
+    },
+    "refused": {
+     "$ref": "#/$defs/words"
+    },
+    "blueprint": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "outcomes",
+      "feature",
+      "featureLine",
+      "scenarioLine",
+      "providers",
+      "experience",
+      "whole"
+     ],
+     "properties": {
+      "outcomes": {
+       "$ref": "#/$defs/words"
+      },
+      "feature": {
+       "$ref": "#/$defs/words"
+      },
+      "featureLine": {
+       "$ref": "#/$defs/words"
+      },
+      "scenarioLine": {
+       "$ref": "#/$defs/words"
+      },
+      "providers": {
+       "$ref": "#/$defs/words"
+      },
+      "experience": {
+       "$ref": "#/$defs/words"
+      },
+      "whole": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    }
+   },
+   "description": "What a line about an attached code file says when it opens: the file, each construct, each call and the capability bound, the SEJ beside the code, the circuit laid out, the code and the circuit on every example, and the live run, as the design coding-agent says them (surface.json program); while the program is read, and why it could not be."
   },
   "transcript": {
    "type": "object",

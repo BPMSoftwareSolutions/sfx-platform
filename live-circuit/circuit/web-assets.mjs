@@ -19,7 +19,7 @@ const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.ma
 const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','sql','sql-text','sql-grid','sql-draw','declaration','publication'];
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
-const agentModules = ['page','data','app'];
+const agentModules = ['page','data','app','syntax','source-syntax','program'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).

@@ -53,6 +53,37 @@ sfx-api operation.
   - `js/page.js` is the controller. It mounts the shell and the surface before any read. It reads, follows the
     stream and admits on the person's word through Maintenance's `started` and `hostAdmissionOf`. It draws with
     Maintenance's `morph` and keeps the screen per device.
+- **Code in colour:** every block of code or JSON the page shows is drawn with the app's editor lexer and palette.
+  - `js/source-syntax.js` is the app's lexer (sfx-website `src/lib/source-syntax.js`), adopted value for value.
+  - `data/languages.json` holds the language profiles under the app's profile contract
+    (`contracts/languages.schema.json`): Java and Gherkin from the app; JSON, JavaScript, Python, C# and
+    sej-decisions as the design drafted them. `adopted` names the sfx-website revision they were taken at.
+  - `js/syntax.js` draws with them:
+    - `sourceOf` draws a file numbered, its read lines marked;
+    - `codeOf` and `inlineOf` draw a value;
+    - `wordsOf` draws a reply's fenced blocks in the language whose `fences` name them.
+
+    A block names its language in `data-language` and never in words.
+  - The palette (`wb-ls-syn-*`), numbers, indentation guides and hanging wraps are `agent.css`, copied from the app's
+    `workbench-learning.css`.
+- **A code file's program** (Code into a circuit): a line whose object is a program kind (`code`, `construct`,
+  `call`, `sej`, `blueprint`, `built`, `parity`, `live`) names the run whose output is the program in
+  `object.program`.
+  - The page reads that output once, through `/workspace/runs/{id}/output`, when such a line is opened or shown. It
+    holds the output to `contracts/program.schema.json` (`agent-program.v1`).
+  - `js/program.js` draws each kind from the program:
+    - the file with what was read marked;
+    - each construct and the part it becomes;
+    - each call and its capability;
+    - the SEJ beside its lines;
+    - the blueprint;
+    - the circuit, laid out and drawn by Maintenance's engine (`workbench/js/layout.js`, `draw.js` and `lights.js`),
+      each emblem the console's art for its ID;
+    - the code and the circuit on every example;
+    - the live run, lit as the turn says each step lands.
+  - The engine loads only when a program is first read.
+  - A program's circuit is never faded: `lit: false`, and `agent.css` keeps a selection's other parts at full
+    strength.
 - **The shell's list:** the place's `list` in `shell/data/navigation.json`, drawn by the `pp-list` block. The page
   hands the shell its items and what it said of its read with `shell.list({ items, current, said })`. A page never
   draws a list or side panel of its own.
@@ -69,6 +100,11 @@ sfx-api operation.
   test the route in `agent.test.mjs`.
 - **What a read answers:** when the catalogue publishes a command's contract, replace the page's contract with it.
   Then adjust `apply`, `read` or `listed`, keeping every projection held to `view.schema.json`.
+- **A language:** adopt the app's profile value for value, or the design's draft, at a revision. Give it an
+  extension and a fence no other profile has. `syntax.test.mjs` compiles every grammar and holds every role to a
+  palette colour in both themes. A code file the composer takes is in `surface.json` `composer.accept`.
+- **What a program says:** change `contracts/program.schema.json` with the catalogue's command contract once it is
+  published, then `js/program.js`. `program.test.mjs` opens every program line three levels down.
 - **The look:** re-copy from the design value for value, and inspect both themes and 390 px wide.
 - **A shell change** (the list, the place): record both apps with `tools/live-circuit/parity-record.mjs`. The agent
   page is one of the five pages the parity check observes.
@@ -77,7 +113,11 @@ sfx-api operation.
 
 ## Checking it
 
-- `node --test live-circuit/circuit/agent/agent.test.mjs live-circuit/circuit/shell.test.mjs live-circuit/circuit/shell-parity.test.mjs`
+- `node --test live-circuit/circuit/agent/*.test.mjs live-circuit/circuit/shell.test.mjs live-circuit/circuit/shell-parity.test.mjs`
+- The code scenes: `docs/coding-agent/design/code-scenes.json.gz` holds the design's four code scenes (Node, Python,
+  C#, Java), mapped to the page's contracts. The tests read them, and an inspection browser may answer
+  `/workspace/conversations/{id}` and `/workspace/runs/{id}/output` from them by route interception. The page ships
+  none of them.
 - Open `/circuit/agent` in both apps signed in. A message sent on the person's word, such as *What's MSFT market
   price today?*, is drawn at once as their turn:
   - *Sending…*, then *Working* with the run that opens in Explorer;
@@ -89,10 +129,11 @@ sfx-api operation.
   capability as the run reaches it, one not returned yet drawn *Working*. *Full size* scrolls it in place, and a chip opens that circuit in
   Maintenance.
 
-  While `follow-agent-conversations` is not published, the chip reads *Live updates not available yet* and its title
-  says why. A
-  command the catalogue does not publish says it is not available yet, and a message not sent comes back to the
-  composer.
+  The chip reads *Live* while `follow-agent-conversations` answers: a declared read of the identity database that
+  answers server-sent events, names its reconnection time and closes, followed again from the last ID. Its statement
+  and form are `docs/coding-agent/follow-agent-conversations/`; change it there and declare it again from the API
+  catalogue page, never in the API host. A command the catalogue does not publish says it is not available yet (the
+  chip: *Live updates not available yet*), and a message not sent comes back to the composer.
 - Admit nothing while inspecting. A message is sent only on the person's word.
 - To see the look with a conversation before the commands exist, answer the three reads inside an inspection
   browser only (route interception), from a conversation built to the contract. Never ship one.

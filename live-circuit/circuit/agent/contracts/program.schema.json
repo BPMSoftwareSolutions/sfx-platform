@@ -1,0 +1,888 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A code file read into SEJ and a capability circuit, as the screen draws it",
+ "description": "What the run a program line names answers (agent-program.v1): one code file the person attached, in one of the kernels' languages, and what the agent made of it. It holds each construct it read (a span of the file, what it says, the part of the circuit it becomes), each call the code makes outside itself with the catalogue capabilities weighed for it and the one bound, the blueprint (circuit maintenance's specification), the SEJ of each step that works a value out at each revision, the examples, and how the code's answer reads as the circuit's. It also holds what the code returned on each example run in its own language (observed), and the circuit laid out by circuit maintenance's engine at each revision with its run on every example beside the code's (built). It restates the sfx-website design coding-agent's program (contracts/program.draft.schema.json) as its bundle gives it to the screens (scripts/programs.mjs), at the revision languages.json names: the catalogue authors read-code-into-circuit's and run-code-on-examples' own contracts from the same, and the page is aligned to them once they are published. A line opens onto it at the revision it names; nothing in it is typed by the page.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "programId",
+  "title",
+  "language",
+  "file",
+  "code",
+  "entry",
+  "constructs",
+  "calls",
+  "specification",
+  "revisions",
+  "parity",
+  "examples",
+  "run",
+  "observed",
+  "built"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-program.v1"
+  },
+  "programId": {
+   "$ref": "#/$defs/id"
+  },
+  "title": {
+   "$ref": "#/$defs/words"
+  },
+  "language": {
+   "enum": [
+    "node",
+    "python",
+    "csharp",
+    "java"
+   ],
+   "description": "The kernel language the file is written in; its word is surface.json program.languages. The file's colour is the profile that lists its extension (languages.json)."
+  },
+  "file": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "digest"
+   ],
+   "description": "The file as the person attached it: its name, and the SHA-256 of its bytes, as keep-agent-attachment kept it.",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 260,
+     "pattern": "^[^/\\\\]+\\.[A-Za-z0-9]+$"
+    },
+    "digest": {
+     "$ref": "#/$defs/digest"
+    }
+   }
+  },
+  "code": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400000,
+   "description": "The file's text, as read."
+  },
+  "entry": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name"
+   ],
+   "description": "The function the agent read into the circuit, and the step whose answer each outside call stands for when the code is run on an example.",
+   "properties": {
+    "name": {
+     "type": "string",
+     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "deps": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/id"
+     }
+    }
+   }
+  },
+  "constructs": {
+   "type": "array",
+   "minItems": 1,
+   "description": "What the agent read, in the file's order.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "lines",
+     "text",
+     "kind",
+     "says",
+     "becomes"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "lines": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "The first and last line, counted from 1."
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Words the span holds, exactly."
+     },
+     "kind": {
+      "enum": [
+       "signature",
+       "parameter",
+       "default",
+       "guard",
+       "call",
+       "prompt",
+       "schema",
+       "secret",
+       "catch",
+       "branch",
+       "condition",
+       "lookup",
+       "arithmetic",
+       "rounding",
+       "return",
+       "raise"
+      ]
+     },
+     "says": {
+      "$ref": "#/$defs/words"
+     },
+     "becomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "part"
+      ],
+      "properties": {
+       "part": {
+        "type": "string",
+        "pattern": "^(given|then|event|capability|(field|operation|model|provider|slot|variant):[A-Za-z0-9._-]+)$",
+        "description": "The part of the circuit it becomes, as the drawing names it."
+       },
+       "step": {
+        "$ref": "#/$defs/id"
+       },
+       "ptr": {
+        "$ref": "#/$defs/pointer",
+        "description": "Where in that step's SEJ, at the last revision."
+       }
+      },
+      "dependentRequired": {
+       "ptr": [
+        "step"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "calls": {
+   "type": "array",
+   "minItems": 1,
+   "description": "Each call the code makes outside itself: the step it becomes, the catalogue capabilities weighed for it and the one bound, and how the code's own client reads the answer.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "step",
+     "code",
+     "capability",
+     "words",
+     "candidates"
+    ],
+    "properties": {
+     "step": {
+      "$ref": "#/$defs/id"
+     },
+     "code": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The call as the code writes it."
+     },
+     "capability": {
+      "$ref": "#/$defs/id"
+     },
+     "words": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "#/$defs/words"
+      }
+     },
+     "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "capability",
+        "match",
+        "gives",
+        "lacks"
+       ],
+       "properties": {
+        "capability": {
+         "$ref": "#/$defs/id"
+        },
+        "match": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "gives": {
+         "$ref": "#/$defs/words"
+        },
+        "lacks": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "gives": {
+      "$ref": "#/$defs/pointer"
+     },
+     "raises": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "unless"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1
+       },
+       "unless": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "specification": {
+   "type": "object",
+   "required": [
+    "capability",
+    "feature",
+    "scenarios",
+    "providers",
+    "experience"
+   ],
+   "description": "The blueprint, in circuit maintenance's specification grammar, which the catalogue holds to that grammar's own contract. The members the screen reads are named here.",
+   "properties": {
+    "capability": {
+     "type": "object",
+     "required": [
+      "id"
+     ],
+     "properties": {
+      "id": {
+       "$ref": "#/$defs/id"
+      },
+      "promise": {
+       "type": "string"
+      }
+     }
+    },
+    "feature": {
+     "type": "object",
+     "required": [
+      "title",
+      "narrative",
+      "scenarios"
+     ],
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "narrative": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "scenarios": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "title",
+         "steps"
+        ],
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "steps": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "scenarios": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "event",
+       "then"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "event": {
+        "type": "object",
+        "required": [
+         "steps"
+        ],
+        "properties": {
+         "steps": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "name"
+           ]
+          }
+         }
+        }
+       },
+       "then": {
+        "type": "object",
+        "required": [
+         "outcomes"
+        ],
+        "properties": {
+         "outcomes": {
+          "type": "array"
+         }
+        }
+       }
+      }
+     }
+    },
+    "providers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id"
+      ]
+     }
+    },
+    "experience": {
+     "type": "object",
+     "required": [
+      "outcomes"
+     ],
+     "properties": {
+      "outcomes": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "outcome",
+         "say"
+        ],
+        "properties": {
+         "outcome": {
+          "type": "string"
+         },
+         "say": {
+          "type": "string"
+         },
+         "shows": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "label",
+            "from"
+           ],
+           "properties": {
+            "label": {
+             "type": "string"
+            },
+            "from": {
+             "type": "string"
+            },
+            "unit": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "revisions": {
+   "type": "array",
+   "minItems": 1,
+   "description": "The SEJ of each step that works a value out, at each revision, with what changed.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "n",
+     "note",
+     "sej"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "note": {
+      "$ref": "#/$defs/words"
+     },
+     "sej": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+       "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+       "$ref": "#/$defs/sej"
+      }
+     }
+    }
+   }
+  },
+  "parity": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "returns",
+    "raises"
+   ],
+   "description": "How the code's answer reads as the circuit's: each member the code returns and the member of the circuit's result it is (status is the outcome), scaled where the circuit keeps whole numbers and each value named as the circuit names it; and each error the code raises, as the admission refusal or the outcome it is.",
+   "properties": {
+    "returns": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "code",
+       "circuit"
+      ],
+      "properties": {
+       "code": {
+        "type": "string",
+        "minLength": 1
+       },
+       "circuit": {
+        "type": "string",
+        "minLength": 1
+       },
+       "scale": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "values": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     }
+    },
+    "raises": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^(admission|[A-Z][A-Z0-9_]*)$"
+     }
+    }
+   }
+  },
+  "examples": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "args",
+     "given"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "label": {
+      "$ref": "#/$defs/words"
+     },
+     "args": {
+      "type": "object",
+      "description": "What the code is called with."
+     },
+     "given": {
+      "type": "object",
+      "description": "What the circuit is given."
+     }
+    }
+   }
+  },
+  "run": {
+   "$ref": "#/$defs/id",
+   "description": "The example the conversation runs live."
+  },
+  "observed": {
+   "description": "What the code returned or raised on each example, run in its own language (run-code-on-examples), under the digest of the file it ran; null until it is run.",
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "runtime",
+      "digest",
+      "results"
+     ],
+     "properties": {
+      "runtime": {
+       "$ref": "#/$defs/words"
+      },
+      "digest": {
+       "$ref": "#/$defs/digest"
+      },
+      "results": {
+       "type": "object",
+       "propertyNames": {
+        "$ref": "#/$defs/id"
+       },
+       "additionalProperties": {
+        "oneOf": [
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "returned"
+          ],
+          "properties": {
+           "returned": {}
+          }
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "raised",
+           "message"
+          ],
+          "properties": {
+           "raised": {
+            "type": "string",
+            "minLength": 1
+           },
+           "message": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  "built": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "cap",
+    "layout",
+    "request",
+    "result",
+    "revisions"
+   ],
+   "description": "The blueprint laid out into a capability circuit by circuit maintenance's engine, and at each revision the circuit, its model roles and its run on every example beside what the code returned on it.",
+   "properties": {
+    "cap": {
+     "$ref": "#/$defs/id"
+    },
+    "layout": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "where",
+       "edits"
+      ],
+      "properties": {
+       "where": {
+        "$ref": "#/$defs/words"
+       },
+       "edits": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "request": {
+     "type": "object",
+     "description": "The circuit's request contract."
+    },
+    "result": {
+     "type": "object",
+     "description": "The circuit's result contract."
+    },
+    "revisions": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": {
+      "pattern": "^[1-9][0-9]*$"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "circuit",
+       "roles",
+       "runs"
+      ],
+      "properties": {
+       "circuit": {
+        "type": "object",
+        "required": [
+         "given",
+         "operations",
+         "then"
+        ],
+        "description": "The circuit as circuit maintenance's engine lays it out (js/layout.js layoutCircuit reads it)."
+       },
+       "roles": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "ops",
+          "selection"
+         ]
+        }
+       },
+       "runs": {
+        "type": "object",
+        "propertyNames": {
+         "$ref": "#/$defs/id"
+        },
+        "additionalProperties": {
+         "$ref": "#/$defs/run"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 8000
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "pointer": {
+   "type": "string",
+   "pattern": "^(/[^/]*)*$"
+  },
+  "sej": {
+   "type": "object",
+   "required": [
+    "op"
+   ],
+   "properties": {
+    "op": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "An SEJ expression, as circuit maintenance's evaluator reads it."
+  },
+  "run": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "admitted",
+    "refused",
+    "steps",
+    "answers",
+    "values",
+    "result",
+    "outcome",
+    "parity"
+   ],
+   "description": "The circuit run on one example: admitted or refused at admission, each step as it went, each call's answer, each value a step worked out, the result and the outcome, and the code's answer beside it.",
+   "properties": {
+    "admitted": {
+     "type": "boolean"
+    },
+    "refused": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "steps": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "op",
+       "kind",
+       "state",
+       "result"
+      ],
+      "properties": {
+       "op": {
+        "type": "string",
+        "minLength": 1
+       },
+       "kind": {
+        "type": "string",
+        "minLength": 1
+       },
+       "state": {
+        "type": "string",
+        "minLength": 1
+       },
+       "result": {
+        "enum": [
+         "ok",
+         "fail",
+         "skip"
+        ]
+       },
+       "code": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "answers": {
+     "type": "object"
+    },
+    "values": {
+     "type": "object"
+    },
+    "result": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "outcome": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "classification"
+       ],
+       "properties": {
+        "id": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "classification": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     ]
+    },
+    "stopped": {},
+    "parity": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "same",
+      "rows"
+     ],
+     "properties": {
+      "same": {
+       "type": "boolean"
+      },
+      "raised": {
+       "type": "string"
+      },
+      "missing": {
+       "type": "boolean"
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "code",
+         "circuit",
+         "codeValue",
+         "circuitValue",
+         "same"
+        ],
+        "properties": {
+         "code": {
+          "type": "string"
+         },
+         "circuit": {
+          "type": "string"
+         },
+         "codeValue": {},
+         "circuitValue": {},
+         "same": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -27,14 +27,15 @@ in both apps: run `d1fdb5e1-4701-d394-0990-1f5433209fae`, conversation `c877a902
 `features/coding-agent-conversations.feature` cites each scenario's runs; [the integration](coding-agent/README.md)
 records what both apps drew.
 
+`follow-agent-conversations` was declared and published from the platform's API catalogue page on 2026-12-09, in
+generation GENERATION, with no API host change. Its route is `GET /sfx/v1/conversation-events`, not
+`/conversations/events`, because the publisher refuses a route that `/conversations/{conversationId}` also matches.
+It is a read of the identity database that answers server-sent events and closes after naming its reconnection time
+([how it works](coding-agent/README.md#the-nine-commands-and-what-is-drawn-as-absent)). An earlier version of this
+status said no declaration could answer the stream and that it needed a host directive. That was wrong.
+
 Still open:
 
-- `follow-agent-conversations`: no declaration can answer the stream yet. The API host writes a stream's frames
-  only from a run's own events (`stream-run`) or from the estate's observation channel (`stream-estate`), never as a
-  declared read answers them (`host/serve.py`, read 2026-12-09). The stream's occurrences need a directive the host
-  does not have. Its route will be `GET /sfx/v1/conversation-events`, not `/conversations/events`, because the
-  publisher refuses a route that `/conversations/{conversationId}` also matches. The page already asks there
-  (`e9a591e`) and draws *Live updates not available yet*, with why in the chip's title, until it answers.
 - A turn's checkpoints for a steer, Stop and Resume, and its lines while it works. A turn is worked inside its
   message's run, which answers all its lines at once. Since 2026-12-09 the page draws the person's message at once,
   with SideFX working on it in that run, until the conversation's read holds the turn

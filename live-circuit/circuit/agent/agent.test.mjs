@@ -20,7 +20,7 @@ const viewHolds = (/** @type {any} */ S) => { const V = viewOf(S, W); holds('vie
 test('every document the registry lists holds the contract it names, and every contract it lists is a file', async () => {
   for (const d of registry.documents) assert(contracts.has(JSON.parse(await readFile(new URL(d.file, import.meta.url), 'utf8')).$schema), d.file);
   for (const file of registry.contracts) assert(contracts.get(file)?.$schema, file);
-  assert.deepEqual(Object.keys(W).sort(), ['commands', 'keys', 'look', 'surface']);
+  assert.deepEqual(Object.keys(W).sort(), ['commands', 'keys', 'languages', 'look', 'surface']);
 });
 
 test('the commands are the nine the design names, the reads with their routes, every run admitted through the catalogue', () => {
@@ -384,4 +384,22 @@ test('Export is the conversation as words, every detail closed', () => {
   const md = transcriptOf(S, W);
   assert(md.startsWith('# Price feed'));
   assert(md.includes('say l-1') && md.includes('› did l-2'));
+});
+
+test('the stream reader hands on each event with its ID, and the reconnection time a stream names before it closes', async () => {
+  const { readEventStream } = await import('../observe-panel.js');
+  const body = 'retry: 2000\n\nid: 1.r.0\nevent: conversation\ndata: {"conversationId":"c-1","title":"Price feed","working":false}\n\nid: 1..0\nevent: live\ndata: {}\n\n';
+  const seen = [], retries = [];
+  await readEventStream(new Response(body, { headers: { 'content-type': 'text/event-stream' } }), (kind, data, id) => { seen.push({ event: kind, id, data }); }, { retry: (ms) => retries.push(ms) });
+  assert.deepEqual(retries, [2000]);
+  assert.deepEqual(seen.map((e) => [e.event, e.id]), [['conversation', '1.r.0'], ['live', '1..0']]);
+  for (const ev of seen) assert.deepEqual(problems(contracts.get('contracts/stream.schema.json'), ev), [], ev.event);
+  let S = listed(initial('c-1', null, 0), { conversations: [{ conversationId: 'c-1', title: null, working: false }] });
+  for (const ev of seen) S = apply(S, ev);
+  assert.equal(S.cursor, '1..0', 'the stream resumes after its live');
+  assert.equal(S.list.items[0].title, 'Price feed');
+  // A reader that does not ask for it is handed events only, as before.
+  const plain = [];
+  await readEventStream(new Response(body), (kind) => plain.push(kind));
+  assert.deepEqual(plain, ['conversation', 'live']);
 });

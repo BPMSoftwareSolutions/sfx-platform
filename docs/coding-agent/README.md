@@ -11,6 +11,9 @@ It is built from the sfx-website design `designs/coding-agent`, from that reposi
 The design's newest changes were not yet committed there, so the adoption names no revision yet. Once the design is
 committed, this record names it.
 
+*Code into a circuit* and *Code in colour* (items 5 and 6 below) were adopted on 2026-12-09 at sfx-website
+`d78f9548213fc7f168d048f9ca8413d62b0fe583`, the design's working tree clean.
+
 The design's README section "Where conversations live, and what manages them" is the owner's decision, and the page
 follows it:
 
@@ -80,6 +83,42 @@ follows it:
      in Explorer* leave the conversation only on the person's word.
 
    A read turn's run is the one its lines name.
+5. **Code into a circuit** (2026-12-09). The design's README section of that name: each code file the person
+   attaches (Node, Python, C#, Java) is read into constructs, its calls bound to catalogue capabilities, its working
+   written as SEJ, laid out as a circuit, checked against what the code returns, and run live on the person's word.
+   - The composer takes `.mjs`, `.js`, `.py`, `.cs` and `.java` beside the files it took before
+     (`surface.json` `composer.accept`).
+   - A line about the program names, in `object.program`, the run whose output is the program. The page reads that
+     output once, through `/workspace/runs/{id}/output`, when such a line is opened or shown. It holds the output to
+     `agent/contracts/program.schema.json` (`agent-program.v1`). One that departs, or cannot be read, says why, with
+     *Read again*.
+   - Each line opens as the design opens it:
+     - **the file**, numbered in its own language, the lines read marked, with a warning when the file changed
+       since the code last ran;
+     - **each construct** with the part of the circuit it becomes, drawn selected;
+     - **each call** with the capability bound and the candidates weighed;
+     - **each SEJ step** beside the lines it came from, an edit as its before and after;
+     - **the blueprint**: the feature in Gherkin, the scenarios, providers and experience;
+     - **the circuit**, laid out and drawn by Maintenance's engine (`workbench/js/layout.js`, `draw.js`,
+       `lights.js`), each provider's emblem the console's art for its ID, as Maintenance resolves it;
+     - **the code and the circuit on every example**, a difference said with its rows;
+     - **the live run**, each step lit as the turn says it lands: the step at work white, the steps done green,
+       then the outcome and the capability's own message. The strip says *Running now: … · 2 of 4 steps done*, then
+       *Last run: …*.
+   - A program's circuit is never faded. It is drawn with `lit: false`, and `agent.css` keeps a selection's other
+     parts at full strength. The owner: "the circuits should not be dimmed out".
+   - Maintenance's engine loads only when a program is first read (`agent/js/program.js`, `page.js` `readProgram`).
+6. **Code in colour** (2026-12-09). Every block of code or JSON the page shows is drawn with the app's editor lexer and
+   palette. No language is named in words.
+   - `agent/js/source-syntax.js` is the app's lexer (`src/lib/source-syntax.js`), adopted value for value.
+   - `agent/data/languages.json` holds the profiles under the app's profile contract: Java and Gherkin from the app's
+     `src/policy/learning-source.json`; JSON, JavaScript, Python, C# and sej-decisions as the design drafted them.
+   - `agent/js/syntax.js` draws:
+     - a file numbered, with indentation guides and hanging wraps;
+     - a value as a block or inline;
+     - a reply's fenced blocks in the language whose fences name them. An unnamed fence that parses as JSON is JSON;
+       an unknown fence stays words.
+   - The palette is the app's `wb-ls-syn-*`, copied from `workbench-learning.css` into `agent.css`, in both themes.
 
 ## What the page reads, and what it admits
 
@@ -109,15 +148,19 @@ follows it:
   a turn for that message, and then once, as the read answered it. A message not sent leaves no turn and comes back
   to the composer. A steer or a queued follow-up has no turn of its own, so it waits under the composer while it is
   sent (`app.js` `step`, `askedOf`, `clockOf`).
-- **Not followed live, the page reads again once a command is done.** Until `follow-agent-conversations` is
-  published, a command the person's word admitted is followed on its own run's event stream to its end. Then the list
-  and the open conversation are read again (`app.js` `rereadOf`). A file kept changes no conversation, so nothing is
-  read again for it. Followed live, the stream says what changed.
+- **Followed live.** `follow-agent-conversations` answers server-sent events through
+  `/workspace/conversations/events`. Each answer carries everything the person's commands kept after the stream's
+  cursor, then `live` with the ID to resume after. It names its reconnection time and closes. The page follows it
+  again after that time, from the last ID, and the chip stays *Live* (`page.js` `follow`; `observe-panel.js`
+  `readEventStream`, its `retry`). Only a stream that fails, or closes without naming its time, has dropped: the chip
+  then reads *Reconnecting*. While the stream is live, nothing is read again after a command, because the stream says
+  what changed (`app.js` `rereadOf`). Without it, the list and the open conversation are read again once a command is
+  done. A file kept changes no conversation, so nothing is read again for it.
 - **The screen, per device.** Which lines are open, the anchor, whether it follows the latest and the draft are
   kept in `localStorage` under `sfx.agent.screen.<id>`, so leaving for Explorer and coming back lands where it was.
   Nothing else of a conversation is kept.
 
-## What is drawn as absent
+## The nine commands, and what is drawn as absent
 
 Since 2026-12-09, eight of the nine commands are published on api-staging, in catalogue generation 24 (sfx-api
 `features/coding-agent-conversations.feature`):
@@ -126,21 +169,37 @@ Since 2026-12-09, eight of the nine commands are published on api-staging, in ca
 - `send-agent-message`, `keep-agent-attachment`;
 - `arrange-agent-conversation`, `stop-agent-turn`, `resume-agent-turn`, `withdraw-agent-message`.
 
-`follow-agent-conversations` is not: `/conversation-events` answers `404 OPERATION_NOT_DECLARED`. No declaration can
-answer it yet. The API host writes a stream's frames only from a run's own events (`stream-run`) or from the estate's
-observation channel (`stream-estate`), never as a declared read answers them (sfx-api `host/serve.py`, read
-2026-12-09). The stream's occurrences need a directive the host does not have. So:
+The ninth, `follow-agent-conversations`, was declared and published from the platform on 2026-12-09, in generation
+GENERATION. It went through the API catalogue page's *New command*, *Publish* and *Activate*, in the installed desktop
+app. It needed no API host change. I had first written that it needed a host directive the host did not have. That
+was wrong: a declared read answers an `api-response.v1` with any content type, and the API host writes a text body as
+it stands (`sfx-api-ingress` `compose-response`). Its statement and the form it was declared with are
+[follow-agent-conversations/](follow-agent-conversations/).
 
-- the composer's chip reads *Live updates not available yet*, with a grey dot: an absence, not a failure. Its title
-  says why: *Not available yet: follow-agent-conversations is not published in the API capability catalogue. Until
-  it is, an answer appears when its run ends, and what changes elsewhere appears when the conversation is read
-  again.* The page follows each command's own run instead. On 2026-12-09 the owner read the earlier words, *Not
-  followed* with a red dot, and said the status did not make sense. The chip has four states: *Live* (green),
-  *Reconnecting* (red, the only failure), *Connecting…* while the page first asks, and *Live updates not available
-  yet*;
-- a turn is worked inside its message's run. The page draws it working from the person's message and that run, and
-  its lines land when the run answers. A stream would carry them no sooner, since the run answers them all at once;
-- Stop, Resume, a steer and a queued message are kept as the person's word but have nothing yet to act on.
+- **What it reads.** The person's own kept occurrences in the identity database, through the declared
+  `sql-database-reader`, as the conversation's read does. It is a read and admits nothing.
+- **What it answers.** `text/event-stream`. For the open conversation (`?conversation=<id>`), each turn kept since the
+  cursor arrives as `turn`, as the read draws it, and each of its lines as `line`. Each conversation an occurrence
+  changed arrives as `conversation`, titled as the list titles it. Then comes `live`.
+- **Its IDs.** An event's ID is `<microseconds since 2026-01-01 UTC at which its occurrence was kept>.<run>.<n>`.
+  `live`'s ID trails the present by 5 s, so an occurrence written after the instant it names is still sent. One sent
+  twice changes nothing.
+- **Its reconnection time.** 2 s while one of the person's turns works, else 8 s. An unreadable request answers
+  `400 AGENT_CONVERSATION_STREAM_INVALID`.
+- **What it cannot carry.** A turn from another device appears when its run answers, not while it works. The
+  identity database keeps no run's request until the run is kept. A turn sent from this page is drawn at once and
+  followed on its own run.
+
+Before it was published, the composer's chip read *Live updates not available yet*, with a grey dot: an absence,
+not a failure. On 2026-12-09 the owner had read the earlier words, *Not followed* with a red dot, and said the status
+did not make sense. The chip has four states:
+
+- *Live* (green);
+- *Reconnecting* (red, the only failure);
+- *Connecting…* while the page first asks;
+- *Live updates not available yet*.
+
+Stop, Resume, a steer and a queued message are kept as the person's word but have nothing yet to act on.
 
 A pursuit that fails is kept with its message. Its turn ends on a finish that says why, for example *Not done: the
 objective pursuit failed: Lock request time out period exceeded.* The run that showed it, `a432d65c` ("Hello"), was
@@ -165,7 +224,9 @@ not draw them yet.
 - `workbench/run-circuits.test.mjs`, over the retained run 321bffd5: a run that ended drawn whole; a run that still works
   drawn from its events cut where a stream could stop, nothing until it reached a capability, then each it reached in
   order; an execution that returned nothing yet drawn working; one cache across drawings, each circuit read once.
-- `agent/agent.test.mjs`, 22 tests. They cover:
+- `agent/agent.test.mjs`, 23 tests. They cover:
+  - the stream reader handing on each event with its ID and the reconnection time a stream names before it closes,
+    each event holding the stream's contract, the page resuming after `live`;
   - a turn's run opening onto its circuits: read only when opened and once, drawn as each circuit is read, a chip
     sending the conversation no command, fitted or full size, a run not drawn said with its code and read again on
     the person's word, and an asked turn's run read again once it answered;
@@ -186,12 +247,52 @@ not draw them yet.
 - `shell.test.mjs`: the agent page draws the shell and its list, with no bar, side panel or theme of its own. Every
   place is served at its address in the web app.
 - `shell-parity.test.mjs`: both recordings, 161 cells each.
+- `agent/syntax.test.mjs`, 7 tests:
+  - the seven profiles, adopted at one revision, no two sharing an extension or a fence, every grammar compiling;
+  - each language's tokens giving back its text exactly;
+  - a file numbered with its read lines marked, and a span on its own;
+  - every role coloured by the palette in both themes;
+  - JSON as a block and inline;
+  - a reply's fences, and a fenced block in a say line.
+- `agent/program.test.mjs`, 10 tests, over the design's four code scenes:
+  - each program and conversation holding its contract, every program line naming its program's run;
+  - a program read once, only when a line about it is opened or shown, and a read that failed said with its code;
+  - every program line opened three levels down, with nothing undefined and every block in a declared language;
+  - the file numbered in its own language, the lines read marked;
+  - the built circuit as Maintenance's engine draws it, and each emblem the console's art, or the kind's glyph;
+  - the live circuit lit step by step, never faded, the strip saying how far, then the outcome and its message;
+  - a selected part marked and every other part at full strength;
+  - the composer's files, and the modules both apps serve.
 
-Not yet built: the design's scenes replayed against the page's step, as Maintenance's are. The design's scenes are
-simulations, so replaying them needs the design's bundle pinned in this repository as test-only evidence, at a
-revision the design names.
+The code scenes are `design/code-scenes.json.gz`: the design's four code scenes at `d78f9548`, replayed with the
+design's own modules and mapped to the page's contracts. Their runs and conversation IDs are minted from each
+program's digest. They are test-only evidence: the tests read them, and an inspection browser may answer from them.
+The page ships none of them.
+
+Not yet built: the design's conversation scenes replayed against the page's step, as Maintenance's are.
 
 ## Verification
+
+### Code into a circuit, in an inspection browser, 2026-12-09
+
+No backend command produces a program yet, so these screens were inspected with the four code scenes. Chrome was
+driven by Playwright against this checkout's page files. Every read was answered inside the inspection browser only:
+the conversation, the list, the run's output, and 404 for the stream. Every other request was refused, so nothing
+was admitted.
+
+| What | Seen, in each of Node, Python, C# and Java |
+| --- | --- |
+| The file | numbered and coloured in its own language (`javascript`, `python`, `csharp`, `java`), the lines read marked, hanging wraps at 390 px |
+| The circuit | Maintenance's drawing at its revision; emblems from the console's art (`sk-node-platform`, `ask-model`, `http-exchange`); `sql-database-reader`, which has no art, drawn with its glyph |
+| Midway | each turn cut after its 1st, 2nd and 3rd live line: the step at work white, the steps done green, the rest at full strength (no `is-dim` anywhere), the strip *Running now: 0b7072c2 · 2 of 4 steps done* (Python) |
+| Ended | every step green, the outcome lit (*STRONG*, *FEE_DUE*, *REORDER*, *PAGE_ON_CALL*), *Last run: STRONG · 4 of 4 steps ran*, and the capability's message (*MCD's earnings arrive as cash*) |
+| A difference | *Ran both on 10 examples · 1 differs* (C#): the rows that differ, red, then the SEJ edit as its before and after |
+| Themes and width | dark and light at 1280 px, dark at 390 px: no sideways scroll, each token's colour from the palette in each theme |
+| Page errors | none; the only failed request was the stream's 404 |
+
+The first pass found each provider's emblem drawn as an empty image (`/circuit/console/`): a program names an
+emblem by ID and SHA-256, and Maintenance's drawing needs its art. The page now resolves it as Maintenance's
+`circuitOf` does.
 
 ### A turn's run on its circuits, in the conversation, 2026-12-09
 

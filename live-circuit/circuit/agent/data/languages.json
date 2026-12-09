@@ -1,0 +1,574 @@
+{
+ "$schema": "contracts/languages.schema.json",
+ "about": "The languages the coding agent draws code in, the platform's own. Every block of code and every JSON value the conversation shows is drawn in colour by the app's one editor lexer (js/source-syntax.js) in the editor's palette (wb-ls-syn-<role>, agent.css), in the profile that names it: a file in the profile whose extensions list its own, a fenced block in the profile whose fences name it, and a value as JSON. Java and Gherkin are the sfx-website app's own profiles (src/policy/learning-source.json); JSON, JavaScript (Node), Python, C# and the decision list (sej-decisions) are the design coding-agent's drafts under the app's profile contract (designs/coding-agent/data/languages.json). Each was adopted value for value at the revision named.",
+ "adopted": {
+  "repository": "sfx-website",
+  "revision": "d78f9548213fc7f168d048f9ca8413d62b0fe583",
+  "app": "src/policy/learning-source.json",
+  "design": "designs/coding-agent/data/languages.json"
+ },
+ "languages": {
+  "java": {
+   "kind": "code",
+   "extensions": [
+    ".java"
+   ],
+   "fences": [
+    "java"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\"\"\"[ \\t]*\\n(?:(?:\"|\"\")?(?:\\\\[\\s\\S]|[^\"\\\\]))*\"\"\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n]){1,6}'"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<!\\.)@\\w+(?:\\s*\\.\\s*\\w+)*"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=\\b(?:import|package)\\s+(?:static\\s+)?(?:[a-z]\\w*\\s*\\.\\s*)*)(?!static\\b)[a-z]\\w*"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=\\bimport\\s+(?:[a-z]\\w*\\s*\\.\\s*)*(?:[A-Z]\\w*\\s*\\.\\s*)*)[A-Z]\\w*(?=\\s*;)"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<![\\w.$])[A-Z][A-Z\\d_]+(?=\\s+[A-Za-z_$][\\w$]*\\s*[;,=()])"
+     },
+     {
+      "role": "function",
+      "pattern": "(?<=::\\s*)[a-z_]\\w*"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<![\\w.$])[a-z]\\w*(?=(?:\\s*\\.\\s*[a-z]\\w*)*\\s*\\.\\s*[A-Z][\\d_A-Z]*[a-z])"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=(?<![\\w.$])[a-z]\\w*(?:\\s*\\.\\s*[a-z]\\w*)*\\s*\\.\\s*)[a-z]\\w*(?=(?:\\s*\\.\\s*[a-z]\\w*)*\\s*\\.\\s*[A-Z][\\d_A-Z]*[a-z])"
+     },
+     {
+      "role": "keyword",
+      "pattern": "\\brecord\\b(?!\\s*[(){}[\\]<>=%~.:,;?+\\-*/&|^])"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b0[bB][01][01_]*[lL]?\\b|\\b0[xX][\\da-fA-F_]+[lL]?\\b|(?:\\b\\d[\\d_]*(?:\\.[\\d_]*)?|\\B\\.\\d[\\d_]*)(?:[eE][+-]?\\d[\\d_]*)?[dDfFlL]?"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_$][\\w$]*"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "<(?=(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&))*>)*>)*>)*>)"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?<=<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&))*>)*>)*>)*)>"
+     },
+     {
+      "role": "operator",
+      "pattern": "<<=?|>>>?=?|->|--|\\+\\+|&&|\\|\\||::|[?:~]|[-+*/%&|^!=<>]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for while do break continue return yield try catch finally throw throws",
+     "type": "boolean byte char short int long float double void",
+     "literal": "null true false",
+     "keyword": "abstract assert class const enum exports extends final goto implements import instanceof interface module native new open opens package permits private protected provides public requires sealed static strictfp super synchronized this to transient transitive uses var volatile with"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "gherkin": {
+   "kind": "code",
+   "extensions": [
+    ".feature"
+   ],
+   "fences": [
+    "gherkin",
+    "cucumber"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:\"\"\"[\\s\\S]*?(?:\"\"\"|$)|```[\\s\\S]*?(?:```|$))"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*(?:@[^\\s@]+[ \\t]+)*)@[^\\s@]+"
+     },
+     {
+      "role": "keyword",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:Feature|Business Need|Ability|Rule|Background|Scenario(?: Outline| Template)?|Examples?|Scenarios):"
+     },
+     {
+      "role": "keyword",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:Given|When|Then|And|But|\\*)(?=[ \\t])"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "property",
+      "pattern": "<[^<>\\s](?:[^<>\\n]*[^<>\\s])?>"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?<!\\\\)\\|"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^\\s\"<|]+"
+     }
+    ]
+   }
+  },
+  "json": {
+   "kind": "code",
+   "extensions": [
+    ".json"
+   ],
+   "fences": [
+    "json"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "property",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\"(?=\\s*:)"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "literal",
+      "pattern": "-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\],:]"
+     }
+    ],
+    "words": {
+     "literal": "true false null"
+    }
+   }
+  },
+  "javascript": {
+   "kind": "code",
+   "extensions": [
+    ".js",
+    ".mjs",
+    ".cjs"
+   ],
+   "fences": [
+    "javascript",
+    "js",
+    "mjs",
+    "node"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?<=\\$\\{[^{}`\\n]*)\\}"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=\\$\\{[^{}`\\n]*\\})(?:\\\\[\\s\\S]|\\$(?!\\{)|[^`\\\\$])*(?:`|(?=\\$\\{))"
+     },
+     {
+      "role": "string",
+      "pattern": "`(?:\\\\[\\s\\S]|\\$(?!\\{)|[^`\\\\$])*(?:`|(?=\\$\\{))"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "\\$\\{"
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\.|[^'\\\\\\n])*'|\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=[{,]\\s*)[A-Za-z_$][\\w$]*(?=\\s*:)"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)n?\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_$][\\w$]*"
+     },
+     {
+      "role": "operator",
+      "pattern": "=>|\\?\\?=?|\\?\\.(?!\\d)|\\.\\.\\.|[=!]==?|<=|>=|&&=?|\\|\\|=?|\\*\\*=?|\\+\\+|--|<<=?|>>>?=?|[-+*/%&|^!~?:<>=]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for while do break continue return throw try catch finally yield",
+     "type": "JSON Math Object Array Promise Number String Boolean Error TypeError RangeError SyntaxError Date Map Set WeakMap RegExp Symbol BigInt URL Response Request Headers AbortController",
+     "literal": "true false null undefined NaN Infinity",
+     "keyword": "as async await class const debugger delete export extends from function import in instanceof let new of static super this typeof var void with"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "python": {
+   "kind": "code",
+   "extensions": [
+    ".py"
+   ],
+   "fences": [
+    "python",
+    "py"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:[rRbBuUfF]|[rR][bBfF]|[bBfF][rR])?(?:\"\"\"[\\s\\S]*?(?:\"\"\"|$)|'''[\\s\\S]*?(?:'''|$))"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?<=\\b(?:[fF][rR]?|[rR][fF])\"(?:\\\\.|[^\"\\\\\\n])*\\{[^{}\\n]*)\\}"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?<=\\b(?:[fF][rR]?|[rR][fF])'(?:\\\\.|[^'\\\\\\n])*\\{[^{}\\n]*)\\}"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=\\b(?:[fF][rR]?|[rR][fF])\"(?:\\\\.|[^\"\\\\\\n])*\\{[^{}\\n]*\\})(?:\\\\.|\\{\\{|\\}\\}|[^\"{}\\\\\\n])*(?:\"|(?=\\{))"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=\\b(?:[fF][rR]?|[rR][fF])'(?:\\\\.|[^'\\\\\\n])*\\{[^{}\\n]*\\})(?:\\\\.|\\{\\{|\\}\\}|[^'{}\\\\\\n])*(?:'|(?=\\{))"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:[fF][rR]?|[rR][fF])\"(?:\\\\.|\\{\\{|\\}\\}|[^\"{}\\\\\\n])*(?:\"|(?=\\{))"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:[fF][rR]?|[rR][fF])'(?:\\\\.|\\{\\{|\\}\\}|[^'{}\\\\\\n])*(?:'|(?=\\{))"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:[rRbBuU]|[rR][bB]|[bB][rR])?(?:\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)@[A-Za-z_][\\w.]*"
+     },
+     {
+      "role": "function",
+      "pattern": "(?<=\\bdef\\s+)[A-Za-z_]\\w*"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=\\bclass\\s+)[A-Za-z_]\\w*"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.[\\d_]*)?(?:[eE][+-]?\\d[\\d_]*)?[jJ]?)|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d[\\d_]*)?[jJ]?"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "->|:=|\\*\\*=?|//=?|==|!=|<=|>=|<<=?|>>=?|[-+*/%@&|^~<>=!]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\]();,.:]"
+     }
+    ],
+    "words": {
+     "branch": "if elif else for while break continue return yield try except finally raise with",
+     "type": "int float str bool bytes bytearray dict list tuple set frozenset object complex",
+     "literal": "True False None",
+     "keyword": "and as assert async await class def del from global import in is lambda nonlocal not or pass self cls"
+    },
+    "names": [
+     {
+      "role": "type",
+      "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z]\\w*)?$"
+     },
+     {
+      "role": "function",
+      "follows": "\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  },
+  "csharp": {
+   "kind": "code",
+   "extensions": [
+    ".cs"
+   ],
+   "fences": [
+    "csharp",
+    "cs",
+    "c#"
+   ],
+   "tabWidth": 4,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*)#[a-z]+\\b.*"
+     },
+     {
+      "role": "string",
+      "pattern": "\\$*\"\"\"[\\s\\S]*?(?:\"\"\"|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:@\\$|\\$@|@)\"(?:[^\"]|\"\")*\""
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?<=\\$\"(?:\\\\.|[^\"\\\\\\n])*\\{[^{}\\n]*)\\}"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=\\$\"(?:\\\\.|[^\"\\\\\\n])*\\{[^{}\\n]*\\})(?:\\\\.|\\{\\{|\\}\\}|[^\"{}\\\\\\n])*(?:\"|(?=\\{))"
+     },
+     {
+      "role": "string",
+      "pattern": "\\$\"(?:\\\\.|\\{\\{|\\}\\}|[^\"{}\\\\\\n])*(?:\"|(?=\\{))"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "string",
+      "pattern": "'(?:\\\\[^'\\n]{1,9}|[^'\\\\\\n])'"
+     },
+     {
+      "role": "annotation",
+      "pattern": "(?<=(?:^|\\n)[ \\t]*\\[)[A-Za-z_][\\w.]*(?=\\s*[\\](,])"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=\\b(?:using|namespace)\\s+(?:static\\s+)?(?:[A-Za-z_]\\w*\\s*\\.\\s*)*)(?!var\\b|static\\b)[A-Za-z_]\\w*(?=\\s*[.;{])"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=\\b(?:new|class|record|struct|interface|enum)\\s+)[A-Za-z_]\\w*"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=\\benum\\s+\\w+\\s*(?::\\s*\\w+\\s*)?\\{[^{}]*)[A-Za-z_]\\w*"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=\\.\\s*)[A-Z]\\w*\\b(?!\\s*(?:<[\\w\\s,.?<>\\[\\]]*>)?\\s*\\()"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=[{,]\\s*)[A-Z]\\w*(?=\\s*=(?![=>]))"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=[\\w?>\\]]\\s+)(?<!\\b(?:return|throw|await|yield|is|as|in|case|else|new|goto)\\s+)[A-Z]\\w*(?=\\s*(?:[,);={]|$))"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)(?:[mMdDfF]|[uU][lL]?|[lL][uU]?)?\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[mMdDfF]?\\b"
+     },
+     {
+      "role": "word",
+      "pattern": "@?[A-Za-z_]\\w*"
+     },
+     {
+      "role": "operator",
+      "pattern": "\\?\\?=?|\\?\\.|=>|==|!=|<=|>=|&&|\\|\\||\\+\\+|--|<<=?|>>=?|[-+*/%&|^!~?:<>=]=?"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[{}[\\];(),.]"
+     }
+    ],
+    "words": {
+     "branch": "if else switch case default for foreach while do break continue return throw try catch finally yield goto when",
+     "type": "bool byte sbyte char decimal double float int uint long ulong short ushort object string void nint nuint",
+     "literal": "true false null",
+     "keyword": "abstract as async await base checked class const delegate dynamic event explicit extern fixed get implicit in init interface internal is lock nameof namespace new not operator out override params partial private protected public readonly record ref required sealed set static struct this typeof unchecked unsafe using var virtual volatile where with and or"
+    },
+    "names": [
+     {
+      "role": "function",
+      "follows": "\\s*(?:<[\\w\\s,.?<>\\[\\]]*>)?\\s*\\("
+     },
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     },
+     {
+      "role": "type",
+      "pattern": "^[A-Z]\\w*$"
+     }
+    ]
+   }
+  },
+  "sej-decisions": {
+   "kind": "code",
+   "extensions": [],
+   "fences": [
+    "sej-decisions"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "string",
+      "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\""
+     },
+     {
+      "role": "literal",
+      "pattern": "-?\\d+(?:\\.\\d+)?"
+     },
+     {
+      "role": "word",
+      "pattern": "[A-Za-z_][\\w-]*"
+     },
+     {
+      "role": "operator",
+      "pattern": "→|[−×÷+*/<>=≠≤≥-]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[();,]"
+     }
+    ],
+    "words": {
+     "branch": "when otherwise",
+     "literal": "true false null"
+    },
+    "names": [
+     {
+      "role": "literal",
+      "pattern": "^[A-Z][A-Z\\d_]+$"
+     }
+    ]
+   }
+  }
+ }
+}

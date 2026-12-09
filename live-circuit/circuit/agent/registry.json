@@ -16,14 +16,20 @@
   {
    "file": "data/look.json",
    "as": "look"
+  },
+  {
+   "file": "data/languages.json",
+   "as": "languages"
   }
  ],
  "contracts": [
   "contracts/commands.schema.json",
   "contracts/conversation.schema.json",
   "contracts/keys.schema.json",
+  "contracts/languages.schema.json",
   "contracts/list.schema.json",
   "contracts/look.schema.json",
+  "contracts/program.schema.json",
   "contracts/registry.schema.json",
   "contracts/stream.schema.json",
   "contracts/surface.schema.json",

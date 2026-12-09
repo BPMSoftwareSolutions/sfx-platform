@@ -39,6 +39,7 @@
    "additionalProperties": false,
    "required": [
     "retry",
+    "least",
     "most"
    ],
    "properties": {
@@ -47,10 +48,15 @@
      "minimum": 100,
      "description": "Milliseconds before the first attempt to follow the stream again after it dropped."
     },
+    "least": {
+     "type": "integer",
+     "minimum": 250,
+     "description": "The shortest wait before following again a stream that closed after naming its reconnection time (its retry field), whatever it named."
+    },
     "most": {
      "type": "integer",
      "minimum": 1000,
-     "description": "The longest wait between attempts: each doubles the one before, up to this."
+     "description": "The longest wait between attempts: each doubles the one before, up to this. Also the longest a stream's own reconnection time is waited."
     }
    }
   },

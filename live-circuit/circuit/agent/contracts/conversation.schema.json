@@ -90,12 +90,33 @@
     "revision",
     "digest"
    ],
-   "description": "The named object a line is about, by identity, revision and digest, so the line opens onto it as it was when the line was said.",
+   "description": "The named object a line is about, by identity, revision and digest, so the line opens onto it as it was when the line was said. A part of an attached code file read into a circuit (kinds code, construct, call, sej, blueprint, built, parity and live) names its program by the program's ID and the digest of the file, and the run whose output is the program as it stood when the line was said (program, agent-program.v1); the line opens onto that output at the revision it names.",
    "properties": {
     "kind": {
      "type": "string",
      "pattern": "^[a-z][a-z-]*$",
      "maxLength": 60
+    },
+    "program": {
+     "$ref": "#/$defs/run",
+     "description": "For a part of a program: the run whose output is the program (contracts/program.schema.json)."
+    },
+    "construct": {
+     "$ref": "#/$defs/part",
+     "description": "A construct line's construct."
+    },
+    "step": {
+     "$ref": "#/$defs/part",
+     "description": "The step of the program's circuit a call line binds, a sej line shows, or a live line says is done; a live line without one says the run ended."
+    },
+    "example": {
+     "$ref": "#/$defs/part",
+     "description": "The example a parity line names, or the one a live line runs."
+    },
+    "base": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "The revision a sej line's edit is compared with."
     },
     "id": {
      "type": "string",
@@ -116,7 +137,44 @@
      ],
      "pattern": "^sha256:[0-9a-f]{64}$"
     }
+   },
+   "if": {
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "code",
+       "construct",
+       "call",
+       "sej",
+       "blueprint",
+       "built",
+       "parity",
+       "live"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "program"
+    ],
+    "properties": {
+     "program": {
+      "type": "string"
+     },
+     "digest": {
+      "type": "string"
+     }
+    }
    }
+  },
+  "part": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
   },
   "run": {
    "type": [

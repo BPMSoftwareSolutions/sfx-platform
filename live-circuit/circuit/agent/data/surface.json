@@ -50,7 +50,7 @@
   "add": "Attach a file",
   "attach": "Attach",
   "local": "A file from this computer",
-  "localSub": "Text, Markdown, JSON or a feature file",
+  "localSub": "Code (Node, Python, C#, Java), text, Markdown, JSON or a feature file",
   "detach": "Remove the attachment",
   "chipTitle": "The connection this conversation streams over",
   "chipState": "Live",
@@ -62,7 +62,18 @@
   "queueTitle": "Send it after this turn finishes",
   "steer": "Steer this turn",
   "send": "Send",
-  "note": "SideFX's agent works through the API capability catalogue, as you, and keeps this conversation with you."
+  "note": "SideFX's agent works through the API capability catalogue, as you, and keeps this conversation with you.",
+  "accept": [
+   ".mjs",
+   ".js",
+   ".py",
+   ".cs",
+   ".java",
+   ".json",
+   ".md",
+   ".txt",
+   ".feature"
+  ]
  },
  "inspect": {
   "object": "What it names",
@@ -85,6 +96,116 @@
   "full": "Full size",
   "fit": "Fit to the conversation",
   "again": "Read again"
+ },
+ "program": {
+  "languages": {
+   "node": "Node",
+   "python": "Python",
+   "csharp": "C#",
+   "java": "Java"
+  },
+  "code": {
+   "file": "File",
+   "language": "Language",
+   "function": "Function",
+   "lines": "Lines",
+   "digest": "Digest",
+   "constructs": "What I read: {n} constructs",
+   "ran": "Run in {runtime} on {n} examples",
+   "example": "Example",
+   "returned": "What it returned",
+   "raised": "Raised {raised}: {message}",
+   "stale": "The file changed since the code was last run on the examples: what it returned is of an earlier file."
+  },
+  "construct": {
+   "becomes": "Becomes",
+   "step": "In the SEJ of",
+   "part": "Where it stands in the circuit",
+   "sej": "Its SEJ at revision {n}"
+  },
+  "call": {
+   "searched": "Searched the catalogue for {words}",
+   "match": "{n}% match",
+   "reads": "How the code reads the answer",
+   "gives": "Returns",
+   "whole": "The whole answer",
+   "raisesWord": "Raises",
+   "raises": "Unless {path} is {unless}",
+   "never": "Never",
+   "part": "Where it stands in the circuit",
+   "answer": "What it answers on {example}"
+  },
+  "sej": {
+   "code": "Code",
+   "sej": "SEJ at revision {n}",
+   "missing": "Not at this revision",
+   "before": "Revision {n}",
+   "after": "Revision {n}",
+   "besideWord": "Beside the code, at revision {n}",
+   "whole": "The whole SEJ at revision {n}",
+   "worked": "What it works out on {example}"
+  },
+  "built": {
+   "aria": "The circuit of {cap} at revision {n}",
+   "fields": "Input",
+   "steps": "Steps",
+   "providers": "Providers",
+   "models": "Models",
+   "outcomes": "Outcomes",
+   "edits": "Laid out by {n} edits",
+   "edit": "{where}: {n} edits",
+   "request": "Its request contract",
+   "result": "Its result contract"
+  },
+  "parity": {
+   "against": "Run on each example in {runtime}, and on the circuit at revision {n}.",
+   "example": "Example",
+   "code": "The code",
+   "circuit": "The circuit",
+   "member": "Member",
+   "admission": "Refused at admission",
+   "raises": "raises",
+   "allSame": "all the same",
+   "oneDiffers": "1 differs",
+   "someDiffer": "{n} differ",
+   "sameWord": "{label} · the same",
+   "differsWord": "{label} · differs",
+   "args": "The code was called with",
+   "input": "The circuit was given",
+   "where": "Where {step} works it out, at revision {n}",
+   "steps": "The circuit’s run",
+   "answered": "answered",
+   "observed": "What the code returned, run in {runtime}"
+  },
+  "live": {
+   "run": "Run",
+   "input": "Input",
+   "revision": "Revision",
+   "state": "Now",
+   "running": "Admitted",
+   "observing": "Running now: {id} · {n} of {of} steps done",
+   "returning": "Every step done, returning its outcome",
+   "at": "At {step}",
+   "step": "Step",
+   "provider": "Answered by",
+   "request": "What it sent",
+   "part": "Where it stands in the circuit",
+   "result": "The result",
+   "code": "The code on the same input, run in {runtime}",
+   "same": "the same as the code returns",
+   "differs": "not what the code returns"
+  },
+  "reading": "Reading the program…",
+  "refused": "The program could not be read: {code}",
+  "blueprint": {
+   "outcomes": "{n} outcomes",
+   "feature": "Feature",
+   "featureLine": "Feature: {title}",
+   "scenarioLine": "Scenario: {title}",
+   "providers": "Providers · {n}",
+   "experience": "Experience",
+   "whole": "The whole specification"
+  }
  },
  "transcript": {
   "person": "You",
