@@ -540,3 +540,8 @@ SELECTs, DDL, DML, an error and the estate's record. That database was then drop
 | Errors, and requests but a GET | none; two `POST /workspace/runs` | the same |
 
 The desktop's steps are `evidence/2026-12-09/api-catalogue-engineering/f5-desktop.json`.
+
+At `f0a2df1`, which corrects the not-published words, F5 answered the same in both apps:
+
+- the desktop installed machine-wide from a clean export of the commit: 866 rows in 21 s, 3 rows in 20 s;
+- staging's web release of the commit: 866 rows and 3 rows.
