@@ -9,6 +9,7 @@
  * opening one level deeper on its own canvas (js/areas.js). Words are surface.json `catalogue`, sizes look.json.
  */
 import { esc, cut, glyph } from '../../workbench/js/draw.js';
+import { picSvg } from './art.js';
 import { chipBox, miniOf } from '../../workbench/js/ontology.js';
 import { fill, live } from '../../workbench/js/model.js';
 import { areaFactsOf, areasOf } from './areas.js';
@@ -150,7 +151,9 @@ export function drawCatalogue(S, D) {
     let x = x0;
     for (const [id, v] of parts) {
       const w = D.surface.catalogue.host[id], t = `host:${id}`;
-      body.push(link(t, { sel: t }, 'chip ac host', w.word, `${chipBox(x, y, Hh.w, Hh.h)}${glyph(w.glyph, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(w.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 50}">${esc(cut(v ? fill(w[v.sub ?? 'sub'], v) : W.unread, Hh.w - 28, 11.5))}</text>`));
+      // sfx-api's kernels stand under its name, each its language's logo.
+      const kernels = id === 'host' ? (H?.kernels ?? []).map((/** @type {string} */ k, /** @type {number} */ n) => { const Lg = D.scale.languages[k] ?? { glyph: 'braces' }; return picSvg(D, Lg.art, Lg.glyph ?? 'braces', x + 16 + n * (Hh.pic + Hh.picGap), y + 62, Hh.pic); }).join('') : '';
+      body.push(link(t, { sel: t }, 'chip ac host', w.word, `${chipBox(x, y, Hh.w, Hh.h)}${picSvg(D, w.art, w.glyph, x + 12, y + 12, 20)}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(w.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 50}">${esc(cut(v ? fill(w[v.sub ?? 'sub'], v) : W.unread, Hh.w - 28, 11.5))}</text>${kernels}`));
       if (id === 'bootstrap') (D.catalogue.bootstrap ?? []).forEach((/** @type {any} */ b, /** @type {number} */ k) => {
         const dx = x + 14 + (k % Hh.cols) * (Hh.dot + Hh.dotGap), dy = y + 60 + Math.floor(k / Hh.cols) * (Hh.dot + Hh.dotGap);
         body.push(`<rect class="ac-boot${b.routes?.length ? ' routed' : ''}${on(`boot:${b.id}`)}" x="${dx}" y="${dy}" width="${Hh.dot}" height="${Hh.dot}" rx="2" data-t="${esc(`boot:${b.id}`)}" data-cmd="${cmd({ sel: `boot:${b.id}` })}" tabindex="0" role="button" aria-label="${esc(b.id)}"/>`);
@@ -168,7 +171,7 @@ export function drawCatalogue(S, D) {
     for (const a of areasOf(D)) {
       const f = areaFactsOf(S, D, a.id), t = `area:${a.id}`;
       const badge = f.staged ? `<circle class="eg-badge" cx="${x + Hh.w - 14}" cy="${y + 14}" r="9"/><text class="eg-badge-n" x="${x + Hh.w - 14}" y="${y + 18}" text-anchor="middle">${f.staged}</text>` : '';
-      body.push(link(t, { area: a.id }, `chip ac eng tone-${a.tone}`, fill(W.engAria, { word: a.word, line: f.line }), `${chipBox(x, y, Hh.w, Hh.h)}${glyph(a.glyph, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(a.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 54}">${esc(cut(f.line, Hh.w - 28, 11.5))}</text>${badge}`));
+      body.push(link(t, { area: a.id }, `chip ac eng tone-${a.tone}`, fill(W.engAria, { word: a.word, line: f.line }), `${chipBox(x, y, Hh.w, Hh.h)}${picSvg(D, a.art, a.glyph, x + 12, y + 12, 20)}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(a.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 54}">${esc(cut(f.line, Hh.w - 28, 11.5))}</text>${badge}`));
       x += Hh.w + L.gutter;
     }
     rows.push({ id: 'engineering', top, h: Hh.h, n: fill(W.rows.engineering.n, { n: areasOf(D).length, staged: S.X.staged.length }) });

@@ -77,6 +77,16 @@ would own takes one of their IDs. Each capability named under "Today" in the tab
 - On api-staging, admitting `cancel-estate-sql` answers `422 CAPABILITY_NOT_DECLARED`. The page draws that as not
   available yet, and the query runs on to its end.
 
+## Status, 2026-12-09, Google Cloud
+
+- The design's revision `e534a699` adds Google Cloud, the platform sfx-api runs on, as a tab of its own. Its six
+  commands are asked [below](#6-google-cloud-added-2026-12-09).
+- On api-staging, its three reads answer `404 OPERATION_NOT_DECLARED`. They were read with GET only, through the
+  saved session, and nothing was admitted:
+  [`docs/maintenance/evidence/2026-12-09/api-catalogue-gcp/routes.json`](maintenance/evidence/2026-12-09/api-catalogue-gcp/routes.json).
+- No run has been admitted. Each command is declared in the catalogue from the API catalogue page, as
+  `execute-estate-sql` was.
+
 ## What the page does until each command is published
 
 | Where | Until it is published |
@@ -285,6 +295,94 @@ What the page does until each is published:
   yet*, and the query runs on to its end. Closing the tab says so in a toast.
 - Parse admits nothing. Sending today's `execute-estate-sql` would run the batches, so the Messages pane says Parse is
   not available yet, and that nothing was sent.
+
+### 6. Google Cloud, added 2026-12-09
+
+The design's revision `e534a699` ("Google Cloud, narrow and deep") draws sfx-api's platform on GKE Autopilot in
+us-east4 on one canvas:
+
+- each tier's settings, Pods and cost, and the findings they raise;
+- the classes of service, the stages to 10K users and the load test.
+
+A tier is changed from the page as a file is: Plan, then Apply the plan reviewed. The strategy it is drawn against
+is the platform's own data (`data/scale.json`). What it runs is read.
+
+| Command | Kind | Takes | Answers | Status | Today |
+| --- | --- | --- | --- | --- | --- |
+| `read-gcp-platform` | read, `/engineering/gcp/platform` | — | `gcp-platform.v1` | Needed | `plan-gcp-infrastructure`, for the cluster's own settings only |
+| `read-gcp-cost` | read, `/engineering/gcp/cost` | — | `gcp-cost.v1` | Needed | — |
+| `read-service-levels` | read, `/engineering/gcp/service-levels` | — | `service-levels.v1` | Needed | — |
+| `plan-gke-workload` | run | `plan-gke-workload-request.v1`: a tier, its digest, each setting that changes | `gke-workload-plan.v1`: `PLANNED`, `PLAN_FAILED` or `REFUSED` | Needed | — |
+| `apply-gke-workload-plan` | run | `apply-gke-workload-plan-request.v1`: the tier's digest and its plan's | `gke-workload-apply.v1`: `APPLIED`, `APPLY_FAILED` or `REFUSED` | Needed | — |
+| `run-declared-load-test` | run | `run-declared-load-test-request.v1`: the cost of a request and the loads | `declared-load-test.v1`: `MEASURED`, `FAILED` or `REFUSED` | Needed | — |
+
+**`read-gcp-platform`**
+
+- Answers what Google Cloud runs for sfx-api:
+  - the cluster and its version;
+  - each Deployment's replicas, rollout, requests and limits;
+  - the autoscalers, the disruption budgets, the Gateway and the volumes;
+  - each Pod with its zone and the kernels it runs.
+- With them, it answers the host's roles, staging's traffic by class, the databases, and the measured cost of a
+  request.
+- `gcp-platform.v1` is the design's platform contract (its `contracts/platform.draft.schema.json`), with the
+  answer's `contractId` and `readAt` in place of the file's `$schema` and `about`. A member it could not read is
+  named in `unread`, with why.
+- Today, the cluster `sfx-api-staging` answers Google Cloud's container API with the vault's
+  `gcp-sidefx-514513-infrastructure`. Its Kubernetes objects, in namespace `sfx-api`, are reached through the
+  control plane. The cluster's DNS endpoint accepts no external traffic and no Kubernetes tokens.
+
+**`read-gcp-cost`**
+
+- Answers what each tier costs, from the billing export:
+  - Autopilot's billed requests per Pod-second;
+  - the load balancer, Filestore and Cloud SQL;
+  - this month so far, and a month at rest.
+- Each line names the SKU it was read from.
+- The project has no billing export today.
+
+**`read-service-levels`**
+
+- Answers each class of service over its window: its good and bad events, its ratio or percentile, its objective
+  and the error budget left.
+- The ledger's run classes are in the identity database, which `sql-database-reader` reads.
+
+**`plan-gke-workload` and `apply-gke-workload-plan`**
+
+- A scaling tier's Plan sends each setting that changes, on the Kubernetes object and field it sets.
+- The plan is a server-side dry run that keeps nothing. It answers every object it would create, change or destroy,
+  each setting before and after, and is kept by its SHA-256.
+- Apply takes the tier's digest and the plan's SHA-256, and applies only that plan. It waits for the rollout and
+  answers what the cluster runs after it. Without a plan of that digest for that change, it is refused.
+
+**`run-declared-load-test`**
+
+- Plays the strategy's mix at each declared load against the platform as it stands, leaving the autoscaler to do
+  its work.
+- For each load, it answers:
+  - each request's server time, kernel wait and refusals;
+  - the Pods the autoscaler added, and how long that took;
+  - what it cost an hour;
+  - each class measured against its objective.
+- It lands a ledger observation of every class.
+- No load generator is declared today.
+
+**The infrastructure pair, a tier's change**
+
+The provisioning tiers (shared state, the vault, the databases and the cluster) plan and apply through
+`plan-infrastructure-change` and `apply-infrastructure-change`:
+
+- `plan-infrastructure-change-request.v1` is one file's change, or a tier's `{ tier, digest, changes }`;
+- `apply-infrastructure-change-request.v1` is a file's `{ path, digest, planDigest }`, or a tier's
+  `{ tier, digest, planDigest }`;
+- their answers carry `path` null and the `tier` for a tier's change.
+
+What the page does until each is published:
+
+- The Google Cloud tab is drawn as `read-gcp-platform`'s absence: its command, the code it answered and why. Its lens
+  draws every command the area calls, with each one's status.
+- Plan, Apply and Run the load test admit their command on the click. A code the page counts as not published says
+  so, nothing ran, and the change stays staged. A tier with no setting changed sends nothing.
 
 ## Where the design was resolved
 

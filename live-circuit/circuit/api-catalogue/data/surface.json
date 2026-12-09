@@ -18,7 +18,8 @@
     "hints": {
       "catalogue": "Everything the API serves from its catalogue: its own circuits, every generation and the pointer, each command, and the host that serves them. Click anything to open it.",
       "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it.",
-      "area": "Everything else the platform runs on: its SQL, its infrastructure, its credentials, its declarations and its releases. Open anything to change it here.",
+      "area": "Everything else the platform runs on: its SQL, its credentials, its declarations and its releases. Open anything to change it here.",
+      "gcp": "Google Cloud, where sfx-api runs: each tier wired to what it calls, a box for every Pod and a tick for every kernel, what it costs, how each class of service stands and the roadmap to 10K users. Click anything to change it.",
       "sql": "Object Explorer on the left: click an object and its source opens, ready to change. F5 runs what is open, or what is selected."
     },
     "cam": {
@@ -28,6 +29,7 @@
       "expand": "Expand"
     },
     "engineering": "Engineering",
+    "gcp": "Google Cloud",
     "sql": "SQL"
   },
   "catalogue": {
@@ -78,12 +80,14 @@
       "host": {
         "word": "sfx-api",
         "glyph": "cloud",
+        "art": "mark-google-kubernetes-engine",
         "sub": "revision {revision} · {cluster}",
         "subUnrevised": "{cluster} · its revision not read yet"
       },
       "store": {
         "word": "The catalogue store",
         "glyph": "database",
+        "art": "mark-google-cloud-storage",
         "sub": "{pointer} · read every {refresh} s"
       },
       "bootstrap": {
@@ -373,7 +377,8 @@
       },
       "kernels": {
         "word": "Kernels",
-        "glyph": "cube"
+        "glyph": "cube",
+        "pop": "sfx-api’s revision {revision} runs {lang} kernels. Press it for where they run on Google Cloud."
       },
       "acceptance": {
         "word": "Accepted",
@@ -382,7 +387,8 @@
       },
       "bucket": {
         "word": "Bucket",
-        "glyph": "database"
+        "glyph": "database",
+        "sub": "In {what}"
       },
       "pointerAt": {
         "word": "Pointer",
@@ -580,6 +586,8 @@
     "document": "Document",
     "routes": "Routes",
     "meaning": "What it does",
+    "pictured": "Pictured",
+    "holds": "Holds",
     "what": "Names"
   },
   "toasts": {
@@ -613,6 +621,9 @@
       },
       "identity": {
         "sub": "{n} {n|object|objects} · {schemas} {schemas|schema|schemas} · no record of changes"
+      },
+      "gcp": {
+        "sub": "{pods} {pods|Pod|Pods} · {month} a month · {found} {found|finding|findings}"
       },
       "infrastructure": {
         "sub": "{files} {files|file|files} · {blocks} {blocks|resource|resources} · {revisions} {revisions|revision|revisions}"
@@ -929,6 +940,98 @@
             "about": "The revision before served again, its image unchanged."
           }
         ]
+      },
+      "gcp": {
+        "scale": [
+          {
+            "id": "check",
+            "word": "Checked",
+            "when": "checked",
+            "capability": null,
+            "about": "Held here before it’s planned: no finding the change would stand on that breaks the platform."
+          },
+          {
+            "id": "plan",
+            "word": "Plan",
+            "when": "pre",
+            "capability": "plan-gke-workload",
+            "about": "A server-side dry run: every Kubernetes object it would create, change or destroy, kept by the plan’s digest. Nothing is kept on the cluster."
+          },
+          {
+            "id": "apply",
+            "word": "Apply the plan",
+            "when": null,
+            "capability": "apply-gke-workload-plan",
+            "about": "Only the plan reviewed is applied, and its rollout is waited for."
+          },
+          {
+            "id": "read",
+            "word": "Read the platform",
+            "when": null,
+            "capability": "read-gcp-platform",
+            "about": "What the cluster runs after it, compared with what was planned."
+          }
+        ],
+        "provision": [
+          {
+            "id": "check",
+            "word": "Checked",
+            "when": "checked",
+            "capability": null,
+            "about": "Held here before it’s planned: no finding the change would stand on that breaks the platform."
+          },
+          {
+            "id": "plan",
+            "word": "Plan",
+            "when": "pre",
+            "capability": "plan-infrastructure-change",
+            "about": "OpenTofu plans it: every resource it would create, change or destroy, kept by the plan’s digest."
+          },
+          {
+            "id": "apply",
+            "word": "Apply the plan",
+            "when": null,
+            "capability": "apply-infrastructure-change",
+            "about": "Only the plan reviewed is applied."
+          },
+          {
+            "id": "read",
+            "word": "Read the cloud",
+            "when": null,
+            "capability": "read-infrastructure-state",
+            "about": "What the cloud holds after it, compared with the plan."
+          }
+        ],
+        "load": [
+          {
+            "id": "declared",
+            "word": "Declared",
+            "when": "checked",
+            "capability": null,
+            "about": "The loads, the mix of requests and a request’s cost, as the strategy declares them."
+          },
+          {
+            "id": "run",
+            "word": "Run it",
+            "when": null,
+            "capability": "run-declared-load-test",
+            "about": "Each load played against the platform as it stands, the autoscaler left to do its work."
+          },
+          {
+            "id": "read",
+            "word": "Read the service levels",
+            "when": null,
+            "capability": "read-service-levels",
+            "about": "Every class as the run measured it, landed in the ledger."
+          },
+          {
+            "id": "cost",
+            "word": "What it cost",
+            "when": null,
+            "capability": "read-gcp-cost",
+            "about": "What each load cost an hour, from the billing export."
+          }
+        ]
       }
     },
     "pre": {
@@ -1044,6 +1147,267 @@
       "failed": "{command} did not run: {code}. Nothing changed.",
       "reading": "Reading {command}…",
       "unreadSource": "{command} answered {code}: {why}"
+    }
+  },
+  "gcp": {
+    "title": "Google Cloud",
+    "sub": "{cluster} · {region} · project {project} · revision {revision} · {month} a month at rest",
+    "rows": {
+      "platform": {
+        "word": "The platform",
+        "glyph": "cluster",
+        "n": "{pods} {pods|Pod|Pods} at rest · {kernels} kernels · {found} {found|finding|findings}",
+        "at": "{pods} {pods|Pod|Pods} at {phase} · {found} {found|finding|findings}"
+      },
+      "classes": {
+        "word": "Service levels",
+        "glyph": "gauge",
+        "n": "{met} of {n} met · {by}"
+      },
+      "stages": {
+        "word": "The roadmap",
+        "glyph": "timeline",
+        "n": "Stage {next} next · {met} of {n} met"
+      },
+      "capabilities": {
+        "word": "Its capabilities",
+        "glyph": "catalog",
+        "n": "{exists} served · {approved} approved · {need} to add"
+      },
+      "files": {
+        "word": "OpenTofu",
+        "glyph": "file",
+        "n": "{files} {files|file|files} · open one to change it"
+      }
+    },
+    "lines": {
+      "clients": "Browsers, the desktop app, the CLI",
+      "objects": "The catalogue, by digest",
+      "data": "Estate and identity · 4 vCPU"
+    },
+    "pods": "{n} {n|Pod|Pods} · {cpu} vCPU · {memory} GiB",
+    "podsNone": "In the request Pod",
+    "podsNoneSub": "Its kernels run in the request tier’s Pod",
+    "month": "{n} a month",
+    "monthNone": "Priced when it’s sized",
+    "zone": "Zone {n}",
+    "zoneWord": "Zone",
+    "kernels": "{n} {n|kernel|kernels}",
+    "kernelsIn": "{n} kernels a Pod: {roles}",
+    "verdict": {
+      "met": {
+        "word": "Met",
+        "glyph": "check-circle",
+        "tone": "ok"
+      },
+      "missed": {
+        "word": "Missed",
+        "glyph": "alert",
+        "tone": "danger"
+      },
+      "unobserved": {
+        "word": "Not measured",
+        "glyph": "eye-off",
+        "tone": "plain"
+      },
+      "derived": {
+        "word": "Held by declaration",
+        "glyph": "contract",
+        "tone": "info"
+      }
+    },
+    "verdictWord": "Stands",
+    "stage": {
+      "met": {
+        "word": "Its exit holds",
+        "glyph": "check-circle",
+        "tone": "ok"
+      },
+      "waits": {
+        "word": "Waits on its code",
+        "glyph": "hourglass",
+        "tone": "info"
+      },
+      "next": {
+        "word": "Next",
+        "glyph": "target",
+        "tone": "info"
+      },
+      "open": {
+        "word": "To do",
+        "glyph": "stages",
+        "tone": "plain"
+      }
+    },
+    "stageN": "Stage {n}",
+    "features": "{n} {n|feature|features}",
+    "blocks": "{n} {n|resource|resources}",
+    "by": {
+      "staging": "as staging measured it",
+      "load": "at {phase}, as the load test measured it",
+      "none": "Not measured yet",
+      "record": "By declaration"
+    },
+    "kinds": {
+      "measured": "measured",
+      "proposed": "proposed"
+    },
+    "repairWith": "Repair on {tier}: {set}",
+    "receipt": {
+      "word": "Applied",
+      "value": "Applied · {n} {n|object|objects}",
+      "sub": "Run {run} · {at}",
+      "refusedSub": "Run {run} · nothing changed",
+      "refusedPop": "The run answered REFUSED with {code} at {at}, and nothing changed."
+    },
+    "load": {
+      "title": "Load test · {cost}",
+      "sub": "Run {run} · a request {s} and {cpu} of CPU, {kind}",
+      "rest": "At rest",
+      "restSub": "The platform with nothing on it",
+      "rps": "{n} requests a second",
+      "pods": "{n} {n|Pod|Pods}",
+      "hour": "{n} an hour",
+      "p95": "p95 {v}",
+      "refused": "{n} refused a second",
+      "secs": "{n} s to scale",
+      "inFlight": "{n} runs in flight",
+      "simulated": "Simulated in this design, from the strategy’s load model. The backend runs the declared load test for real.",
+      "measured": "As run-declared-load-test measured it, each load against the platform as it stood."
+    },
+    "loadNote": {
+      "A": "Two Pods or more across two zones, and every request answered: what the Pods can answer over what arrives.",
+      "L1": "A request’s server time times the tail staging measured, plus its wait for a kernel. A session read is held to 100 ms.",
+      "L3": "A request’s server time times the tail staging measured, plus its wait for a kernel. A command is held to 1 s.",
+      "C": "The wait for one of a Pod’s four kernels, from how busy they run. At or past all four busy, a request waits out its 30 s bound and is refused.",
+      "R": "Runs in flight (the builders’ runs at 10K users, today’s share of POST /runs otherwise) against the slots the worker Pods hold."
+    },
+    "factWord": "Shown by",
+    "facts": {
+      "load-run": "The declared load test, run",
+      "load-met": "Every class met at 10K users",
+      "service-active": "A command’s service declared and active",
+      "elsewhere": "Delivered in {repos}"
+    },
+    "elsewhereSub": "Code, not a setting: this screen shows its exit when it lands.",
+    "ops": {
+      "=": "=",
+      "!=": "≠",
+      "<": "<",
+      "<=": "≤",
+      ">": ">",
+      ">=": "≥"
+    },
+    "now": "Now {v}",
+    "applied": "Applied here.",
+    "read": "As {command} answered it at {at}: {read}.",
+    "stated": "As sfx-api’s records state it.",
+    "from": "From",
+    "podSub": "{tier} · zone {zone} · {cpu} vCPU · {memory} GiB",
+    "rolePop": "{role}: each kernel answers within {ms} ms.",
+    "langPop": "{n} {lang} {n|kernel|kernels} in the {role} role.",
+    "tierPop": "{pods} {pods|Pod|Pods} · {month} a month · {found} {found|finding|findings}",
+    "providerToday": "The estate’s provider today: {d}",
+    "today": {
+      "db": "{db}: {sku}, capacity {capacity}{serverless} · {used} of {max} GiB",
+      "serverless": ", serverless",
+      "saturated": "The estate’s database was at its DTU limit in {n} hours of the month.",
+      "via": "The cluster reaches {on} through {via} until the migration moves the databases to Cloud SQL."
+    },
+    "pictured": "Pictured",
+    "tiles": {
+      "pods": "Pods",
+      "month": "A month",
+      "monthPods": "{hour} an hour, billed per second",
+      "monthFixed": "A fixed price",
+      "monthPop": "Autopilot bills what each Pod requests, per second: ${vcpu} a vCPU-hour and ${gib} a GiB-hour (04-platform.md).",
+      "hour": "An hour",
+      "hourSub": "What it requests, billed per second",
+      "tier": "Tier",
+      "objective": "Objective",
+      "observed": "How it’s observed",
+      "exit": "Its exit",
+      "feature": "Feature",
+      "cluster": "The cluster",
+      "clusterSub": "{region} · GKE {mode} · {version}",
+      "revision": "Revision {n}",
+      "podsSub": "{kernels} kernels",
+      "monthSub": "The strategy’s floor: {floor}",
+      "found": "Findings",
+      "foundSub": "{danger} break it · {warn} to do",
+      "foundNone": "Nothing found",
+      "classes": "Service levels",
+      "classesValue": "{met} of {n} met",
+      "next": "Next",
+      "allMet": "Every stage’s exit holds",
+      "load": "Load test",
+      "loadRan": "Run · {cost}",
+      "loadNone": "Not run",
+      "loadSub": "Busiest hour, ten times it, 10K users",
+      "size": "Size",
+      "kernels": "Kernels",
+      "window": "Window",
+      "sli": "What it measures",
+      "status": "Stands",
+      "where": "Where",
+      "repos": "Repositories",
+      "after": "After",
+      "serves": "Its classes",
+      "roadmap": "On the roadmap",
+      "caps": "Capabilities",
+      "features": "Features",
+      "tiers": "Tiers",
+      "stagesValue": "{met} of {n} {n|holds|hold}",
+      "capsValue": "{exists} served · {approved} approved · {need} to add",
+      "provider": "The estate’s provider today"
+    },
+    "actions": {
+      "gcp-scale": {
+        "word": "Change it",
+        "glyph": "sliders"
+      },
+      "gcp-load": {
+        "word": "Run the load test",
+        "glyph": "measure"
+      },
+      "opentofu": {
+        "word": "Open the OpenTofu",
+        "glyph": "file"
+      },
+      "service": {
+        "word": "Declare a command’s service",
+        "glyph": "route"
+      }
+    },
+    "editors": {
+      "scale": {
+        "title": "Change {tier}",
+        "note": "Each setting as sfx-api’s files hold it now. A change is planned (every object it would create, change or destroy), staged, and applied from its plan.",
+        "changes": "What it changes",
+        "same": "Nothing changes yet.",
+        "none": "Nothing found.",
+        "cost": "{was} a month now, {now} after",
+        "plan": "Plan",
+        "planned": "Plan",
+        "planOk": "Nothing it stands on breaks the platform.",
+        "planNo": "It would break the platform: {list}. Repair that first."
+      },
+      "load": {
+        "title": "The declared load test",
+        "note": "Three loads on the platform as it stands: today’s busiest hour, ten times it, and 10K users, each making {perMinute} requests a minute with peaks twice that, one in five of them a builder running a capability every five minutes.",
+        "cost": "A request costs",
+        "costIs": "{s} of server time and {cpu} of CPU, {kind}",
+        "run": "Run it"
+      }
+    },
+    "toasts": {
+      "planned": "Planned: {n} {n|object|objects}, in {ms} ms. Nothing was kept.",
+      "planNo": "Planned, but it would break the platform.",
+      "applied": "{full} applied from its plan: {n} {n|object|objects}",
+      "refused": "{full}: refused, {code}. Nothing changed.",
+      "loaded": "Load test run at {n} loads · {cost}",
+      "unchanged": "{full}: no setting changes, so there is nothing to plan.",
+      "loadRefused": "The load test was refused: {code}. Nothing ran."
     }
   },
   "sql": {

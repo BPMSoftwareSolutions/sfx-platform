@@ -23,6 +23,11 @@
  * change stays staged. A credential's value is sent only to a command a published read names as served, and is kept nowhere. The area open
  * is in the address (area); the staged engineering changes are kept in the tab's session storage (sfx.api-catalogue.engineering).
  *
+ * Google Cloud (js/gcp.js, drawn by js/gcp-draw.js) is a tab of its own (area=gcp), drawn from read-gcp-platform's answer and drawn as its
+ * absence until it answers. A tier's Plan admits the command its steps name (plan-gke-workload, or plan-infrastructure-change for a
+ * provisioning tier) with each setting that changes; Apply admits its apply by the plan's SHA-256, and the platform is read again after it;
+ * Run the load test admits run-declared-load-test. Each answer is folded in as the command says it; the design's simulation is never run here.
+ *
  * SQL (js/sql.js, drawn by js/sql-draw.js) is one click from anywhere, laid out as SSMS is, and stands in the address (view=sql, db for the
  * identity database). Its Object Explorer draws each database's inventory read; clicking an object reads it whole (read-estate-sql-object)
  * into its tab, and Refresh reads the inventories again. F5, Ctrl+E, Alt+X or Execute admits execute-estate-sql on the person's word with what
@@ -59,8 +64,9 @@ import { changeOf } from './engineering.js';
 import { cancelRequestOf, cmdOf, enabledOf, execRequestOf, runningOf, tabOf, uiOf } from './sql.js';
 import { widthsOf } from './sql-grid.js';
 import { posOf } from './sql-text.js';
-import { engineeringParts, commandOf, objectLoaded, readsOf, routeOf, runByOf } from './engineering-of.js';
-import { admissionOf as engAdmissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './engineering-runs.js';
+import { areaIdsOf, engineeringParts, commandOf, objectLoaded, readsOf, routeOf, runByOf } from './engineering-of.js';
+import { admissionOf as engAdmissionOf, loadRequestOf, publishedOf, ranOf, requestOf, storeRequestOf } from './engineering-runs.js';
+import { scaleChange } from './gcp.js';
 
 const KEPT = 'sfx.api-catalogue.changes';
 const KEPT_ENG = 'sfx.api-catalogue.engineering';
@@ -237,7 +243,7 @@ function at(S0) {
   const open = q.get('open'), sel = q.get('sel'), area = q.get('area');
   if (q.get('view') === 'sql') return step(T, { sql: D.engineering.databases.some((/** @type {any} */ d) => d.id === q.get('db')) ? q.get('db') : true }, D);
   if (open && T.E.circuits[open]) T = step(T, { open }, D);
-  else if (area && Object.hasOwn(D.kinds.areas, area) && D.kinds.areas.order.includes(area)) T = step(T, { area }, D);
+  else if (area && Object.hasOwn(D.kinds.areas, area) && areaIdsOf(D).includes(area)) T = step(T, { area }, D);
   if (sel) T = step(T, { sel }, D);
   return T;
 }
@@ -370,18 +376,26 @@ function camCommand(k) {
   glideTo({ x: b.x + (b.w * (1 - f)) / 2, y: b.y + (b.h * (1 - f)) / 2, w: b.w * f, h: b.h * f }, 220);
 }
 
-/** Show a part's popup beside it. @param {string} t */
+/** Show a part's popup beside it, kept inside the window: a canvas part's from its data, an icon's of a lens row from its own markup. @param {string} t */
 function pop(t) {
-  const el = app.querySelector(`.canvas [data-t="${CSS.escape(t)}"]`);
+  const el = app.querySelector(`.canvas [data-t="${CSS.escape(t)}"], .gp-ico[data-t="${CSS.escape(t)}"]`);
   if (!el) return;
-  const html = popupOf(S, D, t);
+  const ico = el.classList.contains('gp-ico');
+  const html = ico ? el.querySelector('.pop')?.innerHTML ?? '' : popupOf(S, D, t);
   if (!html) { unpop(); return; }
   popEl.innerHTML = html;
   popEl.hidden = false;
   const r = el.getBoundingClientRect(), p = popEl.getBoundingClientRect();
   let x = r.right + 12, y = r.top;
-  if (x + p.width > innerWidth - 8) x = Math.max(8, r.left - p.width - 12);
-  if (y + p.height > innerHeight - 8) y = Math.max(8, innerHeight - p.height - 8);
+  if (ico) {
+    // An icon of a row: above it (below when there is no room), so it never covers the icons beside it.
+    x = Math.min(Math.max(8, r.left), innerWidth - p.width - 8);
+    y = r.top - p.height - 10;
+    if (y < 8) y = r.bottom + 10;
+  } else {
+    if (x + p.width > innerWidth - 8) x = Math.max(8, r.left - p.width - 12);
+    if (y + p.height > innerHeight - 8) y = Math.max(8, innerHeight - p.height - 8);
+  }
   popEl.style.left = `${x}px`;
   popEl.style.top = `${Math.max(8, y)}px`;
 }
@@ -432,6 +446,9 @@ async function dispatch(c) {
     return publisher({ operation: c.act === 'rollback' ? 'rollback' : 'activate', candidateDigest: g.digest });
   }
   if (c.preflight) return engPreflight();
+  // Google Cloud's Plan and load test admit their commands; nothing is simulated here.
+  if (c.gplan) return gcpPlan();
+  if (c.gload) return gcpLoad();
   if (c.apply) return engApply(c.apply);
   if (c.store) return engStore();
   const was = S;
@@ -549,6 +566,27 @@ async function engApply(id) {
   S = step(S, { apply: id, ran }, D);
   render();
   stand(was.area !== S.area || was.sel !== S.sel);
+  // What Google Cloud runs after a change applied, read again.
+  if (ran.ok && ch.area === 'gcp') void readEngineering((r) => A.kinds.areas.gcp.reads.includes(r.id));
+}
+/** Plan the tier's change the editor holds: the command its steps name admitted with each setting that changes, its answer drawn under the editor. */
+async function gcpPlan() {
+  if (S.editor?.id !== 'gcp-scale') return;
+  const ch = scaleChange(S, D, S.editor.key, S.form);
+  const q = requestOf(S, D, ch, 'plan');
+  if (!q.request.changes.length) return toast(fill(A.surface.gcp.toasts.unchanged, { full: ch.full }));
+  const ran = await engRun(q);
+  if (!ran.ok) return toast(ran.answer ? fill(A.surface.gcp.toasts.refused, { full: ch.full, code: ran.code }) : unrun(q, ran));
+  S = step(S, { gplan: true, ran }, D);
+  render({ glide: false });
+}
+/** Run the declared load test at the cost of a request chosen: run-declared-load-test admitted, each load as it measured drawn. */
+async function gcpLoad() {
+  const q = loadRequestOf(S, D);
+  const ran = await engRun(q);
+  if (!ran.ok) return toast(ran.answer ? fill(A.surface.gcp.toasts.loadRefused, { code: ran.code }) : unrun(q, ran));
+  S = step(S, { gload: true, ran }, D);
+  render();
 }
 /** Store the value typed: sent once, only to a command a published read names as served; kept nowhere, whatever it answers. */
 async function engStore() {
@@ -695,9 +733,9 @@ app.addEventListener('input', (ev) => {
 });
 /** A part's popup: in SQL only an object's, in Object Explorer. @param {Element | null} el */
 const popFor = (el) => { const t = /** @type {HTMLElement | null} */ (el)?.dataset.t; if (t && (S.view !== 'sql' || t.startsWith('obj:'))) pop(t); };
-app.addEventListener('pointerover', (ev) => { if (drag?.moved) return; popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]')); });
-app.addEventListener('pointerout', (ev) => { const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]'); if (el && !el.contains(/** @type {Node | null} */ (ev.relatedTarget))) unpop(); });
-app.addEventListener('focusin', (ev) => popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]')));
+app.addEventListener('pointerover', (ev) => { if (drag?.moved) return; popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]')); });
+app.addEventListener('pointerout', (ev) => { const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]'); if (el && !el.contains(/** @type {Node | null} */ (ev.relatedTarget))) unpop(); });
+app.addEventListener('focusin', (ev) => popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]')));
 app.addEventListener('focusout', () => unpop());
 addEventListener('resize', () => { cam.key = ''; render({ glide: false }); });
 addEventListener('popstate', () => { S = at({ ...S, toast: null }); unpop(); render(); });

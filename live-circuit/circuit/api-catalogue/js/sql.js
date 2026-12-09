@@ -66,11 +66,11 @@ export function uiOf(D, was = {}) {
 /** Where SQL starts: nothing open, each database's node open, the layout as it was left. @param {any} D @param {any} [ui] */
 export const sqlOf = (D, ui) => ({ tabs: [], at: null, open: D.engineering.databases.map((/** @type {any} */ d) => `db:${d.id}`), shut: [], pane: 'messages', n: 0, was: {}, ui: uiOf(D, ui), menu: null, dialog: null, find: null, suggest: null, props: null });
 
-/** The databases, each with its area, word and glyph. @param {any} D */
+/** The databases, each with its area, word, glyph and picture. @param {any} D */
 export const dbsOf = (D) => D.engineering.databases.map((/** @type {any} */ d) => {
   const area = D.kinds.areas.order.find((/** @type {string} */ id) => D.kinds.areas[id]?.kind === 'sql' && D.kinds.areas[id].database === d.id);
   const a = area ? D.kinds.areas[area] : null;
-  return { id: d.id, name: d.name, area, word: a?.word ?? d.name, glyph: a?.glyph ?? 'database' };
+  return { id: d.id, name: d.name, area, word: a?.word ?? d.name, glyph: a?.glyph ?? 'database', art: a?.art ?? null };
 });
 
 /** The absence a database's inventory is drawn as, where its read has not answered 200; else null. @param {any} D @param {string | undefined} area */

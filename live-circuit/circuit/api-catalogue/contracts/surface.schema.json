@@ -22,6 +22,7 @@
     "toasts",
     "player",
     "engineering",
+    "gcp",
     "sql"
   ],
   "$defs": {
@@ -219,6 +220,7 @@
               "required": [
                 "sql",
                 "identity",
+                "gcp",
                 "infrastructure",
                 "credentials",
                 "declarations",
@@ -352,6 +354,139 @@
     "sql": {
       "$ref": "#/$defs/words",
       "description": "SQL’s words: the menu bar, the toolbar and every command, Object Explorer, Properties, the tabs, the editor, find and go to, the panes, the grid, the status bar, the dialogs, the toasts and every message a run answers."
+    },
+    "gcp": {
+      "description": "Google Cloud’s words: the platform drawing, its tiles, its two editors (a tier’s change, the load test), its actions and its toasts. Every tier, setting, rule, class and stage takes its own words from data/scale.json.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/words"
+        },
+        {
+          "required": [
+            "title",
+            "sub",
+            "rows",
+            "stage",
+            "facts",
+            "ops",
+            "tiles",
+            "actions",
+            "editors",
+            "toasts"
+          ],
+          "properties": {
+            "ops": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "=",
+                "!=",
+                "<",
+                "<=",
+                ">",
+                ">="
+              ],
+              "patternProperties": {
+                "": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4
+                }
+              }
+            },
+            "stage": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "met",
+                "waits",
+                "next",
+                "open"
+              ],
+              "patternProperties": {
+                "": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "word",
+                    "glyph",
+                    "tone"
+                  ],
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "glyph": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "enum": [
+                        "ok",
+                        "info",
+                        "plain",
+                        "warn"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "facts": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "load-run",
+                "load-met",
+                "service-active",
+                "elsewhere"
+              ],
+              "patternProperties": {
+                "": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            },
+            "actions": {
+              "type": "object",
+              "required": [
+                "gcp-scale",
+                "gcp-load",
+                "opentofu",
+                "service"
+              ],
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "word",
+                  "glyph"
+                ],
+                "properties": {
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "glyph": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "editors": {
+              "type": "object",
+              "required": [
+                "scale",
+                "load"
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -4,107 +4,438 @@
  "title": "What the engineering areas send and draw from",
  "description": "Every request the API catalogue's engineering areas send and every answer they draw from, one definition each, named as data/commands.json names it (a read's answer; a run's request and answer). A run's request is admitted whole at its input's root (POST /sfx/v1/runs, namespace sidefx:capabilities); a read is answered by its route. A digest is the SHA-256 of the text's UTF-8 bytes, as lowercase hex: an object's installed definition exactly as the database holds it, a statement or a file exactly as sent. The design's own documents (sfx-website api-catalogue-maintenance: contracts/engineering.draft.schema.json, source.draft.schema.json) are the source; every field an area draws is here, and nothing it does not draw. A refusal is status REFUSED with its code; any other code the catalogue answers is drawn as given. This file is a library of definitions: no document names it as its $schema.",
  "$defs": {
-  "database": { "enum": ["estate", "identity"] },
-  "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$" },
-  "object": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}\\.[A-Za-z_][A-Za-z0-9_]{0,127}$" },
-  "type": { "enum": ["P", "FN", "IF", "TF", "V", "TR", "U"], "description": "The database's object type: procedure, scalar, inline and table function, view, trigger, table." },
-  "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-  "image": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
-  "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$" },
-  "runId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
-  "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
-  "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,79}$" },
-  "count": { "type": "integer", "minimum": 0 },
-  "capability": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" },
-  "path": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*/[A-Za-z0-9._/-]+\\.tf$", "description": "A configuration file: its revision's folder, then its path in it." },
-  "reference": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,200}$" },
+  "database": {
+   "enum": [
+    "estate",
+    "identity"
+   ]
+  },
+  "name": {
+   "type": "string",
+   "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+  },
+  "object": {
+   "type": "string",
+   "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}\\.[A-Za-z_][A-Za-z0-9_]{0,127}$"
+  },
+  "type": {
+   "enum": [
+    "P",
+    "FN",
+    "IF",
+    "TF",
+    "V",
+    "TR",
+    "U"
+   ],
+   "description": "The database's object type: procedure, scalar, inline and table function, view, trigger, table."
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "image": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "at": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$"
+  },
+  "runId": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  },
+  "commit": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{7,40}$"
+  },
+  "code": {
+   "type": "string",
+   "pattern": "^[A-Z][A-Z0-9_]{0,79}$"
+  },
+  "count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9.-]*$"
+  },
+  "path": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9._-]*/[A-Za-z0-9._/-]+\\.tf$",
+   "description": "A configuration file: its revision's folder, then its path in it."
+  },
+  "reference": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9_.-]{1,200}$"
+  },
   "column": {
-   "type": "object", "additionalProperties": false, "required": ["name", "type", "nullable"],
-   "properties": { "name": { "$ref": "#/$defs/name" }, "type": { "type": "string", "pattern": "^[a-z0-9]+(\\([0-9a-z, ]+\\))?$" }, "nullable": { "type": "boolean" } }
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "type",
+    "nullable"
+   ],
+   "properties": {
+    "name": {
+     "$ref": "#/$defs/name"
+    },
+    "type": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(\\([0-9a-z, ]+\\))?$"
+    },
+    "nullable": {
+     "type": "boolean"
+    }
+   }
   },
   "step": {
-   "type": "object", "additionalProperties": false, "required": ["capability", "operation"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "capability",
+    "operation"
+   ],
    "description": "A capability step whose binding runs an object.",
-   "properties": { "capability": { "$ref": "#/$defs/capability" }, "operation": { "type": "string", "minLength": 1, "maxLength": 200 } }
+   "properties": {
+    "capability": {
+     "$ref": "#/$defs/capability"
+    },
+    "operation": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    }
+   }
   },
   "commitOf": {
-   "type": "object", "additionalProperties": false, "required": ["commit", "at", "subject"],
-   "properties": { "commit": { "$ref": "#/$defs/commit" }, "at": { "$ref": "#/$defs/at" }, "subject": { "type": "string", "maxLength": 300 } }
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "commit",
+    "at",
+    "subject"
+   ],
+   "properties": {
+    "commit": {
+     "$ref": "#/$defs/commit"
+    },
+    "at": {
+     "$ref": "#/$defs/at"
+    },
+    "subject": {
+     "type": "string",
+     "maxLength": 300
+    }
+   }
   },
-
   "estate-sql-inventory.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "database", "name", "readAt", "objects"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "database",
+    "name",
+    "readAt",
+    "objects"
+   ],
    "description": "read-estate-sql-inventory: every object one database holds, by schema, as installed.",
    "properties": {
-    "contractId": { "const": "estate-sql-inventory.v1" },
-    "database": { "$ref": "#/$defs/database" },
-    "name": { "type": "string", "minLength": 1, "maxLength": 128, "description": "The database's own name (the estate's is sidefx)." },
-    "readAt": { "$ref": "#/$defs/at" },
+    "contractId": {
+     "const": "estate-sql-inventory.v1"
+    },
+    "database": {
+     "$ref": "#/$defs/database"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 128,
+     "description": "The database's own name (the estate's is sidefx)."
+    },
+    "readAt": {
+     "$ref": "#/$defs/at"
+    },
     "objects": {
      "type": "array",
      "items": {
-      "type": "object", "additionalProperties": false, "required": ["schema", "name", "type", "length", "digest", "modified", "uses", "usedBy", "columns"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "schema",
+       "name",
+       "type",
+       "length",
+       "digest",
+       "modified",
+       "uses",
+       "usedBy",
+       "columns"
+      ],
       "properties": {
-       "schema": { "$ref": "#/$defs/name" },
-       "name": { "$ref": "#/$defs/name" },
-       "type": { "$ref": "#/$defs/type" },
-       "length": { "type": ["integer", "null"], "minimum": 0, "description": "Its definition's length in characters; null for a table." },
-       "digest": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }], "description": "The SHA-256 of its installed definition, the same digest the record keeps; null for a table." },
-       "modified": { "anyOf": [{ "$ref": "#/$defs/at" }, { "type": "null" }] },
-       "uses": { "type": ["integer", "null"], "minimum": 0 },
-       "usedBy": { "type": ["integer", "null"], "minimum": 0 },
-       "columns": { "type": ["integer", "null"], "minimum": 0, "description": "A table's column count; null for any other object." }
+       "schema": {
+        "$ref": "#/$defs/name"
+       },
+       "name": {
+        "$ref": "#/$defs/name"
+       },
+       "type": {
+        "$ref": "#/$defs/type"
+       },
+       "length": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0,
+        "description": "Its definition's length in characters; null for a table."
+       },
+       "digest": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/sha256"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "description": "The SHA-256 of its installed definition, the same digest the record keeps; null for a table."
+       },
+       "modified": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/at"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "uses": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
+       },
+       "usedBy": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0
+       },
+       "columns": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0,
+        "description": "A table's column count; null for any other object."
+       }
       }
      }
     }
    }
   },
-
   "estate-sql-object.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "database", "object", "type", "digest", "source", "columns", "uses", "usedBy", "runBy"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "database",
+    "object",
+    "type",
+    "digest",
+    "source",
+    "columns",
+    "uses",
+    "usedBy",
+    "runBy"
+   ],
    "description": "read-estate-sql-object: one object whole.",
    "properties": {
-    "contractId": { "const": "estate-sql-object.v1" },
-    "database": { "$ref": "#/$defs/database" },
-    "object": { "$ref": "#/$defs/object" },
-    "type": { "$ref": "#/$defs/type" },
-    "digest": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
-    "source": { "type": ["string", "null"], "description": "Its installed definition exactly as the database holds it; null for a table." },
-    "columns": { "anyOf": [{ "type": "array", "items": { "$ref": "#/$defs/column" } }, { "type": "null" }], "description": "A table's columns in order; null for any other object." },
-    "uses": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/object" } },
-    "usedBy": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/object" } },
-    "runBy": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+    "contractId": {
+     "const": "estate-sql-object.v1"
+    },
+    "database": {
+     "$ref": "#/$defs/database"
+    },
+    "object": {
+     "$ref": "#/$defs/object"
+    },
+    "type": {
+     "$ref": "#/$defs/type"
+    },
+    "digest": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/sha256"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "source": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "Its installed definition exactly as the database holds it; null for a table."
+    },
+    "columns": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/column"
+       }
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "A table's columns in order; null for any other object."
+    },
+    "uses": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "$ref": "#/$defs/object"
+     }
+    },
+    "usedBy": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "$ref": "#/$defs/object"
+     }
+    },
+    "runBy": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/step"
+     }
+    }
    }
   },
-
   "engineering-change-record.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "database", "changes", "next"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "database",
+    "changes",
+    "next"
+   ],
    "description": "read-engineering-change-record: the estate's record of SQL changes, oldest first. Answered in pages: `next` is the cursor of the page after this one, sent back as ?after=<next>, or null on the last.",
    "properties": {
-    "contractId": { "const": "engineering-change-record.v1" },
-    "database": { "const": "estate" },
-    "next": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9:._-]{1,200}$" },
+    "contractId": {
+     "const": "engineering-change-record.v1"
+    },
+    "database": {
+     "const": "estate"
+    },
+    "next": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[A-Za-z0-9:._-]{1,200}$"
+    },
     "changes": {
      "type": "array",
      "items": {
-      "type": "object", "additionalProperties": false, "required": ["changeId", "at", "kind", "mode", "disposition", "evidence", "note", "objects"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "changeId",
+       "at",
+       "kind",
+       "mode",
+       "disposition",
+       "evidence",
+       "note",
+       "objects"
+      ],
       "properties": {
-       "changeId": { "type": "string", "pattern": "^[0-9a-f-]{36}$" },
-       "at": { "$ref": "#/$defs/at" },
-       "kind": { "type": "string", "minLength": 1, "maxLength": 80, "description": "engineering-change, engineering-revision, owner-sql, …" },
-       "mode": { "type": "string", "maxLength": 40 },
-       "disposition": { "type": "string", "maxLength": 40 },
-       "evidence": { "type": "string", "maxLength": 80, "description": "What establishes it: a run, a flight step, a writer, the owner." },
-       "note": { "type": "string", "maxLength": 2000 },
+       "changeId": {
+        "type": "string",
+        "pattern": "^[0-9a-f-]{36}$"
+       },
+       "at": {
+        "$ref": "#/$defs/at"
+       },
+       "kind": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "engineering-change, engineering-revision, owner-sql, …"
+       },
+       "mode": {
+        "type": "string",
+        "maxLength": 40
+       },
+       "disposition": {
+        "type": "string",
+        "maxLength": 40
+       },
+       "evidence": {
+        "type": "string",
+        "maxLength": 80,
+        "description": "What establishes it: a run, a flight step, a writer, the owner."
+       },
+       "note": {
+        "type": "string",
+        "maxLength": 2000
+       },
        "objects": {
-        "type": "array", "minItems": 1,
+        "type": "array",
+        "minItems": 1,
         "items": {
-         "type": "object", "additionalProperties": false, "required": ["object", "type", "before", "after"],
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "object",
+          "type",
+          "before",
+          "after"
+         ],
          "properties": {
-          "object": { "type": "string", "maxLength": 300, "description": "schema.name, as the record names it (empty where it names none)." },
-          "type": { "type": "string", "maxLength": 80, "description": "PROCEDURE, FUNCTION, TABLE, CAPABILITY_DOCUMENT, … as the record names it." },
-          "before": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
-          "after": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }
+          "object": {
+           "type": "string",
+           "maxLength": 300,
+           "description": "schema.name, as the record names it (empty where it names none)."
+          },
+          "type": {
+           "type": "string",
+           "maxLength": 80,
+           "description": "PROCEDURE, FUNCTION, TABLE, CAPABILITY_DOCUMENT, … as the record names it."
+          },
+          "before": {
+           "anyOf": [
+            {
+             "$ref": "#/$defs/sha256"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "after": {
+           "anyOf": [
+            {
+             "$ref": "#/$defs/sha256"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
          }
         }
        }
@@ -113,283 +444,2873 @@
     }
    }
   },
-
   "retained-sql-source.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "digest", "source"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "digest",
+    "source"
+   ],
    "description": "read-retained-sql-source: a source the record retained, by its SHA-256.",
-   "properties": { "contractId": { "const": "retained-sql-source.v1" }, "digest": { "$ref": "#/$defs/sha256" }, "source": { "type": "string", "minLength": 1 } }
+   "properties": {
+    "contractId": {
+     "const": "retained-sql-source.v1"
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
   },
-
   "infrastructure-configuration.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "root", "files"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "root",
+    "files"
+   ],
    "description": "read-infrastructure-configuration: every file of every revision of the configuration.",
    "properties": {
-    "contractId": { "const": "infrastructure-configuration.v1" },
-    "root": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The configuration's name (the design's infra/gcp-integration)." },
+    "contractId": {
+     "const": "infrastructure-configuration.v1"
+    },
+    "root": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "The configuration's name (the design's infra/gcp-integration)."
+    },
     "files": {
      "type": "array",
      "items": {
-      "type": "object", "additionalProperties": false, "required": ["path", "digest", "text"],
-      "properties": { "path": { "$ref": "#/$defs/path" }, "digest": { "$ref": "#/$defs/sha256" }, "text": { "type": "string" } }
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "digest",
+       "text"
+      ],
+      "properties": {
+       "path": {
+        "$ref": "#/$defs/path"
+       },
+       "digest": {
+        "$ref": "#/$defs/sha256"
+       },
+       "text": {
+        "type": "string"
+       }
+      }
      }
     }
    }
   },
-
   "infrastructure-state.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "readAt", "resources"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "readAt",
+    "resources"
+   ],
    "description": "read-infrastructure-state: the resources the cloud holds now for the configuration.",
    "properties": {
-    "contractId": { "const": "infrastructure-state.v1" },
-    "readAt": { "$ref": "#/$defs/at" },
+    "contractId": {
+     "const": "infrastructure-state.v1"
+    },
+    "readAt": {
+     "$ref": "#/$defs/at"
+    },
     "resources": {
      "type": "array",
      "items": {
-      "type": "object", "additionalProperties": false, "required": ["address", "path"],
-      "properties": { "address": { "type": "string", "minLength": 1, "maxLength": 300 }, "path": { "anyOf": [{ "$ref": "#/$defs/path" }, { "type": "null" }], "description": "The file that declares it; null for one no file declares." } }
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "address",
+       "path"
+      ],
+      "properties": {
+       "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "path": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/path"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "description": "The file that declares it; null for one no file declares."
+       }
+      }
      }
     }
    }
   },
-
   "credential-references.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "references"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "references"
+   ],
    "description": "list-credential-references: every reference, never a value.",
    "properties": {
-    "contractId": { "const": "credential-references.v1" },
+    "contractId": {
+     "const": "credential-references.v1"
+    },
     "references": {
      "type": "array",
      "items": {
-      "type": "object", "additionalProperties": false, "required": ["reference", "version", "storedAt", "storedBy", "namedBy"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "reference",
+       "version",
+       "storedAt",
+       "storedBy",
+       "namedBy"
+      ],
       "properties": {
-       "reference": { "$ref": "#/$defs/reference" },
-       "version": { "type": ["integer", "null"], "minimum": 1, "description": "Null for a reference a declaration names and the vault does not hold." },
-       "storedAt": { "anyOf": [{ "$ref": "#/$defs/at" }, { "type": "null" }] },
-       "storedBy": { "type": ["string", "null"], "maxLength": 200 },
-       "namedBy": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 300 }, "description": "Where it is named: the capabilities whose declarations name it." }
+       "reference": {
+        "$ref": "#/$defs/reference"
+       },
+       "version": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 1,
+        "description": "Null for a reference a declaration names and the vault does not hold."
+       },
+       "storedAt": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/at"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "storedBy": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 200
+       },
+       "namedBy": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 300
+        },
+        "description": "Where it is named: the capabilities whose declarations name it."
+       }
       }
      }
     }
    }
   },
-
   "api-revisions.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "cluster", "namespace", "serving", "revisions", "commits"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "cluster",
+    "namespace",
+    "serving",
+    "revisions",
+    "commits"
+   ],
    "description": "read-api-revisions: every revision of sfx-api the cluster served, oldest first, and the commits on sfx-api's main since the served one was built, oldest first.",
    "properties": {
-    "contractId": { "const": "api-revisions.v1" },
-    "cluster": { "type": "string", "minLength": 1, "maxLength": 200 },
-    "namespace": { "type": "string", "minLength": 1, "maxLength": 200 },
-    "serving": { "type": "integer", "minimum": 1 },
+    "contractId": {
+     "const": "api-revisions.v1"
+    },
+    "cluster": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "namespace": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "serving": {
+     "type": "integer",
+     "minimum": 1
+    },
     "revisions": {
-     "type": "array", "minItems": 1,
+     "type": "array",
+     "minItems": 1,
      "items": {
-      "type": "object", "additionalProperties": false, "required": ["revision", "image", "files", "built", "acceptance"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "revision",
+       "image",
+       "files",
+       "built",
+       "acceptance"
+      ],
       "properties": {
-       "revision": { "type": "integer", "minimum": 1 },
-       "image": { "$ref": "#/$defs/image" },
-       "files": { "anyOf": [{ "$ref": "#/$defs/image" }, { "type": "null" }] },
-       "built": { "$ref": "#/$defs/commitOf" },
-       "acceptance": { "anyOf": [{ "$ref": "#/$defs/runId" }, { "type": "null" }] }
+       "revision": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "image": {
+        "$ref": "#/$defs/image"
+       },
+       "files": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/image"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "built": {
+        "$ref": "#/$defs/commitOf"
+       },
+       "acceptance": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/runId"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
       }
      }
     },
-    "commits": { "type": "array", "items": { "$ref": "#/$defs/commitOf" } }
+    "commits": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/commitOf"
+     }
+    }
    }
   },
-
   "execute-estate-sql-request.v1": {
-   "type": "object", "additionalProperties": false, "required": ["database", "batches"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "database",
+    "batches"
+   ],
    "description": "execute-estate-sql's request: what F5 ran, the tab or what was selected in it, split at its GO lines into batches as SSMS sends them. Each batch runs in its own transaction, in order, whatever statements it holds.",
    "properties": {
-    "database": { "$ref": "#/$defs/database" },
-    "batches": { "type": "array", "minItems": 1, "maxItems": 200, "items": { "type": "string", "minLength": 1, "maxLength": 524288 } }
+    "database": {
+     "$ref": "#/$defs/database"
+    },
+    "batches": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 200,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 524288
+     }
+    }
    }
   },
   "execute-estate-sql-result.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "database", "batches", "completedAt"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "database",
+    "batches",
+    "completedAt"
+   ],
    "description": "execute-estate-sql's answer. EXECUTED: every batch completed. BATCH_FAILED: a batch raised an error, said in its messages as SQL Server gives it, and the batches after it still ran, as in SSMS. REFUSED: nothing ran, and its code says why. Each batch answers its messages, a SELECT's rows, and every object it changed, read back by the SHA-256 of its installed definition and kept in the record (changeId; the identity database keeps no record, so null there).",
    "properties": {
-    "contractId": { "const": "execute-estate-sql-result.v1" },
-    "status": { "enum": ["EXECUTED", "BATCH_FAILED", "REFUSED"] },
-    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }], "description": "Why nothing ran, when REFUSED; null otherwise." },
-    "database": { "$ref": "#/$defs/database" },
+    "contractId": {
+     "const": "execute-estate-sql-result.v1"
+    },
+    "status": {
+     "enum": [
+      "EXECUTED",
+      "BATCH_FAILED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Why nothing ran, when REFUSED; null otherwise."
+    },
+    "database": {
+     "$ref": "#/$defs/database"
+    },
     "batches": {
      "type": "array",
      "items": {
-      "type": "object", "additionalProperties": false, "required": ["index", "status", "messages", "results", "changes"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "index",
+       "status",
+       "messages",
+       "results",
+       "changes"
+      ],
       "properties": {
-       "index": { "$ref": "#/$defs/count" },
-       "status": { "enum": ["COMPLETED", "FAILED"] },
-       "messages": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["severity", "number", "text"], "properties": { "severity": { "enum": ["info", "error"] }, "number": { "type": ["integer", "null"], "description": "SQL Server's message number (2714, 208, …), or null for an informational line." }, "line": { "type": ["integer", "null"], "minimum": 1 }, "text": { "type": "string", "minLength": 1, "maxLength": 4000 } } } },
-       "results": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["columns", "rows"], "properties": { "columns": { "type": "array", "items": { "type": "string", "maxLength": 128 } }, "rows": { "type": "array", "items": { "type": "array", "items": { "type": ["string", "number", "boolean", "null"] } } }, "truncated": { "type": "boolean", "description": "More rows than the answer carries." } } } },
-       "changes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["object", "type", "verb", "before", "after", "changeId"], "properties": { "object": { "$ref": "#/$defs/object" }, "type": { "$ref": "#/$defs/type" }, "verb": { "enum": ["created", "altered", "dropped", "column-added"] }, "before": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }, "after": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }, "changeId": { "type": ["string", "null"], "pattern": "^[0-9a-f-]{36}$" } } } }
+       "index": {
+        "$ref": "#/$defs/count"
+       },
+       "status": {
+        "enum": [
+         "COMPLETED",
+         "FAILED"
+        ]
+       },
+       "messages": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "severity",
+          "number",
+          "text"
+         ],
+         "properties": {
+          "severity": {
+           "enum": [
+            "info",
+            "error"
+           ]
+          },
+          "number": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "description": "SQL Server's message number (2714, 208, …), or null for an informational line."
+          },
+          "line": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "minimum": 1
+          },
+          "text": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 4000
+          }
+         }
+        }
+       },
+       "results": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "columns",
+          "rows"
+         ],
+         "properties": {
+          "columns": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "maxLength": 128
+           }
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "array",
+            "items": {
+             "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+             ]
+            }
+           }
+          },
+          "truncated": {
+           "type": "boolean",
+           "description": "More rows than the answer carries."
+          }
+         }
+        }
+       },
+       "changes": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "object",
+          "type",
+          "verb",
+          "before",
+          "after",
+          "changeId"
+         ],
+         "properties": {
+          "object": {
+           "$ref": "#/$defs/object"
+          },
+          "type": {
+           "$ref": "#/$defs/type"
+          },
+          "verb": {
+           "enum": [
+            "created",
+            "altered",
+            "dropped",
+            "column-added"
+           ]
+          },
+          "before": {
+           "anyOf": [
+            {
+             "$ref": "#/$defs/sha256"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "after": {
+           "anyOf": [
+            {
+             "$ref": "#/$defs/sha256"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "changeId": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "pattern": "^[0-9a-f-]{36}$"
+          }
+         }
+        }
+       }
       }
      }
     },
-    "completedAt": { "$ref": "#/$defs/at" }
+    "completedAt": {
+     "$ref": "#/$defs/at"
+    }
    }
   },
   "cancel-estate-sql-request.v1": {
-   "type": "object", "additionalProperties": false, "required": ["runId"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "runId"
+   ],
    "description": "cancel-estate-sql's request: the execute-estate-sql run the red square or Alt+Break cancels, by the run ID its admission answered.",
    "properties": {
-    "runId": { "$ref": "#/$defs/runId" }
+    "runId": {
+     "$ref": "#/$defs/runId"
+    }
    }
   },
   "cancel-estate-sql-result.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "runId"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "runId"
+   ],
    "description": "cancel-estate-sql's answer. CANCELED: the run was stopped; the batch in progress was rolled back, and the execute run answers what completed before it. ENDED: the run had already ended, and its own answer stands. REFUSED: nothing was canceled, and its code says why.",
    "properties": {
-    "contractId": { "const": "cancel-estate-sql-result.v1" },
-    "status": { "enum": ["CANCELED", "ENDED", "REFUSED"] },
-    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }], "description": "Why nothing was canceled, when REFUSED; null otherwise." },
-    "runId": { "$ref": "#/$defs/runId" }
+    "contractId": {
+     "const": "cancel-estate-sql-result.v1"
+    },
+    "status": {
+     "enum": [
+      "CANCELED",
+      "ENDED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Why nothing was canceled, when REFUSED; null otherwise."
+    },
+    "runId": {
+     "$ref": "#/$defs/runId"
+    }
    }
   },
   "estate-sql-change-request.v1": {
-   "type": "object", "additionalProperties": false, "required": ["database", "object", "type", "verb", "mode", "baseDigest", "statement", "digest"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "database",
+    "object",
+    "type",
+    "verb",
+    "mode",
+    "baseDigest",
+    "statement",
+    "digest"
+   ],
    "description": "apply-estate-sql-change's request: the whole statement the change runs, its SHA-256, what it does to the object, and the mode. A preflight runs it in one transaction and rolls it back; a commit names the preflight run of the same digest.",
    "properties": {
-    "database": { "$ref": "#/$defs/database" },
-    "object": { "$ref": "#/$defs/object" },
-    "type": { "$ref": "#/$defs/type" },
-    "verb": { "enum": ["revise", "create", "drop", "add-column", "rollback"], "description": "revise and rollback: CREATE OR ALTER of this object; create: CREATE (OR ALTER) of an object that does not exist; drop: DROP of this object; add-column: ALTER TABLE this table ADD one column." },
-    "mode": { "enum": ["preflight", "commit"] },
-    "baseDigest": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }], "description": "The installed definition's SHA-256 the change was made from; null only to create, and for a table." },
-    "statement": { "type": "string", "minLength": 1, "maxLength": 524288 },
-    "digest": { "$ref": "#/$defs/sha256" },
-    "preflightRunId": { "$ref": "#/$defs/runId" }
+    "database": {
+     "$ref": "#/$defs/database"
+    },
+    "object": {
+     "$ref": "#/$defs/object"
+    },
+    "type": {
+     "$ref": "#/$defs/type"
+    },
+    "verb": {
+     "enum": [
+      "revise",
+      "create",
+      "drop",
+      "add-column",
+      "rollback"
+     ],
+     "description": "revise and rollback: CREATE OR ALTER of this object; create: CREATE (OR ALTER) of an object that does not exist; drop: DROP of this object; add-column: ALTER TABLE this table ADD one column."
+    },
+    "mode": {
+     "enum": [
+      "preflight",
+      "commit"
+     ]
+    },
+    "baseDigest": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/sha256"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The installed definition's SHA-256 the change was made from; null only to create, and for a table."
+    },
+    "statement": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 524288
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "preflightRunId": {
+     "$ref": "#/$defs/runId"
+    }
    },
    "allOf": [
-    { "if": { "properties": { "mode": { "const": "commit" } } }, "then": { "required": ["preflightRunId"] }, "else": { "not": { "required": ["preflightRunId"] } } }
+    {
+     "if": {
+      "properties": {
+       "mode": {
+        "const": "commit"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "preflightRunId"
+      ]
+     },
+     "else": {
+      "not": {
+       "required": [
+        "preflightRunId"
+       ]
+      }
+     }
+    }
    ]
   },
   "estate-sql-change-result.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "database", "object", "verb", "mode", "digest", "would", "uses", "still", "before", "after", "changeId"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "database",
+    "object",
+    "verb",
+    "mode",
+    "digest",
+    "would",
+    "uses",
+    "still",
+    "before",
+    "after",
+    "changeId"
+   ],
    "description": "apply-estate-sql-change's answer. PREFLIGHTED: what the statement would do, nothing kept. COMMITTED: installed, read back (after is the installed definition's SHA-256, the change's own), and recorded (changeId). REFUSED: its code, nothing run.",
    "properties": {
-    "contractId": { "const": "estate-sql-change-result.v1" },
-    "status": { "enum": ["PREFLIGHTED", "COMMITTED", "REFUSED"] },
-    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }], "description": "SQL_CHANGE_TOKEN_REFUSED, SQL_CHANGE_BASE_MOVED, SQL_CHANGE_PREFLIGHT_MISSING, SQL_CHANGE_TOO_LARGE, or another the command declares." },
-    "database": { "$ref": "#/$defs/database" },
-    "object": { "$ref": "#/$defs/object" },
-    "verb": { "enum": ["revise", "create", "drop", "add-column", "rollback"] },
-    "mode": { "enum": ["preflight", "commit"] },
-    "digest": { "$ref": "#/$defs/sha256" },
-    "would": { "type": ["string", "null"], "maxLength": 80, "description": "What the statement does: ALTER PROCEDURE, CREATE VIEW, DROP FUNCTION, ALTER TABLE, …" },
-    "uses": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "held"], "properties": { "name": { "$ref": "#/$defs/object" }, "held": { "type": "boolean" } } }, "description": "The objects the statement names, each with whether the database holds it." },
-    "still": { "anyOf": [{ "type": "object", "additionalProperties": false, "required": ["usedBy", "runBy"], "properties": { "usedBy": { "$ref": "#/$defs/count" }, "runBy": { "type": "array", "items": { "$ref": "#/$defs/step" } } } }, { "type": "null" }], "description": "For a drop: what still refers to the object. Null otherwise." },
-    "before": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
-    "after": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
-    "changeId": { "type": ["string", "null"], "pattern": "^[0-9a-f-]{36}$" }
-   }
-  },
-
-  "record-estate-sql-object-request.v1": {
-   "type": "object", "additionalProperties": false, "required": ["database", "object", "digest"],
-   "description": "record-estate-sql-object's request: the object and the installed digest the person saw.",
-   "properties": { "database": { "const": "estate" }, "object": { "$ref": "#/$defs/object" }, "digest": { "$ref": "#/$defs/sha256" } }
-  },
-  "record-estate-sql-object-result.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "object", "digest", "changeId"],
-   "properties": {
-    "contractId": { "const": "record-estate-sql-object-result.v1" },
-    "status": { "enum": ["RECORDED", "REFUSED"] },
-    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }] },
-    "object": { "$ref": "#/$defs/object" },
-    "digest": { "$ref": "#/$defs/sha256" },
-    "changeId": { "type": ["string", "null"], "pattern": "^[0-9a-f-]{36}$" }
-   }
-  },
-
-  "plan-infrastructure-change-request.v1": {
-   "type": "object", "additionalProperties": false, "required": ["path", "baseDigest", "text", "digest"],
-   "description": "plan-infrastructure-change's request: one file's whole new text, its SHA-256, and the kept text's SHA-256 it was edited from.",
-   "properties": { "path": { "$ref": "#/$defs/path" }, "baseDigest": { "$ref": "#/$defs/sha256" }, "text": { "type": "string", "minLength": 1, "maxLength": 524288 }, "digest": { "$ref": "#/$defs/sha256" } }
-  },
-  "infrastructure-change-plan.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "path", "digest", "planDigest", "changes", "diagnostics"],
-   "properties": {
-    "contractId": { "const": "infrastructure-change-plan.v1" },
-    "status": { "enum": ["PLANNED", "PLAN_FAILED", "REFUSED"] },
-    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }] },
-    "path": { "$ref": "#/$defs/path" },
-    "digest": { "$ref": "#/$defs/sha256" },
-    "planDigest": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
-    "changes": {
+    "contractId": {
+     "const": "estate-sql-change-result.v1"
+    },
+    "status": {
+     "enum": [
+      "PREFLIGHTED",
+      "COMMITTED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "SQL_CHANGE_TOKEN_REFUSED, SQL_CHANGE_BASE_MOVED, SQL_CHANGE_PREFLIGHT_MISSING, SQL_CHANGE_TOO_LARGE, or another the command declares."
+    },
+    "database": {
+     "$ref": "#/$defs/database"
+    },
+    "object": {
+     "$ref": "#/$defs/object"
+    },
+    "verb": {
+     "enum": [
+      "revise",
+      "create",
+      "drop",
+      "add-column",
+      "rollback"
+     ]
+    },
+    "mode": {
+     "enum": [
+      "preflight",
+      "commit"
+     ]
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "would": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 80,
+     "description": "What the statement does: ALTER PROCEDURE, CREATE VIEW, DROP FUNCTION, ALTER TABLE, …"
+    },
+    "uses": {
      "type": "array",
      "items": {
-      "type": "object", "additionalProperties": false, "required": ["op", "address", "settings"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "held"
+      ],
       "properties": {
-       "op": { "enum": ["create", "update", "destroy"] },
-       "address": { "type": "string", "minLength": 1, "maxLength": 300 },
-       "settings": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "before", "after"], "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 300 }, "before": { "type": ["string", "null"] }, "after": { "type": ["string", "null"] } } } }
+       "name": {
+        "$ref": "#/$defs/object"
+       },
+       "held": {
+        "type": "boolean"
+       }
+      }
+     },
+     "description": "The objects the statement names, each with whether the database holds it."
+    },
+    "still": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "usedBy",
+        "runBy"
+       ],
+       "properties": {
+        "usedBy": {
+         "$ref": "#/$defs/count"
+        },
+        "runBy": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/step"
+         }
+        }
+       }
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "For a drop: what still refers to the object. Null otherwise."
+    },
+    "before": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/sha256"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "after": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/sha256"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "changeId": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[0-9a-f-]{36}$"
+    }
+   }
+  },
+  "record-estate-sql-object-request.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "database",
+    "object",
+    "digest"
+   ],
+   "description": "record-estate-sql-object's request: the object and the installed digest the person saw.",
+   "properties": {
+    "database": {
+     "const": "estate"
+    },
+    "object": {
+     "$ref": "#/$defs/object"
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    }
+   }
+  },
+  "record-estate-sql-object-result.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "object",
+    "digest",
+    "changeId"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "record-estate-sql-object-result.v1"
+    },
+    "status": {
+     "enum": [
+      "RECORDED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "object": {
+     "$ref": "#/$defs/object"
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "changeId": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[0-9a-f-]{36}$"
+    }
+   }
+  },
+  "plan-infrastructure-change-request.v1": {
+   "description": "plan-infrastructure-change's request: one file's whole new text, its SHA-256 and the kept text's SHA-256 it was edited from; or a Google Cloud provisioning tier's change.",
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "path",
+      "baseDigest",
+      "text",
+      "digest"
+     ],
+     "properties": {
+      "path": {
+       "$ref": "#/$defs/path"
+      },
+      "baseDigest": {
+       "$ref": "#/$defs/sha256"
+      },
+      "text": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 524288
+      },
+      "digest": {
+       "$ref": "#/$defs/sha256"
       }
      }
     },
-    "diagnostics": { "type": "array", "items": { "type": "string", "maxLength": 4000 } }
+    {
+     "$ref": "#/$defs/tierChange"
+    }
+   ]
+  },
+  "infrastructure-change-plan.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "path",
+    "digest",
+    "planDigest",
+    "changes",
+    "diagnostics"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "infrastructure-change-plan.v1"
+    },
+    "status": {
+     "enum": [
+      "PLANNED",
+      "PLAN_FAILED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "path": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/path"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The file planned; null for a tier's change."
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "planDigest": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/sha256"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "op",
+       "address",
+       "settings"
+      ],
+      "properties": {
+       "op": {
+        "enum": [
+         "create",
+         "update",
+         "destroy"
+        ]
+       },
+       "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "settings": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "before",
+          "after"
+         ],
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          },
+          "before": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "after": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "diagnostics": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 4000
+     }
+    },
+    "tier": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "description": "A tier of data/scale.json's."
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The tier planned; null or absent for a file's change."
+    }
    }
   },
-
   "apply-infrastructure-change-request.v1": {
-   "type": "object", "additionalProperties": false, "required": ["path", "digest", "planDigest"],
-   "description": "apply-infrastructure-change's request: the file's new text by its SHA-256 and the saved plan of it by its SHA-256.",
-   "properties": { "path": { "$ref": "#/$defs/path" }, "digest": { "$ref": "#/$defs/sha256" }, "planDigest": { "$ref": "#/$defs/sha256" } }
+   "description": "apply-infrastructure-change's request: the file's new text by its SHA-256 and the saved plan of it by its SHA-256; or a tier's change and its plan.",
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "path",
+      "digest",
+      "planDigest"
+     ],
+     "properties": {
+      "path": {
+       "$ref": "#/$defs/path"
+      },
+      "digest": {
+       "$ref": "#/$defs/sha256"
+      },
+      "planDigest": {
+       "$ref": "#/$defs/sha256"
+      }
+     }
+    },
+    {
+     "$ref": "#/$defs/tierPlanned"
+    }
+   ]
   },
   "infrastructure-change-apply.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "path", "digest", "planDigest", "resources", "diagnostics"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "path",
+    "digest",
+    "planDigest",
+    "resources",
+    "diagnostics"
+   ],
    "properties": {
-    "contractId": { "const": "infrastructure-change-apply.v1" },
-    "status": { "enum": ["APPLIED", "APPLY_FAILED", "REFUSED"] },
-    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }] },
-    "path": { "$ref": "#/$defs/path" },
-    "digest": { "$ref": "#/$defs/sha256" },
-    "planDigest": { "$ref": "#/$defs/sha256" },
-    "resources": { "type": ["integer", "null"], "minimum": 0, "description": "How many resources the cloud holds for the configuration after it." },
-    "diagnostics": { "type": "array", "items": { "type": "string", "maxLength": 4000 } }
+    "contractId": {
+     "const": "infrastructure-change-apply.v1"
+    },
+    "status": {
+     "enum": [
+      "APPLIED",
+      "APPLY_FAILED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "path": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/path"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The file planned; null for a tier's change."
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "planDigest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "resources": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0,
+     "description": "How many resources the cloud holds for the configuration after it."
+    },
+    "diagnostics": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 4000
+     }
+    },
+    "tier": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$",
+       "description": "A tier of data/scale.json's."
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The tier planned; null or absent for a file's change."
+    }
    }
   },
-
   "store-engineering-credential-request.v1": {
-   "type": "object", "additionalProperties": false, "required": ["reference", "value"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "reference",
+    "value"
+   ],
    "description": "store-engineering-credential's request: the reference and the value, sent once.",
-   "properties": { "reference": { "$ref": "#/$defs/reference" }, "value": { "type": "string", "minLength": 1, "maxLength": 65536 } }
+   "properties": {
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "value": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65536
+    }
+   }
   },
   "engineering-credential-receipt.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "reference", "version", "storedAt"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "reference",
+    "version",
+    "storedAt"
+   ],
    "description": "store-engineering-credential's answer: never the value.",
    "properties": {
-    "contractId": { "const": "engineering-credential-receipt.v1" },
-    "status": { "enum": ["STORED", "REFUSED"] },
-    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }] },
-    "reference": { "$ref": "#/$defs/reference" },
-    "version": { "type": ["integer", "null"], "minimum": 1 },
-    "storedAt": { "anyOf": [{ "$ref": "#/$defs/at" }, { "type": "null" }] }
+    "contractId": {
+     "const": "engineering-credential-receipt.v1"
+    },
+    "status": {
+     "enum": [
+      "STORED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "version": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "storedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/at"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
    }
   },
-
   "roll-out-api-revision-request.v1": {
    "description": "roll-out-api-revision's request: a commit to release as the next revision, or a revision the cluster served to serve again.",
    "oneOf": [
-    { "type": "object", "additionalProperties": false, "required": ["commit"], "properties": { "commit": { "$ref": "#/$defs/commit" } } },
-    { "type": "object", "additionalProperties": false, "required": ["revision"], "properties": { "revision": { "type": "integer", "minimum": 1 } } }
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "commit"
+     ],
+     "properties": {
+      "commit": {
+       "$ref": "#/$defs/commit"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "revision"
+     ],
+     "properties": {
+      "revision": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    }
    ]
   },
   "api-revision-rollout.v1": {
-   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "revision", "from", "image", "files", "built", "acceptance", "readiness"],
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "revision",
+    "from",
+    "image",
+    "files",
+    "built",
+    "acceptance",
+    "readiness"
+   ],
    "description": "roll-out-api-revision's answer: each step's result. SERVED: the revision now served and the one before it.",
    "properties": {
-    "contractId": { "const": "api-revision-rollout.v1" },
-    "status": { "enum": ["SERVED", "FAILED", "REFUSED"] },
-    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }] },
-    "revision": { "type": ["integer", "null"], "minimum": 1 },
-    "from": { "type": ["integer", "null"], "minimum": 1 },
-    "image": { "anyOf": [{ "$ref": "#/$defs/image" }, { "type": "null" }] },
-    "files": { "anyOf": [{ "$ref": "#/$defs/image" }, { "type": "null" }] },
-    "built": { "anyOf": [{ "$ref": "#/$defs/commit" }, { "type": "null" }] },
-    "acceptance": { "anyOf": [{ "$ref": "#/$defs/runId" }, { "type": "null" }] },
-    "readiness": { "anyOf": [{ "type": "object", "additionalProperties": false, "required": ["status", "failed"], "properties": { "status": { "enum": ["READY", "BLOCKED", "EMPTY"] }, "failed": { "type": "array", "items": { "type": "string", "maxLength": 200 } } } }, { "type": "null" }] }
+    "contractId": {
+     "const": "api-revision-rollout.v1"
+    },
+    "status": {
+     "enum": [
+      "SERVED",
+      "FAILED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "revision": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "from": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "image": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/image"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "files": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/image"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "built": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/commit"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "acceptance": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/runId"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "readiness": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "status",
+        "failed"
+       ],
+       "properties": {
+        "status": {
+         "enum": [
+          "READY",
+          "BLOCKED",
+          "EMPTY"
+         ]
+        },
+        "failed": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "maxLength": 200
+         }
+        }
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "tierChange": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tier",
+    "digest",
+    "changes"
+   ],
+   "description": "A Google Cloud tier's change: the tier, the SHA-256 of its settings after the change, and each setting that changes.",
+   "properties": {
+    "tier": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "A tier of data/scale.json's."
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "changes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "setting",
+       "object",
+       "field",
+       "before",
+       "after"
+      ],
+      "properties": {
+       "setting": {
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9-]*$",
+        "description": "The tier's setting, by its ID in data/scale.json."
+       },
+       "object": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "The object it sets: a Kubernetes kind and name, or a Google Cloud resource."
+       },
+       "field": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "Where on the object, as the strategy names it."
+       },
+       "before": {
+        "type": [
+         "string",
+         "number",
+         "boolean",
+         "null"
+        ]
+       },
+       "after": {
+        "type": [
+         "string",
+         "number",
+         "boolean",
+         "null"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "tierPlanned": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tier",
+    "digest",
+    "planDigest"
+   ],
+   "description": "A Google Cloud tier's change by its SHA-256, and the plan of it by its SHA-256.",
+   "properties": {
+    "tier": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "A tier of data/scale.json's."
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "planDigest": {
+     "$ref": "#/$defs/sha256"
+    }
+   }
+  },
+  "plan-gke-workload-request.v1": {
+   "description": "plan-gke-workload's request: a scaling tier's change, each setting on the Kubernetes object and field it sets.",
+   "$ref": "#/$defs/tierChange"
+  },
+  "gke-workload-plan.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "tier",
+    "digest",
+    "planDigest",
+    "changes",
+    "diagnostics"
+   ],
+   "description": "plan-gke-workload: the server-side dry run, nothing kept on the cluster, and the plan kept by its SHA-256.",
+   "properties": {
+    "contractId": {
+     "const": "gke-workload-plan.v1"
+    },
+    "status": {
+     "enum": [
+      "PLANNED",
+      "PLAN_FAILED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tier": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "A tier of data/scale.json's."
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "planDigest": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/sha256"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "op",
+       "address",
+       "settings"
+      ],
+      "properties": {
+       "op": {
+        "enum": [
+         "create",
+         "update",
+         "destroy"
+        ]
+       },
+       "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "settings": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "before",
+          "after"
+         ],
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          },
+          "before": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "after": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "diagnostics": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 4000
+     }
+    }
+   }
+  },
+  "apply-gke-workload-plan-request.v1": {
+   "description": "apply-gke-workload-plan's request: the tier's change and its plan, each by its SHA-256.",
+   "$ref": "#/$defs/tierPlanned"
+  },
+  "gke-workload-apply.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "tier",
+    "digest",
+    "planDigest",
+    "changes",
+    "rollout",
+    "diagnostics"
+   ],
+   "description": "apply-gke-workload-plan: the plan applied, its rollout waited for, and what the cluster runs after it.",
+   "properties": {
+    "contractId": {
+     "const": "gke-workload-apply.v1"
+    },
+    "status": {
+     "enum": [
+      "APPLIED",
+      "APPLY_FAILED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tier": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "A tier of data/scale.json's."
+    },
+    "digest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "planDigest": {
+     "$ref": "#/$defs/sha256"
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "op",
+       "address",
+       "settings"
+      ],
+      "properties": {
+       "op": {
+        "enum": [
+         "create",
+         "update",
+         "destroy"
+        ]
+       },
+       "address": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "settings": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "before",
+          "after"
+         ],
+         "properties": {
+          "name": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          },
+          "before": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "after": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "rollout": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "ready",
+        "desired",
+        "seconds"
+       ],
+       "properties": {
+        "ready": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "desired": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "seconds": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      }
+     ]
+    },
+    "diagnostics": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 4000
+     }
+    }
+   }
+  },
+  "run-declared-load-test-request.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "cost",
+    "loads"
+   ],
+   "description": "run-declared-load-test's request: the cost of a request it plays at (data/scale.json load.costs) and the loads it plays (load.loads), in order.",
+   "properties": {
+    "cost": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "loads": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+     }
+    }
+   }
+  },
+  "declared-load-test.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "cost",
+    "phases",
+    "diagnostics"
+   ],
+   "description": "run-declared-load-test: each load as it was played and measured, and every class against its objective.",
+   "properties": {
+    "contractId": {
+     "const": "declared-load-test.v1"
+    },
+    "status": {
+     "enum": [
+      "MEASURED",
+      "FAILED",
+      "REFUSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "cost": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "word",
+      "kind",
+      "seconds",
+      "cpuSeconds"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      },
+      "word": {
+       "type": "string",
+       "minLength": 1
+      },
+      "kind": {
+       "enum": [
+        "measured",
+        "target"
+       ]
+      },
+      "seconds": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "cpuSeconds": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     }
+    },
+    "phases": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "word",
+       "rps",
+       "pods",
+       "u",
+       "busy",
+       "wait",
+       "p95",
+       "refused",
+       "hour",
+       "secs",
+       "workers",
+       "classes"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "word": {
+        "type": "string",
+        "minLength": 1
+       },
+       "glyph": {
+        "type": "string"
+       },
+       "rps": {
+        "type": "number",
+        "minimum": 0
+       },
+       "cap": {
+        "type": "number",
+        "minimum": 0
+       },
+       "need": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "pods": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "u": {
+        "type": "number",
+        "minimum": 0
+       },
+       "busy": {
+        "type": "boolean"
+       },
+       "wait": {
+        "type": "number",
+        "minimum": 0
+       },
+       "p95": {
+        "type": "number",
+        "minimum": 0
+       },
+       "refused": {
+        "type": "number",
+        "minimum": 0
+       },
+       "used": {
+        "type": "number",
+        "minimum": 0
+       },
+       "hour": {
+        "type": "number",
+        "minimum": 0
+       },
+       "secs": {
+        "type": "number",
+        "minimum": 0
+       },
+       "workers": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "runsPerSecond",
+         "inFlight",
+         "need",
+         "pods",
+         "slots"
+        ],
+        "properties": {
+         "runsPerSecond": {
+          "type": "number",
+          "minimum": 0
+         },
+         "inFlight": {
+          "type": "number",
+          "minimum": 0
+         },
+         "need": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "pods": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "slots": {
+          "type": "number",
+          "minimum": 0
+         }
+        }
+       },
+       "classes": {
+        "type": "object",
+        "propertyNames": {
+         "pattern": "^[A-Z][0-9]?$"
+        },
+        "additionalProperties": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "value",
+          "verdict"
+         ],
+         "properties": {
+          "value": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "verdict": {
+           "enum": [
+            "met",
+            "missed",
+            "unobserved",
+            "derived"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "diagnostics": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 4000
+     }
+    }
+   }
+  },
+  "gcp-cost.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "readAt",
+    "currency",
+    "month",
+    "tiers"
+   ],
+   "description": "read-gcp-cost: what each tier costs, from the billing export.",
+   "properties": {
+    "contractId": {
+     "const": "gcp-cost.v1"
+    },
+    "readAt": {
+     "$ref": "#/$defs/at"
+    },
+    "currency": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$"
+    },
+    "month": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}$"
+    },
+    "tiers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "tier",
+       "monthToDate",
+       "month",
+       "lines"
+      ],
+      "properties": {
+       "tier": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "description": "A tier of data/scale.json's."
+       },
+       "monthToDate": {
+        "type": "number",
+        "minimum": 0
+       },
+       "month": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "minimum": 0,
+        "description": "A month at rest, as billed."
+       },
+       "lines": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "sku",
+          "description",
+          "amount"
+         ],
+         "properties": {
+          "sku": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 40
+          },
+          "description": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 300
+          },
+          "amount": {
+           "type": "number",
+           "minimum": 0
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "service-levels.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "readAt",
+    "classes"
+   ],
+   "description": "read-service-levels: each class of service over its window, from the ledger.",
+   "properties": {
+    "contractId": {
+     "const": "service-levels.v1"
+    },
+    "readAt": {
+     "$ref": "#/$defs/at"
+    },
+    "classes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "window",
+       "good",
+       "bad",
+       "value",
+       "met",
+       "budgetLeft"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Z][0-9]?$"
+       },
+       "window": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "good": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "bad": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "met": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "budgetLeft": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "gcp-platform.v1": {
+   "description": "read-gcp-platform: what Google Cloud runs for sfx-api, as the API catalogue maintenance design reads it from sfx-api's files (its contracts/platform.draft.schema.json at e534a699), answered live. data/platform.json: what sfx-api’s repository holds about the platform it runs on, read by scripts/platform-read.mjs (read only): the cluster, the Deployment’s settings, the kernels each role runs, staging’s traffic by class, the databases, the replayed cost of a request, the request-path testimony and the catalogue’s publication. Each record names the file it was read from; nothing is entered by hand.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "readAt",
+    "cluster",
+    "workload",
+    "roles",
+    "traffic",
+    "databases",
+    "replay",
+    "testimony",
+    "publication"
+   ],
+   "properties": {
+    "contractId": {
+     "const": "gcp-platform.v1"
+    },
+    "readAt": {
+     "$ref": "#/$defs/at"
+    },
+    "source": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "repository",
+      "commit",
+      "governed"
+     ],
+     "properties": {
+      "repository": {
+       "type": "string",
+       "minLength": 1
+      },
+      "commit": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{7,40}$"
+      },
+      "governed": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "cluster": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "project",
+      "region",
+      "cluster",
+      "namespace",
+      "origin",
+      "revision",
+      "mode"
+     ],
+     "properties": {
+      "project": {
+       "type": "string",
+       "minLength": 1
+      },
+      "region": {
+       "type": "string",
+       "minLength": 1
+      },
+      "cluster": {
+       "type": "string",
+       "minLength": 1
+      },
+      "namespace": {
+       "type": "string",
+       "minLength": 1
+      },
+      "origin": {
+       "type": "string",
+       "pattern": "^https://"
+      },
+      "revision": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "mode": {
+       "enum": [
+        "Autopilot",
+        "Standard"
+       ]
+      }
+     }
+    },
+    "workload": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "deployment",
+      "replicas",
+      "strategy",
+      "image",
+      "api",
+      "health",
+      "volume",
+      "ingress"
+     ],
+     "properties": {
+      "deployment": {
+       "type": "string",
+       "minLength": 1
+      },
+      "replicas": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "strategy": {
+       "enum": [
+        "Recreate",
+        "RollingUpdate"
+       ]
+      },
+      "image": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "api": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "cpu",
+        "memory",
+        "limit"
+       ],
+       "properties": {
+        "cpu": {
+         "type": "string",
+         "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+        },
+        "memory": {
+         "type": "string",
+         "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+        },
+        "limit": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      },
+      "health": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "cpu",
+        "memory"
+       ],
+       "properties": {
+        "cpu": {
+         "type": "string",
+         "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+        },
+        "memory": {
+         "type": "string",
+         "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+        }
+       }
+      },
+      "volume": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "claim",
+        "class",
+        "access",
+        "size",
+        "mount"
+       ],
+       "properties": {
+        "claim": {
+         "type": "string",
+         "minLength": 1
+        },
+        "class": {
+         "type": "string",
+         "minLength": 1
+        },
+        "access": {
+         "enum": [
+          "ReadWriteOnce",
+          "ReadWriteMany",
+          "ReadOnlyMany",
+          "ReadWriteOncePod"
+         ]
+        },
+        "size": {
+         "type": "string",
+         "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+        },
+        "mount": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "ingress": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "kind",
+        "timeoutSec",
+        "domains"
+       ],
+       "properties": {
+        "kind": {
+         "enum": [
+          "gce",
+          "gateway"
+         ]
+        },
+        "timeoutSec": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "domains": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       }
+      }
+     }
+    },
+    "roles": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "role",
+       "instances",
+       "answerTimeoutMs"
+      ],
+      "properties": {
+       "role": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]*$"
+       },
+       "instances": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "propertyNames": {
+         "enum": [
+          "csharp",
+          "node",
+          "python",
+          "java"
+         ]
+        }
+       },
+       "answerTimeoutMs": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "traffic": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "window",
+      "classes",
+      "availability",
+      "busiest",
+      "bytes"
+     ],
+     "properties": {
+      "file": {
+       "type": "string",
+       "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+      },
+      "window": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "first",
+        "last",
+        "hours",
+        "entries"
+       ],
+       "properties": {
+        "first": {
+         "type": "string",
+         "minLength": 1
+        },
+        "last": {
+         "type": "string",
+         "minLength": 1
+        },
+        "hours": {
+         "type": "number",
+         "minimum": 0
+        },
+        "entries": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "classes": {
+       "type": "object",
+       "minProperties": 1,
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "count",
+         "share",
+         "p50",
+         "p95",
+         "p99",
+         "alone",
+         "overlapped"
+        ],
+        "properties": {
+         "count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "p50": {
+          "type": "number",
+          "minimum": 0
+         },
+         "p95": {
+          "type": "number",
+          "minimum": 0
+         },
+         "p99": {
+          "type": "number",
+          "minimum": 0
+         },
+         "alone": {
+          "anyOf": [
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "p50",
+             "p99"
+            ],
+            "properties": {
+             "p50": {
+              "type": "number",
+              "minimum": 0
+             },
+             "p99": {
+              "type": "number",
+              "minimum": 0
+             }
+            }
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "overlapped": {
+          "anyOf": [
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "p50",
+             "p99"
+            ],
+            "properties": {
+             "p50": {
+              "type": "number",
+              "minimum": 0
+             },
+             "p99": {
+              "type": "number",
+              "minimum": 0
+             }
+            }
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        }
+       }
+      },
+      "availability": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "good",
+        "bad",
+        "ratio",
+        "perDay"
+       ],
+       "properties": {
+        "good": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "bad": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "ratio": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "perDay": {
+         "type": "object",
+         "minProperties": 1,
+         "additionalProperties": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "propertyNames": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         }
+        }
+       }
+      },
+      "busiest": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "hour",
+        "requests"
+       ],
+       "properties": {
+        "hour": {
+         "type": "string",
+         "minLength": 1
+        },
+        "requests": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "bytes": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sent",
+        "received"
+       ],
+       "properties": {
+        "sent": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "received": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     }
+    },
+    "databases": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "server",
+      "estate",
+      "identity",
+      "saturated"
+     ],
+     "properties": {
+      "file": {
+       "type": "string",
+       "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+      },
+      "server": {
+       "type": "string",
+       "minLength": 1
+      },
+      "estate": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sku",
+        "tier",
+        "capacity",
+        "serverless",
+        "autoPause",
+        "usedBytes",
+        "maxBytes",
+        "advisor"
+       ],
+       "properties": {
+        "sku": {
+         "type": "string",
+         "minLength": 1
+        },
+        "tier": {
+         "type": "string",
+         "minLength": 1
+        },
+        "capacity": {
+         "type": "number",
+         "minimum": 0
+        },
+        "serverless": {
+         "type": "boolean"
+        },
+        "autoPause": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "usedBytes": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "maxBytes": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "advisor": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       }
+      },
+      "identity": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sku",
+        "tier",
+        "capacity",
+        "serverless",
+        "autoPause",
+        "usedBytes",
+        "maxBytes",
+        "advisor"
+       ],
+       "properties": {
+        "sku": {
+         "type": "string",
+         "minLength": 1
+        },
+        "tier": {
+         "type": "string",
+         "minLength": 1
+        },
+        "capacity": {
+         "type": "number",
+         "minimum": 0
+        },
+        "serverless": {
+         "type": "boolean"
+        },
+        "autoPause": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "usedBytes": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "maxBytes": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "advisor": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       }
+      },
+      "saturated": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "replay": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "seconds",
+      "cpuSeconds",
+      "n",
+      "probe"
+     ],
+     "properties": {
+      "file": {
+       "type": "string",
+       "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+      },
+      "seconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "cpuSeconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "n": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "probe": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "bytes",
+        "seconds",
+        "status"
+       ],
+       "properties": {
+        "bytes": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "seconds": {
+         "type": "number",
+         "minimum": 0
+        },
+        "status": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     }
+    },
+    "testimony": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "cells",
+      "answerBytes"
+     ],
+     "properties": {
+      "file": {
+       "type": "string",
+       "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+      },
+      "cells": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "answerBytes": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "publication": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file",
+      "objects",
+      "bytes",
+      "generation",
+      "whole",
+      "delta"
+     ],
+     "properties": {
+      "file": {
+       "type": "string",
+       "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+      },
+      "objects": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "bytes": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "generation": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "whole": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "delta": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "unread": {
+     "type": "object",
+     "description": "Each member not read, by its JSON pointer, with why.",
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     }
+    }
    }
   }
  }

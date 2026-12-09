@@ -3,7 +3,7 @@
 // those contracts and projects back to what the design draws; every request a change sends holds to its command's request; a run's answer
 // reads as done, refused or not published; and with nothing read, or nothing published, each area is drawn as that, never as an empty area.
 // The estate's capability IDs and the host's answers on every route are retained evidence (docs/maintenance/evidence/2026-12-08/
-// api-catalogue-engineering, read with GET only). The design's data is its bundle at the adopted revision (design reference for tests only).
+// api-catalogue-engineering, and 2026-12-09's api-catalogue-engineering and api-catalogue-gcp, read with GET only). The design's data is its bundle at the adopted revision (design reference for tests only).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -15,7 +15,7 @@ import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, step, view } from './js/app.js';
 import { applyChange, objectOf, objectsOf, preflightOf, revisionsOf, stageChange, changeOf } from './js/engineering.js';
-import { commandOf, engineeringParts, engineeringRead, readsOf, routeOf } from './js/engineering-of.js';
+import { areaIdsOf, commandOf, engineeringParts, engineeringRead, readsOf, routeOf } from './js/engineering-of.js';
 import { admissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './js/engineering-runs.js';
 import { cancelRequestOf, execRequestOf, tabOf } from './js/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
@@ -23,8 +23,10 @@ import { designAnswers, designD } from './design-answers.mjs';
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
 const evidence = new URL('../../../docs/maintenance/evidence/2026-12-08/api-catalogue-engineering/', import.meta.url);
 const estateIds = new Set(JSON.parse(await readFile(new URL('estate-capability-ids.json', evidence), 'utf8')).capabilityIds);
-// The routes read again on 2026-12-09, after catalogue generation 26 served the SQL reads and execute-estate-sql.
-const routesRead = JSON.parse(await readFile(new URL('../../../docs/maintenance/evidence/2026-12-09/api-catalogue-engineering/routes.json', import.meta.url), 'utf8'));
+// The routes read again on 2026-12-09, after catalogue generation 26 served the SQL reads and execute-estate-sql; and Google Cloud's three
+// reads, read the same day before any was declared (api-catalogue-gcp).
+const routesOf = async (/** @type {string} */ dir) => JSON.parse(await readFile(new URL(`../../../docs/maintenance/evidence/2026-12-09/${dir}/routes.json`, import.meta.url), 'utf8')).answers;
+const routesRead = { answers: [...(await routesOf('api-catalogue-engineering')), ...(await routesOf('api-catalogue-gcp'))] };
 const E = contracts.get('contracts/engineering.schema.json');
 const T = A.commands.commands;
 /** The departures of a value from one definition of contracts/engineering.schema.json. @param {string} id @param {any} v */
@@ -35,13 +37,13 @@ test('every command the areas, their verbs, their steps and their needs call is 
   const ids = T.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length, 'a command is listed twice');
   const K = A.kinds.areas, named = new Set();
-  for (const id of K.order) for (const c of [...K[id].capabilities, ...K[id].reads]) named.add(c);
+  for (const id of areaIdsOf(A)) for (const c of [...K[id].capabilities, ...K[id].reads]) named.add(c);
   for (const v of Object.values(K.verbs)) named.add(v.capability);
   for (const n of Object.values(K.needs)) named.add(n.capability);
   for (const area of Object.values(A.surface.engineering.steps)) for (const steps of Object.values(area)) for (const s of steps) if (s.capability && s.capability !== '{verb}') named.add(s.capability);
   assert.deepEqual([...named].filter((id) => !ids.includes(id)), [], 'called, and not in the table');
   assert.deepEqual(ids.filter((id) => !named.has(id)), [], 'in the table, and called by nothing');
-  for (const id of K.order) for (const r of K[id].reads) assert.equal(commandOf(A, r)?.kind, 'read', `${id} reads ${r}, which is not a read`);
+  for (const id of areaIdsOf(A)) for (const r of K[id].reads) assert.equal(commandOf(A, r)?.kind, 'read', `${id} reads ${r}, which is not a read`);
   for (const v of Object.values(K.verbs)) assert.equal(commandOf(A, v.capability)?.kind, 'run', `${v.capability} is a verb's, and not a run`);
   for (const c of T.filter((x) => x.kind === 'called')) assert(c.by === 'maintenance' || ids.includes(c.by), `${c.id} is called by ${c.by}, which is not a command`);
 });
@@ -204,11 +206,12 @@ test('a preflight\'s and a commit\'s answers are folded in as they say: what wou
   const { S: S3, receipt: no } = applyChange(S1, D, ch.id, { ok: false, run, at: '2026-12-08T12:00:00Z', code: 'SQL_CHANGE_BASE_MOVED' });
   assert.equal(no.ok, false); assert.equal(no.code, 'SQL_CHANGE_BASE_MOVED');
   assert.equal(objectOf(S3, D, key).digest, o.digest, 'a refused change changed the object');
-  const rollout = { contractId: 'api-revision-rollout.v1', status: 'SERVED', code: null, revision: 13, from: 12, image: `sha256:${'c'.repeat(64)}`, files: `sha256:${'d'.repeat(64)}`, built: '5880577', acceptance: run, readiness: { status: 'READY', failed: [] } };
+  const serving = D.engineering.releases.serving;
+  const rollout = { contractId: 'api-revision-rollout.v1', status: 'SERVED', code: null, revision: serving + 1, from: serving, image: `sha256:${'c'.repeat(64)}`, files: `sha256:${'d'.repeat(64)}`, built: '5880577', acceptance: run, readiness: { status: 'READY', failed: [] } };
   assert.deepEqual(departs('api-revision-rollout.v1', rollout), []);
   const R0 = stageChange(S0, changeOf(S0, D, { area: 'releases', verb: 'release', key: 'release:5880577', commit: '5880577' }));
   const { S: R1 } = applyChange(R0, D, R0.X.staged[0].id, { ok: true, run, at: '2026-12-08T12:00:00Z', answer: rollout });
-  assert.equal(R1.X.active, 13);
+  assert.equal(R1.X.active, serving + 1);
   assert.equal(revisionsOf(R1, D).at(-1).image, rollout.image);
 });
 

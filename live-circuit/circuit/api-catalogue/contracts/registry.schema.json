@@ -35,9 +35,11 @@
               "checks",
               "surface",
               "look",
-              "commands"
+              "commands",
+              "scale",
+              "art"
             ],
-            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size; commands: every command the engineering areas call, read or name, resolved from the design (contracts/engineering.schema.json holds what each sends and answers)."
+            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size; commands: every command the engineering areas call, read or name, resolved from the design (contracts/engineering.schema.json holds what each sends and answers). scale: Google Cloud's strategy for scale, its tiers, settings, rules, classes, stages and load model; art: every picture the data names, its file served under art/."
           }
         }
       }

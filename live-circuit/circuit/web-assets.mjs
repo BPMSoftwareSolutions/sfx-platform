@@ -3,6 +3,7 @@ import consoleRegistry from './console/registry.json' with { type: 'json' };
 import experienceRegistry from './experience/registry.json' with { type: 'json' };
 import workbenchRegistry from './workbench/registry.json' with { type: 'json' };
 import apiCatalogueRegistry from './api-catalogue/registry.json' with { type: 'json' };
+import apiCatalogueArt from './api-catalogue/data/art.json' with { type: 'json' };
 import agentRegistry from './agent/registry.json' with { type: 'json' };
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
@@ -16,7 +17,10 @@ const workbenchFiles = ['registry.json', ...workbenchRegistry.documents.map(d =>
 const workbenchModules = ['page','data','app','camera','morph','draw','layout','lens','lights','estate','ontology','mcp','experience','panels','model','reads','runs','circuit-of','run-of','run-circuits','mcp-of','review-of','models-of','evidence-of','submission'];
 // The API catalogue's own files, exactly as its registry lists them, and the modules of its own its page reaches (the rest are Maintenance's).
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts];
-const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','sql','sql-text','sql-grid','sql-draw','declaration','publication'];
+const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','sql','sql-text','sql-grid','sql-draw','declaration','publication','gcp','gcp-draw','art'];
+// Its pictures, each the file data/art.json names (a logo's tile, an emblem or a crafted tile).
+const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.file);
+const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
 const agentModules = ['page','data','app','syntax','source-syntax','program'];
@@ -55,6 +59,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/api-catalogue.css', ['api-catalogue.css', 'text/css; charset=utf-8']],
   ...apiCatalogueModules.map(name => ['/circuit/api-catalogue/js/' + name + '.js', ['api-catalogue/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...apiCatalogueFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, 'application/json; charset=utf-8']]),
+  ...apiCatalogueArtFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, artType[file.split('.').pop()]]]),
   // The coding agent (/circuit/agent): its page, its look and its own data.
   ['/circuit/agent', ['agent.html', 'text/html; charset=utf-8']],
   ['/circuit/agent.css', ['agent.css', 'text/css; charset=utf-8']],

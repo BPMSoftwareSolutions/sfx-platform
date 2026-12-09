@@ -19,6 +19,7 @@
     "run",
     "player",
     "area",
+    "gcp",
     "sql"
   ],
   "$defs": {
@@ -129,7 +130,9 @@
             "h",
             "dot",
             "dotGap",
-            "cols"
+            "cols",
+            "pic",
+            "picGap"
           ]
         }
       ]
@@ -327,6 +330,48 @@
         }
       ],
       "description": "SQL’s sizes: each window’s width or height, its least and most, the splitters and docks, the menu bar, toolbar and status bar, a line of source, its font and gutter, the editor’s and the grid’s zoom, a batch’s simulated time and the page’s clock, a grid’s columns and rows, IntelliSense’s list, a tab’s width, and how few objects a folder holds to open on its own."
+    },
+    "gcp": {
+      "description": "Google Cloud’s canvas: the tiers in columns with their wires, each Pod a box with a tick per kernel up to podMost Pods and a dot beyond (cells no smaller than cellMin, the Pods no taller than podsMaxH), then the classes, the stages with their after arcs, the capabilities and the OpenTofu files.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/sizes"
+        },
+        {
+          "required": [
+            "width",
+            "pad",
+            "title",
+            "head",
+            "rowGap",
+            "tierW",
+            "tierH",
+            "stackGap",
+            "wireY",
+            "podW",
+            "podH",
+            "podGap",
+            "podMost",
+            "tick",
+            "tickGap",
+            "roleGap",
+            "dot",
+            "dotGap",
+            "cellMin",
+            "podsMaxH",
+            "classH",
+            "classGap",
+            "stageH",
+            "stageGap",
+            "arc",
+            "capW",
+            "capH",
+            "capGap",
+            "fileW",
+            "fileH"
+          ]
+        }
+      ]
     }
   }
 }

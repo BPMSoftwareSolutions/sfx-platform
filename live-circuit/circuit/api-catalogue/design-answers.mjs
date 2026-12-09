@@ -36,6 +36,10 @@ export function designAnswers(A, design) {
     revisions: [{ revision: H.revision, image: H.image, files: H.files, built: { commit: R.built[0], at: R.built[1], subject: R.built[2] }, acceptance: H.acceptance ?? null }],
     commits: R.since.map((/** @type {any[]} */ c) => ({ commit: c[0], at: c[1], subject: c[2] })),
   });
+  // What Google Cloud runs, as read-gcp-platform answers it: the design's platform read of sfx-api's files, its own file's $schema and about
+  // the answer's contract and when it was read in their place.
+  const { $schema: _ps, about: _pa, ...platform } = design.platform;
+  answers[routeOf(A, 'read-gcp-platform')] = ok({ contractId: 'gcp-platform.v1', readAt: at, ...platform });
   // Each object the design keeps whole, as read-estate-sql-object answers it.
   /** @type {Record<string, any>} */
   const objects = {};
@@ -62,9 +66,9 @@ export function designD(A, W, design) {
     sources[key] = objectLoaded(key, b);
     runBy[b.object] = runByOf(b);
   }
-  const { engineering: _e, infra: _i, sources: _s, runBy: _r, workbench: _w, needed: _n, ...rest } = design;
+  const { engineering: _e, infra: _i, sources: _s, runBy: _r, workbench: _w, needed: _n, platform: _p, scale: _c, art: _a, ...rest } = design;
   return {
-    ...rest, kinds: A.kinds, checks: A.checks, surface: A.surface, look: A.look, commands: A.commands,
+    ...rest, kinds: A.kinds, checks: A.checks, surface: A.surface, look: A.look, commands: A.commands, scale: A.scale, art: A.art,
     engine: { ...design.engine, kinds: W.kinds, look: W.look, surface: W.surface, checks: W.checks },
     ...engineeringParts(A, answers, { sources, runBy }),
     needed: A.commands.commands.filter((/** @type {any} */ c) => c.status !== 'exists').map((/** @type {any} */ c) => c.id),

@@ -8,7 +8,8 @@ import { authoredOf, operationOf, revisedOf, stepsOf } from './declaration.js';
 import { esc, cut } from '../../workbench/js/draw.js';
 import { fill, live } from '../../workbench/js/model.js';
 import { btn, choices, icon, input } from '../../workbench/js/lens.js';
-import { engChangesOf } from './areas.js';
+import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
+import { artWord, picHtml, rowTile } from './art.js';
 import { activeOf, commandOf, findingsOf, findingsOfCommand, genOf, moveBlock, newCommandOf, receiptOf, routeKey, short, stateOf } from './model.js';
 
 /** A command's steps as the active catalogue declares them, when it is one scenario of ordered steps that can be revised here; else null. @param {any} D @param {string | null} id */
@@ -19,13 +20,13 @@ export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i
 /** The command a state is on: the circuit open, or the chip selected. @param {any} S */
 export const cmdKey = (S) => (S.view === 'circuit' ? S.cap : partOf(S.sel).kind === 'command' ? partOf(S.sel).key : null);
 
-/** A tile. @param {string} t @param {{ word: string, glyph: string, value: string, sub?: string, tone?: string, go?: any, pop?: string }} v */
+/** A tile (with its picture in place of its glyph when it has one). @param {string} t @param {{ word: string, glyph: string, pic?: string, value: string, sub?: string, tone?: string, go?: any, pop?: string }} v */
 export function tile(t, v) {
-  const inner = `${icon(v.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(v.word)}</span><b class="tile-v">${esc(cut(v.value, 220, 13))}</b>${v.sub ? `<small class="tile-s">${esc(cut(v.sub, 220, 10))}</small>` : ''}<span class="pop" role="tooltip"><b>${esc(v.word)}</b><span>${esc(v.pop ?? v.value)}</span></span>`;
+  const inner = `${v.pic ?? icon(v.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(v.word)}</span><b class="tile-v">${esc(cut(v.value, 220, 13))}</b>${v.sub ? `<small class="tile-s">${esc(cut(v.sub, 220, 10))}</small>` : ''}<span class="pop" role="tooltip"><b>${esc(v.word)}</b><span>${esc(v.pop ?? v.value)}</span></span>`;
   return v.go ? btn(`tile:${t}`, v.go, inner, `tile tone-${v.tone ?? 'plain'}`) : `<div class="tile tone-${v.tone ?? 'plain'}" tabindex="0" data-t="tile:${esc(t)}">${inner}</div>`;
 }
 
-/** The lens's head: the open thing, its state and its findings, each finding a button to its repair. @param {any} D @param {{ glyph: string, title: string, sub: string, tone: string, item?: any, found?: any[] }} h */
+/** The lens's head: the open thing, its state and its findings, each finding a button to its repair. @param {any} D @param {{ glyph: string, pic?: string, title: string, sub: string, tone: string, item?: any, found?: any[] }} h */
 function headOf(D, h) {
   const chips = [];
   if (h.item?._state) chips.push(`<span class="chip st-${h.item._state}">${icon(D.surface.states[h.item._state].glyph)}${esc(D.surface.states[h.item._state].word)}</span>`);
@@ -33,7 +34,7 @@ function headOf(D, h) {
     const inner = `${icon(D.checks.severity[f.rule.severity].glyph)}<span>${esc(f.rule.short)}</span><span class="pop" role="tooltip"><b>${esc(f.rule.title)}</b><span>${esc(f.rule.about)}${f.what.length ? `\n\n${f.what.join('\n')}` : ''}${f.rule.refuses ? `\n\n${f.rule.refuses}` : ''}</span><em>${esc(fill(D.surface.lens.repairWith, { word: f.rule.repair.word }))}</em></span>`;
     chips.push(f.rule.repair.editor ? btn(`finding:${f.rule.id}`, { edit: f.rule.repair.editor }, inner, `chip sev-${f.rule.severity}`) : `<span class="chip sev-${f.rule.severity}" tabindex="0" data-t="finding:${esc(f.rule.id)}">${inner}</span>`);
   }
-  return `<header class="lens-head tone-${h.tone}"><span class="medal">${icon(h.glyph)}</span><div class="lens-title"><h2>${esc(h.title)}</h2><p>${esc(h.sub)}</p></div><div class="chips">${chips.join('')}</div></header>`;
+  return `<header class="lens-head tone-${h.tone}"><span class="medal">${h.pic ?? icon(h.glyph)}</span><div class="lens-title"><h2>${esc(h.title)}</h2><p>${esc(h.sub)}</p></div><div class="chips">${chips.join('')}</div></header>`;
 }
 
 /** An action; the repair of a finding on what is open is the primary one. @param {any} D @param {string} id @param {{ primary?: boolean, off?: boolean, c?: any }} [o] */
@@ -130,7 +131,7 @@ export function lensOf(S, D) {
     // A member no published read carries is drawn as not read yet; its popup says why.
     const un = (/** @type {any} */ v, /** @type {(x: any) => string} */ f = String) => (v == null ? UW.unread : f(v));
     const why = (/** @type {any} */ v, /** @type {string} */ pop) => (v == null ? UW.unreadWhy : pop);
-    head = headOf(D, { glyph: w.glyph, title: w.word, sub: H?.origin ?? UW.unread, tone: 'blue' });
+    head = headOf(D, { glyph: w.glyph, pic: picHtml(D, w.art, w.glyph, 'medal-img'), title: w.word, sub: H?.origin ?? UW.unread, tone: 'blue' });
     if (!of) {
       tiles.push(tile('h-unread', { word: w.word, glyph: w.glyph, value: UW.unread, sub: UW.unreadWhy }));
       if (key === 'proof') acts.push(act(D, 'open-circuit', { c: { open: C.circuits.verify } }));
@@ -138,12 +139,12 @@ export function lensOf(S, D) {
       tiles.push(tile('h-origin', { ...T.origin, value: un(H.origin, (o) => o.replace(/^https?:\/\//, '')), sub: `${H.cluster ?? UW.unread} · ${H.namespace ?? UW.unread}`, pop: why(H.origin, `${H.origin}\n${H.cluster ?? UW.unread} · ${H.namespace ?? UW.unread}`) }));
       tiles.push(tile('h-revision', { ...T.revision, value: un(H.revision, (n) => fill(T.revision.value, { n })), pop: why(H.revision, String(H.revision)) }));
       tiles.push(tile('h-image', { ...T.image, value: un(H.image, short), sub: H.built == null ? undefined : fill(T.image.sub, H), pop: [H.image, H.files, H.pin].map((x) => x ?? UW.unread).join('\n') }));
-      tiles.push(tile('h-kernels', { ...T.kernels, value: un(H.kernels, (k) => k.join(', ')), pop: why(H.kernels, (H.kernels ?? []).join('\n')) }));
+      tiles.push(H.kernels == null ? tile('h-kernels', { ...T.kernels, value: UW.unread, pop: UW.unreadWhy }) : rowTile('h-kernels', { ...T.kernels, items: H.kernels.map((/** @type {string} */ k) => { const L = D.scale.languages[k] ?? { word: k, glyph: 'braces' }; return { id: k, pic: picHtml(D, L.art, L.glyph ?? 'braces'), word: L.word, pop: fill(T.kernels.pop, { lang: L.word, revision: H.revision ?? UW.unread }), go: { area: 'gcp' } }; }) }));
       if (H.acceptance) tiles.push(tile('h-accepted', { ...T.acceptance, value: H.acceptance.slice(0, 8), sub: T.acceptance.sub, tone: 'ok', pop: H.acceptance }));
       else if (C.unread?.['/host/acceptance']) tiles.push(tile('h-accepted', { ...T.acceptance, value: UW.unread, sub: UW.unreadWhy }));
     } else if (key === 'store') {
       const St = H.store, active = activeOf(S);
-      tiles.push(tile('s-bucket', { ...T.bucket, value: St.bucket }));
+      tiles.push(tile('s-bucket', { ...T.bucket, pic: picHtml(D, w.art, T.bucket.glyph), value: St.bucket, sub: fill(T.bucket.sub, { what: artWord(D, w.art) }) }));
       tiles.push(tile('s-pointer', { ...T.pointerAt, value: St.pointer, sub: active?.id ?? UW.unread, go: active ? { sel: `gen:${active.id}` } : undefined }));
       tiles.push(tile('s-documents', { ...T.documents, value: un(St.documents), sub: St.documents == null ? UW.unreadWhy : T.documents.sub }));
       tiles.push(tile('s-refresh', { ...T.refresh, value: fill(T.refresh.value, { n: St.refreshSeconds }), sub: fill(T.refresh.sub, { stale: St.staleSeconds }) }));
@@ -393,13 +394,14 @@ export function catalogPopupOf(S, D, t) {
   const { kind, key } = partOf(t);
   /** @type {[string, string][]} */
   const rows = [];
-  let title = key ?? '', g = 'catalog', open = W.open;
+  let title = key ?? '', g = 'catalog', open = W.open, pic = '';
   const found = kind === 'command' ? findingsOf(S.E, D).filter((f) => f.key === key) : [];
   if (kind === 'op') { const c = S.E.circuits[key ?? '']; g = D.engine.kinds.kinds.capability.glyph; rows.push([W.intent, cut(c?.words?.intent ?? '', 300, 10)], [W.steps, String((c?.operations ?? []).length)]); open = W.openCircuit; }
   else if (kind === 'gen') { const x = genOf(S, key); const st = K.states[stateOf(S, x)]; g = st.glyph; rows.push([W.state, st.word], [W.commands, x.commands ? String(x.commands.length) : D.surface.catalogue.unread], [W.changed, [...(x.added ?? []).map((/** @type {string} */ a) => `+ ${a}`), ...(x.revised ?? []).map((/** @type {string} */ a) => `~ ${a}`), ...(x.retired ?? []).map((/** @type {string} */ a) => `− ${a}`)].join('\n') || '—'], [W.digest, x.digest]); }
   else if (kind === 'command') { const c = commandOf(S.E, key); g = K.kinds.command.glyph; rows.push([W.route, c.route ? routeKey(c.route) : fill(D.surface.catalogue.runs, K.admission)], [W.callers, c.callers.map((/** @type {string} */ w) => K.callers[w]?.word ?? w).join(', ') || '—'], [W.fixtures, String(c.fixtures.length)], [W.calls, c.calls.join(', ') || '—'], [W.document, short(c.document.digest)]); }
   else if (kind === 'domain') { const dw = K.domains[key ?? '']; title = dw?.word ?? key; g = dw?.glyph ?? 'route'; rows.push([W.commands, String(S.E.commands.filter((/** @type {any} */ c) => c.domain === key).length)]); }
-  else if (kind === 'host') { const w = D.surface.catalogue.host[key ?? '']; title = w.word; g = w.glyph; rows.push([W.meaning, C.host?.origin ?? D.surface.catalogue.unread]); }
+  else if (kind === 'host') { const w = D.surface.catalogue.host[key ?? '']; title = w.word; g = w.glyph; pic = picHtml(D, w.art, w.glyph); rows.push([W.meaning, C.host?.origin ?? D.surface.catalogue.unread]); if (w.art) rows.push([W.pictured, artWord(D, w.art)]); }
+  else if (kind === 'area') { const A = areaOf(D, key ?? ''); title = A.word; g = A.glyph; pic = picHtml(D, A.art, A.glyph); rows.push([W.meaning, cut(A.about, 1200, 10)], [W.holds, areaFactsOf(S, D, A.id).line]); if (A.art) rows.push([W.pictured, artWord(D, A.art)]); }
   else if (kind === 'boot') { const b = C.bootstrap?.find((/** @type {any} */ x) => x.id === key); g = 'lock'; if (b) rows.push([W.routes, b.routes == null ? D.surface.catalogue.unread : b.routes.map(routeKey).join('\n') || '—'], [W.meaning, b.meaning == null ? D.surface.catalogue.unread : cut(b.meaning, 300, 10)]); }
-  return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}${f.what.length ? ` · ${esc(f.what.join(', '))}` : ''}</p>`).join('')}<em>${esc(open)}</em>`;
+  return `<b>${pic || icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}${f.what.length ? ` · ${esc(f.what.join(', '))}` : ''}</p>`).join('')}<em>${esc(open)}</em>`;
 }

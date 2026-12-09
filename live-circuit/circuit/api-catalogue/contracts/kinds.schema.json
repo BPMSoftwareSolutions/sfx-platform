@@ -59,6 +59,11 @@
           "$ref": "#/$defs/tone"
         }
       }
+    },
+    "art": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$",
+      "description": "A picture of data/art.json's, by its id, drawn in place of the glyph."
     }
   },
   "properties": {
@@ -304,6 +309,7 @@
         "order",
         "sql",
         "identity",
+        "gcp",
         "infrastructure",
         "credentials",
         "declarations",
@@ -323,12 +329,13 @@
             "enum": [
               "sql",
               "identity",
-              "infrastructure",
+              "gcp",
               "credentials",
               "declarations",
               "releases"
             ]
-          }
+          },
+          "description": "The areas drawn as Engineering's, in order. An area `within` another (OpenTofu, within Google Cloud) is not one of them: it opens from its parent, and its reads are read after its parent's."
         },
         "sql": {
           "type": "object",
@@ -391,6 +398,9 @@
               "items": {
                 "type": "string"
               }
+            },
+            "art": {
+              "$ref": "#/$defs/art"
             }
           }
         },
@@ -447,6 +457,9 @@
             },
             "database": {
               "const": "identity"
+            },
+            "art": {
+              "$ref": "#/$defs/art"
             }
           }
         },
@@ -460,7 +473,8 @@
             "kind",
             "about",
             "capabilities",
-            "reads"
+            "reads",
+            "within"
           ],
           "properties": {
             "word": {
@@ -499,6 +513,13 @@
                 "pattern": "^[a-z][a-z0-9-]*$"
               },
               "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            },
+            "art": {
+              "$ref": "#/$defs/art"
+            },
+            "within": {
+              "const": "gcp",
+              "description": "The area it opens from: OpenTofu is one level under Google Cloud, never a tab of its own."
             }
           }
         },
@@ -551,6 +572,9 @@
                 "pattern": "^[a-z][a-z0-9-]*$"
               },
               "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            },
+            "art": {
+              "$ref": "#/$defs/art"
             }
           }
         },
@@ -608,6 +632,9 @@
             "maintenance": {
               "const": "/circuit/maintenance",
               "description": "Maintenance, where every declaration is maintained: the place the Declarations area opens in the one shell."
+            },
+            "art": {
+              "$ref": "#/$defs/art"
             }
           }
         },
@@ -660,6 +687,9 @@
                 "pattern": "^[a-z][a-z0-9-]*$"
               },
               "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            },
+            "art": {
+              "$ref": "#/$defs/art"
             }
           }
         },
@@ -790,6 +820,62 @@
               }
             }
           }
+        },
+        "gcp": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Google Cloud: where sfx-api runs. Its tiers, settings, findings, classes of service, stages and load model are data/scale.json; what it runs is read-gcp-platform's answer. The area names the commands it is looked after with, and the read it stands on.",
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "kind": {
+              "const": "gcp"
+            },
+            "art": {
+              "$ref": "#/$defs/art"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            "reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            }
+          },
+          "required": [
+            "word",
+            "glyph",
+            "tone",
+            "kind",
+            "about",
+            "capabilities",
+            "reads"
+          ]
         }
       }
     },

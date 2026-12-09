@@ -254,6 +254,7 @@ export const commitsOf = (S, D) => D.engineering.releases.since.map((/** @type {
 export function gateOf(S, D, c) {
   if (c.area === 'infrastructure') return { findings: fileFindingsOf(D, c.text), held: !!c.pre && c.pre.digest === c.digest };
   if (c.area === 'releases' || c.verb === 'record') return { findings: [], held: true };
+  if (c.area === 'gcp') return { findings: [], held: !!c.pre && c.pre.digest === c.digest && c.pre.ok };
   return { findings: sqlFindingsOf(S, D, c), held: !!c.pre && c.pre.digest === c.digest };
 }
 

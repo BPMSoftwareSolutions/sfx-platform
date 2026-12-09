@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/commands.schema.json",
- "about": "Every command the API catalogue's engineering areas call, read or name, as sfx-platform integrates the sfx-website design api-catalogue-maintenance (revision d78f9548, README “SQL, the way SSMS works it” and “Engineering, below the catalogue”). A read answers by its route through the workspace adapter, so opening an area admits no run. A run is admitted through POST /runs on the person's word, its request whole at its input's root. A command a run calls, or that Maintenance calls, is named so each step of a change says what does it; the page never calls it. Each command has its own ID: where the design named a command by an ID the estate already declares (plan-infrastructure, apply-infrastructure-plan, store-credential), the catalogue's command is named apart, and the estate's capability is what it calls today (`today`), as every catalogue command names what it calls. `status` is what was read on `read`; a read that answers is served whatever this says. `request` and `answer` name a definition in contracts/engineering.schema.json, which holds what the page sends and what it draws from.",
+ "about": "Every command the API catalogue's engineering areas call, read or name, as sfx-platform integrates the sfx-website design api-catalogue-maintenance (revision e534a699, README “SQL, the way SSMS works it”, “Engineering, below the catalogue” and “Google Cloud, narrow and deep”). A read answers by its route through the workspace adapter, so opening an area admits no run. A run is admitted through POST /runs on the person's word, its request whole at its input's root. A command a run calls, or that Maintenance calls, is named so each step of a change says what does it; the page never calls it. Each command has its own ID: where the design named a command by an ID the estate already declares (plan-infrastructure, apply-infrastructure-plan, store-credential), the catalogue's command is named apart, and the estate's capability is what it calls today (`today`), as every catalogue command names what it calls. `status` is what was read on `read`; a read that answers is served whatever this says. `request` and `answer` name a definition in contracts/engineering.schema.json, which holds what the page sends and what it draws from.",
  "namespace": "sidefx:capabilities",
  "read": "2026-12-09",
  "absent": [
@@ -15,6 +15,8 @@
    "kind": "run",
    "status": "exists",
    "owner": "catalogue",
+   "glyph": "database",
+   "art": "sql-server-client-execute",
    "request": "execute-estate-sql-request.v1",
    "answer": "execute-estate-sql-result.v1",
    "does": "Runs T-SQL as the operator the way SSMS runs it, on the estate or the identity database: each batch between GO lines in its own transaction, in order, any statement (CREATE, ALTER or CREATE OR ALTER of a module, CREATE TABLE, ALTER TABLE … ADD, DROP, a grant, several statements, a SELECT). It answers each batch's messages as SQL Server gives them and a SELECT's rows, reads back every object a batch changes by its SHA-256, and keeps every change in the record. SQL's F5 admits it, with nothing to stage and no preflight (design 8580dfd1, “SQL, the way SSMS works it”).",
@@ -97,6 +99,7 @@
    "kind": "read",
    "status": "need",
    "owner": "catalogue",
+   "glyph": "layers",
    "route": "/engineering/infrastructure/state",
    "answer": "infrastructure-state.v1",
    "does": "Answers the resources Google Cloud holds now for the configuration, each by its address, with the file that declares it, to compare with the files.",
@@ -162,9 +165,11 @@
    "kind": "run",
    "status": "need",
    "owner": "catalogue",
+   "glyph": "proposal",
+   "art": "opentofu-cli-plan-vault-google",
    "request": "plan-infrastructure-change-request.v1",
    "answer": "infrastructure-change-plan.v1",
-   "does": "Plans one configuration file's new text against Google Cloud with OpenTofu, the rest of its revision as kept: every resource it would create, change or destroy with each setting that changes, kept as a saved plan by its SHA-256. Refused if the file's kept digest is not the base named. The design named it plan-infrastructure, which the estate already declares.",
+   "does": "Plans one configuration file's new text against Google Cloud with OpenTofu, the rest of its revision as kept: every resource it would create, change or destroy with each setting that changes, kept as a saved plan by its SHA-256. Refused if the file's kept digest is not the base named. The design named it plan-infrastructure, which the estate already declares. Google Cloud's provisioning tiers (shared state, the vault, the databases, the cluster) send a tier's settings in place of a file.",
    "today": [
     {
      "id": "plan-gcp-infrastructure",
@@ -182,9 +187,11 @@
    "kind": "run",
    "status": "need",
    "owner": "catalogue",
+   "glyph": "release",
+   "art": "opentofu-cli-apply-vault-google",
    "request": "apply-infrastructure-change-request.v1",
    "answer": "infrastructure-change-apply.v1",
-   "does": "Applies the saved plan named by its SHA-256, and only that plan, then keeps the file's new text as the configuration's and answers what the cloud holds after it. Refused if no plan of that digest is held for that text. The design named it apply-infrastructure-plan, which the estate already declares.",
+   "does": "Applies the saved plan named by its SHA-256, and only that plan, then keeps the file's new text as the configuration's and answers what the cloud holds after it. Refused if no plan of that digest is held for that text. The design named it apply-infrastructure-plan, which the estate already declares. A tier's change is applied the same way, from its plan.",
    "today": [
     {
      "id": "apply-gcp-infrastructure-plan",
@@ -269,6 +276,83 @@
    "by": "author-capability",
    "does": "Has the estate store a finished declaration as given, against its expected digest: the estate's one persistence contract.",
    "today": []
+  },
+  {
+   "id": "read-gcp-platform",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "glyph": "inspect",
+   "route": "/engineering/gcp/platform",
+   "answer": "gcp-platform.v1",
+   "does": "Reads what Google Cloud runs for sfx-api: the cluster and its version, each Deployment's replicas, rollout, requests and limits, the autoscalers, the disruption budgets, the Gateway, the volumes, and each Pod with its zone and the kernels it runs; with the host's roles, staging's traffic by class, the databases, and the measured cost of a request. What the Google Cloud view draws (design e534a699, “Google Cloud, narrow and deep”).",
+   "today": [
+    {
+     "id": "plan-gcp-infrastructure",
+     "what": "The estate plans an OpenTofu configuration against Google Cloud with the vault's Google credential and answers the plan whole; a configuration of data sources alone reads the cluster's own settings, never its Deployments or Pods."
+    }
+   ],
+   "why": "Google Cloud is drawn once it answers."
+  },
+  {
+   "id": "read-gcp-cost",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "glyph": "calc",
+   "route": "/engineering/gcp/cost",
+   "answer": "gcp-cost.v1",
+   "does": "Answers what each tier costs from the billing export: Autopilot's billed requests per Pod-second, the load balancer, Filestore and Cloud SQL, this month so far and a month at rest, each line with the SKU it was read from.",
+   "today": [],
+   "why": "Each tier is priced by the strategy until it answers."
+  },
+  {
+   "id": "read-service-levels",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "glyph": "gauge",
+   "route": "/engineering/gcp/service-levels",
+   "answer": "service-levels.v1",
+   "does": "Answers each class of service over its window from the ledger: its good and bad events, its ratio or percentile, its objective and the error budget left.",
+   "today": [],
+   "why": "Each class is drawn as the platform read measures it until it answers."
+  },
+  {
+   "id": "plan-gke-workload",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "glyph": "proposal",
+   "request": "plan-gke-workload-request.v1",
+   "answer": "gke-workload-plan.v1",
+   "does": "Plans a change to sfx-api's workload on GKE as a server-side dry run that keeps nothing: every Kubernetes object it would create, change or destroy (Deployments, autoscalers, disruption budgets, the Gateway), each setting before and after, kept as a plan by its SHA-256. A tier's Plan admits it.",
+   "today": [],
+   "why": "Nothing was planned."
+  },
+  {
+   "id": "apply-gke-workload-plan",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "glyph": "release",
+   "request": "apply-gke-workload-plan-request.v1",
+   "answer": "gke-workload-apply.v1",
+   "does": "Applies a workload plan by its SHA-256, only the plan reviewed, waits for its rollout, and answers what the cluster runs after it. Refused if no plan of that digest is held for that change.",
+   "today": [],
+   "why": "Nothing was applied, and the change stays staged."
+  },
+  {
+   "id": "run-declared-load-test",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "glyph": "measure",
+   "request": "run-declared-load-test-request.v1",
+   "answer": "declared-load-test.v1",
+   "does": "Runs the declared load test against the platform as it stands: the declared mix at each declared load, each request's server time, kernel wait and refusals, the Pods the autoscaler added and how long it took, and what it cost an hour; answers each class measured against its objective, and lands a ledger observation of every class. Run the load test admits it.",
+   "today": [],
+   "why": "Nothing ran."
   }
  ]
 }

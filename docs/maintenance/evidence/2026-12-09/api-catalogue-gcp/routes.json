@@ -1,0 +1,39 @@
+{
+ "endpoint": "https://api-staging.sidefx.io",
+ "read": "GET only, through the sfx login session; nothing admitted",
+ "answers": [
+  {
+   "path": "/engineering/gcp/platform",
+   "status": 404,
+   "ms": 1588,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T23:38:35.797Z"
+  },
+  {
+   "path": "/engineering/gcp/cost",
+   "status": 404,
+   "ms": 1696,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T23:38:37.505Z"
+  },
+  {
+   "path": "/engineering/gcp/service-levels",
+   "status": 404,
+   "ms": 1232,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T23:38:38.737Z"
+  }
+ ]
+}

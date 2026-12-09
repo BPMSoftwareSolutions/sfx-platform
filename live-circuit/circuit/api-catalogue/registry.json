@@ -24,9 +24,18 @@
   {
    "file": "data/commands.json",
    "as": "commands"
+  },
+  {
+   "file": "data/scale.json",
+   "as": "scale"
+  },
+  {
+   "file": "data/art.json",
+   "as": "art"
   }
  ],
  "contracts": [
+  "contracts/art.schema.json",
   "contracts/catalogue.schema.json",
   "contracts/checks.schema.json",
   "contracts/commands.schema.json",
@@ -34,6 +43,7 @@
   "contracts/kinds.schema.json",
   "contracts/look.schema.json",
   "contracts/registry.schema.json",
+  "contracts/scale.schema.json",
   "contracts/scene.schema.json",
   "contracts/surface.schema.json"
  ]

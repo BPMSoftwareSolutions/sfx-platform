@@ -33,7 +33,7 @@ export async function prepare(destination) {
     'live-circuit/circuit/download-delivery.mjs',
     'live-circuit/circuit/published-desktop-catalog.mjs',
     'live-circuit/circuit/download-catalog.mjs',
-    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', 'live-circuit/circuit/console/registry.json', 'live-circuit/circuit/experience/registry.json', 'live-circuit/circuit/workbench/registry.json', 'live-circuit/circuit/api-catalogue/registry.json', 'live-circuit/circuit/agent/registry.json', 'live-circuit/circuit/shell/registry.json', 'live-circuit/circuit/shell/data/navigation.json', 'live-circuit/circuit/access-policy.mjs']) {
+    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', 'live-circuit/circuit/console/registry.json', 'live-circuit/circuit/experience/registry.json', 'live-circuit/circuit/workbench/registry.json', 'live-circuit/circuit/api-catalogue/registry.json', 'live-circuit/circuit/api-catalogue/data/art.json', 'live-circuit/circuit/agent/registry.json', 'live-circuit/circuit/shell/registry.json', 'live-circuit/circuit/shell/data/navigation.json', 'live-circuit/circuit/access-policy.mjs']) {
     const output = path.join(destination, name);
     await mkdir(path.dirname(output), { recursive: true });
     await copyFile(new URL('../../' + name, import.meta.url), output);

@@ -5,6 +5,7 @@
  * run's answer means to the model (js/engineering.js), as the `ran` it folds in. Pure: the page sends the admission and follows the run.
  *
  *   requestOf(S, D, c, step)          { command, request } for a staged or drafted change at a step: preflight, commit, plan or apply
+ *   loadRequestOf(S, D)               { command, request } of Google Cloud's load test: the cost of a request chosen and every declared load
  *   storeRequestOf(ref, value)        { command, request } that stores a credential's value; the value goes nowhere else
  *   admissionOf(D, q)                 the admission POST /workspace/runs takes for it
  *   ranOf(q, r, at, ms)               what a run said: { ok, run, at, ms, answer } or { ok: false, code, absent }
@@ -13,6 +14,7 @@
 import { hostAdmissionOf } from '../../workbench/js/runs.js';
 import { objectOf, statementOf } from './engineering.js';
 import { absentCode } from './engineering-of.js';
+import { changesOf } from './gcp.js';
 
 /** The statuses each command answers when it did what it was asked. */
 const DONE = Object.freeze({
@@ -26,6 +28,9 @@ const DONE = Object.freeze({
   'apply-infrastructure-change': ['APPLIED'],
   'store-engineering-credential': ['STORED'],
   'roll-out-api-revision': ['SERVED'],
+  'plan-gke-workload': ['PLANNED'],
+  'apply-gke-workload-plan': ['APPLIED'],
+  'run-declared-load-test': ['MEASURED'],
 });
 
 /**
@@ -46,9 +51,20 @@ export function requestOf(S, D, c, step) {
       ? { command: 'plan-infrastructure-change', request: { path: c.key, baseDigest: c.base, text: c.text, digest: c.digest } }
       : { command: 'apply-infrastructure-change', request: { path: c.key, digest: c.digest, planDigest: c.pre?.planDigest ?? null } };
   }
+  if (c.area === 'gcp') {
+    // A tier's change goes to the commands its steps name for its verb: a scaling tier's to the GKE workload pair, a provisioning tier's to
+    // the infrastructure pair, as its tier.
+    const plan = step === 'plan' || step === 'preflight';
+    const command = (D.surface.engineering.steps.gcp[c.verb] ?? []).find((/** @type {any} */ s) => s.id === (plan ? 'plan' : 'apply'))?.capability;
+    if (!command) throw new Error(`no command ${plan ? 'plans' : 'applies'} a ${c.verb} of ${c.key}`);
+    return { command, request: plan ? { tier: c.key, digest: c.digest, changes: changesOf(D, c) } : { tier: c.key, digest: c.digest, planDigest: c.pre?.planDigest ?? null } };
+  }
   if (c.area === 'releases') return { command: 'roll-out-api-revision', request: c.verb === 'release' ? { commit: c.commit } : { revision: c.to } };
   throw new Error(`no command applies a change to ${c.area}`);
 }
+
+/** Google Cloud's load test and its request: the cost of a request it plays at and every load the strategy declares, in order. @param {any} S @param {any} D */
+export const loadRequestOf = (S, D) => ({ command: D.kinds.areas.verbs.load.capability, request: { cost: S.form?.cost ?? S.G.cost, loads: D.scale.load.loads.map((/** @type {any} */ l) => l.id) } });
 
 /** The command that stores a credential's value, and its request: the reference and the value, nothing else. @param {string} reference @param {string} value */
 export const storeRequestOf = (reference, value) => ({ command: 'store-engineering-credential', request: { reference, value } });

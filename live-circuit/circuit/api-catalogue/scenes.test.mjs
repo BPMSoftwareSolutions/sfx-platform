@@ -1,5 +1,5 @@
 // Every scene of the API catalogue maintenance design (sfx-website, at the revision the adoption commit names; designs/api-catalogue-maintenance/data/scenes:
-// catalogue, engineering, retire, sql, ssms) replays against the API catalogue's own step: each beat from the start through js/scene.js, each click,
+// catalogue, engineering, retire, scale, sql, ssms) replays against the API catalogue's own step: each beat from the start through js/scene.js, each click,
 // hover and field held to the screen the state before it draws (a target not drawn, or disabled, fails), every screen drawn
 // with no undefined, NaN or [object (a route's {name} is sfx-api's own path syntax); and each scene ends where the design
 // says it does. As the design's scripts/check.mjs replays them, through the platform's code and the platform's own words,
@@ -21,6 +21,7 @@ import { findingsOf, genOf, verifyOf } from './js/model.js';
 import { credOf, fileOf, objectOf, revisionsOf, sourceOf } from './js/engineering.js';
 import { scriptOf, tabOf, uiOf } from './js/sql.js';
 import { spanOf } from './js/sql-grid.js';
+import { findingsAll, stageMet } from './js/gcp.js';
 import { designD } from './design-answers.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
@@ -48,8 +49,8 @@ function played(id) {
   return { scene, beats, found, after, S };
 }
 
-test('the design names the five scenes', () => {
-  assert.deepEqual(Object.keys(D.scenes).sort(), ['catalogue', 'engineering', 'retire', 'sql', 'ssms']);
+test('the design names the six scenes', () => {
+  assert.deepEqual(Object.keys(D.scenes).sort(), ['catalogue', 'engineering', 'retire', 'scale', 'sql', 'ssms']);
 });
 
 test('catalogue: every beat plays on a clean screen; its candidate activates verified, and the rollback puts the pointer back on the active generation', () => {
@@ -103,6 +104,19 @@ test('ssms: every beat plays on a clean screen; Execute is the square while it r
   assert.equal(t(after.text)?.out?.to, 'text', 'Results to Text did not print as text');
   assert.deepEqual(after.reset?.Q.ui, uiOf(D), 'Reset Window Layout left the layout changed');
   assert(String(t(S)?.text ?? '').includes('EXEC @return_value'), 'Script as Execute did not open its EXEC');
+});
+
+test("scale: every beat plays on a clean screen; every change it stages is applied from its own plan, no finding stands, stage 4's exit holds, and the proposed cost needs fewer Pods than today's", () => {
+  const { found, after, S } = played('scale');
+  assert.deepEqual(found, []);
+  const receipts = Object.entries(S.G.receipts), four = D.scale.stages.find((/** @type {any} */ st) => st.n === 4);
+  assert(receipts.length, 'nothing was applied');
+  for (const [k, r] of receipts) assert(r.ok && r.plan?.length, `${k} was not applied from its plan`);
+  assert(!S.X.staged.some((/** @type {any} */ c) => c.area === 'gcp'), 'a change is left staged');
+  assert.deepEqual(findingsAll(S, D).map((/** @type {any} */ r) => r.id), [], 'a finding still stands');
+  assert(four && stageMet(after['stage-4-holds'], D, four) && stageMet(S, D, four), "stage 4's exit does not hold");
+  const today = after['load-today']?.G.load, target = S.G.load, peak = (/** @type {any} */ L) => L?.phases.at(-1)?.pods ?? Infinity;
+  assert(today?.cost !== target?.cost && peak(target) < peak(today), `at 10K users the proposed cost needs ${peak(target)} Pods, today's ${peak(today)}`);
 });
 
 test('engineering: every beat plays on a clean screen; its file is applied from its plan, its credential is stored as the next version, and the revision before is served again', () => {

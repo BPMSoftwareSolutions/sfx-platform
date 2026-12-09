@@ -482,12 +482,95 @@ button.sx-g { cursor: pointer; }
 .sx-status.st-unavailable { background: color-mix(in srgb, var(--violet) 14%, var(--bg2)); }
 .st-unavailable .sx-st .ic { color: var(--violet); }
 :scope:has(.stage.v-sql.is-full) { position: fixed; inset: 0; z-index: 70; }
-}
 
-/* Outside the surface: a splitter or a column dragged holds its cursor over the whole page, and nothing is selected as it moves; and
- * the keyframes a running query's square, status bar and glyph move by. */
-body.sx-dragging, body.sx-dragging * { user-select: none !important; }
-body.sx-dragging.sx-col { cursor: col-resize; } body.sx-dragging.sx-row { cursor: row-resize; }
-@keyframes sx-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 22%, transparent); } }
-@keyframes sx-stripes { to { background-position: 34px 0; } }
-@keyframes sx-spin { to { transform: rotate(360deg); } }
+/* ------------------------------------------------------------------ Google Cloud: the platform, its service levels, its roadmap, its capabilities */
+.gp .chip { --tone: var(--blue); }
+.gp .chip-g { color: var(--tone); fill: none; stroke: currentColor; }
+.gp .chip-v { fill: var(--tone); font-size: 12.5px; font-weight: 700; }
+.gp .chip-v.tone-plain { fill: var(--ink2); }
+.gp .chip-box { stroke: color-mix(in srgb, var(--tone) 50%, var(--line2)); }
+.gp .gp-cls { fill: var(--ink3); font-size: 11px; letter-spacing: 0.02em; }
+.gp .gp-tier { --tone: var(--cyan); }
+.gp .gp-tier.sev-warn .chip-box { stroke: color-mix(in srgb, var(--amber) 70%, var(--line2)); }
+.gp .gp-tier.sev-danger .chip-box { stroke: var(--red); stroke-width: 2.4; }
+.gp .gp-flag.sev-warn { fill: var(--amber); font-weight: 800; } .gp .gp-flag.sev-danger { fill: var(--red); font-weight: 800; }
+.gp .chip-g.sev-warn { color: var(--amber); } .gp .chip-g.sev-danger { color: var(--red); }
+.gp .gp-tier.merged .chip-box { stroke-dasharray: 6 4; fill: color-mix(in srgb, var(--panel) 50%, transparent); }
+.gp .gp-tier.frame .chip-box { stroke-dasharray: 2 3; }
+.gp-wire { fill: none; stroke: var(--line2); stroke-width: 2; transition: opacity 0.2s, stroke 0.2s; }
+.gp-wire-head { fill: none; stroke: var(--line2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gp-wire.is-on { stroke: var(--cyan); stroke-width: 2.8; }
+.gp-wire.is-off { opacity: 0.3; }
+/* A Pod is a box with a tick for each kernel it runs; many Pods are a dot each. Kernels are neutral: their roles are in the popup. */
+.gp-pod { cursor: pointer; outline: none; transition: opacity 0.2s; }
+.gp-pod-box { fill: color-mix(in srgb, var(--cyan) 9%, var(--panel)); stroke: color-mix(in srgb, var(--cyan) 55%, var(--line)); stroke-width: 1.2; }
+.gp-pod.small .gp-pod-box { fill: color-mix(in srgb, var(--cyan) 45%, var(--panel)); stroke-width: 0.8; }
+.gp-pod-t { fill: var(--ink2); font-size: 10.5px; }
+.gp-tick { fill: var(--ink3); }
+.gp-pod:hover .gp-pod-box, .gp-pod:focus-visible .gp-pod-box, .gp-pod.is-sel .gp-pod-box { stroke: var(--ink); stroke-width: 2; }
+.gp-pod.is-off { opacity: 0.35; }
+.gp .gp-class.v-met { --tone: var(--green); } .gp .gp-class.v-missed { --tone: var(--red); } .gp .gp-class.v-unobserved { --tone: var(--ink3); } .gp .gp-class.v-derived { --tone: var(--blue); }
+.gp .gp-stage { --tone: var(--ink3); } .gp .gp-stage.s-met { --tone: var(--green); } .gp .gp-stage.s-next { --tone: var(--blue); }
+.gp .gp-stage.s-next .chip-box { stroke-width: 2.6; }
+.gp .gp-stage.s-waits { --tone: var(--blue); }
+.gp .gp-stage.s-waits .chip-box { stroke-dasharray: 6 4; }
+.gp .gp-stage.s-met .chip-box { fill: color-mix(in srgb, var(--green) 8%, var(--panel)); }
+.gp-after { stroke: var(--line2); stroke-dasharray: 0; opacity: 1; transition: opacity 0.2s; }
+.gp-after.is-on { stroke: var(--blue); stroke-width: 2.6; }
+.gp-after.is-off { opacity: 0.25; }
+.gp .ac-arc-head { stroke: var(--line2); }
+.gp .gp-cap.c-exists { --tone: var(--green); } .gp .gp-cap.c-approved { --tone: var(--blue); } .gp .gp-cap.c-need { --tone: var(--ink3); }
+.gp .gp-file { --tone: var(--cyan); }
+
+/* The lens: the load test's loads, each a button that shows the platform at it. */
+.gp-phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.gp-phase { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; }
+.gp-phase > .ic { color: var(--blue); }
+.gp-phase small { color: var(--ink2); font-size: 12px; }
+.gp-phase:hover, .gp-phase:focus-visible { border-color: var(--blue); }
+.gp-phase.on { border-color: var(--blue); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 30%, transparent); background: color-mix(in srgb, var(--blue) 6%, var(--panel)); }
+.gp-verdicts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.gp-verdicts i { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--tone); }
+.gp-verdicts i .ic { width: 13px; height: 13px; }
+
+/* The editors: a tier's settings beside what the change would do; the load test's loads. */
+.gp-fld > span small { display: block; text-transform: none; letter-spacing: 0; color: var(--ink3); font-size: 11.5px; font-weight: 400; font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+.gp-fld.changed { border-left: 3px solid var(--gold); padding-left: 9px; }
+.gp-h { margin: 0; font-size: 13px; color: var(--ink2); text-transform: none; }
+.gp-cost .ic { color: var(--blue); }
+.gp-plan li { align-items: baseline; }
+.gp-loads { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gp-loads li { display: flex; gap: 8px; align-items: center; }
+.gp-loads li .ic { color: var(--blue); }
+.gp-loads li span { color: var(--ink2); }
+
+/* Pictures (js/art.js): a product's logo on its light plate, an estate provider's emblem as its own medallion, in place of a glyph. */
+.art-plate { fill: #f5f7fb; stroke: color-mix(in srgb, var(--line2) 80%, transparent); stroke-width: 1; }
+.art-pic { width: 20px; height: 20px; object-fit: contain; flex: none; }
+.art-pic.a-mark { background: #f5f7fb; border-radius: 6px; padding: 2px; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--line2) 80%, transparent); }
+.medal > .art-pic.medal-img { width: 40px; height: 40px; }
+.medal > .art-pic.a-mark.medal-img { padding: 5px; border-radius: 10px; }
+.tile > .art-pic { grid-row: 1 / span 3; width: 32px; height: 32px; }
+.tile > .art-pic.a-mark { padding: 4px; border-radius: 9px; }
+.pop-float > b .art-pic { width: 22px; height: 22px; }
+.art-plate.p-dark { fill: #1c2534; stroke: color-mix(in srgb, var(--line2) 90%, transparent); }
+.art-pic.a-mark.p-dark { background: #1c2534; }
+/* A logo where a glyph of 16 px stood: the SQL tree, the toolbar's databases, a choice. */
+.sx-node > .art-pic, .sx-db-b > .art-pic, .opt > .art-pic { width: 18px; height: 18px; }
+.sx-node > .art-pic.a-mark, .sx-db-b > .art-pic.a-mark, .opt > .art-pic.a-mark { padding: 1px; border-radius: 5px; }
+
+/* A tile whose value is a row of icons: each a link to its part, its popup on hover or focus. */
+.tile.gp-row { grid-column: span 2; min-height: 0; }
+.gp-icos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; min-width: 0; }
+.gp-ico { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px 5px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--line)); background: color-mix(in srgb, var(--tone) 8%, var(--panel)); color: var(--ink); cursor: pointer; font: inherit; font-size: 12px; line-height: 1; }
+.gp-ico > .ic { width: 16px; height: 16px; color: var(--tone); }
+.gp-ico > b { font-weight: 700; font-size: 12px; color: var(--ink); }
+.gp-ico > .art-pic { width: 22px; height: 22px; }
+.gp-ico-n { font-style: normal; font-weight: 700; font-size: 12px; color: var(--ink); }
+.gp-ico:hover, .gp-ico:focus-visible, .gp-ico.is-hover { border-color: var(--tone); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone) 40%, transparent); outline: none; }
+.gp-ico.tone-plain { --tone: var(--blue); }
+/* An icon's popup floats beside it, kept inside the window (the page's floating popup, js/page.js pop); its markup rides in the icon. */
+.tile.gp-row .pop, .tile.gp-row:hover .pop, .tile.gp-row:focus-visible .pop, .tile.gp-row.is-hover .pop { display: none; }
+.pop-float > span { white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+.pop-float > em { color: var(--ink3); font-style: normal; font-size: 11.5px; }
+}

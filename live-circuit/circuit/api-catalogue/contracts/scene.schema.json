@@ -70,7 +70,21 @@
           "credentials",
           "identity",
           "declarations",
-          "releases"
+          "releases",
+          "layout",
+          "cancel",
+          "results",
+          "export",
+          "copy",
+          "script",
+          "keys",
+          "gcp",
+          "tier",
+          "finding",
+          "plan",
+          "stage",
+          "load",
+          "service"
         ]
       }
     },
@@ -87,7 +101,8 @@
             "infrastructure",
             "credentials",
             "declarations",
-            "releases"
+            "releases",
+            "gcp"
           ]
         },
         "cap": {

@@ -148,6 +148,8 @@ function workspaceRead(path, params) {
 //   /workspace/engineering/infrastructure/{configuration|state}     the configuration's files, what the cloud holds
 //   /workspace/engineering/credentials                              the credential references, never a value
 //   /workspace/engineering/releases                                 sfx-api's revisions and the commits since
+//   /workspace/engineering/gcp/{platform|cost|service-levels}       what Google Cloud runs for sfx-api, what each tier costs, each class
+//                                                                   of service over its window (read-gcp-platform, read-gcp-cost, read-service-levels)
 export function engineeringRoute(path, search = '') {
   if (!path.startsWith('/workspace/engineering/')) return undefined;
   const rest = path.slice('/workspace'.length);
@@ -159,7 +161,7 @@ export function engineeringRoute(path, search = '') {
   }
   if ([...given.keys()].length) return null;
   if (['/engineering/infrastructure/configuration', '/engineering/infrastructure/state', '/engineering/credentials',
-    '/engineering/releases'].includes(rest)) return '/sfx/v1' + rest;
+    '/engineering/releases', '/engineering/gcp/platform', '/engineering/gcp/cost', '/engineering/gcp/service-levels'].includes(rest)) return '/sfx/v1' + rest;
   if (/^\/engineering\/sql\/(estate|identity)\/objects$/.test(rest)) return '/sfx/v1' + rest;
   if (/^\/engineering\/sql\/(estate|identity)\/objects\/[A-Za-z_][A-Za-z0-9_]{0,127}\.[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(rest)) return '/sfx/v1' + rest;
   if (/^\/engineering\/sql-sources\/[0-9a-f]{64}$/.test(rest)) return '/sfx/v1' + rest;

@@ -15,10 +15,16 @@ Maintenance and the API catalogue are two places in the one shell, the same in t
   each one level deeper:
   - the estate's SQL objects;
   - the identity database's SQL objects;
-  - the infrastructure's configuration;
+  - Google Cloud, a tab of its own (`?area=gcp`), with the OpenTofu configuration one level under it;
   - the credential references;
   - the declarations, which open Maintenance;
   - sfx-api's releases.
+
+  **Google Cloud** (`js/gcp.js`, drawn by `js/gcp-draw.js`) is the platform sfx-api runs on, managed for scale on
+  one canvas: each tier's settings, Pods and cost, the findings they raise, the classes of service, the stages to
+  10K users and the load test. Its strategy is `data/scale.json`; what it runs is `read-gcp-platform`'s answer, and
+  the tab is drawn as that read's absence until it answers. Its pictures (a product's logo, an estate provider's
+  emblem) are `data/art.json`, files under `api-catalogue/art/`, drawn by `js/art.js`.
 
   Its **SQL** view (`?view=sql`), one click from the top bar anywhere, works both databases the way SSMS does:
   - Object Explorer on the left, Properties on the right and Results, Messages and History under the editor. Each
@@ -97,6 +103,12 @@ bar, rail or theme of its own.
      The page's one step folds the run's answer in. Without an answer, that step is the design's simulation, which
      only the scene replays use. A command not published says so, and the change stays staged. A credential's value
      is sent only to a command the active generation's commands name, and is kept nowhere.
+   - **Google Cloud:** a tier's Plan admits the plan command its verb's steps name (`plan-gke-workload` for a
+     scaling tier, `plan-infrastructure-change` with the tier's settings for a provisioning one), Apply its apply
+     by the plan's SHA-256, and Run the load test `run-declared-load-test` (`js/engineering-runs.js` `requestOf`,
+     `loadRequestOf`). The page reads the platform again after an apply. Its one step folds each answer in
+     (`js/gcp.js` `planRun`, `applyScale`, `loadTest` with `ran`); without one it is the design's simulation, for
+     the scene replays only. The page never lets Plan or the load test reach the step without an answer.
    - **The API catalogue's SQL view:** F5, Ctrl+E or Alt+X admits `execute-estate-sql` with what the tab holds, or
      what is selected in it, split at its GO lines into batches (`js/sql.js` `execRequestOf`). Nothing is staged
      and nothing is preflighted, as in SSMS. The run starts at once in the page (`{ exec, live }`): Execute is the
@@ -150,7 +162,7 @@ bar, rail or theme of its own.
 Each scene of both designs replays against the page's own step:
 
 - Maintenance's troubleshoot, compose, ontology and mcp (`workbench/scenes.test.mjs`);
-- the catalogue's catalogue, retire, sql, ssms and engineering (`api-catalogue/scenes.test.mjs`).
+- the catalogue's catalogue, retire, scale, sql, ssms and engineering (`api-catalogue/scenes.test.mjs`).
 
 The replays hold the design's own ends. They stand on the design's bundles at the pin and on the platform's own
 words, look and checks. The engineering scenes stand on the design's data as each read would answer it

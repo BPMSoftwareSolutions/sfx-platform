@@ -442,7 +442,7 @@
   "order": [
    "sql",
    "identity",
-   "infrastructure",
+   "gcp",
    "credentials",
    "declarations",
    "releases"
@@ -451,6 +451,7 @@
    "word": "Estate SQL",
    "glyph": "database",
    "tone": "blue",
+   "art": "mark-microsoft-sql-server",
    "kind": "sql",
    "database": "estate",
    "about": "Every procedure, function, view, trigger and table the estate's database holds. A change is the object's whole source, checked here, run as a preflight that keeps nothing, then committed and read back by its digest, and the estate's record keeps it.",
@@ -478,6 +479,7 @@
    "word": "Identity SQL",
    "glyph": "user",
    "tone": "violet",
+   "art": "mark-microsoft-sql-server",
    "kind": "sql",
    "database": "identity",
    "about": "The identity database’s objects as it holds them: the run evidence and the agent conversations. Changed the same way as the estate’s, on the identity database. The identity database keeps no record of changes, so none is drawn as drifted.",
@@ -492,10 +494,35 @@
     "read-estate-sql-inventory"
    ]
   },
-  "infrastructure": {
-   "word": "Infrastructure",
+  "gcp": {
+   "word": "Google Cloud",
    "glyph": "cloud",
+   "art": "mark-google-cloud",
    "tone": "teal",
+   "kind": "gcp",
+   "about": "Where sfx-api runs: GKE Autopilot in us-east4. Each tier’s settings, Pods and cost, the findings they raise, the nine classes of service and the roadmap to 10K users.",
+   "capabilities": [
+    "read-gcp-platform",
+    "plan-gke-workload",
+    "apply-gke-workload-plan",
+    "plan-infrastructure-change",
+    "apply-infrastructure-change",
+    "read-infrastructure-state",
+    "read-gcp-cost",
+    "run-declared-load-test",
+    "read-service-levels",
+    "execute-estate-sql"
+   ],
+   "reads": [
+    "read-gcp-platform"
+   ]
+  },
+  "infrastructure": {
+   "word": "OpenTofu",
+   "glyph": "file",
+   "within": "gcp",
+   "tone": "teal",
+   "art": "mark-opentofu",
    "kind": "files",
    "about": "The OpenTofu configuration of SideFX on Google Cloud, a revision to a folder, as it is kept. A change is a file edited whole, planned (what it would create, change and destroy), then applied from that plan.",
    "capabilities": [
@@ -512,6 +539,7 @@
    "word": "Credentials",
    "glyph": "key",
    "tone": "amber",
+   "art": "sfx-vault-file",
    "kind": "references",
    "about": "The credential references the vault holds and the declarations name. A value is typed once into a field that never shows it, stored in the host’s vault, and never answered back: a reference shows only that it is stored, its version and when.",
    "capabilities": [
@@ -539,6 +567,7 @@
    "word": "Releases",
    "glyph": "release",
    "tone": "blue",
+   "art": "mark-docker",
    "kind": "releases",
    "about": "sfx-api's image and the revision the cluster serves. A release builds the image from a commit, proves its kernels run, serves it as the next revision, and can go back to the one before.",
    "capabilities": [
@@ -678,6 +707,24 @@
     "word": "Serve the revision before",
     "glyph": "undo",
     "capability": "roll-out-api-revision",
+    "needs": []
+   },
+   "scale": {
+    "word": "Apply a workload plan",
+    "glyph": "workload",
+    "capability": "apply-gke-workload-plan",
+    "needs": []
+   },
+   "provision": {
+    "word": "Apply an infrastructure plan",
+    "glyph": "cloud",
+    "capability": "apply-infrastructure-change",
+    "needs": []
+   },
+   "load": {
+    "word": "Run the load test",
+    "glyph": "measure",
+    "capability": "run-declared-load-test",
     "needs": []
    }
   },

@@ -657,3 +657,77 @@ Every query run was a read: a SELECT and a WAITFOR.
 | Errors, and requests but a GET | only reads the host does not publish yet (404) and the cancel's 422; three `POST /workspace/runs` | the same |
 
 The desktop run from this checkout before the commit answered the same, F5 in 40 s.
+
+## Google Cloud, narrow and deep, 2026-12-09
+
+The API catalogue adopts the design's revision `e534a699`, "Google Cloud, narrow and deep", in both clients.
+Google Cloud, the platform sfx-api runs on, is a tab of its own (`?area=gcp`), drawn on one canvas:
+
+- **Tiers:** each tier's settings, Pods (each kernel a tick) and cost, with the findings they raise.
+- **Classes and stages:** the nine classes of service against their objectives, and the stages to 10K users.
+- **The load test:** each declared load as it measured.
+- **Commands:** what each change and read calls.
+- **OpenTofu:** the configuration's files, one level under Google Cloud.
+
+A tier is changed as a file is: its editor, then Plan, then Apply the plan reviewed. Run the load test plays the
+declared loads. Pictures stand in for glyphs: a product's logo, an estate provider's emblem, the language of each
+kernel.
+
+### What was built
+
+- **The design's modules, adopted as the platform's own.**
+  - `js/gcp.js` holds the state, the findings, the Pods, the cost and the load model.
+  - `js/gcp-draw.js` draws the canvas, the lens, the editors and the popups.
+  - `js/art.js` draws the pictures.
+  - `app.js`, `areas.js`, `canvas.js`, `lens.js`, `sql.js`, `sql-draw.js` and `engineering.js` were merged three
+    ways with the platform's, keeping its unread and live handling.
+- **The design's data.**
+  - `data/scale.json` (the strategy: tiers, settings, rules, classes, stages and the load model) and `data/art.json`
+    (24 pictures, each file under `art/` checked against its SHA-256) are new documents, with their contracts.
+  - `kinds.json`, `look.json` and `surface.json` take the design's Google Cloud sections. Their contracts take them
+    too, and so does the scene contract.
+- **Six commands** in `data/commands.json`, with their contracts in `contracts/engineering.schema.json`:
+  - the reads `read-gcp-platform`, `read-gcp-cost` and `read-service-levels`;
+  - the runs `plan-gke-workload`, `apply-gke-workload-plan` and `run-declared-load-test`.
+
+  The infrastructure pair also takes a tier's change. The
+  [request](../request-api-catalogue-engineering-2026-12-08.md#6-google-cloud-added-2026-12-09) names each.
+- **What Google Cloud runs** is `read-gcp-platform`'s answer (`js/engineering-of.js`, `platform`). The workspace
+  adapter forwards the three reads (`clients/api/workspace.mjs`). The areas are read in order, each followed by those
+  within it, so OpenTofu's read is still sent.
+- **The page** (`js/page.js`):
+  - Plan and Run the load test admit their commands (`js/engineering-runs.js` `requestOf`, `loadRequestOf`), and
+    the platform is read again after an apply.
+  - A row's icons open their popups above them.
+- **The stylesheet** takes the design's Google Cloud and picture styles, scoped to the page's surface.
+- **Serving:** both clients serve the three new modules and every picture (`web-assets.mjs`). The image carries
+  `art.json` beside the server (`deploy/frontend/prepare.mjs`).
+- **The design's bundle** at `e534a699` (`design/api-catalogue.json.gz`) was regenerated from a clean export of
+  that revision. It holds six scenes, the new one being `scale`.
+
+### Where the platform departs from the design
+
+| The design | The platform | Why |
+| --- | --- | --- |
+| Plan, Apply and the load test run in the page | Each admits its command. Plan sends each setting that changes; Apply sends the plan's SHA-256; the load test sends the cost and the loads. Their answers are folded in (`planRun`, `applyScale`, `loadTest` with `ran`) | Ship nothing synthetic. The design's simulation remains for the scene replays only. |
+| `data/platform.json`, read from sfx-api's files | `read-gcp-platform`'s answer. Until it answers 200, the tab is drawn as its absence: its command, its code and why | What a client shows is the API's projection. |
+| `plan-infrastructure` and `apply-infrastructure-plan` | `plan-infrastructure-change` and `apply-infrastructure-change`, which take a tier's change as well as a file's | The table's commands, not new names for one thing. |
+| `publish-host-capabilities` among Google Cloud's commands | Not among them | It publishes the catalogue and changes nothing in Google Cloud. |
+| A command's status from the design's capability list | From `data/commands.json` and what the active generation serves | One table of commands. |
+| The provisioning tiers plan through OpenTofu, the scaling tiers through a dry run | The same, each by the commands its verb's steps name | The steps the person sees are the commands called. |
+| A tier with nothing changed plans an empty plan | Nothing is sent; a toast says nothing changes | A plan request names at least one change. |
+
+### Tests
+
+- `api-catalogue/scenes.test.mjs` replays all six scenes. The new `scale` scene's checks are the design's own:
+  - every change it stages is applied from its own plan;
+  - no finding stands, and stage 4's exit holds;
+  - the proposed cost needs fewer Pods than today's at 10K users.
+- `api-catalogue/engineering.test.mjs`:
+  - holds every command called and listed once;
+  - holds the three reads to the retained route evidence
+    (`evidence/2026-12-09/api-catalogue-gcp/routes.json`, `404 OPERATION_NOT_DECLARED`);
+  - holds the design's platform, as `read-gcp-platform` would answer it, to `gcp-platform.v1`;
+  - checks that the adapter forwards each read;
+  - draws the tab as its absence while nothing is published.
+- Every circuit and API client test, and the frontend build's checks, pass.

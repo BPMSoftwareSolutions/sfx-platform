@@ -3,15 +3,17 @@
  * What the engineering areas draw, from the published reads alone: data/commands.json names each read, its route and the contract it answers
  * (contracts/engineering.schema.json); kinds.json `areas` names the reads each area draws from. This projects their answers into what the
  * adopted design's model draws (js/engineering.js): each database's objects as rows, the record of SQL changes, the infrastructure's files,
- * the credential references, sfx-api's revisions and the commits since. A read that answers no 200 is drawn as its absence: its command,
+ * the credential references, sfx-api's revisions and the commits since; and what Google Cloud runs for sfx-api (read-gcp-platform), as its
+ * answer says it, for js/gcp.js. A read that answers no 200 is drawn as its absence: its command,
  * the code it answered and why it is drawn so (the command's `why`), never as an empty list that looks read. Pure.
  *
  *   routeOf(A, id, params)            the workspace path a read is sent to (/workspace + its route, each {param} filled)
  *   readsOf(A)                        every area read the page sends, once: [{ id, path, area }]
- *   engineeringRead(A, answers)       { engineering, infra } from the answers by path ({ status, body, code } each)
+ *   engineeringRead(A, answers)       { engineering, infra, platform } from the answers by path ({ status, body, code } each)
  *   objectLoaded(key, answer)         an object read whole, as the model keeps it (S.X.src), or null where it is not one
  *   runByOf(answer)                   the capability steps an object's answer says run it
  *   engineeringParts(A, answers, opened)  the page's D's engineering parts: engineeringRead's, and the objects opened
+ *   areaIdsOf(A)                      every area, in order, each followed by the areas within it (OpenTofu, within Google Cloud)
  *   commandOf(A, id)                  a command of the table, or null
  *   absentCode(A, code)               whether a code says the command is not published
  */
@@ -20,6 +22,9 @@
 export const commandOf = (A, id) => A.commands.commands.find((/** @type {any} */ c) => c.id === id) ?? null;
 /** Whether a code is one an unpublished command is answered with. @param {any} A @param {string | null | undefined} code */
 export const absentCode = (A, code) => !!code && A.commands.absent.includes(code);
+
+/** Every area, in order, each followed by the areas within it: an area within another opens from it, and is read after it. @param {any} A */
+export const areaIdsOf = (A) => A.kinds.areas.order.flatMap((/** @type {string} */ id) => [id, ...Object.keys(A.kinds.areas).filter((k) => A.kinds.areas[k]?.within === id)]);
 
 /** The workspace path a read is sent to: /workspace and its route, each {param} filled and escaped. @param {any} A @param {string} id @param {Record<string, string>} [params] */
 export function routeOf(A, id, params = {}) {
@@ -32,7 +37,7 @@ export function routeOf(A, id, params = {}) {
 export function readsOf(A) {
   /** @type {{ id: string, path: string, area: string }[]} */
   const out = [];
-  for (const area of A.kinds.areas.order) {
+  for (const area of areaIdsOf(A)) {
     const a = A.kinds.areas[area];
     for (const id of a.reads ?? []) {
       const path = routeOf(A, id, a.database ? { database: a.database } : {});
@@ -67,7 +72,7 @@ export function engineeringRead(A, answers) {
   };
   /** @type {Record<string, any>} */
   const got = {};
-  for (const area of K.order) {
+  for (const area of areaIdsOf(A)) {
     const a = K[area];
     (a.reads ?? []).forEach((/** @type {string} */ id, /** @type {number} */ i) => {
       const path = routeOf(A, id, a.database ? { database: a.database } : {});
@@ -97,6 +102,9 @@ export function engineeringRead(A, answers) {
   const rel = got[`releases:${K.releases.reads?.[0]}`];
   const revisions = (rel?.revisions ?? []).map((/** @type {any} */ r) => ({ n: r.revision, image: r.image, built: r.built.commit, at: r.built.at, subject: r.built.subject, files: r.files, accepted: r.acceptance }));
   const serving = rel ? revisions.find((/** @type {any} */ r) => r.n === rel.serving) ?? null : null;
+  // What Google Cloud runs for sfx-api, as its read answers it; null until it answers (the Google Cloud area is then drawn as its absence).
+  const gcpArea = K.order.find((/** @type {string} */ id) => K[id].kind === 'gcp');
+  const platform = gcpArea ? got[`${gcpArea}:${K[gcpArea].reads?.[0]}`] ?? null : null;
   const readAt = databases.map((/** @type {any} */ d) => d.readAt).filter(Boolean).sort()[0] ?? null;
 
   return {
@@ -113,6 +121,7 @@ export function engineeringRead(A, answers) {
       },
       unread, absent, served,
     },
+    platform,
     infra: { root: conf?.root ?? null, files: (conf?.files ?? []).map((/** @type {any} */ f) => ({ path: f.path, text: f.text, digest: f.digest })) },
   };
 }

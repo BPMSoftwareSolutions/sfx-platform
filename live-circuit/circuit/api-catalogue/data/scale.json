@@ -1,0 +1,2091 @@
+{
+ "$schema": "contracts/scale.schema.json",
+ "about": "sfx-api's strategy for being reliable at scale (its docs/scale, 2026-12-09, corrected in 721e72b), as the data the Google Cloud view draws and changes: the platform's tiers and every setting a person can change on each, the nine service-level classes, the seven stages of the roadmap, the findings a setting can raise, and the load model the load test plays. What sfx-api's files hold today is read into data/platform.json by scripts/platform-read.mjs; a setting's `read` names where its value today comes from there. Each tier, class and stage names the record it comes from. The databases land on Cloud SQL for SQL Server: SideFX fully migrates from Azure to Google Cloud (docs/gcp-integration/README.md, designs/gcp-cluster).",
+ "records": "sfx-api docs/scale, at the commit data/platform.json names",
+ "zones": 3,
+ "prices": {
+  "vcpuHour": 0.0501,
+  "gibHour": 0.0055442,
+  "hoursMonth": 730,
+  "edgeMonth": 25,
+  "filestoreZonalMonth": 73,
+  "filestoreRegionalMonth": 137,
+  "databasesMonth": 410,
+  "floor": "about $280–340 a month",
+  "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+ },
+ "health": {
+  "cpu": 0.05,
+  "memory": 0.0625
+ },
+ "languages": {
+  "csharp": {
+   "word": "C#",
+   "art": "mark-dotnet"
+  },
+  "node": {
+   "word": "Node.js",
+   "art": "mark-nodejs"
+  },
+  "python": {
+   "word": "Python",
+   "art": "mark-python"
+  },
+  "java": {
+   "word": "Java",
+   "art": "mark-openjdk"
+  }
+ },
+ "tiers": [
+  {
+   "id": "clients",
+   "word": "Clients",
+   "glyph": "desktop",
+   "col": 0,
+   "holds": "Browsers, the desktop app and the CLI. A stream reconnects with its cursor and resumes on whichever replica answers.",
+   "from": "04-platform.md#the-target-topology",
+   "wires": [
+    "gateway"
+   ],
+   "classes": [
+    "S"
+   ],
+   "stages": [],
+   "capabilities": [],
+   "settings": []
+  },
+  {
+   "id": "gateway",
+   "word": "Gateway",
+   "glyph": "route",
+   "art": "mark-google-cloud-load-balancing",
+   "col": 1,
+   "holds": "The global external load balancer. Today a GKE Ingress (a classic Application Load Balancer, in maintenance mode); the target is the Gateway API, with compression, Cloud CDN for digest-addressed content and Cloud Armor for traffic outside the API.",
+   "from": "04-platform.md#the-target-topology",
+   "wires": [
+    "request"
+   ],
+   "classes": [
+    "A",
+    "L1",
+    "S"
+   ],
+   "stages": [
+    3,
+    4
+   ],
+   "capabilities": [
+    "read-gcp-platform",
+    "plan-gke-workload",
+    "apply-gke-workload-plan"
+   ],
+   "cost": {
+    "month": "edge"
+   },
+   "verb": "scale",
+   "settings": [
+    {
+     "id": "kind",
+     "word": "Load balancer",
+     "art": "mark-google-cloud-load-balancing",
+     "object": "Gateway/api",
+     "field": "the API's gateway",
+     "read": "workload.ingress.kind",
+     "choices": [
+      {
+       "value": "gce",
+       "word": "GKE Ingress (classic)"
+      },
+      {
+       "value": "gateway",
+       "word": "Gateway API"
+      }
+     ]
+    },
+    {
+     "id": "compression",
+     "word": "Compression",
+     "object": "Gateway/api",
+     "field": "compression by Accept-Encoding",
+     "today": "off",
+     "choices": [
+      {
+       "value": "off",
+       "word": "Off"
+      },
+      {
+       "value": "on",
+       "word": "On"
+      }
+     ]
+    },
+    {
+     "id": "cdn",
+     "word": "Cloud CDN",
+     "art": "mark-google-cloud-cdn",
+     "object": "Gateway/api",
+     "field": "CDN for digest-addressed content",
+     "today": "off",
+     "choices": [
+      {
+       "value": "off",
+       "word": "Off"
+      },
+      {
+       "value": "on",
+       "word": "On"
+      }
+     ]
+    },
+    {
+     "id": "armor",
+     "word": "Cloud Armor",
+     "art": "mark-google-cloud-armor",
+     "object": "SecurityPolicy/api",
+     "field": "rules for traffic outside the API",
+     "today": "off",
+     "none": "off",
+     "choices": [
+      {
+       "value": "off",
+       "word": "None"
+      },
+      {
+       "value": "on",
+       "word": "Screens scanners"
+      }
+     ]
+    },
+    {
+     "id": "draining",
+     "word": "Connection draining",
+     "object": "BackendConfig/api",
+     "field": "connectionDraining.drainingTimeoutSec",
+     "today": 0,
+     "unit": "s",
+     "choices": [
+      {
+       "value": 0,
+       "word": "0 s"
+      },
+      {
+       "value": 60,
+       "word": "60 s"
+      },
+      {
+       "value": 200,
+       "word": "200 s"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "request",
+   "word": "Request tier",
+   "glyph": "workload",
+   "art": "mark-kubernetes",
+   "col": 2,
+   "pods": true,
+   "roles": [
+    "kernel"
+   ],
+   "holds": "The facade and the C# request kernels, stateless, two or more Pods across zones. Today it is the one Pod, and it runs every role besides.",
+   "from": "04-platform.md#the-target-topology",
+   "wires": [
+    "shared",
+    "objects",
+    "vault",
+    "data"
+   ],
+   "classes": [
+    "A",
+    "L1",
+    "L2",
+    "L3",
+    "C",
+    "E"
+   ],
+   "stages": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "capabilities": [
+    "read-gcp-platform",
+    "plan-gke-workload",
+    "apply-gke-workload-plan",
+    "read-gcp-cost"
+   ],
+   "verb": "scale",
+   "settings": [
+    {
+     "id": "floor",
+     "word": "Floor",
+     "object": "Deployment/sfx-api",
+     "field": "spec.replicas, or the autoscaler's minReplicas",
+     "read": "workload.replicas",
+     "unit": "Pods",
+     "choices": [
+      {
+       "value": 0,
+       "word": "0"
+      },
+      {
+       "value": 1,
+       "word": "1"
+      },
+      {
+       "value": 2,
+       "word": "2"
+      },
+      {
+       "value": 3,
+       "word": "3"
+      },
+      {
+       "value": 4,
+       "word": "4"
+      }
+     ]
+    },
+    {
+     "id": "zones",
+     "word": "Spread over",
+     "object": "Deployment/sfx-api",
+     "field": "topologySpreadConstraints (zone)",
+     "today": 1,
+     "unit": "zones",
+     "choices": [
+      {
+       "value": 1,
+       "word": "One zone"
+      },
+      {
+       "value": 2,
+       "word": "Two zones"
+      },
+      {
+       "value": 3,
+       "word": "Three zones"
+      }
+     ]
+    },
+    {
+     "id": "rollout",
+     "word": "Rollout",
+     "object": "Deployment/sfx-api",
+     "field": "spec.strategy",
+     "read": "workload.strategy",
+     "choices": [
+      {
+       "value": "Recreate",
+       "word": "Recreate"
+      },
+      {
+       "value": "RollingUpdate",
+       "word": "Rolling, none unavailable"
+      }
+     ]
+    },
+    {
+     "id": "pdb",
+     "word": "Disruption budget",
+     "object": "PodDisruptionBudget/sfx-api",
+     "field": "minAvailable",
+     "today": 0,
+     "none": 0,
+     "choices": [
+      {
+       "value": 0,
+       "word": "None"
+      },
+      {
+       "value": 1,
+       "word": "One always available"
+      }
+     ]
+    },
+    {
+     "id": "scalesOn",
+     "word": "Scales on",
+     "object": "HorizontalPodAutoscaler/sfx-api",
+     "field": "metrics",
+     "today": "none",
+     "none": "none",
+     "choices": [
+      {
+       "value": "none",
+       "word": "Nothing: a fixed count"
+      },
+      {
+       "value": "inflight",
+       "word": "Request kernels in flight"
+      },
+      {
+       "value": "rps",
+       "word": "Load balancer requests a second"
+      }
+     ]
+    },
+    {
+     "id": "most",
+     "word": "Most",
+     "object": "HorizontalPodAutoscaler/sfx-api",
+     "field": "maxReplicas",
+     "today": null,
+     "unit": "Pods",
+     "choices": [
+      {
+       "value": 4,
+       "word": "4"
+      },
+      {
+       "value": 16,
+       "word": "16"
+      },
+      {
+       "value": 64,
+       "word": "64"
+      },
+      {
+       "value": 400,
+       "word": "400"
+      },
+      {
+       "value": 800,
+       "word": "800"
+      }
+     ],
+     "only": {
+      "setting": "scalesOn",
+      "not": "none"
+     }
+    },
+    {
+     "id": "target",
+     "word": "Scales at",
+     "object": "HorizontalPodAutoscaler/sfx-api",
+     "field": "metrics.target.averageValue (request kernels in flight a Pod)",
+     "today": null,
+     "only": {
+      "setting": "scalesOn",
+      "not": "none"
+     },
+     "choices": [
+      {
+       "value": 0.5,
+       "word": "2 of 4 kernels busy"
+      },
+      {
+       "value": 0.6,
+       "word": "2.4 of 4 kernels busy"
+      },
+      {
+       "value": 0.7,
+       "word": "2.8 of 4 kernels busy"
+      }
+     ]
+    },
+    {
+     "id": "cpu",
+     "word": "CPU per Pod",
+     "object": "Deployment/sfx-api",
+     "field": "resources.requests.cpu",
+     "read": "workload.api.cpu",
+     "unit": "vCPU",
+     "choices": [
+      {
+       "value": "1",
+       "word": "1 vCPU"
+      },
+      {
+       "value": "2",
+       "word": "2 vCPU"
+      },
+      {
+       "value": "4",
+       "word": "4 vCPU"
+      }
+     ]
+    },
+    {
+     "id": "memory",
+     "word": "Memory per Pod",
+     "object": "Deployment/sfx-api",
+     "field": "resources.requests.memory",
+     "read": "workload.api.memory",
+     "choices": [
+      {
+       "value": "2Gi",
+       "word": "2 GiB"
+      },
+      {
+       "value": "4Gi",
+       "word": "4 GiB"
+      },
+      {
+       "value": "8Gi",
+       "word": "8 GiB"
+      }
+     ]
+    },
+    {
+     "id": "limit",
+     "word": "Memory limit",
+     "object": "Deployment/sfx-api",
+     "field": "resources.limits.memory",
+     "read": "workload.api.limit",
+     "choices": [
+      {
+       "value": null,
+       "word": "None"
+      },
+      {
+       "value": "request",
+       "word": "Equal to its request"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shared",
+   "word": "Shared state",
+   "glyph": "relations",
+   "col": 3,
+   "holds": "The run registry, queues, stream cursors and channel positions, so no replica holds state another needs. Today they live in the one facade's memory: a follow-up on another replica could not find its run (direction 13).",
+   "from": "04-platform.md#the-target-topology",
+   "wires": [
+    "workers",
+    "singletons"
+   ],
+   "classes": [
+    "A",
+    "S"
+   ],
+   "stages": [
+    4
+   ],
+   "capabilities": [
+    "plan-infrastructure-change",
+    "apply-infrastructure-change",
+    "read-gcp-platform"
+   ],
+   "cost": {
+    "month": "sized"
+   },
+   "verb": "provision",
+   "settings": [
+    {
+     "id": "kind",
+     "word": "Kept in",
+     "object": "Memorystore/sfx-api-state",
+     "field": "where the run registry lives",
+     "today": "memory",
+     "none": "memory",
+     "choices": [
+      {
+       "value": "memory",
+       "word": "The facade's memory"
+      },
+      {
+       "value": "valkey",
+       "word": "Memorystore (Valkey)",
+       "art": "mark-google-memorystore"
+      },
+      {
+       "value": "firestore",
+       "word": "Firestore",
+       "art": "mark-google-firestore"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "objects",
+   "word": "Cloud Storage",
+   "glyph": "folders",
+   "art": "mark-google-cloud-storage",
+   "col": 3,
+   "holds": "Bulk bytes, once, by reference: the catalogue (as today), uploads by signed resumable URL, run outputs, traces, recordings and retained runs. Today only the catalogue is here; run outputs and recordings sit in the identity database.",
+   "from": "02-data-in-motion.md#the-scalable-shape-of-each-flow",
+   "wires": [],
+   "classes": [
+    "L2",
+    "P"
+   ],
+   "stages": [
+    3
+   ],
+   "capabilities": [
+    "read-gcp-platform",
+    "plan-infrastructure-change",
+    "apply-infrastructure-change"
+   ],
+   "settings": []
+  },
+  {
+   "id": "vault",
+   "word": "Vault",
+   "glyph": "lock",
+   "art": "sfx-vault-file",
+   "col": 3,
+   "holds": "Persistent /home with vault.json and its key record. Today a ReadWriteOnce regional disk that attaches to one node, so a second Pod cannot mount it. Moving it copies the vault across; reseeding it would drop what was stored since.",
+   "from": "04-platform.md#what-stays-as-it-is",
+   "wires": [],
+   "classes": [
+    "A"
+   ],
+   "stages": [
+    4
+   ],
+   "capabilities": [
+    "plan-gke-workload",
+    "apply-gke-workload-plan",
+    "plan-infrastructure-change"
+   ],
+   "cost": {
+    "month": "storage"
+   },
+   "verb": "provision",
+   "settings": [
+    {
+     "id": "storage",
+     "word": "Storage",
+     "object": "PersistentVolumeClaim/home",
+     "field": "storageClassName and accessModes",
+     "read": "workload.volume.access",
+     "choices": [
+      {
+       "value": "ReadWriteOnce",
+       "word": "Regional disk, one node",
+       "art": "mark-google-persistent-disk"
+      },
+      {
+       "value": "filestore-zonal",
+       "word": "Filestore zonal, 100 GiB",
+       "art": "mark-google-filestore"
+      },
+      {
+       "value": "filestore-regional",
+       "word": "Filestore regional, 100 GiB",
+       "art": "mark-google-filestore"
+      }
+     ]
+    },
+    {
+     "id": "writer",
+     "word": "Who writes",
+     "object": "Deployment/sfx-api",
+     "field": "the vault's writer role",
+     "today": "every",
+     "choices": [
+      {
+       "value": "every",
+       "word": "Every Pod at start"
+      },
+      {
+       "value": "one",
+       "word": "One writer role"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "workers",
+   "word": "Workers",
+   "glyph": "parallel",
+   "col": 4,
+   "pods": true,
+   "roles": [
+    "workers",
+    "bridges"
+   ],
+   "split": true,
+   "languages": [
+    "csharp",
+    "node",
+    "python",
+    "java"
+   ],
+   "holds": "One Deployment per language, scaled on run-queue depth: C# from one, Node, Python and Java from zero on GKE 1.37. A worker stops taking runs and finishes the ones it holds before it goes.",
+   "from": "04-platform.md#the-target-topology",
+   "wires": [
+    "objects",
+    "vault",
+    "data"
+   ],
+   "classes": [
+    "R",
+    "C"
+   ],
+   "stages": [
+    5
+   ],
+   "capabilities": [
+    "read-gcp-platform",
+    "plan-gke-workload",
+    "apply-gke-workload-plan",
+    "read-gcp-cost"
+   ],
+   "verb": "scale",
+   "settings": [
+    {
+     "id": "split",
+     "word": "Runs in",
+     "object": "Deployment/sfx-api-workers",
+     "field": "a Deployment per language",
+     "today": "together",
+     "none": "together",
+     "choices": [
+      {
+       "value": "together",
+       "word": "The one Pod"
+      },
+      {
+       "value": "own",
+       "word": "Its own Pods"
+      }
+     ]
+    },
+    {
+     "id": "csharp",
+     "word": "C# floor",
+     "object": "Deployment/sfx-api-workers",
+     "field": "csharp minReplicas",
+     "today": null,
+     "unit": "Pods",
+     "only": {
+      "setting": "split",
+      "value": "own"
+     },
+     "choices": [
+      {
+       "value": 0,
+       "word": "0"
+      },
+      {
+       "value": 1,
+       "word": "1"
+      },
+      {
+       "value": 2,
+       "word": "2"
+      }
+     ]
+    },
+    {
+     "id": "node",
+     "word": "Node floor",
+     "object": "Deployment/sfx-api-workers",
+     "field": "node minReplicas",
+     "today": null,
+     "unit": "Pods",
+     "only": {
+      "setting": "split",
+      "value": "own"
+     },
+     "choices": [
+      {
+       "value": 0,
+       "word": "0"
+      },
+      {
+       "value": 1,
+       "word": "1"
+      }
+     ]
+    },
+    {
+     "id": "python",
+     "word": "Python floor",
+     "object": "Deployment/sfx-api-workers",
+     "field": "python minReplicas",
+     "today": null,
+     "unit": "Pods",
+     "only": {
+      "setting": "split",
+      "value": "own"
+     },
+     "choices": [
+      {
+       "value": 0,
+       "word": "0"
+      },
+      {
+       "value": 1,
+       "word": "1"
+      }
+     ]
+    },
+    {
+     "id": "java",
+     "word": "Java floor",
+     "object": "Deployment/sfx-api-workers",
+     "field": "java minReplicas",
+     "today": null,
+     "unit": "Pods",
+     "only": {
+      "setting": "split",
+      "value": "own"
+     },
+     "choices": [
+      {
+       "value": 0,
+       "word": "0"
+      },
+      {
+       "value": 1,
+       "word": "1"
+      }
+     ]
+    },
+    {
+     "id": "scalesOn",
+     "word": "Scales on",
+     "object": "HorizontalPodAutoscaler/sfx-api-workers",
+     "field": "metrics (External)",
+     "today": "none",
+     "none": "none",
+     "only": {
+      "setting": "split",
+      "value": "own"
+     },
+     "choices": [
+      {
+       "value": "none",
+       "word": "Nothing"
+      },
+      {
+       "value": "queue",
+       "word": "Run-queue depth"
+      }
+     ]
+    },
+    {
+     "id": "limit",
+     "word": "Memory limit",
+     "object": "Deployment/sfx-api-workers",
+     "field": "resources.limits.memory",
+     "today": null,
+     "only": {
+      "setting": "split",
+      "value": "own"
+     },
+     "choices": [
+      {
+       "value": null,
+       "word": "None"
+      },
+      {
+       "value": "request",
+       "word": "Equal to its request"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "singletons",
+   "word": "Singleton roles",
+   "glyph": "badge",
+   "col": 4,
+   "pods": true,
+   "roles": [
+    "governed",
+    "publisher",
+    "drawings",
+    "bookkeeping",
+    "facts"
+   ],
+   "split": true,
+   "holds": "The publisher, the governed lane, drawings, bookkeeping, facts and the channel sequencer: one replica, leader-elected if it must survive a zone.",
+   "from": "04-platform.md#the-target-topology",
+   "wires": [
+    "data"
+   ],
+   "classes": [
+    "P",
+    "C"
+   ],
+   "stages": [
+    5
+   ],
+   "capabilities": [
+    "plan-gke-workload",
+    "apply-gke-workload-plan"
+   ],
+   "verb": "scale",
+   "settings": [
+    {
+     "id": "split",
+     "word": "Runs in",
+     "object": "Deployment/sfx-api-singletons",
+     "field": "a Deployment of one replica",
+     "today": "together",
+     "none": "together",
+     "choices": [
+      {
+       "value": "together",
+       "word": "The one Pod"
+      },
+      {
+       "value": "own",
+       "word": "Its own Pod"
+      }
+     ]
+    },
+    {
+     "id": "limit",
+     "word": "Memory limit",
+     "object": "Deployment/sfx-api-singletons",
+     "field": "resources.limits.memory",
+     "today": null,
+     "only": {
+      "setting": "split",
+      "value": "own"
+     },
+     "choices": [
+      {
+       "value": null,
+       "word": "None"
+      },
+      {
+       "value": "request",
+       "word": "Equal to its request"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "word": "Cloud SQL",
+   "glyph": "database",
+   "art": "mark-google-cloud-sql",
+   "col": 5,
+   "holds": "The estate (sidefx) and identity databases land on one Cloud SQL for SQL Server 2025 instance at 4 vCPU, on a private address: the migration's step 3 copies them, step 5 cuts over. Until then they are Azure SQL in eastus, reached through Cloud NAT, and every request crosses clouds twice.",
+   "from": "designs/gcp-cluster (the migration) and 05-database.md",
+   "wires": [],
+   "classes": [
+    "L1",
+    "C"
+   ],
+   "stages": [
+    6
+   ],
+   "capabilities": [
+    "plan-infrastructure-change",
+    "apply-infrastructure-change",
+    "execute-estate-sql"
+   ],
+   "cost": {
+    "month": "databases"
+   },
+   "today": {
+    "word": "Where it is today",
+    "facts": "databases",
+    "art": "mark-microsoft-azure",
+    "via": "mark-google-cloud-nat"
+   },
+   "settings": []
+  },
+  {
+   "id": "cluster",
+   "word": "The cluster",
+   "glyph": "cluster",
+   "art": "mark-google-kubernetes-engine",
+   "col": 0,
+   "holds": "GKE Autopilot: each Pod billed per second for what it requests, nodes provisioned on their own, Managed Prometheus and the Filestore and Cloud Storage drivers already in place. A new node takes 80–120 s.",
+   "from": "04-platform.md#are-we-using-the-platform-effectively",
+   "wires": [],
+   "classes": [
+    "A"
+   ],
+   "stages": [
+    5
+   ],
+   "capabilities": [
+    "read-gcp-platform",
+    "plan-infrastructure-change",
+    "apply-infrastructure-change"
+   ],
+   "verb": "provision",
+   "settings": [
+    {
+     "id": "version",
+     "word": "GKE version",
+     "object": "Cluster/sfx-api-staging",
+     "field": "the control plane's version (Regular channel)",
+     "today": "1.36.4",
+     "choices": [
+      {
+       "value": "1.36.4",
+       "word": "1.36.4"
+      },
+      {
+       "value": "1.37.1",
+       "word": "1.37.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "one-pod",
+   "on": [
+    "request"
+   ],
+   "severity": "warn",
+   "short": "One Pod",
+   "title": "Class A needs two Pods in two zones",
+   "about": "Autopilot's 99.9% Pod SLA covers only Pods spread over two or more zones, and one Pod is every rollout's outage.",
+   "when": {
+    "any": [
+     {
+      "tier": "request",
+      "setting": "floor",
+      "op": "<",
+      "value": 2
+     },
+     {
+      "tier": "request",
+      "setting": "zones",
+      "op": "<",
+      "value": 2
+     }
+    ]
+   },
+   "repair": {
+    "tier": "request",
+    "set": {
+     "floor": 2,
+     "zones": 2
+    }
+   }
+  },
+  {
+   "id": "recreate",
+   "on": [
+    "request"
+   ],
+   "severity": "warn",
+   "short": "Recreate",
+   "title": "Every rollout is an outage of about 2 minutes",
+   "about": "Recreate stops the one Pod before it starts the next: 2026-12-06 was 95.81% available, mostly failed_to_pick_backend 502s while the Pod was swapped.",
+   "when": {
+    "tier": "request",
+    "setting": "rollout",
+    "op": "=",
+    "value": "Recreate"
+   },
+   "repair": {
+    "tier": "request",
+    "set": {
+     "rollout": "RollingUpdate",
+     "pdb": 1
+    }
+   }
+  },
+  {
+   "id": "no-limit",
+   "on": [
+    "request"
+   ],
+   "severity": "warn",
+   "short": "No memory limit",
+   "title": "Memory is bounded by nothing",
+   "about": "With no limit, each of the Pod's 13 C# kernels sizes its collector against the node: one 9.8 MB request grew a kernel to 5.3 GB (D5).",
+   "when": {
+    "tier": "request",
+    "setting": "limit",
+    "op": "=",
+    "value": null
+   },
+   "repair": {
+    "tier": "request",
+    "set": {
+     "limit": "request"
+    }
+   }
+  },
+  {
+   "id": "zero-floor",
+   "on": [
+    "request"
+   ],
+   "severity": "danger",
+   "short": "Floor of zero",
+   "title": "A first request would wait 80–120 s",
+   "about": "GKE's scale to zero has no HTTP activator to hold a first request while a Pod starts on a new node. The request tier keeps a floor: it is what the availability objective costs.",
+   "when": {
+    "tier": "request",
+    "setting": "floor",
+    "op": "=",
+    "value": 0
+   },
+   "repair": {
+    "tier": "request",
+    "set": {
+     "floor": 2
+    }
+   }
+  },
+  {
+   "id": "home-one-node",
+   "on": [
+    "request",
+    "vault"
+   ],
+   "severity": "danger",
+   "short": "/home on one node",
+   "title": "A second Pod cannot mount /home",
+   "about": "The vault's ReadWriteOnce disk attaches to one node. Two Pods need /home on Filestore, mounted read-write by every Pod that releases credentials.",
+   "when": {
+    "all": [
+     {
+      "tier": "request",
+      "setting": "floor",
+      "op": ">",
+      "value": 1
+     },
+     {
+      "tier": "vault",
+      "setting": "storage",
+      "op": "=",
+      "value": "ReadWriteOnce"
+     }
+    ]
+   },
+   "repair": {
+    "tier": "vault",
+    "set": {
+     "storage": "filestore-zonal",
+     "writer": "one"
+    }
+   }
+  },
+  {
+   "id": "state-in-memory",
+   "on": [
+    "request",
+    "shared"
+   ],
+   "severity": "danger",
+   "short": "Runs in one Pod's memory",
+   "title": "A follow-up on another replica cannot find its run",
+   "about": "Runs and their events, queues, streams and channel positions live in the facade's memory (direction 13). Two replicas need them in shared state first.",
+   "when": {
+    "all": [
+     {
+      "tier": "request",
+      "setting": "floor",
+      "op": ">",
+      "value": 1
+     },
+     {
+      "tier": "shared",
+      "setting": "kind",
+      "op": "=",
+      "value": "memory"
+     }
+    ]
+   },
+   "repair": {
+    "tier": "shared",
+    "set": {
+     "kind": "valkey"
+    }
+   }
+  },
+  {
+   "id": "key-race",
+   "on": [
+    "vault"
+   ],
+   "severity": "danger",
+   "short": "Key record raced",
+   "title": "Replicas starting together race on the key record",
+   "about": "The key record is rewritten from the deployment's secret at every start. On shared /home that write goes through one writer role, conditional and atomic, so both writers' vault updates hold.",
+   "when": {
+    "all": [
+     {
+      "tier": "vault",
+      "setting": "storage",
+      "op": "!=",
+      "value": "ReadWriteOnce"
+     },
+     {
+      "tier": "vault",
+      "setting": "writer",
+      "op": "=",
+      "value": "every"
+     }
+    ]
+   },
+   "repair": {
+    "tier": "vault",
+    "set": {
+     "writer": "one"
+    }
+   }
+  },
+  {
+   "id": "draining",
+   "on": [
+    "gateway"
+   ],
+   "severity": "warn",
+   "short": "No draining",
+   "title": "A rolling update cuts the requests in flight",
+   "about": "Connection draining has to be at least as long as the longest declared request bound, so a Pod leaving finishes what it holds.",
+   "when": {
+    "all": [
+     {
+      "tier": "request",
+      "setting": "rollout",
+      "op": "=",
+      "value": "RollingUpdate"
+     },
+     {
+      "tier": "gateway",
+      "setting": "draining",
+      "op": "<",
+      "value": 200
+     }
+    ]
+   },
+   "repair": {
+    "tier": "gateway",
+    "set": {
+     "draining": 200
+    }
+   }
+  },
+  {
+   "id": "ingress-rps",
+   "on": [
+    "request",
+    "gateway"
+   ],
+   "severity": "danger",
+   "short": "Needs the Gateway API",
+   "title": "Scaling on requests a second needs the Gateway API",
+   "about": "Traffic-based autoscaling reads the load balancer through the Gateway API; GKE Ingress is in maintenance mode.",
+   "when": {
+    "all": [
+     {
+      "tier": "request",
+      "setting": "scalesOn",
+      "op": "=",
+      "value": "rps"
+     },
+     {
+      "tier": "gateway",
+      "setting": "kind",
+      "op": "=",
+      "value": "gce"
+     }
+    ]
+   },
+   "repair": {
+    "tier": "gateway",
+    "set": {
+     "kind": "gateway"
+    }
+   }
+  },
+  {
+   "id": "uncompressed",
+   "on": [
+    "gateway"
+   ],
+   "severity": "warn",
+   "short": "Nothing compressed",
+   "title": "Answers go out 8.6–13.5× larger than they need to",
+   "about": "Every non-stream answer goes out uncompressed and no-store. Gzip shrank the scenario circuits 8.6× and capability details 13.5×.",
+   "when": {
+    "tier": "gateway",
+    "setting": "compression",
+    "op": "=",
+    "value": "off"
+   },
+   "repair": {
+    "tier": "gateway",
+    "set": {
+     "compression": "on"
+    }
+   }
+  },
+  {
+   "id": "one-shape",
+   "on": [
+    "workers",
+    "singletons"
+   ],
+   "severity": "warn",
+   "short": "Every role in one Pod",
+   "title": "Scaling any role scales all 19 kernels",
+   "about": "One 4 vCPU, 8 GiB container runs every kernel of every role, so adding a Pod for requests adds workers, bridges and singletons with it.",
+   "when": {
+    "any": [
+     {
+      "tier": "workers",
+      "setting": "split",
+      "op": "=",
+      "value": "together"
+     },
+     {
+      "tier": "singletons",
+      "setting": "split",
+      "op": "=",
+      "value": "together"
+     }
+    ]
+   },
+   "repair": {
+    "tier": "workers",
+    "set": {
+     "split": "own",
+     "csharp": 1,
+     "node": 0,
+     "python": 0,
+     "java": 0,
+     "scalesOn": "queue",
+     "limit": "request"
+    }
+   }
+  },
+  {
+   "id": "zero-needs-137",
+   "on": [
+    "workers",
+    "cluster"
+   ],
+   "severity": "danger",
+   "short": "Zero needs GKE 1.37",
+   "title": "Workers scale to zero only on GKE 1.37",
+   "about": "The autoscaler's minReplicas of 0, woken by an External metric, is native from GKE 1.37; the cluster runs 1.36.4, and 1.37.1 is offered.",
+   "when": {
+    "all": [
+     {
+      "tier": "workers",
+      "setting": "split",
+      "op": "=",
+      "value": "own"
+     },
+     {
+      "any": [
+       {
+        "tier": "workers",
+        "setting": "node",
+        "op": "=",
+        "value": 0
+       },
+       {
+        "tier": "workers",
+        "setting": "python",
+        "op": "=",
+        "value": 0
+       },
+       {
+        "tier": "workers",
+        "setting": "java",
+        "op": "=",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "tier": "cluster",
+      "setting": "version",
+      "op": "=",
+      "value": "1.36.4"
+     }
+    ]
+   },
+   "repair": {
+    "tier": "cluster",
+    "set": {
+     "version": "1.37.1"
+    }
+   }
+  }
+ ],
+ "classes": [
+  {
+   "id": "A",
+   "word": "Availability",
+   "glyph": "shield",
+   "sli": "Non-scanner requests answered without a host-attributed failure, at the load balancer.",
+   "objective": "99.9%",
+   "goal": {
+    "kind": "ratio",
+    "value": 0.999
+   },
+   "window": "30 days; budget 43 min",
+   "today": {
+    "read": "traffic.availability.ratio",
+    "kind": "ratio",
+    "note": "Over 96 hours of staging; 95.81% on 2026-12-06, while Recreate swapped the only Pod."
+   },
+   "observed": "Needs two or more Pods across zones and rolling deploys (stage 4).",
+   "tiers": [
+    "gateway",
+    "request",
+    "cluster"
+   ],
+   "stages": [
+    0,
+    4
+   ]
+  },
+  {
+   "id": "L1",
+   "word": "Session and cached reads",
+   "glyph": "stopwatch",
+   "sli": "Server time of a session read or a cached read.",
+   "objective": "p95 ≤ 100 ms, p99 ≤ 300 ms",
+   "goal": {
+    "kind": "seconds",
+    "value": 0.1
+   },
+   "window": "30 days",
+   "today": {
+    "read": "traffic.classes.session-read.p95",
+    "kind": "seconds",
+    "note": "GET /session at the load balancer, transfer included; 55.5% of requests."
+   },
+   "observed": "The load test measures server time (stage 0).",
+   "tiers": [
+    "request",
+    "data"
+   ],
+   "stages": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "L2",
+   "word": "Interactive reads",
+   "glyph": "eye",
+   "sli": "Server time of the first page of a list, details, and a run's read-back.",
+   "objective": "p95 ≤ 500 ms, p99 ≤ 1.5 s",
+   "goal": {
+    "kind": "seconds",
+    "value": 0.5
+   },
+   "window": "30 days",
+   "today": {
+    "read": "traffic.classes.interactive-read.p95",
+    "kind": "seconds",
+    "note": "Circuits, details, catalogue and ontology at the load balancer; 7.8% of requests."
+   },
+   "observed": "The load test measures server time (stage 0).",
+   "tiers": [
+    "request",
+    "objects"
+   ],
+   "stages": [
+    0,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "L3",
+   "word": "Commands and admission",
+   "glyph": "admission",
+   "sli": "Server time to a command's 202 or 200.",
+   "objective": "p95 ≤ 1 s",
+   "goal": {
+    "kind": "seconds",
+    "value": 1
+   },
+   "window": "30 days",
+   "today": {
+    "read": "traffic.classes.run-admission.p95",
+    "kind": "seconds",
+    "note": "POST /runs at the load balancer; its 198 s p99 was revision 12's line-reader hang, fixed in 13."
+   },
+   "observed": "The load test measures server time (stage 0).",
+   "tiers": [
+    "request"
+   ],
+   "stages": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "R",
+   "word": "Run completion",
+   "glyph": "flight",
+   "sli": "Admission to output, by the capability's declared run class.",
+   "objective": "Interactive p95 ≤ 10 s; standard p95 ≤ 2 min",
+   "goal": {
+    "kind": "seconds",
+    "value": 10
+   },
+   "window": "30 days",
+   "today": {
+    "read": "traffic.classes.run-stream.p95",
+    "kind": "seconds",
+    "note": "A run stream, open to close, is the nearest measure today; no run declares its class yet."
+   },
+   "observed": "Each capability declares its run class (stage 1); the load test measures it.",
+   "tiers": [
+    "workers"
+   ],
+   "stages": [
+    0,
+    5
+   ]
+  },
+  {
+   "id": "S",
+   "word": "Streams",
+   "glyph": "signal",
+   "sli": "First event after admission; event lag; a resume on any replica.",
+   "objective": "First event p95 ≤ 1 s; lag p95 ≤ 2 s; no gap on resume",
+   "goal": {
+    "kind": "seconds",
+    "value": 1
+   },
+   "window": "30 days",
+   "today": null,
+   "observed": "Needs two Pods and shared state to observe a resume on another replica (stage 4).",
+   "tiers": [
+    "clients",
+    "gateway",
+    "shared"
+   ],
+   "stages": [
+    4
+   ]
+  },
+  {
+   "id": "P",
+   "word": "Publication",
+   "glyph": "publish",
+   "sli": "A candidate stored and verified; an activation seen by every replica.",
+   "objective": "Verified p95 ≤ 60 s for a delta; seen within 10 s, stale bound 60 s",
+   "goal": {
+    "kind": "seconds",
+    "value": 60
+   },
+   "window": "90 days",
+   "today": null,
+   "observed": "Its 90-day window opens once publication sends deltas (stage 3).",
+   "tiers": [
+    "objects",
+    "singletons"
+   ],
+   "stages": [
+    3
+   ]
+  },
+  {
+   "id": "C",
+   "word": "Capacity",
+   "glyph": "gauge",
+   "sli": "Request-kernel wait, run-queue wait, memory per role, refusals. Internal: it drives autoscaling.",
+   "objective": "Kernel wait p95 ≤ 50 ms; no REQUEST_KERNEL_BUSY under the load model; run-queue wait p95 ≤ 5 s",
+   "goal": {
+    "kind": "seconds",
+    "value": 0.05
+   },
+   "window": "continuous",
+   "today": {
+    "read": "traffic.classes.session-read.overlapped.p99",
+    "kind": "seconds",
+    "note": "Not exported yet. Contention shows: a session read's p99 is 3.06 s alone and 12.05 s when another request overlaps it."
+   },
+   "observed": "GC and kernel counters exported to Managed Prometheus (stage 0).",
+   "tiers": [
+    "request",
+    "workers",
+    "singletons"
+   ],
+   "stages": [
+    0,
+    2,
+    5
+   ]
+  },
+  {
+   "id": "E",
+   "word": "Explicit failure",
+   "glyph": "finding",
+   "sli": "Every refusal names its cause.",
+   "objective": "Every refusal names its cause",
+   "goal": {
+    "kind": "named",
+    "value": 1
+   },
+   "window": "30 days",
+   "today": {
+    "kind": "named",
+    "note": "Derived today: a refusal names its code. A three-minute 401 for a 9.8 MB request is the gap stage 1 closes."
+   },
+   "observed": "Held by every declared refusal; stage 1 adds 413 naming the operation's bound.",
+   "tiers": [
+    "request"
+   ],
+   "stages": [
+    1
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "n": 0,
+   "word": "Measure",
+   "glyph": "measure",
+   "work": "The declared load test (@slo:pod-resources), GC and kernel counters exported, and the SLO catalogue moved to the GKE origin with the nine classes.",
+   "repos": [
+    "sfx-api"
+   ],
+   "exit": "A ledger observation of every class at today's busiest hour and at ten times it, and staging's 10× CPU gap over the replay explained.",
+   "features": [
+    "The load test, owed by @slo:pod-resources"
+   ],
+   "after": [],
+   "tiers": [
+    "request",
+    "workers",
+    "singletons"
+   ],
+   "classes": [
+    "A",
+    "L1",
+    "L2",
+    "L3",
+    "C"
+   ],
+   "capabilities": [
+    "run-declared-load-test",
+    "read-service-levels"
+   ],
+   "met": {
+    "all": [
+     {
+      "fact": "load-run"
+     },
+     {
+      "fact": "elsewhere"
+     }
+    ]
+   }
+  },
+  {
+   "n": 1,
+   "word": "Admit before evaluating",
+   "glyph": "admission",
+   "work": "Per-operation budgets declared in the catalogue. The ingress resolves operation and caller from the head; the facade gives it the body's length and digest. Identify sends only the session digest.",
+   "repos": [
+    "sfx-api",
+    "sfx-dal"
+   ],
+   "exit": "An unauthenticated 10 MB request answered 401 in under 50 ms, reading no body. An over-budget request answered 413, naming its operation's declared bound, before its body is read.",
+   "features": [
+    "Operation service declarations: class, budgets, timeout, concurrency",
+    "Admission from the request head",
+    "Identify by digest (sfx-dal)"
+   ],
+   "after": [
+    0
+   ],
+   "tiers": [
+    "gateway",
+    "request",
+    "data"
+   ],
+   "classes": [
+    "L3",
+    "E"
+   ],
+   "capabilities": [],
+   "met": {
+    "fact": "service-active"
+   }
+  },
+  {
+   "n": 2,
+   "word": "A request costs milliseconds",
+   "glyph": "stopwatch",
+   "work": "Each value digested once and cloned on write. Request-path testimony sampled. Sessions cached. A memory limit for every Pod and a declared GC bound for every role.",
+   "repos": [
+    "SDA",
+    "sfx-api"
+   ],
+   "exit": "A cached read at p50 ≤ 50 ms server time and ≤ 40 ms CPU, under load test. Every role within its memory bound.",
+   "features": [
+    "Digest once and sampled request testimony (SDA)",
+    "The session cache",
+    "A memory bound per role"
+   ],
+   "after": [
+    0
+   ],
+   "tiers": [
+    "request"
+   ],
+   "classes": [
+    "L1",
+    "L2",
+    "L3",
+    "C"
+   ],
+   "capabilities": [
+    "run-declared-load-test"
+   ],
+   "met": {
+    "all": [
+     {
+      "tier": "request",
+      "setting": "limit",
+      "op": "=",
+      "value": "request"
+     },
+     {
+      "fact": "elsewhere"
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "word": "Bytes by reference",
+   "glyph": "link",
+   "work": "Delta publication. Uploads to Cloud Storage by signed resumable URL. Run outputs and recordings in Cloud Storage. Lists paged, with ETag and compression.",
+   "repos": [
+    "sfx-api",
+    "sfx-platform",
+    "sfx-dal"
+   ],
+   "exit": "A publication's size follows its change. No answer over 1 MiB without a cursor or a reference.",
+   "features": [
+    "Delta publication, with sfx-platform's catalogue page",
+    "Uploads by reference",
+    "Outputs and recordings by reference",
+    "Paged and cacheable reads"
+   ],
+   "after": [
+    0
+   ],
+   "tiers": [
+    "gateway",
+    "objects",
+    "data"
+   ],
+   "classes": [
+    "L2",
+    "P"
+   ],
+   "capabilities": [
+    "plan-infrastructure-change"
+   ],
+   "met": {
+    "all": [
+     {
+      "tier": "gateway",
+      "setting": "compression",
+      "op": "=",
+      "value": "on"
+     },
+     {
+      "fact": "elsewhere"
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "word": "Stateless replicas",
+   "glyph": "parallel",
+   "work": "A shared run registry, queues and stream cursors, a shared channel sequence, the vault on shared persistent /home with one writer, rolling deploys, a disruption budget, draining, and the Gateway API.",
+   "repos": [
+    "sfx-api"
+   ],
+   "exit": "Two ready Pods on different nodes, either serving any run and its stream. A rollout with no failed request.",
+   "features": [
+    "Shared run registry and streams",
+    "Vault on shared persistent storage",
+    "Rolling deploys and the Gateway"
+   ],
+   "after": [
+    0
+   ],
+   "tiers": [
+    "gateway",
+    "request",
+    "shared",
+    "vault"
+   ],
+   "classes": [
+    "A",
+    "S"
+   ],
+   "capabilities": [
+    "plan-gke-workload",
+    "apply-gke-workload-plan",
+    "plan-infrastructure-change",
+    "apply-infrastructure-change"
+   ],
+   "met": {
+    "all": [
+     {
+      "tier": "request",
+      "setting": "floor",
+      "op": ">=",
+      "value": 2
+     },
+     {
+      "tier": "request",
+      "setting": "zones",
+      "op": ">=",
+      "value": 2
+     },
+     {
+      "tier": "request",
+      "setting": "rollout",
+      "op": "=",
+      "value": "RollingUpdate"
+     },
+     {
+      "tier": "request",
+      "setting": "pdb",
+      "op": ">=",
+      "value": 1
+     },
+     {
+      "tier": "shared",
+      "setting": "kind",
+      "op": "!=",
+      "value": "memory"
+     },
+     {
+      "tier": "vault",
+      "setting": "storage",
+      "op": "!=",
+      "value": "ReadWriteOnce"
+     },
+     {
+      "tier": "vault",
+      "setting": "writer",
+      "op": "=",
+      "value": "one"
+     },
+     {
+      "tier": "gateway",
+      "setting": "kind",
+      "op": "=",
+      "value": "gateway"
+     }
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "word": "Elastic tiers",
+   "glyph": "trend",
+   "work": "Request, worker and singleton tiers. The autoscaler on kernels in flight and run-queue depth. Scale to zero on GKE 1.37.",
+   "repos": [
+    "sfx-api"
+   ],
+   "exit": "The modelled 10K mix meets the objectives under load test. Idle cost equals the floor.",
+   "features": [
+    "Elastic tiers"
+   ],
+   "after": [
+    4
+   ],
+   "tiers": [
+    "request",
+    "workers",
+    "singletons",
+    "cluster"
+   ],
+   "classes": [
+    "C",
+    "R"
+   ],
+   "capabilities": [
+    "plan-gke-workload",
+    "apply-gke-workload-plan",
+    "run-declared-load-test",
+    "read-gcp-cost"
+   ],
+   "met": {
+    "all": [
+     {
+      "tier": "workers",
+      "setting": "split",
+      "op": "=",
+      "value": "own"
+     },
+     {
+      "tier": "workers",
+      "setting": "scalesOn",
+      "op": "=",
+      "value": "queue"
+     },
+     {
+      "tier": "singletons",
+      "setting": "split",
+      "op": "=",
+      "value": "own"
+     },
+     {
+      "tier": "request",
+      "setting": "scalesOn",
+      "op": "!=",
+      "value": "none"
+     },
+     {
+      "tier": "cluster",
+      "setting": "version",
+      "op": "=",
+      "value": "1.37.1"
+     },
+     {
+      "fact": "load-met"
+     }
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "word": "The databases",
+   "glyph": "database",
+   "work": "Both databases on Cloud SQL for SQL Server (the migration's steps 3 and 5). The per-request session write ended, transactions short, the four advisor indexes applied as governed changes, identity's retention declared.",
+   "repos": [
+    "sfx-dal",
+    "SDA",
+    "sfx-api",
+    "sfx-website (the migration)"
+   ],
+   "exit": "No lock time-out under load test. Identity's growth bounded by declared retention.",
+   "features": [
+    "Session activity without per-request writes",
+    "Governed index and retention changes, the governed lane extended to identity"
+   ],
+   "after": [
+    2,
+    3
+   ],
+   "tiers": [
+    "data"
+   ],
+   "classes": [
+    "L1",
+    "C"
+   ],
+   "capabilities": [
+    "plan-infrastructure-change",
+    "apply-infrastructure-change",
+    "execute-estate-sql"
+   ],
+   "met": {
+    "fact": "elsewhere"
+   }
+  }
+ ],
+ "load": {
+  "from": "03-service-level-objectives.md#what-10k-simultaneous-users-means",
+  "loads": [
+   {
+    "id": "busiest",
+    "word": "Today's busiest hour",
+    "glyph": "clock",
+    "from": "busiest"
+   },
+   {
+    "id": "ten",
+    "word": "Ten times it",
+    "glyph": "trend",
+    "times": 10
+   },
+   {
+    "id": "peak",
+    "word": "10K users at peak",
+    "glyph": "funnel",
+    "users": 10000
+   }
+  ],
+  "users": {
+   "perMinute": 3,
+   "peak": 2,
+   "builders": 0.2,
+   "runEverySeconds": 300,
+   "runSeconds": 20
+  },
+  "costs": [
+   {
+    "id": "today",
+    "word": "Today’s cost, as revision 13 measures it",
+    "kind": "measured",
+    "seconds": {
+     "read": "replay.seconds"
+    },
+    "cpuSeconds": {
+     "read": "replay.cpuSeconds"
+    }
+   },
+   {
+    "id": "target",
+    "word": "Stage 2’s proposed cost",
+    "kind": "proposed",
+    "seconds": 0.05,
+    "cpuSeconds": 0.03
+   }
+  ],
+  "kernelsPerPod": 4,
+  "utilization": 0.7,
+  "tail": 2.67,
+  "waitTail": 3,
+  "busySeconds": 30,
+  "runsPerWorkerPod": 2,
+  "workerPod": {
+   "cpu": 1,
+   "memory": 2
+  },
+  "hpaPeriodSeconds": 15,
+  "hpaStepPods": 4,
+  "nodeStartSeconds": 100,
+  "runsFrom": "run-admission",
+  "measures": [
+   "A",
+   "L1",
+   "L3",
+   "C",
+   "R"
+  ]
+ },
+ "service": {
+  "from": "03-service-level-objectives.md#how-a-capability-joins-a-class",
+  "classes": [
+   {
+    "value": "session-read",
+    "word": "Session or cached read",
+    "class": "L1"
+   },
+   {
+    "value": "interactive-read",
+    "word": "Interactive read",
+    "class": "L2"
+   },
+   {
+    "value": "command",
+    "word": "Command",
+    "class": "L3"
+   },
+   {
+    "value": "run",
+    "word": "Run, by its run class",
+    "class": "R"
+   }
+  ],
+  "fields": [
+   {
+    "id": "maxRequestBytes",
+    "word": "Largest request",
+    "choices": [
+     {
+      "value": null,
+      "word": "No bound"
+     },
+     {
+      "value": 65536,
+      "word": "64 KiB"
+     },
+     {
+      "value": 1048576,
+      "word": "1 MiB"
+     },
+     {
+      "value": 16777216,
+      "word": "16 MiB"
+     }
+    ]
+   },
+   {
+    "id": "maxAnswerBytes",
+    "word": "Largest answer",
+    "choices": [
+     {
+      "value": null,
+      "word": "No bound"
+     },
+     {
+      "value": 1048576,
+      "word": "1 MiB, then a page or a reference"
+     }
+    ]
+   },
+   {
+    "id": "timeoutSeconds",
+    "word": "Timeout",
+    "choices": [
+     {
+      "value": 10,
+      "word": "10 s"
+     },
+     {
+      "value": 30,
+      "word": "30 s"
+     },
+     {
+      "value": 90,
+      "word": "90 s"
+     }
+    ]
+   },
+   {
+    "id": "perCaller",
+    "word": "At once, per caller",
+    "choices": [
+     {
+      "value": 2,
+      "word": "2"
+     },
+     {
+      "value": 4,
+      "word": "4"
+     },
+     {
+      "value": 8,
+      "word": "8"
+     }
+    ]
+   },
+   {
+    "id": "cacheSeconds",
+    "word": "Cached for",
+    "choices": [
+     {
+      "value": 0,
+      "word": "Not cached"
+     },
+     {
+      "value": 30,
+      "word": "30 s"
+     }
+    ]
+   }
+  ],
+  "probe": {
+   "from": "01-load-stress-discovery.md#what-happened-on-staging",
+   "headMs": 50
+  }
+ }
+}

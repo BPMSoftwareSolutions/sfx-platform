@@ -40,7 +40,9 @@
   "h": 96,
   "dot": 9,
   "dotGap": 4,
-  "cols": 18
+  "cols": 18,
+  "pic": 20,
+  "picGap": 10
  },
  "lens": {
   "most": 10,
@@ -76,6 +78,38 @@
    0.5
   ],
   "height": 140
+ },
+ "gcp": {
+  "width": 1840,
+  "pad": 28,
+  "title": 64,
+  "head": 190,
+  "rowGap": 24,
+  "tierW": 228,
+  "tierH": 96,
+  "stackGap": 14,
+  "wireY": 22,
+  "podW": 99,
+  "podH": 38,
+  "podGap": 6,
+  "podMost": 6,
+  "tick": 3,
+  "tickGap": 1,
+  "roleGap": 3,
+  "dot": 9,
+  "dotGap": 3,
+  "cellMin": 4,
+  "podsMaxH": 170,
+  "classH": 116,
+  "classGap": 12,
+  "stageH": 122,
+  "stageGap": 16,
+  "arc": 34,
+  "capW": 290,
+  "capH": 76,
+  "capGap": 12,
+  "fileW": 300,
+  "fileH": 60
  },
  "area": {
   "width": 1840,

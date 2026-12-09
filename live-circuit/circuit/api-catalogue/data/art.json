@@ -1,0 +1,190 @@
+{
+ "$schema": "contracts/art.schema.json",
+ "about": "The pictures a part is drawn with in place of its glyph, by asset id: a product's logo (its tile, made by the infographic layer's marks tool from the product's own vector), an estate provider's emblem, or a crafted tile. Each file is the one the infographic layer retains by its SHA-256, kept under art/ by its id and served by both clients. A logo stands on a plate that sets it off, light behind a dark mark and dark behind a light one, and is named by its product. Adopted with the API catalogue maintenance design (sfx-website designs/api-catalogue-maintenance, the bundle's art at the revision the adoption commit names).",
+ "pictures": {
+  "mark-docker": {
+   "kind": "mark",
+   "description": "Docker: its mark, for Docker, drawn from its vector (jsDelivr).",
+   "file": "art/mark-docker.png",
+   "sha256": "33cbeabb41c3999140ef5e17036cc2a13108a4cf165d7c80761e666c9a118f01",
+   "name": "Docker",
+   "plate": "light"
+  },
+  "mark-dotnet": {
+   "kind": "mark",
+   "description": ".NET: its mark, for .NET, drawn from its vector (jsDelivr).",
+   "file": "art/mark-dotnet.png",
+   "sha256": "563cd5e1a38a78c5f2dc87dbfce2c44092d6c77dd21e9c51f56d8b1a34c36f43",
+   "name": ".NET",
+   "plate": "light"
+  },
+  "mark-google-cloud": {
+   "kind": "mark",
+   "description": "Google Cloud: its mark, for Google Cloud, drawn from its vector (jsDelivr).",
+   "file": "art/mark-google-cloud.png",
+   "sha256": "71e116b99a76e0d38166183a0924d7b26798cd28eea2c973b2d301fb1c3f3483",
+   "name": "Google Cloud",
+   "plate": "light"
+  },
+  "mark-google-cloud-armor": {
+   "kind": "mark",
+   "description": "Cloud Armor: its mark, for Cloud Armor, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-cloud-armor.png",
+   "sha256": "acd0a0724573ad06d28ab9e97bdad96d4cf530b4e71dc96e1788e8c534b258da",
+   "name": "Cloud Armor",
+   "plate": "light"
+  },
+  "mark-google-cloud-cdn": {
+   "kind": "mark",
+   "description": "Cloud CDN: its mark, for Cloud CDN, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-cloud-cdn.png",
+   "sha256": "ad5ca1381aad654986c2761963cfe5f15896901ee8606314e12bca2bf50356aa",
+   "name": "Cloud CDN",
+   "plate": "light"
+  },
+  "mark-google-cloud-load-balancing": {
+   "kind": "mark",
+   "description": "Cloud Load Balancing: its mark, for Cloud Load Balancing, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-cloud-load-balancing.png",
+   "sha256": "f1b275b57137162f8131af43089c2132c3d84c71395cfe2b0633c10abf37edca",
+   "name": "Cloud Load Balancing",
+   "plate": "light"
+  },
+  "mark-google-cloud-sql": {
+   "kind": "mark",
+   "description": "Cloud SQL: its mark, for Cloud SQL, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-cloud-sql.png",
+   "sha256": "224cffb1c577d2db8746da5042323cfb060531c9738552df21ce94e7a1c2d3bd",
+   "name": "Cloud SQL",
+   "plate": "light"
+  },
+  "mark-google-cloud-storage": {
+   "kind": "mark",
+   "description": "Cloud Storage: its mark, for Cloud Storage, drawn from its vector (jsDelivr).",
+   "file": "art/mark-google-cloud-storage.png",
+   "sha256": "13f6952cbd4617cd9314a51a535468482d7ef0145da125bf4d8f28e5d6ee1a6b",
+   "name": "Cloud Storage",
+   "plate": "dark"
+  },
+  "mark-google-filestore": {
+   "kind": "mark",
+   "description": "Filestore: its mark, for Filestore, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-filestore.png",
+   "sha256": "6153673d3246e58181b4ed5805f4fea870c5d4323773805b3567434483c7443d",
+   "name": "Filestore",
+   "plate": "light"
+  },
+  "mark-google-firestore": {
+   "kind": "mark",
+   "description": "Firestore: its mark, for Firestore, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-firestore.png",
+   "sha256": "add8fbe462d39e3ba332dfc065387f608acdb2fde576e7a03abc7f59e9cbfed3",
+   "name": "Firestore",
+   "plate": "light"
+  },
+  "mark-google-kubernetes-engine": {
+   "kind": "mark",
+   "description": "Google Kubernetes Engine: its mark, for Google Kubernetes Engine, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-kubernetes-engine.png",
+   "sha256": "16693df201780145f4e4eefdd449c01627c1785b35736b9e8d3daa4323e076a3",
+   "name": "Google Kubernetes Engine",
+   "plate": "light"
+  },
+  "mark-google-memorystore": {
+   "kind": "mark",
+   "description": "Memorystore: its mark, for Memorystore, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-memorystore.png",
+   "sha256": "7783de244b167c4d13ec2eb599ba2fe6bf9cc6a3bb4644c2f4ac469690c8234a",
+   "name": "Memorystore",
+   "plate": "light"
+  },
+  "mark-google-persistent-disk": {
+   "kind": "mark",
+   "description": "Persistent Disk: its mark, for Persistent Disk, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-persistent-disk.png",
+   "sha256": "7895e394b5d806e30272a17b7aef2332f74755909f167ed9bc8ab2ee1693b3c9",
+   "name": "Persistent Disk",
+   "plate": "light"
+  },
+  "mark-kubernetes": {
+   "kind": "mark",
+   "description": "Kubernetes: its mark, for Kubernetes, drawn from its vector (jsDelivr).",
+   "file": "art/mark-kubernetes.png",
+   "sha256": "ed31eda18c66f8db8e9e334f98be1aa24b680394074df91ac96621e2f049ec30",
+   "name": "Kubernetes",
+   "plate": "light"
+  },
+  "mark-microsoft-azure": {
+   "kind": "mark",
+   "description": "Microsoft Azure: its mark, for Microsoft Azure, drawn from its vector (jsDelivr).",
+   "file": "art/mark-microsoft-azure.png",
+   "sha256": "03fab03d1ab86bcc783fb0069edf677ca6376f9ee4e3429c4ec81f13dd2684a7",
+   "name": "Microsoft Azure",
+   "plate": "light"
+  },
+  "mark-microsoft-sql-server": {
+   "kind": "mark",
+   "description": "Microsoft SQL Server: its mark, for Microsoft SQL Server, drawn from its vector (jsDelivr).",
+   "file": "art/mark-microsoft-sql-server.png",
+   "sha256": "f4b38f63b309a017ee9b9a2675bee4c43e9311c3a3c52474495ef5b75eb93d95",
+   "name": "Microsoft SQL Server",
+   "plate": "light"
+  },
+  "mark-nodejs": {
+   "kind": "mark",
+   "description": "Node.js: its mark, for Node.js, drawn from its vector (jsDelivr).",
+   "file": "art/mark-nodejs.png",
+   "sha256": "a42b783e6f62e04501ac135b7abd060d700ce1d10646d1c11ee0fac3329eeb19",
+   "name": "Node.js",
+   "plate": "light"
+  },
+  "mark-openjdk": {
+   "kind": "mark",
+   "description": "OpenJDK: its mark, for OpenJDK, drawn from its vector (jsDelivr).",
+   "file": "art/mark-openjdk.png",
+   "sha256": "5c47874ebf9e8ee6c475753388e07b38ce97f7eff22eec91f03408514c847f8e",
+   "name": "OpenJDK",
+   "plate": "light"
+  },
+  "mark-opentofu": {
+   "kind": "mark",
+   "description": "OpenTofu: its mark, for OpenTofu, drawn from its vector (jsDelivr).",
+   "file": "art/mark-opentofu.png",
+   "sha256": "6bc59db76f2213e3278c3ccf1e993a97190ba6baa8f3e7da9a3bc130d105dce7",
+   "name": "OpenTofu",
+   "plate": "dark"
+  },
+  "mark-python": {
+   "kind": "mark",
+   "description": "Python: its mark, for Python, drawn from its vector (jsDelivr).",
+   "file": "art/mark-python.png",
+   "sha256": "71df96dea0fda4421c3cea835ace9114c9f89a42a729bdbaa6d307f8b8486686",
+   "name": "Python",
+   "plate": "light"
+  },
+  "opentofu-cli-apply-vault-google": {
+   "kind": "emblem",
+   "description": "Infrastructure on an effect chip, marked Vault-held and Complete, C# tab: it applies a plan with a vault-held cloud credential.",
+   "file": "art/opentofu-cli-apply-vault-google.png",
+   "sha256": "92f822f3a11dfe0a78534b3c7ad6d0c692f4e5f4e5113a33ca7b72e1bf7fb48d"
+  },
+  "opentofu-cli-plan-vault-google": {
+   "kind": "emblem",
+   "description": "Infrastructure on an effect chip, marked Vault-held and Plan, C# tab: it plans infrastructure with a vault-held cloud credential.",
+   "file": "art/opentofu-cli-plan-vault-google.png",
+   "sha256": "7b151cac492b8756f358a99a2ed4c5ced1a751b1303888c0805609ffdcc40f3a"
+  },
+  "sfx-vault-file": {
+   "kind": "emblem",
+   "description": "Vault file on an observation chip, marked Read, C# tab: it reads the host vault file.",
+   "file": "art/sfx-vault-file.png",
+   "sha256": "ddd4a7241217033fb470234e0536aa1bb7ff73d6a4e387968b3ce8b49eda4b69"
+  },
+  "sql-server-client-execute": {
+   "kind": "emblem",
+   "description": "Database on an effect chip, marked List and Run, C# tab: it runs a SQL Server batch.",
+   "file": "art/sql-server-client-execute.png",
+   "sha256": "dadb7548baa8f2a9e186a0300a70c84a8f77f05cd28d62d708ce9efbd7c67022"
+  }
+ }
+}

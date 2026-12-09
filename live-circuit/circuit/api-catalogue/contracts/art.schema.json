@@ -1,0 +1,91 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/art.json",
+ "title": "The API catalogue's pictures (sfx-platform, live-circuit/circuit/api-catalogue/data/art.json)",
+ "description": "Every picture the catalogue's data names by asset id, with the file both clients serve under /circuit/api-catalogue/art/ and its SHA-256.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "pictures"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/art.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "pictures": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[a-z0-9][a-z0-9.-]*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "description",
+     "file",
+     "sha256"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "mark",
+       "emblem",
+       "artwork"
+      ],
+      "description": "mark: a product's logo; emblem: an estate provider's; artwork: a crafted tile."
+     },
+     "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "file": {
+      "type": "string",
+      "pattern": "^art/[a-z0-9][a-z0-9.-]*\\.(png|svg)$"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "A logo's product."
+     },
+     "plate": {
+      "enum": [
+       "light",
+       "dark"
+      ],
+      "description": "What a logo stands on."
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "mark"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "name",
+        "plate"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

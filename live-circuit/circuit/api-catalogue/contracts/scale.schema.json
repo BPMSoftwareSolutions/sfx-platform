@@ -1,0 +1,1292 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/scale.json",
+ "title": "Google Cloud's strategy for scale (sfx-platform, live-circuit/circuit/api-catalogue/data/scale.json)",
+ "description": "data/scale.json: the platform’s tiers and every setting a person can change on each (its value now read from data/platform.json where `read` names it, else as the record states it), the findings a setting can raise, each with the repair that clears it, the nine classes of service, the seven stages of the roadmap with the condition each one’s exit holds to, the load model the load test plays, and the per-operation service declaration a command carries. js/gcp.js is its one reader; nothing in code names a tier, a setting, a rule, a class or a stage.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "records",
+  "zones",
+  "prices",
+  "health",
+  "languages",
+  "tiers",
+  "rules",
+  "classes",
+  "stages",
+  "load",
+  "service"
+ ],
+ "$defs": {
+  "condition": {
+   "description": "A condition: a setting compared (tier, setting, op, value), a fact of the state, or all, any and not of conditions. The rules and the stages’ exits share it.",
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "tier",
+      "setting",
+      "op",
+      "value"
+     ],
+     "properties": {
+      "tier": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "setting": {
+       "type": "string",
+       "pattern": "^[a-z][A-Za-z0-9]*$"
+      },
+      "op": {
+       "enum": [
+        "=",
+        "!=",
+        "<",
+        "<=",
+        ">",
+        ">="
+       ]
+      },
+      "value": {
+       "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+       ]
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "fact"
+     ],
+     "properties": {
+      "fact": {
+       "enum": [
+        "load-run",
+        "load-met",
+        "service-active",
+        "elsewhere"
+       ]
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "all"
+     ],
+     "properties": {
+      "all": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/condition"
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "any"
+     ],
+     "properties": {
+      "any": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/condition"
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "not"
+     ],
+     "properties": {
+      "not": {
+       "$ref": "#/$defs/condition"
+      }
+     }
+    }
+   ]
+  },
+  "art": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "An asset id of the infographic layer’s retained artwork (kinds.json art.catalogs), drawn in place of the glyph: a logo’s tile, an estate provider’s emblem, or a crafted tile."
+  }
+ },
+ "properties": {
+  "$schema": {
+   "const": "contracts/scale.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "records": {
+   "type": "string",
+   "minLength": 1
+  },
+  "zones": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "prices": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "vcpuHour",
+    "gibHour",
+    "hoursMonth",
+    "edgeMonth",
+    "filestoreZonalMonth",
+    "filestoreRegionalMonth",
+    "databasesMonth",
+    "floor",
+    "from"
+   ],
+   "properties": {
+    "vcpuHour": {
+     "type": "number",
+     "minimum": 0
+    },
+    "gibHour": {
+     "type": "number",
+     "minimum": 0
+    },
+    "hoursMonth": {
+     "type": "number",
+     "minimum": 0
+    },
+    "edgeMonth": {
+     "type": "number",
+     "minimum": 0
+    },
+    "filestoreZonalMonth": {
+     "type": "number",
+     "minimum": 0
+    },
+    "filestoreRegionalMonth": {
+     "type": "number",
+     "minimum": 0
+    },
+    "databasesMonth": {
+     "type": "number",
+     "minimum": 0
+    },
+    "floor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "from": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "health": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "cpu",
+    "memory"
+   ],
+   "properties": {
+    "cpu": {
+     "type": "number",
+     "minimum": 0
+    },
+    "memory": {
+     "type": "number",
+     "minimum": 0
+    }
+   }
+  },
+  "languages": {
+   "type": "object",
+   "description": "Each kernel language a Pod runs, with its word and its picture: the language’s logo where the layer retains one, else a glyph.",
+   "propertyNames": {
+    "enum": [
+     "csharp",
+     "node",
+     "python",
+     "java"
+    ]
+   },
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "word"
+    ],
+    "properties": {
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+     },
+     "art": {
+      "$ref": "#/$defs/art"
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "art"
+      ]
+     },
+     {
+      "required": [
+       "glyph"
+      ]
+     }
+    ]
+   }
+  },
+  "tiers": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "glyph",
+     "col",
+     "holds",
+     "from",
+     "wires",
+     "classes",
+     "stages",
+     "capabilities",
+     "settings"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "col": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9
+     },
+     "holds": {
+      "type": "string",
+      "minLength": 1
+     },
+     "from": {
+      "type": "string",
+      "minLength": 1
+     },
+     "wires": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "uniqueItems": true
+     },
+     "classes": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "A",
+        "L1",
+        "L2",
+        "L3",
+        "R",
+        "S",
+        "P",
+        "C",
+        "E"
+       ]
+      },
+      "uniqueItems": true
+     },
+     "stages": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "uniqueItems": true
+     },
+     "capabilities": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "uniqueItems": true
+     },
+     "pods": {
+      "const": true
+     },
+     "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      }
+     },
+     "split": {
+      "const": true
+     },
+     "languages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "enum": [
+        "csharp",
+        "node",
+        "python",
+        "java"
+       ]
+      }
+     },
+     "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "month"
+      ],
+      "properties": {
+       "month": {
+        "enum": [
+         "edge",
+         "databases",
+         "storage",
+         "sized"
+        ]
+       }
+      }
+     },
+     "today": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "word",
+       "facts",
+       "art",
+       "via"
+      ],
+      "description": "Where what the tier holds stands before the migration moves it: the platform facts that say so (platform.json), the provider it stands on and what the cluster reaches it through, each by its logo.",
+      "properties": {
+       "word": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+       },
+       "facts": {
+        "enum": [
+         "databases"
+        ]
+       },
+       "art": {
+        "$ref": "#/$defs/art"
+       },
+       "via": {
+        "$ref": "#/$defs/art"
+       }
+      }
+     },
+     "verb": {
+      "enum": [
+       "scale",
+       "provision"
+      ]
+     },
+     "settings": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "word",
+        "object",
+        "field",
+        "choices"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[a-z][A-Za-z0-9]*$"
+        },
+        "word": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 40
+        },
+        "art": {
+         "$ref": "#/$defs/art",
+         "description": "The product the setting sets, by its logo, drawn in place of the setting’s glyph."
+        },
+        "object": {
+         "type": "string",
+         "pattern": "^[A-Z][A-Za-z]*/[a-z0-9-]+$"
+        },
+        "field": {
+         "type": "string",
+         "minLength": 1
+        },
+        "read": {
+         "type": "string",
+         "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9-]+)+$"
+        },
+        "today": {
+         "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+         ]
+        },
+        "unit": {
+         "type": "string",
+         "minLength": 1
+        },
+        "none": {
+         "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+         ]
+        },
+        "only": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "setting"
+         ],
+         "properties": {
+          "setting": {
+           "type": "string",
+           "minLength": 1
+          },
+          "value": {
+           "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+           ]
+          },
+          "not": {
+           "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+           ]
+          }
+         },
+         "oneOf": [
+          {
+           "required": [
+            "value"
+           ]
+          },
+          {
+           "required": [
+            "not"
+           ]
+          }
+         ]
+        },
+        "choices": {
+         "type": "array",
+         "minItems": 2,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "value",
+           "word"
+          ],
+          "properties": {
+           "value": {
+            "type": [
+             "string",
+             "number",
+             "boolean",
+             "null"
+            ]
+           },
+           "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "art": {
+            "$ref": "#/$defs/art",
+            "description": "The product the choice puts in place, by its logo: drawn on the choice, and on the setting while it is chosen."
+           }
+          }
+         }
+        }
+       },
+       "oneOf": [
+        {
+         "required": [
+          "read"
+         ]
+        },
+        {
+         "required": [
+          "today"
+         ]
+        }
+       ]
+      }
+     },
+     "art": {
+      "$ref": "#/$defs/art"
+     }
+    }
+   }
+  },
+  "rules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "on",
+     "severity",
+     "short",
+     "title",
+     "about",
+     "when",
+     "repair"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "on": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      }
+     },
+     "severity": {
+      "enum": [
+       "danger",
+       "warn",
+       "info"
+      ]
+     },
+     "short": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1
+     },
+     "when": {
+      "$ref": "#/$defs/condition"
+     },
+     "repair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "tier",
+       "set"
+      ],
+      "properties": {
+       "tier": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "set": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+         "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "classes": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "word",
+     "glyph",
+     "sli",
+     "objective",
+     "goal",
+     "window",
+     "today",
+     "observed",
+     "tiers",
+     "stages"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "A",
+       "L1",
+       "L2",
+       "L3",
+       "R",
+       "S",
+       "P",
+       "C",
+       "E"
+      ]
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "sli": {
+      "type": "string",
+      "minLength": 1
+     },
+     "objective": {
+      "type": "string",
+      "minLength": 1
+     },
+     "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "value"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "ratio",
+         "seconds",
+         "named"
+        ]
+       },
+       "value": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     },
+     "window": {
+      "type": "string",
+      "minLength": 1
+     },
+     "today": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "read",
+         "kind",
+         "note"
+        ],
+        "properties": {
+         "read": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9-]+)+$"
+         },
+         "kind": {
+          "enum": [
+           "ratio",
+           "seconds"
+          ]
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "kind",
+         "note"
+        ],
+        "properties": {
+         "kind": {
+          "const": "named"
+         },
+         "note": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       }
+      ]
+     },
+     "observed": {
+      "type": "string",
+      "minLength": 1
+     },
+     "tiers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      }
+     },
+     "stages": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  },
+  "stages": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "n",
+     "word",
+     "glyph",
+     "work",
+     "repos",
+     "exit",
+     "features",
+     "after",
+     "tiers",
+     "classes",
+     "capabilities",
+     "met"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "work": {
+      "type": "string",
+      "minLength": 1
+     },
+     "repos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "exit": {
+      "type": "string",
+      "minLength": 1
+     },
+     "features": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "after": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "tiers": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      }
+     },
+     "classes": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "A",
+        "L1",
+        "L2",
+        "L3",
+        "R",
+        "S",
+        "P",
+        "C",
+        "E"
+       ]
+      }
+     },
+     "capabilities": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      }
+     },
+     "met": {
+      "$ref": "#/$defs/condition"
+     }
+    }
+   }
+  },
+  "load": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "from",
+    "loads",
+    "users",
+    "costs",
+    "kernelsPerPod",
+    "utilization",
+    "tail",
+    "waitTail",
+    "busySeconds",
+    "runsPerWorkerPod",
+    "workerPod",
+    "hpaPeriodSeconds",
+    "hpaStepPods",
+    "nodeStartSeconds",
+    "runsFrom",
+    "measures"
+   ],
+   "properties": {
+    "from": {
+     "type": "string",
+     "minLength": 1
+    },
+    "loads": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "word",
+       "glyph"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "word": {
+        "type": "string",
+        "minLength": 1
+       },
+       "glyph": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "from": {
+        "const": "busiest"
+       },
+       "times": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "users": {
+        "type": "integer",
+        "minimum": 1
+       }
+      },
+      "oneOf": [
+       {
+        "required": [
+         "from"
+        ]
+       },
+       {
+        "required": [
+         "times"
+        ]
+       },
+       {
+        "required": [
+         "users"
+        ]
+       }
+      ]
+     }
+    },
+    "users": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "perMinute",
+      "peak",
+      "builders",
+      "runEverySeconds",
+      "runSeconds"
+     ],
+     "properties": {
+      "perMinute": {
+       "type": "number",
+       "minimum": 0
+      },
+      "peak": {
+       "type": "number",
+       "minimum": 0
+      },
+      "builders": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "runEverySeconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "runSeconds": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "costs": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "word",
+       "kind",
+       "seconds",
+       "cpuSeconds"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "word": {
+        "type": "string",
+        "minLength": 1
+       },
+       "kind": {
+        "enum": [
+         "measured",
+         "proposed"
+        ]
+       },
+       "seconds": {
+        "anyOf": [
+         {
+          "type": "number",
+          "minimum": 0
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "read"
+          ],
+          "properties": {
+           "read": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9-]+)+$"
+           }
+          }
+         }
+        ]
+       },
+       "cpuSeconds": {
+        "anyOf": [
+         {
+          "type": "number",
+          "minimum": 0
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "read"
+          ],
+          "properties": {
+           "read": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9-]+)+$"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "kernelsPerPod": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "utilization": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "exclusiveMaximum": 1
+    },
+    "tail": {
+     "type": "number",
+     "minimum": 1
+    },
+    "waitTail": {
+     "type": "number",
+     "minimum": 1
+    },
+    "busySeconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "runsPerWorkerPod": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "workerPod": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "cpu",
+      "memory"
+     ],
+     "properties": {
+      "cpu": {
+       "type": "number",
+       "minimum": 0
+      },
+      "memory": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "hpaPeriodSeconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "hpaStepPods": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "nodeStartSeconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "runsFrom": {
+     "type": "string",
+     "minLength": 1
+    },
+    "measures": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "A",
+       "L1",
+       "L3",
+       "C",
+       "R"
+      ]
+     }
+    }
+   }
+  },
+  "service": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "from",
+    "classes",
+    "fields",
+    "probe"
+   ],
+   "properties": {
+    "from": {
+     "type": "string",
+     "minLength": 1
+    },
+    "classes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "word",
+       "class"
+      ],
+      "properties": {
+       "value": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "word": {
+        "type": "string",
+        "minLength": 1
+       },
+       "class": {
+        "enum": [
+         "A",
+         "L1",
+         "L2",
+         "L3",
+         "R",
+         "S",
+         "P",
+         "C",
+         "E"
+        ]
+       }
+      }
+     }
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "word",
+       "choices"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$"
+       },
+       "word": {
+        "type": "string",
+        "minLength": 1
+       },
+       "choices": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "value",
+          "word"
+         ],
+         "properties": {
+          "value": {
+           "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+           ]
+          },
+          "word": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "probe": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "from",
+      "headMs"
+     ],
+     "properties": {
+      "from": {
+       "type": "string",
+       "minLength": 1
+      },
+      "headMs": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  }
+ }
+}
