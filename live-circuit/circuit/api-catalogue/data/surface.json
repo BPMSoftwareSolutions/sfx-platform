@@ -562,7 +562,7 @@
         "sub": "{n} {n|object|objects} · {schemas} {schemas|schema|schemas} · {drift} changed outside the record"
       },
       "identity": {
-        "sub": "{n} {n|object|objects} · declared in sfx-api"
+        "sub": "{n} {n|object|objects} · {schemas} {schemas|schema|schemas} · no record of changes"
       },
       "infrastructure": {
         "sub": "{files} {files|file|files} · {blocks} {blocks|resource|resources} · {revisions} {revisions|revision|revisions}"
