@@ -148,7 +148,7 @@ follows it:
   a turn for that message, and then once, as the read answered it. A message not sent leaves no turn and comes back
   to the composer. A steer or a queued follow-up has no turn of its own, so it waits under the composer while it is
   sent (`app.js` `step`, `askedOf`, `clockOf`).
-- **Followed live, once the stream is published.** `follow-agent-conversations` answers server-sent events through
+- **Followed live.** `follow-agent-conversations` answers server-sent events through
   `/workspace/conversations/events`. Each answer carries everything the person's commands kept after the stream's
   cursor, then `live` with the ID to resume after. It names its reconnection time and closes. The page follows it
   again after that time, from the last ID, and the chip stays *Live* (`page.js` `follow`; `observe-panel.js`
@@ -162,28 +162,39 @@ follows it:
 
 ## The nine commands, and what is drawn as absent
 
-Since 2026-12-09, eight of the nine commands are published on api-staging, in catalogue generation 24 (sfx-api
+Generation 24 on staging supplied eight of the nine commands (sfx-api
 `features/coding-agent-conversations.feature`):
 
 - `list-agent-conversations`, `read-agent-conversation`;
 - `send-agent-message`, `keep-agent-attachment`;
 - `arrange-agent-conversation`, `stop-agent-turn`, `resume-agent-turn`, `withdraw-agent-message`.
 
-The ninth, `follow-agent-conversations`, is declared but not yet published. Its statement and the form it is declared
-with are [follow-agent-conversations/](follow-agent-conversations/). It needs no API host change: a declared read answers
-an `api-response.v1` with any content type, and the API host writes a text body as it stands (`sfx-api-ingress`
-`compose-response`). I had first written that it needed a host directive the host did not have. That was wrong. Its
-statement was run through F5 on staging's identity database. Its 17 events held the stream's contract, and the compact
-form it is declared in answered the same 20 events as the readable statement for conversation `c877a902`.
+The API catalogue page published the ninth command, `follow-agent-conversations`, and activated
+**27@05480c78** on staging on 2026-12-09. Publication run `f367e953-16e2-b121-c9d1-1a28a859dc5e`
+preserved generation 26 and added one document and one route. Activation run
+`1c1f1b3f-aaed-19d0-3345-19f1ce668a5c` moved the pointer. The catalogue now has 43 documents and 32 routes.
 
-Publishing it failed on 2026-12-09, three times, from the installed desktop app's API catalogue (*New command*, then
-*Publish*). Staging's API host never admitted the publication. Each time it answered `502 KERNEL_DELIVERY_FAILED` after
-its 198 s bound, and its log says `serve-http-request {"code": "KERNEL_TIMEOUT"}`. The cause is the request's size,
-not this command:
+[The statement and catalogue form](follow-agent-conversations/) are the source. Running
+`node docs/coding-agent/follow-agent-conversations/form.mjs` prints the form fields.
+The form compresses the fixed SQL as UTF-16LE gzip. SQL Server decompresses it and binds
+`@input` separately through `sys.sp_executesql`. The route takes the principal from the authenticated
+caller. No caller value becomes statement text. The API host serves the returned event stream
+through its existing text response support.
+
+The activation receipt contained ten fixture results and no failures. The active read matched the
+form, all previous manifest entries and all previous routes. A replay of an existing conversation
+returned 18 events that passed the stream contract. Resuming from the last ID returned only
+`live`. An invalid cursor returned HTTP 400. The staging browser and the shared page through the
+desktop transport both showed *Live* and resumed after the last ID with an eight-second retry.
+These checks sent no messages.
+
+Earlier attempts with the longer statement timed out, including three from the installed desktop
+app. Staging returned `502 KERNEL_DELIVERY_FAILED` after the 198 s bound. Its log recorded
+`KERNEL_TIMEOUT` for `serve-http-request`. The probes below describe those earlier attempts.
 
 - **What a publication carries.** Every command's whole document. The publisher computes each digest from the
   document it is given, so a publication cannot name an unchanged document by its digest. Generation 26's 42 documents
-  make a request of 390,237 bytes. With this command it is 403,007 bytes, even with the statement declared without its
+  make a request of 390,237 bytes. With the uncompressed command it was 403,007 bytes, even with the statement declared without its
   comments and spare white space (`form.mjs`, checked on staging to answer the same).
 - **Where the host stops.** These requests were sent under a subject no capability has, so each was refused before any
   run was registered:
@@ -202,9 +213,9 @@ not this command:
   (pod `sfx-api-65fcd5b7d4-sndgf`, image `sha256:072aceb0…`). The publisher itself answers: its `read` operation was
   admitted in 2 s and answered in 28 s.
 
-So until the API host admits a request of the catalogue's size, no command can be added to the catalogue, this one or
-any other. That is asked of sfx-api in [the request](../request-coding-agent-backends-2026-12-08.md). The
-page asks for the stream all the same, and draws its absence until it answers.
+Compressing just this declaration brought the complete publication to 399,094 bytes. Larger
+catalogues can still encounter the admission timeout. The [backend request](../request-coding-agent-backends-2026-12-08.md)
+remains open for that issue. The observed sizes depend on the request contents.
 
 - **What it reads.** The person's own kept occurrences in the identity database, through the declared
   `sql-database-reader`, as the conversation's read does. It is a read and admits nothing.
@@ -220,8 +231,8 @@ page asks for the stream all the same, and draws its absence until it answers.
   identity database keeps no run's request until the run is kept. A turn sent from this page is drawn at once and
   followed on its own run.
 
-Until it is published, the composer's chip reads *Live updates not available yet*, with a grey dot: an absence, not a
-failure. An answer appears when its run ends, and what changes elsewhere appears when the conversation is read again.
+A page opened while the route was absent needs one reload after activation. Once connected,
+the page follows the server's retry interval and resumes from the last event ID.
 On 2026-12-09 the owner had read the earlier words, *Not followed* with a red dot, and said the status did not make
 sense. The chip has four states:
 

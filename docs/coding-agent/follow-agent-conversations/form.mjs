@@ -3,6 +3,7 @@
 // generic capability invocation, and answer. The answer is the event stream itself: an api-response.v1 of text/event-stream,
 // which the API host writes as it stands (sfx-api-ingress compose-response: "a text body as it is").
 //   node form.mjs > form.json
+import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -15,6 +16,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const SQL = readFileSync(join(here, 'follow-agent-conversations.sql'), 'utf8').replace(/\r\n/g, '\n')
   .split('\n').filter((line) => !line.trimStart().startsWith('--')).join('\n')
   .split("'").map((piece, i) => i % 2 ? piece : piece.replace(/\s+/g, ' ').replace(/ ?([,()=;<>+*/]) ?/g, '$1')).join("'").trim();
+// Only the fixed statement above is compressed. SQL Server decodes its UTF-16LE
+// bytes and binds the caller, conversation and cursor together as a separate parameter.
+// No request value is interpolated into executable SQL.
+const packed = gzipSync(Buffer.from(SQL, 'utf16le'), { level: 9 }).toString('base64');
+const statement = `DECLARE @z varchar(max)='${packed}';DECLARE @s nvarchar(max)=CONVERT(nvarchar(max),DECOMPRESS(CAST('' AS xml).value('xs:base64Binary(sql:variable("@z"))','varbinary(max)')));EXEC sys.sp_executesql @s,N'@input nvarchar(max)',@input=@input;`;
 const NAMESPACE = 'sidefx:capabilities';
 
 const lit = (value) => ({ op: 'literal', value });
@@ -31,7 +37,7 @@ const prepare = obj({
   executionTarget: lit('sql-database-reader'), executionNamespace: lit(NAMESPACE), executionScenario: lit('sql-database-reader'), inputType: lit('json'),
   dispatchRequest: obj({
     dataSource: lit('sfx-identity-database'),
-    statement: lit(SQL),
+    statement: lit(statement),
     resultColumn: lit('value'),
     input: obj({ principalId: ref('principalId'), conversationId: ref('conversationId'), after: ref('after') }),
   }),
@@ -60,9 +66,9 @@ const form = {
   method: 'GET',
   path: '/conversation-events',
   callers: ['user'],
-  meaning: "Follow the caller's coding agent conversations live: every occurrence of the open conversation and each change to the others, as the caller's own agent commands kept them in the identity database, after the stream's cursor.",
+  meaning: 'Follow coding agent conversations for the signed-in user.',
   output: 'follow-agent-conversations-result.v1',
-  routeMeaning: "The caller's coding agent conversations as server-sent events: a turn of the open conversation (?conversation=<id>) with each of its lines, each conversation an occurrence changed, then live with the ID the stream resumes after (?after=<id>). The stream names its reconnection time and closes; a client follows it again after the last ID, as server-sent events do. An unreadable request answers 400 AGENT_CONVERSATION_STREAM_INVALID.",
+  routeMeaning: 'Resume conversation events after the supplied cursor.',
   telemetry: 'agent.conversations.follow',
   routeInput: JSON.stringify({ principalId: '$caller.principalId', conversationId: '$query.conversation', after: '$query.after' }),
   ports: JSON.stringify(ports),
