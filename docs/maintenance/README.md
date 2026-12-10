@@ -731,3 +731,19 @@ kernel.
   - checks that the adapter forwards each read;
   - draws the tab as its absence while nothing is published.
 - Every circuit and API client test, and the frontend build's checks, pass.
+
+### Verification
+
+Release `c696717` reached sidefx-web-staging (its `x-sfx-frontend-revision`). The desktop ran from this checkout at
+the same commit. Each used the saved `sfx login` session against api-staging, and nothing was admitted. Their steps
+are `evidence/2026-12-09/api-catalogue-gcp/gcp-web.json` and `gcp-desktop.json`.
+
+| What | Web (staging, `c696717`) | Desktop (this checkout, `c696717`) |
+| --- | --- | --- |
+| The view bar | *Google Cloud* between Engineering and SQL | the same |
+| The catalogue's pictures | the host's and the Engineering row's logos and emblems, 16 files, each 200 | the same |
+| The Engineering row's Google Cloud chip | *Not available yet · read-gcp-platform* | the same |
+| Google Cloud (`?area=gcp`) | *read-gcp-platform answered OPERATION_NOT_DECLARED. Google Cloud is drawn once it answers.* | the same |
+| Its lens | the ten commands it calls, each with its status | the same |
+| OpenTofu (`?area=infrastructure`) | its read still sent, and drawn as *read-infrastructure-configuration answered OPERATION_NOT_DECLARED* | the same on the first load; on the second, every read the page sent answered 502 at that moment, the catalogue's run outputs and the SQL inventories too, and OpenTofu said *answered HTTP_502* |
+| Errors | only the two unpublished reads' 404s | the same, and the 502s above |

@@ -1,0 +1,210 @@
+[
+ {
+  "at": "1.0 s",
+  "what": "desktop from this checkout at c6967175f3208670a349aff780d5bd9816a99615",
+  "v": "http://127.0.0.1:63326"
+ },
+ {
+  "at": "26.6 s",
+  "what": "OK   the view bar has Google Cloud",
+  "v": "Google Cloud"
+ },
+ {
+  "at": "26.6 s",
+  "what": "pictures on the catalogue",
+  "v": [
+   "mark-google-kubernetes-engine.png",
+   "mark-google-cloud-storage.png",
+   "mark-microsoft-sql-server.png",
+   "mark-microsoft-sql-server.png",
+   "mark-google-cloud.png",
+   "sfx-vault-file.png",
+   "mark-docker.png"
+  ]
+ },
+ {
+  "at": "77.9 s",
+  "what": "the Engineering row's Google Cloud chip",
+  "v": "Google CloudNot available yet · read-gcp-platform"
+ },
+ {
+  "at": "79.5 s",
+  "what": "address",
+  "v": "/circuit/api-catalogue?area=gcp"
+ },
+ {
+  "at": "79.5 s",
+  "what": "OK   the tab is read-gcp-platform's absence",
+  "v": "Google Cloud read-gcp-platform is not published yet Not available yet read-gcp-platform answered OPERATION_NOT_DECLARED. Google Cloud is drawn once it answers."
+ },
+ {
+  "at": "79.5 s",
+  "what": "the lens draws 10 commands",
+  "v": [
+   "read-gcp-platform",
+   "plan-gke-workload",
+   "apply-gke-workload-plan",
+   "plan-infrastructure-change",
+   "apply-infrastructure-change",
+   "read-infrastructure-state",
+   "read-gcp-cost",
+   "run-declared-load-test",
+   "read-service-levels",
+   "execute-estate-sql"
+  ]
+ },
+ {
+  "at": "79.5 s",
+  "what": "the lens says",
+  "v": "Google Cloud Where sfx-api runs: GKE Autopilot in us-east4. Each tier’s settings, Pods and cost, the findings they raise, the nine classes of service and the roadmap to 10K users. NOT AVAILABLE YET read-gcp-platform read-gcp-platform is not published yet STAGED 0 Nothing staged here NOT PUBLISHED YET read-gcp-platform The API catalogue NOT PUBLISHED YET plan-gke-workload The API catalogue NOT PUBLISHED YET apply-gke-workload-plan The API catalogue NOT PUBLISHED YET plan-infrastructure-change The API catalogue NOT PUBLISHED YET apply-infrastructure-change The API catalogue NOT PUBLISHED YET rea"
+ },
+ {
+  "at": "80.1 s",
+  "what": "a tile hovered",
+  "v": null
+ },
+ {
+  "at": "117.2 s",
+  "what": "OpenTofu",
+  "v": "OpenTofu read-infrastructure-configuration is not published yet Not available yet read-infrastructure-configuration answered HTTP_502. The configuration's files are drawn once it answers."
+ },
+ {
+  "at": "117.2 s",
+  "what": "trail",
+  "v": "Dark Light"
+ },
+ {
+  "at": "117.2 s",
+  "what": "pictures requested",
+  "v": {
+   "n": 16,
+   "failed": []
+  }
+ },
+ {
+  "at": "117.2 s",
+  "what": "responses 400 and over",
+  "v": [
+   [
+    "GET",
+    "/workspace/engineering/gcp/platform",
+    404
+   ],
+   [
+    "GET",
+    "/workspace/engineering/infrastructure/configuration",
+    404
+   ],
+   [
+    "GET",
+    "/workspace/runs/8afe87ec-df8a-2e6c-03f1-178faed2fed3/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/e9629637-d909-276a-51bd-24db7930ddb2/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/2b9263fc-38f8-4d58-6724-da188e44d634/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/retained-runs?limit=200&capabilityId=verify-capability-evolution",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/225f702f-0976-54b3-c3ca-fa4fecf22b47/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/7690f346-2f3a-1f2f-63be-863312213d87/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/3d56641e-efd7-e936-acec-248bb26f012a/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/engineering/sql/estate/objects",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/engineering/sql/estate/changes",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/abdaba90-353a-dbaf-bd84-870740efd51d/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/af1aa411-8a5c-4d85-d1f9-4b62b0b2c3a9/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/engineering/sql/identity/objects",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/engineering/gcp/platform",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/453ee188-6bd3-f0d9-b1dc-cb4c83821947/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/engineering/infrastructure/configuration",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/runs/7aa226f7-64f7-9f38-5540-58a73f425cd3/output",
+    502
+   ],
+   [
+    "GET",
+    "/workspace/engineering/credentials",
+    502
+   ]
+  ]
+ },
+ {
+  "at": "117.2 s",
+  "what": "console errors",
+  "v": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ]
+ }
+]

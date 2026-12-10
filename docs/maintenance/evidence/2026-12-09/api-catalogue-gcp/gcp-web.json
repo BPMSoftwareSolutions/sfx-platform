@@ -1,0 +1,120 @@
+[
+ {
+  "at": "1.3 s",
+  "what": "release (x-sfx-frontend-revision)",
+  "v": "c6967175f3208670a349aff780d5bd9816a99615"
+ },
+ {
+  "at": "35.4 s",
+  "what": "OK   the view bar has Google Cloud",
+  "v": "Google Cloud"
+ },
+ {
+  "at": "35.4 s",
+  "what": "pictures on the catalogue",
+  "v": [
+   "mark-google-kubernetes-engine.png",
+   "mark-google-cloud-storage.png",
+   "mark-microsoft-sql-server.png",
+   "mark-microsoft-sql-server.png",
+   "mark-google-cloud.png",
+   "sfx-vault-file.png",
+   "mark-docker.png"
+  ]
+ },
+ {
+  "at": "109.7 s",
+  "what": "the Engineering row's Google Cloud chip",
+  "v": "Google CloudNot available yet · read-gcp-platform"
+ },
+ {
+  "at": "111.4 s",
+  "what": "address",
+  "v": "/circuit/api-catalogue?area=gcp"
+ },
+ {
+  "at": "111.4 s",
+  "what": "OK   the tab is read-gcp-platform's absence",
+  "v": "Google Cloud read-gcp-platform is not published yet Not available yet read-gcp-platform answered OPERATION_NOT_DECLARED. Google Cloud is drawn once it answers."
+ },
+ {
+  "at": "111.4 s",
+  "what": "the lens draws 10 commands",
+  "v": [
+   "read-gcp-platform",
+   "plan-gke-workload",
+   "apply-gke-workload-plan",
+   "plan-infrastructure-change",
+   "apply-infrastructure-change",
+   "read-infrastructure-state",
+   "read-gcp-cost",
+   "run-declared-load-test",
+   "read-service-levels",
+   "execute-estate-sql"
+  ]
+ },
+ {
+  "at": "111.5 s",
+  "what": "the lens says",
+  "v": "Google Cloud Where sfx-api runs: GKE Autopilot in us-east4. Each tier’s settings, Pods and cost, the findings they raise, the nine classes of service and the roadmap to 10K users. NOT AVAILABLE YET read-gcp-platform read-gcp-platform is not published yet STAGED 0 Nothing staged here NOT PUBLISHED YET read-gcp-platform The API catalogue NOT PUBLISHED YET plan-gke-workload The API catalogue NOT PUBLISHED YET apply-gke-workload-plan The API catalogue NOT PUBLISHED YET plan-infrastructure-change The API catalogue NOT PUBLISHED YET apply-infrastructure-change The API catalogue NOT PUBLISHED YET rea"
+ },
+ {
+  "at": "112.0 s",
+  "what": "a tile hovered",
+  "v": null
+ },
+ {
+  "at": "194.3 s",
+  "what": "OpenTofu",
+  "v": "OpenTofu read-infrastructure-configuration is not published yet Not available yet read-infrastructure-configuration answered OPERATION_NOT_DECLARED. The configuration's files are drawn once it answers."
+ },
+ {
+  "at": "194.3 s",
+  "what": "trail",
+  "v": "Dark Light"
+ },
+ {
+  "at": "194.3 s",
+  "what": "pictures requested",
+  "v": {
+   "n": 16,
+   "failed": []
+  }
+ },
+ {
+  "at": "194.3 s",
+  "what": "responses 400 and over",
+  "v": [
+   [
+    "GET",
+    "/workspace/engineering/gcp/platform",
+    404
+   ],
+   [
+    "GET",
+    "/workspace/engineering/infrastructure/configuration",
+    404
+   ],
+   [
+    "GET",
+    "/workspace/engineering/gcp/platform",
+    404
+   ],
+   [
+    "GET",
+    "/workspace/engineering/infrastructure/configuration",
+    404
+   ]
+  ]
+ },
+ {
+  "at": "194.3 s",
+  "what": "console errors",
+  "v": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ }
+]
