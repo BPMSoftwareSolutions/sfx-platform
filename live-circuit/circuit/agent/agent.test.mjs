@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { problems } from '../contract-check.js';
 import { W, contracts, registry } from './js/data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf, clockOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed } from './js/app.js';
+import { gunzipSync } from 'node:zlib';
+import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf, clockOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, render, outputRead } from './js/app.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 
@@ -149,6 +150,44 @@ test('projects hold their conversations in the list; a row moves into one or out
   assert.equal(S.project, 'p-3');
   assert.equal(listOf(S, W).groups.items.find((/** @type {any} */ g) => g.id === 'p-3')?.current, true);
   assert.equal(listOf(S, W).current, null, 'on a project page no conversation is current');
+});
+
+test("a project's page is drawn from the list's answer: its name, the source it read, its conversations each a link; a zip sent from it is kept in it, by its digest", async () => {
+  // The design's repository scene at its end, as the list answers it then: the project holding the reading and the conversation.
+  const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
+  const sc = evidence.scenes.repository, end = sc.beats.at(-1).do.find((/** @type {any} */ x) => x.go?.project);
+  const doc = end.list, P = doc.projects.find((/** @type {any} */ p) => p.projectId === end.go.project), R = evidence.repositories[P.repository.repo];
+  holds('list', doc);
+  let S = listed(initial(null, null, 0, P.projectId), doc);
+  let V = viewHolds(S);
+  assert.equal(V.page?.id, P.projectId);
+  assert.equal(V.title, P.name);
+  assert.deepEqual(listOf(S, W).current, null, 'no conversation is current on a project page');
+  // The page asks for the reading the project holds, once, and draws the source from it.
+  const { wanted } = render(S, W);
+  assert.deepEqual(wanted, [{ as: 'repository', run: P.repository.repo }]);
+  S = outputRead(S, P.repository.repo, 'repository', R);
+  const html = view(S, W);
+  assert(html.includes(`<h1>${P.name}</h1>`), 'the project is named');
+  assert(html.includes(R.attachment.name), 'the source is the zip it read');
+  const kept = doc.conversations.filter((/** @type {any} */ c) => c.project === P.projectId);
+  assert(kept.length, 'the project holds a conversation');
+  for (const c of kept) assert.match(html, new RegExp(`href="/circuit/agent\\?conversation=${c.conversationId}" data-t="page-thread:${c.conversationId}"`), `${c.conversationId} is a link`);
+  // A conversation kept in it wears the project as a crumb, a link to its page.
+  const C = read(listed(initial(kept[0].conversationId, null, 0), doc), sc.final[kept[0].conversationId]);
+  assert.equal(viewHolds(C).crumb?.id, P.projectId);
+  assert.match(view(C, W), new RegExp(`class="wb-crumb ca-crumb wb-pc-${P.color}" href="/circuit/agent\\?project=${P.projectId}"`));
+  // A zip attached on the page is kept first, then read into circuits by its name and digest, never its bytes, the conversation kept in the project.
+  const zip = { name: R.attachment.name, digest: R.attachment.digest, size: R.attachment.bytes, type: null };
+  let Z = step(listed(initial(null, null, 0, P.projectId), doc), { attach: zip }, W).S;
+  Z = step(Z, { form: { prompt: 'Read it' } }, W).S;
+  const r = step(Z, { send: 'turn', messageId: 'm-1' }, W);
+  const reader = W.commands.commands.find((/** @type {any} */ c) => c.reads?.includes('.zip')).id;
+  assert.deepEqual(r.send?.map((/** @type {any} */ x) => x.command), ['keep-agent-attachment', reader]);
+  assert.deepEqual(r.send?.[1].request, { conversationId: null, messageId: 'm-1', text: 'Read it', file: { name: zip.name, digest: zip.digest }, project: P.projectId });
+  // The page adds a file's bytes only to the attachment it keeps and to a code file read whole.
+  const page = await readFile(new URL('js/page.js', import.meta.url), 'utf8');
+  assert(!page.includes(reader), 'the page never sends a zip\'s bytes with its reading');
 });
 
 test('the stream: a line lands once and in order of its second, a turn keeps its lines, the queue stands as sent, the list follows', () => {

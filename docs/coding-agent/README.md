@@ -77,7 +77,67 @@ capabilities. The work follows the integration plan's order. This section is kep
 The needs the request had not read were read on 2026-12-10, from generation 38 and the estate database. None of them
 is built.
 
-**Next:** step 3, the new screens.
+**Step 3, the new screens.** Built on 2026-12-10, in `6c55371`, `9e625db` and `770a30c`.
+
+- **Projects in the shell's list.** The list read answers the person's projects. The page hands them to the shell as
+  the list's groups (`shell.list({ items, groups, current, said })`). The `pp-list` block draws them above the
+  conversations that are in no project, the same in both apps:
+  - each project folds open on its conversations, links to its page at `?project=<id>` and shows its count;
+  - *New project* opens the naming form. *Create* sends `arrange-agent-conversation` with the name and the next
+    colour, and the project the run made opens its page;
+  - each conversation's menu moves it into a project, out of its own, or into a new one, each through
+    `arrange-agent-conversation`.
+
+  What a menu, the add or the form asks goes back to the page whole, as the list's command (`pp-list-do`). The shell
+  decides nothing about it. The navigation names only the groups' glyph and address key (`list.groups`). These
+  projects are not the shell's Projects place, and share no data with it.
+- **A project's page** (`/circuit/agent?project=<id>`):
+  - its folder and name;
+  - the source it read: the zip, its files and size, the circuits read from it, and the stack;
+  - the circuit group at the revision it holds;
+  - its conversations, each a link.
+
+  A message sent from the page starts a conversation kept in the project. A conversation kept in a project shows the
+  project as a crumb before its title.
+- **The repository's lines** (`agent/js/repo.js`):
+  - the files and the entry points;
+  - what each profile read by rule, and the coverage;
+  - the group;
+  - the checks of every circuit beside the code;
+  - the rule learned.
+
+  Each line is drawn from the reading it names (`object.repo`), read once through `/workspace/runs/{id}/output` when
+  the line is opened or shown. The group's programs are read from the runs the reading names.
+- **The group** (`agent/js/group.js`): every circuit the revision pins is one of Maintenance's estate chips, and each
+  call between them is an arrow. It is drawn at rest, and lit as the live run reaches each chip. Nothing is faded. A
+  chip opens its circuit below.
+- **Reuse's lines** (`agent/js/reuse.js`):
+  - the module graph;
+  - each member's verdict and effects;
+  - the functions replaced, as they were and as they are, with the pins file the agent added;
+  - the tests run again;
+  - the pull request proposed.
+
+  A file's text is drawn as written: a JSON file of pins is its own text, never a quoted string.
+- **The look:** `agent.css` restates the design's rules for each of these, value for value. The shell draws the
+  groups and menus in its own tokens (`shell.css`).
+- **A resumed stream** counts a status it brought as a recovered update, as it counts a line. A steer or a queued
+  message keeps the count, and only a new turn starts it again.
+- **Tests 2, 5 and 6:**
+  - `repository.test.mjs` and `reuse.test.mjs` pass, 4 tests each.
+  - `shell.test.mjs` (36) and `shell-parity.test.mjs` pass. The list's groups move no recorded cell.
+  - `scenes.test.mjs` replays the 13 scenes with their details open and closed: 21 of 26 pass. Every closed play
+    passes, and the project, repository, reuse, resilience and four code scenes pass at every beat.
+  - Five open plays stay red until aligned, each at a relation of an object the page draws only by its declaration:
+    - blocked: a claim's first fact;
+    - correction: an edit's revisions;
+    - dividend: a mended step's change;
+    - pickup: an edit's pointer;
+    - question: a lease's evidence.
+
+    Each waits on `read-declaration` (step 5) and on the destinations (step 6).
+
+**Next:** the walk of step 3 in an inspection browser, then step 4, the Consumers view (decision 14).
 
 1. **A place of the one shell**, *Coding agent*, at `/circuit/agent` and `/circuit/agent?conversation=<id>`, in
    both apps. Explorer stays the home.
@@ -341,7 +401,13 @@ not draw them yet.
 - `workbench/run-circuits.test.mjs`, over the retained run 321bffd5: a run that ended drawn whole; a run that still works
   drawn from its events cut where a stream could stop, nothing until it reached a capability, then each it reached in
   order; an execution that returned nothing yet drawn working; one cache across drawings, each circuit read once.
-- `agent/agent.test.mjs`, 23 tests. They cover:
+- `agent/agent.test.mjs`, 26 tests. They cover:
+  - the list's projects, each holding its conversations, a conversation's menu moving it into one or out of its own,
+    and a project named and made by its run, then opened;
+  - a project's page drawn from the list's answer: its name, its source read once from the reading it holds, its
+    conversations each a link, and the crumb a conversation kept in it wears;
+  - a zip sent from a project's page: kept first, then read into circuits by its name and digest, never its bytes,
+    the conversation kept in the project;
   - the stream reader handing on each event with its ID and the reconnection time a stream names before it closes,
     each event holding the stream's contract, the page resuming after `live`;
   - a turn's run opening onto its circuits: read only when opened and once, drawn as each circuit is read, a chip
@@ -362,8 +428,23 @@ not draw them yet.
 
   The conversations in these tests are built from the conversation contract inside the test. The page ships none.
 - `shell.test.mjs`: the agent page draws the shell and its list, with no bar, side panel or theme of its own. Every
-  place is served at its address in the web app.
-- `shell-parity.test.mjs`: both recordings, 161 cells each.
+  place is served at its address in the web app. The list block holds its contract with its groups, menus and naming
+  form.
+- `shell-parity.test.mjs`: both recordings, 198 cells each.
+- `agent/repository.test.mjs`, 4 tests, over the repository and reuse scenes:
+  - each reading holding its contract, every repository line naming a kept reading;
+  - each output read once, only when a line about it is opened or shown;
+  - every repository line opened three levels down, with nothing undefined and every block in a declared language;
+  - each group drawing one chip per program its revision pins and one arrow per call between them, nothing faded.
+- `agent/reuse.test.mjs`, 4 tests, over the reuse scene:
+  - each proposal holding its contract, a line of every reuse kind, each naming a kept reading and proposal;
+  - nothing read with every line closed, each output read once as a line about it is opened;
+  - every reuse line opened three levels down, with nothing undefined and every block in a declared language;
+  - a change drawn per function replaced, and the pins file drawn as written.
+- `agent/scenes.test.mjs`, 26 tests: each of the design's 13 scenes replayed on the page's own `step` and `apply`,
+  with its details open and with them closed, its outputs answered from the kept evidence and each read once. After
+  every beat it holds the facts the design pins: turns, entries, open lines, the live line, latest, queued, the draft,
+  the link, away, working and the revisions. A screen that says *undefined* or *NaN* outside a code block fails.
 - `agent/syntax.test.mjs`, 7 tests:
   - the seven profiles, adopted at one revision, no two sharing an extension or a fence, every grammar compiling;
   - each language's tokens giving back its text exactly;
@@ -386,7 +467,8 @@ It replaced `design/code-scenes.json.gz`, the four code scenes at `d78f9548`, on
 again at `b7a9d7ba`. It is test-only evidence: the tests read it, and an inspection browser may answer from it. The
 page ships none of it.
 
-Not yet built: the design's conversation scenes replayed against the page's step, as Maintenance's are.
+Five of the scenes' open plays stay red until `read-declaration` and the destinations are built (see
+[Adopted at b7a9d7ba](#adopted-at-b7a9d7ba-2026-12-10), step 3).
 
 ## Verification
 

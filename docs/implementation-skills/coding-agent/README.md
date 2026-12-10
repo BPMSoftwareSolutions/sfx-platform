@@ -3,9 +3,10 @@
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its rows
 *The coding agent* and *One shell*.
 
-The coding agent is a place of the one shell, *Coding agent*, at `/circuit/agent` (a new conversation) and
-`/circuit/agent?conversation=<id>`. It is the same in the browser and the desktop app. One conversation with
-SideFX's agent fills the page, and the shell lists the person's conversations beside the rail.
+The coding agent is a place of the one shell, *Coding agent*, at `/circuit/agent` (a new conversation),
+`/circuit/agent?conversation=<id>` and `/circuit/agent?project=<id>` (a project's page). It is the same in the
+browser and the desktop app. One conversation with SideFX's agent fills the page, and the shell lists the person's
+projects and conversations beside the rail.
 
 Its look and logic are the sfx-website design `designs/coding-agent`. The design is a reference only: platform work
 never changes sfx-website. Everything the page draws is sfx-platform's own source.
@@ -60,6 +61,10 @@ sfx-api operation.
     - one command (`step`), which names the commands to admit in `send`;
     - what is drawn (`viewOf`, `listOf`, `view`);
     - the keys (`keyCmd`) and Export (`transcriptOf`).
+  - `js/parts.js` holds the small drawing parts every line shares (a relation, a list, a guide). `js/repo.js`
+    draws a repository's lines, `js/group.js` its circuit group, and `js/reuse.js` reuse's lines.
+  - `render` in `js/app.js` draws the screen and collects, as it draws, every output a line opened or shown needs
+    and the page has not asked for (`wanted`).
   - `js/page.js` is the controller. It mounts the shell and the surface before any read. It reads, follows the
     stream and admits on the person's word through Maintenance's `started` and `hostAdmissionOf`. It draws with
     Maintenance's `morph` and keeps the screen per device.
@@ -106,9 +111,29 @@ sfx-api operation.
   - The engine loads only when a program is first read.
   - A program's circuit is never faded: `lit: false`, and `agent.css` keeps a selection's other parts at full
     strength.
+- **A repository** (a zip read into circuits): a line whose object is a repository kind (`repo`, `entries`,
+  `coverage`, `group`, `rule`, `checks`) names, in `object.repo`, the run whose output is the reading
+  (`contracts/repository.schema.json`). The page reads it once, when such a line is opened or shown, and reads the
+  group's programs from the runs the reading names. `js/repo.js` draws each kind. `js/group.js` draws the group:
+  every circuit a revision pins as one of Maintenance's estate chips, each call between them an arrow, lit as a live
+  run reaches each, nothing faded.
+- **Reuse** (a codebase's functions made capabilities): a line whose object is a reuse kind (`graph`, `members`,
+  `replace`, `tests`, `proposal`) names the reading, and the proposal in `object.proposal`
+  (`contracts/proposal.schema.json`). `js/reuse.js` draws the module graph, each member's verdict and effects, each
+  function as it was and as it is, the tests run again and the pull request. Code is replaced only on the person's
+  word, as a pull request where the code lives. A file's text is drawn as written (`textOf`), never as a quoted
+  string.
+- **Projects:** the list read answers the person's projects, and each conversation names the one it is kept in.
+  `arrange-agent-conversation` makes a project (its name, and the next of `look.json`'s colours) and moves a
+  conversation into one or out. The project the run made opens its page. A project's page draws its name, the source
+  it read, its circuit group and its conversations. A message sent from it starts a conversation kept in it. These
+  projects are not the shell's Projects place, and share no data with it.
 - **The shell's list:** the place's `list` in `shell/data/navigation.json`, drawn by the `pp-list` block. The page
-  hands the shell its items and what it said of its read with `shell.list({ items, current, said })`. A page never
-  draws a list or side panel of its own.
+  hands the shell its items, its groups (the projects) and what it said of its read with
+  `shell.list({ items, groups, current, said })`. Each item carries its menu, and the groups carry the naming form.
+  The shell sends what a menu, an add or the form asks back to the page whole, as a `pp-list-do` event on the
+  document. The page takes it as one command. The navigation holds only the groups' glyph and address key
+  (`list.groups`); every word is the page's. A page never draws a list or side panel of its own.
 - **The reads, in both apps:** `clients/api/workspace.mjs` passes `/workspace/conversations`,
   `/workspace/conversations/{id}` and `/workspace/conversations/events` to the API host's routes:
   `/sfx/v1/conversations`, `/sfx/v1/conversations/{id}` and `/sfx/v1/conversation-events`, a route of its own
@@ -133,10 +158,11 @@ sfx-api operation.
   extension and a fence no other profile has. `syntax.test.mjs` compiles every grammar and holds every role to a
   palette colour in both themes. A code file the composer takes is in `surface.json` `composer.accept`.
 - **What a program says:** change `contracts/program.schema.json` with the catalogue's command contract once it is
-  published, then `js/program.js`. `program.test.mjs` opens every program line three levels down.
+  published, then `js/program.js`. `program.test.mjs` opens every program line three levels down, and
+  `repository.test.mjs` and `reuse.test.mjs` every repository and reuse line.
 - **The look:** re-copy from the design value for value, and inspect both themes and 390 px wide.
 - **A shell change** (the list, the place): record both apps with `tools/live-circuit/parity-record.mjs`. The agent
-  page is one of the five pages the parity check observes.
+  page is one of the six pages the parity check observes.
 - **Serving:** the page's files are listed in `web-assets.mjs` from its registry, prepared by
   `deploy/frontend/prepare.mjs` and checked by `deploy/frontend/build.sh`. The desktop serves the same list.
 
@@ -149,6 +175,10 @@ sfx-api operation.
   - each scene's opening reads, its beats as the person's actions and the stream's events, the facts the design pins
     after each beat, and its end played with every detail closed;
   - `code`: the four code scenes (Node, Python, C#, Java), each by its program's run and its conversation.
+
+  `scenes.test.mjs` replays every scene on the page's own `step` and `apply`, with its details open and closed,
+  and holds the facts the design pins after each beat. A scene whose beats open a relation the page cannot draw yet
+  stays red until it is aligned; never pin today's screen as the expected one.
 
   The tests read it. An inspection browser may answer `/workspace/conversations`, `/workspace/conversations/{id}` and
   `/workspace/runs/{id}/output` from it by route interception. The page ships none of it.
