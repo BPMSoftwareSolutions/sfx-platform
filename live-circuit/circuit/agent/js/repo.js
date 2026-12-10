@@ -36,13 +36,27 @@ const linesIn = (text) => text.split('\n').length - (text.endsWith('\n') ? 1 : 0
  * @param {any} ctx @param {any} R @param {number} n
  */
 export function programsAt(ctx, R, n) {
-  const runs = runsOf(R, n), Ps = /** @type {Record<string, any>} */ ({});
+  const pins = revisionAt(R, n)?.programs ?? {}, Ps = /** @type {Record<string, any>} */ ({});
   let all = true;
-  for (const id of R.programs) { const P = runs[id] ? ctx.read('program', runs[id]) : null; if (P) Ps[id] = P; else all = false; }
+  for (const id of R.programs) {
+    const pin = pins[id], P = pin?.run ? ctx.read('program', pin.run) : null;
+    if (P && matchesPin(P, id, pin.revision)) Ps[id] = P;
+    else all = false;
+  }
   return all ? Ps : null;
 }
+/** @param {any} P @param {string} id @param {number} n */
+const matchesPin = (P, id, n) => P.programId === id && P.built.revisions[n] && P.revisions.some((/** @type {any} */ r) => r.n === n);
 /** What a part says while the programs of a revision are read: the first not read yet. @param {any} ctx @param {any} R @param {number} n */
-const programsWait = (ctx, R, n) => { const runs = runsOf(R, n); return ctx.wait(Object.values(runs).find((run) => !ctx.read('program', run)) ?? ''); };
+export const programsWait = (ctx, R, n) => {
+  const pins = revisionAt(R, n)?.programs ?? {};
+  for (const id of R.programs) {
+    const pin = pins[id], P = pin?.run ? ctx.read('program', pin.run) : null;
+    if (pin?.run && !P) return ctx.wait(pin.run);
+    if (!P || !matchesPin(P, id, pin.revision)) return { body: p(ctx.W.surface.inspect.missingPin), more: [] };
+  }
+  return ctx.wait('');
+};
 
 /** Every example of every circuit of the group at a revision, beside the code. @param {any} R @param {number} n @param {Record<string, any>} Ps */
 function checksOf(R, n, Ps) {
@@ -75,6 +89,7 @@ export function repoNode(o, ctx) {
   const R = ctx.read('repository', o.repo);
   if (!R) return ctx.wait(o.repo);
   const W = ctx.W.surface.repo, T = ctx.W.transform, n = revisionOf(R, o), r = revisionAt(R, n);
+  if (!r) return { body: p(fill(ctx.W.surface.inspect.missingRevision, { n })), more: [] };
   const file = (/** @type {string} */ path, /** @type {number[]} */ span) => fileView(ctx, R, path, span);
   switch (o.kind) {
     case 'repo': {

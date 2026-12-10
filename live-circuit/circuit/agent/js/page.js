@@ -102,7 +102,8 @@ let shownSubject = /** @type {string | null} */ (null);
 let saving = 0;
 function draw() {
   const view$ = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
-  const anchorEl = !S.screen.follow && S.screen.anchor ? root.querySelector(`[data-t="d:${CSS.escape(S.screen.anchor)}"]`) : null;
+  const anchor = !S.screen.follow && S.screen.anchor ? `[data-t="d:${CSS.escape(S.screen.anchor)}"]` : null;
+  const anchorEl = anchor ? root.querySelector(anchor) : null;
   const before = anchorEl?.getBoundingClientRect().top ?? null;
   const drawn = render(S, cm ? { ...W, cm } : W);
   morph(root, drawn.html);
@@ -114,7 +115,11 @@ function draw() {
     const onPage = v.closest('[data-wb-route]')?.getAttribute('data-wb-route') === 'project' ? S.project : '';
     if (onPage) { if (onPage !== shownPage) v.scrollTop = 0; }
     else if (S.screen.follow) v.scrollTop = v.scrollHeight;
-    else if (anchorEl && before != null && root.contains(anchorEl)) v.scrollTop += anchorEl.getBoundingClientRect().top - before;
+    else if (anchor) {
+      // On return the conversation (and sometimes a nested output) arrives after the frame.
+      const line = v.querySelector(anchor);
+      if (line) v.scrollTop += line.getBoundingClientRect().top - (before ?? v.getBoundingClientRect().top);
+    }
     shownPage = onPage;
     if (v !== view$) v.addEventListener('scroll', onScroll, { passive: true });
   }
@@ -278,6 +283,8 @@ async function fetched(path) {
   return r.body;
 }
 
+// Navigation can leave before the debounced save, including a link opened from a line.
+window.addEventListener('pagehide', () => { clearTimeout(saving); keep(); });
 function keep() {
   const s = S.screen;
   try { localStorage.setItem(kept(S.at, S.project), JSON.stringify({ open: s.open, anchor: s.anchor, follow: s.follow, draft: s.draft })); } catch { /* the device keeps nothing more */ }

@@ -84,6 +84,7 @@ export function reuseNode(o, ctx) {
   const R = ctx.read('repository', o.repo);
   if (!R) return ctx.wait(o.repo);
   const T = ctx.W.transform, W = ctx.W.surface.reuse, n = revisionOf(R, o), r = revisionAt(R, n);
+  if (!r) return { body: p(fill(ctx.W.surface.inspect.missingRevision, { n })), more: [] };
   const file = (/** @type {string} */ path, /** @type {number[]} */ span) => fileView(ctx, R, path, span);
   const tests = r.tests ?? R.tests;
   switch (o.kind) {

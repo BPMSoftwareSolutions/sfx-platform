@@ -463,7 +463,7 @@
     "read-declaration"
    ],
    "template": "answer-from-capability",
-   "target": "read-declared-capability-document",
+   "target": "sql-database-reader",
    "domain": "authoring",
    "method": "GET",
    "path": "/declarations/{digest}",
@@ -471,15 +471,14 @@
     "user",
     "machine"
    ],
-   "about": "Opens a declaration by its digest, so a line that pinned one still opens onto what it showed after later edits.",
+   "about": "Opens a declaration by its digest, so a line that pinned one still opens onto what it showed after later edits: the estate keeps every generation of a declared object under its digest, read through sql-database-reader.",
    "fixtures": [
     {
      "from": "pickup#edit-open",
      "input": {
-      "capabilityId": "assess-pickup-availability",
-      "revision": 1
+      "digest": "sha256:d96155d3b9e57e164f6d7918544fa4db22faafc1fcf0c79681e8c385cdc63a4e"
      },
-     "outcome": "RETURNED"
+     "outcome": "NOT_FOUND"
     }
    ]
   },

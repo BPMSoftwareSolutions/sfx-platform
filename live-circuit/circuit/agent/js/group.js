@@ -19,8 +19,8 @@ import { esc, fill } from './parts.js';
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
 
-/** The reading at a revision, else the last. @param {any} R @param {number} n */
-export const revisionAt = (R, n) => R.revisions.find((/** @type {any} */ r) => r.n === n) ?? R.revisions.at(-1);
+/** Only the reading at the named revision. @param {any} R @param {number} n */
+export const revisionAt = (R, n) => R.revisions.find((/** @type {any} */ r) => r.n === n);
 /** The revision of each program a repository's revision pins. @param {any} R @param {number} n */
 export const pinsOf = (R, n) => Object.fromEntries(Object.entries(revisionAt(R, n).programs).map(([id, x]) => [id, /** @type {any} */ (x).revision]));
 /** The run each program a repository's revision pins is read from. @param {any} R @param {number} n */

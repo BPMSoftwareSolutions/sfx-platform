@@ -39,7 +39,7 @@
 import { wordsOf } from './syntax.js';
 import { esc, icon, fill, guide, said as saidHtml } from './parts.js';
 import { PROGRAM_KINDS, programNode, withProgram } from './program.js';
-import { REPO_KINDS, repoNode, programsAt } from './repo.js';
+import { REPO_KINDS, repoNode, programsAt, programsWait } from './repo.js';
 import { REUSE_KINDS, reuseNode } from './reuse.js';
 import { groupSvg, revisionAt } from './group.js';
 
@@ -648,6 +648,9 @@ function objectNode(ctx, o) {
   if (PROGRAM_KINDS.has(o.kind) && o.program) {
     const P = ctx.read('program', o.program);
     if (!P) return ctx.wait(o.program);
+    if (o.revision != null && !P.revisions.some((/** @type {any} */ r) => r.n === o.revision)) {
+      return { body: saidHtml(fill(ctx.W.surface.inspect.missingRevision, { n: o.revision })), more: [] };
+    }
     if (!ctx.cm) return { body: saidHtml(ctx.W.surface.program.reading), more: [] };
     return programNode(o, withProgram(ctx, P)) ?? { body: `<p class="ca-p ca-quiet">${esc(ctx.W.surface.inspect.nothing)}</p>`, more: [] };
   }
@@ -793,12 +796,16 @@ function projectPage(S, W, V, wanted) {
     : P.repo ? ctx.wait(P.repo).body
       : `<div class="wb-empty ca-proj-none">${icon('archive', 'wb-i-sm')}<p><b>${esc(Pw.noSource)}</b><span>${esc(Pw.noSourceText)}</span></p></div>`;
   let group = '';
-  if (R && P.revision != null) {
-    const r = revisionAt(R, P.revision), Ps = programsAt(ctx, R, P.revision);
+  const r = R && P.revision != null ? revisionAt(R, P.revision) : null;
+  if (r) {
+    const Ps = programsAt(ctx, R, P.revision);
     const profiles = r.authorities.map((/** @type {any} */ a) => guide(a.glyph, fill(Pw.profile, { word: a.word, revision: a.version }), fill(Pw.profileSub, { rules: a.rules }).trim())).join('');
-    const drawn = Ps && ctx.cm ? `<div class="ca-bp ca-group-wrap ca-proj-group wb-surface">${groupSvg(ctx, R, P.revision, Ps)}</div>` : saidHtml(Pw.reading);
+    const drawn = Ps && ctx.cm ? `<div class="ca-bp ca-group-wrap ca-proj-group wb-surface">${groupSvg(ctx, R, P.revision, Ps)}</div>` : programsWait(ctx, R, P.revision).body;
     group = `<div class="wb-section-h"><h2>${esc(Pw.group)}</h2><span class="ca-guides">${profiles}</span><span class="wb-muted">${esc(fill(Pw.groupSub, { n: P.revision, rule: r.byRule, total: r.total, percent: r.percent }))}</span></div>${drawn}`;
-  } else if (P.repo) group = `<div class="wb-section-h"><h2>${esc(Pw.group)}</h2></div>${saidHtml(Pw.reading)}`;
+  } else if (P.repo && S.outputs[P.repo]?.state !== 'refused') {
+    const message = R && P.revision != null ? fill(W.surface.inspect.missingRevision, { n: P.revision }) : Pw.reading;
+    group = `<div class="wb-section-h"><h2>${esc(Pw.group)}</h2></div>${saidHtml(message)}`;
+  }
   const convs = P.conversations.length
     ? `<div class="wb-conv-list">${P.conversations.map((/** @type {any} */ x) => `<a class="wb-conv-item ca-conv-item" href="${esc(conversationHref(x.id))}" data-t="page-thread:${esc(x.id)}">${icon('chat', 'wb-i-sm')}<span class="ca-conv-item-t">${esc(x.title)}</span>${x.working ? workingMark(W) : ''}${icon('arrow-right', 'wb-i-xs')}</a>`).join('')}</div>`
     : `<div class="wb-empty ca-proj-none">${icon('folder-move', 'wb-i-sm')}<p><b>${esc(Pw.empty)}</b><span>${esc(Pw.emptyText)}</span></p></div>`;

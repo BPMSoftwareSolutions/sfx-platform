@@ -16,7 +16,7 @@ import { routeOf, lightsOf } from '../workbench/js/lights.js';
 import { engineOf } from './js/program.js';
 import { REPO_KINDS } from './js/repo.js';
 import { revisionAt, runsOf, bindingsOf } from './js/group.js';
-import { initial, read, listed, step, render, outputRead } from './js/app.js';
+import { initial, read, listed, step, render, outputRead, outputFailed } from './js/app.js';
 
 const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
 const css = await readFile(new URL('../agent.css', import.meta.url), 'utf8');
@@ -26,6 +26,30 @@ const DOCS = /** @type {Record<string, Record<string, any>>} */ ({ program: evid
 const CONTRACT = /** @type {Record<string, string>} */ ({ program: 'contracts/program.schema.json', repository: 'contracts/repository.schema.json', 'code-run': 'contracts/code-run.schema.json', proposal: 'contracts/proposal.schema.json' });
 /** The scenes whose conversation reads a repository, each at its end. */
 const SCENES = ['repository', 'reuse'];
+
+test('a project reports failed reads, retries only the failed program and never substitutes another revision', () => {
+  const visit = evidence.scenes.project.beats.flatMap((/** @type {any} */ b) => b.do).findLast((/** @type {any} */ x) => x.go?.project);
+  const { repo, revision } = visit.list.projects.find((/** @type {any} */ p) => p.projectId === visit.go.project).repository;
+  const R = evidence.repositories[repo], start = listed(initial(null, null, 0, visit.go.project), visit.list);
+  const refused = render(outputFailed(start, repo, 'repository', 'READ_FAILED'), WX).html;
+  assert.match(refused, /READ_FAILED/);
+  assert(!refused.includes(W.surface.projects.reading));
+  const missing = render(outputRead(start, repo, 'repository', { ...R, revisions: R.revisions.filter((/** @type {any} */ r) => r.n !== revision) }), WX);
+  assert.match(missing.html, /does not include revision/);
+  assert.deepEqual(missing.wanted, []);
+  let S = outputRead(start, repo, 'repository', R);
+  const [first, ...rest] = render(S, WX).wanted;
+  for (const w of rest) S = outputRead(S, w.run, w.as, evidence.programs[w.run]);
+  S = outputFailed(S, first.run, first.as, 'PROGRAM_FAILED');
+  const failed = render(S, WX).html;
+  assert.match(failed, /PROGRAM_FAILED/);
+  assert(failed.includes(`data-t="reread:${first.run}"`));
+  S = step(S, { reread: first.run }, WX).S;
+  assert.deepEqual(render(S, WX).wanted, [first]);
+  const wrong = outputRead(S, first.run, first.as, evidence.programs[rest[0].run]);
+  assert(render(wrong, WX).html.includes(W.surface.inspect.missingPin));
+  assert.match(render(outputRead(S, first.run, first.as, evidence.programs[first.run]), WX).html, /<g class="chip /);
+});
 const convOf = (/** @type {string} */ name) => /** @type {any} */ (Object.values(evidence.scenes[name].final)[0]);
 
 /** The screen's own words, its code blocks left out: a block says what its source says. @param {string} html */

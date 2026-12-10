@@ -87,6 +87,8 @@
   "run": "The run it rests on",
   "openRun": "Open run {run} in Explorer",
   "declaration": "The declaration at r{n}",
+  "missingRevision": "The reading does not include revision {n}.",
+  "missingPin": "The group cannot be drawn because a program or its pinned revision is missing or does not match.",
   "members": "{n} of them",
   "nothing": "This line names nothing to open.",
   "reading": "Reading what it names…",

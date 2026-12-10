@@ -308,6 +308,8 @@
     "run",
     "openRun",
     "declaration",
+    "missingRevision",
+    "missingPin",
     "members",
     "nothing",
     "reading",
@@ -319,6 +321,8 @@
     "notYet"
    ],
    "properties": {
+    "missingRevision": { "$ref": "#/$defs/words" },
+    "missingPin": { "$ref": "#/$defs/words" },
     "object": {
      "$ref": "#/$defs/words"
     },
