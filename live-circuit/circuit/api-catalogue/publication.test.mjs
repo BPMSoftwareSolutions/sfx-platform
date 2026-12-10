@@ -46,7 +46,12 @@ test('the form reproduces all four SQL reads and the operator read, including cl
       telemetry: op.telemetry, output: op.resolves.outputContractId, path: op.path, method: op.method,
       routeInput: JSON.stringify(op.input), ports: JSON.stringify(ports) });
   }
-  const payload = publicationOf(restoreChanges(initial(D, {}), JSON.parse(JSON.stringify(savedChanges(S)))), D);
+  // Upgrade a tab saved before shared behavior moved to the command declarations.
+  const old = { ...JSON.parse(JSON.stringify(savedChanges(S))), found: ['checkpoints'] };
+  const restored = restoreChanges(initial(D, {}), old);
+  assert.deepEqual(restored.found, []);
+  assert(!Object.hasOwn(savedChanges(restored), 'found'));
+  const payload = publicationOf(restored, D);
   assert.equal(payload.previousCatalogDigest, D.active.catalogDigest);
   assert.deepEqual(payload.capabilities, documents.map(({ document }, i) => ({ document, fixtures: entries[i].fixtures })));
   assert.deepEqual(payload.operations, operations);

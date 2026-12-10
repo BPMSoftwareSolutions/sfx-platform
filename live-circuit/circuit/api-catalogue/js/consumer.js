@@ -374,14 +374,14 @@ export function consumerLensOf(S, D) {
     }
     if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: T.seen.sub, pop: n.seen.join('\n') }));
     if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
-    if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D.languages, m.kind === 'foundation' ? m.addition : m.declaration)}</div>`;
+    if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? (D.liveCatalogue ? W.editor.foundation.behavior : W.editor.foundation.addition) : W.editor.author.declaration)}</span>${codeOf(D.languages, m.kind === 'foundation' ? m.addition : m.declaration)}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
     if (D.liveCatalogue && m.kind === 'foundation') {
       const F = W.editor.foundation, evidence = foundationEvidence(D, m);
       const source = evidence.run ? '<a href="/circuit/explorer?run=' + encodeURIComponent(evidence.run) + '">' +
         esc(fill(F.observed, { run: evidence.run })) + '</a>' : esc(F.unverified);
       const results = m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) =>
-        '<li>' + esc(f.from + ' → ' + f.outcome + ' · ' + (evidence.matches[i] ? F.matched : F.pending)) + '</li>').join('');
+        '<li>' + esc((f.observation?.command ?? m.commands[0]) + ' · ' + f.from + ' → ' + f.outcome + ' · ' + (evidence.matches[i] ? F.matched : F.pending)) + '</li>').join('');
       extra = '<p class="ed-note">' + esc(fill(F.coverage, evidence)) + '</p><p class="ed-note">' + source
         + '</p><ul>' + results + '</ul><p class="ed-note">' + esc(F.declare) + '</p>' + extra;
       for (const id of m.commands) {

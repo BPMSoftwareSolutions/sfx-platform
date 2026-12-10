@@ -264,3 +264,22 @@ test('as staging answered them: the active catalogue, the inventories and the es
     }
   }
 });
+
+test('Consumers prepares the fixed estate search as editable catalogue steps and preserves the route at publication', async () => {
+  const { declaration } = await import('../../../docs/coding-agent/search-catalogue/form.mjs');
+  const C = A.consumers['coding-agent'], m = makeFor(C, 'search-catalogue');
+  assert.deepEqual(m.declarationForm, declaration);
+  const D = live(published(), [...estateIds], {});
+  const S = step(initial(D, { consumer: C.id }), { make: m.id }, D);
+  assert.equal(S.form.template, 'ports');
+  assert.deepEqual(JSON.parse(S.form.ports), declaration.ports);
+  const T = step(step(S, { form: answerForm(m) }, D), { commit: true }, D);
+  const payload = publicationOf(T, D);
+  const route = payload.operations.find((/** @type {any} */ o) => o.path === '/catalogue/search');
+  assert.deepEqual(route.input, { text: '$query.text', kinds: '$query.kinds', offset: '$query.offset' });
+  assert.equal(route.method, 'GET');
+  const command = payload.capabilities.find((/** @type {any} */ c) => c.document.capabilityId === m.id);
+  assert(JSON.stringify(command.document).includes('model.estate_capability'));
+  assert(!JSON.stringify(command.document).includes('search-provider-registry'));
+  assert(!Object.hasOwn(payload, 'foundations'));
+});

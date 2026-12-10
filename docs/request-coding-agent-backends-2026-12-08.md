@@ -277,7 +277,7 @@ How each kind of need is made:
 
 - **A command:** built in sfx-api's catalogue, as `read-code-into-circuit` was, then published and activated from the
   API catalogue page.
-- **A foundation:** an addition to a contract the catalogue publishes. It is made by the declarations that realize
+- **A foundation:** behavior shared across use cases. It is made by the declarations that realize
   what it adds: the catalogue's commands (a turn's pins are `send-agent-message`'s) or the estate's declarations. It is
   never made by changing the API host, its image or its publisher. The
   [product contract](sla/product-contract.md#architecture-components-and-vocabulary) states that rule (2026-12-10).
@@ -336,7 +336,7 @@ The rows marked *generation 38* were read from the active generation's manifest 
 operations:
 
 - none of `author-capability`, `read-declaration`, `search-catalogue` and `verify` is among them;
-- no foundation is carried in it.
+- shared behavior needs its own observed results. The manifest alone cannot establish it.
 
 The estate database's SQL objects were read the same day. It holds no procedure that stores an authored declaration as
 `store-declaration` names it. Its own authoring procedures (`model.declare_*`, `model.install_*_change`) are the

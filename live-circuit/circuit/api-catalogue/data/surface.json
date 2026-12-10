@@ -1983,10 +1983,10 @@
         "about": "Made and staged: publish the changes and activate them to serve it."
       },
       "open": {
-        "word": "To make",
+        "word": "Open",
         "glyph": "gap",
         "tone": "warn",
-        "about": "Nothing here makes it yet. Make it to stage it."
+        "about": "The available reads do not establish this requirement yet. Check its declarations and evidence."
       },
       "own": {
         "word": "Its own screens",
@@ -2182,6 +2182,7 @@
         "title": "{word}: an addition to {contract}",
         "note": "Staged as an addition to the contract the catalogue publishes. Publishing puts it in the next generation with its fixtures; activating that generation runs every fixture under it, and every command it holds still has to compile.",
         "addition": "The addition",
+        "behavior": "Required behavior",
         "proves": "What activation proves",
         "compiles": "Every command still compiles: {n} of {n}",
         "kernels": "Each kernel answers every fixture alike",

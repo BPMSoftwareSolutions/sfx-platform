@@ -594,6 +594,11 @@ test('live behavior opens its commands and cannot stage a manifest addition', ()
   assert.throws(() => publicationOf(S, D));
   const html = view(S, D);
   assert(!html.includes(D.surface.consumer.editor.foundation.ok));
+  assert(html.includes(D.surface.consumer.editor.foundation.unverified));
+  const catalogue = { ...D.catalogue, activation: { catalogDigest: D.active.catalogDigest, runId: 'receipt-id', passed: [] } };
+  const observed = view(S, { ...D, catalogue });
+  assert(observed.includes('/circuit/explorer?run=receipt-id'));
+  assert(observed.includes(D.surface.consumer.editor.foundation.pending));
   for (const id of m.commands) assert(targetIn(html, 'declare:' + id), id);
   const stale = step({ ...S, editor: { id: 'foundation', make: m.id } }, { commit: true }, D);
   assert.deepEqual(stale.found, []);
@@ -613,7 +618,7 @@ test('only matching observed results in the active revision satisfy the complete
   assert.equal(statusOf({}, D, m), 'served');
   assert.equal(statusOf({}, { ...D, active: earlier }, m), 'open');
   assert.equal(statusOf({}, D, { ...m, commands: [...m.commands, 'missing'] }), 'open');
-  assert.equal(statusOf({}, D, { ...m, fixtures: [...m.fixtures, { observation: { ...observation, input: {} , expected: {} } }] }), 'open');
+  assert.equal(statusOf({}, D, { ...m, fixtures: [...m.fixtures, { observation: { ...observation, input: {}, expected: {} } }] }), 'open');
   for (const patch of [{ passed: false }, { authorityRevision: 'other' }, { capabilityId: 'other' }, { outcome: null }, { failure: {} }]) {
     const fixtures = [{ ...record.output.fixtures[0], ...patch }];
     assert.deepEqual(activationEvidence(active, [{ ...record, output: { ...record.output, fixtures } }])?.passed, []);

@@ -20,9 +20,9 @@ const response = (status, body) => obj({ contractId: lit('api-response.v1'), dis
 export function estateRead(statement, fields, success, errors, unavailable) {
   const input = obj(Object.fromEntries(fields.map(key => [key, ref(key)])));
   const prepare = obj({
-  executionTarget: lit('sql-database-reader'), executionNamespace: lit(NAMESPACE), executionScenario: lit('sql-database-reader'), inputType: lit('json'),
-  dispatchRequest: obj({ dataSource: lit('sfx-estate-database'), statement: lit(statement), resultColumn: lit('value'), input }),
-});
+    executionTarget: lit('sql-database-reader'), executionNamespace: lit(NAMESPACE), executionScenario: lit('sql-database-reader'), inputType: lit('json'),
+    dispatchRequest: obj({ dataSource: lit('sfx-estate-database'), statement: lit(statement), resultColumn: lit('value'), input }),
+  });
   let result = obj({ code: lit(unavailable), message: lit(unavailable) });
   for (const [status, http, code] of errors.slice().reverse()) {
     result = when(eq(page('status'), lit(status)), response(http, lit({ error: { code } })), result);
@@ -32,8 +32,8 @@ export function estateRead(statement, fields, success, errors, unavailable) {
   const answer = let_(when(eq(page('status'), lit('OK')), response(200, body), result),
     { page: when(isKind(value, 'string'), lookup({ op: 'try-parse-json', value, stripBom: true }, lit('value')), value) });
   return [
-  { name: 'prepare', platform: 'sda-authority-transformation-port.v1', configuration: { expression: prepare } },
-  { name: 'read', platform: 'generic-capability-invocation.v1', configuration: INVOKE },
-  { name: 'answer', platform: 'sda-authority-transformation-port.v1', configuration: { expression: answer } },
-];
+    { name: 'prepare', platform: 'sda-authority-transformation-port.v1', configuration: { expression: prepare } },
+    { name: 'read', platform: 'generic-capability-invocation.v1', configuration: INVOKE },
+    { name: 'answer', platform: 'sda-authority-transformation-port.v1', configuration: { expression: answer } },
+  ];
 }

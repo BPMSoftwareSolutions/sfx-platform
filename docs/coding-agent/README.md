@@ -39,7 +39,26 @@ That conversation carried no inspection reference. A catalogue entry alone canno
 conversion, project move or repository proposal works. Verify those paths against published outputs and
 the person's authorized actions before accepting them. The inspection walks admitted no runs.
 
-**Staging recheck.** Generation 42, `sha256:1104dae37688c338c1f5e1562711ceca6fa5093d34ce45055d17a3d5779ebc42`,
+**Catalogue evidence, generation 44.** The active digest was
+`sha256:96f3e7892f8ac756485af18277d0d848e44e1bedc203e2624c3d9c827e5de040`.
+Activation run `25ee9e76-5fb2-c3fa-0a05-f63d863d8602` matched all 61 declared fixtures. None matched
+the 14 examples for the 12 shared behaviors under the current mappings. These are outstanding checks.
+The command gaps below were unchanged. Consumers shows each result, links the receipt run in Explorer
+and opens the related declarations. When a scene uses shorthand, bind its exact command input and
+expected answer in the consumer fixture before relying on the match.
+
+**Catalogue search draft.** In API catalogue → Consumers → Coding agent → search-catalogue, Make opens
+the [proposed declaration](search-catalogue/form.mjs). The estate's search-provider-registry intent in
+model 34 covers connected providers. The [new read](search-catalogue/search-catalogue.sql) ranks selected
+identifiers by exact match and matched words, returning up to 50 digests per page for read-declaration.
+The proposed GET accepts text, comma-separated kinds and a zero-based offset. Direct fixtures also accept
+a kinds array. The proposed mechanic family includes execution authorities. Verify that mapping, the
+query bindings, result order, empty results, digest inspection and the two scene answers against the estate
+before activation. Identifier matching alone cannot establish suitability for a call. The draft has no
+observed SQL results yet. After editing the statement, refresh Consumers with
+`node docs/coding-agent/search-catalogue/form.mjs --sync`. The command editor requires the actual expected answers.
+
+**Earlier staging recheck.** Generation 42, `sha256:1104dae37688c338c1f5e1562711ceca6fa5093d34ce45055d17a3d5779ebc42`,
 now lists `read-declaration`. The [publication record](../request-coding-agent-backends-2026-12-08.md)
 includes successful current and earlier revision reads. Eleven of the eighteen consumer commands are listed.
 The seven still missing are `author-capability`, `search-catalogue`, `verify`, `run-code-on-examples`,
