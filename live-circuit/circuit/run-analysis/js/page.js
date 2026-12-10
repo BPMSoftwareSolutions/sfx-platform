@@ -1,0 +1,246 @@
+// @ts-check
+/**
+ * Run analysis's page (/circuit/run-analysis), the same in the browser and the desktop app, inside the one shell (shell.js). It is the run
+ * analysis design's page controller (prototype.js), the platform's own: it draws each state with js/app.js, sends every click, keystroke
+ * and key to the one step, and makes the reads the state names.
+ *
+ * It mounts the shell and the workspace's frame before any read. Then it reads, through the workspace adapter, what the API capability
+ * catalogue's commands answer by their routes (data/commands.json `catalogue`): every read `readsOf` names and the state has not answered,
+ * two in flight, each answer held to its contract, a code the catalogue gives for a command it does not publish kept as not available yet,
+ * any other refusal kept with its code and a way to read it again. Opening, refreshing or selecting admits nothing.
+ *
+ * Its address is the active document (the place alone, ?run=, ?run=&claim=, ?claim=, ?investigation=&version=, ?package= or ?doc=), so a
+ * link or a reload reopens it; `back` is kept as the shell draws it. While the page is open its commands' keys (data/commands.json) are read
+ * before the shell's; Ctrl+K stays the shell's palette.
+ */
+import { mountShell, theme } from '../../shell.js';
+import { morph } from '../../workbench/js/morph.js';
+import { paced } from '../../workbench/js/reads.js';
+import { problems } from '../../contract-check.js';
+import { R as D, answers as answerContracts } from './data.js';
+import { initial, step, view, readsOf, activeOf, titleOf, selectCmd } from './app.js';
+import { EPOCH_MS, PER_MS } from './time.js';
+
+const C = D.commands;
+const PLACE = 'run-analysis';
+/** Now, as the state counts time: 100 ns ticks since the epoch time.js names. */
+const nowTicks = () => (Date.now() - EPOCH_MS) * PER_MS;
+
+// ------------------------------------------------------------------ the address
+
+/** What an address opens. @param {URLSearchParams} q */
+function startOf(q) {
+  const doc = q.get('doc');
+  if (doc) { try { const t = JSON.parse(doc); if (t && typeof t.kind === 'string') return { tabs: [t] }; } catch { /* an unreadable document opens all history */ } }
+  const run = q.get('run'), claim = q.get('claim');
+  if (run && claim) return { tabs: [{ kind: 'run', run }, { kind: 'claim', claim, run }], active: 0 };
+  if (run) return { tabs: [{ kind: 'run', run }] };
+  if (claim) return { tabs: [{ kind: 'claim', claim }] };
+  const pkg = q.get('package');
+  if (pkg) return { tabs: [{ kind: 'package', package: pkg }] };
+  const inv = q.get('investigation');
+  if (inv) return { tabs: [{ kind: 'explorer', scope: 'all' }], investigation: { id: inv, version: q.get('version') } };
+  return {};
+}
+/** A tab as its address names it: what reopens it, in this window or another. @param {any} x */
+function addressOf(x) {
+  const q = new URLSearchParams();
+  if (!x) return q;
+  if (x.kind === 'run') q.set('run', x.run);
+  else if (x.kind === 'claim' && x.claim) { if (x.run) q.set('run', x.run); q.set('claim', x.claim); }
+  else if (x.kind === 'package') q.set('package', String(x.package));
+  else if (x.kind === 'explorer' && x.q.grain === 'runs' && x.q.scope === 'all' && !x.q.search && !x.q.time && !x.q.where.length && !x.q.sort.length && !x.q.group && x.q.membership === 'live' && !x.q.page.after) { /* all history: the place alone */ }
+  else q.set('doc', JSON.stringify(docOf(x)));
+  return q;
+}
+/** What opens a document again. @param {any} x */
+const docOf = (x) => (x.kind === 'run' ? { kind: 'run', run: x.run, view: x.view, cursor: x.cursor } : x.kind === 'sql' ? { kind: 'sql', text: S.form[`sql:${x.id}`] ?? x.text ?? '' } : x.kind === 'explorer' ? { kind: 'explorer', scope: x.q.scope, q: x.q } : x.kind === 'object' ? { kind: 'object', object: x.object } : x.kind === 'session' ? { kind: 'session', session: x.session } : x.kind === 'compare' ? { kind: 'compare', runs: x.runs } : x.kind === 'analyze' ? { kind: 'analyze', q: x.q } : x.kind === 'newrun' ? { kind: 'newrun', source: x.source } : { kind: x.kind });
+
+const here = new URL(location.href);
+const back = here.searchParams.get('back');
+
+// ------------------------------------------------------------------ the shell, then the page's frame, before any read
+
+const shell = mountShell({ place: PLACE, subject: null, reload: () => location.reload() });
+const surface = document.createElement('div');
+surface.className = 'wb-surface ra-surface';
+surface.innerHTML = '<div class="ra-root" aria-busy="true"></div>';
+shell.page.append(surface);
+theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; });
+const root = /** @type {HTMLElement} */ (surface.querySelector('.ra-root'));
+
+/** @type {any} */
+let S = initial(D, startOf(here.searchParams), nowTicks());
+if (surface.clientWidth && surface.clientWidth < D.look.layout.narrowBelow) S = step(S, { narrow: true }, D);
+
+// ------------------------------------------------------------------ reads
+
+/** @param {string} path */
+async function call(path) {
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { accept: 'application/json' } });
+  let body = null;
+  try { body = await r.json(); } catch { /* a body that is no JSON says nothing more than its status */ }
+  return { status: r.status, body, code: body?.code ?? body?.error?.code ?? (typeof body?.error === 'string' ? body.error : null) };
+}
+const read = paced(call, 2);
+/** The reads asked and not yet answered, by key. */
+const flying = new Set();
+/**
+ * A read's answer as the state keeps it: held to its contract, or the first departure said; a command the catalogue does not publish as
+ * absent; anything else refused with its code. @param {any} r the read @param {{ status: number, body: any, code: string | null }} a
+ */
+function answerFrom(r, a) {
+  if (a.status === 200) {
+    const contract = answerContracts.get(r.id);
+    const departures = contract ? problems(contract, a.body) : [];
+    return departures.length ? { key: r.key, state: 'departs', first: departures[0], code: 'ANSWER_DEPARTS_FROM_CONTRACT' } : { key: r.key, state: 'ok', value: a.body };
+  }
+  const code = a.code ?? `HTTP_${a.status}`;
+  return { key: r.key, state: C.catalogue.absent.includes(code) ? 'absent' : 'refused', code };
+}
+/** Make every read the state names and has not answered. */
+function readAll() {
+  for (const r of readsOf(S, D)) {
+    if (S.answers[r.key] || flying.has(r.key)) continue;
+    flying.add(r.key);
+    void read(r.path)
+      .then((a) => answerFrom(r, a), () => ({ key: r.key, state: 'refused', code: 'API_UNREACHABLE' }))
+      .then((answered) => { flying.delete(r.key); act({ answered }); });
+  }
+}
+
+// ------------------------------------------------------------------ drawing
+
+let shownSubject = /** @type {string | null} */ (null);
+let shownAddress = '';
+function draw() {
+  const a = /** @type {any} */ (document.activeElement);
+  const focus = a?.dataset?.form && root.contains(a) ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
+  morph(root, view(S, D));
+  root.removeAttribute('aria-busy');
+  if (focus) {
+    const el = /** @type {HTMLInputElement | null} */ (root.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
+    if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch { /* no caret */ } }
+  }
+  const t = activeOf(S);
+  const subject = t ? titleOf(D, t) : null;
+  if (subject !== shownSubject) { shownSubject = subject; shell.update({ subject }); }
+  // The address is the active document, so a link or a reload reopens it.
+  const q = addressOf(t);
+  if (back) q.set('back', back);
+  const address = `${location.pathname}${q.size ? `?${q}` : ''}`;
+  if (address !== shownAddress) { shownAddress = address; if (address !== `${location.pathname}${location.search}`) history.replaceState(null, '', address); }
+}
+
+/** One command, as a click, a key or an answer sends it; then what the page carries out, and the reads the new state names. @param {any} c */
+function act(c) {
+  if (!c) return;
+  const was = S;
+  S = step(S, c, D);
+  for (const fx of S.fx) carry(fx);
+  if (c.detach) {
+    const x = S.tabs.find((/** @type {any} */ y) => y.id === c.detach);
+    if (x?.detached) { const q = addressOf(x); if (back) q.set('back', back); window.open(`${location.pathname}${q.size ? `?${q}` : ''}`, `ra-${x.id}`); }
+  }
+  draw();
+  if (was.active !== S.active) root.querySelector('.main')?.scrollTo({ top: 0 });
+  readAll();
+}
+/** What a step asks the page to carry out: a value copied whole, a file written. @param {any} fx */
+function carry(fx) {
+  if (fx.copy != null) void navigator.clipboard?.writeText(String(fx.copy)).catch(() => {});
+  if (fx.download) {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([fx.download.text], { type: fx.download.type })), download: fx.download.name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+}
+
+// ------------------------------------------------------------------ the splitters
+
+let split = /** @type {{ side: string, x: number, y: number, at: number, el: HTMLElement } | null} */ (null);
+root.addEventListener('pointerdown', (ev) => {
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-split]'));
+  if (!el) return;
+  ev.preventDefault();
+  const side = /** @type {string} */ (el.dataset.split);
+  split = { side, x: ev.clientX, y: ev.clientY, at: side === 'left' ? S.layout.left : side === 'right' ? S.layout.right : S.layout.results, el };
+  document.body.classList.add('is-splitting');
+});
+addEventListener('pointermove', (ev) => {
+  if (!split) return;
+  if (split.side === 'results') {
+    const host = split.el.parentElement;
+    if (!host) return;
+    const r = host.getBoundingClientRect();
+    host.style.setProperty('--res', String(Math.max(0.15, Math.min(0.85, 1 - (ev.clientY - r.top) / r.height))));
+    return;
+  }
+  const body = /** @type {HTMLElement | null} */ (root.querySelector('.ra-body'));
+  const w = split.side === 'left' ? split.at + (ev.clientX - split.x) : split.at - (ev.clientX - split.x);
+  const min = split.side === 'left' ? D.look.layout.min.left : D.look.layout.min.right;
+  body?.style.setProperty(`--${split.side}`, `${Math.max(min, w)}px`);
+});
+addEventListener('pointerup', (ev) => {
+  if (!split) return;
+  const s = split;
+  split = null;
+  document.body.classList.remove('is-splitting');
+  if (s.side === 'results') { const r = s.el.parentElement?.getBoundingClientRect(); if (r) act({ layout: { results: 1 - (ev.clientY - r.top) / r.height } }); return; }
+  act({ layout: { [s.side]: Math.round(s.side === 'left' ? s.at + (ev.clientX - s.x) : s.at - (ev.clientX - s.x)) } });
+});
+
+// ------------------------------------------------------------------ the person's hands
+
+root.addEventListener('click', (ev) => {
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
+  if (!el || /** @type {any} */ (el).disabled || !root.contains(el)) return;
+  if (el.tagName === 'SUMMARY') ev.preventDefault();
+  act(JSON.parse(el.dataset.cmd ?? '{}'));
+});
+root.addEventListener('input', (ev) => {
+  const el = /** @type {HTMLInputElement} */ (ev.target);
+  if (el.dataset.form) act({ form: { [el.dataset.form]: el.value } });
+});
+root.addEventListener('change', (ev) => {
+  const el = /** @type {HTMLSelectElement} */ (ev.target);
+  if (el.dataset.cmdSelect) act(selectCmd(el.dataset.cmdSelect, el.value));
+});
+root.addEventListener('submit', (ev) => {
+  const f = /** @type {HTMLFormElement} */ (ev.target);
+  ev.preventDefault();
+  if (f.dataset.submit) act(JSON.parse(f.dataset.submit));
+});
+
+/** The shell's sheet, palette or a dialog over the page: its keys are its own. */
+const overlaid = () => !!document.querySelector('[data-pp-overlay]:not([hidden]), dialog[open]');
+/** A key as the commands name it: Ctrl+Shift+E, F5, Alt+Break. @param {KeyboardEvent} ev */
+const keyName = (ev) => [ev.ctrlKey || ev.metaKey ? 'Ctrl' : '', ev.altKey ? 'Alt' : '', ev.shiftKey ? 'Shift' : '', ev.key === ' ' ? 'Space' : ev.key === 'Pause' || ev.key === 'Cancel' ? 'Break' : ev.key.length === 1 ? ev.key.toUpperCase() : ev.key].filter(Boolean).join('+');
+// The page's keys first, before the shell's (a capture on the window): only for a key pressed in the page, or with nothing focused.
+addEventListener('keydown', (ev) => {
+  if (overlaid() || ['Control', 'Shift', 'Alt', 'Meta'].includes(ev.key)) return;
+  const el = /** @type {HTMLElement} */ (ev.target);
+  if (el !== document.body && !root.contains(el)) return;
+  const k = keyName(ev);
+  if (k === 'Escape' && S.menu) { act({ menu: null }); return; }
+  const kind = activeOf(S)?.kind ?? '';
+  const c = C.commands.find((/** @type {any} */ x) => [...(x.keys ?? []), ...(x.key ? [x.key] : [])].includes(k) && (x.in.includes('*') || x.in.includes(kind)));
+  if (c) { ev.preventDefault(); ev.stopPropagation(); act(c.cmd); return; }
+  if (el.dataset?.split && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
+    ev.preventDefault();
+    const side = el.dataset.split, d = (ev.key === 'ArrowRight' ? 1 : -1) * (side === 'left' ? 16 : -16);
+    act({ layout: { [side]: (side === 'left' ? S.layout.left : S.layout.right) + d } });
+  }
+}, true);
+
+// Narrow, one pane at a time: by the width the shell gives the page, not the window's.
+new ResizeObserver(() => { const narrow = surface.clientWidth > 0 && surface.clientWidth < D.look.layout.narrowBelow; if (narrow !== S.layout.narrow) act({ narrow }); }).observe(surface);
+// A sign-in reads again what was refused while signed out.
+document.addEventListener('pp-signed-in', () => { S = { ...S, answers: Object.fromEntries(Object.entries(S.answers).filter(([, a]) => /** @type {any} */ (a).state === 'ok')) }; draw(); readAll(); });
+// The clock: the instant the workspace shows, every second.
+setInterval(() => { S = step(S, { now: nowTicks() }, D); draw(); }, 1000);
+
+// ------------------------------------------------------------------ mount, then read
+
+draw();
+readAll();

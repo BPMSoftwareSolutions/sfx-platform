@@ -3,7 +3,7 @@
 // those contracts and projects back to what the design draws; every request a change sends holds to its command's request; a run's answer
 // reads as done, refused or not published; and with nothing read, or nothing published, each area is drawn as that, never as an empty area.
 // The estate's capability IDs and the host's answers on every route are retained evidence (docs/maintenance/evidence/2026-12-08/
-// api-catalogue-engineering, and 2026-12-09's api-catalogue-engineering and api-catalogue-gcp, read with GET only). The design's data is its bundle at the adopted revision (design reference for tests only).
+// api-catalogue-engineering, 2026-12-09's api-catalogue-engineering and api-catalogue-gcp, and 2026-12-10's api-catalogue-estimate, read with GET only). The design's data is its bundle at the adopted revision (design reference for tests only).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -19,14 +19,22 @@ import { areaIdsOf, commandOf, engineeringParts, engineeringRead, pricesOf, pric
 import { admissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './js/engineering-runs.js';
 import { cancelRequestOf, execRequestOf, tabOf } from '../sql/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
+import { estimateOf } from './js/bill.js';
+import { authorRequestOf, authoredOf, statusOf } from './js/consumer.js';
+import { foundationDigestOf, publishableOf } from './js/model.js';
+import { publicationOf, published } from './js/publication.js';
+import { storedText } from './js/declaration.js';
+import { sha256 } from './js/sha256.js';
+import { liveD, retainedActive } from './retained.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
 const evidence = new URL('../../../docs/maintenance/evidence/2026-12-08/api-catalogue-engineering/', import.meta.url);
 const estateIds = new Set(JSON.parse(await readFile(new URL('estate-capability-ids.json', evidence), 'utf8')).capabilityIds);
 // The routes read again on 2026-12-09, after catalogue generation 26 served the SQL reads and execute-estate-sql; and Google Cloud's three
-// reads, read the same day before any was declared (api-catalogue-gcp).
-const routesOf = async (/** @type {string} */ dir) => JSON.parse(await readFile(new URL(`../../../docs/maintenance/evidence/2026-12-09/${dir}/routes.json`, import.meta.url), 'utf8')).answers;
-const routesRead = { answers: [...(await routesOf('api-catalogue-engineering')), ...(await routesOf('api-catalogue-gcp'))] };
+// reads, read the same day before any was declared (api-catalogue-gcp); and Google's prices, read on 2026-12-10 before they were declared
+// (api-catalogue-estimate).
+const routesOf = async (/** @type {string} */ dir) => JSON.parse(await readFile(new URL(`../../../docs/maintenance/evidence/${dir}/routes.json`, import.meta.url), 'utf8')).answers;
+const routesRead = { answers: [...(await routesOf('2026-12-09/api-catalogue-engineering')), ...(await routesOf('2026-12-09/api-catalogue-gcp')), ...(await routesOf('2026-12-10/api-catalogue-estimate'))] };
 const E = contracts.get('contracts/engineering.schema.json');
 const T = A.commands.commands;
 /** The departures of a value from one definition of contracts/engineering.schema.json. @param {string} id @param {any} v */
@@ -428,4 +436,173 @@ test('an inventory that answers after SQL is drawn fills Object Explorer: the pa
   }
   const counted = [...html.matchAll(/sx-folder[\s\S]*?<small>([\d,]+)<\/small>/g)].map((m) => Number(m[1].replace(/,/g, '')));
   assert(counted.some((n) => n > 0), `every folder counts 0 objects: ${counted.join(', ')}`);
+});
+
+// ------------------------------------------------------------------ the estimate's price read, Author it, and foundations in a generation
+
+/** Where the adapter forwards a GET, or the status it answers itself. @param {string} path */
+const forwardedTo = async (path) => { let to = null; const r = await declaredWorkspaceResponse(new URL(`http://client${path}`), 'GET', async (/** @type {string} */ q) => { to = q; return Response.json({}); }, {}); return to ?? r.status; };
+/** A read the host answers as not published. */
+const notDeclared = { status: 404, body: { error: { code: A.commands.absent[0] } }, code: A.commands.absent[0] };
+
+test('read-gcp-sku-prices is asked for the platform\'s region, the bill\'s currency and each service its prices name, and is answered to its contract', () => {
+  const { answers } = designAnswers(A, design);
+  const platform = answers[routeOf(A, 'read-gcp-platform')].body, c = commandOf(A, A.scale.bill.reads.via);
+  const q = pricesRequestOf(A, platform);
+  assert.deepEqual(departs(c.request, q), [], 'the request departs from its contract');
+  assert.equal(q.region, platform.cluster.region, 'not the region the platform runs in');
+  assert.equal(q.currency, A.scale.bill.reads.currency, 'not the bill\'s currency');
+  const services = [...new Set(Object.values(A.scale.bill.prices).filter((/** @type {any} */ p) => p.sku).map((/** @type {any} */ p) => p.sku.service))];
+  assert.deepEqual(q.services.toSorted(), services.toSorted(), 'not each service the bill\'s prices name');
+  const path = pricesPathOf(A, platform), u = new URL(path, 'http://client');
+  assert.equal(u.pathname, routeOf(A, c.id), 'not sent to its route');
+  assert.deepEqual([u.searchParams.getAll('region'), u.searchParams.getAll('currency'), u.searchParams.getAll('services')], [[q.region], [q.currency], q.services]);
+  assert.deepEqual([...new Set(u.searchParams.keys())].toSorted(), Object.keys(q).toSorted(), 'a parameter the request does not have');
+  const r = answers[path];
+  assert.deepEqual(departs(c.answer, r.body), [], 'the answer departs from its contract');
+  assert.deepEqual(pricesOf(A, r), { answer: r.body, absent: null });
+  const gone = pricesOf(A, notDeclared);
+  assert.equal(gone.answer, null);
+  assert.deepEqual([gone.absent.command, gone.absent.code, gone.absent.published], [c.id, notDeclared.code, false]);
+});
+
+test('the workspace adapter forwards the price read with its parameters only, and refuses any other', async () => {
+  const { answers } = designAnswers(A, design);
+  const path = pricesPathOf(A, answers[routeOf(A, 'read-gcp-platform')].body), u = new URL(path, 'http://client');
+  const to = await forwardedTo(path);
+  assert.equal(typeof to, 'string', `${path} is not forwarded`);
+  const v = new URL(/** @type {string} */ (to), 'http://host');
+  assert.equal(v.pathname, `/sfx/v1${u.pathname.slice('/workspace'.length)}`);
+  for (const k of ['region', 'currency', 'services']) assert.deepEqual(v.searchParams.getAll(k), u.searchParams.getAll(k), `${k} is not forwarded as given`);
+  const q = pricesRequestOf(A, answers[routeOf(A, 'read-gcp-platform')].body), base = u.pathname;
+  /** @param {[string, string][]} pairs */
+  const ask = (pairs) => `${base}?${new URLSearchParams(pairs)}`;
+  const s = q.services.map((x) => /** @type {[string, string]} */ (['services', x]));
+  for (const p of [
+    ask([['currency', q.currency], ...s]),
+    ask([['region', q.region], ['region', q.region], ['currency', q.currency], ...s]),
+    ask([['region', q.region], ['currency', q.currency.toLowerCase()], ...s]),
+    ask([['region', q.region], ['currency', q.currency]]),
+    ask([['region', q.region], ['currency', q.currency], ...s, s[0]]),
+    ask([['region', q.region], ['currency', q.currency], ...Array.from({ length: 41 }, (_, i) => /** @type {[string, string]} */ (['services', `s${i}`]))]),
+    ask([['region', q.region], ['currency', q.currency], ['services', '<x>']]),
+    ask([['region', q.region], ['currency', q.currency], ...s, ['token', 'x']]),
+  ]) assert.equal(await forwardedTo(p), 400, `${p} left`);
+});
+
+test('the estimate is drawn as read-gcp-platform\'s absence while it is not published, and draws no line of the bill', () => {
+  const answers = Object.fromEntries(routesRead.answers.map((a) => [`/workspace${a.path}`, { status: a.status, body: a.body, code: a.body?.error?.code ?? null }]));
+  const D = pageD(answers), read = A.kinds.areas.estimate.reads[0], r = answers[routeOf(A, read)];
+  assert(r && r.status === 404 && A.commands.absent.includes(r.code), `${read} is not retained as not published`);
+  const S = step(step(initial(D, {}), { area: A.kinds.areas.estimate.within }, D), { area: 'estimate' }, D);
+  const html = view(S, D);
+  assert(!bad.test(html), `the estimate draws ${bad.exec(html)?.[0]}`);
+  assert(html.includes(r.code) && html.includes(commandOf(A, read).why), 'the estimate does not say what its read answered and why');
+  for (const l of A.scale.bill.lines) assert(!html.includes(`data-t="line:${l.id}"`), `the estimate draws ${l.id} with nothing read`);
+});
+
+test('every price stays as the bill declares it while the price read is not published, and a SKU the read does not carry says so', () => {
+  const D0 = designD(A, W, design), via = A.scale.bill.reads.capability;
+  /** The bill's prices as an estimate takes them. @param {any} D */
+  const pricesIn = (D) => {
+    const S = step(initial(D, {}), { area: 'estimate' }, D), X = estimateOf(S, D);
+    return { X, prices: [...X.now.lines, ...X.est.lines].flatMap((/** @type {any} */ l) => l.terms.map((/** @type {any} */ t) => t.price)) };
+  };
+  const served = (/** @type {any} */ D) => ({ ...D, engineering: { ...D.engineering, served: [...D.engineering.served.filter((/** @type {string} */ x) => x !== via), via] } });
+  const unserved = { ...D0, engineering: { ...D0.engineering, served: D0.engineering.served.filter((/** @type {string} */ x) => x !== via) } };
+  // Not served, or served and answered as not published: every price as declared, none read.
+  for (const D of [unserved, { ...served(D0), prices: pricesOf(A, notDeclared) }]) {
+    const { X, prices } = pricesIn(D);
+    assert(prices.length > 0, 'the bill prices nothing');
+    assert.equal(X.read, false);
+    for (const p of prices) assert.deepEqual([p.value, p.read, p.notCarried], [A.scale.bill.prices[p.id].value, false, false], p.id);
+  }
+  assert.deepEqual(pricesIn({ ...served(D0), prices: pricesOf(A, notDeclared) }).X.reads.absent.command, A.scale.bill.reads.via);
+  // Served and answered, without one SKU: that price as declared and said not carried, every other priced as read.
+  const { answers } = designAnswers(A, design);
+  const r = answers[pricesPathOf(A, answers[routeOf(A, 'read-gcp-platform')].body)], [gone, ...kept] = r.body.skus;
+  const { prices } = pricesIn({ ...served(D0), prices: pricesOf(A, { ...r, body: { ...r.body, skus: kept } }) });
+  for (const p of prices) {
+    const k = A.scale.bill.prices[p.id].sku, missing = !!k && k.service === gone.service && k.word === gone.sku;
+    const want = !k ? [A.scale.bill.prices[p.id].value, false, false] : missing ? [A.scale.bill.prices[p.id].value, false, true] : [kept.find((/** @type {any} */ x) => x.service === k.service && x.sku === k.word).price, true, false];
+    assert.deepEqual([p.value, p.read, p.notCarried], want, p.id);
+  }
+});
+
+test('Author it admits the make\'s authoring command with its declaration whole and no digest expected, held to its template\'s request', () => {
+  for (const C of Object.values(A.consumers)) for (const m of C.makes.filter((/** @type {any} */ x) => x.kind === 'authored')) {
+    const by = C.makes.find((/** @type {any} */ x) => x.id === m.by), t = A.kinds.templates.find((/** @type {any} */ x) => x.id === by.template);
+    const q = authorRequestOf(m), fields = t.circuit.given.fields;
+    assert.equal(q.command, m.by);
+    assert.deepEqual(Object.keys(q.request).toSorted(), fields.map((/** @type {any} */ f) => f.name).toSorted(), 'not the fields the template is given');
+    for (const f of fields) {
+      const v = q.request[f.name], typed = f.type === 'object' ? !!v && typeof v === 'object' && !Array.isArray(v) : typeof v === f.type;
+      assert(typed || (!f.required && v === null), `${f.name} is not a ${f.type}`);
+    }
+    assert.deepEqual(q.request.declaration, m.declaration, 'the declaration is not sent whole');
+    const adm = admissionOf(A, q);
+    assert.equal(adm.subject, q.command);
+    assert.deepEqual(adm.input, q.request, 'the request is not whole at the input\'s root');
+  }
+});
+
+test('Author it\'s four answers are folded in by its template: a success stores the digest and reads the catalogue again; a refusal says so; unpublished says why', () => {
+  const D = liveD(retainedActive(), [...estateIds]), at = '2026-12-10T00:00:00Z';
+  for (const C of Object.values(A.consumers)) for (const m of C.makes.filter((/** @type {any} */ x) => x.kind === 'authored')) {
+    const t = A.kinds.templates.find((/** @type {any} */ x) => x.id === C.makes.find((/** @type {any} */ y) => y.id === m.by).template);
+    const q = authorRequestOf(m), digest = 'sha256:' + sha256(JSON.stringify(m.declaration)), S = initial(D, { consumer: C.id });
+    const contractId = t.circuit.then.contract.replace('{id}', m.by);
+    assert(t.circuit.then.variants.length > 0, `${m.by}'s template answers nothing`);
+    for (const v of t.circuit.then.variants) {
+      const ran = ranOf(A, q, { runId: 'r'.repeat(8), output: { contractId, status: v.id, digest } }, at, 9), a = authoredOf(D, C, m, ran);
+      const ok = v.classification === 'success';
+      assert.deepEqual([a.ok, a.outcome], [ok, v.id], v.id);
+      const T = step(S, { authored: { make: m.id, ran } }, D);
+      assert(T.toast?.includes(v.id), `${v.id} is not said`);
+      if (ok) assert.deepEqual([T.authored[m.id]?.digest, T.editor], [digest, null], `${v.id} is not stored`);
+      else assert.equal(T.authored[m.id], undefined, `${v.id} is stored`);
+    }
+    const gone = ranOf(A, q, { code: notDeclared.code }, at, 9), a = authoredOf(D, C, m, gone);
+    assert.deepEqual([a.ok, a.code, a.why], [false, notDeclared.code, commandOf(A, m.by)?.why ?? ''], 'not published, and not said why');
+    // Served once the estate's catalogue, read again, lists it: never from the answer alone.
+    const T = step(S, { authored: { make: m.id, ran: ranOf(A, q, { runId: 'r'.repeat(8), output: { contractId, status: t.circuit.then.variants.find((/** @type {any} */ v) => v.classification === 'success').id, digest } }, at, 9) } }, D);
+    assert.equal(statusOf(T, D, m), D.estate.includes(m.declaration.id) ? 'served' : 'open');
+    assert.equal(statusOf(T, { ...D, estate: [...D.estate, m.declaration.id] }, m), 'served');
+  }
+});
+
+test('foundations in a generation: held while the active manifest has no foundations; sent, named and checked once it does', () => {
+  const C = Object.values(A.consumers).find((x) => x.makes.some((/** @type {any} */ m) => m.kind === 'foundation')), m = C.makes.find((/** @type {any} */ x) => x.kind === 'foundation');
+  /** A foundation made and staged. @param {any} D */
+  const staged = (D) => step(step(initial(D, { consumer: C.id }), { make: m.id }, D), { commit: true }, D);
+  // Without: it waits in Changes; alone it keeps Publish disabled, and Publish sends nothing of it.
+  const D0 = liveD(retainedActive(), [...estateIds]), S0 = staged(D0);
+  assert.deepEqual(S0.found, [m.id]);
+  assert.equal(publishableOf(S0, D0), 0);
+  assert(targetIn(view(step(S0, { panel: 'changes' }, D0), D0), 'changes:publish')?.disabled, 'Publish is enabled for foundations alone');
+  assert(view(step(S0, { panel: 'changes' }, D0), D0).includes(A.surface.consumer.changes.alone), 'Changes does not say why');
+  assert.throws(() => publicationOf(S0, D0));
+  // With: Publish sends it with its contract, addition, fixtures and digest; the receipt must name it at its digest.
+  const D1 = liveD(retainedActive({ foundations: [] }), [...estateIds]), S1 = staged(D1);
+  assert.equal(publishableOf(S1, D1), 1);
+  assert(!targetIn(view(step(S1, { panel: 'changes' }, D1), D1), 'changes:publish')?.disabled, 'Publish is disabled');
+  const payload = publicationOf(S1, D1);
+  assert.deepEqual(payload.foundations, [{ id: m.id, contract: m.contract, addition: m.addition, fixtures: m.fixtures, digest: foundationDigestOf(m) }]);
+  assert.deepEqual(payload.capabilities.map((/** @type {any} */ x) => x.document.capabilityId), D1.active.manifest.capabilities.map((/** @type {any} */ x) => x.capabilityId), 'the commands are not carried whole');
+  // The receipt of the manifest the publisher is asked to write: the active manifest's foundations, then the one staged.
+  const digest = (/** @type {any} */ x) => 'sha256:' + sha256(storedText(x));
+  const capabilities = payload.capabilities.map((/** @type {any} */ x) => ({ capabilityId: x.document.capabilityId, namespaceId: x.document.namespaceId, documentDigest: digest(x.document), fixtures: x.fixtures }));
+  const generation = D1.active.manifest.generation + 1;
+  const receiptOf = (/** @type {any[]} */ named, /** @type {any[]} */ prior) => {
+    const candidate = digest({ contractId: 'host-catalog.v1', generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations, foundations: [...prior, ...named] });
+    return { contractId: 'host-catalog-receipt.v1', operation: 'publish', status: 'PUBLISHED', runId: 'r'.repeat(8), generation, previousCatalogDigest: payload.previousCatalogDigest,
+      candidateDigest: candidate, pointerGenerationBefore: generation - 1, pointerGenerationAfter: generation - 1, failures: [], foundations: named,
+      writes: [...capabilities.map((x) => ({ operation: 'write-document', status: 'EXISTING', digest: x.documentDigest })), { operation: 'write-document', status: 'WRITTEN', digest: candidate }] };
+  };
+  const named = [{ id: m.id, digest: foundationDigestOf(m) }];
+  assert(published(receiptOf(named, []), payload, 'r'.repeat(8), []), 'the receipt of the publication is not read as published');
+  assert(!published(receiptOf([{ id: m.id, digest: digest(null) }], []), payload, 'r'.repeat(8), []), 'a receipt naming another digest is read as published');
+  assert(!published({ ...receiptOf(named, []), foundations: [] }, payload, 'r'.repeat(8), []), 'a receipt not naming the foundation is read as published');
+  const prior = [{ id: `${m.id}-before`, digest: digest(m.id) }];
+  assert(published(receiptOf(named, prior), payload, 'r'.repeat(8), prior), 'the active manifest\'s foundations are not carried');
 });

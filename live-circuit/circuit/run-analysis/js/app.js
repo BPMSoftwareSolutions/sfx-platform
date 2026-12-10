@@ -15,7 +15,7 @@
  * the person typed, and its SQL is the API catalogue's one workspace (live-circuit/circuit/sql/), opened on the identity database.
  */
 import { PER_S } from './time.js';
-import { queryOf, readOf, pageOf, ROLLING } from './runs.js';
+import { queryOf, readOf, pageOf, catalogueRead, ROLLING } from './runs.js';
 import { ticksOf, fromWall } from './time.js';
 import { frame } from './views/frame.js';
 
@@ -41,7 +41,7 @@ export function readsOf(S, D) {
 
 /** The identity database's objects, as Object Explorer reads them. @param {any} D */
 export const inventoryRead = (D) => {
-  const r = D.commands.catalogue.reads.find((/** @type {any} */ x) => x.id === 'read-estate-sql-inventory');
+  const r = catalogueRead(D, 'inventory');
   return { key: r.route, id: r.id, path: r.route };
 };
 /** The read an Explorer tab draws. @param {any} S @param {any} D @param {any} t */

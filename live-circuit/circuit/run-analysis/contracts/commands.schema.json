@@ -127,9 +127,15 @@
             "additionalProperties": false,
             "required": [
               "id",
+              "as",
               "route"
             ],
             "properties": {
+              "as": {
+                "type": "string",
+                "pattern": "^[a-z][a-z-]*$",
+                "description": "What the page calls on it for (the grain, the inventory, the execute), so no code names the command itself."
+              },
               "id": {
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9-]+$"
@@ -141,8 +147,8 @@
               },
               "answers": {
                 "type": "string",
-                "pattern": "^contracts/[a-z][a-z-]*.schema.json$",
-                "description": "The contract its answer is held to."
+                "pattern": "^(contracts/[a-z][a-z-]*\\.schema\\.json|\\.\\./api-catalogue/contracts/[a-z][a-z-]*\\.schema\\.json#/\\$defs/[a-z0-9.-]+)$",
+                "description": "The contract its answer is held to: one of the page's own, or a definition of the API catalogue's contract where the command is the catalogue's (its engineering reads)."
               },
               "need": {
                 "type": "string",
@@ -158,9 +164,15 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "id"
+              "id",
+              "as"
             ],
             "properties": {
+              "as": {
+                "type": "string",
+                "pattern": "^[a-z][a-z-]*$",
+                "description": "What the page calls on it for (the grain, the inventory, the execute), so no code names the command itself."
+              },
               "id": {
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9-]+$"

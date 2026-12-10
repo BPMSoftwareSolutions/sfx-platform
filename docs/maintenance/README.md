@@ -750,3 +750,111 @@ are `evidence/2026-12-09/api-catalogue-gcp/gcp-web.json` and `gcp-desktop.json`.
 | Its lens | the ten commands it calls, each with its status | the same |
 | OpenTofu (`?area=infrastructure`) | its read still sent, and drawn as *read-infrastructure-configuration answered OPERATION_NOT_DECLARED* | the same on the first load; on the second, every read the page sent answered 502 at that moment, the catalogue's run outputs and the SQL inventories too, and OpenTofu said *answered HTTP_502* |
 | Errors | only the two unpublished reads' 404s | the same, and the 502s above |
+
+## Estimate, consumers and foundations, 2026-12-10
+
+The API catalogue adopts four design revisions in both clients: `d381567f`, `6fb8ea7b`, `839382b3` and `b7a9d7ba`. The
+integration plan, sfx-website commit `f0ba1357`, governs them. They add:
+
+- **The Estimate** under Google Cloud (`?area=estimate`): the month today and as the person changes it, line by line,
+  scaled down beside scaled up.
+- **Google's prices**, read through `read-gcp-sku-prices` once the active generation serves `estimate-gcp-cost`.
+- **The Consumers view** (`?consumer=coding-agent`): the coding agent's 13 use cases and its 38 needs, in five lanes,
+  by how each need is made.
+- **Code and JSON in colour**, drawn by the coding agent's own module.
+- **Foundations in a generation.**
+- **Fourteen scenes.**
+
+### What was built
+
+- **The design's data and contracts.**
+  - `data/consumers/coding-agent.json` is the consumer, with its contract `contracts/consumer.schema.json`, listed in
+    `registry.json`. The registry's file pattern admits one folder.
+  - The kinds, look, surface, scale and scene contracts and their data take the design's estimate and consumer
+    sections.
+  - `scale.json`'s bill names the currency its prices are read in.
+- **`read-gcp-sku-prices`** is in `data/commands.json`. Its request and answer are in
+  `contracts/engineering.schema.json`. A served command, `estimate-gcp-cost`, is the capability it waits for.
+  - The page sends it once the estimate is open and the capability is served. It asks for the platform's region, the
+    bill's currency, and each service the bill's prices name (`js/engineering-of.js` `pricesRequestOf`, `pricesPathOf`).
+  - The workspace adapter forwards those parameters, and refuses any other (`clients/api/workspace.mjs`).
+  - The [request](../request-api-catalogue-engineering-2026-12-08.md) asks for it.
+- **The estimate** (`js/bill.js`, `js/estimate-draw.js`): each line of the bill is priced for today and for the
+  estimate.
+  - A price with a SKU takes the read's price. One the answer lacks stays as declared and says so.
+  - Until `read-gcp-platform` answers, the estimate is drawn as its absence.
+- **Consumers** (`js/consumer.js`): each need's status is read, never assumed.
+  - A command or a foundation: from the active catalogue.
+  - A store: from its database's inventory.
+  - An authored capability: from the estate's catalogue.
+  - A need whose read has not answered is *not read yet*, and counts as not served.
+
+  Make it opens the need's editor:
+  - the New command editor, filled from the data with its fixtures;
+  - the foundation editor;
+  - SQL with the store's whole script, which F5 runs as any query.
+
+  Author it opens the author editor. Its OK admits `author-capability` with the declaration whole and no expected
+  digest. The answer is folded in by the template's variants, and the estate's catalogue is then read again.
+  - *Open in the coding agent* opens the consumer's place in the shell's navigation.
+- **Foundations** (`js/model.js`, `js/lens.js`, `js/publication.js`): a foundation made is staged beside the changes
+  (`found`, kept with them in `sessionStorage`).
+  - The publisher carries foundations once the active manifest has a `foundations` member. Then every publication
+    names them, an empty list when none is staged. The receipt must name each at its digest. The candidate is checked
+    against the manifest the request asks for: the active manifest's foundations, then those staged, each by its ID
+    and digest.
+  - Until then, they wait in Changes saying so. Publish publishes the commands and leaves them staged, and a change
+    set of foundations alone keeps Publish disabled.
+- **Code in colour:** the catalogue imports `agent/js/syntax.js`. The stylesheet takes the design's estimate, consumer
+  and code rules, scoped to the page, in both themes. It also takes the editor's line and role rules, as the agent
+  page carries them.
+- **The SQL view** moved to `live-circuit/circuit/sql/`, the API catalogue's one SQL workspace, which Run analysis
+  shares. The catalogue imports it from there. The frontend's push paths name the folder.
+- **Serving:** both clients serve `bill.js`, `estimate-draw.js` and `consumer.js` (`web-assets.mjs`).
+- **The design's bundle** at `b7a9d7ba` (`design/api-catalogue.json.gz`) was regenerated from a clean export of that
+  revision, for the scene replays.
+
+### Where the platform departs from the design
+
+| The design | The platform | Why |
+| --- | --- | --- |
+| Each price assumed until the commands are activated, then marked as read | Google's prices read through `read-gcp-sku-prices` when the active generation serves `estimate-gcp-cost`, each price from the answer | Ship nothing synthetic: a price is read or said to be assumed |
+| Today's configuration from `data/platform.json` | `read-gcp-platform`'s answer; the estimate drawn as its absence until it answers | What a client shows is the API's projection |
+| The consumer's use cases and needs read from two other designs | Resolved whole into the platform's consumer document at adoption | No repository owns anything; the platform reads nothing of sfx-website |
+| **Open in the coding agent** opens the coding agent's design at the step | It opens the consumer's `place` at its address in the shell's navigation | The coding agent is the platform's own place |
+| A fixture's *From the coding agent's example* links to that step | The same words, with no link | No URL to sfx-website |
+| A status from the design's state | From the reads above, with *not read yet* for a read that has not answered | Unknown stays unknown |
+| A foundation published and activated in the page | Published once the publisher carries foundations | The publisher's contract decides what it takes |
+| An authored capability stored by the simulation | `author-capability` admitted, its answer folded in, and the estate's catalogue read again | Ship nothing synthetic |
+| A command from the `author-declaration` template composed by the page | On the live catalogue, declared through the step form, filled from the template's own steps; the person can change any of it | The publisher takes a command by its steps, or by a target's request and answer |
+
+### Open
+
+- **A consumer command's fixtures carry no expected answer.** The consumer document gives each fixture its input and
+  the outcome it ends at. The live publisher takes each fixture with its expected answer whole. A consumer command
+  therefore stages, and Publish refuses it with `HOST_CATALOG_FIXTURE_INVALID`. The expected answers are the
+  consumer's, at the beats its fixtures come from; the design does not carry them.
+
+### Tests
+
+- `api-catalogue/scenes.test.mjs` replays the scenes: the original six, and the estimate, scaled up, scaled down, real
+  prices and the consumer scenes.
+- `api-catalogue/consumer.test.mjs` is new. It holds every consumer the registry lists, whichever it is:
+  - each need has one make; every beat a need or a fixture comes from is one of its use cases'; every lane is a way a
+    make is made;
+  - every command calls what the estate, the catalogue or the consumer has, from one of the catalogue's templates, and
+    its fixtures end at that template's variants;
+  - a foundation adds to a contract the consumer names; a store's script parses and creates every object it names
+    (`sql/sql-text.js`); an authored capability comes after makes the consumer has;
+  - every command the consumer's place sends is one of its command makes;
+  - the statuses: with nothing read, on generation 25's catalogue, staged, and as staging answered
+    (`evidence/2026-12-10/api-catalogue-consumers/reads.json.gz`).
+- `api-catalogue/engineering.test.mjs` adds:
+  - `read-gcp-sku-prices`'s route, request and answer held to their contracts, with its parameters drawn from the
+    bill's prices, and held to the retained route (`evidence/2026-12-10/api-catalogue-estimate/routes.json`,
+    `404 OPERATION_NOT_DECLARED`);
+  - the adapter forwarding it, and refusing anything else;
+  - the estimate drawn as `read-gcp-platform`'s absence;
+  - every price kept as declared while the price read is not published;
+  - `author-capability`'s request held to its template's, and its four answers folded in;
+  - a publication with staged foundations, on an active manifest with and without `foundations`.

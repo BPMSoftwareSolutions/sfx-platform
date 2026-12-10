@@ -75,8 +75,9 @@ export function statusOf(S, D, m) {
   if (!m || m.kind === 'own') return 'own';
   if (unreadOf(D, m)) return 'unread';
   if (m.kind === 'command') {
-    if (activeOf(S)?.commands.includes(m.id)) return 'served';
-    if (S.gens.some((/** @type {any} */ g) => g.commands.includes(m.id))) return 'published';
+    // A generation whose receipt does not carry its commands (null, not read) names none of them.
+    if ((activeOf(S)?.commands ?? []).includes(m.id)) return 'served';
+    if (S.gens.some((/** @type {any} */ g) => (g.commands ?? []).includes(m.id))) return 'published';
     return S.E.commands.some((/** @type {any} */ c) => c.id === m.id && live(c)) ? 'staged' : 'open';
   }
   if (m.kind === 'foundation') {

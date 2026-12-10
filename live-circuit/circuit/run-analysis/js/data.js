@@ -3,7 +3,7 @@
 // contract its $schema names, as the coding agent's are (agent/js/data.js). A departure stops the page and is said in full, as the error.
 // Environment-neutral: the page, the desktop and the Node tests load the same.
 //   R: the page's documents by what each is (surface, look, commands, grains, claims)
-//   contracts: Map<file, schema>, those the reads' answers are held to among them
+//   contracts: Map<file, schema>; answers: Map<read id, schema>, the contract each read's answer is held to (commands.json catalogue)
 //   holds(contracts, file, doc) → the departures of one document from the contract its $schema names (none: [])
 import { problems } from '../../contract-check.js';
 
@@ -31,12 +31,21 @@ async function load(base, read) {
   const loaded = await Promise.all(registry.documents.map(async (/** @type {any} */ d) => [d.as, await json(d.file), d.file]));
   const departures = [['registry.json', registry], ...loaded.map(([, doc, file]) => [file, doc])].flatMap(([file, doc]) => holds(contracts, file, doc));
   if (departures.length) throw new Error(`The data departs from its contracts:\n${departures.join('\n')}`);
-  return { registry, contracts, docs: Object.fromEntries(loaded.map(([as, doc]) => [as, doc])) };
+  const docs = Object.fromEntries(loaded.map(([as, doc]) => [as, doc]));
+  // Each read's answer contract: the page's own, or a definition of the API catalogue's (its engineering reads), read where it lives.
+  const named = docs.commands.catalogue.reads.filter((/** @type {any} */ r) => r.answers);
+  const files = new Map(await Promise.all([...new Set(named.map((/** @type {any} */ r) => r.answers.split('#')[0]).filter((/** @type {string} */ f) => !contracts.has(f)))].map(async (/** @type {string} */ f) => [f, await json(f)])));
+  const answers = new Map(named.map((/** @type {any} */ r) => {
+    const [file, pointer] = r.answers.split('#');
+    const schema = contracts.get(file) ?? files.get(file);
+    return [r.id, pointer ? { $defs: schema.$defs, $ref: `#${pointer}` } : schema];
+  }));
+  return { registry, contracts, answers, docs };
 }
 
 // A page may hold an earlier deployment's JSON in its module map: on a failure the documents and contracts are read once more without it.
 let data;
 try { data = await load(new URL('../', import.meta.url), moduleJSON); }
 catch (error) { if (!globalThis.document) throw error; data = await load(new URL('../', import.meta.url), freshJSON); }
-export const { registry, contracts } = data;
+export const { registry, contracts, answers } = data;
 export const R = data.docs;

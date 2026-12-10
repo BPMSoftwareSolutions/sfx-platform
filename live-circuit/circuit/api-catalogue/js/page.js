@@ -703,7 +703,7 @@ async function followPublisher(payload) {
   const receipt = { runId: /** @type {string} */ (r.runId), output: r.output?.output ?? r.output };
   const code = receipt.output?.failures?.[0]?.code;
   const isPublish = payload.operation === 'publish';
-  if (isPublish && !published(receipt.output, payload, receipt.runId)) return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
+  if (isPublish && !published(receipt.output, payload, receipt.runId, D.active?.manifest?.foundations ?? [])) return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
   if (isPublish) {
     const id = genId(receipt.output.generation, receipt.output.candidateDigest);

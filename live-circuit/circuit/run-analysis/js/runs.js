@@ -49,11 +49,14 @@ export function wireOf(D, q, o = {}) {
   };
 }
 
+/** A catalogue read by what the page calls on it for (commands.json catalogue `as`), so no code names the command. @param {any} D @param {string} as */
+export const catalogueRead = (D, as) => D.commands.catalogue.reads.find((/** @type {any} */ r) => r.as === as);
+
 /** The read a query is: its key (the path, so the same query is read once), the command and the workspace route. @param {any} D @param {any} q @param {{ zone?: string, chart?: boolean }} [o] */
 export function readOf(D, q, o = {}) {
-  const route = D.commands.catalogue.reads.find((/** @type {any} */ r) => r.id === 'read-run-grain').route;
-  const path = `${route.replace('{grain}', encodeURIComponent(q.grain))}?query=${encodeURIComponent(JSON.stringify(wireOf(D, q, o)))}`;
-  return { key: path, id: 'read-run-grain', path };
+  const r = catalogueRead(D, 'grain');
+  const path = `${r.route.replace('{grain}', encodeURIComponent(q.grain))}?query=${encodeURIComponent(JSON.stringify(wireOf(D, q, o)))}`;
+  return { key: path, id: r.id, path };
 }
 
 /** The columns of a grain whose values are instants. @param {any} D @param {string} grain */

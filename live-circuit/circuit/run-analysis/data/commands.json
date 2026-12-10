@@ -400,45 +400,56 @@
     "reads": [
       {
         "id": "read-run-grain",
+        "as": "grain",
         "route": "/workspace/run-grains/{grain}",
         "answers": "contracts/grain-answer.schema.json",
         "need": "build"
       },
       {
         "id": "read-estate-sql-inventory",
-        "route": "/workspace/engineering/sql/identity/objects"
+        "as": "inventory",
+        "route": "/workspace/engineering/sql/identity/objects",
+        "answers": "../api-catalogue/contracts/engineering.schema.json#/$defs/estate-sql-inventory.v1"
       },
       {
         "id": "read-estate-sql-object",
-        "route": "/workspace/engineering/sql/identity/objects/{name}"
+        "as": "object",
+        "route": "/workspace/engineering/sql/identity/objects/{name}",
+        "answers": "../api-catalogue/contracts/engineering.schema.json#/$defs/estate-sql-object.v1"
       },
       {
         "id": "find-run-request",
+        "as": "request",
         "route": "/workspace/run-requests",
         "need": "N-01"
       },
       {
         "id": "read-run-diagnostics",
+        "as": "diagnostics",
         "route": "/workspace/run-diagnostics/{source}",
         "need": "N-03 N-04 N-05"
       },
       {
         "id": "read-run-claim",
+        "as": "claim",
         "route": "/workspace/run-claims/{id}",
         "need": "N-06 N-07"
       },
       {
         "id": "read-authoring-session",
+        "as": "session",
         "route": "/workspace/authoring-sessions/{id}",
         "need": "N-11"
       },
       {
         "id": "read-run-investigation",
+        "as": "investigation",
         "route": "/workspace/run-investigations/{id}",
         "need": "N-10"
       },
       {
         "id": "read-evidence-package",
+        "as": "package",
         "route": "/workspace/evidence-packages/{digest}",
         "need": "N-10"
       }
@@ -446,41 +457,51 @@
     "runs": [
       {
         "id": "execute-estate-sql",
+        "as": "execute",
         "need": "N-08"
       },
       {
         "id": "cancel-estate-sql",
+        "as": "cancel",
         "need": "N-08"
       },
       {
         "id": "describe-sql-statement",
+        "as": "describe",
         "need": "N-12"
       },
       {
-        "id": "ask-model"
+        "id": "ask-model",
+      "as": "ask"
       },
       {
         "id": "keep-run-claim",
+        "as": "keep-claim",
         "need": "N-06"
       },
       {
         "id": "keep-run-claim-finding",
+        "as": "keep-finding",
         "need": "N-07"
       },
       {
         "id": "keep-run-investigation",
+        "as": "keep-investigation",
         "need": "N-10"
       },
       {
         "id": "keep-evidence-package",
+        "as": "keep-package",
         "need": "N-10"
       },
       {
         "id": "replay-retained-run",
+        "as": "replay",
         "need": "build"
       },
       {
         "id": "control-run",
+        "as": "control",
         "need": "build"
       }
     ]

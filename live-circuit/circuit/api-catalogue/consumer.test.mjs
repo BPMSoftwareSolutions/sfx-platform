@@ -13,20 +13,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { A } from './js/data.js';
-import { W } from '../workbench/js/data.js';
 import { initial, step } from './js/app.js';
-import { activeRead, withActive } from './js/publication.js';
-import { catalogueOf } from './js/catalogue-of.js';
-import { engineeringParts, routeOf } from './js/engineering-of.js';
+import { routeOf } from './js/engineering-of.js';
 import { statementsOf } from './js/engineering.js';
 import { neededOf } from './js/model.js';
-import { storedText } from './js/declaration.js';
-import { sha256 } from './js/sha256.js';
 import { batchesOf, parseOf } from '../sql/sql-text.js';
 import { caseFacts, makeFor, placeOf, reliesOf, statusOf, unreadOf, usedBy } from './js/consumer.js';
+import { estateIds, evidence, liveD as live, retainedActive as published } from './retained.mjs';
 
-const evidence = (/** @type {string} */ p) => new URL(`../../../docs/maintenance/evidence/${p}`, import.meta.url);
-const estateIds = new Set(JSON.parse(readFileSync(evidence('2026-12-08/api-catalogue-engineering/estate-capability-ids.json'), 'utf8')).capabilityIds);
 const consumers = Object.values(A.consumers);
 const kinds = A.kinds.areas;
 /** The templates' IDs, and each one's variants. */
@@ -151,20 +145,6 @@ test('every command the consumer\'s own place sends is one of its command makes'
 
 // ------------------------------------------------------------------ statuses
 
-/** The page's D on the live catalogue, from what was read: the active catalogue's answer, the estate's catalogue list and the engineering answers. */
-function live(/** @type {any} */ active, /** @type {string[] | null} */ estate, /** @type {Record<string, any>} */ answers) {
-  const a = active ? activeRead(active, null) : null;
-  return { ...A, liveCatalogue: true, active: a, catalogue: withActive(catalogueOf(A.catalogue, []), a), circuits: a?.circuits ?? {},
-    estate: estate ?? [], declarations: estate ? estate.length : null, engine: W, needed: neededOf(A), ...engineeringParts(A, answers) };
-}
-
-/** The active catalogue generation 25 published, as the host answers its read: its manifest, digest and documents. */
-function published() {
-  const { receipt, entries, documents, operations } = JSON.parse(gunzipSync(readFileSync(evidence('2026-12-09/api-catalogue/publication.json.gz'))).toString('utf8'));
-  const manifest = { contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: receipt.previousCatalogDigest, capabilities: entries, operations };
-  return { contractId: 'active-host-catalog.v1', catalogDigest: 'sha256:' + sha256(storedText(manifest)), manifest, documents };
-}
-
 /** What a make's status is, from what the reads answered: never from the page's own derivation. @param {any} m */
 function answered(/** @type {any} */ active, /** @type {Set<string>} */ estate, /** @type {Record<string, Set<string>>} */ inventories, m) {
   if (m.kind === 'own') return 'own';
@@ -233,7 +213,12 @@ test('as staging answered them: the active catalogue, the inventories and the es
     byPath[p] = { status: r.status, body: r.body };
     if (r.status === 200) inventories[kinds[id].database] = new Set(r.body.objects.map((/** @type {any} */ o) => nameOf(o.schema, o.name)));
   }
-  const D = live(active.body, estate, byPath);
+  // The publisher's receipts, as the page reads them: its retained runs, newest first, and the four newest runs' outputs.
+  const runs = answers.find((/** @type {any} */ a) => a.path.startsWith('/retained-runs?'));
+  assert.equal(runs?.status, 200, 'the publisher\'s runs were not read');
+  const receipts = answers.filter((/** @type {any} */ a) => /^\/runs\/[^/]+\/output$/.test(a.path)).map((/** @type {any} */ a) => ({ runId: decodeURIComponent(a.path.split('/')[2]), output: a.body?.output ?? a.body }));
+  assert(receipts.length > 0, 'no receipt was read');
+  const D = live(active.body, estate, byPath, receipts);
   for (const C of consumers) {
     const S = initial(D, { consumer: C.id });
     for (const m of C.makes) {

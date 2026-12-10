@@ -171,18 +171,27 @@ export function publicationOf(S, D) {
     if (operations.slice(0, i).some(other => other.operationId === op.operationId || (other.method === op.method
       && Object.keys(other.segments).length === parts.length && parts.every((p, j) => object(p) || object(other.segments[j]) || p === other.segments[j])))) throw Error('HOST_CATALOG_ROUTE_CONFLICT');
   }
+  // Where the publisher carries foundations a publication always names them, an empty list when none is staged.
   const foundations = found.map((/** @type {string} */ id) => { const m = foundationOf(D, id); if (!m) throw Error('HOST_CATALOG_CHANGED'); return { id, contract: m.contract, addition: m.addition, fixtures: m.fixtures, digest: foundationDigestOf(m) }; });
-  return { operation: 'publish', previousCatalogDigest: source.catalogDigest, capabilities: [...capabilities.values()], operations, ...(foundations.length ? { foundations } : {}) };
+  return { operation: 'publish', previousCatalogDigest: source.catalogDigest, capabilities: [...capabilities.values()], operations, ...(foundationsCarried(D) ? { foundations } : {}) };
 }
 
-/** @param {any} receipt @param {any} payload @param {string} runId */
-export function published(receipt, payload, runId) {
+/**
+ * Whether a receipt is the publication's: its documents written, and the candidate the manifest the page expects, which names the foundations
+ * the generation publishes (the active manifest's, each one staged again at its new digest, then those staged new) where the publication
+ * carries foundations, each by its ID and its digest.
+ * @param {any} receipt @param {any} payload @param {string} runId @param {{ id: string, digest: string }[]} [prior] the active manifest's foundations
+ */
+export function published(receipt, payload, runId, prior = []) {
   if (!Array.isArray(receipt?.writes) || !Array.isArray(payload?.capabilities)) return false;
   const digest = (/** @type {any} */ value) => 'sha256:' + sha256(storedText(value));
   const capabilities = payload.capabilities.map((/** @type {any} */ item) => ({
     capabilityId: item.document.capabilityId, namespaceId: item.document.namespaceId, documentDigest: digest(item.document), fixtures: item.fixtures,
   }));
-  const expected = digest({ contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations });
+  const staged = new Map((payload.foundations ?? []).map((/** @type {any} */ f) => [f.id, f.digest]));
+  const named = payload.foundations ? [...prior.map((f) => ({ id: f.id, digest: staged.get(f.id) ?? f.digest })),
+    ...[...staged].filter(([id]) => !prior.some((f) => f.id === id)).map(([id, d]) => ({ id, digest: d }))] : null;
+  const expected = digest({ contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations, ...(named ? { foundations: named } : {}) });
   const writes = [...capabilities.map((/** @type {any} */ e) => e.documentDigest), expected];
   const founded = !payload.foundations?.length || (Array.isArray(receipt.foundations) && payload.foundations.every((/** @type {any} */ f) => receipt.foundations.some((/** @type {any} */ r) => r?.id === f.id && r?.digest === f.digest)));
   return founded && receipt.candidateDigest === expected && receipt.writes.length === writes.length

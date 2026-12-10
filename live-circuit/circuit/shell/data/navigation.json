@@ -98,6 +98,16 @@
    }
   },
   {
+   "id": "run-analysis",
+   "label": "Run analysis",
+   "glyph": "inspect",
+   "group": "main",
+   "address": "/circuit/run-analysis",
+   "title": "All history",
+   "about": "Every kept run, read the way an engineer reads a database: the whole history at any grain with its exact count, a run's evidence whole, a claim checked against what was kept, and SQL over the identity database. Opening it admits nothing.",
+   "needs": "session"
+  },
+  {
    "id": "agent",
    "label": "Coding agent",
    "glyph": "chat",

@@ -41,7 +41,7 @@ const WHERE = {
 };
 const whereOf = fact => WHERE[fact] ?? (fact.startsWith('place-') ? 'the rail: data-pp-place'
   : fact.startsWith('section-') ? 'the sections: data-pp-section' : 'signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys');
-const settle = { explorer: '[data-pp-strip]', experience: '[data-pp-strip]', ontology: '.wb-surface .app:not([aria-busy])', 'api-catalogue': '.wb-surface .app:not([aria-busy])', agent: '.ca-surface .ca-root:not([aria-busy])' };
+const settle = { explorer: '[data-pp-strip]', experience: '[data-pp-strip]', ontology: '.wb-surface .app:not([aria-busy])', 'api-catalogue': '.wb-surface .app:not([aria-busy])', agent: '.ca-surface .ca-root:not([aria-busy])', 'run-analysis': '.ra-surface .ra-root:not([aria-busy])' };
 const palette = nav.commands.find(c => c.id === 'palette').keys.pc.replace(/^Ctrl /, 'Control+');
 
 // One page, signed in: the shell and the page's own marks once drawn, the title, then the palette over it.

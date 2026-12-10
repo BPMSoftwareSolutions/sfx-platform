@@ -51,7 +51,10 @@ export function treeOf(S, D) {
     const byType = [...named.filter((ty) => present.has(ty)), ...[...present].filter((ty) => !named.includes(ty)).sort()];
     const body = byType.map((ty) => {
       const xs = mine.filter((/** @type {any} */ o) => o.type === ty).sort((/** @type {any} */ x, /** @type {any} */ y) => x.name.localeCompare(y.name));
-      return node(`db:${sc}:${ty}`, 'folder', `${esc(D.surface.tree.types[ty] ?? ty)} <em>${xs.length}</em>`, xs.map((/** @type {any} */ o) => leaf(`tree:obj:${o.schema}.${o.name}`, { open: { kind: 'object', object: `${o.schema}.${o.name}` }, select: { kind: 'object', object: `${o.schema}.${o.name}` } }, D.surface.object.typeGlyphs[o.type] ?? 'cube', esc(o.name))).join(''));
+      const label = `${esc(D.surface.tree.types[ty] ?? ty)} <em>${xs.length}</em>`;
+      const leaves = xs.map((/** @type {any} */ o) => leaf(`tree:obj:${o.schema}.${o.name}`, { open: { kind: 'object', object: `${o.schema}.${o.name}` }, select: { kind: 'object', object: `${o.schema}.${o.name}` } }, D.surface.object.typeGlyphs[o.type] ?? 'cube', esc(o.name))).join('');
+      // A search shows every object it finds, its folders open.
+      return q ? `<div class="tn open"><div class="tn-h static">${icon('folder')}<span>${label}</span></div><div class="tn-b">${leaves}</div></div>` : node(`db:${sc}:${ty}`, 'folder', label, leaves);
     }).join('');
     dbBody.push(q ? `<div class="tn open"><div class="tn-h static">${icon('domain')}<span>${esc(sc)}</span></div><div class="tn-b">${body}</div></div>` : node(`db:${sc}`, 'domain', esc(sc), body));
   }

@@ -573,4 +573,80 @@ button.sx-g { cursor: pointer; }
 .tile.gp-row .pop, .tile.gp-row:hover .pop, .tile.gp-row:focus-visible .pop, .tile.gp-row.is-hover .pop { display: none; }
 .pop-float > span { white-space: pre-wrap; word-break: break-word; color: var(--ink); }
 .pop-float > em { color: var(--ink3); font-style: normal; font-size: 11.5px; }
+
+/* The estimate: today and the estimate side by side, a bar each on one scale, the difference by which way it goes. */
+.es .chip { --tone: var(--blue); }
+.es .es-big { font-size: 26px; }
+.es .es-pod { fill: var(--cyan); }
+.es .es-scale.s-down { --tone: var(--blue); } .es .es-scale.s-up { --tone: var(--cyan); }
+.es-what-t { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 13px; }
+.es .es-group-box { fill: color-mix(in srgb, var(--panel2) 70%, transparent); stroke: var(--line2); stroke-width: 1.5; }
+.es .es-group { cursor: pointer; } .es .es-group:hover .es-group-box, .es .es-group:focus-visible .es-group-box { stroke: var(--cyan); }
+.es .es-group.is-on .es-group-box { stroke: var(--cyan); stroke-width: 2.5; } .es .es-group.is-off { opacity: 0.55; }
+.es .es-tot.d-up { --tone: var(--amber); } .es .es-tot.d-up .es-big { fill: var(--amber); }
+.es .es-tot.d-down { --tone: var(--green); } .es .es-tot.d-down .es-big { fill: var(--green); }
+.es .es-lab { fill: var(--ink3); font-size: 11px; }
+.es .es-amt { fill: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.es .es-amt.none { fill: var(--ink3); font-weight: 400; }
+.es .es-bar.now { fill: color-mix(in srgb, var(--ink3) 60%, transparent); }
+.es .es-bar.est { fill: var(--cyan); }
+.es .es-delta { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.es .es-delta.d-up { fill: var(--amber); } .es .es-delta.d-down { fill: var(--green); }
+.es .es-assumed { color: var(--amber); }
+.es .es-load.chosen { --tone: var(--cyan); } .es .es-load.chosen .chip-box { stroke-width: 3; }
+.es-ctl .fld { margin-bottom: 10px; }
+.es-what .gp-fld.changed > span { color: var(--amber); }
+
+/* ------------------------------------------------------------------ a consumer's needs (js/consumer.js) */
+.cn .cn-bar { fill: color-mix(in srgb, var(--ink2) 16%, transparent); }
+.cn .cn-bar-fill { fill: var(--amber); }
+.cn .cn-bar-fill.ok { fill: var(--green); }
+.cn .cn-word { font-weight: 600; }
+.cn .cn-word.tone-ok { fill: var(--green); } .cn .cn-word.tone-warn { fill: var(--amber); } .cn .cn-word.tone-plain { fill: var(--ink2); }
+.cn .chip-g.tone-ok { color: var(--green); } .cn .chip-g.tone-warn { color: var(--amber); } .cn .chip-g.tone-plain { color: var(--ink2); }
+.cn .cn-case { --tone: var(--amber); } .cn .cn-case.is-ready, .ac-cat .cn-chip.is-ready { --tone: var(--green); }
+.cn .cn-need.st-served { --tone: var(--green); } .cn .cn-need.st-open { --tone: var(--amber); }
+.cn .cn-need.st-open .chip-box { stroke-dasharray: 5 4; }
+.cn-extra { display: grid; gap: 10px; }
+.cn-fixtures { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cn-fixtures li { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); }
+.cn-from { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--accent-light); text-decoration: none; white-space: nowrap; }
+.cn-from:hover, .cn-from:focus-visible { text-decoration: underline; }
+.cn-out { display: inline-flex; gap: 6px; align-items: center; font: 600 12px var(--mono); color: var(--green); white-space: nowrap; }
+.cn-proves { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cn-proves li { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+.cn-proves .ic.tone-ok { color: var(--green); }
+.cn-k { display: inline-flex; width: 20px; height: 20px; }
+.cn-k img, .cn-k svg { width: 20px; height: 20px; }
+a.act { text-decoration: none; }
+/* Code and JSON in colour: the app's editor renderer's markup (live-circuit/circuit/agent/js/syntax.js, which the catalogue imports), on the shared palette.
+ * The roles' colours (public/css/workbench-learning.css) read the app's palette, which this design's theme does not carry:
+ * its values are the app's own, dark from public/css/site.css :root and light from public/css/workbench-workspace.css. */
+.ca-code, .ca-json { --text: var(--ink); --muted: #8a8f98; --muted-2: #6c7078; --line-2: rgba(255,255,255,0.14); --accent-2: #8b93f0; --accent-3: #9aa0ff; --accent-light: #b9bfff; --accent-dark: #2a2f6b; --gold: #e2b53e; --green: #4ec9a0; --orchid: #d08bf0; --danger: #ff8f8f; }
+:scope[data-theme="light"] .ca-code, :scope[data-theme="light"] .ca-json { --muted: #566176; --muted-2: #6f7889; --line-2: rgba(15,23,42,.2); --accent-2: #4b53c4; --accent-3: #5a62d6; --accent-light: #3a42b0; --accent-dark: #e6e7fa; --gold: #8a6100; --green: #0f7a58; --orchid: #8a3fa8; --danger: #b4312a; }
+.ca-code { font: 12.5px/1.7 var(--mono); color: var(--text); overflow: auto; padding: 8px 12px; margin: 6px 0 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; max-height: 340px; scrollbar-width: thin; }
+.ca-code > code { font: inherit; color: inherit; }
+.ca-code .ca-cl, .ca-code .ca-cl > .wb-ls-text { display: block; }
+.ca-code .ca-cl { white-space: pre-wrap; }
+.ca-json { font: 12px/1.6 var(--mono); color: var(--text); overflow-wrap: anywhere; }
+/* The editor's lines and the roles' colours, as the design reads them from sfx-website public/css/workbench-learning.css: the agent page's copy (agent.css). */
+.wb-ls-line{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:12px}
+.wb-ls-num{min-width:3ch;text-align:right;color:var(--muted-2)}
+.wb-ls-text{--wb-ls-in:0ch;--wb-ls-tab:4;tab-size:var(--wb-ls-tab);min-height:1.7em;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--wb-ls-in) + 4ch);text-indent:calc(-1 * (var(--wb-ls-in) + 4ch))}
+.wb-ls-tab-2{--wb-ls-tab:2}
+.wb-ls-tab-4{--wb-ls-tab:4}
+.wb-ls-indent{background:repeating-linear-gradient(to right,var(--line-2) 0 1px,transparent 1px calc(var(--wb-ls-tab) * 1ch))}
+.wb-ls-syn-keyword{color:var(--accent-light)}
+.wb-ls-syn-branch{color:var(--orchid)}
+.wb-ls-syn-type{color:var(--green)}
+.wb-ls-syn-function{color:var(--accent-3)}
+.wb-ls-syn-annotation{color:var(--accent-2)}
+.wb-ls-syn-literal{color:var(--danger)}
+.wb-ls-syn-string{color:var(--gold);font-style:normal}
+.wb-ls-syn-comment{color:var(--muted);font-style:italic}
+.wb-ls-syn-property{color:var(--accent-light)}
+.wb-ls-syn-operator,.wb-ls-syn-punctuation{color:var(--muted)}
+.wb-ls-in-0{--wb-ls-in:0ch}.wb-ls-in-2{--wb-ls-in:2ch}.wb-ls-in-4{--wb-ls-in:4ch}.wb-ls-in-6{--wb-ls-in:6ch}.wb-ls-in-8{--wb-ls-in:8ch}
+.wb-ls-in-10{--wb-ls-in:10ch}.wb-ls-in-12{--wb-ls-in:12ch}.wb-ls-in-14{--wb-ls-in:14ch}.wb-ls-in-16{--wb-ls-in:16ch}.wb-ls-in-18{--wb-ls-in:18ch}
+.wb-ls-in-20{--wb-ls-in:20ch}.wb-ls-in-22{--wb-ls-in:22ch}.wb-ls-in-24{--wb-ls-in:24ch}
 }

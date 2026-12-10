@@ -1,0 +1,59 @@
+[
+ {
+  "at": "2.2 s",
+  "what": "this checkout's web image at b7d92dca6a6b0567c63150f06725cfe609a789e7 (uncommitted) on its gateway at https://localhost:53760, against https://api-staging.sidefx.io"
+ },
+ {
+  "at": "138.1 s",
+  "what": "address",
+  "v": "/circuit/api-catalogue?consumer=coding-agent"
+ },
+ {
+  "at": "138.1 s",
+  "what": "title",
+  "v": "API capability catalogue · API catalogue · SideFX"
+ },
+ {
+  "at": "138.1 s",
+  "what": "the consumer view: needs by status, use cases, ready, the trail, the lens",
+  "v": {
+   "needs": {},
+   "cases": 0,
+   "ready": 0,
+   "crumbs": null,
+   "lens": null
+  }
+ },
+ {
+  "at": "138.2 s",
+  "what": "no open command need drawn"
+ },
+ {
+  "at": "138.2 s",
+  "what": "no open foundation need drawn"
+ },
+ {
+  "at": "138.2 s",
+  "what": "Open in the coding agent links to",
+  "v": null
+ },
+ {
+  "at": "192.8 s",
+  "what": "the estimate",
+  "v": "m outZoom inFit and followExpandEstimateread-gcp-platform is not published yetNot available yetread-gcp-platform answered OPERATION_NOT_DECLARED. Google Cloud is drawn once it answers.EstimateWhat Google Cloud would cost a month, beside wha"
+ },
+ {
+  "at": "193.7 s",
+  "what": "requests that are not a GET",
+  "v": []
+ },
+ {
+  "at": "193.7 s",
+  "what": "errors",
+  "v": [
+   "console TypeError: Cannot read properties of null (reading 'includes')\n    at https://localhost:53760/circuit/api-catalogue/js/consumer.js:79:58\n    at Array.some (<anonymous>)\n    at statusOf (https://localh",
+   "404 /workspace/engineering/gcp/platform",
+   "console Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ }
+]

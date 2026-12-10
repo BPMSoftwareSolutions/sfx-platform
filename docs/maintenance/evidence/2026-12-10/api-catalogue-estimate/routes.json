@@ -1,0 +1,17 @@
+{
+ "endpoint": "https://api-staging.sidefx.io",
+ "read": "GET only, through the sfx login session; nothing admitted",
+ "answers": [
+  {
+   "path": "/gcp/prices",
+   "status": 404,
+   "ms": 1571,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-10T12:13:38.378Z"
+  }
+ ]
+}

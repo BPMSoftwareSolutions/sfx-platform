@@ -112,7 +112,7 @@ function status(S, D, t, V) {
     ${item('globe', 'zone', esc(D.look.zones[S.zone].label))}
     ${item('clock', 'capture', when(D, S, V.at ?? S.now, { short: true }))}
     ${item('rows', 'rows', V.rows == null ? esc(word(D, 'status.none')) : esc(V.rows))}
-    ${item(V.complete === false ? 'gap' : 'verified', 'complete', esc(V.complete == null ? word(D, 'status.none') : V.complete === true ? word(D, 'status.whole') : String(V.complete)), V.complete === true ? 'ok' : V.complete == null ? '' : 'warn')}
+    ${item(V.complete === false ? 'gap' : 'verified', 'complete', esc(V.complete == null ? word(D, 'status.none') : V.complete === true ? word(D, 'status.whole') : V.complete === false ? word(D, 'platform.counting') : String(V.complete)), V.complete === true ? 'ok' : V.complete == null ? '' : 'warn')}
   </footer>`;
 }
 

@@ -171,6 +171,57 @@ export function engineeringRoute(path, search = '') {
   return null;
 }
 
+// The host route a read of Run analysis is forwarded to, as the API capability catalogue's commands answer them by their routes
+// (run-analysis/data/commands.json); null where its path is Run analysis's but a parameter is not one the read takes; undefined
+// where the path is not Run analysis's. The routes are never runs/..., which a run's address would also match:
+//   /workspace/run-grains/{grain}?query=<json>                 one page of a grain, its exact count and its statement (read-run-grain)
+//   /workspace/run-requests?correlation=&idempotencyKey=       a submission found by its correlation (find-run-request)
+//   /workspace/run-diagnostics/{lease|waits|capture}?from=&to= a lease's observations, waits, capture intervals (read-run-diagnostics)
+//   /workspace/run-claims/{id}                                 a claim with its findings (read-run-claim)
+//   /workspace/authoring-sessions/{id}                         an authoring session (read-authoring-session)
+//   /workspace/run-investigations/{id}[?version=n]             an investigation, at a version (read-run-investigation)
+//   /workspace/evidence-packages/{digest}                      an evidence package (read-evidence-package)
+// The grain's query is data the command parses and binds; it leaves as the JSON object it is, and nothing is added to it.
+export function runAnalysisRoute(path, search = '') {
+  const given = new URLSearchParams(search);
+  const only = (...keys) => [...given.keys()].every(k => keys.includes(k)) && keys.every(k => given.getAll(k).length <= 1);
+  const instant = v => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,7})?(Z|[+-]\d\d:\d\d)$/.test(v);
+  const grain = /^\/workspace\/run-grains\/([a-z]{1,32})$/.exec(path);
+  if (grain) {
+    const query = given.get('query');
+    if (!only('query') || query == null || query.length > 65536) return null;
+    let value;
+    try { value = JSON.parse(query); } catch { return null; }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    return `/sfx/v1/run-grains/${grain[1]}?${new URLSearchParams({ query })}`;
+  }
+  if (path === '/workspace/run-requests') {
+    const kept = ['correlation', 'idempotencyKey'].filter(k => given.get(k));
+    if (!only('correlation', 'idempotencyKey') || !kept.length || kept.some(k => !/^[A-Za-z0-9:._-]{1,200}$/.test(given.get(k)))) return null;
+    return '/sfx/v1/run-requests?' + new URLSearchParams(kept.map(k => [k, given.get(k)]));
+  }
+  const diagnostics = /^\/workspace\/run-diagnostics\/(lease|waits|capture)$/.exec(path);
+  if (diagnostics) {
+    const kept = ['from', 'to'].filter(k => given.get(k));
+    if (!only('from', 'to') || kept.some(k => !instant(given.get(k)))) return null;
+    return `/sfx/v1/run-diagnostics/${diagnostics[1]}` + (kept.length ? '?' + new URLSearchParams(kept.map(k => [k, given.get(k)])) : '');
+  }
+  const claim = /^\/workspace\/run-claims\/([A-Za-z0-9-]{1,80})$/.exec(path);
+  if (claim) return [...given.keys()].length ? null : '/sfx/v1/run-claims/' + claim[1];
+  const session = /^\/workspace\/authoring-sessions\/([A-Za-z0-9._-]{1,120})$/.exec(path);
+  if (session) return [...given.keys()].length ? null : '/sfx/v1/authoring-sessions/' + session[1];
+  const investigation = /^\/workspace\/run-investigations\/([A-Za-z0-9-]{1,80})$/.exec(path);
+  if (investigation) {
+    const version = given.get('version');
+    if (!only('version') || (version != null && !/^[1-9][0-9]{0,5}$/.test(version))) return null;
+    return '/sfx/v1/run-investigations/' + investigation[1] + (version ? '?' + new URLSearchParams({ version }) : '');
+  }
+  const pkg = /^\/workspace\/evidence-packages\/((?:sha256:)?[0-9a-f]{64})$/.exec(path);
+  if (pkg) return [...given.keys()].length ? null : '/sfx/v1/evidence-packages/' + pkg[1];
+  if (/^\/workspace\/(run-grains|run-requests|run-diagnostics|run-claims|authoring-sessions|run-investigations|evidence-packages)(\/|$)/.test(path)) return null;
+  return undefined;
+}
+
 // The price read's parameters, each validated: one region, one currency and at least one service, nothing else.
 function pricesRoute(given) {
   const region = given.getAll('region'), currency = given.getAll('currency'), services = given.getAll('services');
@@ -251,6 +302,11 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     const engineering = engineeringRoute(path, url.search);
     if (engineering === null) return Response.json({ error: 'ENGINEERING_READ_INVALID' }, { status: 400 });
     if (engineering) return forward(engineering);
+    // What Run analysis reads, as the catalogue's commands answer it by their routes (run-analysis/data/commands.json). Only a
+    // grain and its query, a correlation, a source and its interval, an ID, a version and a digest leave in their place.
+    const analysis = runAnalysisRoute(path, url.search);
+    if (analysis === null) return Response.json({ error: 'RUN_ANALYSIS_READ_INVALID' }, { status: 400 });
+    if (analysis) return forward(analysis);
     const params = new URLSearchParams(url.search);
     const read = workspaceRead(path, params);
     if (read) {

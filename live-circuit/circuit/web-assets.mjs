@@ -5,6 +5,7 @@ import workbenchRegistry from './workbench/registry.json' with { type: 'json' };
 import apiCatalogueRegistry from './api-catalogue/registry.json' with { type: 'json' };
 import apiCatalogueArt from './api-catalogue/data/art.json' with { type: 'json' };
 import agentRegistry from './agent/registry.json' with { type: 'json' };
+import runAnalysisRegistry from './run-analysis/registry.json' with { type: 'json' };
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
@@ -26,10 +27,13 @@ const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
 const agentModules = ['page','data','app','syntax','source-syntax','program'];
+// Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
+const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
+const runAnalysisModules = ['page','data','app','runs','time','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
-const placeAddresses = navigation.places.filter(p => !['explorer', 'maintenance', 'api-catalogue', 'agent'].includes(p.id))
+const placeAddresses = navigation.places.filter(p => !['explorer', 'maintenance', 'api-catalogue', 'agent', 'run-analysis'].includes(p.id))
   .flatMap(p => p.sections ? p.sections.map(s => p.address.replace('{section}', s.id)) : [p.address]);
 export const CIRCUIT_FILES = new Map([
   // The one shell both apps draw (shell.js), its engine and its own data.
@@ -69,6 +73,11 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/agent.css', ['agent.css', 'text/css; charset=utf-8']],
   ...agentModules.map(name => ['/circuit/agent/js/' + name + '.js', ['agent/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...agentFiles.map(file => ['/circuit/agent/' + file, ['agent/' + file, 'application/json; charset=utf-8']]),
+  // Run analysis (/circuit/run-analysis): its page, its look and its own data.
+  ['/circuit/run-analysis', ['run-analysis.html', 'text/html; charset=utf-8']],
+  ['/circuit/run-analysis.css', ['run-analysis.css', 'text/css; charset=utf-8']],
+  ...runAnalysisModules.map(name => ['/circuit/run-analysis/js/' + name + '.js', ['run-analysis/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...runAnalysisFiles.map(file => ['/circuit/run-analysis/' + file, ['run-analysis/' + file, 'application/json; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
@@ -138,7 +147,7 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'estate', 'deck', 'decks', 'deck-slide',
   'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

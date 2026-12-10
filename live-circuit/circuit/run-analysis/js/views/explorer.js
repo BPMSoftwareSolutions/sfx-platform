@@ -47,7 +47,7 @@ export function explorerView(S, D, t) {
   if (!A) {
     // The answer is not here: what stands in its place says why, and the head above stays usable.
     out.push(`<div class="ex-absent">${absence(D, { ...R, id: r.id, key: r.key })}</div></section>`);
-    return { html: out.join(''), rows: word(D, 'platform.reading'), complete: false, at: null };
+    return { html: out.join(''), rows: R.state === 'reading' ? word(D, 'platform.reading') : null, complete: null, at: null };
   }
   // Summary and chart.
   const sub = [`<b class="n" data-t="matched"${A.counted ? '' : ` title="${esc(word(D, 'platform.pendingCount'))}"`}>${esc(countOf(D, A.matched))}</b> <span>${esc(X.matched)}</span>`, `<span>${esc(word(D, 'explorer.loaded', { loaded: (A.start + A.loaded).toLocaleString('en-US'), from: (A.start + 1).toLocaleString('en-US') }))}</span>`];

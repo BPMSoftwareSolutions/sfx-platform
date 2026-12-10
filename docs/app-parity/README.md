@@ -13,8 +13,12 @@ Ontology review replaced the ontology's eleven screens. The check then observed 
 
 On 2026-12-08 the coding agent joined the shell as a place, built to the coding agent design
 ([the integration](../coding-agent/README.md)). Its conversations are the place's **list** beside the rail, a new
-block (`pp-list`) where other places keep their sections. The check now observes five pages: the coding agent is
+block (`pp-list`) where other places keep their sections. The check then observed five pages: the coding agent was
 the fifth, with its list as a cell.
+
+On 2026-12-10 Run analysis joined the shell as a place after Explorer, built to the run analysis design
+([the record](../run-analysis/README.md)). The check now observes six pages: Run analysis is the sixth, opened on all
+history.
 
 ## What was built
 
@@ -38,10 +42,10 @@ The design gave four steps. Each is done in both apps.
    - The web adds the rail, the palette, the status bar and the sign-in sheet at the shell's own places, the other
      places served at their addresses.
 4. **Every shell fact is marked and recorded.** Each fact carries a `data-pp-*` mark. One recorder,
-   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's five pages (Explorer, a run's
-   experience, Maintenance's Ontology review, the API catalogue and the coding agent) under the observed contract into [`observed/`](observed/). The check
+   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's six pages (Explorer, a run's
+   experience, Maintenance's Ontology review, the API catalogue, the coding agent and Run analysis) under the observed contract into [`observed/`](observed/). The check
    ([`shell-parity.test.mjs`](../../live-circuit/circuit/shell-parity.test.mjs)) holds each recording to what the
-   navigation and the blocks expect: 161 cells per app, 322 in all. The frontend image build and the desktop's
+   navigation and the blocks expect: 198 cells per app, 396 in all. The frontend image build and the desktop's
    offline verify fail when a cell does not hold.
 
 ## The recordings
