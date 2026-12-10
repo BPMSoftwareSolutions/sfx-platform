@@ -81,7 +81,7 @@
   "read": {
    "type": "string",
    "minLength": 1,
-   "maxLength": 200
+   "maxLength": 300
   },
   "pages": {
    "type": "object",
@@ -91,7 +91,8 @@
     "experience",
     "ontology",
     "api-catalogue",
-    "agent"
+    "agent",
+    "run-analysis"
    ],
    "properties": {
     "explorer": {
@@ -107,6 +108,9 @@
      "$ref": "#/$defs/page"
     },
     "agent": {
+     "$ref": "#/$defs/page"
+    },
+    "run-analysis": {
      "$ref": "#/$defs/page"
     }
    }

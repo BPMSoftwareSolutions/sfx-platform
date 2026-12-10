@@ -36,8 +36,8 @@ test('actual regression qualification is retained without claiming native closur
  assert.ok(q.passedChecks.some(s=>s.includes('native turn-35')));assert.ok(q.passedChecks.some(s=>s.includes('actual MSFT')));
 });
 test('implementation is linked to the governing invariant/variation taxonomy',()=>{
- const c=json('candidate.json'),tax=read('../../../docs/sla/objective-routing-taxonomy.md');
+ const c=json('candidate.json'),tax=read('inputs/taxonomy.md'),governing=read('../../../docs/sla/objective-routing-taxonomy.md');
  assert.equal(c.taxonomyDigestUtf8,'sha256:'+hash(tax));
- for(const id of [...c.policy.universalInvariants,...c.policy.variants,...c.policy.routeFamilies])assert.ok(tax.includes(id));
+ for(const id of [...c.policy.universalInvariants,...c.policy.variants,...c.policy.routeFamilies])assert.ok(tax.includes(id)&&governing.includes(id),id);
  assert.equal(c.policy.fixedStepModelCalls,0);assert.equal(c.policy.businessAuthority,false);
 });

@@ -9,6 +9,11 @@ native reads matched its nine relevant modules and selected profile. The
 proved correction and semantic admission, then exposed a business-selection budget
 rejection and MSFT lock timeouts. Overall operational qualification remains open.
 The original `qualification.json` is the immutable pre-installation local record.
+The packet retains the taxonomy as it was delivered on 2026-11-08 in
+[inputs/taxonomy.md](inputs/taxonomy.md), and the build reads that copy, so a rebuild
+reproduces the executed packet byte for byte after the governing taxonomy changes. The
+governing taxonomy is still `docs/sla/`'s: the package test holds every invariant,
+variant and route family the policy names to it.
 
 Execute **only these four files, separately and in order, in estate database `sidefx`**.
 No identity script is required. Do not wrap the packet in an outer transaction.

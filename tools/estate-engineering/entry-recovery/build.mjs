@@ -19,7 +19,7 @@ const policy={contractId:'objective-entry-recovery-policy.v1',revision:repair,un
 const after={...profile,revision:'2026-11-08.4',repairId:repair,previousRepairId:profile.repairId,entryRecovery:policy};writeJson('inputs/profile.json',after);
 const resume={...json('../structured-objective/resume-input.json'),resumeFromRunId:'ba4dac78-e442-6a1b-c79c-89c558efe77f'};writeJson('resume-input.json',resume);
 writeJson('msft-resume-input.json',{principalId:resume.principalId,conversationId:'e80a7608-df81-4020-bbc9-9cd85711a06c',objective:"What's MSFT price today?"});
-const taxonomy=read('../../../docs/sla/objective-routing-taxonomy.md');
+const taxonomy=read('inputs/taxonomy.md');
 const candidate={contractId:'objective-entry-recovery-repair.v1',repairId:repair,baseCandidate:base,requiresRepair:prior.repairId,workflowRevision:prior.workflowRevision,featureDigest:prior.featureDigest,modules,dependencies,policy,
  priorEntryDigestUtf16le:prior.modules.find(m=>m.name===modules[1].name).definitionDigestUtf16le,priorControllerDigestUtf16le:prior.modules.find(m=>m.name===modules[2].name).definitionDigestUtf16le,
  priorProfileDigestUtf8:digest(JSON.stringify(profile)),profileDigestUtf8:digest(JSON.stringify(after)),featureSourceDigestUtf8:digest(read('inputs/contract.feature')),taxonomyDigestUtf8:digest(taxonomy),

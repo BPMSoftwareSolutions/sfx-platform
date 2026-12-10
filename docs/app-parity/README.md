@@ -52,11 +52,16 @@ The design gave four steps. Each is done in both apps.
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | sidefx-web-staging release `8a81d3d`, 2026-12-08 20:55Z, signed in with the saved `sfx login` session, palette open, and signed out | 161 hold, 0 do not |
-| Desktop | desktop 0.2.3 from this checkout at `3e3e79a`, 2026-12-08 20:49Z, the same session, palette open, and signed out | 161 hold, 0 do not |
+| Web | this checkout's web image at `1d9af71` with Run analysis's place (uncommitted then), on its own gateway against api-staging, 2026-12-10 12:22Z, signed in with the saved `sfx login` session, palette open, and signed out | 198 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `6d23f30`, 2026-12-10 12:29Z, the same session, palette open, and signed out | 198 hold, 0 do not |
 
-Before it was deployed, the web app was recorded from this checkout at `3e3e79a`, on its own gateway against
-api-staging: 161 hold, 0 do not. Before the coding agent, sidefx-web-staging release `84bb5a0` and the desktop at `84bb5a0` were recorded on
+A first desktop recording at 12:26Z found six cells not holding: the signed-out window showed no sign-in sheet on its
+fourth to sixth pages. Opened signed out on their own, in either order, every page showed the sheet, so the recording
+was made again and held.
+
+Before Run analysis, sidefx-web-staging release `8a81d3d` (2026-12-08 20:55Z) and the desktop at `3e3e79a` (20:49Z)
+were recorded: 161 of 161 cells held in each. Before it was deployed, the web app was recorded from this checkout at
+`3e3e79a`, on its own gateway against api-staging: 161 hold, 0 do not. Before the coding agent, sidefx-web-staging release `84bb5a0` and the desktop at `84bb5a0` were recorded on
 2026-12-07: 125 of 125 cells held in each.
 
 Both recordings made reads only. The recorder refuses any request other than a GET, apart from the web's own
