@@ -1,5 +1,5 @@
 // GET only. Times from a replay and historical event timestamps have different origins.
-// node tools/live-circuit/replay-run-circuits.mjs RUN [--kept] [--log isolated.tsv web|desktop]
+// node tools/live-circuit/replay-run-circuits.mjs RUN [--kept] [--log isolated.tsv web|desktop] [--project --compare] [--qualify] [--progress]
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { sessionStore } from '../../clients/api/session-store.mjs';
@@ -38,11 +38,25 @@ const shared = declarationReads(), recorded = new Map(), paths = new Set();
 async function pass(warm, project = args.includes('--project')) {
   const cache = circuitCache(), start = performance.now(), chips = new Map();
   let reads = 0, bytes = 0;
+  const retries = [];
+  // Qualification may wait out a transient refusal. Count every retry separately.
+  // The default replay always measures the unmodified client request sequence.
+  async function request(path) {
+    for (let attempt = 1; ; attempt++) {
+      try { return await get(path); }
+      catch (error) {
+        if (!args.includes('--qualify') || attempt >= 4 ||
+            !([502, 503, 504].includes(error.status) || error.code === 'CIRCUIT_PROJECTION_UNAVAILABLE')) throw error;
+        retries.push({ path: path.split('?')[0], status: error.status, attempt });
+        await new Promise(resolve => setTimeout(resolve, 5000 * attempt));
+      }
+    }
+  }
   const routes = {};
   const read = paced(async path => {
     const kind = path.split('?')[0].split('/').at(-1);
     routes[kind] = (routes[kind] ?? 0) + 1;
-    const body = await get(path).finally(() => {
+    const body = await request(path).finally(() => {
       if (args.includes('--progress')) console.error(Math.round(performance.now() - start), path.split('?')[0]);
     });
     if (path.startsWith('/workspace/circuit')) bytes += Buffer.byteLength(JSON.stringify(body));
@@ -61,7 +75,7 @@ async function pass(warm, project = args.includes('--project')) {
     }
   } });
   if (result.unread.length || Object.keys(result.refused).length) process.exitCode = 1;
-  return { reads, routes, bytes, svgDigest: createHash('sha256').update(result.svg).digest('hex'), elapsedMs: Math.round(performance.now() - start), chips: [...chips.values()], refused: result.refused };
+  return { reads, routes, ...(args.includes('--qualify') && { retries }), bytes, svgDigest: createHash('sha256').update(result.svg).digest('hex'), elapsedMs: Math.round(performance.now() - start), chips: [...chips.values()], refused: result.refused };
 }
 const cold = await pass(false);
 if (args.includes('--progress')) console.error(JSON.stringify(cold));

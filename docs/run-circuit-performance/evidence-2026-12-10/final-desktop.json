@@ -1,0 +1,161 @@
+{
+  "client": "desktop",
+  "source": "packaged",
+  "reads": [
+    {
+      "path": "/workspace/circuit-drawing-version",
+      "status": 200,
+      "headersMs": 57578
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/drawing",
+      "status": 200,
+      "headersMs": 83730
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/drawing",
+      "status": 200,
+      "headersMs": 93879
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/drawing",
+      "status": 200,
+      "headersMs": 99145
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/drawing",
+      "status": 200,
+      "headersMs": 105979
+    },
+    {
+      "path": "/workspace/circuits/ask-model/drawing",
+      "status": 200,
+      "headersMs": 111363
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 122570
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 123882
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 134021
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/drawing",
+      "status": 200,
+      "headersMs": 136164
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/drawing",
+      "status": 200,
+      "headersMs": 144299
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/drawing",
+      "status": 200,
+      "headersMs": 147285
+    },
+    {
+      "path": "/workspace/circuits",
+      "status": 200,
+      "headersMs": 171425
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/scenario",
+      "status": 200,
+      "headersMs": 173030
+    }
+  ],
+  "runs": [
+    {
+      "id": "93198296-feae-29ce-1522-d88824a440dc",
+      "admittedMs": 8647
+    }
+  ],
+  "release": "0.2.141",
+  "sessionChecks": [
+    200
+  ],
+  "started": "2026-12-10T17:41:24.875Z",
+  "mode": "new turn",
+  "admissionStatus": 202,
+  "complete": true,
+  "explorer": {
+    "links": 8,
+    "readsBeforeClick": 12,
+    "requested": {
+      "run": "93198296-feae-29ce-1522-d88824a440dc",
+      "capability": "ask-system-one",
+      "namespace": "sidefx:capabilities",
+      "scenario": "ask-system-one",
+      "child": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1"
+    },
+    "selected": {
+      "run": "93198296-feae-29ce-1522-d88824a440dc",
+      "capability": "ask-system-one",
+      "namespace": "sidefx:capabilities",
+      "scenario": "ask-system-one",
+      "child": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1",
+      "look": "wide",
+      "at": "circuit",
+      "n": "1"
+    },
+    "nodes": 52
+  },
+  "final": {
+    "ms": 147679,
+    "run": "circuit:93198296-feae-29ce-1522-d88824a440dc",
+    "chips": [
+      [
+        "chip:request-capability-from-objective-v3",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:ask-system-one",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:http-exchange",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:ask-model",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:resolve-equity-market-price-evidence-v2",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:skip-provider-exchange",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:apply-declared-change",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:read-dsl-authoring-fingerprint",
+        "chip end-success",
+        true
+      ]
+    ],
+    "status": "",
+    "busy": false,
+    "open": true
+  }
+}

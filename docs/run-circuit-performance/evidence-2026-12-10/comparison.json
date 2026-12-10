@@ -1,0 +1,198 @@
+{
+  "run": "1ff23d6a-8c80-7abf-a16a-e3cfb409da11",
+  "source": "API",
+  "reached": {
+    "request-capability-from-objective-v3": "2026-12-09T13:28:48.464Z",
+    "ask-system-one": "2026-12-09T13:28:50.291Z",
+    "http-exchange": "2026-12-09T13:28:51.727Z",
+    "ask-model": "2026-12-09T13:28:53.150Z",
+    "resolve-equity-market-price-evidence-v2": "2026-12-09T13:29:09.243Z",
+    "skip-provider-exchange": "2026-12-09T13:29:11.124Z",
+    "apply-declared-change": "2026-12-09T13:29:12.851Z",
+    "read-dsl-authoring-fingerprint": "2026-12-09T13:29:15.803Z"
+  },
+  "cold": {
+    "reads": 8,
+    "routes": {
+      "1ff23d6a-8c80-7abf-a16a-e3cfb409da11": 1,
+      "events": 1,
+      "circuit-drawing-version": 1,
+      "drawing": 8
+    },
+    "retries": [],
+    "bytes": 214005,
+    "svgDigest": "c5e1d363ed720eb0205629b8a34de3f4bf51eed12ad6bc5a3bded39fce0d489b",
+    "elapsedMs": 155185,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 84148,
+        "wordsMs": 84148
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 85849,
+        "wordsMs": 85849
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 107695,
+        "wordsMs": 107695
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 114122,
+        "wordsMs": 114122
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 128470,
+        "wordsMs": 128470
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 131665,
+        "wordsMs": 131665
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 144265,
+        "wordsMs": 144265
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 155168,
+        "wordsMs": 155168
+      }
+    ],
+    "refused": {}
+  },
+  "warm": {
+    "reads": 0,
+    "routes": {
+      "1ff23d6a-8c80-7abf-a16a-e3cfb409da11": 1,
+      "events": 1,
+      "circuit-drawing-version": 1
+    },
+    "retries": [],
+    "bytes": 170,
+    "svgDigest": "c5e1d363ed720eb0205629b8a34de3f4bf51eed12ad6bc5a3bded39fce0d489b",
+    "elapsedMs": 76577,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 76577,
+        "wordsMs": 76577
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 76577,
+        "wordsMs": 76577
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 76577,
+        "wordsMs": 76577
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 76577,
+        "wordsMs": 76577
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 76577,
+        "wordsMs": 76577
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 76577,
+        "wordsMs": 76577
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 76577,
+        "wordsMs": 76577
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 76577,
+        "wordsMs": 76577
+      }
+    ],
+    "refused": {}
+  },
+  "original": {
+    "reads": 18,
+    "routes": {
+      "1ff23d6a-8c80-7abf-a16a-e3cfb409da11": 1,
+      "events": 1,
+      "scenario": 10,
+      "details": 8
+    },
+    "retries": [
+      {
+        "path": "/workspace/circuits/http-exchange/scenario",
+        "status": 503,
+        "attempt": 1
+      },
+      {
+        "path": "/workspace/circuits/apply-declared-change/scenario",
+        "status": 503,
+        "attempt": 1
+      },
+      {
+        "path": "/workspace/circuits/read-dsl-authoring-fingerprint/scenario",
+        "status": 503,
+        "attempt": 1
+      }
+    ],
+    "bytes": 3897793,
+    "svgDigest": "c5e1d363ed720eb0205629b8a34de3f4bf51eed12ad6bc5a3bded39fce0d489b",
+    "elapsedMs": 492636,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 310777,
+        "wordsMs": 365427
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 103694,
+        "wordsMs": 361896
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 181593,
+        "wordsMs": 424726
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 156105,
+        "wordsMs": 412474
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 204832,
+        "wordsMs": 465538
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 221052,
+        "wordsMs": 455260
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 282298,
+        "wordsMs": 481768
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 294020,
+        "wordsMs": 492635
+      }
+    ],
+    "refused": {}
+  },
+  "sameDrawing": true
+}

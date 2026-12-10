@@ -1,0 +1,197 @@
+{
+  "client": "desktop",
+  "source": "packaged",
+  "reads": [
+    {
+      "path": "/workspace/circuit-drawing-version",
+      "status": 200,
+      "headersMs": 79622
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/drawing",
+      "status": 200,
+      "headersMs": 119005
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/drawing",
+      "status": 200,
+      "headersMs": 120859
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/drawing",
+      "status": 200,
+      "headersMs": 137248
+    },
+    {
+      "path": "/workspace/circuits/ask-model/drawing",
+      "status": 200,
+      "headersMs": 143820
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 157799
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 158897
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 173551
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 173649
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/drawing",
+      "status": 200,
+      "headersMs": 185420
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/drawing",
+      "status": 200,
+      "headersMs": 188297
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/scenario",
+      "status": 200,
+      "headersMs": 199386
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/scenario",
+      "status": 200,
+      "headersMs": 205735
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/drawing",
+      "status": 200,
+      "headersMs": 210188
+    },
+    {
+      "path": "/workspace/circuits/ask-model/scenario",
+      "status": 200,
+      "headersMs": 222111
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario",
+      "status": 200,
+      "headersMs": 226863
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/scenario",
+      "status": 200,
+      "headersMs": 238219
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/scenario",
+      "status": 200,
+      "headersMs": 240562
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/scenario",
+      "status": 200,
+      "headersMs": 247494
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/scenario",
+      "status": 200,
+      "headersMs": 247599
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/details",
+      "status": 200,
+      "headersMs": 273322
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/details",
+      "status": 200,
+      "headersMs": 284279
+    },
+    {
+      "path": "/workspace/circuits/ask-model/details",
+      "status": 200,
+      "headersMs": 299246
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/details",
+      "status": 200,
+      "headersMs": 325154
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/details",
+      "status": 200,
+      "headersMs": 329102
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/details",
+      "status": 200,
+      "headersMs": 366551
+    }
+  ],
+  "runs": [
+    {
+      "id": "02d1b11d-a760-3d78-aced-0ccd7d1f2a71",
+      "admittedMs": 23048
+    }
+  ],
+  "release": "0.2.140",
+  "sessionChecks": [],
+  "startupReloads": 1,
+  "started": "2026-12-10T17:31:07.253Z",
+  "mode": "new turn",
+  "admissionStatus": 202,
+  "final": {
+    "ms": 366871,
+    "run": "circuit:02d1b11d-a760-3d78-aced-0ccd7d1f2a71",
+    "chips": [
+      [
+        "chip:request-capability-from-objective-v3",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:ask-system-one",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:http-exchange",
+        "chip end-unread",
+        false
+      ],
+      [
+        "chip:ask-model",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:resolve-equity-market-price-evidence-v2",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:skip-provider-exchange",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:apply-declared-change",
+        "chip end-unread",
+        false
+      ],
+      [
+        "chip:read-dsl-authoring-fingerprint",
+        "chip end-success",
+        true
+      ]
+    ],
+    "status": "Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading apply-declared-change (CIRCUIT_PROJECTION_CHANGED).",
+    "busy": false,
+    "open": true
+  }
+}

@@ -328,6 +328,31 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
   const before = requests.length;
   await draw();
   assert(requests.length > before + 1, 'newer results were not cached against the older version');
+  // A second invocation arrives while the first selection still owns the pending drawing.
+  const repeated = capabilitiesOf(built).find(c => c.roots.length > 1);
+  const cut = events.findIndex(e => e.payload?.rootExecutionId === repeated.roots[1]);
+  assert(cut > 0);
+  const cache = circuitCache();
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let issued = 0;
+  const delayed = async path => {
+    if (path.includes('/drawing?')) {
+      if (decodeURIComponent(path).includes('/' + repeated.capability + '/')) issued++;
+      await gate;
+    }
+    return read(path);
+  };
+  const options = { project: true, cache, wait: false };
+  await runCircuits(delayed, R.id, W, { ...options, events: events.slice(0, cut) });
+  assert.equal(issued, 1);
+  await runCircuits(delayed, R.id, W, { ...options, events, working: false });
+  release();
+  const recovered = await runCircuits(delayed, R.id, W, { ...options, events, working: false, wait: true });
+  assert.equal(issued, 1, 'both selections shared the pending drawing');
+  assert.deepEqual(recovered.refused, {});
+  assert.equal(recovered.svg, expected.svg);
+  assert.equal(originals, 0);
   layoutOnly = true;
   const fallback = await draw();
   assert.deepEqual(fallback.refused, {});

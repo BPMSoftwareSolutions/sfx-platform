@@ -1,0 +1,269 @@
+{
+  "client": "desktop",
+  "source": "checkout",
+  "release": "0.2.3",
+  "started": "2026-12-10T16:37:12.867Z",
+  "runs": [
+    {
+      "id": "bc964c2b-675b-58e0-7c9f-dfe47a7fbba1",
+      "admittedMs": 15315
+    }
+  ],
+  "reads": [
+    {
+      "path": "/workspace/circuit-drawing-version",
+      "status": 200,
+      "headersMs": 72820
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/drawing",
+      "status": 503,
+      "headersMs": 102960
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/drawing",
+      "status": 200,
+      "headersMs": 114388
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/drawing",
+      "status": 200,
+      "headersMs": 131817
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/drawing",
+      "status": 200,
+      "headersMs": 148531
+    },
+    {
+      "path": "/workspace/circuits/ask-model/drawing",
+      "status": 200,
+      "headersMs": 164306
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 183116
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 503,
+      "headersMs": 194368
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 503,
+      "headersMs": 213178
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/drawing",
+      "status": 200,
+      "headersMs": 236312
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 244514
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/drawing",
+      "status": 200,
+      "headersMs": 262605
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/drawing",
+      "status": 200,
+      "headersMs": 274199
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/scenario",
+      "status": 200,
+      "headersMs": 299584
+    },
+    {
+      "path": "/workspace/circuits/ask-model/scenario",
+      "status": 503,
+      "headersMs": 304350
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 332201
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 333136
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/scenario",
+      "status": 200,
+      "headersMs": 365050
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/scenario",
+      "status": 200,
+      "headersMs": 370625
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/scenario",
+      "status": 200,
+      "headersMs": 395789
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/scenario",
+      "status": 200,
+      "headersMs": 398005
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario",
+      "status": 503,
+      "headersMs": 426068
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/scenario",
+      "status": 503,
+      "headersMs": 428105
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/scenario",
+      "status": 200,
+      "headersMs": 454153
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/details",
+      "status": 200,
+      "headersMs": 488001
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/details",
+      "status": 200,
+      "headersMs": 516169
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/details",
+      "status": 503,
+      "headersMs": 518086
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/details",
+      "status": 502,
+      "headersMs": 743168
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/details",
+      "status": 502,
+      "headersMs": 744424
+    }
+  ],
+  "frames": [
+    {
+      "ms": 15835,
+      "chips": 0,
+      "layouts": 0,
+      "status": "Reading run bc964c2b and the circuits it reached\u2026"
+    },
+    {
+      "ms": 50566,
+      "chips": 3,
+      "layouts": 0,
+      "status": "Reading 3 more of its circuits\u2026"
+    },
+    {
+      "ms": 74955,
+      "chips": 4,
+      "layouts": 0,
+      "status": "Reading 4 more of its circuits\u2026"
+    },
+    {
+      "ms": 83288,
+      "chips": 5,
+      "layouts": 0,
+      "status": "Reading 5 more of its circuits\u2026"
+    },
+    {
+      "ms": 85421,
+      "chips": 6,
+      "layouts": 0,
+      "status": "Reading 6 more of its circuits\u2026"
+    },
+    {
+      "ms": 109153,
+      "chips": 8,
+      "layouts": 0,
+      "status": "Reading 8 more of its circuits\u2026"
+    },
+    {
+      "ms": 148604,
+      "chips": 8,
+      "layouts": 0,
+      "status": "Reading 7 more of its circuits\u2026 Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED)."
+    },
+    {
+      "ms": 304588,
+      "chips": 8,
+      "layouts": 0,
+      "status": "Reading 6 more of its circuits\u2026 Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503)."
+    },
+    {
+      "ms": 365538,
+      "chips": 8,
+      "layouts": 1,
+      "status": "Reading 5 more of its circuits\u2026 Still reading the words for skip-provider-exchange. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503)."
+    },
+    {
+      "ms": 370808,
+      "chips": 8,
+      "layouts": 2,
+      "status": "Reading 4 more of its circuits\u2026 Still reading the words for skip-provider-exchange, ask-system-one. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503)."
+    },
+    {
+      "ms": 396000,
+      "chips": 8,
+      "layouts": 3,
+      "status": "Reading 3 more of its circuits\u2026 Still reading the words for skip-provider-exchange, ask-system-one, apply-declared-change. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503)."
+    },
+    {
+      "ms": 398216,
+      "chips": 8,
+      "layouts": 4,
+      "status": "Reading 2 more of its circuits\u2026 Still reading the words for skip-provider-exchange, ask-system-one, apply-declared-change, read-dsl-authoring-fingerprint. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503)."
+    },
+    {
+      "ms": 426433,
+      "chips": 8,
+      "layouts": 4,
+      "status": "Reading 1 more of its circuits\u2026 Still reading the words for skip-provider-exchange, ask-system-one, apply-declared-change, read-dsl-authoring-fingerprint. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503). Could not finish reading resolve-equity-market-price-evidence-v2 (/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2 answered 503)."
+    },
+    {
+      "ms": 428572,
+      "chips": 8,
+      "layouts": 4,
+      "status": "Still reading the words for skip-provider-exchange, ask-system-one, apply-declared-change, read-dsl-authoring-fingerprint. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503). Could not finish reading resolve-equity-market-price-evidence-v2 (/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2 answered 503). Could not finish reading request-capability-from-objective-v3 (/workspace/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn answered 503)."
+    },
+    {
+      "ms": 516570,
+      "chips": 8,
+      "layouts": 4,
+      "status": "Still reading the words for ask-system-one, apply-declared-change, read-dsl-authoring-fingerprint. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503). Could not finish reading resolve-equity-market-price-evidence-v2 (/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2 answered 503). Could not finish reading request-capability-from-objective-v3 (/workspace/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn answered 503)."
+    },
+    {
+      "ms": 518172,
+      "chips": 8,
+      "layouts": 4,
+      "status": "Still reading the words for apply-declared-change, read-dsl-authoring-fingerprint. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503). Could not finish reading resolve-equity-market-price-evidence-v2 (/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2 answered 503). Could not finish reading request-capability-from-objective-v3 (/workspace/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn answered 503). Could not finish reading ask-system-one (REQUEST_KERNEL_BUSY)."
+    },
+    {
+      "ms": 743555,
+      "chips": 8,
+      "layouts": 4,
+      "status": "Still reading the words for read-dsl-authoring-fingerprint. Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503). Could not finish reading resolve-equity-market-price-evidence-v2 (/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2 answered 503). Could not finish reading request-capability-from-objective-v3 (/workspace/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn answered 503). Could not finish reading ask-system-one (REQUEST_KERNEL_BUSY). Could not finish reading apply-declared-change (KERNEL_DELIVERY_FAILED)."
+    },
+    {
+      "ms": 744629,
+      "chips": 8,
+      "layouts": 4,
+      "status": "Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED). Could not finish reading ask-model (/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model answered 503). Could not finish reading resolve-equity-market-price-evidence-v2 (/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2 answered 503). Could not finish reading request-capability-from-objective-v3 (/workspace/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn answered 503). Could not finish reading ask-system-one (REQUEST_KERNEL_BUSY). Could not finish reading apply-declared-change (KERNEL_DELIVERY_FAILED). Could not finish reading read-dsl-authoring-fingerprint (KERNEL_DELIVERY_FAILED)."
+    }
+  ]
+}

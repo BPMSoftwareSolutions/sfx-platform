@@ -1,0 +1,140 @@
+{
+  "client": "desktop",
+  "source": "packaged",
+  "reads": [
+    {
+      "path": "/workspace/circuit-drawing-version",
+      "status": 200,
+      "headersMs": 51174
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/drawing",
+      "status": 200,
+      "headersMs": 63135
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/drawing",
+      "status": 200,
+      "headersMs": 63934
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/drawing",
+      "status": 200,
+      "headersMs": 82839
+    },
+    {
+      "path": "/workspace/circuits/ask-model/drawing",
+      "status": 200,
+      "headersMs": 83304
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 96937
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 100895
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/drawing",
+      "status": 200,
+      "headersMs": 110470
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/drawing",
+      "status": 200,
+      "headersMs": 116775
+    },
+    {
+      "path": "/workspace/circuits",
+      "status": 200,
+      "headersMs": 165592
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/scenario",
+      "status": 200,
+      "headersMs": 166804
+    }
+  ],
+  "runs": [],
+  "release": "0.2.140",
+  "sessionChecks": [
+    200
+  ],
+  "startupReloads": 1,
+  "started": "2026-12-10T17:25:32.087Z",
+  "mode": "reopen",
+  "complete": true,
+  "explorer": {
+    "links": 8,
+    "requested": {
+      "run": "534ed8d6-d16a-a80a-2478-f758d49ccaa3",
+      "capability": "ask-system-one",
+      "namespace": "sidefx:capabilities",
+      "scenario": "ask-system-one",
+      "child": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1"
+    },
+    "selected": {
+      "run": "534ed8d6-d16a-a80a-2478-f758d49ccaa3",
+      "capability": "ask-system-one",
+      "namespace": "sidefx:capabilities",
+      "scenario": "ask-system-one",
+      "child": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1",
+      "look": "wide",
+      "at": "circuit",
+      "n": "1"
+    },
+    "nodes": 51
+  },
+  "final": {
+    "ms": 117137,
+    "run": "circuit:534ed8d6-d16a-a80a-2478-f758d49ccaa3",
+    "chips": [
+      [
+        "chip:request-capability-from-objective-v3",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:ask-system-one",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:http-exchange",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:ask-model",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:resolve-equity-market-price-evidence-v2",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:skip-provider-exchange",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:apply-declared-change",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:read-dsl-authoring-fingerprint",
+        "chip end-success",
+        true
+      ]
+    ],
+    "status": "",
+    "busy": false,
+    "open": true
+  }
+}

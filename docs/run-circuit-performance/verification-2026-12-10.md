@@ -106,6 +106,8 @@ Compare deltas only for the same cached plan. The [identity timing query](finish
 reference exit and matches each chunk to its own index digest. These timestamps locate gaps.
 Concurrent work, later indexing and queue time can all affect them.
 
+The [subsequent rollout](catalogue/README.md) records publication, deployment and measurements after this baseline.
+
 No catalogue generation, database object, API host, kernel, infrastructure or release changed
 in this verification. The database timing split, shared estate reuse, publication and deployed
 reference turns remain open. There is no evidence here for adding Memorystore.

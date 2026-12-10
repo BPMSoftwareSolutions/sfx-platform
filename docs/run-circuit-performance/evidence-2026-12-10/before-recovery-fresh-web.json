@@ -1,0 +1,191 @@
+{
+  "client": "web",
+  "source": "https://sidefx-web-staging.azurewebsites.net",
+  "reads": [
+    {
+      "path": "/workspace/circuit-drawing-version",
+      "status": 200,
+      "headersMs": 75791
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/drawing",
+      "status": 200,
+      "headersMs": 88312
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/drawing",
+      "status": 200,
+      "headersMs": 89945
+    },
+    {
+      "path": "/workspace/circuits/ask-model/drawing",
+      "status": 200,
+      "headersMs": 122694
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/drawing",
+      "status": 200,
+      "headersMs": 128642
+    },
+    {
+      "path": "/workspace/circuits/ask-model/drawing",
+      "status": 200,
+      "headersMs": 147530
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 159468
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 163536
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 178242
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/drawing",
+      "status": 200,
+      "headersMs": 182944
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/drawing",
+      "status": 200,
+      "headersMs": 187663
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/drawing",
+      "status": 200,
+      "headersMs": 195106
+    },
+    {
+      "path": "/workspace/circuits/ask-model/scenario",
+      "status": 200,
+      "headersMs": 207678
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario",
+      "status": 200,
+      "headersMs": 216684
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/scenario",
+      "status": 200,
+      "headersMs": 226942
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/scenario",
+      "status": 200,
+      "headersMs": 239828
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/scenario",
+      "status": 200,
+      "headersMs": 241475
+    },
+    {
+      "path": "/workspace/circuits/ask-model/details",
+      "status": 200,
+      "headersMs": 307260
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/details",
+      "status": 200,
+      "headersMs": 311511
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/details",
+      "status": 200,
+      "headersMs": 369445
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/details",
+      "status": 200,
+      "headersMs": 382285
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/details",
+      "status": 200,
+      "headersMs": 430813
+    }
+  ],
+  "runs": [
+    {
+      "id": "81343f82-b37e-a414-76d0-ac88de08caaa",
+      "admittedMs": 16270
+    }
+  ],
+  "release": "ddb1941f8a0e2aa4372ed8fae8196975feeb4ff6",
+  "sessionChecks": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "started": "2026-12-10T17:26:01.576Z",
+  "mode": "new turn",
+  "admissionStatus": 202,
+  "final": {
+    "ms": 431157,
+    "run": "circuit:81343f82-b37e-a414-76d0-ac88de08caaa",
+    "chips": [
+      [
+        "chip:request-capability-from-objective-v3",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:ask-system-one",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:http-exchange",
+        "chip end-unread",
+        false
+      ],
+      [
+        "chip:ask-model",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:resolve-equity-market-price-evidence-v2",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:skip-provider-exchange",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:apply-declared-change",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:read-dsl-authoring-fingerprint",
+        "chip end-success",
+        true
+      ]
+    ],
+    "status": "Could not finish reading http-exchange (CIRCUIT_PROJECTION_CHANGED).",
+    "busy": false,
+    "open": true
+  }
+}
