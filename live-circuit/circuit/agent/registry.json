@@ -30,6 +30,7 @@
   "contracts/code-run.schema.json",
   "contracts/commands.schema.json",
   "contracts/conversation.schema.json",
+  "contracts/declaration.schema.json",
   "contracts/keys.schema.json",
   "contracts/languages.schema.json",
   "contracts/list.schema.json",

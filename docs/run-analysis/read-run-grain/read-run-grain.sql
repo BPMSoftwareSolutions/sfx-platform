@@ -15,29 +15,29 @@
 --                              hold yet, and the need that makes it
 SET NOCOUNT ON;
 DECLARE @g nvarchar(max) = N'@@DATA@@';
-DECLARE @nl nchar(1) = NCHAR(10);
+DECLARE @nl nchar(1) = NCHAR(10), @nlAnd nvarchar(16) = NCHAR(10) + N'  AND ', @nlOr nvarchar(16) = NCHAR(10) + N'    OR ';
 DECLARE @me nvarchar(100), @grain nvarchar(64), @q nvarchar(max);
 SELECT @me = principalId, @grain = grain, @q = query
   FROM OPENJSON(@input) WITH (principalId nvarchar(100) '$.principalId', grain nvarchar(64) '$.grain', query nvarchar(max) '$.query');
-DECLARE @G nvarchar(max) = CASE WHEN LEN(@grain) BETWEEN 1 AND 32 AND @grain NOT LIKE N'%[^a-z]%' COLLATE Latin1_General_BIN2
+DECLARE @gr nvarchar(max) = CASE WHEN LEN(@grain) BETWEEN 1 AND 32 AND @grain NOT LIKE N'%[^a-z]%' COLLATE Latin1_General_BIN2
                                 THEN JSON_QUERY(@g, N'$.grains.' + @grain) END;
-IF @G IS NULL OR TRY_CONVERT(uniqueidentifier, @me) IS NULL OR ISJSON(@q) = 0 OR LEFT(LTRIM(@q), 1) <> N'{'
+IF @gr IS NULL OR TRY_CONVERT(uniqueidentifier, @me) IS NULL OR ISJSON(@q) = 0 OR LEFT(LTRIM(@q), 1) <> N'{'
 BEGIN SELECT N'{"status":"INVALID","code":"RUN_GRAIN_QUERY_INVALID"}' AS value; RETURN; END;
 
 -- A grain whose store the identity database does not hold is answered as that, with the need that makes it.
-DECLARE @need nvarchar(64) = (SELECT TOP (1) need FROM OPENJSON(@G, N'$.reads') WITH (object nvarchar(256), type nvarchar(4), need nvarchar(64))
+DECLARE @need nvarchar(64) = (SELECT TOP (1) need FROM OPENJSON(@gr, N'$.reads') WITH (object nvarchar(256), type nvarchar(4), need nvarchar(64))
                                WHERE OBJECT_ID(object, type) IS NULL);
 IF @need IS NOT NULL
 BEGIN SELECT CONCAT(N'{"status":"UNHELD","need":"', STRING_ESCAPE(@need, 'json'), N'"}') AS value; RETURN; END;
 
 -- The grain: its columns (an id, how it is drawn, its expression), what it reads FROM, its unique key and the rest of its SQL.
-DECLARE @c TABLE(id nvarchar(64) COLLATE Latin1_General_BIN2 PRIMARY KEY, ord int NOT NULL, kind nvarchar(16), expr nvarchar(max));
+DECLARE @c TABLE(id nvarchar(64) PRIMARY KEY, ord int NOT NULL, kind nvarchar(16), expr nvarchar(max));
 INSERT @c(id, ord, kind, expr)
 SELECT id, CONVERT(int, [key]), kind, CASE WHEN kind = N'bool' AND [sql] IS NOT NULL THEN N'CAST(' + [sql] + N' AS bit)' ELSE [sql] END
-  FROM OPENJSON(@G, N'$.columns') AS j CROSS APPLY OPENJSON(j.value) WITH (id nvarchar(64), kind nvarchar(16), [sql] nvarchar(max));
+  FROM OPENJSON(@gr, N'$.columns') AS j CROSS APPLY OPENJSON(j.value) WITH (id nvarchar(64), kind nvarchar(16), [sql] nvarchar(max));
 DECLARE @from nvarchar(max), @idColumn nvarchar(64), @mine nvarchar(max), @times nvarchar(max), @text nvarchar(max), @unique nvarchar(max), @needs nvarchar(max);
 SELECT @from = [from], @idColumn = idColumn, @mine = mine, @times = times, @text = [text], @unique = [unique], @needs = needs
-  FROM OPENJSON(@G) WITH ([from] nvarchar(max), idColumn nvarchar(64), mine nvarchar(max), times nvarchar(max) AS JSON,
+  FROM OPENJSON(@gr) WITH ([from] nvarchar(max), idColumn nvarchar(64), mine nvarchar(max), times nvarchar(max) AS JSON,
                           [text] nvarchar(max) AS JSON, [unique] nvarchar(max) AS JSON, needs nvarchar(max) AS JSON);
 DECLARE @atX nvarchar(max) = (SELECT expr FROM @c WHERE id = N'at');
 DECLARE @runX nvarchar(max) = (SELECT expr FROM @c WHERE id = N'run');
@@ -73,7 +73,7 @@ BEGIN
 END;
 
 -- The parameters: name, type, the value as JSON, and whether the statement shown names it.
-DECLARE @p TABLE(n int IDENTITY(1, 1) PRIMARY KEY, name nvarchar(40) COLLATE Latin1_General_BIN2 NOT NULL UNIQUE, typ nvarchar(32) NOT NULL, v nvarchar(max) NOT NULL);
+DECLARE @p TABLE(n int IDENTITY(1, 1) PRIMARY KEY, name nvarchar(40) NOT NULL UNIQUE, typ nvarchar(32) NOT NULL, v nvarchar(max) NOT NULL);
 DECLARE @iso nvarchar(40);
 SET @iso = CONVERT(nvarchar(27), CAST(SWITCHOFFSET(@at, '+00:00') AS datetime2(7)), 126) + N'Z';
 INSERT @p(name, typ, v) VALUES (N'@now', N'datetimeoffset(7)', N'"' + @iso + N'"');
@@ -186,21 +186,23 @@ BEGIN
   SELECT N'@w' + CONVERT(nvarchar(12), ROW_NUMBER() OVER (ORDER BY n)), N'nvarchar(max)',
          N'"%' + STRING_ESCAPE(REPLACE(REPLACE(REPLACE(v, N'[', N'[[]'), N'%', N'[%]'), N'_', N'[_]'), 'json') + N'%"'
     FROM @parts WHERE kind = N'word';
+  -- Each word in any of the grain's text expressions: one template, its parameter named for each word.
+  DECLARE @anyText nvarchar(max) = (SELECT N'(' + STRING_AGG(CAST(N'LOWER(' + t.value + N') LIKE @w#' AS nvarchar(max)), N' OR ') WITHIN GROUP (ORDER BY CONVERT(int, t.[key])) + N')'
+                                      FROM OPENJSON(@text) AS t);
   INSERT @w(txt)
-  SELECT N'(' + (SELECT STRING_AGG(CAST(N'LOWER(' + t.value + N') LIKE @w' + CONVERT(nvarchar(12), z.i) AS nvarchar(max)), N' OR ') WITHIN GROUP (ORDER BY CONVERT(int, t.[key]))
-                   FROM OPENJSON(@text) AS t) + N')'
+  SELECT REPLACE(@anyText, N'@w#', N'@w' + CONVERT(nvarchar(12), z.i))
     FROM (SELECT ROW_NUMBER() OVER (ORDER BY n) AS i FROM @parts WHERE kind = N'word') AS z
    ORDER BY z.i;
 END;
 
 -- The filters: each a field, an operator and its value, or a group of them (any, all or none), to any depth.
-DECLARE @nodes TABLE(path nvarchar(400) COLLATE Latin1_General_BIN2 PRIMARY KEY, parent nvarchar(400) COLLATE Latin1_General_BIN2, ord int, depth int, kind nvarchar(8), v nvarchar(max), txt nvarchar(max));
+DECLARE @nodes TABLE(path nvarchar(400) PRIMARY KEY, parent nvarchar(400), ord int, depth int, kind nvarchar(8), v nvarchar(max), txt nvarchar(max));
 WITH n AS (
-  SELECT CAST(j.[key] AS nvarchar(400)) AS path, CAST(NULL AS nvarchar(400)) AS parent, CONVERT(int, j.[key]) AS ord, 0 AS depth,
+  SELECT CAST(j.[key] AS nvarchar(400)) COLLATE Latin1_General_BIN2 AS path, CAST(NULL AS nvarchar(400)) COLLATE Latin1_General_BIN2 AS parent, CONVERT(int, j.[key]) AS ord, 0 AS depth,
          j.value AS v, j.type AS t
     FROM OPENJSON(COALESCE(@where, N'[]')) AS j
   UNION ALL
-  SELECT CAST(n.path + N'.' + c.[key] AS nvarchar(400)), n.path, CONVERT(int, c.[key]), n.depth + 1, c.value, c.type
+  SELECT CAST(n.path + N'.' + c.[key] AS nvarchar(400)) COLLATE Latin1_General_BIN2, n.path, CONVERT(int, c.[key]), n.depth + 1, c.value, c.type
     FROM n
    CROSS APPLY OPENJSON(CASE WHEN n.t = 5 THEN COALESCE(JSON_QUERY(n.v, N'$.any'), JSON_QUERY(n.v, N'$.all'), JSON_QUERY(n.v, N'$.none')) END) AS c
    WHERE n.t = 5 AND n.depth < 16
@@ -305,7 +307,7 @@ END;
 INSERT @w(txt) SELECT txt FROM @nodes WHERE depth = 0 ORDER BY ord;
 
 -- The order: the query's sort, or the newest first, and the unique key after it in the first key's direction.
-DECLARE @k2 TABLE(n int PRIMARY KEY, field nvarchar(64) COLLATE Latin1_General_BIN2, dir nvarchar(4), expr nvarchar(max), kind nvarchar(16), nullable bit);
+DECLARE @k2 TABLE(n int PRIMARY KEY, field nvarchar(64), dir nvarchar(4), expr nvarchar(max), kind nvarchar(16), nullable bit);
 INSERT @k2(n, field, dir, expr, kind, nullable)
 SELECT CONVERT(int, s.[key]), JSON_VALUE(s.value, N'$.field'), COALESCE(JSON_VALUE(s.value, N'$.dir'), N'asc'), c.expr, c.kind, 1
   FROM OPENJSON(COALESCE(@sort, N'[]')) AS s LEFT JOIN @c AS c ON c.id = JSON_VALUE(s.value, N'$.field');
@@ -346,7 +348,7 @@ BEGIN
            CASE WHEN a.type = 1 THEN N'"' + STRING_ESCAPE(a.value, 'json') + N'"' ELSE a.value END
       FROM @ak AS x JOIN @k2 AS k ON k.n = x.n JOIN OPENJSON(@after) AS a ON a.[key] = k.field COLLATE Latin1_General_BIN2
      WHERE a.type <> 0;
-    SET @afterX = (SELECT N'(' + STRING_AGG(CAST(N'(' + d.txt + N')' AS nvarchar(max)), @nl + N'    OR ') WITHIN GROUP (ORDER BY d.n) + N')'
+    SET @afterX = (SELECT N'(' + STRING_AGG(CAST(N'(' + d.txt + N')' AS nvarchar(max)), @nlOr) WITHIN GROUP (ORDER BY d.n) + N')'
                      FROM (SELECT x.n,
                                   CONCAT((SELECT STRING_AGG(CAST(CASE WHEN e.isnull = 1 THEN e.expr + N' IS NULL' ELSE e.expr + N' = ' + e.pname END AS nvarchar(max)), N' AND ')
                                                  WITHIN GROUP (ORDER BY e.n)
@@ -389,7 +391,7 @@ BEGIN SELECT CONCAT(N'{"status":"INVALID","code":"', @bad, N'"}') AS value; RETU
 
 -- The statement: the page, then the whole matched population counted by the database itself.
 INSERT @p(name, typ, v) VALUES (N'@take', N'bigint', CONVERT(nvarchar(20), @take));
-DECLARE @whole nvarchar(max) = (SELECT STRING_AGG(CAST(txt AS nvarchar(max)), @nl + N'  AND ') WITHIN GROUP (ORDER BY n) FROM @w);
+DECLARE @whole nvarchar(max) = (SELECT STRING_AGG(CAST(txt AS nvarchar(max)), @nlAnd) WITHIN GROUP (ORDER BY n) FROM @w);
 DECLARE @cols nvarchar(max) = @keyX + N' AS [key]' + (SELECT STRING_AGG(CAST(@nl + N'     , ' +
       CASE WHEN expr IS NULL THEN N'NULL'
            WHEN kind = N'time' THEN N'CONVERT(nvarchar(27), CAST(SWITCHOFFSET(' + expr + N', ''+00:00'') AS datetime2(7)), 126) + N''Z'''

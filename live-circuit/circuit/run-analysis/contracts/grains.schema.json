@@ -51,7 +51,7 @@
                 "items": {
                   "type": "object", "additionalProperties": false, "required": ["object", "type", "need"],
                   "properties": {
-                    "object": { "type": "string", "pattern": "^[a-z_]+\.[a-z_]+$" },
+                    "object": { "type": "string", "pattern": "^[a-z_]+[.][a-z_]+$" },
                     "type": { "enum": ["U", "V", "P", "FN", "IF", "TF"], "description": "The object's type, as sys.objects names it." },
                     "need": { "type": "string", "minLength": 1 }
                   }

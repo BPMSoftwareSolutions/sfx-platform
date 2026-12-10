@@ -77,6 +77,12 @@
     ".zip"
    ],
    "why": "The file was kept, and nothing was read into circuits."
+  },
+  {
+   "id": "read-declaration",
+   "kind": "read",
+   "route": "/workspace/declarations/{digest}",
+   "why": "A line that pins a declaration opens onto it at its revision once it is."
   }
  ]
 }

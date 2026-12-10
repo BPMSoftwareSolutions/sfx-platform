@@ -297,6 +297,10 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     }
     const conversation = /^\/workspace\/conversations\/([A-Za-z0-9-]{1,80})$/.exec(path);
     if (conversation) return forward('/sfx/v1/conversations/' + conversation[1]);
+    // A declaration at a revision, by the digest a line of a conversation pins (read-declaration): only a SHA-256 digest,
+    // as it is written, leaves in its place.
+    const declaration = /^\/workspace\/declarations\/(sha256:[0-9a-f]{64})$/.exec(path);
+    if (declaration) return forward('/sfx/v1/declarations/' + declaration[1]);
     // The engineering the API catalogue's areas draw, as the catalogue's commands answer it by their routes (its
     // data/commands.json). Only a database, an object's name, a digest and the record's cursor leave in their place.
     const engineering = engineeringRoute(path, url.search);

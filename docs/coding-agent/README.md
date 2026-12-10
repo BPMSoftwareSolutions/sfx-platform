@@ -5,6 +5,61 @@ page as built. The [product contract](../sla/product-contract.md) governs, throu
 *One shell*. What the page needs from the backend is asked in
 [the request to sfx-api](../request-coding-agent-backends-2026-12-08.md).
 
+## Scene and use case review, 2026-12-10
+
+**Acceptance remains open.** The design at `b7a9d7ba` and the API catalogue's Consumers entry agree on
+13 cases and 238 ordered steps. [The replay](../../live-circuit/circuit/agent/scenes.test.mjs) now checks
+that correspondence. It uses retained design answers. It cannot establish that staging produces those answers.
+All 13 stories reach their expected end with details closed. Eight also pass every step with details open.
+
+| Case | Open replay | What still needs proof or repair |
+| --- | --- | --- |
+| Question | Stops at lease evidence | Open the evidence behind the answer without assigning work. |
+| Dividend | Stops at the repaired step | Show the change and its earlier value, then open Maintenance at the authoring step and return. |
+| Pickup | Stops at the edit pointer | Keep the earlier edit pinned during the rerun. Follow a preview value through its binding to the recorded source and retain the draft. |
+| Correction | Stops at revision history | Distinguish acknowledged steering from earlier work and open that earlier revision. |
+| Blocked | Stops at the first finding | Show each proposition and its evidence. Open the actual claim in Run Analysis and return. |
+| Resilience | Pass | Verify stop, checkpoint, resume, withdrawal, reconnect and background progress against a working turn. |
+| Node, Python, C#, Java | All four pass | Verify each declared language profile, the example results beside the circuit and the live steps. Colouring and rendering alone cannot establish those results. |
+| Repository | Pass | Verify zip intake, shared repair, learned rule, nested run and application checks. |
+| Project | Pass | Verify that creation, moves, source and group revision survive a fresh read on another device. |
+| Reuse | Pass | Verify consent, declarations, replacement tests and the proposed pull request in the original repository. |
+
+**Screen checks.** With conversation and output reads intercepted inside the inspection browser, Chromium
+opened one final conversation per scene and the project group at 1360 × 820 dark and 390 × 820 light.
+Neither width overflowed the document. The checkout's Electron desktop app also opened all 13 conversations
+and the project group with the same retained reads. In both clients the pickup edit remained open and visible
+and the draft survived an immediate reload. These checks cover mounting and restoration. They do not compare every pixel or
+exercise real admissions. The design player, scripted examples and review controls stay outside the product.
+
+The agent, shell, shell parity and catalogue consumer suites passed 141 of 146 tests. The five failures
+were the open replays above, also present before the repairs. The additional case and step correspondence
+test passed separately. No run was admitted for this review.
+
+**Repairs in the shared page.** Navigation flushes the pending screen save. When a saved line first arrives
+after a reload, the page brings it back into view. A missing repository revision no longer falls through
+to the newest group. A failed program read on a project exposes its error and retry. A mismatched program
+or missing group pin cannot stand in for the requested one. [The project regression test](../../live-circuit/circuit/agent/repository.test.mjs)
+checks recovery without reading successful siblings again.
+
+**Published commands.** The active staging manifest read on 2026-12-10 was generation 41,
+`sha256:e6a820d10f31fed167a91ec61f16f843ae76951c946032b0704c513b3108b0be`.
+It listed ten of the eleven page commands and ten of the eighteen commands across the 38 consumer needs.
+The missing page command was `read-repository-into-circuits`. The other seven absent names were
+`read-declaration`, `author-capability`, `search-catalogue`, `verify`, `run-code-on-examples`,
+`run-application-on-examples` and `propose-repository-change`. This is a publication check only.
+The [backend request](../request-coding-agent-backends-2026-12-08.md) separates commands, stores and foundations.
+
+**What closes the five failures.** The generic line in [app.js](../../live-circuit/circuit/agent/js/app.js)
+always draws the absence of `read-declaration`. Publication alone will leave that branch unchanged.
+Connect the published digest read on expansion, check the returned identity and revision, and expose
+the requested relations. A declaration alone cannot supply a recorded observation, a claim's findings
+or the source of a preview value. Those need the corresponding run evidence and stable references.
+The retained lines carry an object ID, digest and run but lack the design's separate destination claim ID
+or selected authoring part. Carry those references through the published projection, test the actual
+destination and return address in both clients, and replay the five cases unchanged. Never infer a
+destination from the line's prose or substitute the latest declaration.
+
 ## Where it comes from
 
 It is built from sfx-website's coding agent design, from that repository's working tree on 2026-12-08. The design

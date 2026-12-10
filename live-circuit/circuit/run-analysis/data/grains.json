@@ -182,7 +182,7 @@
           "SELECT r.run_id, r.admitted_at, p.identifier AS principal, r.capability_id,",
           "       state, JSON_VALUE(c.run_json, '$.outcome.variant') AS outcome, evidence, elapsed_ms",
           "  FROM evidence.run AS r",
-          "  JOIN identity.principal AS p ON p.principal_id = r.principal_id",
+          "  JOIN [identity].principal AS p ON p.principal_id = r.principal_id",
           "  LEFT JOIN evidence.run_completion AS c ON c.run_id = r.run_id",
           " OUTER APPLY (SELECT SUM(k.record_count) AS records, MAX(k.received_at) AS last_received, COUNT(*) AS chunks",
           "                FROM evidence.run_trace_chunk AS k WHERE k.run_id = r.run_id) AS t",
@@ -318,7 +318,7 @@
         "select": [
           "SELECT q.requested_at, q.request_id, q.correlation_id, q.origin, p.identifier AS principal, q.capability_id, q.response, q.refusal_code, q.run_id",
           "  FROM evidence.run_request AS q",
-          "  JOIN identity.principal AS p ON p.principal_id = q.principal_id"
+          "  JOIN [identity].principal AS p ON p.principal_id = q.principal_id"
         ],
         "mine": "q.principal_id = @me",
         "text": [
@@ -680,8 +680,8 @@
         "select": [
           "SELECT s.created_at, s.session_id, p.identifier AS principal, s.last_seen_at,",
           "       (SELECT COUNT(*) FROM evidence.run r WHERE r.session_id = s.session_id) AS runs",
-          "  FROM identity.session AS s",
-          "  JOIN identity.principal AS p ON p.principal_id = s.principal_id"
+          "  FROM [identity].session AS s",
+          "  JOIN [identity].principal AS p ON p.principal_id = s.principal_id"
         ],
         "mine": "s.principal_id = @me",
         "text": [

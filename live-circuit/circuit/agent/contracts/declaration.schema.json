@@ -1,0 +1,93 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A declaration at a revision, as a pinned line opens onto it",
+ "description": "What the coding agent's page reads from read-declaration (GET /declarations/{digest}) when a line that pins an object is opened at its declaration: the generation of the declared object the estate keeps under the digest the line names, so the line still opens onto what it showed after later edits. The estate keeps every generation of every declared object by its definition digest; this is one of them, with its place among them.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "kind",
+  "namespace",
+  "id",
+  "revision",
+  "revisions",
+  "digest",
+  "follows",
+  "current",
+  "bytes",
+  "declaration",
+  "text"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-declaration.v1",
+   "description": "The contract the catalogue answers it under."
+  },
+  "kind": {
+   "type": "string",
+   "pattern": "^[A-Z][A-Z_]{0,63}$",
+   "description": "The kind of declared object, as the estate names it: CAPABILITY, SCENARIO, CONTRACT, PORT, PROVIDER, TRANSFORMATION and the rest."
+  },
+  "namespace": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "id": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "description": "The object's declared identity."
+  },
+  "revision": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "This generation's place among its object's generations, from 1."
+  },
+  "revisions": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "How many generations its object has."
+  },
+  "digest": {
+   "$ref": "#/$defs/digest",
+   "description": "The digest it was read by."
+  },
+  "follows": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/digest"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "The digest of the generation before it, or null for the first."
+  },
+  "current": {
+   "type": "boolean",
+   "description": "Whether the estate's current model selects this generation."
+  },
+  "bytes": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "The size of its document as the estate keeps it, in bytes."
+  },
+  "declaration": {
+   "description": "The document, when it is JSON; null otherwise."
+  },
+  "text": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "The document as text, when it is not JSON; null otherwise."
+  }
+ },
+ "$defs": {
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  }
+ }
+}

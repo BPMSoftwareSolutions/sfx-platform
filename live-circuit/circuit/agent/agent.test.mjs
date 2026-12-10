@@ -8,9 +8,10 @@ import { readFile } from 'node:fs/promises';
 import { problems } from '../contract-check.js';
 import { W, contracts, registry } from './js/data.js';
 import { gunzipSync } from 'node:zlib';
-import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf, clockOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, render, outputRead } from './js/app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf, clockOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, render, outputRead, outputFailed } from './js/app.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
+import { esc, fill } from './js/parts.js';
 
 const contract = (/** @type {string} */ name) => contracts.get(`contracts/${name}.schema.json`);
 const holds = (/** @type {string} */ name, /** @type {any} */ doc) => assert.deepEqual(problems(contract(name), doc), [], name);
@@ -24,11 +25,12 @@ test('every document the registry lists holds the contract it names, and every c
   assert.deepEqual(Object.keys(W).sort(), ['commands', 'keys', 'languages', 'look', 'surface', 'transform']);
 });
 
-test('the commands are the eleven the design names, the reads with their routes, every run admitted through the catalogue', () => {
+test('the commands are the twelve the design names, the reads with their routes, every run admitted through the catalogue', () => {
   const ids = W.commands.commands.map((/** @type {any} */ c) => c.id);
   assert.deepEqual(ids, ['list-agent-conversations', 'read-agent-conversation', 'follow-agent-conversations', 'send-agent-message',
     'withdraw-agent-message', 'stop-agent-turn', 'resume-agent-turn', 'arrange-agent-conversation', 'keep-agent-attachment',
-    'read-code-into-circuit', 'read-repository-into-circuits']);
+    'read-code-into-circuit', 'read-repository-into-circuits', 'read-declaration']);
+  assert.equal(W.commands.commands.find((/** @type {any} */ c) => c.id === 'read-declaration').route, '/workspace/declarations/{digest}');
   // A file is read by one command at most, so the page sends each kind of file one way.
   const reads = W.commands.commands.flatMap((/** @type {any} */ c) => c.reads ?? []);
   assert.equal(new Set(reads).size, reads.length, 'no extension is read by two commands');
@@ -63,7 +65,7 @@ async function forwarded(path) {
   return { to: seen[0] ?? null, status: response.status, body: seen.length ? null : await response.json().catch(() => null) };
 }
 
-test('the three reads go to their routes on the API host, and nothing else of them', async () => {
+test('the four reads go to their routes on the API host, and nothing else of them', async () => {
   assert.equal((await forwarded('/workspace/conversations')).to, '/sfx/v1/conversations');
   assert.equal((await forwarded('/workspace/conversations/c-1a2b')).to, '/sfx/v1/conversations/c-1a2b');
   // The stream has a route of its own: the host's catalogue refuses one that a conversation's address would also match (sfx-api, 2026-12-08).
@@ -76,6 +78,12 @@ test('the three reads go to their routes on the API host, and nothing else of th
     assert.equal(r.status, 400, bad);
   }
   assert.notEqual((await forwarded('/workspace/conversations/a%2Fb')).to, '/sfx/v1/conversations/a/b');
+  // A declaration by the digest a line pins: only a SHA-256 digest, as it is written.
+  const hex = '0123456789abcdef'.repeat(4);
+  assert.equal((await forwarded(`/workspace/declarations/sha256:${hex}`)).to, `/sfx/v1/declarations/sha256:${hex}`);
+  for (const bad of [`sha256:${hex.toUpperCase()}`, hex, `sha256:${hex}0`, `sha256:${hex}?x=1`, 'sha256:..%2F..']) {
+    assert.equal((await forwarded(`/workspace/declarations/${bad}`)).to, null, bad);
+  }
 });
 
 // ------------------------------------------------------------------ what the screen draws
@@ -486,7 +494,7 @@ test('while a turn works, Send steers it and Queue waits behind it; Stop and Res
   assert.equal(viewHolds(stopped).turns[0].live.state, 'stopped');
 });
 
-test('a line opens onto the object it names and the run it rests on; the declaration says it is not available yet', () => {
+test('a line opens onto the object it names and the run it rests on; its declaration is read by its digest only when opened', () => {
   const object = { kind: 'capability', id: 'read-market-price', revision: 4, digest: DIGEST };
   const S0 = read(initial('c-1', null, 0), conversation([turn('t-1', 'done', [line('l-1', 1, 'did', { object, run: RUN })])]));
   const S = step(S0, { open: 't-1/l-1' }, W).S, html = view(S, W);
@@ -494,9 +502,28 @@ test('a line opens onto the object it names and the run it rests on; the declara
   assert.equal(observe(html).open, 1);
   assert.deepEqual(observe(html).revisions, [4]);
   assert(html.includes(`/circuit/explorer?run=${RUN}`));
-  const deeper = view(step(S, { open: 't-1/l-1/declaration' }, W).S, W);
-  assert(deeper.includes('Not available yet: read-declaration'));
+  assert.deepEqual(render(S, W).wanted, [], 'the declaration is not read until it is opened');
   viewHolds(S);
+  // Opened, its declaration is asked for once, by the digest the line pins, and says it is being read.
+  const O = step(S, { open: 't-1/l-1/declaration' }, W).S;
+  assert.deepEqual(render(O, W).wanted, [{ as: 'declaration', run: DIGEST }]);
+  assert(view(O, W).includes(W.surface.inspect.reading));
+  // Read: the revision among its object's, whether it is selected now, the revision before it, and the document in colour.
+  const doc = { contractId: 'agent-declaration.v1', kind: 'CAPABILITY', namespace: 'sidefx:capabilities', id: 'read-market-price', revision: 4, revisions: 6,
+    digest: DIGEST, follows: `sha256:${'b'.repeat(64)}`, current: false, bytes: 1155, declaration: { address: { id: 'read-market-price' }, format: 'sidefx-semantic-definition.v1' }, text: null };
+  holds('declaration', doc);
+  const R = view(outputRead(O, DIGEST, 'declaration', doc), W);
+  assert(R.includes(fill(W.surface.inspect.revisionOf, { n: 4, of: 6 })));
+  assert(R.includes(esc(W.surface.inspect.selectedNo)));
+  assert(R.includes(`sha256:${'b'.repeat(64)}`));
+  assert(R.includes('sidefx-semantic-definition.v1') && R.includes('data-language="json"'), 'the document is drawn in colour');
+  assert.deepEqual(render(outputRead(O, DIGEST, 'declaration', doc), W).wanted, []);
+  const first = view(outputRead(O, DIGEST, 'declaration', { ...doc, revision: 1, follows: null, current: true }), W);
+  assert(first.includes(esc(W.surface.inspect.first)) && first.includes(esc(W.surface.inspect.selectedYes)));
+  // The estate holds no generation with that digest; or the catalogue does not publish the read yet; or it refused it, with its code.
+  assert(view(outputFailed(O, DIGEST, 'declaration', 'DECLARATION_NOT_FOUND'), W).includes(esc(W.surface.inspect.declarationMissing)));
+  assert(view(outputFailed(O, DIGEST, 'declaration', 'OPERATION_NOT_DECLARED'), W).includes('Not available yet: read-declaration'));
+  assert(view(outputFailed(O, DIGEST, 'declaration', 'DECLARATION_UNAVAILABLE'), W).includes('DECLARATION_UNAVAILABLE'));
 });
 
 test('the keys the data binds send their commands only in their states', () => {
