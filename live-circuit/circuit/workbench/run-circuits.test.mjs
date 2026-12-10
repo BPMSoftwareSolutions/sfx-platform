@@ -255,15 +255,18 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
   for (const selection of capabilitiesOf(built)) documents.set(selection.capability, await readCircuit(kept, selection, built.run));
   const sample = documents.values().next().value.details.body;
   let stamp = sample.readingDefinitionSha256;
+  let changeDuringRead = false;
   const requests = [];
   async function read(path) {
     if (path.startsWith('/workspace/runs/')) return kept(path);
+    if (changeDuringRead && /\/(scenario|details)(?:\?|$)/.test(path)) return kept(path);
     const response = await declaredWorkspaceResponse(new URL(path, 'http://client'), 'GET', async route => {
       const url = new URL(route, 'http://api'), [, , , , id, kind] = url.pathname.split('/');
       requests.push(url.pathname);
       const common = { stamp, estateModelPk: sample.estateModelPk };
       if (url.pathname.endsWith('/circuit-drawing-version')) return Response.json({ ...common, contractId: 'read-circuit-drawing-version-result.v1' });
       assert.equal(kind, 'drawing');
+      if (changeDuringRead) common.stamp = '0'.repeat(64);
       assert(Array.isArray(JSON.parse(url.searchParams.get('addresses'))));
       const doc = documents.get(decodeURIComponent(id));
       return Response.json({ ...common, contractId: 'read-circuit-drawing-result.v1',
@@ -285,4 +288,9 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
   requests.length = 0;
   assert.equal((await draw()).svg, expected.svg);
   assert.equal(requests.length, reachedAll.length + 1);
+  changeDuringRead = true;
+  stamp = '1'.repeat(64);
+  const changed = await draw();
+  assert.deepEqual(changed.refused, {});
+  assert.equal(changed.svg, expected.svg);
 });

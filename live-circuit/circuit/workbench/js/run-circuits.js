@@ -5,7 +5,7 @@
  * invocation, each lit by what the run did. The coding agent opens it under a turn, in the conversation. Reads only, through the reads the
  * API host publishes and Maintenance already makes (js/reads.js runRead and circuitRead): it admits nothing and writes nothing.
  *
- *   runCircuits(read, runId, W, { emblems, catalogue, drawn, events, working, cache, wait }) → { svg, w, h, short, reached, unread, reading } | null
+ *   runCircuits(read, runId, W, { emblems, catalogue, drawn, events, working, cache, wait }) â†’ { svg, w, h, short, reached, unread, reading } | null
  *     read       the body a /workspace read answers, or a throw that carries its status (reads.js `paced` paces it)
  *     W          Maintenance's documents (js/data.js W): the engine's kinds, look and words
  *     emblems    the console's emblems by capability (console/registry.json `emblems`)
@@ -117,9 +117,6 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   const T = built.timeline, seen = new Set();
   const reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
   if (!reached.length) { if (events) return null; throw Object.assign(new Error(`run ${runId.slice(0, 8)} reached no capability`), { status: 422 }); }
-  // One version check covers every chip in this turn. An older catalogue still serves the original reads.
-  const stamp = project ? await (cache.version ??= read('/workspace/circuit-drawing-version')
-    .then(v => v.stamp, error => { if ([404, 501].includes(error.status)) return null; throw error; })) : null;
   const run = runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') });
   // The run lit by every circuit read so far; a chip whose circuit is still being read says it is not read yet.
   const draw = () => {
@@ -143,11 +140,15 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   };
   cache.refresh = refresh;
   const first = draw();
+  // One version check covers every chip in this turn. An older catalogue still serves the original reads.
+  const stamp = project ? await (cache.version ??= read('/workspace/circuit-drawing-version')
+    .then(v => v.stamp, error => { if ([404, 501].includes(error.status)) return null; cache.version = null; throw error; })) : null;
+  if (cache.refresh !== refresh) return first;
   const asks = reached.map((c) => {
     const id = c.capability;
     const versions = new Set(c.roots.map((/** @type {string} */ root) => digests.get(root)).filter(Boolean));
     const digest = versions.size === 1 ? [...versions][0] ?? '' : '';
-    const identity = digest && stamp ? stamp + ':' + digest : digest;
+    const identity = digest && stamp ? stamp + ':' + digest : project ? '' : digest;
     const previous = cache.selections.get(id);
     const signature = (/** @type {any} */ entry) => JSON.stringify([c.namespace, c.scenario, digest,
       entry ? ranScenarios(built.run, id, c.roots, entry) : c.roots]);
@@ -167,7 +168,15 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
     };
     // Feed the existing document builder individual selections. This keeps scenario ordering,
     // layout-before-words and cross-turn reuse identical under either catalogue.
-    const projected = stamp ? projectionReader(read, c, built.run, stamp) : null;
+    let changed = false;
+    const projectRead = stamp ? projectionReader(read, c, built.run, stamp) : null;
+    const projected = projectRead && (async (/** @type {string} */ path) => {
+      try { return await projectRead(path); }
+      catch (error) {
+        if (/** @type {any} */ (error).status === 409) changed = true;
+        throw error;
+      }
+    });
     const get = Object.assign(async (/** @type {string} */ path) => {
       const body = await load(path, projected ?? read);
       if (!selection.entry && path.includes('/scenario')) {
@@ -184,7 +193,14 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
       if (state.detailsBecause) cache.refused.set(id, state.detailsBecause); else cache.refused.delete(id);
       cache.refresh();
     };
-    const task = circuitRead(get, c, built.run, update).then(() => {}, error => {
+    // A change can arrive between layout and words. Rebuild the entire chip from
+    // the original reads without putting the newer results under the earlier stamp.
+    const build = async () => {
+      try { await circuitRead(get, c, built.run, update); }
+      catch (error) { if (!changed) throw error; }
+      if (changed && current()) await circuitRead(read, c, built.run, update);
+    };
+    const task = build().then(() => {}, error => {
       if (!current()) return;
       cache.pending.delete(id);
       if (!cache.circuits[id]) { cache.circuits[id] = unreadOf(id, c.namespace ?? ''); if (!cache.unread.includes(id)) cache.unread.push(id); }

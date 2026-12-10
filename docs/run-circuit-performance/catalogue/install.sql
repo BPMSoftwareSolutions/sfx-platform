@@ -18,6 +18,56 @@ BEGIN
  SET @stamp=LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',CONCAT(@model,':',@version,':',@definitions)),2))
 END
 GO
+-- Reuse the exact reviewed selection, decoding, event and graph queries. The line
+-- ranges are zero based and valid only for these two SQL Server definition hashes.
+-- Skip navigation, conformance and transitive gap work the drawing never reads.
+-- Both original procedures remain available. A later edit uses the full reader.
+DECLARE @source nvarchar(max)=OBJECT_DEFINITION(OBJECT_ID('analysis.read_capability_details')),
+ @wrapper nvarchar(max)=OBJECT_DEFINITION(OBJECT_ID('analysis.read_capability_details_document'))
+IF @source IS NULL OR @wrapper IS NULL OR HASHBYTES('SHA2_256',@source)<>0x8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d
+ OR HASHBYTES('SHA2_256',@wrapper)<>0xdddc61e9b6ec388dfb0fe3d46173ac841e520f67cc2d4cffc5af20fd8728b48c
+ THROW 50001,'DRAWING_DETAILS_SOURCE_CHANGED',1;
+DECLARE @lines TABLE(n int PRIMARY KEY,txt nvarchar(max))
+INSERT @lines SELECT CONVERT(int,[key]),value FROM OPENJSON(N'["'+
+ REPLACE(STRING_ESCAPE(REPLACE(REPLACE(@source,CHAR(13),''),CHAR(10),'~SFX_EOL~'),'json'),'~SFX_EOL~','","')+N'"]')
+DECLARE @sql nvarchar(max)=N''
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 0 AND 369
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 432 AND 446
+SET @sql+=N'SET @rd_json=(SELECT ''ROW'' row_state,cv.name selected_name,lbl.label declared_label,
+ (SELECT COUNT(DISTINCT scenario_version_pk) FROM @scenario WHERE scenario_id IS NOT NULL) scenario_versions
+ FROM model.capability c JOIN model.identity_namespace n ON n.namespace_pk=c.namespace_pk
+ JOIN model.capability_version cv ON cv.capability_version_pk=@capv
+ LEFT JOIN @labels lbl ON lbl.namespace_id=n.namespace_id COLLATE Latin1_General_100_BIN2
+ AND lbl.declared_id=c.capability_id COLLATE Latin1_General_100_BIN2
+ WHERE c.capability_pk=@cap_pk FOR JSON PATH)
+INSERT #rd_set VALUES(1,''capability_summary'',@rd_json,0)'+CHAR(10)
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 727 AND 733
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 751 AND 758
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 788 AND 807
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 824 AND 830
+SET @sql+=N'SET @rd_json=(SELECT DISTINCT ''ROW'' row_state,p.provider_id,lbl.label provider_label
+ FROM @providers p LEFT JOIN @labels lbl ON lbl.namespace_id=N''sidefx:providers'' COLLATE Latin1_General_100_BIN2
+ AND lbl.declared_id=p.provider_id COLLATE Latin1_General_100_BIN2
+ WHERE p.provider_id IS NOT NULL ORDER BY p.provider_id FOR JSON PATH)
+INSERT #rd_set VALUES(11,''providers'',@rd_json,0)'+CHAR(10)
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 3417 AND 3501
+SET @sql+=N'SET @rd_json=(SELECT ''ROW'' row_state,a.scenario_id,a.authority_digest
+ FROM #eg_cov v JOIN #eg_auth a ON a.execution_authority_version_pk=v.execution_authority_version_pk
+ FOR JSON PATH)
+INSERT #rd_set VALUES(41,''execution_graph_coverage'',@rd_json,0)'+CHAR(10)
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 3603 AND 3639
+SET @sql+=N'SET @rd_json=(SELECT ''ROW'' row_state,operation_id,port_id,ordinal,capability_id_path,target_state,literal_target
+ FROM #eg_dispatch FOR JSON PATH)
+INSERT #rd_set VALUES(43,''request_named_dispatch'',@rd_json,0)'+CHAR(10)
+SELECT @sql+=STRING_AGG(txt,CHAR(10)) WITHIN GROUP (ORDER BY n)+CHAR(10) FROM @lines WHERE n BETWEEN 4077 AND 4083
+SET @sql=REPLACE(REPLACE(@sql,'CREATE   PROCEDURE analysis.read_capability_details',
+ 'CREATE OR ALTER PROCEDURE analysis.circuit_detail_sets'),'FROM #rd_set)<>45','FROM #rd_set)<>8')
+SET @wrapper=REPLACE(REPLACE(@wrapper,'CREATE   PROCEDURE analysis.read_capability_details_document',
+ 'CREATE OR ALTER PROCEDURE analysis.circuit_detail_document'),'EXEC analysis.read_capability_details ',
+ 'EXEC analysis.circuit_detail_sets ')
+EXEC sys.sp_executesql @sql
+EXEC sys.sp_executesql @wrapper
+GO
 CREATE OR ALTER PROCEDURE analysis.circuit_projection_part
  @model bigint,@stamp varchar(64),@cap nvarchar(400),@ns nvarchar(400),@scenario nvarchar(400),
  @details bit,@only_kept bit,@body nvarchar(max) OUTPUT
@@ -33,17 +83,36 @@ BEGIN
  DECLARE @request nvarchar(max)=(SELECT JSON_QUERY(@selection) payload FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),@raw nvarchar(max)
  IF @details=1
  BEGIN
-  EXEC analysis.read_capability_details_document @input=@request,@estate_model_pk=@model,@result=@raw OUTPUT,@emit=0
+  IF HASHBYTES('SHA2_256',OBJECT_DEFINITION(OBJECT_ID('analysis.read_capability_details')))=0x8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d
+   AND HASHBYTES('SHA2_256',OBJECT_DEFINITION(OBJECT_ID('analysis.read_capability_details_document')))=0xdddc61e9b6ec388dfb0fe3d46173ac841e520f67cc2d4cffc5af20fd8728b48c
+   EXEC analysis.circuit_detail_document @input=@request,@estate_model_pk=@model,@result=@raw OUTPUT,@emit=0
+  ELSE EXEC analysis.read_capability_details_document @input=@request,@estate_model_pk=@model,@result=@raw OUTPUT,@emit=0
   IF ISNULL(JSON_VALUE(@raw,'$.status'),'')<>'READ' RETURN
   DECLARE @sets nvarchar(max)=(SELECT
-   JSON_QUERY(@raw,'$.sets.capability_summary') capability_summary,
-   JSON_QUERY(@raw,'$.sets.capability_intent') capability_intent,
-   JSON_QUERY(@raw,'$.sets.contracts') contracts,
-   JSON_QUERY(@raw,'$.sets.scenarios') scenarios,
-   JSON_QUERY(@raw,'$.sets.scenario_events') scenario_events,
-   JSON_QUERY(@raw,'$.sets.providers') providers,
-   JSON_QUERY(@raw,'$.sets.request_named_dispatch') request_named_dispatch,
-   JSON_QUERY(@raw,'$.sets.execution_graph_coverage') execution_graph_coverage
+   JSON_QUERY((SELECT r.* FROM OPENJSON(@raw,'$.sets.capability_intent') j
+     CROSS APPLY OPENJSON(j.value) WITH ([field] nvarchar(max), [row_state] nvarchar(max), [scope] nvarchar(max), [terminal] bit, [value] nvarchar(max), [classification] nvarchar(max)) r
+     ORDER BY CONVERT(int,j.[key]) FOR JSON PATH)) AS capability_intent,
+   JSON_QUERY((SELECT r.* FROM OPENJSON(@raw,'$.sets.capability_summary') j
+     CROSS APPLY OPENJSON(j.value) WITH ([row_state] nvarchar(max), [scenario_versions] bigint, [selected_name] nvarchar(max), [declared_label] nvarchar(max)) r
+     ORDER BY CONVERT(int,j.[key]) FOR JSON PATH)) AS capability_summary,
+   JSON_QUERY((SELECT r.* FROM OPENJSON(@raw,'$.sets.contracts') j
+     CROSS APPLY OPENJSON(j.value) WITH ([contract_id] nvarchar(max), [contract_role] nvarchar(max), [row_state] nvarchar(max), [scenario_id] nvarchar(max)) r
+     ORDER BY CONVERT(int,j.[key]) FOR JSON PATH)) AS contracts,
+   JSON_QUERY((SELECT r.* FROM OPENJSON(@raw,'$.sets.execution_graph_coverage') j
+     CROSS APPLY OPENJSON(j.value) WITH ([authority_digest] nvarchar(max), [row_state] nvarchar(max), [scenario_id] nvarchar(max)) r
+     ORDER BY CONVERT(int,j.[key]) FOR JSON PATH)) AS execution_graph_coverage,
+   JSON_QUERY((SELECT r.* FROM OPENJSON(@raw,'$.sets.providers') j
+     CROSS APPLY OPENJSON(j.value) WITH ([provider_id] nvarchar(max), [row_state] nvarchar(max), [provider_label] nvarchar(max)) r
+     ORDER BY CONVERT(int,j.[key]) FOR JSON PATH)) AS providers,
+   JSON_QUERY((SELECT r.* FROM OPENJSON(@raw,'$.sets.request_named_dispatch') j
+     CROSS APPLY OPENJSON(j.value) WITH ([capability_id_path] nvarchar(max), [literal_target] nvarchar(max), [operation_id] nvarchar(max), [ordinal] bigint, [port_id] nvarchar(max), [row_state] nvarchar(max), [target_state] nvarchar(max)) r
+     ORDER BY CONVERT(int,j.[key]) FOR JSON PATH)) AS request_named_dispatch,
+   JSON_QUERY((SELECT r.* FROM OPENJSON(@raw,'$.sets.scenario_events') j
+     CROSS APPLY OPENJSON(j.value) WITH ([authority_reference_state] nvarchar(max), [event_id] nvarchar(max), [execution_authority_id] nvarchar(max), [responsibility] nvarchar(max), [row_state] nvarchar(max), [scenario_id] nvarchar(max)) r
+     ORDER BY CONVERT(int,j.[key]) FOR JSON PATH)) AS scenario_events,
+   JSON_QUERY((SELECT r.* FROM OPENJSON(@raw,'$.sets.scenarios') j
+     CROSS APPLY OPENJSON(j.value) WITH ([given] nvarchar(max), [row_state] nvarchar(max), [scenario_id] nvarchar(max), [scenario_name] nvarchar(max), [then] nvarchar(max), [when] nvarchar(max)) r
+     ORDER BY CONVERT(int,j.[key]) FOR JSON PATH)) AS scenarios
    FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)
   SET @body=JSON_MODIFY(@raw,'$.sets',JSON_QUERY(@sets))
  END
