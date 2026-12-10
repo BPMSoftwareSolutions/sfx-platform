@@ -256,6 +256,22 @@ function resultCard(P, run, ex) {
  * @param {any} o the line's object @param {{ P: any, L: any, W: any, cm: any, turn: any }} ctx
  * @returns {{ body: string, more: { id: string, word: string, node: () => any }[] } | null}
  */
+/** An argument of a declared program's instruction as a line shows it: a literal its JSON, a path its scope's name, a list its items. @param {any} x @returns {string} */
+const argOf = (x) => (x?.op === 'literal' ? JSON.stringify(x.value) : x?.op === 'path' ? (x.from && x.from !== 'scope' ? `${x.from}.${x.path}` : x.path)
+  : x?.op === 'array' ? `[${(x.items ?? []).map(argOf).join(', ')}]` : JSON.stringify(x));
+/**
+ * What the reading declares in the estate (contracts/program.schema.json declares, authoring SLA SRC-04), as the program holds it: a derived
+ * program's dependency, what it takes and returns, each instruction, and each library it needs with the declaration that keeps its wheels;
+ * a program not derived, each part its language's mapping does not cover. @param {any} W surface.program.declares @param {any} X
+ */
+function declaresView(W, X) {
+  if (X.status !== 'DERIVED') return `${p(fill(W.state[X.status] ?? X.status, { dependency: X.dependency, n: X.faults.length }))}${ul(X.faults.map((/** @type {any} */ f) => `${f.line != null ? `<span class="ca-quiet">${esc(fill(W.line, f))}</span> ` : ''}${esc(W.faults[f.code] ?? f.code)}${f.text ? ` <code>${esc(f.text)}</code>` : ''}`))}`;
+  const needs = X.dependencies.map((/** @type {any} */ d) => `${esc(fill(W.need, d))} <span class="ca-quiet">${esc(W.binding[d.status] ?? d.status)}</span><br><span class="ca-quiet">${esc(d.kept ? fill(W.kept, { dependency: d.kept.dependency, n: d.kept.wheels.length }) : W.unkept)}</span>`);
+  return `${kv([[W.as, X.dependency], [W.estate, W.binding[X.binding] ?? X.binding], [W.takes, X.parameters.map((/** @type {any} */ x) => x.name).join(', ')], [W.returns, X.result.from]])}`
+    + `<table class="ca-table"><thead><tr><th>${esc(W.binds)}</th><th>${esc(W.calls)}</th><th>${esc(W.with)}</th></tr></thead><tbody>${X.program.map((/** @type {any} */ i) => `<tr><td><code>${esc(i.bind ?? '')}</code></td><td><code>${esc(i.invocation)}</code></td><td><code>${esc((i.arguments ?? []).map(argOf).join(', '))}</code></td></tr>`).join('')}</tbody></table>`
+    + (needs.length ? `${p(fill(W.needs, { n: needs.length }))}${ul(needs)}` : '');
+}
+
 export function programNode(o, ctx) {
   const P = ctx.P, L = ctx.L, W = ctx.W.surface.program, n = revisionOf(P, o), obs = observedOf(ctx, P), runtime = obs?.runtime ?? '';
   const T = ctx.W.transform ?? { kinds: {} };
@@ -265,8 +281,10 @@ export function programNode(o, ctx) {
       return {
         body: `${kv([[W.code.file, P.file.name], [W.code.language, W.languages[P.language] ?? P.language], [W.code.function, P.entry.name ?? P.entry.member ?? ''], [W.code.lines, String(linesOf(P).length)], [W.code.digest, P.file.digest.slice(0, 19)],
           ...(P.entry.trigger ? /** @type {[string, string][]} */ ([[W.built.entry, entryOf(ctx, P.entry)]]) : []),
-          ...(P.provenance ? /** @type {[string, string][]} */ ([[W.how.read, fill(W.how.reading, P.provenance.derived)], [W.how.words, P.provenance.inferred ? fill(W.how.wordsBy, P.provenance.inferred) : W.how.wordsDerived]]) : [])])}${P.observed && !currentOf(P) ? p(W.code.stale, 'ca-warn') : ''}${codeView(ctx, P)}`,
+          ...(P.provenance ? /** @type {[string, string][]} */ ([[W.how.read, fill(W.how.reading, P.provenance.derived)], [W.how.words, P.provenance.inferred ? fill(W.how.wordsBy, P.provenance.inferred) : W.how.wordsDerived]]) : []),
+          ...(P.declares ? /** @type {[string, string][]} */ ([[W.declares.word, fill(W.declares.state[P.declares.status] ?? P.declares.status, { dependency: P.declares.dependency, n: P.declares.faults.length })]]) : [])])}${P.observed && !currentOf(P) ? p(W.code.stale, 'ca-warn') : ''}${codeView(ctx, P)}`,
         more: [
+          ...(P.declares ? [rel('declares', P.declares.status === 'DERIVED' ? fill(W.declares.open, { n: P.declares.program.length }) : W.declares.why, () => ({ body: declaresView(W.declares, P.declares), more: [] }))] : []),
           rel('constructs', fill(W.code.constructs, { n: P.constructs.length }), () => ({ body: ul(P.constructs.map((/** @type {any} */ c) => `<code>${esc(spanOf(c.lines))}</code> <span class="ca-quiet ca-kind" title="${esc(T.kinds[c.kind]?.says ?? '')}">${esc(c.kind)}</span> ${esc(c.says)} <span class="ca-quiet">→ ${esc(c.becomes.part)}</span>`)), more: [] })),
           ...(obs ? [rel('ran', fill(W.code.ran, { runtime, n: P.examples.length }), () => ({ body: `<table class="ca-table"><thead><tr><th>${esc(W.code.example)}</th><th>${esc(W.code.returned)}</th></tr></thead><tbody>${P.examples.map((/** @type {any} */ x) => { const r = obs.results?.[x.id]; return `<tr><td>${esc(x.label)}</td><td>${!r ? '' : 'raised' in r ? esc(fill(W.code.raised, r)) : inlineOf(L, r.returned)}</td></tr>`; }).join('')}</tbody></table>`, more: [] }))] : []),
         ],

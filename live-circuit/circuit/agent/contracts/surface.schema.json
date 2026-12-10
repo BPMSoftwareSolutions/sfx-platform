@@ -473,6 +473,7 @@
    "required": [
     "languages",
     "code",
+    "declares",
     "construct",
     "call",
     "sej",
@@ -559,6 +560,46 @@
       "stale": {
        "$ref": "#/$defs/words"
       }
+     }
+    },
+    "declares": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["word", "state", "open", "why", "as", "estate", "binding", "takes", "binds", "calls", "with", "returns", "needs", "need", "kept", "unkept", "line", "faults"],
+     "properties": {
+      "word": { "$ref": "#/$defs/words" },
+      "state": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["DERIVED", "NOT_DERIVED", "NOT_MAPPED", "NO_ENTRY"],
+       "properties": {
+        "DERIVED": { "$ref": "#/$defs/words" },
+        "NOT_DERIVED": { "$ref": "#/$defs/words" },
+        "NOT_MAPPED": { "$ref": "#/$defs/words" },
+        "NO_ENTRY": { "$ref": "#/$defs/words" }
+       }
+      },
+      "open": { "$ref": "#/$defs/words" },
+      "why": { "$ref": "#/$defs/words" },
+      "as": { "$ref": "#/$defs/words" },
+      "estate": { "$ref": "#/$defs/words" },
+      "binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["DECLARE", "REUSE"],
+       "properties": { "DECLARE": { "$ref": "#/$defs/words" }, "REUSE": { "$ref": "#/$defs/words" } }
+      },
+      "takes": { "$ref": "#/$defs/words" },
+      "binds": { "$ref": "#/$defs/words" },
+      "calls": { "$ref": "#/$defs/words" },
+      "with": { "$ref": "#/$defs/words" },
+      "returns": { "$ref": "#/$defs/words" },
+      "needs": { "$ref": "#/$defs/words" },
+      "need": { "$ref": "#/$defs/words" },
+      "kept": { "$ref": "#/$defs/words" },
+      "unkept": { "$ref": "#/$defs/words" },
+      "line": { "$ref": "#/$defs/words" },
+      "faults": { "type": "object", "additionalProperties": { "$ref": "#/$defs/words" } }
      }
     },
     "construct": {

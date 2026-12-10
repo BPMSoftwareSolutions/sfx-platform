@@ -144,6 +144,37 @@
    "raised": "Raised {raised}: {message}",
    "stale": "The file changed since the code was last run on the examples: what it returned is of an earlier file."
   },
+  "declares": {
+   "word": "Declares",
+   "state": {
+    "DERIVED": "{dependency}: its program, derived from its syntax",
+    "NOT_DERIVED": "Nothing yet: its language's mapping does not cover every part of it",
+    "NOT_MAPPED": "Nothing yet: its language's mapping does not derive programs",
+    "NO_ENTRY": "Nothing yet: no function to derive it from"
+   },
+   "open": "The program it declares: {n} steps",
+   "why": "Why it declares nothing yet",
+   "as": "Declared as",
+   "estate": "In the estate",
+   "binding": { "DECLARE": "Not declared yet: this reading names it", "REUSE": "Declared" },
+   "takes": "Takes",
+   "binds": "Keeps as",
+   "calls": "Calls",
+   "with": "With",
+   "returns": "Returns",
+   "needs": "The libraries it needs",
+   "need": "{module}, as {id}",
+   "kept": "Its wheels are kept by {dependency}",
+   "unkept": "No declaration keeps its wheels yet",
+   "line": "Line {line}",
+   "faults": {
+    "STATEMENT_NOT_DERIVED": "A statement its mapping does not cover",
+    "TARGET_NOT_DERIVED": "An assignment its mapping does not cover",
+    "RETURN_NOT_LAST": "A return before the last statement",
+    "EXPRESSION_NOT_DERIVED": "An expression its mapping does not cover",
+    "NAME_NOT_DERIVED": "A name it cannot find"
+   }
+  },
   "construct": {
    "becomes": "Becomes",
    "step": "In the SEJ of",
