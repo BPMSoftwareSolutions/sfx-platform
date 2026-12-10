@@ -327,6 +327,21 @@ SELECT * FROM analysis.nothing
   assert(S1.Q.was[changeId]?.source, 'the change made here cannot be opened as it was');
 });
 
+test('a refused execute-estate-sql completed nothing on no database it serves, so it answers neither; what ran answers both', () => {
+  // The catalogue's fixture for execute-estate-sql is {database: 'master', batches: []}, held to its whole answer at every
+  // activation: a refusal stamped with the time could never be held twice.
+  const refused = { contractId: 'execute-estate-sql-result.v1', status: 'REFUSED', code: 'ENGINEERING_SQL_REQUEST_INVALID', database: null, batches: [], completedAt: null };
+  assert.deepEqual(departs('execute-estate-sql-result.v1', refused), []);
+  assert.deepEqual(departs('execute-estate-sql-result.v1', { ...refused, database: 'identity' }), [], 'a refusal cannot name the database it serves');
+  assert.notDeepEqual(departs('execute-estate-sql-result.v1', { ...refused, database: 'master' }), [], 'a refusal names a database it does not serve');
+  assert.notDeepEqual(departs('execute-estate-sql-result.v1', { ...refused, completedAt: '2026-12-10T12:59:37.0262418Z' }), [], 'a refusal says when it completed');
+  const executed = { contractId: 'execute-estate-sql-result.v1', status: 'EXECUTED', code: null, database: 'identity', completedAt: '2026-12-10T13:14:18.8233118Z',
+    batches: [{ index: 0, status: 'COMPLETED', messages: [], results: [{ columns: ['one'], rows: [[1]], truncated: false }], changes: [] }] };
+  assert.deepEqual(departs('execute-estate-sql-result.v1', executed), []);
+  assert.notDeepEqual(departs('execute-estate-sql-result.v1', { ...executed, completedAt: null }), [], 'what ran answers no instant');
+  assert.notDeepEqual(departs('execute-estate-sql-result.v1', { ...executed, database: null }), [], 'what ran names no database');
+});
+
 test('F5 with execute-estate-sql not published says so once on its message, as not published yet, and nothing changes', () => {
   const { D, S, key } = sqlOpen();
   const q = execRequestOf(S, D);

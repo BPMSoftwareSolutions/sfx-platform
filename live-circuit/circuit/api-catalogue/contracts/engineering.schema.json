@@ -744,7 +744,7 @@
     "batches",
     "completedAt"
    ],
-   "description": "execute-estate-sql's answer. EXECUTED: every batch completed. BATCH_FAILED: a batch raised an error, said in its messages as SQL Server gives it, and the batches after it still ran, as in SSMS. REFUSED: nothing ran, and its code says why. Each batch answers its messages, a SELECT's rows, and every object it changed, read back by the SHA-256 of its installed definition and kept in the record (changeId; the identity database keeps no record, so null there).",
+   "description": "execute-estate-sql's answer. EXECUTED: every batch completed. BATCH_FAILED: a batch raised an error, said in its messages as SQL Server gives it, and the batches after it still ran, as in SSMS. REFUSED: nothing ran, and its code says why; nothing completed, so it answers no instant (completedAt null), and it names the database only when it is one it serves. Each batch answers its messages, a SELECT's rows, and every object it changed, read back by the SHA-256 of its installed definition and kept in the record (changeId; the identity database keeps no record, so null there).",
    "properties": {
     "contractId": {
      "const": "execute-estate-sql-result.v1"
@@ -768,7 +768,14 @@
      "description": "Why nothing ran, when REFUSED; null otherwise."
     },
     "database": {
-     "$ref": "#/$defs/database"
+     "anyOf": [
+      {
+       "$ref": "#/$defs/database"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "batches": {
      "type": "array",
@@ -931,7 +938,38 @@
      }
     },
     "completedAt": {
-     "$ref": "#/$defs/at"
+     "anyOf": [
+      {
+       "$ref": "#/$defs/at"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "if": {
+    "properties": {
+     "status": {
+      "const": "REFUSED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "completedAt": {
+      "type": "null"
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "database": {
+      "$ref": "#/$defs/database"
+     },
+     "completedAt": {
+      "$ref": "#/$defs/at"
+     }
     }
    }
   },
