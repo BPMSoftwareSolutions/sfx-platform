@@ -1,0 +1,20 @@
+{"at":"0.7 s","what":"desktop","v":"0.2.3 at C:\\lab\\repos\\sfx-platform\\desktop\\node_modules\\electron\\dist\\electron.exe"}
+{"at":"36.8 s","what":"catalogue","v":"The API capability catalogue findings: 5 · the pointer names 40@e743bb75 · staged: 0"}
+{"at":"41.1 s","what":"revise read-ontology-declaration","v":{"alert":null,"ok":true}}
+{"at":"46.2 s","what":"fixture read-ontology-declaration #1","v":"Staged. Waiting to be published: 2"}
+{"at":"49.7 s","what":"fixture read-ontology-declaration #2","v":"Staged. Waiting to be published: 2"}
+{"at":"52.9 s","what":"revise list-ontology-declarations","v":{"alert":null,"ok":true}}
+{"at":"58.2 s","what":"fixture list-ontology-declarations #1","v":"Staged. Waiting to be published: 4"}
+{"at":"63.2 s","what":"revise read-ontology-topology","v":{"alert":null,"ok":true}}
+{"at":"69.0 s","what":"fixture read-ontology-topology #1","v":"Staged. Waiting to be published: 6"}
+{"at":"71.7 s","what":"fixture read-ontology-topology #2","v":"Staged. Waiting to be published: 6"}
+{"at":"72.7 s","what":"changes","v":"Changes to the catalogue Staged: 6 · commands: 3 · published together as one candidate Discard catalogue changes Publish read-ontology-declaration Change · steps prepare, read, answer prepare, read, answer Change · fixtures — {\"contractId\":\"capabilit… list-ontology-declarations Change · steps prepare, read, answer prepare, read, answer Change · fixtures — {\"contractId\":\"ontology-… read-ontology-topology Change · steps prepare, read, answer prepare, read, answer Change · fixtures — {\"contractId\":\"estate-to… No refusal found by the page’s checks 48 of 50 commands carry a fixture Published, it is stored as a candidate under its digest: nothing is served from it until it is activated, and the pointer moves only after every command compiles and every fixture ends as it expects."}
+{"at":"163.9 s","what":"quiet before publish","v":{"flying":-5,"waited":"91 s"}}
+{"at":"164.5 s","what":"publish pressed"}
+{"at":"175.5 s","what":"admitted","v":{"status":202,"sent":"publish-host-capabilities  566924 chars","body":"{\"status\":\"ADMITTED\",\"runId\":\"95e9ce33-6779-53a6-ba47-25003ef75da6\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-10T14:04:02.2628723Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"publish-host-capabilities\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:9290bbe759cf6b90a127a631ae3124ef0a64f157636449c5c159b28d1f0f2919\"},\"replayed\":false}"}}
+{"at":"229.2 s","what":"published","v":{"toast":"Candidate 41@e6a820d1 was published. Activate it separately to serve it.","url":"http://127.0.0.1:61007/circuit/api-catalogue?sel=gen%3A41%40e6a820d1"}}
+{"at":"235.7 s","what":"quiet before activate","v":{"flying":-5,"waited":"6 s"}}
+{"at":"236.3 s","what":"activate pressed"}
+{"at":"248.1 s","what":"admitted","v":{"status":202,"sent":"publish-host-capabilities  242 chars","body":"{\"status\":\"ADMITTED\",\"runId\":\"ac2f9378-ed03-d3bd-17ad-e4dde16720d0\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-10T14:05:17.8912938Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"publish-host-capabilities\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:cd6b133f29f5bd0a3afbdccf4f7633e2e9c4a84abc3d3f33e9b63555ad461570\"},\"replayed\":false}"}}
+{"at":"700.0 s","what":"activated","v":{"toast":"publish-host-capabilities answered ACTIVATED for activate (run ac2f9378)","url":"http://127.0.0.1:61007/circuit/api-catalogue?sel=gen%3A41%40e6a820d1"}}
+{"at":"700.5 s","what":"lens","v":"41@e6a820d1 Active · sha256:e6a820d10f31fed167a91ec61f16f843ae76951c946032b0704c513b3108b0be STANDS Active HOLDS 50 commands CHANGED Not read yet FOLLOWS 40@e743bb75 ITS RUNS published, activated SERVED BY Not read yet"}

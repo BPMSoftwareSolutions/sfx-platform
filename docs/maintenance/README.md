@@ -903,3 +903,133 @@ uncommitted; the catalogue's files were as committed. Nothing was admitted or st
 | `author-capability`'s Make it | an expected answer field for each of its 2 fixtures, beneath it; OK disabled | the same |
 | Each answer given as a JSON object | OK enabled, each answer kept as typed; Cancel closes it | the same |
 | Everything else in the first walk | as before | the same |
+
+## Every command with a fixture, 2026-12-10
+
+The person asked that every command in the API catalogue have a fixture. Generation 38 (`38@4612cda8`) had 4 of 50.
+Each round was done through the page: Add a fixture, *Revise its steps* where a command's answer could not hold a
+fixture, Publish, Activate. The page was driven in the desktop app by Playwright (scratch `stage-fixtures.mjs`).
+After three rounds, 48 of 50 commands have a fixture. The two numpy commands cannot run on the Python
+kernel, so they have none (below).
+
+### What a fixture holds
+
+At activation the publisher runs each fixture as a generic invocation under the candidate. A fixture passes only
+when its run completes and the answer deep-equals the fixture's expected answer. A failure refuses the activation
+with `HOST_CATALOG_FIXTURE_FAILED`, and the receipt lists each fixture's answer and `passed`. A fixture therefore needs
+an answer that is the same every time and changes nothing. That rules out timestamps, run IDs, writes and model asks.
+The fixtures given use:
+
+- a made-up principal;
+- an unknown ID, answered `NOT_FOUND`;
+- a cursor past the end;
+- a request the command refuses by value.
+
+The page takes only a JSON object as an expected answer, and it only appends fixtures; it cannot replace or remove one.
+
+### What was built
+
+- **Revise its steps replaces only the steps** (`f68c9ae`, `js/declaration.js` `revisedOf`, `stepsOf`). Before, it
+  rebuilt the whole document as the page builds a new command. It was offered only where that rebuild matched the
+  stored document byte for byte: 20 of generation 39's 50 commands.
+  - It now replaces each scenario's operations and the port bindings its steps use. Contracts, scenarios, edge groups,
+    a binding no step uses, and the members of each kept operation and binding stand as stored.
+  - The command's own closure rows take the digest of the graph it now declares, as the publisher computes it (sfx-api
+    `tools/stage-host-catalog.py`).
+  - A for-each step is `{ name, kind, configuration }`, its configuration the operation's own members. A command of
+    several scenarios names each step's `scenario`.
+  - All 50 of generation 39's commands read back exactly, so Revise is offered for every one.
+- **`invokesOf`** names only rows that are not the command's own.
+- **The steps editor's words** say how a for-each step and a scenario are given (`data/surface.json`).
+
+### The rounds
+
+| Round | Generation | Publish | Activate | Fixtures passed | Commands with a fixture |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `39@831be586` | `70af8095` | `0fc277f4` | 51 of 51 | 41 |
+| 2 | `40@e743bb75` | `d8dc5ea3` | `3a4eafab` | 55 of 55 | 45 |
+| 3 | `41@e6a820d1` | `95e9ce33` | `ac2f9378` | 60 of 60 | 48 |
+
+- **Round 1** added 41 fixtures to 37 commands and revised none.
+- **Round 2** revised four commands so that their answers could hold a fixture:
+  - `parse-python-syntax` and `parse-node-syntax` answer `source-syntax.v1` as the object it declares, with the tree
+    under `tree`. Before, they answered the bare tree, an array.
+  - `read-code-into-circuit` reads `result.tree` accordingly.
+  - `execute-estate-sql`'s refusal names no instant and no database it does not serve (`84d76b0`).
+
+  It added fixtures to those three commands that answer and to `read-api-estate-scopes`. The `read-code-into-circuit`
+  proof held afterwards:
+  - `add.py` was KEPT with the same 4 constructs from `cpython-ast@3.12` as before (run `45d3017a`; baseline
+    `c65246f8`). Only the model's words and the IDs differ.
+  - `add.mjs` was KEPT with 4 constructs from `typescript@5.9.3` (run `9f5925bd`).
+- **Round 3** revised the three ontology reads with the new Revise. Each now checks its request before reading the
+  estate, and refuses an invalid one by value. Its `prepare` sends a one-row SQL echo in place of the read, and its
+  `answer` returns the refusal.
+  - `read-ontology-declaration` refuses a request without a `capabilityId` of at least one character, as its own
+    request contract requires: `ONTOLOGY_DECLARATION_REQUEST_INVALID`. Its fixtures are `{}` and `{ "capabilityId": "" }`.
+    Before, every answer, `NOT_FOUND` included, carried `readAt`.
+  - `list-ontology-declarations` lists every declaration and takes no selection. A request naming one is refused, not
+    ignored: `ONTOLOGY_DECLARATIONS_SELECTION_UNSUPPORTED`. Its route sends `{}`.
+  - `read-ontology-topology` takes the estate read's own limits, 500 and 2000 when not given. A limit that is not a
+    whole number above zero is refused: `TOPOLOGY_LIMIT_INVALID`. The estate read fails the run on such a limit
+    (run `8631e79f`). Its route sends `{}`.
+  - Each still reads what it read before, on the requests its routes send:
+    - `read-ontology-declaration` on `list-capabilities`: READ, 45 sets (run `da3e67a5`);
+    - `read-ontology-topology` on `{}`: READ at 500 and 2000 (run `2e47a755`), and at 5 and 10 when given them
+      (run `6225ec1c`);
+    - `list-ontology-declarations` on `{}`: all 866 entries (run `93d29fa7`).
+
+### The two numpy commands
+
+`deliver-numpy-package` and `describe-numbers-numpy` cannot run on staging, so no fixture can hold.
+
+- The Python kernel refuses every filesystem write after it starts (sda-line-main
+  `languages/python/src/scenario_kernel/kernel/bootstrap/process_isolation.py`).
+- It imports a declared external dependency only when that dependency is installed in its image and admitted by the
+  plan (`adapters/load_memory_scenario.py`).
+- `describe-numbers-numpy`'s numpy provider writes, so its run fails `FILESYSTEM_WRITES_MUST_BE_DISABLED` (run
+  `497fbe1a`).
+- `deliver-numpy-package` ships numpy's wheel into a run, which that kernel does not take. Its run failed
+  `PROVIDER_LANGUAGE_UNAVAILABLE` (`54781daf`).
+
+Numpy has to be installed in the Python kernel's image, which is runtime kernel work.
+
+### Findings
+
+- Direct admission accepts any `principalId` in a request. A caller can read another principal's reviews and change
+  sets.
+- `read-api-estate-scopes`'s fixture holds the estate's published model, `estate:34`. When the estate publishes
+  another, the fixture fails and refuses activation until it is replaced. The page cannot replace a fixture.
+- The content fixtures use fixed `requestExecutionId`s. If a run dies partway, that key stays in use on its kernel for
+  195 s.
+
+### Tests
+
+`api-catalogue/publication.test.mjs` holds generation 39's active read
+(`evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz`):
+
+- every one of its commands is offered to revise, and its steps read back to its stored document exactly;
+- a revision of `read-ontology-declaration`'s answer changes that binding and the digest only. Its request contract
+  and its lack of edge groups stand;
+- in `read-api-estate-scopes`, a step added gets its operation and binding; the binding no step uses stands where it
+  was; removed again, the graph is as it was;
+- `list-ontology-reviews` is revised scenario by scenario, and its for-each step is given by kind. The page refuses an
+  unknown scenario, a scenario left with no step, a step with both a platform and a kind or with neither, the kind
+  `invoke-port`, and a name given twice;
+- a command whose steps do not read back exactly is not offered to revise.
+
+All 96 API catalogue tests pass.
+
+### Verification
+
+- **Web:** sidefx-web-staging at release `f68c9ae`, signed in with the saved `sfx login` session. *Revise its steps*
+  is offered for `list-ontology-reviews`, `read-api-estate-scopes` and `keep-agent-attachment`, which the old page did
+  not offer. Each editor shows the steps with their scenario and kind. Nothing was sent but GETs.
+- **Desktop:** this checkout's desktop (`SFX_FROM_SOURCE=1`, `f68c9ae`). Round 3's three revisions were made there, and
+  the page staged each with no alert. The installed desktop (`ebbd2c2`) predates both this Revise and `invokes`.
+- **Evidence:** in `evidence/2026-12-10/api-catalogue-fixtures/`, for each round:
+  - the plan;
+  - the page's steps (`round-N-steps.log`);
+  - the activation receipt.
+
+  Also there: the proofs and the probes named above.
