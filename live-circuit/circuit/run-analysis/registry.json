@@ -9,6 +9,7 @@
  ],
  "contracts": [
   "contracts/claims.schema.json",
+  "contracts/run-claim.schema.json",
   "contracts/commands.schema.json",
   "contracts/grain-answer.schema.json",
   "contracts/grains.schema.json",

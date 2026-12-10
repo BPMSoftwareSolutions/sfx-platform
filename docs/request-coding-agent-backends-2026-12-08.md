@@ -1,8 +1,10 @@
 # Request: the coding agent's conversations
 
-Dated record, 2026-12-08. Addressed to sfx-api, which owns the API host's declared interface and the API capability
-catalogue's commands. sfx-platform adds no operation of its own. Until each command below is published, the page
-draws its absence and says why.
+Dated record, 2026-12-08. The original addressee and references to a backend team below are historical.
+The [product contract](sla/product-contract.md#architecture-components-and-vocabulary) governs delivery.
+Make these changes through the API catalogue page, including the estate declarations and identity records
+they require. The API host and SDA kernel remain stable. Until a command is published, the page draws its
+absence and says why.
 
 The coding agent (`/circuit/agent`) is built from the sfx-website design `coding-agent`, from its working tree on
 2026-12-08 ([the integration](coding-agent/README.md)). It runs in the browser and the desktop app. The design's
@@ -131,7 +133,7 @@ What the page shows until each command is published:
    - each line pinning the object it names;
    - conversations kept in the identity database for every device.
 
-   How each is built is the backend team's choice.
+   Realize these behaviors in the declared commands and the records they use.
 
 ## How a refusal is told from an absence
 
@@ -396,3 +398,37 @@ same day, each declaration held to the contract:
 
 This holds to the target architecture: the design's need is "sandboxed, … never the network", the migration places
 every new workload on Google Cloud, and gVisor is how GKE isolates code nobody reviewed.
+
+## Inspection and claim reads
+
+Proposed catalogue declarations, 2026-12-10. The platform consumes these projections in both clients.
+The identity database owns conversations, runs and evidence. The estate database owns declarations.
+Revise the commands that produce these answers and their fixtures. Publish, activate and read back through
+the API catalogue page. Neither stable surface changes. This request does not establish publication.
+
+1. On both the conversation read and its stream, give a line or group member its evidence run in
+   `run` and an entry key in `object.inspection`. Keep the object's kind, ID, revision and digest.
+   The line carries references only. An older line without the key continues to show its identity,
+   declaration when pinned, and run link when present.
+2. The existing run output read supplies [agent-inspection.v1](../live-circuit/circuit/agent/contracts/inspection.schema.json)
+   directly or as the inspection of an agent occurrence. Use one output kind per referenced run.
+   Within it, each key identifies exactly one observation with the same kind, ID, revision and digest.
+   Keep these observations immutable. Give each relation a stable sibling ID. Reserve `declaration`
+   for the separate digest lookup. A preview value names the sibling relation that explains its binding.
+   Record before and after values, evidence rows, sources and decision outcomes at the revision seen.
+   Never send HTML, client commands, arbitrary destination URLs or credentials.
+3. A Maintenance destination names the capability and, when known, its selectable part. Its run is the
+   line's run. A claim destination names the actual claim ID and the run that made the claim if different
+   from the evidence run. The clients construct the route and the return address.
+4. Publish the existing requested `read-run-claim` read at `GET /sfx/v1/run-claims/{id}` with the proposed
+   [run-claim.v1](../live-circuit/circuit/run-analysis/contracts/run-claim.schema.json) answer. Include the
+   speaker, time, session, round and harness where recorded. Each finding identifies its own run,
+   proposition, verdict, reason, cited rows and any missing capture. Keep earlier findings.
+5. Keep the generation 42 `read-declaration` digest lookup separate. Do not substitute a current declaration for an earlier
+   one. A declaration cannot establish what a run observed.
+
+Verify with authorized retained runs. Open the same observation from the stream and a fresh conversation
+read, then after a later edit. Check identity, revision, comparison, value provenance and missing evidence.
+Follow a claim to the same findings and a repair to the selected Maintenance part. Return with the same
+draft and open lines. Record the catalogue generation, run IDs and both clients' results. Opening or
+retrying a read must admit no run. The design replay alone cannot qualify these live paths.

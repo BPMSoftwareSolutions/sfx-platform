@@ -27,6 +27,7 @@ export function readsOf(S, D) {
   // The object tree: the identity database's objects, as Object Explorer reads them.
   add(inventoryRead(D));
   const t = activeOf(S);
+  if (t?.kind === 'claim' && t.claim) add(claimRead(D, t.claim));
   if (t?.kind === 'explorer') {
     const r = explorerRead(S, D, t);
     add(r);
@@ -113,6 +114,11 @@ export const inventoryRead = (D) => {
   const r = catalogueRead(D, 'inventory');
   return { key: r.route, id: r.id, path: r.route };
 };
+/** Only a kept claim has a read. Opening it never records a finding. @param {any} D @param {string} id */
+export function claimRead(D, id) {
+  const r = catalogueRead(D, 'claim'), path = r.route.replace('{id}', encodeURIComponent(id));
+  return { key: path, path, id: r.id };
+}
 /** The read an Explorer tab draws. @param {any} S @param {any} D @param {any} t */
 export const explorerRead = (S, D, t) => readOf(D, t.q, { zone: S.zone, chart: t.charts && t.q.grain === 'runs' });
 
@@ -196,7 +202,7 @@ export function step(S, c, D) {
 
 /** A read answered: kept by its key, and an export carried on to its next page or finished. @param {any} S @param {any} a @param {any} D */
 function answered(S, a, D) {
-  const N = { ...S, answers: { ...S.answers, [a.key]: { state: a.state, value: a.value, code: a.code, first: a.first } } };
+  const N = { ...S, answers: { ...S.answers, [a.key]: { state: a.state, value: a.value, code: a.code, first: a.first, ...(a.need ? { need: a.need } : {}) } } };
   return S.tabs.filter((/** @type {any} */ x) => x.exporting && !x.exporting.done).reduce((/** @type {any} */ s, /** @type {any} */ x) => exportAnswered(s, x, a, D), N);
 }
 
@@ -278,14 +284,15 @@ export function titleOf(D, x) {
   return '';
 }
 
-/** Open as SQL: an Explorer's statement, the command's own, as its answer gave it. @param {any} S @param {any} D @param {any} t */
+/**
+ * Open as SQL: an Explorer's statement, the command's own, as its answer gave it: its text declares each parameter with its type and the
+ * value it ran with, so it runs as it is. @param {any} S @param {any} D @param {any} t
+ */
 function asSql(S, D, t) {
   if (t?.kind !== 'explorer') return S;
   const a = answerOf(S, explorerRead(S, D, t).key);
   if (a.state !== 'ok') return S;
-  const st = a.value.statement;
-  const head = Object.entries(st.parameters).map(([k, v]) => `DECLARE ${k.startsWith('@') ? k : `@${k}`} ${typeof v === 'number' ? 'bigint' : 'nvarchar(max)'} = ${v == null ? 'NULL' : typeof v === 'number' ? v : `N'${String(v).replace(/'/g, "''")}'`};`);
-  return openTab(S, { kind: 'sql', from: t.id, text: [...head, st.text].join('\n') }, D);
+  return openTab(S, { kind: 'sql', from: t.id, text: a.value.statement.text }, D);
 }
 
 /* ------------------------------------------------------------------ explorer */

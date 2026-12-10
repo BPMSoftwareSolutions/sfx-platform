@@ -14,6 +14,8 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { problems } from '../contract-check.js';
 import { W, contracts } from './js/data.js';
+import { navigation } from '../shell-data.js';
+import { conversationSteps } from './js/links.js';
 import { W as MW } from '../workbench/js/data.js';
 import { layoutCircuit } from '../workbench/js/layout.js';
 import { drawCircuit, glyph, cut } from '../workbench/js/draw.js';
@@ -76,7 +78,7 @@ function targetIn(html, L, t) {
   const f = new RegExp(`data-t="${attr(t)}"[^>]*?data-form="([^"]*)"`).exec(html);
   if (f) return { cmd: null, disabled: false, field: unesc(f[1]), away: null };
   const link = new RegExp(`<a [^>]*data-t="${attr(t)}"[^>]*>`).exec(html);
-  if (link) return { cmd: null, disabled: false, field: null, away: /data-away="([^"]*)"/.exec(link[0])?.[1] ?? null };
+  if (link) return { cmd: null, disabled: false, field: null, away: /data-away="([^"]*)"/.exec(link[0])?.[1] ?? null, href: unesc(/href="([^"]*)"/.exec(link[0])?.[1] ?? '') };
   const x = listActions(L).find((y) => y.t === t);
   if (x) return { cmd: x.do ?? null, disabled: !!x.disabled, field: x.field ?? null, away: null };
   return null;
@@ -182,6 +184,13 @@ function play(sc, closed) {
           if (t.away != null || x.away) {
             // A destination: another place of the app, at what the line names; the page keeps its screen and the place hands back.
             if (!t.away) throw new Error(`${x.click} opens nowhere`);
+            const url = new URL('href' in t ? String(t.href) : '', 'https://local.invalid');
+            const claim = x.away.dest === 'run-analysis';
+            assert.equal(url.pathname, claim ? '/circuit/run-analysis' : '/circuit/maintenance');
+            assert(url.searchParams.get('run'));
+            assert(url.searchParams.get(claim ? 'claim' : 'open'));
+            const [back] = conversationSteps(url.searchParams.get('back'), navigation);
+            assert.equal(back?.href, `/circuit/agent?conversation=${S.at}`);
             kept.set(S.at ?? 'new', S.screen);
             away = { title: unesc(t.away), at: S.at, list: { contractId: 'agent-conversation-list.v1', conversations: S.list.items.map((/** @type {any} */ i) => ({ conversationId: i.id, title: i.title, working: i.working, project: i.project })), projects: S.list.projects }, conv: S.conv };
             continue;
@@ -202,7 +211,9 @@ function play(sc, closed) {
     answer();
     if (found.length) break;
     if (!closed) {
-      const html = render(S, WX).html, o = observe(html), L = listOf(S, W);
+      // The design counts the suspended thread while away, but the composer and Latest
+      // belong only to the conversation page. Its next beat checks the restored draft.
+      const html = render(S, WX).html, o = observe(away ? html.split('<div class="wb-dock">')[0] : html), L = listOf(S, W);
       facts[b.id] = { ...o, away: away?.title ?? null, working: o.working + workingIn(L) };
     }
   }

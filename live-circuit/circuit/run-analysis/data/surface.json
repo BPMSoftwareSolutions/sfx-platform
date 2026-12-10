@@ -1709,6 +1709,13 @@
     "reread": "Read again",
     "admitted": "{command} admitted as run {run}.",
     "notSent": "Nothing was sent.",
+    "unheld": {
+      "N-01": "Requests, a refused one included, and when and from where each run was requested, are read once the identity database keeps every request with its correlation (N-01).",
+      "N-02": "A run's attempts are listed once the kernel records each attempt as it starts and ends (N-02).",
+      "N-06": "Claims are listed once the identity database keeps each claim as said (N-06).",
+      "N-07": "Claims are listed, each with its latest finding, once the identity database keeps the findings beside them (N-07).",
+      "trace-events": "Every event of every run is listed once the identity database reads a trace's events in SQL; a run's own events are drawn in its Run document."
+    },
     "why": {
       "read-run-grain": "Every run, request, attempt, call, event, session and claim is listed from the whole identity database once it is, with the exact count and the statement it ran.",
       "read-estate-sql-inventory": "The identity database's schemas and objects are drawn once it is.",

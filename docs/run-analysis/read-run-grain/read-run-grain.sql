@@ -406,6 +406,13 @@ DECLARE @pageWhere nvarchar(max) = CASE WHEN @whole IS NULL AND @afterX IS NULL 
 DECLARE @shown nvarchar(max) = CONCAT(N'SELECT ', @cols, @nl, @from, @pageWhere, @nl, N' ORDER BY ', @order, @nl, N'OFFSET 0 ROWS FETCH NEXT @take ROWS ONLY;', @nl, @nl,
                                       N'SELECT COUNT_BIG(*) AS matched', @nl, @from, CASE WHEN @whole IS NULL THEN N'' ELSE @nl + N' WHERE ' + @whole END, N';');
 DECLARE @pj nvarchar(max) = N'{' + COALESCE((SELECT STRING_AGG(CAST(N'"' + name + N'":' + v AS nvarchar(max)), N',') WITHIN GROUP (ORDER BY n) FROM @p), N'') + N'}';
+-- The statement shown declares each parameter with its type and the value it ran with, so it runs as it is where it is opened.
+DECLARE @head nvarchar(max) = (SELECT STRING_AGG(CAST(N'DECLARE ' + p.name + N' ' + p.typ + N' = '
+                                          + CASE WHEN j.type = 0 THEN N'NULL' WHEN j.type = 1 THEN N'N''' + REPLACE(j.value, N'''', N'''''') + N''''
+                                                 WHEN j.type = 3 THEN CASE WHEN j.value = N'true' THEN N'1' ELSE N'0' END ELSE j.value END + N';' AS nvarchar(max)), @nl)
+                                      WITHIN GROUP (ORDER BY p.n)
+                                 FROM @p AS p JOIN OPENJSON(@pj) AS j ON j.[key] COLLATE DATABASE_DEFAULT = p.name);
+SET @shown = CONCAT(@head, @nl, @nl, @shown);
 DECLARE @decl nvarchar(max) = (SELECT STRING_AGG(CAST(N'DECLARE ' + name + N' ' + typ + N' = (SELECT value FROM OPENJSON(@x_pj) WHERE [key] = N''' + name + N''');' AS nvarchar(max)), @nl)
                                       WITHIN GROUP (ORDER BY n) FROM @p);
 DECLARE @wholeOr1 nvarchar(max) = COALESCE(@whole, N'1 = 1');

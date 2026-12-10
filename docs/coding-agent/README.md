@@ -5,7 +5,64 @@ page as built. The [product contract](../sla/product-contract.md) governs, throu
 *One shell*. What the page needs from the backend is asked in
 [the request to sfx-api](../request-coding-agent-backends-2026-12-08.md).
 
-## Scene and use case review, 2026-12-10
+## After the repairs, 2026-12-10
+
+**All 13 design replays pass with details open and closed. Live acceptance remains open.**
+The original 238 steps, actions and expected facts are unchanged. The earlier review below records the
+failures before these repairs. Its command count predates the addition of the declaration read.
+
+| Previously failing case | What the clients now do |
+| --- | --- |
+| Question | Open the answer's cited source, interpretation and recorded evidence. |
+| Correction | Open revision history and compare the earlier selection with the corrected one. |
+| Pickup | Inspect the changed pointer, open a customer value and follow its binding to the recorded source. |
+| Dividend | Inspect the repair and open Maintenance at the named run and capability. A supplied part selects it. |
+| Blocked | Inspect each finding, open the claim in Run Analysis at the run that made it, and return with the draft and disclosures intact. |
+
+The clients check each observation against the line's identity, revision and digest. They render typed
+facts and relations, including comparisons, code, preview values and the decision circuit. Only the two
+known destination routes can be constructed. Their shell trails accept a canonical conversation return
+address. A refused Maintenance run read leaves the reason and the return link usable. Run Analysis reads
+the kept claim by ID, displays findings and cited rows, and reports a missing command or mismatched run.
+
+**Evidence boundary.** The retained design now supplies 118 observations across 19 run outputs and the
+separate claim read. These are test data. [The conversion](design/inspections.mjs) extracts the design's
+observations into typed values. No design markup or simulation ships. [The replay](../../live-circuit/circuit/agent/scenes.test.mjs)
+checks the original facts. While away it counts the suspended thread without its composer, as the design
+does. [The screen walk](design/screens.mjs) clicks the real links and checks the return in the mounted pages.
+The dividend design has no retained Maintenance timeline for that run. The walk exercises an explicit
+refusal and return there. Selection of an actual authoring part still needs a producer-supplied part and run.
+
+**Live handoff.** The [producer request](../request-coding-agent-backends-2026-12-08.md#inspection-and-claim-reads)
+specifies the proposed projections. A staging list and one conversation both answered 200 during the review.
+That conversation carried no inspection reference. A catalogue entry alone cannot prove that a turn, checkpoint, source
+conversion, project move or repository proposal works. Verify those paths against published outputs and
+the person's authorized actions before accepting them. The inspection walks admitted no runs.
+
+**Staging recheck.** Generation 42, `sha256:1104dae37688c338c1f5e1562711ceca6fa5093d34ce45055d17a3d5779ebc42`,
+now lists `read-declaration`. The [publication record](../request-coding-agent-backends-2026-12-08.md)
+includes successful current and earlier revision reads. Eleven of the eighteen consumer commands are listed.
+The seven still missing are `author-capability`, `search-catalogue`, `verify`, `run-code-on-examples`,
+`read-repository-into-circuits`, `run-application-on-examples` and `propose-repository-change`.
+Run Analysis also needs `read-run-claim`. Every case relies on `agent-turns`. Check checkpoint behavior
+through the declared turn commands, the identity database's retained state and witnessed stop, resume,
+steer and queue results. The lack of a separate manifest entry cannot decide readiness. The Consumers
+status calculation still looks for that entry and needs to follow the declarations that provide the behavior.
+Both the API host and SDA kernel remain stable. Complete the work through catalogue and estate declarations.
+
+**Local verification.** All 314 tests across the agent, shell and parity, Maintenance, API catalogue and
+Run Analysis passed. Removing only the added inspection references, inspection outputs and claim read from
+the retained evidence reproduces the original document at platform `aa4a122`. The frontend image preparation
+included the new modules and contracts and excluded the retained scenes.
+
+The screen walk passed in Chromium at 1360 × 820 and 390 × 820 in both light and dark themes, and in
+the checkout's Electron app. Each walk mounted a final conversation from every scene and the project
+group, exercised the five repaired detail paths, opened the claim's cited rows, followed both return
+links and checked draft restoration. The desktop rerun passed after allowing more time for page loads.
+These walks intercept reads. They do not establish visual identity for every intermediate frame or
+prove live command behavior.
+
+## Initial scene and use case review, 2026-12-10
 
 **Acceptance remains open.** The design at `b7a9d7ba` and the API catalogue's Consumers entry agree on
 13 cases and 238 ordered steps. [The replay](../../live-circuit/circuit/agent/scenes.test.mjs) now checks
@@ -50,7 +107,7 @@ The missing page command was `read-repository-into-circuits`. The other seven ab
 `run-application-on-examples` and `propose-repository-change`. This is a publication check only.
 The [backend request](../request-coding-agent-backends-2026-12-08.md) separates commands, stores and foundations.
 
-**What closes the five failures.** The generic line in [app.js](../../live-circuit/circuit/agent/js/app.js)
+**Finding before the repairs.** The generic line in [app.js](../../live-circuit/circuit/agent/js/app.js)
 always draws the absence of `read-declaration`. Publication alone will leave that branch unchanged.
 Connect the published digest read on expansion, check the returned identity and revision, and expose
 the requested relations. A declaration alone cannot supply a recorded observation, a claim's findings

@@ -123,8 +123,10 @@ try {
 } catch (e) {
   said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));
   app.removeAttribute('aria-busy');
-  throw e;
+  D = null;
 }
+// A refused opening read leaves the mounted shell, its return link and the reason usable.
+if (D) {
 await loadEngine(D);
 
 // ------------------------------------------------------------------ the state, the address and the change set
@@ -764,3 +766,4 @@ reviewRead().then(() => { if (S.view === 'review' || S.view === 'circuit') rende
 mcpRead().then(() => { if (S.view === 'mcp') render({ glide: false }); });
 modelsRead().then(() => { if (S.view !== 'estate') render({ glide: false }); });
 evidenceRead().then(() => { if (S.view === 'circuit') render({ glide: false }); });
+}

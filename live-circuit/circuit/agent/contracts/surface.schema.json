@@ -329,6 +329,7 @@
     "analysisPlace",
     "maintenancePlace",
     "mismatch",
+    "unlinked",
     "analysisNote",
     "notYet"
    ],
@@ -412,6 +413,7 @@
     "analysisPlace": { "$ref": "#/$defs/words" },
     "maintenancePlace": { "$ref": "#/$defs/words" },
     "mismatch": { "$ref": "#/$defs/words" },
+    "unlinked": { "$ref": "#/$defs/words" },
     "analysisNote": {
      "$ref": "#/$defs/words"
     },

@@ -32,6 +32,7 @@ place. Nothing exists today that shapes this request: the design's screens decid
 | N-11 | An authoring session linked to its runs | The identity database | SQL; `read-authoring-session` |
 | N-12 | A statement described without running it | The catalogue | `describe-sql-statement` |
 | The build's | Every grain listed, by route | The catalogue | `read-run-grain` |
+| The build's (`trace-events`) | Every event of every run listed | The identity database | A trace's events read in SQL. A trace is kept Brotli-compressed, and `evidence.brotli_decompress` is a procedure, so `read-run-grain` answers the events grain as not held until a statement can read them |
 | The build's | A run replayed from what it retained | The catalogue | `replay-retained-run` |
 | The build's | A run controlled while it runs | The catalogue, and the kernel at the operation boundary | `control-run`, with a kernel change |
 
@@ -219,6 +220,11 @@ them.
 - **Answer:** the page's rows; `matched`, the exact count, or `pending` while it is counted; `loaded`, the groups and the
   distinct count; the continuation key (time, with identity as the tie-breaker); and `statement`, the text and
   parameters it ran.
+- **The search box and the calendar** read it too: the query's `suggest` member answers the values of a column that start
+  with the text typed or contain it, each counted; the query grouped by `day`, its time member the month shown on the
+  zone's clock, answers the date picker's day counts.
+- **What the identity database does not keep yet** (a grain, a time field or a column a need makes) is answered 404
+  `RUN_GRAIN_NOT_HELD` with that need.
 - **Accepted:** the scene *Find the invisible run*: the export's count is the count *Open as SQL* gives on the database.
 
 ### `replay-retained-run`: a run replayed from what it retained (catalogue)

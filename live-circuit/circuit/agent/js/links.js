@@ -11,6 +11,7 @@ export function conversationSteps(back, nav) {
 export function destination(fact, run, back) {
   const q = new URLSearchParams({ run, back });
   if (fact.claim) {
+    if (fact.run) q.set('run', fact.run);
     q.set('claim', fact.claim);
     return `/circuit/run-analysis?${q}`;
   }

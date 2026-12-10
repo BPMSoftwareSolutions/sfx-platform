@@ -1,0 +1,28 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Proposed read-run-claim answer for a kept claim opened by identity. The run that made the statement can differ from each run its findings concern.",
+ "type": "object", "additionalProperties": false, "required": ["contractId","claim","findings"],
+ "properties": {
+  "contractId": { "const": "run-claim.v1" },
+  "claim": {
+   "type": "object", "required": ["id","run","text"],
+   "properties": {
+    "id": { "$ref": "#/$defs/id" }, "run": { "$ref": "#/$defs/id" }, "text": { "type": "string", "minLength": 1 },
+    "speaker": { "type": "string" }, "model": { "type": "string" }, "at": { "type": "string" }, "session": { "type": "string" },
+    "round": { "type": "integer" }, "harness": { "type": "string" }, "version": { "type": "string" },
+    "references": { "type": "array", "items": { "type": "string" } }
+   }
+  },
+  "findings": { "type": "array", "items": {
+   "type": "object", "required": ["proposition","run","finding","why","evidence"],
+   "properties": {
+    "proposition": { "type": "string", "minLength": 1 }, "run": { "$ref": "#/$defs/id" },
+    "finding": { "enum": ["supported","contradicted","unresolved","conflicting","unreviewed"] },
+    "why": { "type": "string" }, "missing": { "type": ["string","null"] },
+    "by": { "type": "string" }, "at": { "type": "string" },
+    "evidence": { "type": "array", "items": {} }
+   }
+  } }
+ },
+ "$defs": { "id": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,80}$" } }
+}

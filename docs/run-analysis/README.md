@@ -4,8 +4,9 @@ Dated record, from 2026-12-10. It is kept as each step lands. The current guide 
 [the run analysis skill](../implementation-skills/run-analysis/README.md), and the
 [product contract](../sla/product-contract.md) governs through its row *Run analysis*.
 
-Run analysis is adopted from the sfx-website run analysis design at `dad04987`. The design was read once, as the
-specification, and written into sfx-platform's own source. From then on those files are sfx-platform's, changed in
+Run analysis is adopted from the sfx-website run analysis design at `dad04987`, and its explorer's enhancements (the
+search box's suggestions and the date and time picker) at `bfd5b173`. The design was read once, as the specification, and
+written into sfx-platform's own source. From then on those files are sfx-platform's, changed in
 place. Nothing in sfx-platform reads, imports, links or pins sfx-website.
 
 What the backend must add is [the request](../request-run-analysis-backends-2026-12-10.md).
@@ -15,9 +16,9 @@ What the backend must add is [the request](../request-run-analysis-backends-2026
 | Step | What | State |
 | --- | --- | --- |
 | 1 | The governing documents: the product contract's rows *One shell* and *Run analysis*, `AGENTS.md`, the skill, the SQL section of `docs/maintenance/README.md`, the request and this record | Done, 2026-12-10 |
-| 2 | The place and the page's data: the place in the shell, the page mounted with its layout, contracts and data; SQL's modules moved to `live-circuit/circuit/sql/`; `scenes.json.gz` made from the design. Tests 1, 4 and 5 | In progress |
+| 2 | The place and the page's data: the place in the shell, the page mounted with its layout, contracts and data; SQL's modules moved to `live-circuit/circuit/sql/`; `scenes.json.gz` made from the design. Tests 1, 4 and 5 | Done, 2026-12-10 |
 | 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package. Tests 2 and 3 | |
-| 4 | The needs, each made in order and its scene checked live | |
+| 4 | The needs, each made in order and its scene checked live | In progress: `read-run-grain` |
 | 5 | The links: *Analyze* from Explorer, *Watch live in Explorer*, the coding agent's claim lines with `back` | |
 | 6 | The owner's local proof, then one push on the owner's word | |
 
@@ -66,6 +67,94 @@ What the backend must add is [the request](../request-run-analysis-backends-2026
 - The engineering reads' answers are held to the API catalogue's own contract (`engineering.schema.json`), named from
   `commands.json`, not copied.
 
-**Still to do in step 2:** `scenes.json.gz` from the design, with the kept inventory in it for the guard; the consumer document
-under the API catalogue's consumers; and the shell's parity recorded again in both apps with this place.
+**Finished in step 2:**
+
+- **The kept evidence.** `docs/run-analysis/design/scenes.json.gz` replays each of the design's scenes at `bfd5b173`. Every
+  read the platform's page names is answered from the design's world, mapped to the platform's contracts: 7 scenes, 95 beats
+  and 26 answers, 70,570 bytes gzipped (579,981 raw). At every Explorer beat the platform's step matches the design's: its
+  query, search, From and To, and the date picker. The guard reads its inventory answers. No kept evidence is served
+  (`contracts.test.mjs`).
+- **The shell's parity** was recorded again in both apps with this place.
+- **The consumer document** moves to step 4, with the commands it names.
+
+**The explorer's enhancements, adopted at `bfd5b173`:**
+
+- **The search box's suggestions.** The capabilities that start with what is typed, then those that contain it, each with
+  its count, under *Search for* and *Filter by*. Keys move through them, and Enter or a click applies one.
+- **The date and time picker.** A calendar on each of From and To, with each day's count, the time to the tick in parts,
+  presets, the zone's offset or UTC, and the window's length. Typing a time reads nothing.
+
+**Departures from the design in them:**
+
+- `surface.json` `instantHint` is the format (`YYYY-MM-DD hh:mm:ss.fffffff`), not an example date: no example data ships.
+- The column the suggestions list is data: `grains.json` `suggestField`.
+- Suggestions and the calendar's day counts are `read-run-grain` answers: the query's `suggest` member, and the query
+  grouped by day for the month shown. The page lists and counts nothing itself.
+- A suggestions read goes `look.json` `explorer.suggest.wait` after the last key, outside the two-reads-at-a-time pace, one
+  at a time: the next abandons it, and its answer is dropped.
+
+## Step 4, as it stands on 2026-12-10
+
+### `read-run-grain`
+
+Declared from the API catalogue page as a new command with three ports, like `follow-agent-conversations`:
+
+- `prepare` builds the identity read;
+- `read` runs the declared `sql-database-reader` through the generic capability invocation;
+- `answer` gives the grain's answer as `api-response.v1`.
+
+Its route is `GET /sfx/v1/run-grains/{grain}?query=<query>`, given the caller, the path's grain and the query.
+
+- **Its source** is [`read-run-grain/read-run-grain.sql`](read-run-grain/read-run-grain.sql) and
+  [`read-run-grain/form.mjs`](read-run-grain/form.mjs), which writes the New command form.
+- **Its data** is Run analysis's own: `grains.json`'s columns and SQL, its time field and its digests' runs, and `look.json`'s
+  zones (each zone's `sql` name on the database's clock). They are written into the statement whole, so revising them is a
+  republish of the command.
+- **The query is data.** The statement parses it and pastes nothing of it into SQL: every value is bound as a parameter,
+  typed by its column's kind. The statement it answers declares each parameter with its type and value, so *Open as SQL*
+  opens it as it is.
+- **It answers** the page; the exact count (counted with the page, never `pending`); where the page starts; the runs the
+  population names; the continuation after the last row's sort keys and unique key, with nulls last at every key; and, as
+  the query asks, the groups (count, failures and median elapsed), the chart's days by state, the day counts, and the
+  suggestions.
+- **What the identity database does not keep yet** is answered 404 `RUN_GRAIN_NOT_HELD` with its need, and the page draws it
+  as *Not available yet* with `surface.json` `platform.unheld`'s words for that need:
+  - requests, the runs grain's origin, and its requested time field: N-01;
+  - attempts: N-02;
+  - claims: N-06 and N-07;
+  - events: `trace-events`. A trace is kept Brotli-compressed, and `evidence.brotli_decompress` is a procedure, so no
+    statement can list every event of every run. A run's own events are its Run document's reads.
+
+  A query it cannot read is answered 400 `RUN_GRAIN_QUERY_INVALID`. A statement the database refuses is answered 422
+  `RUN_GRAIN_QUERY_FAILED`, with the database's number and message.
+
+**`grains.json` departs from the design** where staging's identity database differs. Its objects were read with
+`read-estate-sql-object` on 2026-12-10:
+
+- the runs grain does not join `evidence.run_request`, which N-01 makes;
+- a run's trace is summed per run (`OUTER APPLY`), not over every chunk;
+- the `identity` schema is bracketed, because `IDENTITY` is a reserved word;
+- `claims` gains its `claim` column, the key its rows open;
+- each grain names its unique key (`unique`) and what a need makes (`reads`, `needs`).
+
+**Checked before publishing**, in a throwaway LocalDB database with staging's run tables (scratch only, dropped after):
+30 queries, each answer held to `grain-answer.schema.json`, each statement run as *Open as SQL* opens it. The queries
+covered:
+
+- paging across a tie;
+- ids, digests and words with wildcards;
+- a subsecond window on New York's clock;
+- running during;
+- recurring hours and weekdays;
+- nested filters;
+- nulls last across pages;
+- groups;
+- a month's day counts;
+- suggestions;
+- frozen membership;
+- calls and sessions;
+- refused values;
+- the not-held grains.
+
+Injected text stayed a value. The packed statement, as declared, gave the same answers.
 

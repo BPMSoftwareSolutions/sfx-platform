@@ -397,6 +397,9 @@
       "LIVE_CIRCUIT_CAPABILITY_NOT_FOUND",
       "CAPABILITY_NOT_DECLARED"
     ],
+    "unheld": [
+      "RUN_GRAIN_NOT_HELD"
+    ],
     "reads": [
       {
         "id": "read-run-grain",
@@ -433,6 +436,7 @@
         "id": "read-run-claim",
         "as": "claim",
         "route": "/workspace/run-claims/{id}",
+        "answers": "contracts/run-claim.schema.json",
         "need": "N-06 N-07"
       },
       {

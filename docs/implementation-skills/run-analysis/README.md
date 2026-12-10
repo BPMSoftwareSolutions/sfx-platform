@@ -59,8 +59,12 @@ A direct link restores the investigation, the selected occurrence included.
 | `?package=<digest>` | An evidence package, in a fresh workspace |
 | `?doc=<tab>` | Any other document: the tab's document as JSON |
 
-`back=<address of a shell place>` draws *Back to {title}* in the shell's trail. The coding agent's claim lines open
-`?run=&claim=` with `back`.
+The coding agent's claim lines open `?run=&claim=` with the claim active and its originating run beside it.
+Only a canonical `back=/circuit/agent?conversation=<id>` adds the Coding agent return step to the shell trail.
+The kept claim is read by ID through `read-run-claim`. The proposed answer is
+[`run-claim.v1`](../../../live-circuit/circuit/run-analysis/contracts/run-claim.schema.json).
+Check both IDs before showing findings. A finding can concern a different run. Show its own run,
+cited rows and any missing capture. This handoff is read-only. Recording claims or findings is separate work.
 
 ## The look
 
@@ -191,6 +195,22 @@ bound as a parameter. It answers the page's rows, `matched` (the exact count, or
 through every continuation and writes the count the answer gives. `grains.json` is the command's data in the catalogue,
 and the page's for words and columns.
 
+The command is declared from the API catalogue page's New command form, its source in
+[`docs/run-analysis/read-run-grain/`](../../run-analysis/read-run-grain/): `read-run-grain.sql`, and `form.mjs`, which
+writes the form with `grains.json` and `look.json`'s zones inside the statement. Revising either file is a republish.
+Check a revision first in a throwaway LocalDB database with the run tables as `read-estate-sql-object` reads them, never
+against a local copy standing in for staging. Note that variable names in T-SQL ignore case, and `identity` is a reserved
+word.
+
+- **Values.** Each value is bound typed by its column's kind: an instant for a time, a number for a number or a span,
+  true or false for a bool, and text for the rest (an id compared as text). The statement it answers declares each
+  parameter with its type and value, and *Open as SQL* opens it as it is.
+- **Suggestions and day counts.** The search box's suggestions are the query's `suggest` member (`grains.json`
+  `suggestField`, the text, `look.json` `explorer.suggest.max`). The date picker's marks are the query grouped by `day`
+  for the month shown.
+- **What isn't kept yet.** What the identity database does not keep yet is answered 404 `RUN_GRAIN_NOT_HELD` with its
+  need (`grains.json` `reads` and `needs`), and drawn as *Not available yet* with `surface.json` `platform.unheld`'s words.
+
 The routes are `run-grains`, `run-requests`, `run-diagnostics`, `run-claims` and `run-investigations`, never `runs/...`:
 the catalogue refuses a route that a run's address (`/runs/{runId}`) would also match.
 
@@ -302,7 +322,9 @@ All are driven by the contracts, the data and the kept evidence. None types an e
 | What | Cost | Grows with |
 | --- | --- | --- |
 | Opening the place | One `read-run-grain` page of runs and one inventory read of the identity database | Nothing beyond one page |
-| Paging, filtering, re-sorting | One `read-run-grain` read each. The count may arrive after the rows | The page size, never the history |
+| Paging, filtering, re-sorting | One `read-run-grain` read each, its exact count counted with it | The page size, never the history |
+| Typing in the search box | One suggestions read per pause in typing, the one before abandoned | The capabilities in scope, never the history |
+| The date picker | One day-count read per month shown. Typing a time or picking a day reads nothing | The days of one month |
 | Export | One read per page until the continuation ends | The population the person chose |
 | Analyze, Compare | `read-run-grain` over the cohort's runs and calls grains, every page until whole | The cohort the person brushed or pinned |
 | A Run document | The console's reads (run, events, output, graph), each once, through its cache; the attempts grain once | The run's records |
@@ -310,7 +332,7 @@ All are driven by the contracts, the data and the kept evidence. None types an e
 | A query | One run of `execute-estate-sql` per execution | What the person runs |
 | The SQL agent | Per round: one `ask-model` run, one `describe-sql-statement` per statement, one probe run per probe the model asks | The rounds until a draft holds |
 | A claim, a finding, a save, a package | One run each. A package is kept once, by digest | What it holds |
-| The kept evidence | `scenes.json.gz`, measured when made and recorded in [the record](../../run-analysis/README.md) | The design's scenes |
+| The kept evidence | `scenes.json.gz`: 7 scenes, 95 beats and 26 answers, 70,570 bytes gzipped (579,981 raw) at design `bfd5b173`, as [the record](../../run-analysis/README.md) measured it | The design's scenes |
 
 Opening and reading admit no run, start no reader job and poll nothing. A grain read answers a page and a count, never
 the history.

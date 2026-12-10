@@ -666,9 +666,10 @@ function objectNode(ctx, o) {
  * its revision among its object's, whether the estate's current model selects it, the revision before it, its size, and its document in
  * colour. Until it is read it says so; the estate holding no generation with that digest says that; a read the catalogue does not publish is
  * not available yet; any other refusal is said with its code and the way to read it again.
- * @param {any} S @param {any} W @param {string} digest @param {string} key @param {Wanted[]} wanted
+ * @param {any} S @param {any} W @param {any} pin @param {string} key @param {Wanted[]} wanted
  */
-function declarationHtml(S, W, digest, key, wanted) {
+function declarationHtml(S, W, pin, key, wanted) {
+  const digest = pin.digest;
   const I = W.surface.inspect, o = S.outputs[digest];
   if (!o) { if (!wanted.some((x) => x.run === digest)) wanted.push({ as: 'declaration', run: digest }); return saidHtml(I.reading); }
   if (o.state === 'reading') return saidHtml(I.reading);
@@ -678,6 +679,10 @@ function declarationHtml(S, W, digest, key, wanted) {
     return `${saidHtml(fill(I.refused, { code: o.code ?? '' }))}<p class="ca-circuit-to">${btn(`reread:${key}`, { reread: digest }, `${icon('refresh', 'wb-i-xs')}<span>${esc(W.surface.circuit.again)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</p>`;
   }
   const d = o.doc, L = W.languages.languages;
+  // A line may describe a part of a declaration. When it names the declaration itself,
+  // its identity must agree too. Never show a different generation under the pinned label.
+  if (d.digest !== digest || (pin.revision != null && pin.revision !== d.revision)
+      || (pin.kind === d.kind.toLowerCase() && pin.id !== d.id)) return saidHtml(I.mismatch);
   const rows = [[I.kind, d.kind], [I.revision, fill(I.revisionOf, { n: d.revision, of: d.revisions })], [I.selected, d.current ? I.selectedYes : I.selectedNo],
     [I.before, d.follows ?? I.first], [I.size, fill(I.bytes, { n: d.bytes.toLocaleString('en-US') })]];
   return `${kv(rows.map(([k, v]) => [String(k), String(v)]))}${d.declaration != null ? codeOf(L, d.declaration) : textOf(L, valuesOf(L), String(d.text ?? ''))}`;
@@ -697,11 +702,11 @@ function insideOf(S, W, t, e, key, open, wanted) {
     if (o.inspection) {
       const detail = inspectionNode(ctxOf(S, W, t, key, wanted), e, conversationHref(S.conv.conversationId));
       parts.push(drawNode(detail, key, open));
-    }
+    } else parts.push(saidHtml(I.unlinked));
     parts.push(kv([[I.kind, o.kind], [I.id, o.id], ...(o.revision != null ? [[I.revision, fill(T.revision, { n: o.revision })]] : []), ...(o.digest ? [[I.digest, o.digest]] : [])].map(([k, v]) => [String(k), String(v)])));
     if (o.digest) {
       const k = `${key}/declaration`, word = o.revision != null ? fill(I.declaration, { n: o.revision }) : I.object, on = open.has(k);
-      parts.push(disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(word)}</span>`, on ? declarationHtml(S, W, o.digest, k, wanted) : '', on, 'ca-rel'));
+      parts.push(disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(word)}</span>`, on ? declarationHtml(S, W, o, k, wanted) : '', on, 'ca-rel'));
     }
   }
   if (e.run) parts.push(runLink(W, e.run));

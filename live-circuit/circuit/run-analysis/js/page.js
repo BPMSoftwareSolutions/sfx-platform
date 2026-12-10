@@ -99,6 +99,9 @@ function answerFrom(r, a) {
     return departures.length ? { key: r.key, state: 'departs', first: departures[0], code: 'ANSWER_DEPARTS_FROM_CONTRACT' } : { key: r.key, state: 'ok', value: a.body };
   }
   const code = a.code ?? `HTTP_${a.status}`;
+  // What the identity database does not keep yet is not available yet, with the need that makes it.
+  const need = C.catalogue.unheld.includes(code) && typeof a.body?.error?.need === 'string' ? a.body.error.need : null;
+  if (need) return { key: r.key, state: 'absent', code, need };
   return { key: r.key, state: C.catalogue.absent.includes(code) ? 'absent' : 'refused', code };
 }
 /**

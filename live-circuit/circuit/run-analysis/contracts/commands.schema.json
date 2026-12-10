@@ -101,6 +101,7 @@
       "required": [
         "namespace",
         "absent",
+        "unheld",
         "reads",
         "runs"
       ],
@@ -114,6 +115,15 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z_]+$"
+          }
+        },
+        "unheld": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "The codes a command answers, with the need that makes it, for what the identity database does not keep yet (read-run-grain's grain, time field or column): the page draws it as not available yet, with the words surface.json `platform.unheld` keeps under that need.",
           "items": {
             "type": "string",
             "pattern": "^[A-Z][A-Z_]+$"

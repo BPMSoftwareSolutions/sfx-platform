@@ -19,7 +19,7 @@ const D = bundle();
 const browser = await chromium.launch({ executablePath: process.argv[3] });
 try {
   const page = await browser.newPage();
-  const outputs = {}, refs = new Map();
+  const outputs = {}, claims = {}, refs = new Map();
   const identity = l => JSON.stringify([l.run, l.object.kind, l.object.id, l.object.revision, l.object.digest]);
   // The reference design exposes its computed observations through nodeOf. Recover values and
   // relationships from its inert markup. Never put markup, design URLs or commands into the output.
@@ -31,7 +31,7 @@ try {
       const turn = turns.find(v => v.turnId === 't-' + t.id.replaceAll('.', '-'));
       assert(turn, id + ' ' + t.id);
       for (const x of entriesOf(t, D)) {
-        const line = turn.lines.find(l => l.lineId === x.key);
+        const line = turn.lines.find(l => l.lineId === x.key.replaceAll('.', '-'));
         if (!line?.object && !line?.members) continue;
         const ctx = { D, subject: conversationOf(t, D)?.subject, turn: t, key: t.id + '/' + x.key, beat: x.beat ?? null };
         for (const [i, l] of (line.members ?? [line]).entries()) {
@@ -39,12 +39,25 @@ try {
           const o = line.members ? { kind: x.members.kind, from: x.members.from + '/' + i } : x.object;
           const key = turn.turnId + ':' + x.key + (line.members ? ':' + i : '');
           const node = tree(nodeOf(o, ctx));
-          const claim = o.kind === 'claim' ? sourceAt(D, o.from).id : null;
+          const claim = o.kind === 'claim' ? sourceAt(D, o.from) : null;
+          if (claim) claims[claim.id] = {
+            contractId: 'run-claim.v1', claim,
+            findings: o.findings.map(f => ({
+              ...f, run: D.sources.blocker.doc.runs.find(r => r.key === f.run)?.id ?? f.run,
+              evidence: (f.evidence ?? []).map(ref => sourceAt(D, ref))
+            }))
+          };
           const capability = D.sources.dividend.doc.id;
           const evidence = await page.evaluate(({ node, claim, capability }) => {
             const text = el => el.textContent.trim();
             const facts = el => Array.from(el.childNodes).flatMap(child => {
               if (child.nodeType === 3) return text(child) ? [{ text: text(child) }] : [];
+              if (child.nodeType === 1 && child.matches('.ca-lane')) return [{ lane: {
+                label: child.getAttribute('aria-label'),
+                steps: Array.from(child.querySelectorAll('.ca-lane-box'), box => ({ name: text(box.querySelector('.ca-lane-t')), detail: text(box.querySelector('.ca-lane-s')) })),
+                outcomes: Array.from(child.querySelectorAll('.ca-lane-out'), text),
+                selected: child.querySelector('.ca-lane-out.is-lit')?.textContent ?? null
+              } }];
               if (child.nodeType !== 1 || child.matches('svg,script,style')) return [];
               if (child.matches('pre')) {
                 const lines = Array.from(child.querySelectorAll('.ca-cl'));
@@ -61,7 +74,7 @@ try {
               })) }];
               if (child.matches('.ca-out')) {
                 const dest = JSON.parse(child.dataset.cmd).away.dest;
-                if (dest === 'run-analysis' && claim) return [{ claim }];
+                if (dest === 'run-analysis' && claim) return [{ claim: claim.id, run: claim.run }];
                 if (dest === 'circuit-maintenance') return [{ capability }];
                 throw Error('Unmapped destination ' + dest);
               }
@@ -82,18 +95,24 @@ try {
           const previous = output.entries.find(e => e.key === key);
           if (previous) assert.deepEqual(entry, previous);
           else output.entries.push(entry);
-          refs.set(identity(l), key);
+          refs.set(JSON.stringify([identity(l), turn.turnId, line.lineId, i]), key);
         }
       }
     }
   }
-  function attach(v) {
+  function attach(v, turn = null) {
     if (!v || typeof v !== 'object') return;
-    if (v.run && v.object && refs.has(identity(v))) v.object.inspection = refs.get(identity(v));
-    Object.values(v).forEach(attach);
+    turn = v.turnId ?? turn;
+    if (v.lineId) for (const [i, l] of (v.members ?? [v]).entries()) {
+      if (!l.object) continue;
+      const key = refs.get(JSON.stringify([identity(l), turn, v.lineId, i]));
+      if (key) l.object.inspection = key;
+    }
+    Object.values(v).forEach(child => attach(child, turn));
   }
   attach(E.scenes);
   E.inspections = outputs;
+  E.claims = claims;
   writeFileSync(file, gzipSync(JSON.stringify(E), { level: 9 }));
   console.log(Object.keys(outputs).length, 'inspection outputs');
 } finally { await browser.close(); }

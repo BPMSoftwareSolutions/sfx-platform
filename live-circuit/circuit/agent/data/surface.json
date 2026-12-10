@@ -108,6 +108,7 @@
   "analysisPlace": "Run Analysis",
   "maintenancePlace": "Circuit Maintenance",
   "mismatch": "The recorded evidence is missing or does not match this line.",
+  "unlinked": "This line has no link to detailed evidence.",
   "analysisNote": "Run Analysis opens on this claim, its propositions and the rows each one rests on. The conversation keeps its place.",
   "notYet": "{place} is not a place of this app yet, so this opens nowhere. The line keeps what it names here."
  },

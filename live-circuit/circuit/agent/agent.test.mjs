@@ -519,7 +519,13 @@ test('a line opens onto the object it names and the run it rests on; its declara
   assert(R.includes(`sha256:${'b'.repeat(64)}`));
   assert(R.includes('sidefx-semantic-definition.v1') && R.includes('data-language="json"'), 'the document is drawn in colour');
   assert.deepEqual(render(outputRead(O, DIGEST, 'declaration', doc), W).wanted, []);
-  const first = view(outputRead(O, DIGEST, 'declaration', { ...doc, revision: 1, follows: null, current: true }), W);
+  for (const wrong of [{ ...doc, revision: 1 }, { ...doc, digest: doc.follows }, { ...doc, id: 'other' }]) {
+    const rejected = view(outputRead(O, DIGEST, 'declaration', wrong), W);
+    assert(rejected.includes(esc(W.surface.inspect.mismatch)));
+    assert(!rejected.includes('sidefx-semantic-definition.v1'));
+  }
+  const original = read(O, conversation([turn('t-1', 'done', [line('l-1', 1, 'did', { object: { ...object, revision: 1 }, run: RUN })])]));
+  const first = view(outputRead(original, DIGEST, 'declaration', { ...doc, revision: 1, follows: null, current: true }), W);
   assert(first.includes(esc(W.surface.inspect.first)) && first.includes(esc(W.surface.inspect.selectedYes)));
   // The estate holds no generation with that digest; or the catalogue does not publish the read yet; or it refused it, with its code.
   assert(view(outputFailed(O, DIGEST, 'declaration', 'DECLARATION_NOT_FOUND'), W).includes(esc(W.surface.inspect.declarationMissing)));

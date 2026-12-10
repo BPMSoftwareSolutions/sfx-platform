@@ -4,6 +4,23 @@ import { esc, icon, p, rel, waiting } from './parts.js';
 import { textOf } from './syntax.js';
 import { destination } from './links.js';
 
+/** A recorded decision and its possible outcomes. @param {any} L @param {any} lane */
+function laneOf(L, lane) {
+  const { pad, w, h, gap, out, outGap, outW } = L;
+  const height = Math.max(h, lane.outcomes.length * (out + outGap) - outGap) + 2 * pad;
+  const mid = height / 2, end = pad + lane.steps.length * (w + gap);
+  const steps = lane.steps.map((/** @type {any} */ step, /** @type {number} */ i) => {
+    const x = pad + i * (w + gap);
+    const wire = i ? `<path class="ca-lane-w${lane.selected ? ' is-lit' : ''}" d="M${x - gap} ${mid}H${x}"/>` : '';
+    return `${wire}<g class="ca-lane-box ca-tone-${i ? 'accent' : 'gold'}"><rect x="${x}" y="${mid - h / 2}" width="${w}" height="${h}" rx="10"/><text class="ca-lane-t" x="${x + w / 2}" y="${mid - 4}">${esc(step.name)}</text><text class="ca-lane-s" x="${x + w / 2}" y="${mid + 14}">${esc(step.detail)}</text></g>`;
+  }).join('');
+  const outcomes = lane.outcomes.map((/** @type {string} */ name, /** @type {number} */ i) => {
+    const y = pad + i * (out + outGap), cy = y + out / 2, bend = end - gap / 2, lit = name === lane.selected ? ' is-lit' : '';
+    return `<path class="ca-lane-w${lit}" d="M${end - gap} ${mid}C${bend} ${mid} ${bend} ${cy} ${end} ${cy}"/><g class="ca-lane-out${lit}"><rect x="${end}" y="${y}" width="${outW}" height="${out}" rx="8"/><text class="ca-lane-s" x="${end + outW / 2}" y="${cy + 4}">${esc(name)}</text></g>`;
+  }).join('');
+  return `<svg class="ca-lane" viewBox="0 0 ${end + outW + pad} ${height}" role="img" aria-label="${esc(lane.label)}" text-anchor="middle">${steps}${outcomes}</svg>`;
+}
+
 /** @param {any} ctx @param {any} line @param {string} back */
 export function inspectionNode(ctx, line, back) {
   const o = line.object, I = ctx.W.surface.inspect, run = line.run;
@@ -20,10 +37,11 @@ export function inspectionNode(ctx, line, back) {
     if (ids.size !== node.relations.length || ids.has('declaration')) return waiting(I.mismatch);
     /** @param {any[]} facts @returns {string} */
     const body = facts => facts.map(f => {
+      if (f.lane) return laneOf(ctx.W.look.lane, f.lane);
       if ('text' in f) return p(f.text);
       if ('quote' in f) return `<blockquote class="ca-quote">${esc(f.quote)}<cite>${esc(f.source)}</cite></blockquote>`;
       if ('code' in f) return Object.hasOwn(ctx.L, f.language) ? textOf(ctx.L, f.language, f.code) : `<pre class="ca-code">${esc(f.code)}</pre>`;
-      if (f.rows) return `<table class="ca-table"><tbody>${f.rows.map((/** @type {string[]} */ row) => `<tr>${row.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      if (f.rows) return `<div class="ca-evidence-table"><table class="ca-table"><tbody>${f.rows.map((/** @type {string[]} */ row) => `<tr>${row.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       if (f.before) return `<div class="ca-ba"><div>${body(f.before)}</div><div>${body(f.after)}</div></div>`;
       if (f.preview) return `<div class="wb-result ca-message"><div>${f.preview.map((/** @type {any} */ v, /** @type {number} */ i) => {
         const k = `${key}/${v.relation}`;

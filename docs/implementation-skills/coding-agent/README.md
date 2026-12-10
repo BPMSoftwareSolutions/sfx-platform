@@ -21,11 +21,11 @@ The design's README section "Where conversations live, and what manages them" is
 - **The app keeps nothing of a conversation.** Each device keeps only its own screen state.
 - **A line references its run's evidence and never copies it.**
 
-Build against the nine commands the design names. Do not reach for today's capabilities (such as the estate's
-`manage-conversation`, or the identity database's conversation package) as their backend. What exists today is
-context for the backend team, never a constraint on the screens. When a command is not published, the page draws
-its absence and the request asks for it ([the request](../../request-coding-agent-backends-2026-12-08.md)). Add no
-sfx-api operation.
+Build against the commands in the page's registry. When a command is missing, show its absence and use the
+[catalogue requirements](../../request-coding-agent-backends-2026-12-08.md) to declare its steps, route and
+fixtures in the API catalogue. Keep declarations in the estate database and conversations, runs and evidence
+in the identity database. Publish, activate and verify through the catalogue. The API host and SDA kernel stay
+stable. Do not substitute the legacy conversation capabilities or request a host or kernel release.
 
 ## Where the source is
 
@@ -40,6 +40,11 @@ sfx-api operation.
   follows when it is not published. It also holds the namespace runs are admitted in, and the codes that mean "not
   published".
 - **The contracts:**
+  - `inspection.schema.json` is the proposed run evidence for an object with an `inspection` key.
+    `js/inspection.js` renders its facts, relations and value bindings. `js/links.js` constructs only
+    Maintenance and Run Analysis destinations and validates their return step. An inspection is read
+    once from the line's run. The declaration disclosure separately reads the exact digest under
+    `declaration.schema.json`. See the [producer request](../../request-coding-agent-backends-2026-12-08.md#inspection-and-claim-reads).
   - `conversation.schema.json`, `list.schema.json` and `stream.schema.json` are the documents the reads answer, as
     the page reads the design's view data. Align them to the catalogue's own contracts once they are published.
   - `view.schema.json` is what the screen draws, derived from the design's view contract.
@@ -176,6 +181,9 @@ sfx-api operation.
 - The scenes: `docs/coding-agent/design/scenes.json.gz` holds the design's 13 scenes at `b7a9d7ba`, mapped to the
   page's contracts:
   - every program, repository reading, code run and proposal, each by the run whose output it is;
+  - inspections by run and claims by ID. To rebuild those projections from the pinned design use
+    `node docs/coding-agent/design/inspections.mjs <sfx-website checkout> [chromium executable]`.
+    Keep the design actions and expected facts unchanged.
   - each scene's opening reads, its beats as the person's actions and the stream's events, the facts the design pins
     after each beat, and its end played with every detail closed;
   - `code`: the four code scenes (Node, Python, C#, Java), each by its program's run and its conversation.
@@ -184,7 +192,11 @@ sfx-api operation.
   and holds the facts the design pins after each beat. A scene whose beats open a relation the page cannot draw yet
   stays red until it is aligned; never pin today's screen as the expected one.
 
-  The tests read it. An inspection browser may answer `/workspace/conversations`, `/workspace/conversations/{id}` and
+  Run `node docs/coding-agent/design/screens.mjs web [chromium executable]` for both themes at 1360 and
+  390 pixels, and `node docs/coding-agent/design/screens.mjs desktop [electron executable]` for the checkout's
+  desktop. These walks use intercepted reads, reject writes and exercise the links out and back.
+
+  The tests read it. An inspection browser may answer `/workspace/conversations`, `/workspace/conversations/{id}`, `/workspace/run-claims/{id}` and
   `/workspace/runs/{id}/output` from it by route interception. The page ships none of it. To walk a first message or
   a move there, answer `send-agent-message` and `arrange-agent-conversation` as the design's simulation does, from
   the scene's beat. Use the message ID the page sent, so its turn holds the message drawn at once. Refuse every other
