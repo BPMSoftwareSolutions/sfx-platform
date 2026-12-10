@@ -992,7 +992,18 @@ The page takes only a JSON object as an expected answer, and it only appends fix
 - `deliver-numpy-package` ships numpy's wheel into a run, which that kernel does not take. Its run failed
   `PROVIDER_LANGUAGE_UNAVAILABLE` (`54781daf`).
 
-Numpy has to be installed in the Python kernel's image, which is runtime kernel work.
+The gap is that nothing defines when a declared dependency becomes loadable in the kernel:
+
+- the estate declares `python-numpy-v1` and holds its wheel;
+- sfx-api's hosted profile (`contracts/sfx-api-hosted-csharp.v1.profile.json`) declares that its Python takes
+  `cp312` manylinux wheels;
+- the kernel admits only the dependencies its own source lists (`python-mechanic-registry.authority.v1.json`,
+  `admittedExternalDependencies`, empty).
+
+Installing numpy in the kernel image would be a kernel implementation change for an estate variation, which
+[boundary independence](../sla/product-contract.md) excludes. Retiring `deliver-numpy-package` would remove the estate's
+half of the path. Neither is the resolution. The kernel has to realize a declared dependency from the estate without
+a per-library change and without a write inside a run.
 
 ### Findings
 
