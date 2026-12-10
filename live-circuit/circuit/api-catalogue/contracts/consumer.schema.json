@@ -423,7 +423,8 @@
             },
             "declarationForm": {
               "type": "object", "additionalProperties": false,
-              "required": ["meaning", "output", "routeMeaning", "telemetry", "routeInput", "ports"],
+              "required": ["meaning", "output", "telemetry", "ports"],
+              "description": "A command admitted through POST /runs has no route, so no routeMeaning or routeInput.",
               "properties": {
                 "meaning": { "type": "string" }, "output": { "type": "string" },
                 "routeMeaning": { "type": "string" }, "telemetry": { "type": "string" },

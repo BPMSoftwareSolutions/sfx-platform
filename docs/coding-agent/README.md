@@ -7,6 +7,35 @@ command contracts. Changes go through the capability catalogue and its declared 
 
 ## Staging evidence, 2026-12-10
 
+The active pointer advanced from 48 to 49 at
+`sha256:b922bc15b8ad07c06467b46093a4b510beccd62475988c2ab79d2b7cebfd2149`.
+Publication `2e73cffe-b864-5fc0-61d4-72f15164cfb1` and activation
+`5e0c3c1b-04d2-d89b-b00c-8293a0fc0d5a` identify this revision. Several publications share
+the generation number. The earlier candidate at `4fa58ab9` failed the SQL check with a collation
+conflict and was left inactive. The corrected expression applies the database collation before
+lowercasing the combined text. F5 run `248bfa11-3120-ea86-4f8e-83961305e764` returned an empty
+array for “lease” in model 34. Word prefixes no longer match inside “release”.
+
+The activation receipt matched all 66 observations. The verifier checked the active digest again
+after its reads. It exited nonzero. The lease objective remained unfulfilled, neither design search
+found a suitable candidate, and 12 of 18 commands were present. The missing commands were
+`author-capability`, `verify`, `run-code-on-examples`, `read-repository-into-circuits`,
+`run-application-on-examples` and `propose-repository-change`. A catalogue fixture match cannot
+stand in for the [scene checks](#live-acceptance-by-design-scene).
+
+In the shared client, file selection holds Send until hashing finishes. Submission checks the
+digest again and uses the same bytes for both commands. The screen walk changes the selected
+file on disk before Send and checks that no request is admitted, the warning appears and the draft
+survives. This passed in desktop and in light and dark browser windows at 390 and 1360 pixels.
+Frontend preparation and 332 local tests passed. These checks use the checkout.
+
+The revised desktop submitted the unchanged design file `triage-ticket.mjs`. Attachment
+`eb298af6-d2fb-8cee-adf4-3fee6f7982d7` retained bytes whose SHA-256 matched the original file.
+Reading `1d40ebdd-22ad-944c-ffc4-88c5602e4f05` returned that digest on both the attachment
+and the program, 14 constructs and no example observation. Hosted release `1e92cd3` opened
+[the resulting conversation](https://sidefx-web-staging.azurewebsites.net/circuit/agent?conversation=ab47f39b-dcb4-4bbc-94a9-bce5d7bf986f).
+That read verifies cross-client access. The new upload guard was exercised from the checkout.
+
 Generation 48 is the follow-up to 47 at `41af74ee`. Publication
 `0e1c8893-00b9-42e9-0a8e-016a651e4a5b` and activation `d3ea30db-2f58-3640-e6da-9da70ad8ef83`
 selected `sha256:1376b6332cf333f4875d094b7b52943ee7bb7566aedccc1d21b6e0132fc360c6`.
@@ -25,18 +54,30 @@ listing. The separately published 47 at `d6a38d73` was left inactive.
   `NOT_FULFILLED`. The message occurrence keeps the disposition but supplies no continuation
   state to the next message. The next invocation starts from its text. Repeating the same request
   cannot demonstrate resume. Check selection, retained progress and the final cited answer together.
+* The estate objective itself does retain a checkpoint. Run `bb42964f-e22e-6e00-d258-99938b5e8c87`
+  returned `continuation.resumeInput`. Using that input in `7e027bd6-062f-134d-796b-f75ed496077d`
+  advanced the same objective from 32 to 64 turns. Both records committed. The second segment
+  paged the catalogue 25 times, requested argument evidence six times and retained another
+  continuation. It made no further capability call and still reported `NOT_FULFILLED`.
+  The resumed history preserves actions and call inputs but omits earlier control explanations.
+  Keep the original run for inspection. Bind the continuation to the authenticated conversation
+  owner and turn in identity evidence before letting the conversation command resume it.
+  The direct check does not exercise the conversation's Stop or Resume controls.
 
 To repeat the read checks as the recording principal, run the following from the checkout. The
 command exits nonzero for open checks. When another generation is active, use its activation run.
 
 ```powershell
 node docs/coding-agent/verify-catalogue.mjs `
-  --activation d3ea30db-2f58-3640-e6da-9da70ad8ef83 `
+  --activation 5e0c3c1b-04d2-d89b-b00c-8293a0fc0d5a `
   --project 1d7b39e8-2d1d-07ff-6089-b8947369382a `
   --conversation 382b156a-0612-48c5-b9b0-40b27db45811 `
+  --objective bb42964f-e22e-6e00-d258-99938b5e8c87 `
+  --resumed 7e027bd6-062f-134d-796b-f75ed496077d `
   --pin 0cfeffdc-60c1-4eab-8d2d-1162870bfe53 `
   --program bc558b69-7ec9-47f7-8047-cf4745951c05 `
   --program 62773b51-9062-4835-b803-543a03009b78 `
+  --program 1d40ebdd-22ad-944c-ffc4-88c5602e4f05 `
   --claim a93ece49-3aa0-2f05-260a-5c99e0577923
 ```
 
@@ -107,7 +148,7 @@ close a scene.
 | Repository | Verify archive reading, shared members, pinned group revisions and isolated application examples. |
 | Project | Creation, opening membership, removal and restoration were observed. Verify reuse of the attached repository and group in a new conversation. |
 | Reuse | Verify import and member selection, replacement parity and the proposal on an authorized repository. No external changes were made. |
-| Resilience | Verify actual checkpoint interruption, continuation, queue delivery, withdrawal and reconnection without duplicate work. |
+| Resilience | Direct estate continuation advanced the retained turn sequence. Verify interruption and continuation through the conversation, queue delivery, withdrawal and reconnection without duplicate work. |
 
 ## After the repairs, 2026-12-10
 
@@ -151,15 +192,11 @@ The command gaps below were unchanged. Consumers shows each result, links the re
 and opens the related declarations. When a scene uses shorthand, bind its exact command input and
 expected answer in the consumer fixture before relying on the match.
 
-**Earlier catalogue search draft.** In API catalogue → Consumers → Coding agent → search-catalogue, Make opens
-the [proposed declaration](search-catalogue/form.mjs). The estate's search-provider-registry intent in
-model 34 covers connected providers. The [new read](search-catalogue/search-catalogue.sql) ranks selected
-identifiers by exact match and matched words, returning up to 50 digests per page for read-declaration.
-The proposed GET accepts text, comma-separated kinds and a zero-based offset. Direct fixtures also accept
-a kinds array. The proposed mechanic family includes execution authorities. Verify that mapping, the
-query bindings, result order, empty results, digest inspection and the two scene answers against the estate
-before activation. Identifier matching alone cannot establish suitability for a call. The draft has no
-observed SQL results yet. After editing the statement, refresh Consumers with
+**Catalogue search maintenance.** In API catalogue → Consumers → Coding agent → search-catalogue, Make opens
+the [declaration](search-catalogue/form.mjs). The [read](search-catalogue/search-catalogue.sql) ranks
+selected declarations by exact identifier and matched words, returning up to 50 digests per page.
+The GET accepts text, comma-separated kinds and a zero-based offset. Direct fixtures also accept
+a kinds array. The mechanic family includes execution authorities. After editing the statement, refresh Consumers with
 `node docs/coding-agent/search-catalogue/form.mjs --sync`. The command editor requires the actual expected answers.
 
 **Earlier staging recheck.** Generation 42, `sha256:1104dae37688c338c1f5e1562711ceca6fa5093d34ce45055d17a3d5779ebc42`,
@@ -710,6 +747,49 @@ Five of the scenes' open plays stay red until `read-declaration` and the destina
 [Adopted at b7a9d7ba](#adopted-at-b7a9d7ba-2026-12-10), step 3).
 
 ## Verification
+
+### Authoring: the estate's store and author-capability, 2026-12-10
+
+Both were made from the API catalogue's Consumers view (platform `b3e4af1`, `b95b0e5`).
+
+- **`store-declaration`**, the estate's one persistence contract. Make opened
+  [store-declaration.sql](store-declaration/store-declaration.sql) in the SQL view, and Execute ran it on staging's estate
+  (run `9f920133`). It created `model.declaration_document` and `model.store_declaration`, and its read-back found both,
+  executable by the reader's principal. The procedure answers STORED, UNCHANGED or STALE_DIGEST. Each generation keeps
+  its place, so a declaration that returns to an earlier document is stored again, and the check and the store are one
+  unit. No grant is made to another principal.
+- **`author-capability`** ([form.mjs](author-capability/form.mjs)), a run-only command (`POST /runs`) in six steps:
+  - compile: the declaration read for its id, intent, what it is given, what it answers, and one platform port or
+    steps in the catalogue's step form;
+  - compose: a `sidefx-capability-authority.v1` document with its contracts, scenario, operations and bindings;
+  - digest: sha256 over the document's canonical JSON, minted in SEJ;
+  - complete: a declaration that misses anything answers INCOMPLETE with what it misses, before anything is stored;
+  - store: [store.sql](author-capability/store.sql) through `sql-database-reader`, then read back by its digest;
+  - answer: AUTHORED, UNCHANGED or STALE_DIGEST, with the digest and the one it follows.
+
+  Nothing in it calls an estate writer. Its two fixtures are the design's, and each declaration names only an id, so
+  each is refused by value as INCOMPLETE: activation stores nothing. The design's replay still shows them ending AUTHORED.
+
+Before publishing:
+- the chain ran in the SDA Python evaluator, with its store answered by the same SQL in a throwaway LocalDB database;
+- the steps were those in the captured publish request, byte for byte;
+- it covered INCOMPLETE, AUTHORED, UNCHANGED, STALE_DIGEST and AUTHORED-after-a-change;
+- the Node evaluator minted the same digest for the writer (`sha256:9556e15a…`).
+
+Live, from the desktop app built from this checkout:
+- `author-capability` was published and activated as 51@c49b43e5 (runs `81926c4b`, `81c71dd9`), with both fixtures
+  passing.
+- Author it on `sql-database-writer` (run `0c3b0ea7`) stored the declaration, then was refused
+  AUTHORED_READBACK_DIFFERS. The kernel's invocation answers `{executionTarget, disposition, result}` only, so the
+  answer step compared the stored text against nothing. The local check had built the step's input as everything
+  before plus the result; it now builds the kernel's envelope, and refuses a changed text.
+- The answer step now holds the stored text to the digest it was stored under. It was revised from the page as
+  53@710cc5c8 (runs `fde4a3d2`, `af977138`).
+- Author it again (run `5a68e763`) answered UNCHANGED at `sha256:9556e15a…`, the digest the local evaluators mint. The
+  page drew the declaration as stored by the estate.
+
+Still open: the writer stays drawn open, since the estate's catalogue does not list a stored declaration and the
+runtime kernel cannot load it ([the request](../request-coding-agent-backends-2026-12-08.md)).
 
 ### Pinned lines open onto their declarations, 2026-12-10
 

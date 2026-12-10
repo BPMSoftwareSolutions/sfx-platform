@@ -1,14 +1,15 @@
 // Read-only staging checks. Never print conversation text, claim text, session credentials or declaration bodies.
 // node docs/coding-agent/verify-catalogue.mjs [--claim ID] [--project ID] [--conversation ID] [--pin ID] [--program RUN] [--activation RUN]
 import { readFileSync } from 'node:fs';
-import { parseArgs } from 'node:util';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { activeRead, activationEvidence } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 import { problems } from '../../live-circuit/circuit/contract-check.js';
 
-const options = Object.fromEntries(['claim','project','conversation','activation','pin','program'].map(k => [k,{ type: 'string' }]));
+const options = Object.fromEntries(['claim','project','conversation','activation','pin','program','objective','resumed'].map(k => [k,{ type: 'string' }]));
 options.program.multiple = true;
 const { values } = parseArgs({ options });
+if (Boolean(values.objective) !== Boolean(values.resumed)) throw Error('Supply both --objective and --resumed run IDs');
 for (const id of Object.values(values).flat()) if (!/^[a-zA-Z0-9-]{1,80}$/.test(id)) throw Error('Invalid identifier');
 const json = path => JSON.parse(readFileSync(new URL('../../live-circuit/circuit/' + path, import.meta.url)));
 const C = json('api-catalogue/data/consumers/coding-agent.json');
@@ -89,6 +90,25 @@ if (values.conversation) await verify('turn outcome', async () => {
   const fulfillment = output.turn?.pursuit?.fulfillment ?? output.pursuit?.fulfillment;
   check(fulfillment === 'FULFILLED', 'Objective fulfillment ' + (fulfillment ?? 'not established'));
   return 'reported fulfilled, inspect the answer for correctness';
+});
+if (values.objective) await verify('estate checkpoint only', async () => {
+  const { output: before } = await documentAt('runs/' + values.objective + '/output');
+  const { output: after } = await documentAt('runs/' + values.resumed + '/output');
+  const resume = before?.continuation?.resumeInput;
+  check(before?.contractId === 'objective-pursuit.v1' && after?.contractId === before.contractId &&
+    before.continuation?.contractId === 'objective-loop-continuation.v1', 'Missing objective or continuation');
+  for (const key of ['conversationId','principalId','objective']) {
+    check(before[key] && before[key] === resume?.[key] && after[key] === before[key], 'Checkpoint identity mismatch');
+  }
+  for (const o of [before, after]) {
+    check(o.retention?.recordDisposition === 'COMMITTED' && o.turnCount === o.turns.length &&
+      o.turns.every((t,i) => t.turn === i + 1), 'Incomplete retained sequence');
+  }
+  // The resumed history omits control explanations. Compare actions and call inputs instead.
+  const action = ({ turn, action, capability, disposition, input }) => ({ turn, action, capability, disposition, input });
+  check(after.turnCount > before.turnCount && isDeepStrictEqual(before.turns.map(action),
+    after.turns.slice(0,before.turnCount).map(action)), 'Earlier actions changed or no progress');
+  return before.turnCount + ' to ' + after.turnCount + ' turns, ' + after.objectiveFulfillment;
 });
 if (values.pin) await verify('pinned line', async () => {
   const c = contract('agent/contracts/conversation', await documentAt('conversations/' + values.pin));

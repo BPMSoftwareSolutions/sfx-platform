@@ -262,6 +262,20 @@ test('a dropped stream says so on the live line; resumed, it counts what it reco
   assert.equal(V.turns[0].recovered, 1);
 });
 
+test('a replacement file must finish reading before Send can use it', () => {
+  let S = step(initial(), { form: { prompt: 'Read this' } }, W).S;
+  const attach = { name: 'spec.md', digest: DIGEST, size: 12, type: 'text/markdown' };
+  S = step(step(S, { attach }, W).S, { selecting: true }, W).S;
+  assert.equal(viewHolds(S).composer.canSend, false);
+  assert.equal(step(S, { send: 'steer', messageId: 'early' }, W).send, undefined);
+  S = step(S, { attachmentFailed: true }, W).S;
+  assert.equal(S.screen.attach, null);
+  assert.equal(viewHolds(S).refused, W.surface.page.unreadable);
+  S = step(S, { attach }, W).S;
+  assert.equal(viewHolds(S).refused, null);
+  assert.equal(viewHolds(S).composer.canSend, true);
+});
+
 test('Send admits send-agent-message with the request whole, its file kept first; a message not sent comes back to the composer', () => {
   let S = read(initial('c-1', null, 0), conversation([turn('t-1', 'done')]));
   S = step(S, { form: { prompt: 'Add a retry' } }, W).S;

@@ -70,6 +70,7 @@ export function initial(at = null, screen = null, now = 0, project = null) {
     recovered: /** @type {Record<string, number>} */ ({}),
     seen: /** @type {Record<string, number>} */ ({}),
     screen: { ...freshScreen(), ...(screen ?? {}) },
+    selecting: false,
     /** The menu open: the composer's (plus), a conversation's in the list (conv:<id>), or the form that names a new project (project-new). */
     menu: /** @type {string | null} */ (null),
     /** The name typed for a new project while its form is open. */
@@ -335,7 +336,7 @@ export function step(S, c, W) {
   }
   if (c.send) {
     const s = S.screen, text = s.draft.trim();
-    if ((!text && !s.attach) || S.pending) return { S };
+    if ((!text && !s.attach) || S.pending || S.selecting) return { S };
     const t = lastOf(S), as = !busyOf(t) ? 'turn' : c.send === 'queue' ? 'queue' : 'steer';
     const messageId = String(c.messageId), words = text || s.attach?.name || '';
     const send = messageOf(S, W, messageId, words, as);
@@ -412,8 +413,10 @@ export function step(S, c, W) {
     if (!q || S.pending) return { S };
     return { S: { ...S, refused: null, pending: { command: 'withdraw-agent-message', messageId: q.messageId } }, send: [{ command: 'withdraw-agent-message', request: { conversationId: S.conv.conversationId, messageId: q.messageId } }] };
   }
-  if (c.attach) return { S: { ...withScreen(S, (s) => ({ ...s, attach: c.attach })), menu: null } };
-  if (c.detach) return { S: withScreen(S, (s) => ({ ...s, attach: null })) };
+  if (c.selecting !== undefined) return { S: { ...S, selecting: c.selecting, menu: null } };
+  if (c.attachmentFailed) return { S: { ...withScreen(S, (s) => ({ ...s, attach: null })), selecting: false, refused: { state: 'local', code: 'ATTACHMENT_UNREADABLE' } } };
+  if (c.attach) return { S: { ...withScreen(S, (s) => ({ ...s, attach: c.attach })), selecting: false, menu: null, refused: S.refused?.state === 'local' ? null : S.refused } };
+  if (c.detach) return { S: { ...withScreen(S, (s) => ({ ...s, attach: null })), selecting: false, refused: S.refused?.state === 'local' ? null : S.refused } };
   if (c.menu !== undefined) {
     const menu = S.menu === c.menu ? null : c.menu;
     return { S: { ...S, menu, naming: menu === 'project-new' ? S.naming ?? '' : null } };
@@ -459,6 +462,7 @@ function liveOf(S, t, last) {
 
 /** What a command the catalogue does not publish, or refused, says. @param {any} W @param {any} r */
 function refusalOf(W, r) {
+  if (r.state === 'local' && r.code === 'ATTACHMENT_UNREADABLE') return W.surface.page.unreadable;
   const P = W.surface.page, why = W.commands.commands.find((/** @type {any} */ c) => c.id === r.command)?.why ?? '';
   if (r.runId && r.code === 'RUN_UNFINISHED') return fill(P.unconfirmed, { command: r.command });
   return r.state === 'absent' ? fill(P.absent, { command: r.command, why }) : fill(P.refused, { command: r.command, code: r.code ?? '', why });
@@ -561,7 +565,7 @@ export function viewOf(S, W) {
     latest: !s.follow && n > 0,
     anchor: s.anchor,
     queue: (S.conv?.queue ?? []).map((/** @type {any} */ q) => ({ text: q.text, unfolded: !!q.unfolded })),
-    composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending, stoppable: t?.state === 'running' && !S.pending, sending: turnsOf(W).has(S.pending?.command) },
+    composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending && !S.selecting, stoppable: t?.state === 'running' && !S.pending, sending: turnsOf(W).has(S.pending?.command) },
     link: S.link.state === 'live' ? 'live' : S.link.state === 'lost' ? 'interrupted' : S.link.state === 'none' ? 'connecting' : 'unavailable',
     linkSaid: S.link.state === 'absent' || S.link.state === 'refused' ? refusalOf(W, { command: 'follow-agent-conversations', state: S.link.state, code: S.link.code }) : null,
     refused: S.refused ? refusalOf(W, S.refused) : null,

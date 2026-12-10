@@ -324,7 +324,7 @@ The needs particular use cases rely on:
 | `run-application` | Command `run-application-on-examples` | Not built | Repository, reuse |
 | `reading-profiles` | Foundation `profiles`: the mapping authorities, by revision. Node and Python declared; C#, Java and Spring Boot to declare | Partly | Repository, reuse, C#, Java |
 | `nested-circuit` | Foundation `pinned-group` | Not built | Repository |
-| `sql-database-writer` | Authored by `author-capability` | Not built | Repository |
+| `sql-database-writer` | Authored by `author-capability` | Stored by the estate (`sha256:9556e15a…`); not yet in the estate's catalogue, so nothing runs it | Repository |
 | `conditional-step` | Foundation `when-step` | Not built | Repository |
 | `steps-as-one-unit` | Foundation `step-unit` | Not built | Repository |
 | `schedule-trigger` | Foundation `schedule` | Not built | Repository, project |
@@ -334,8 +334,10 @@ The needs particular use cases rely on:
 | `in-process-capability` | Foundation `in-process` | Not built | Reuse |
 | `source-change` | Command `propose-repository-change` | Not built | Reuse |
 | Shared: `read-declaration` | Command `read-declaration`, `GET /declarations/{digest}` | Served (generation 42) | Every line that pins a declaration: pickup, dividend, the code scenes |
-| Shared: `author-capability`, `search-catalogue`, `verify` | Commands | Not built (generation 38) | Dividend, pickup, the code scenes |
-| Shared: `store-declaration` | SQL, estate database | Not built (estate database, 2026-12-10) | Dividend, the code scenes |
+| Shared: `author-capability` | Command | Served (generation 53) | Dividend, pickup, the code scenes |
+| Shared: `search-catalogue` | Command | Served (in generation 53) | Dividend, pickup, the code scenes |
+| Shared: `verify` | Command | Not built (generation 53) | Pickup, the code scenes |
+| Shared: `store-declaration` | SQL, estate database | Served (estate database, 2026-12-10) | Dividend, the code scenes |
 | Shared: `decimal-arithmetic` | Foundation `decimals` | Not built (generation 38) | Python |
 
 The rows marked *generation 38* were read from the active generation's manifest on 2026-12-10 (catalogue digest
@@ -345,9 +347,10 @@ operations:
 - none of `author-capability`, `read-declaration`, `search-catalogue` and `verify` is among them;
 - shared behavior needs its own observed results. The manifest alone cannot establish it.
 
-The estate database's SQL objects were read the same day. It holds no procedure that stores an authored declaration as
-`store-declaration` names it. Its own authoring procedures (`model.declare_*`, `model.install_*_change`) are the
-estate's, and the catalogue publishes none of them as a command. Each row is updated as its need is served.
+The estate database's SQL objects were read the same day. Until `store-declaration` was made later that day, it held no
+procedure that stores an authored declaration as `store-declaration` names it. Its own authoring procedures
+(`model.declare_*`, `model.install_*_change`) are the estate's, and the catalogue publishes none of them as a command.
+Each row is updated as its need is served.
 
 **`read-declaration`, served in generation 42@1104dae3 (2026-12-10).** It was made from the Consumers view and
 published and activated from the API catalogue page (runs `4384df94`, `147096d7`). Its statement is
@@ -378,6 +381,34 @@ day, "What's MSFT market price today?" was sent once in each app:
 | --- | --- | --- | --- |
 | Web, sidefx-web-staging, release `bde841f` | `043b1c26` | `call-0`: `resolve-equity-market-price-evidence-v2` at r3, `sha256:5b1685a8…` | One read, 200 in 1.9 s. It drew r3 of 3, selected now, the revision before it (`sha256:19fb27b6…`) and 1,441 bytes. No run admitted |
 | Desktop, from this checkout | `1f487388` | The same line, at r3 | One read, 200 in 3.7 s. The same drawing. No run admitted |
+
+**Authoring, served on 2026-12-10.** Both needs were made from the Consumers view (platform `b3e4af1`, `b95b0e5`).
+
+- **`store-declaration`**, the estate's one persistence contract. Make opened
+  [store-declaration.sql](coding-agent/store-declaration/store-declaration.sql) in the SQL view, and Execute ran it on
+  staging's estate (run `9f920133`), creating `model.declaration_document` and `model.store_declaration`. It stores a
+  finished declaration as given against the digest the catalogue expects, and answers STORED, UNCHANGED or
+  STALE_DIGEST. It composes nothing and calls no estate writer, as the owner decided on 2026-12-07.
+- **`author-capability`** ([form.mjs](coding-agent/author-capability/form.mjs)), a run-only command, generation
+  51@c49b43e5 (runs `81926c4b`, `81c71dd9`). It compiles the declaration, composes its
+  `sidefx-capability-authority.v1` document, mints its digest over canonical JSON, refuses an incomplete declaration
+  by value, stores it through `store-declaration`, and reads it back by its digest. Its two fixtures are the design's,
+  each declaration naming only an id, so each is refused as INCOMPLETE and activation stores nothing.
+- **The first live authoring was refused.** Author it on `sql-database-writer` (run `0c3b0ea7`) stored the
+  declaration, then answered AUTHORED_READBACK_DIFFERS: the kernel's invocation answers its result without what was
+  sent, so the read-back compared against nothing. The answer step now holds the text the estate returned to the
+  digest it was stored under. It was revised from the page as generation 53@710cc5c8 (runs `fde4a3d2`, `af977138`).
+- **Author it again** (run `5a68e763`) answered UNCHANGED at `sha256:9556e15a…`. That is the digest the Python and
+  Node evaluators mint for the same declaration, so all three kernel languages agree.
+
+**What authoring does not do yet: a stored declaration is not a declared capability.**
+- The estate's catalogue does not list `sql-database-writer`, so the page still draws it open.
+- The runtime kernel loads a capability through the estate's declared reads (`capability-authority`,
+  `capability-closure`, `scenario-resolver-map`, `mechanic-definitions`), which read the model's rows, and
+  `model.declaration_document` is not among them.
+- So nothing OV3 authors can run yet. That is the need the dividend and code scenes rely on next: the estate's declared
+  reads must answer a stored declaration as they answer a declared one. It is made in the estate, never by changing
+  the runtime kernel or the API host.
 
 ### The commands the page sends
 

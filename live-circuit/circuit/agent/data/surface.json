@@ -11,6 +11,7 @@
   "refused": "{command} answered {code}. {why}",
   "unconfirmed": "The catalogue accepted {command}. Its result is still unknown. Check the run before sending again.",
   "sending": "Sending…",
+  "unreadable": "The file changed or could not be read. Choose the file again before sending.",
   "kept": "Your message is kept here."
  },
  "top": {

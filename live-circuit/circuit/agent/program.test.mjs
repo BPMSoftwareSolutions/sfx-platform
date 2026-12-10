@@ -18,6 +18,7 @@ import { routeOf, lightsOf } from '../workbench/js/lights.js';
 import { PROGRAM_KINDS, engineOf, liveAt } from './js/program.js';
 import { initial, read, step, view, viewOf, programsWanted, programReading, programRead, programFailed, programOf } from './js/app.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
+import { esc, fill } from './js/parts.js';
 
 const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
 /** The design's four code scenes: each one's program, the run whose output it is, and its conversation as kept at the scene's end. */
@@ -184,6 +185,29 @@ test('the live circuit lights each step as the turn says it lands, never faded, 
       if (ended) assert.match(html, /class="wb-result ca-message/, `${lang}: the outcome is said in the capability's own message`);
     }
   }
+});
+
+// A reading the agent derived a declared program from (authoring SLA SRC-04): read-code-into-circuit's output as staging answered it,
+// retained in docs/coding-agent/read-code-into-circuit/. Drawn on the Python scene's code line, as that line's run would answer it.
+const derived = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/read-code-into-circuit/describe-numbers.json.gz', import.meta.url))).toString('utf8'));
+
+test('the code line says what a reading declares, and opens onto the program derived from its syntax, call by call, as the run answered it', () => {
+  const P = programOf(derived.output), X = P.declares, D = W.surface.program.declares;
+  assert.deepEqual(problems(contracts.get('contracts/program.schema.json'), P), [], 'the retained reading holds to the program contract');
+  assert.equal(X.status, 'DERIVED');
+  const { S, s } = scene('python');
+  const { key } = programLines(s.conversation).find(({ l }) => l.object.kind === 'code') ?? assert.fail('python has a code line');
+  const opened = step(programRead(S, s.programRun, P), { open: key }, WX).S;
+  const html = view(opened, WX);
+  clean(html, 'the code line');
+  assert(html.includes(esc(fill(D.state.DERIVED, { dependency: X.dependency, n: 0 }))), 'the code line names the dependency it declares');
+  const at = offered(html, key).find((k) => k.endsWith('/declares')) ?? assert.fail('the code line offers what it declares');
+  const R = view(step(opened, { open: at }, WX).S, WX);
+  clean(R, 'what it declares');
+  assert(R.includes(esc(X.dependency)) && R.includes(esc(D.binding[X.binding])), 'the dependency and how the estate binds it');
+  const rows = [...R.matchAll(/<tr><td><code>([^<]*)<\/code><\/td><td><code>([^<]*)<\/code>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(rows, X.program.map((/** @type {any} */ i) => [esc(i.bind ?? ''), esc(i.invocation)]), 'each instruction, in order, as the program keeps it');
+  for (const d of X.dependencies) assert(R.includes(esc(fill(D.need, d))), `${d.module} is named with the declaration that keeps it`);
 });
 
 test('a selected part is marked and every other part stays at full strength', () => {

@@ -1,6 +1,6 @@
 // Inspect retained conversations in the real pages. No run admission or live evidence is needed.
 import assert from 'node:assert/strict';
-import { readFile, mkdtemp } from 'node:fs/promises';
+import { readFile, mkdtemp, writeFile, unlink, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,6 +78,27 @@ async function check(page, origin) {
     await page.locator('.wb-turn').first().waitFor();
     assert.equal(await target('input:prompt').inputValue(), draft, id);
     console.log(id, 'details and return');
+  }
+  // A changed local file must fail before either command is admitted. The route guard
+  // above fails this walk on any POST, including one carrying stale bytes.
+  await page.goto(origin + '/circuit/agent');
+  const dir = await mkdtemp(join(tmpdir(), 'agent-attachment-'));
+  const file = join(dir, 'reading.js');
+  try {
+    await writeFile(file, 'export const value = 1');
+    await target('input:prompt').fill('Read the selected file');
+    await target('act:plus').click();
+    await target('input:file').setInputFiles(file);
+    await target('act:detach').waitFor();
+    await writeFile(file, 'export const value = 12345');
+    await target('act:send').click();
+    await page.getByText(/Choose the file again before sending/).waitFor();
+    assert.equal(await target('input:prompt').inputValue(), 'Read the selected file');
+    assert.ok(await target('act:send').isEnabled());
+    await target('act:detach').click();
+  } finally {
+    await unlink(file);
+    await rmdir(dir);
   }
   await page.goto(origin + '/circuit/agent?project=' + visit.go.project);
   await page.locator('.ca-proj-group .chip').first().waitFor({ state: 'attached' });

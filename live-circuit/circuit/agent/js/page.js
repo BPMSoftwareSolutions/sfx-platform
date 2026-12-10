@@ -60,6 +60,7 @@ const root = /** @type {HTMLElement} */ (surface.querySelector('.ca-root'));
 let S = initial(at, keptScreen(at, project), Date.now(), project);
 /** The files the person attached, by digest: their bytes go with keep-agent-attachment, never into the state. @type {Map<string, File>} */
 const files = new Map();
+let selection = 0;
 
 // ------------------------------------------------------------------ calls
 
@@ -314,8 +315,12 @@ function keep() {
 
 /** @param {any} cmd */
 function act(cmd) {
+  if (cmd.detach) selection++;
   const r = step(S, { now: Date.now(), ...cmd }, W);
   S = r.S;
+  for (const key of files.keys()) {
+    if (key !== S.screen.attach?.digest && key !== S.pending?.attach?.digest) files.delete(key);
+  }
   draw();
   if (r.send) void admit(r.send);
 }
@@ -332,15 +337,26 @@ function ticking() {
 
 /** @param {{ command: string, request: any }[]} send */
 async function admit(send) {
+  // Keep and read must refer to exactly the same bytes, even if the local file changes
+  // while the first run is in flight. Keep the encoded copy only for this submission.
+  let content;
   for (const s of send) {
     let request = s.request;
     if (s.command === 'keep-agent-attachment') {
-      const file = files.get(request.digest);
-      request = { ...request, content: file ? await base64(file) : null };
+      try {
+        const file = files.get(request.digest);
+        if (!file) throw Error('Missing file');
+        const bytes = await file.arrayBuffer();
+        if (await digestOf(bytes) !== request.digest) throw Error('Changed file');
+        content = base64(bytes);
+      } catch {
+        act({ sent: { command: s.command, ok: false, state: 'local', code: 'ATTACHMENT_UNREADABLE' } });
+        return;
+      }
+      request = { ...request, content };
     }
     if (s.command === 'read-code-into-circuit') {
-      const file = files.get(request.file.digest);
-      request = { ...request, file: { ...request.file, content: file ? await base64(file) : null } };
+      request = { ...request, file: { ...request.file, content } };
     }
     // The run's live events are kept while it works, so its circuit can be drawn under its turn before its kept events can be read.
     let live = null;
@@ -378,16 +394,16 @@ function opened(id, from) {
   follow(true);
 }
 
-/** @param {File} file */
-async function base64(file) {
-  const bytes = new Uint8Array(await file.arrayBuffer());
+/** @param {ArrayBuffer} buffer */
+function base64(buffer) {
+  const bytes = new Uint8Array(buffer);
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
-/** @param {File} file */
-async function digestOf(file) {
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+/** @param {ArrayBuffer} buffer */
+async function digestOf(buffer) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buffer));
   return `sha256:${[...h].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
@@ -502,7 +518,13 @@ root.addEventListener('input', (e) => {
 root.addEventListener('change', async (e) => {
   const t = /** @type {HTMLInputElement} */ (e.target);
   if (t.dataset.t !== 'input:file' || !t.files?.[0]) return;
-  const file = t.files[0], digest = await digestOf(file);
+  const file = t.files[0], ticket = ++selection, place = shownAt;
+  t.value = '';
+  act({ selecting: true });
+  const digest = await file.arrayBuffer().then(digestOf).catch(() => null);
+  if (ticket !== selection) return;
+  if (place !== shownAt) { act({ selecting: false }); return; }
+  if (!digest) { act({ attachmentFailed: true }); return; }
   files.set(digest, file);
   act({ attach: { name: file.name, digest, size: file.size, type: file.type || null } });
 });
