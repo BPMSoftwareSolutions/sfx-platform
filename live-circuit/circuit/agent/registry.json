@@ -20,9 +20,14 @@
   {
    "file": "data/languages.json",
    "as": "languages"
+  },
+  {
+   "file": "data/transform.json",
+   "as": "transform"
   }
  ],
  "contracts": [
+  "contracts/code-run.schema.json",
   "contracts/commands.schema.json",
   "contracts/conversation.schema.json",
   "contracts/keys.schema.json",
@@ -30,9 +35,12 @@
   "contracts/list.schema.json",
   "contracts/look.schema.json",
   "contracts/program.schema.json",
+  "contracts/proposal.schema.json",
   "contracts/registry.schema.json",
+  "contracts/repository.schema.json",
   "contracts/stream.schema.json",
   "contracts/surface.schema.json",
+  "contracts/transform.schema.json",
   "contracts/view.schema.json"
  ]
 }

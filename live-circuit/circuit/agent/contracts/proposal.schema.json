@@ -1,0 +1,277 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A codebase's functions replaced by calls of their capabilities, proposed where the code lives",
+ "description": "What propose-repository-change answers (agent-proposal.v1), on the person's word: each member replaced (its head kept, its body a call of the capability that stands in for it, pinned at its revision and digest), the module that runs each capability in the code's own process and the pins beside it, every file as replaced, and the pull request on the repository the code came from, against the commit it was read at. A line about the replacement or the proposal names this run in object.proposal; the page reads it once, when the line is opened or shown.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "repository",
+  "pullRequest",
+  "changes",
+  "files",
+  "added",
+  "pins",
+  "tests"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-proposal.v1"
+  },
+  "repository": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "repository",
+    "path",
+    "commit"
+   ],
+   "description": "Where the code lives, and the commit the change is against.",
+   "properties": {
+    "repository": {
+     "type": "string",
+     "minLength": 1
+    },
+    "path": {
+     "type": "string"
+    },
+    "commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{7,40}$"
+    }
+   }
+  },
+  "pullRequest": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "branch",
+    "title",
+    "address"
+   ],
+   "properties": {
+    "branch": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9/._-]*$"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 8000
+    },
+    "address": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^https://",
+     "description": "The pull request's address once it is open."
+    }
+   }
+  },
+  "changes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "line",
+     "member",
+     "program",
+     "capability",
+     "revision",
+     "before",
+     "after"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\\\#][^\\\\#]*$",
+      "description": "A path inside the repository, from its root."
+     },
+     "line": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "member": {
+      "type": "string",
+      "minLength": 1
+     },
+     "program": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "before": {
+      "type": "string",
+      "minLength": 1
+     },
+     "after": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "description": "Each member replaced: where, its body before, and its body as a call of its capability.",
+   "minItems": 1
+  },
+  "dropped": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "text"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\\\#][^\\\\#]*$",
+      "description": "A path inside the repository, from its root."
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "description": "Each line the replacement no longer needs."
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\\\#][^\\\\#]*$",
+      "description": "A path inside the repository, from its root."
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "Every file the change touches, as replaced.",
+   "minItems": 1
+  },
+  "added": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "role",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\\\#][^\\\\#]*$",
+      "description": "A path inside the repository, from its root."
+     },
+     "role": {
+      "enum": [
+       "runner",
+       "pins"
+      ]
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "description": "The files the change adds: the module that runs each capability in the code's own process, and the pins beside it.",
+   "minItems": 1
+  },
+  "pins": {
+   "type": "object",
+   "minProperties": 1,
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "capability",
+     "revision",
+     "digest"
+    ],
+    "properties": {
+     "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     }
+    }
+   },
+   "description": "Each capability, by its program: the capability, the revision and the digest the replaced code calls."
+  },
+  "how": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "says",
+    "call"
+   ],
+   "description": "How the language's authority writes a call of a capability in place of a body.",
+   "properties": {
+    "says": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 8000
+    },
+    "call": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "tests": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "string",
+     "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+     "description": "A run, by its ID: the run whose output a member names."
+    }
+   ],
+   "description": "The run of the codebase's own tests on the code as it was and as replaced (agent-code-run.v1 tests); null until they have run."
+  }
+ }
+}

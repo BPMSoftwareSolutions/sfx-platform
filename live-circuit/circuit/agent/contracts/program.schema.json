@@ -925,7 +925,7 @@
      ],
      "properties": {
       "run": {
-       "$ref": "#/$defs/run"
+       "$ref": "#/$defs/runId"
       },
       "digest": {
        "$ref": "#/$defs/digest"
@@ -1121,7 +1121,7 @@
    }
   },
   "repo": {
-   "$ref": "#/$defs/run",
+   "$ref": "#/$defs/runId",
    "description": "v2: the run whose output is the repository reading (agent-repository.v1) this program is one way into. Its files are in that reading, once, so the program carries no `code`."
   }
  },
@@ -1368,6 +1368,11 @@
    "maxLength": 400,
    "pattern": "^[^/\\][^\\]*$",
    "description": "A path inside the repository, as the repository reading names its files."
+  },
+  "runId": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+   "description": "A run, by its ID: the run whose output a member names."
   }
  },
  "allOf": [

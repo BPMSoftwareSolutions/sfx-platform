@@ -1,0 +1,69 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "What read-run-grain answers: one page of a grain, the whole population's count, and the statement it ran",
+ "description": "The answer of the API capability catalogue's read-run-grain (GET /sfx/v1/run-grains/{grain}?query=<query>), which Run analysis's Explorer, Analyze and Compare documents draw. The query is data (grain, scope, search, time, filters, sort, continuation, membership, grouping and the chart's days), parsed by the command and never pasted into SQL. The statement is the grain's SQL from grains.json with every predicate bound as a parameter; it comes back with its answer, and Open as SQL opens it as it is. No hidden limit: a page is a window on the whole matched population, continued after the last row's sort keys and its unique key, and `matched` is the population's exact count, or pending while the database counts it. Instants are the database's datetimeoffset(7) as ISO text; spans are 100 ns ticks.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["grain", "at", "rows", "matched", "start", "loaded", "continuation", "statement"],
+ "properties": {
+  "grain": { "type": "string", "pattern": "^[a-z]+$", "description": "The grain listed, one of grains.json order." },
+  "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?(Z|[+-]\\d{2}:\\d{2})$", "description": "The instant the answer stands at: the database's now, or the frozen membership's instant." },
+  "rows": {
+   "type": "array",
+   "description": "The page, in the query's order, each row its unique key and its values by the grain's column ids (grains.json).",
+   "items": { "type": "object", "required": ["key"], "properties": { "key": { "type": "string", "minLength": 1 } } }
+  },
+  "matched": {
+   "description": "The exact count of the whole matched population, or pending while it is counted.",
+   "oneOf": [{ "type": "integer", "minimum": 0 }, { "const": "pending" }]
+  },
+  "start": { "type": "integer", "minimum": 0, "description": "Where the page starts in the matched population." },
+  "loaded": { "type": "integer", "minimum": 0, "description": "How many rows the page holds." },
+  "distinct": { "type": ["integer", "null"], "minimum": 0, "description": "How many distinct runs the matched population names, where a grain's rows name runs." },
+  "continuation": {
+   "type": ["object", "null"],
+   "description": "The keys the next page continues after: the sort fields and the unique key of the page's last row. Null where the page ends the population.",
+   "required": ["key"],
+   "properties": { "key": { "type": "string" } }
+  },
+  "groups": {
+   "type": "array",
+   "description": "The matched population grouped by the query's grouping, largest first: each group's value, its count, its failures and its median elapsed in ticks.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["key", "count", "failed", "median"],
+    "properties": {
+     "key": { "type": ["string", "null"] },
+     "count": { "type": "integer", "minimum": 0 },
+     "failed": { "type": "integer", "minimum": 0 },
+     "median": { "type": ["integer", "null"] }
+    }
+   }
+  },
+  "days": {
+   "type": "array",
+   "description": "The matched population counted by day, in the query's zone, and by state, for the chart: the query's last days up to `at`, and how many fall outside them.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["date", "state", "count"],
+    "properties": {
+     "date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The day, or null for those outside the chart's days." },
+     "state": { "type": ["string", "null"] },
+     "count": { "type": "integer", "minimum": 0 }
+    }
+   }
+  },
+  "statement": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["text", "parameters"],
+   "description": "The T-SQL the command ran, every predicate bound as a parameter, with the counting statement after it, and its parameters by name.",
+   "properties": {
+    "text": { "type": "string", "minLength": 1 },
+    "parameters": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean", "null"] } }
+   }
+  }
+ }
+}

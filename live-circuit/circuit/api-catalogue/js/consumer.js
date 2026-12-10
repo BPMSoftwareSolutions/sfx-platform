@@ -20,7 +20,7 @@ import { btn, icon } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { navigation } from '../../shell-data.js';
 import { activeOf, addCommand, foundationDigestOf, short, tryOf } from './model.js';
-import { changesOf, commitOf, editorOf, formOf, partOf, tile } from './lens.js';
+import { changesOf, commitOf, editorOf, formOf, namesTarget, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from '../../sql/sql.js';
@@ -127,6 +127,17 @@ function howOf(D, C, m) {
 /** The address of the consumer's place in the shell's navigation, or null where the navigation has no such place. @param {any} C */
 export const placeOf = (C) => navigation.places.find((/** @type {any} */ p) => p.id === C.place)?.address ?? null;
 
+/**
+ * A template's own steps as the live catalogue's step form takes them, the make's ID filled: each operation with its slot's platform and its
+ * binding whole, the template's intent as the command's meaning and its answer's contract as its output. The person can change any of it.
+ * @param {any} t @param {string} id
+ */
+function stepsFormOf(t, id) {
+  const c = JSON.parse(JSON.stringify(t.circuit).replaceAll('{id}', id));
+  const ports = c.operations.map((/** @type {any} */ o) => ({ name: o.name, platform: c.slots.find((/** @type {any} */ s) => s.id === o.slot)?.platform ?? '', configuration: JSON.parse(o.binding) }));
+  return { meaning: c.words.intent, output: c.then.contract, ports: JSON.stringify(ports, null, 1) };
+}
+
 // ------------------------------------------------------------------ the step
 
 /**
@@ -145,7 +156,9 @@ export function consumerStep(T, c, D, S) {
     if (!m || statusOf(S, D, m) !== 'open') return T;
     if (m.kind === 'command') {
       const who = Object.fromEntries(Object.keys(D.kinds.callers).map((k) => [`who:${k}`, m.callers.includes(k) ? 'yes' : 'no']));
-      return { ...T, view: 'consumer', panel: null, editor: { id: 'new', key: null, make: m.id }, form: { ...formOf(T, D, 'new', null), template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, ...who } };
+      // On the live catalogue, a template that names no target is declared by its own steps.
+      const t = D.kinds.templates.find((/** @type {any} */ x) => x.id === m.template), steps = D.liveCatalogue && t && !namesTarget(t) ? stepsFormOf(t, m.id) : {};
+      return { ...T, view: 'consumer', panel: null, editor: { id: 'new', key: null, make: m.id }, form: { ...formOf(T, D, 'new', null), template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, ...who, ...steps } };
     }
     if (m.kind === 'sql') return sqlStep(T, { draft: { db: m.db, title: m.title, text: m.lines.join('\n') } }, D);
     if (m.kind === 'authored' && !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served')) return T;

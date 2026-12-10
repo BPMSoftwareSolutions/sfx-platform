@@ -4,24 +4,172 @@
   "description": "Every command the workspace offers, in the order the palette lists them (data/commands.json, read by js/app.js and js/scene.js). A command has an id, a word and a glyph, optionally a key and further keys that also send it, the kinds of tab it applies to ('*' for any), and the command it sends to the workspace's one step function, which is the same whether a click, a key or a scene's beat sends it.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "commands"],
+  "required": [
+    "$schema",
+    "about",
+    "commands",
+    "catalogue"
+  ],
   "properties": {
-    "$schema": { "const": "../contracts/commands.draft.schema.json" },
-    "about": { "type": "string", "minLength": 1 },
+    "$schema": {
+      "const": "contracts/commands.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
     "commands": {
-      "type": "array", "minItems": 1,
+      "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["id", "word", "glyph", "in", "cmd"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "in",
+          "cmd"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-          "word": { "type": "string", "minLength": 1, "description": "The command's name as the person reads it." },
-          "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The icon from the workbench's glyph set." },
-          "key": { "type": "string", "minLength": 1, "description": "The shortcut shown beside it." },
-          "also": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Other chords that send it too." },
-          "keys": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Every chord that sends it." },
-          "in": { "type": "array", "minItems": 1, "items": { "enum": ["*", "explorer", "run", "sql", "claim", "compare", "analyze", "newrun", "session", "object", "package"] }, "description": "The kinds of tab it applies to." },
-          "cmd": { "type": "object", "minProperties": 1, "description": "What it sends to the workspace's step function: the keys are the step's own (exec, open, cursor, layout and so on)." }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The command's name as the person reads it."
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The icon from the workbench's glyph set."
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The shortcut shown beside it."
+          },
+          "also": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Other chords that send it too."
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Every chord that sends it."
+          },
+          "in": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "*",
+                "explorer",
+                "run",
+                "sql",
+                "claim",
+                "compare",
+                "analyze",
+                "newrun",
+                "session",
+                "object",
+                "package"
+              ]
+            },
+            "description": "The kinds of tab it applies to."
+          },
+          "cmd": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "What it sends to the workspace's step function: the keys are the step's own (exec, open, cursor, layout and so on)."
+          }
+        }
+      }
+    },
+    "catalogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "absent",
+        "reads",
+        "runs"
+      ],
+      "description": "The API capability catalogue's commands the page calls (sfx-platform's own, beside the design's commands). A read answers by its route through the workspace adapter and admits nothing; a run is admitted through POST /sfx/v1/runs on the person's word, its request whole at the input's root. `absent` are the codes that mean the catalogue does not publish the command yet: the page draws it as not available yet, with the words surface.json `platform.why` keeps under the command's id.",
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "absent": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z_]+$"
+          }
+        },
+        "reads": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "route"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]+$"
+              },
+              "route": {
+                "type": "string",
+                "pattern": "^/workspace/[a-z0-9/{}._-]+$",
+                "description": "The workspace route, its {slots} filled from the read."
+              },
+              "answers": {
+                "type": "string",
+                "pattern": "^contracts/[a-z][a-z-]*.schema.json$",
+                "description": "The contract its answer is held to."
+              },
+              "need": {
+                "type": "string",
+                "description": "The need it serves (the request names each)."
+              }
+            }
+          }
+        },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]+$"
+              },
+              "need": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     }

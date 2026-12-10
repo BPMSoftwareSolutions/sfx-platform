@@ -180,8 +180,7 @@
     "noTran": "No transaction · {iso}",
     "noSession": "No session",
     "none": "—",
-    "whole": "Whole",
-    "simulation": "Simulated data · no model, no run admitted"
+    "whole": "Whole"
   },
   "toast": {
     "export": "Exported {rows} of {matched} rows as {format}; read back independently: {independent}. {digest}",
@@ -209,17 +208,15 @@
     "grains": "By grain",
     "claim": "Check a claim",
     "newrun": "New run",
-    "agent": "Agent session: assess-dividend-safety",
-    "sessions": "Engine sessions",
-    "noSessions": "No session is open. A query tab opens one.",
     "types": {
-      "table": "Tables",
-      "procedure": "Procedures",
-      "scalar-function": "Functions"
+      "U": "Tables",
+      "V": "Views",
+      "P": "Procedures",
+      "FN": "Scalar functions",
+      "IF": "Inline functions",
+      "TF": "Table functions",
+      "TR": "Triggers"
     },
-    "proposed": "Proposed",
-    "proposedTitle": "Not in the database yet: {need} adds it",
-    "rowsTitle": "Rows when the catalog was read",
     "refresh": "Read the catalog again",
     "cohorts": "Cohorts",
     "snapshots": "Snapshots",
@@ -1268,22 +1265,28 @@
   "object": {
     "missing": "No object {name} in the catalog",
     "types": {
-      "table": "Table",
-      "procedure": "Procedure",
-      "scalar-function": "Scalar function"
+      "U": "Table",
+      "V": "View",
+      "P": "Procedure",
+      "FN": "Scalar function",
+      "IF": "Inline function",
+      "TF": "Table function",
+      "TR": "Trigger"
     },
     "typeGlyphs": {
-      "table": "rows",
-      "procedure": "statement",
-      "scalar-function": "calc"
+      "U": "rows",
+      "V": "eye",
+      "P": "statement",
+      "FN": "calc",
+      "IF": "calc",
+      "TF": "calc",
+      "TR": "bolt"
     },
     "proposed": "Proposed by {need}",
     "created": "Created",
     "modified": "Modified",
     "rows": "Rows",
     "rowsAt": "when the catalog was read, {at}",
-    "held": "In this simulation",
-    "heldNote": "fixture rows, not the database's",
     "scriptSelect": "Script as SELECT",
     "scriptExec": "Script as EXEC",
     "copyName": "Copy name",
@@ -1612,5 +1615,40 @@
       "rows1": "1 row",
       "rows": "{n} rows"
     }
+  },
+  "platform": {
+    "reading": "Reading…",
+    "absent": "Not available yet",
+    "absentAbout": "{command} is not in the API capability catalogue yet. {why}",
+    "refused": "{command} answered {code}.",
+    "departs": "{command}'s answer departs from its contract: {first}",
+    "reread": "Read again",
+    "admitted": "{command} admitted as run {run}.",
+    "notSent": "Nothing was sent.",
+    "why": {
+      "read-run-grain": "Every run, request, attempt, call, event, session and claim is listed from the whole identity database once it is, with the exact count and the statement it ran.",
+      "read-estate-sql-inventory": "The identity database's schemas and objects are drawn once it is.",
+      "read-estate-sql-object": "An object's columns, keys and source are drawn once it is.",
+      "find-run-request": "A submission whose answer was lost is found by its correlation once it is.",
+      "read-run-diagnostics": "The lease's observations, the waits and blocking as sampled, and when each was captured, are drawn once it is.",
+      "read-run-claim": "A claim and the findings kept beside it are drawn once it is.",
+      "read-authoring-session": "An authoring agent's stations, rounds and approval are drawn once it is.",
+      "read-run-investigation": "A kept investigation reopens, every tab and selection as kept, once it is.",
+      "read-evidence-package": "An evidence package opens, its digest verified and its rows reproduced, once it is.",
+      "execute-estate-sql": "The query runs once it is.",
+      "cancel-estate-sql": "The query runs on to its end until it is.",
+      "describe-sql-statement": "A statement is described without running it once it is.",
+      "ask-model": "The SQL agent's rounds run once it is.",
+      "keep-run-claim": "The claim is kept as said once it is.",
+      "keep-run-claim-finding": "A finding is kept beside its claim once it is.",
+      "keep-run-investigation": "The investigation is kept as a new version once it is.",
+      "keep-evidence-package": "The package is kept whole under its digest once it is.",
+      "replay-retained-run": "The run is replayed from what it retained once it is.",
+      "control-run": "A run is controlled while it runs once it is."
+    },
+    "exported": "Exported {rows} rows as {format}; the database counts {matched}.",
+    "exportFailed": "The export stopped: {command} answered {code}.",
+    "counting": "Counting…",
+    "pendingCount": "The database is counting the whole population."
   }
 }

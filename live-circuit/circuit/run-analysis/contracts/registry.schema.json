@@ -1,0 +1,33 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Run analysis's own files (sfx-platform, live-circuit/circuit/run-analysis)",
+ "description": "Every data document Run analysis's page loads, each held at load to the contract its $schema names, and every contract of its own, those its reads' answers are held to among them. The browser and the desktop load and serve exactly these, at /circuit/run-analysis/<file>. No run, scene, fixture, recorded reply or catalog read is among them: those are test evidence under docs/run-analysis/design/.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["$schema", "documents", "contracts"],
+ "properties": {
+  "$schema": { "const": "contracts/registry.schema.json" },
+  "documents": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["file", "as"],
+    "properties": {
+     "file": { "type": "string", "pattern": "^data/[a-z0-9-]+\\.json$" },
+     "as": {
+      "enum": ["surface", "look", "commands", "grains", "claims"],
+      "description": "surface: every word the page draws; look: the layout, zones, clock, sizes and tones; commands: every command with its keys, and the API capability catalogue's commands the page reads and admits; grains: what the Explorer document lists, each grain's columns and its SQL, which is the catalogue command's; claims: how a claim is split and held to its lines of evidence."
+     }
+    }
+   }
+  },
+  "contracts": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": { "type": "string", "pattern": "^contracts/[a-z][a-z-]*\\.schema\\.json$" }
+  }
+ }
+}

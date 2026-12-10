@@ -1,11 +1,8 @@
 {
  "$schema": "contracts/languages.schema.json",
- "about": "The languages the coding agent draws code in, the platform's own. Every block of code and every JSON value the conversation shows is drawn in colour by the app's one editor lexer (js/source-syntax.js) in the editor's palette (wb-ls-syn-<role>, agent.css), in the profile that names it: a file in the profile whose extensions list its own, a fenced block in the profile whose fences name it, and a value as JSON. Java and Gherkin are the sfx-website app's own profiles (src/policy/learning-source.json); JSON, JavaScript (Node), Python, C# and the decision list (sej-decisions) are the design coding-agent's drafts under the app's profile contract (designs/coding-agent/data/languages.json). Each was adopted value for value at the revision named.",
+ "about": "The languages the coding agent draws code in, the platform's own. Every block of code and every JSON value the conversation shows is drawn in colour by the app's one editor lexer (js/source-syntax.js) in the editor's palette (wb-ls-syn-<role>, agent.css), in the profile that names it: a file in the profile whose extensions list its own, a fenced block in the profile whose fences name it, and a value as JSON. Java, Gherkin, YAML, XML and SQL are the sfx-website app's own editor profiles; JSON, JavaScript (Node), Python, C# and the decision list (sej-decisions) are the coding agent design's drafts under the app's profile contract. Each was adopted value for value at the design revision `adopted` names, and is the platform's own from then on.",
  "adopted": {
-  "repository": "sfx-website",
-  "revision": "d78f9548213fc7f168d048f9ca8413d62b0fe583",
-  "app": "src/policy/learning-source.json",
-  "design": "designs/coding-agent/data/languages.json"
+  "revision": "b7a9d7ba3e3a7406e3feb33b7422f61879068d4d"
  },
  "languages": {
   "java": {
@@ -169,6 +166,175 @@
      {
       "role": "plain",
       "pattern": "[^\\s\"<|]+"
+     }
+    ]
+   }
+  },
+  "yaml": {
+   "kind": "code",
+   "extensions": [
+    ".yaml",
+    ".yml"
+   ],
+   "fences": [
+    "yaml",
+    "yml"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "#.*"
+     },
+     {
+      "role": "property",
+      "pattern": "(?<=(?:^|[\\n:\\-,[{?])[ \\t]*)(?:\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:''|[^'\\n])*'|[^\\s#:,[\\]{}'\"\\-][^\\n#]*?)(?=[ \\t]*:(?:[ \\t\\n]|$))"
+     },
+     {
+      "role": "literal",
+      "pattern": "(?<=[:\\-,[{][ \\t]*)(?:true|false|True|False|TRUE|FALSE|null|Null|NULL|~|[+-]?(?:0x[\\da-fA-F]+|0o[0-7]+|(?:\\d[\\d_]*(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?|\\.inf|\\.nan))(?=[ \\t]*(?:$|\\n|,|\\]|\\}|#))"
+     },
+     {
+      "role": "string",
+      "pattern": "(?<=[:\\-,[{][ \\t]*)(?:\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:''|[^'\\n])*')(?=[ \\t]*(?:$|\\n|,|\\]|\\}|#))"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "---|\\.\\.\\.|[:[\\]{}\\-,|>?]"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^\\s#:,[\\]{}|>?\"'\\-]+"
+     }
+    ]
+   }
+  },
+  "xml": {
+   "kind": "code",
+   "extensions": [
+    ".xml",
+    ".xsd",
+    ".xsl",
+    ".xslt",
+    ".wsdl"
+   ],
+   "fences": [
+    "xml"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "<!--[\\s\\S]*?(?:-->|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>|$)"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "<[/?!]?(?=[A-Za-z_:])"
+     },
+     {
+      "role": "keyword",
+      "pattern": "(?<=<[?!])[A-Za-z_:][\\w:.-]*"
+     },
+     {
+      "role": "type",
+      "pattern": "(?<=<\\/?)[A-Za-z_:][\\w:.-]*"
+     },
+     {
+      "role": "property",
+      "pattern": "[A-Za-z_:][\\w:.-]*(?=\\s*=)(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:\"[^\"]*\"|'[^']*')(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "(?=[/?]?>|=)(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)(?:[/?]?>|=)"
+     },
+     {
+      "role": "literal",
+      "pattern": "&(?:#\\d+|#x[\\da-fA-F]+|[A-Za-z_:][\\w:.-]*);"
+     },
+     {
+      "role": "plain",
+      "pattern": "[^<>&\\s]+"
+     }
+    ]
+   }
+  },
+  "sql": {
+   "kind": "code",
+   "extensions": [
+    ".sql",
+    ".ddl"
+   ],
+   "fences": [
+    "sql"
+   ],
+   "tabWidth": 2,
+   "grammar": {
+    "rules": [
+     {
+      "role": "plain",
+      "pattern": "\\s+"
+     },
+     {
+      "role": "comment",
+      "pattern": "--.*|/\\*[\\s\\S]*?(?:\\*/|$)"
+     },
+     {
+      "role": "string",
+      "pattern": "(?:(?<![\\w$])(?:rb|br|[bernx]))?(?:'(?:''|\\\\.|[^'\\\\\\n])*'|\"(?:\"\"|\\\\.|[^\"\\\\\\n])*\")"
+     },
+     {
+      "role": "plain",
+      "pattern": "`(?:\\\\.|[^`\\\\\\n])*`"
+     },
+     {
+      "role": "annotation",
+      "pattern": "@\\{[^{}\\n]*\\}"
+     },
+     {
+      "role": "property",
+      "pattern": "@@?[a-z_][\\w$]*|\\$\\d+|(?<![:\\w$]):[a-z_][\\w$]*|\\?"
+     },
+     {
+      "role": "literal",
+      "pattern": "\\b0x[\\da-f]+\\b|(?:\\b\\d+(?:\\.\\d*)?|\\B\\.\\d+)(?:e[+-]?\\d+)?"
+     },
+     {
+      "role": "plain",
+      "pattern": "(?<=\\.)[a-z_][\\w$]*(?![\\w$(])"
+     },
+     {
+      "role": "plain",
+      "pattern": "(?<=\\b(?:into|table|exists|references|on)\\s+)[a-z_][\\w$]*(?:\\.[a-z_][\\w$]*)*(?=\\()"
+     },
+     {
+      "role": "word",
+      "pattern": "[a-z_][\\w$]*"
+     },
+     {
+      "role": "operator",
+      "pattern": "<>|!=|<=|>=|\\|\\||::|=>|[-+*/%=<>~^&|!:]"
+     },
+     {
+      "role": "punctuation",
+      "pattern": "[(),;.[\\]{}]"
      }
     ]
    }

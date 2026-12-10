@@ -388,5 +388,101 @@
         "cursor": "last"
       }
     }
-  ]
+  ],
+  "catalogue": {
+    "namespace": "sidefx:capabilities",
+    "absent": [
+      "OPERATION_NOT_DECLARED",
+      "CAPABILITY_NOT_FOUND",
+      "LIVE_CIRCUIT_CAPABILITY_NOT_FOUND",
+      "CAPABILITY_NOT_DECLARED"
+    ],
+    "reads": [
+      {
+        "id": "read-run-grain",
+        "route": "/workspace/run-grains/{grain}",
+        "answers": "contracts/grain-answer.schema.json",
+        "need": "build"
+      },
+      {
+        "id": "read-estate-sql-inventory",
+        "route": "/workspace/engineering/sql/identity/objects"
+      },
+      {
+        "id": "read-estate-sql-object",
+        "route": "/workspace/engineering/sql/identity/objects/{name}"
+      },
+      {
+        "id": "find-run-request",
+        "route": "/workspace/run-requests",
+        "need": "N-01"
+      },
+      {
+        "id": "read-run-diagnostics",
+        "route": "/workspace/run-diagnostics/{source}",
+        "need": "N-03 N-04 N-05"
+      },
+      {
+        "id": "read-run-claim",
+        "route": "/workspace/run-claims/{id}",
+        "need": "N-06 N-07"
+      },
+      {
+        "id": "read-authoring-session",
+        "route": "/workspace/authoring-sessions/{id}",
+        "need": "N-11"
+      },
+      {
+        "id": "read-run-investigation",
+        "route": "/workspace/run-investigations/{id}",
+        "need": "N-10"
+      },
+      {
+        "id": "read-evidence-package",
+        "route": "/workspace/evidence-packages/{digest}",
+        "need": "N-10"
+      }
+    ],
+    "runs": [
+      {
+        "id": "execute-estate-sql",
+        "need": "N-08"
+      },
+      {
+        "id": "cancel-estate-sql",
+        "need": "N-08"
+      },
+      {
+        "id": "describe-sql-statement",
+        "need": "N-12"
+      },
+      {
+        "id": "ask-model"
+      },
+      {
+        "id": "keep-run-claim",
+        "need": "N-06"
+      },
+      {
+        "id": "keep-run-claim-finding",
+        "need": "N-07"
+      },
+      {
+        "id": "keep-run-investigation",
+        "need": "N-10"
+      },
+      {
+        "id": "keep-evidence-package",
+        "need": "N-10"
+      },
+      {
+        "id": "replay-retained-run",
+        "need": "build"
+      },
+      {
+        "id": "control-run",
+        "need": "build"
+      }
+    ]
+  }
 }

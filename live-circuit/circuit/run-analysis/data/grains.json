@@ -10,6 +10,7 @@
     "sessions",
     "claims"
   ],
+  "timeField": "admitted",
   "grains": {
     "runs": {
       "word": "Runs",
@@ -31,7 +32,8 @@
           "kind": "id",
           "width": 110,
           "sql": "r.run_id",
-          "show": true
+          "show": true,
+          "opens": "run"
         },
         {
           "id": "origin",
@@ -55,7 +57,8 @@
           "kind": "capability",
           "width": 270,
           "sql": "r.capability_id",
-          "show": true
+          "show": true,
+          "version": "version"
         },
         {
           "id": "version",
@@ -159,7 +162,8 @@
           "kind": "id",
           "width": 110,
           "sql": "r.session_id",
-          "show": false
+          "show": false,
+          "opens": "session"
         }
       ],
       "sql": {
@@ -287,7 +291,8 @@
           "kind": "id",
           "width": 110,
           "sql": "q.run_id",
-          "show": true
+          "show": true,
+          "opens": "run"
         }
       ],
       "sql": {
@@ -336,7 +341,8 @@
           "kind": "id",
           "width": 110,
           "sql": "a.run_id",
-          "show": true
+          "show": true,
+          "opens": "run"
         },
         {
           "id": "attempt",
@@ -430,7 +436,8 @@
           "kind": "id",
           "width": 110,
           "sql": "k.run_id",
-          "show": true
+          "show": true,
+          "opens": "run"
         },
         {
           "id": "cursor",
@@ -516,7 +523,8 @@
           "kind": "id",
           "width": 110,
           "sql": "k.run_id",
-          "show": true
+          "show": true,
+          "opens": "run"
         },
         {
           "id": "cursor",
@@ -592,7 +600,8 @@
           "kind": "id",
           "width": 110,
           "sql": "s.session_id",
-          "show": true
+          "show": true,
+          "opens": "session"
         },
         {
           "id": "principal",
@@ -699,7 +708,8 @@
           "kind": "id",
           "width": 110,
           "sql": "JSON_VALUE(c.references_json, '$[0]')",
-          "show": true
+          "show": true,
+          "opens": "run"
         }
       ],
       "sql": {

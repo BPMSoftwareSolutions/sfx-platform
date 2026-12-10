@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["$schema", "about", "layout", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "results", "tones", "tree", "player"],
   "properties": {
-    "$schema": { "const": "../contracts/look.draft.schema.json" },
+    "$schema": { "const": "contracts/look.schema.json" },
     "about": { "type": "string", "minLength": 1 },
     "layout": {
       "type": "object", "additionalProperties": false,

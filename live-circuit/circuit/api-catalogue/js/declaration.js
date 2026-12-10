@@ -165,9 +165,10 @@ export function revisedOf(doc, ports, invokes) {
   return rebuilt(doc, ports, invokes);
 }
 
-/** Parse only author-entered JSON. Target and contract identifiers never become JSON syntax.
- * @param {any} form */
-export function authoredOf(form) {
+/** Parse only author-entered JSON. Target and contract identifiers never become JSON syntax. A command is declared by its steps on the
+ * step form, and from a template that names no target (each of its steps is given whole); else by its request and answer.
+ * @param {any} form @param {boolean} [steps] */
+export function authoredOf(form, steps = form.template === 'ports') {
   const read = (/** @type {string} */ field) => {
     if (!form[field]?.trim()) return undefined;
     const value = JSON.parse(form[field]);
@@ -177,7 +178,7 @@ export function authoredOf(form) {
   const output = form.output?.trim();
   if (output && !contractPattern.test(output)) throw Error('HOST_CATALOG_DECLARATION_INVALID');
   const common = { routeInput: read('routeInput'), output, meaning: form.meaning?.trim(), routeMeaning: form.routeMeaning?.trim(), telemetry: form.telemetry?.trim() };
-  if (form.template === 'ports') {
+  if (steps) {
     const ports = JSON.parse(form.ports || 'null');
     if (!common.meaning || !output) throw Error('HOST_CATALOG_BINDING_INVALID');
     return { ...common, ports: stepsIn(ports), invokes: invokesIn(form.invokes) };

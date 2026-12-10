@@ -57,7 +57,8 @@
        "resume-agent-turn",
        "arrange-agent-conversation",
        "keep-agent-attachment",
-       "read-code-into-circuit"
+       "read-code-into-circuit",
+       "read-repository-into-circuits"
       ]
      },
      "kind": {

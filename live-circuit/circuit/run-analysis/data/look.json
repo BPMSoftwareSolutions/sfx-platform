@@ -20,6 +20,6 @@
     "input": "gold", "execution": "blue", "provider": "violet", "model": "magenta", "outcome": "green", "failure": "red", "unmatched": "amber", "observation": "cyan",
     "proposed": "violet", "synthetic": "amber", "captured": "green", "catalog": "cyan"
   },
-  "tree": { "open": ["inv", "views", "db", "db:evidence"] },
+  "tree": { "open": ["inv", "views", "db"] },
   "player": { "speed": 1, "least": 260, "most": 900, "click": 260, "key": 700, "cps": 38, "hover": 1900, "hold": 1400, "perWord": 260, "gap": 260, "speeds": [1, 1.5, 2, 0.5], "height": 140 }
 }

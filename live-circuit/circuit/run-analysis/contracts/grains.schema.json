@@ -4,11 +4,12 @@
   "description": "The grains the explorer lists (data/grains.json, read by js/runs.js and js/views/explorer.js): runs, requests, attempts, calls, events, sessions and claims. Each has its words, its icon, the columns it can show (with the SQL that yields each), the SQL that lists it, and what it can be grouped by. A grain a database table does not yet back names the need that proposes it.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "order", "grains"],
+  "required": ["$schema", "about", "order", "timeField", "grains"],
   "properties": {
-    "$schema": { "const": "../contracts/grains.draft.schema.json" },
+    "$schema": { "const": "contracts/grains.schema.json" },
     "about": { "type": "string", "minLength": 1 },
     "order": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+$" }, "description": "The order grains are offered in; each is a key of grains." },
+    "timeField": { "type": "string", "pattern": "^[a-z]+$", "description": "The time a time filter reads until the person chooses another: one of the explorer's fields (surface.json explorer.fields)." },
     "grains": {
       "type": "object", "minProperties": 1,
       "additionalProperties": {
@@ -30,7 +31,9 @@
                 "kind": { "enum": ["time", "id", "text", "capability", "number", "state", "outcome", "evidence", "span", "event", "bool", "finding"], "description": "How the column's cell is drawn and sorted." },
                 "width": { "type": "number", "minimum": 20 },
                 "sql": { "type": ["string", "null"], "minLength": 1, "description": "The expression that yields it, or none where the explorer works the cell out itself." },
-                "show": { "type": "boolean", "description": "Whether it shows by default." }
+                "show": { "type": "boolean", "description": "Whether it shows by default." },
+                "opens": { "enum": ["run", "session"], "description": "The document an id column's value opens: a run, or an authoring session." },
+                "version": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$", "description": "For a capability column, the column holding the version it ran at, drawn beside it." }
               }
             }
           },

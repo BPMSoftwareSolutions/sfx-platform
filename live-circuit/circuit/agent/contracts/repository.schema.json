@@ -1,0 +1,695 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A repository read into a circuit group, as the screen draws it",
+ "description": "What read-repository-into-circuits answers (agent-repository.v1): a repository the person attached as a zip, kept once by its digest, and its reading at each revision. The repository: its build file, its stack as the build file says it, every file once (its path, digest, language by extension and text) and its test files; for a codebase whose functions become capabilities, the file the person starts from. Each revision of the reading: the mapping authorities it was read with, by their versions and digests; its ways in, each with its trigger and the run whose output is its program (agent-program.v2); the members two ways in share and the call graph; each construct, derived by a rule of an authority or inferred by the model; the rules it applied and learned; the pins; and, for reuse, the import graph from the start and every member weighed by its effects, callers and verdict. A line about the repository names this run in object.repo, and the page reads it once, when the line is opened or shown. Its words and glyphs are the vocabulary's (agent/data/transform.json); nothing in it is typed by the page.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "repositoryId",
+  "title",
+  "attachment",
+  "build",
+  "stack",
+  "files",
+  "tests",
+  "programs",
+  "revisions"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-repository.v1"
+  },
+  "repositoryId": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 8000
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 8000
+  },
+  "attachment": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "digest",
+    "bytes"
+   ],
+   "description": "The zip as keep-agent-attachment kept it: its name, the SHA-256 of its bytes, and its size.",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 260,
+     "pattern": "^[^/\\\\]+$"
+    },
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "build": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "pattern": "^[^/\\\\#][^\\\\#]*$",
+   "description": "Its build file."
+  },
+  "stack": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "word",
+     "holds"
+    ],
+    "properties": {
+     "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+     },
+     "holds": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What in the build file says it."
+     }
+    }
+   },
+   "description": "What it is built on, each part as the build file says it.",
+   "minItems": 1
+  },
+  "from": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "repository",
+    "path",
+    "commit"
+   ],
+   "description": "Where the code lives, as the person attached it: the repository, the folder in it, and the commit. A change goes back there as a pull request, and nowhere else.",
+   "properties": {
+    "repository": {
+     "type": "string",
+     "minLength": 1
+    },
+    "path": {
+     "type": "string"
+    },
+    "commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{7,40}$"
+    }
+   }
+  },
+  "start": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "pattern": "^[^/\\\\#][^\\\\#]*$",
+   "description": "For reuse: the file the person starts from. The reading follows every file it imports, and every file those import."
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "digest",
+     "language",
+     "text"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\\\#][^\\\\#]*$",
+      "description": "A path inside the repository, from its root."
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "language": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The language profile (agent/data/languages.json) that lists the file's extension; null: drawn as text."
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 2000000
+     }
+    }
+   },
+   "description": "Every file of the repository, once.",
+   "minItems": 1
+  },
+  "tests": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 400,
+    "pattern": "^[^/\\\\#][^\\\\#]*$",
+    "description": "A path inside the repository, from its root."
+   },
+   "description": "The repository's own test files."
+  },
+  "programs": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "description": "Each way in's circuit, by its program's ID.",
+   "minItems": 1,
+   "uniqueItems": true
+  },
+  "revisions": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/revision"
+   },
+   "description": "Each revision of the reading, in order.",
+   "minItems": 1
+  }
+ },
+ "$defs": {
+  "revision": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "n",
+    "note",
+    "authorities",
+    "programs",
+    "entries",
+    "shared",
+    "calls",
+    "constructs",
+    "total",
+    "byRule",
+    "byModel",
+    "percent"
+   ],
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "note": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 8000
+    },
+    "authorities": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "word",
+       "glyph",
+       "version",
+       "digest",
+       "rules"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "word": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8000
+       },
+       "glyph": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "version": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "rules": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     },
+     "description": "The mapping authorities it was read with, each at its version and digest (authoring SLA, Source into declarations): a language's, and a framework's where the build declares it.",
+     "minItems": 1
+    },
+    "programs": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "revision",
+       "run"
+      ],
+      "properties": {
+       "revision": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "run": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+        "description": "A run, by its ID: the run whose output a member names."
+       }
+      }
+     },
+     "description": "Each circuit of the group at this revision of the reading: its program's revision, and the run whose output is that program. These are the group's pins."
+    },
+    "files": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "How many files the reading read."
+    },
+    "entries": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "trigger",
+       "member",
+       "file",
+       "line",
+       "rule"
+      ],
+      "properties": {
+       "trigger": {
+        "enum": [
+         "route",
+         "schedule",
+         "shared",
+         "function",
+         "reused"
+        ]
+       },
+       "verb": {
+        "enum": [
+         "GET",
+         "POST",
+         "PUT",
+         "PATCH",
+         "DELETE"
+        ]
+       },
+       "path": {
+        "type": "string",
+        "pattern": "^/"
+       },
+       "cron": {
+        "type": "string",
+        "minLength": 1
+       },
+       "zone": {
+        "type": "string",
+        "minLength": 1
+       },
+       "member": {
+        "type": "string",
+        "minLength": 1
+       },
+       "file": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "pattern": "^[^/\\\\#][^\\\\#]*$",
+        "description": "A path inside the repository, from its root."
+       },
+       "line": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "rule": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]+)?/[a-z][a-z0-9-]*$",
+        "description": "A rule, as <authority>/<rule>: the mapping authority that holds it and its ID there."
+       },
+       "program": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       }
+      }
+     },
+     "description": "Its ways in: each with its trigger, where it is, the member it enters and the rule that found it."
+    },
+    "shared": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "member",
+       "file",
+       "line",
+       "reachedBy",
+       "callers"
+      ],
+      "properties": {
+       "member": {
+        "type": "string",
+        "minLength": 1
+       },
+       "file": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "pattern": "^[^/\\\\#][^\\\\#]*$",
+        "description": "A path inside the repository, from its root."
+       },
+       "line": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "reachedBy": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 2
+       },
+       "callers": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "program": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       }
+      }
+     },
+     "description": "The members two or more ways in reach, each one capability every way in binds by reference."
+    },
+    "calls": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "The call graph: each member and the members it calls."
+    },
+    "imports": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "For reuse: each module and the modules it imports."
+    },
+    "members": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "member",
+       "file",
+       "line",
+       "params",
+       "effects",
+       "calledBy",
+       "verdict"
+      ],
+      "properties": {
+       "member": {
+        "type": "string",
+        "minLength": 1
+       },
+       "file": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "pattern": "^[^/\\\\#][^\\\\#]*$",
+        "description": "A path inside the repository, from its root."
+       },
+       "line": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "end": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "params": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "head": {
+        "type": "string"
+       },
+       "rule": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]+)?/[a-z][a-z0-9-]*$",
+        "description": "A rule, as <authority>/<rule>: the mapping authority that holds it and its ID there."
+       },
+       "effects": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "effect",
+          "rule"
+         ],
+         "properties": {
+          "effect": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "rule": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]+)?/[a-z][a-z0-9-]*$",
+           "description": "A rule, as <authority>/<rule>: the mapping authority that holds it and its ID there."
+          },
+          "via": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        }
+       },
+       "calledBy": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "verdict": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       }
+      }
+     },
+     "description": "For reuse: every member weighed: its effects (each by the rule that found it, or the member it was carried from), who calls it, and its verdict, as the vocabulary names them."
+    },
+    "tests": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\\\#][^\\\\#]*$",
+      "description": "A path inside the repository, from its root."
+     },
+     "description": "The test files the reading found."
+    },
+    "constructs": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "program",
+       "id",
+       "kind",
+       "file",
+       "lines",
+       "made"
+      ],
+      "properties": {
+       "program": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "kind": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "file": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400,
+        "pattern": "^[^/\\\\#][^\\\\#]*$",
+        "description": "A path inside the repository, from its root."
+       },
+       "lines": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "made": {
+        "enum": [
+         "derived",
+         "inferred"
+        ],
+        "description": "derived: read by a rule of an authority; inferred: left to the model, which answered a typed question."
+       },
+       "rule": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]+)?/[a-z][a-z0-9-]*$",
+        "description": "A rule, as <authority>/<rule>: the mapping authority that holds it and its ID there."
+       }
+      },
+      "if": {
+       "properties": {
+        "made": {
+         "const": "derived"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "rule"
+       ]
+      }
+     }
+    },
+    "rules": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rule",
+       "kind",
+       "says",
+       "since"
+      ],
+      "properties": {
+       "rule": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]+)?/[a-z][a-z0-9-]*$",
+        "description": "A rule, as <authority>/<rule>: the mapping authority that holds it and its ID there."
+       },
+       "kind": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "says": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8000
+       },
+       "mode": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "since": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "learned": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "program",
+         "example",
+         "revision"
+        ],
+        "description": "The example that differed before the revision that taught the rule, and agreed at it.",
+        "properties": {
+         "program": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+         },
+         "example": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+         },
+         "revision": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       }
+      }
+     },
+     "description": "The rules this revision applied, each with its kind and what it says; a rule learned names the example that proved it."
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "byRule": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "byModel": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "percent": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    }
+   }
+  }
+ }
+}

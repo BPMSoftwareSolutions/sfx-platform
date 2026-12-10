@@ -90,7 +90,7 @@
     "revision",
     "digest"
    ],
-   "description": "The named object a line is about, by identity, revision and digest, so the line opens onto it as it was when the line was said. A part of an attached code file read into a circuit (kinds code, construct, call, sej, blueprint, built, parity and live) names its program by the program's ID and the digest of the file, and the run whose output is the program as it stood when the line was said (program, agent-program.v1); the line opens onto that output at the revision it names.",
+   "description": "The named object a line is about, by identity, revision and digest, so the line opens onto it as it was when the line was said. A part of an attached code file read into a circuit (kinds code, construct, call, sej, blueprint, built, parity and live) names its program by the program's ID and the digest of the file, and the run whose output is the program as it stood when the line was said (program, agent-program.v1); the line opens onto that output at the revision it names. A line about a repository read into circuits (kinds repo, entries, coverage, group, rule, checks) names the run whose output is the reading in repo (agent-repository.v1); one about a codebase whose functions become capabilities names it too (graph, members). A rule line names the rule, by its authority, version and ID. A line about a parity, a check or the tests names the code run in ran (agent-code-run.v1); one about the replacement or the proposal names the run whose output is the proposal in proposal (agent-proposal.v1). A group line with live plays its program's run.",
    "properties": {
     "kind": {
      "type": "string",
@@ -136,41 +136,186 @@
       "null"
      ],
      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "repo": {
+     "$ref": "#/$defs/run",
+     "description": "A repository line: the run whose output is the repository reading (contracts/repository.schema.json)."
+    },
+    "rule": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "authority",
+      "version",
+      "rule"
+     ],
+     "description": "A rule line: the rule, by the mapping authority that holds it, the authority's version that added it, and its ID there.",
+     "properties": {
+      "authority": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*(.v[0-9]+)?$"
+      },
+      "version": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "rule": {
+       "$ref": "#/$defs/part"
+      }
+     }
+    },
+    "ran": {
+     "$ref": "#/$defs/run",
+     "description": "A parity, check or tests line: the run whose output is what the code returned (contracts/code-run.schema.json)."
+    },
+    "proposal": {
+     "$ref": "#/$defs/run",
+     "description": "A replacement or proposal line: the run whose output is the proposal (contracts/proposal.schema.json)."
+    },
+    "live": {
+     "const": true,
+     "description": "A group line that plays its program's run, lit as each step is told."
     }
    },
-   "if": {
-    "type": "object",
-    "required": [
-     "kind"
-    ],
-    "properties": {
-     "kind": {
-      "enum": [
-       "code",
-       "construct",
-       "call",
-       "sej",
-       "blueprint",
-       "built",
-       "parity",
-       "live"
+   "allOf": [
+    {
+     "if": {
+      "type": "object",
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "code",
+         "construct",
+         "call",
+         "sej",
+         "blueprint",
+         "built",
+         "parity",
+         "live"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "program"
+      ],
+      "properties": {
+       "program": {
+        "type": "string"
+       },
+       "digest": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "type": "object",
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "repo",
+         "entries",
+         "coverage",
+         "group",
+         "checks",
+         "graph",
+         "members"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "repo"
+      ],
+      "properties": {
+       "repo": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "type": "object",
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "rule"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "rule"
       ]
      }
-    }
-   },
-   "then": {
-    "required": [
-     "program"
-    ],
-    "properties": {
-     "program": {
-      "type": "string"
+    },
+    {
+     "if": {
+      "type": "object",
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "tests"
+        ]
+       }
+      }
      },
-     "digest": {
-      "type": "string"
+     "then": {
+      "required": [
+       "ran"
+      ],
+      "properties": {
+       "ran": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "type": "object",
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "replace",
+         "proposal"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "proposal"
+      ],
+      "properties": {
+       "proposal": {
+        "type": "string"
+       }
+      }
      }
     }
-   }
+   ]
   },
   "part": {
    "type": "string",

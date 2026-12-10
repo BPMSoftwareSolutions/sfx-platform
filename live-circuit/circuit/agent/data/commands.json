@@ -69,6 +69,14 @@
     ".java"
    ],
    "why": "The file was kept, and nothing was read into a circuit."
+  },
+  {
+   "id": "read-repository-into-circuits",
+   "kind": "run",
+   "reads": [
+    ".zip"
+   ],
+   "why": "The file was kept, and nothing was read into circuits."
   }
  ]
 }

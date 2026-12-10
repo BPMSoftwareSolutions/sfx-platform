@@ -34,9 +34,10 @@
        "commands",
        "keys",
        "look",
-       "languages"
+       "languages",
+       "transform"
       ],
-      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in."
+      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing; languages: the profiles code is drawn in colour in. transform: the words and glyphs a reading is drawn with (the vocabulary)."
      }
     }
    }

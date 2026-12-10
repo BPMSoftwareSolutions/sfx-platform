@@ -1,0 +1,295 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Code run on its examples, as the screen draws it",
+ "description": "What run-code-on-examples (a file) and run-application-on-examples (a repository as its own application, and a codebase's own tests on its code and as replaced) answer (agent-code-run.v1). The code ran in a sandbox with no network, each call outside it answered by the example's given answer, its toolchain and dependencies pinned by digest. On each example of each program: what the code returned or raised, what it sent and every row it wrote; the runtime that ran it and the digest of what it ran. A program names this run in observed, and a line about a parity, a check or the tests names it in object.ran; the page reads it once, when such a line is opened or shown.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "contractId",
+  "runtime",
+  "digest",
+  "programs"
+ ],
+ "properties": {
+  "contractId": {
+   "const": "agent-code-run.v1"
+  },
+  "runtime": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 8000,
+   "description": "The runtime, and the framework the code runs on where it has one."
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "The digest of what it ran: the file, or the repository's zip."
+  },
+  "files": {
+   "type": "object",
+   "minProperties": 1,
+   "propertyNames": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 400,
+    "pattern": "^[^/\\\\#][^\\\\#]*$",
+    "description": "A path inside the repository, from its root."
+   },
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^sha256:[0-9a-f]{64}$"
+   },
+   "description": "A repository: every file it ran, by its path and its digest when it ran."
+  },
+  "programs": {
+   "type": "object",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "digest",
+     "results"
+    ],
+    "properties": {
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "results": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+       "oneOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "returned"
+         ],
+         "properties": {
+          "returned": {},
+          "sent": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "to",
+             "body"
+            ],
+            "properties": {
+             "to": {
+              "type": "string",
+              "minLength": 1
+             },
+             "method": {
+              "type": "string",
+              "minLength": 1
+             },
+             "body": {}
+            }
+           },
+           "description": "Each request the code sent outside itself, in order: where, how and what."
+          },
+          "wrote": {
+           "type": "object",
+           "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+           },
+           "additionalProperties": {
+            "type": "array",
+            "items": {
+             "type": "object"
+            }
+           },
+           "description": "Each table the code wrote to, by its name, and its rows after the run."
+          }
+         }
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "raised",
+          "message"
+         ],
+         "properties": {
+          "raised": {
+           "type": "string",
+           "pattern": "^([A-Za-z_][A-Za-z0-9_]*|HTTP [1-5][0-9]{2})$",
+           "description": "An exception by its simple name, or HTTP and the status a route answered with."
+          },
+          "message": {
+           "type": "string"
+          },
+          "sent": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "to",
+             "body"
+            ],
+            "properties": {
+             "to": {
+              "type": "string",
+              "minLength": 1
+             },
+             "method": {
+              "type": "string",
+              "minLength": 1
+             },
+             "body": {}
+            }
+           },
+           "description": "Each request the code sent outside itself, in order: where, how and what."
+          },
+          "wrote": {
+           "type": "object",
+           "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+           },
+           "additionalProperties": {
+            "type": "array",
+            "items": {
+             "type": "object"
+            }
+           },
+           "description": "Each table the code wrote to, by its name, and its rows after the run."
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "description": "Each program run, by its ID: the digest of the file its entry is in, and what the code did on each example."
+  },
+  "tests": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "files",
+    "code",
+    "replaced",
+    "pins"
+   ],
+   "description": "A codebase's own tests, on its code and as replaced, with the pins the replaced code ran at.",
+   "properties": {
+    "files": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\\\#][^\\\\#]*$",
+      "description": "A path inside the repository, from its root."
+     },
+     "minItems": 1
+    },
+    "code": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "ok"
+      ],
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8000
+       },
+       "ok": {
+        "type": "boolean"
+       }
+      }
+     },
+     "description": "Each test, on the code as it was."
+    },
+    "replaced": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "ok"
+      ],
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 8000
+       },
+       "ok": {
+        "type": "boolean"
+       }
+      }
+     },
+     "description": "Each test, on the code with the capabilities standing in."
+    },
+    "pins": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "revision",
+       "digest"
+      ],
+      "properties": {
+       "revision": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      }
+     }
+    }
+   }
+  },
+  "unresolved": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "why"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+     }
+    }
+   },
+   "description": "Each dependency the pinned package set lacks, named: the code did not run for it."
+  }
+ }
+}

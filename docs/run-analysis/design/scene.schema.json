@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["$schema", "id", "short", "title", "question", "about", "covers", "start", "ends", "chapters"],
   "properties": {
-    "$schema": { "const": "../../contracts/scene.draft.schema.json" },
+    "$schema": { "const": "scene.schema.json" },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The scene's name, the same as its file's." },
     "short": { "type": "string", "minLength": 1, "description": "The scene's name in a list." },
     "title": { "type": "string", "minLength": 1, "description": "The scene's title as a call to watch it." },

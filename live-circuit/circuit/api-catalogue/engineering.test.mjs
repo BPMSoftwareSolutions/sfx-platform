@@ -15,7 +15,7 @@ import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, step, view } from './js/app.js';
 import { applyChange, objectOf, objectsOf, preflightOf, revisionsOf, stageChange, changeOf } from './js/engineering.js';
-import { areaIdsOf, commandOf, engineeringParts, engineeringRead, readsOf, routeOf } from './js/engineering-of.js';
+import { areaIdsOf, commandOf, engineeringParts, engineeringRead, pricesOf, pricesPathOf, pricesRequestOf, readsOf, routeOf } from './js/engineering-of.js';
 import { admissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './js/engineering-runs.js';
 import { cancelRequestOf, execRequestOf, tabOf } from '../sql/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
@@ -92,6 +92,8 @@ test('the workspace adapter forwards every read the areas send, and nothing but 
 test('the design\'s data, as each read would answer it, holds to the read\'s contract', () => {
   const { answers, objects } = designAnswers(A, design);
   const byPath = new Map(readsOf(A).map((r) => [r.path, r.id]));
+  // The price read is sent once the platform has answered, with its region and the bill's services in its query.
+  byPath.set(pricesPathOf(A, answers[routeOf(A, 'read-gcp-platform')].body), A.scale.bill.reads.via);
   for (const [path, a] of Object.entries(answers)) assert.deepEqual(departs(commandOf(A, byPath.get(path)).answer, a.body), [], path);
   for (const [path, a] of Object.entries(objects)) assert.deepEqual(departs('estate-sql-object.v1', a.body), [], path);
 });

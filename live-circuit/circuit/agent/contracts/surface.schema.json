@@ -16,7 +16,11 @@
   "inspect",
   "circuit",
   "program",
-  "transcript"
+  "transcript",
+  "side",
+  "projects",
+  "repo",
+  "reuse"
  ],
  "properties": {
   "$schema": {
@@ -216,7 +220,8 @@
     "steer",
     "send",
     "note",
-    "accept"
+    "accept",
+    "placeholderProject"
    ],
    "properties": {
     "label": {
@@ -284,7 +289,10 @@
       "type": "string",
       "pattern": "^\\.[a-z0-9]{1,10}$"
      },
-     "description": "The files the composer takes, by extension: a code file in the kernels' languages (Node, Python, C#, Java), and text, Markdown, JSON or a feature file."
+     "description": "The files the composer takes, by extension: a code file in the kernels' languages (Node, Python, C#, Java), a whole repository as a zip, and text, Markdown, JSON or a feature file."
+    },
+    "placeholderProject": {
+     "$ref": "#/$defs/words"
     }
    }
   },
@@ -902,6 +910,925 @@
     },
     "file": {
      "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "side": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "projects",
+    "newProject",
+    "namePlaceholder",
+    "cancel",
+    "create",
+    "showProject",
+    "emptyProject",
+    "count",
+    "noProjects",
+    "none",
+    "move",
+    "remove",
+    "current",
+    "options"
+   ],
+   "properties": {
+    "projects": {
+     "$ref": "#/$defs/words"
+    },
+    "newProject": {
+     "$ref": "#/$defs/words"
+    },
+    "namePlaceholder": {
+     "$ref": "#/$defs/words"
+    },
+    "cancel": {
+     "$ref": "#/$defs/words"
+    },
+    "create": {
+     "$ref": "#/$defs/words"
+    },
+    "showProject": {
+     "$ref": "#/$defs/words"
+    },
+    "emptyProject": {
+     "$ref": "#/$defs/words"
+    },
+    "count": {
+     "$ref": "#/$defs/words"
+    },
+    "noProjects": {
+     "$ref": "#/$defs/words"
+    },
+    "none": {
+     "$ref": "#/$defs/words"
+    },
+    "move": {
+     "$ref": "#/$defs/words"
+    },
+    "remove": {
+     "$ref": "#/$defs/words"
+    },
+    "current": {
+     "$ref": "#/$defs/words"
+    },
+    "options": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "projects": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "one",
+    "many",
+    "source",
+    "sourceSub",
+    "noSource",
+    "noSourceText",
+    "group",
+    "groupSub",
+    "profile",
+    "profileSub",
+    "reading",
+    "conversations",
+    "empty",
+    "emptyText"
+   ],
+   "properties": {
+    "one": {
+     "$ref": "#/$defs/words"
+    },
+    "many": {
+     "$ref": "#/$defs/words"
+    },
+    "source": {
+     "$ref": "#/$defs/words"
+    },
+    "sourceSub": {
+     "$ref": "#/$defs/words"
+    },
+    "noSource": {
+     "$ref": "#/$defs/words"
+    },
+    "noSourceText": {
+     "$ref": "#/$defs/words"
+    },
+    "group": {
+     "$ref": "#/$defs/words"
+    },
+    "groupSub": {
+     "$ref": "#/$defs/words"
+    },
+    "profile": {
+     "$ref": "#/$defs/words"
+    },
+    "profileSub": {
+     "$ref": "#/$defs/words"
+    },
+    "reading": {
+     "$ref": "#/$defs/words"
+    },
+    "conversations": {
+     "$ref": "#/$defs/words"
+    },
+    "empty": {
+     "$ref": "#/$defs/words"
+    },
+    "emptyText": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "repo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "group",
+    "repo",
+    "entries",
+    "coverage",
+    "rule",
+    "checks"
+   ],
+   "properties": {
+    "group": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "aria",
+      "title",
+      "sub",
+      "subLive",
+      "schedule",
+      "sharedOne",
+      "sharedBy",
+      "same",
+      "differs",
+      "boundBy",
+      "binds",
+      "alone",
+      "chipAria",
+      "ended",
+      "at",
+      "starting",
+      "nested",
+      "idle",
+      "circuit",
+      "bindings",
+      "from",
+      "step",
+      "to",
+      "reused",
+      "calledBy",
+      "titleNone",
+      "subNone"
+     ],
+     "properties": {
+      "aria": {
+       "$ref": "#/$defs/words"
+      },
+      "title": {
+       "$ref": "#/$defs/words"
+      },
+      "sub": {
+       "$ref": "#/$defs/words"
+      },
+      "subLive": {
+       "$ref": "#/$defs/words"
+      },
+      "schedule": {
+       "$ref": "#/$defs/words"
+      },
+      "sharedOne": {
+       "$ref": "#/$defs/words"
+      },
+      "sharedBy": {
+       "$ref": "#/$defs/words"
+      },
+      "same": {
+       "$ref": "#/$defs/words"
+      },
+      "differs": {
+       "$ref": "#/$defs/words"
+      },
+      "boundBy": {
+       "$ref": "#/$defs/words"
+      },
+      "binds": {
+       "$ref": "#/$defs/words"
+      },
+      "alone": {
+       "$ref": "#/$defs/words"
+      },
+      "chipAria": {
+       "$ref": "#/$defs/words"
+      },
+      "ended": {
+       "$ref": "#/$defs/words"
+      },
+      "at": {
+       "$ref": "#/$defs/words"
+      },
+      "starting": {
+       "$ref": "#/$defs/words"
+      },
+      "nested": {
+       "$ref": "#/$defs/words"
+      },
+      "idle": {
+       "$ref": "#/$defs/words"
+      },
+      "circuit": {
+       "$ref": "#/$defs/words"
+      },
+      "bindings": {
+       "$ref": "#/$defs/words"
+      },
+      "from": {
+       "$ref": "#/$defs/words"
+      },
+      "step": {
+       "$ref": "#/$defs/words"
+      },
+      "to": {
+       "$ref": "#/$defs/words"
+      },
+      "reused": {
+       "$ref": "#/$defs/words"
+      },
+      "calledBy": {
+       "$ref": "#/$defs/words"
+      },
+      "titleNone": {
+       "$ref": "#/$defs/words"
+      },
+      "subNone": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "repo": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "zip",
+      "zipValue",
+      "build",
+      "stack",
+      "profiles",
+      "profile",
+      "lines",
+      "open",
+      "stackWhy",
+      "holds"
+     ],
+     "properties": {
+      "zip": {
+       "$ref": "#/$defs/words"
+      },
+      "zipValue": {
+       "$ref": "#/$defs/words"
+      },
+      "build": {
+       "$ref": "#/$defs/words"
+      },
+      "stack": {
+       "$ref": "#/$defs/words"
+      },
+      "profiles": {
+       "$ref": "#/$defs/words"
+      },
+      "profile": {
+       "$ref": "#/$defs/words"
+      },
+      "lines": {
+       "$ref": "#/$defs/words"
+      },
+      "open": {
+       "$ref": "#/$defs/words"
+      },
+      "stackWhy": {
+       "$ref": "#/$defs/words"
+      },
+      "holds": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "entries": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "lede",
+      "how",
+      "where",
+      "member",
+      "by",
+      "reached",
+      "graph",
+      "schedule",
+      "at",
+      "calls",
+      "sharedWhy",
+      "callers"
+     ],
+     "properties": {
+      "lede": {
+       "$ref": "#/$defs/words"
+      },
+      "how": {
+       "$ref": "#/$defs/words"
+      },
+      "where": {
+       "$ref": "#/$defs/words"
+      },
+      "member": {
+       "$ref": "#/$defs/words"
+      },
+      "by": {
+       "$ref": "#/$defs/words"
+      },
+      "reached": {
+       "$ref": "#/$defs/words"
+      },
+      "graph": {
+       "$ref": "#/$defs/words"
+      },
+      "schedule": {
+       "$ref": "#/$defs/words"
+      },
+      "at": {
+       "$ref": "#/$defs/words"
+      },
+      "calls": {
+       "$ref": "#/$defs/words"
+      },
+      "sharedWhy": {
+       "$ref": "#/$defs/words"
+      },
+      "callers": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "coverage": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "aria",
+      "profiles",
+      "read",
+      "readValue",
+      "some",
+      "none",
+      "circuit",
+      "constructs",
+      "byRule",
+      "byModel",
+      "left",
+      "noRule",
+      "modelRead",
+      "rules",
+      "times",
+      "ratchet"
+     ],
+     "properties": {
+      "aria": {
+       "$ref": "#/$defs/words"
+      },
+      "profiles": {
+       "$ref": "#/$defs/words"
+      },
+      "read": {
+       "$ref": "#/$defs/words"
+      },
+      "readValue": {
+       "$ref": "#/$defs/words"
+      },
+      "some": {
+       "$ref": "#/$defs/words"
+      },
+      "none": {
+       "$ref": "#/$defs/words"
+      },
+      "circuit": {
+       "$ref": "#/$defs/words"
+      },
+      "constructs": {
+       "$ref": "#/$defs/words"
+      },
+      "byRule": {
+       "$ref": "#/$defs/words"
+      },
+      "byModel": {
+       "$ref": "#/$defs/words"
+      },
+      "left": {
+       "$ref": "#/$defs/words"
+      },
+      "noRule": {
+       "$ref": "#/$defs/words"
+      },
+      "modelRead": {
+       "$ref": "#/$defs/words"
+      },
+      "rules": {
+       "$ref": "#/$defs/words"
+      },
+      "times": {
+       "$ref": "#/$defs/words"
+      },
+      "ratchet": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "rule": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "profile",
+      "profileValue",
+      "kind",
+      "mode",
+      "learned",
+      "learnedValue",
+      "shape",
+      "holes",
+      "reads",
+      "none",
+      "taught"
+     ],
+     "properties": {
+      "profile": {
+       "$ref": "#/$defs/words"
+      },
+      "profileValue": {
+       "$ref": "#/$defs/words"
+      },
+      "kind": {
+       "$ref": "#/$defs/words"
+      },
+      "mode": {
+       "$ref": "#/$defs/words"
+      },
+      "learned": {
+       "$ref": "#/$defs/words"
+      },
+      "learnedValue": {
+       "$ref": "#/$defs/words"
+      },
+      "shape": {
+       "$ref": "#/$defs/words"
+      },
+      "holes": {
+       "$ref": "#/$defs/words"
+      },
+      "reads": {
+       "$ref": "#/$defs/words"
+      },
+      "none": {
+       "$ref": "#/$defs/words"
+      },
+      "taught": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "checks": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "against",
+      "differ",
+      "differsOne",
+      "allSame",
+      "circuit",
+      "revision",
+      "examples",
+      "tests",
+      "same",
+      "open"
+     ],
+     "properties": {
+      "against": {
+       "$ref": "#/$defs/words"
+      },
+      "differ": {
+       "$ref": "#/$defs/words"
+      },
+      "differsOne": {
+       "$ref": "#/$defs/words"
+      },
+      "allSame": {
+       "$ref": "#/$defs/words"
+      },
+      "circuit": {
+       "$ref": "#/$defs/words"
+      },
+      "revision": {
+       "$ref": "#/$defs/words"
+      },
+      "examples": {
+       "$ref": "#/$defs/words"
+      },
+      "tests": {
+       "$ref": "#/$defs/words"
+      },
+      "same": {
+       "$ref": "#/$defs/words"
+      },
+      "open": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    }
+   }
+  },
+  "reuse": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "graph",
+    "members",
+    "replace",
+    "tests",
+    "proposal"
+   ],
+   "properties": {
+    "graph": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "lede",
+      "aria",
+      "start",
+      "direct",
+      "deeper",
+      "tile",
+      "count",
+      "noMembers",
+      "imports",
+      "importsNone",
+      "importedBy",
+      "open",
+      "source",
+      "rest",
+      "restSays",
+      "tests",
+      "testsSay"
+     ],
+     "properties": {
+      "lede": {
+       "$ref": "#/$defs/words"
+      },
+      "aria": {
+       "$ref": "#/$defs/words"
+      },
+      "start": {
+       "$ref": "#/$defs/words"
+      },
+      "direct": {
+       "$ref": "#/$defs/words"
+      },
+      "deeper": {
+       "$ref": "#/$defs/words"
+      },
+      "tile": {
+       "$ref": "#/$defs/words"
+      },
+      "count": {
+       "$ref": "#/$defs/words"
+      },
+      "noMembers": {
+       "$ref": "#/$defs/words"
+      },
+      "imports": {
+       "$ref": "#/$defs/words"
+      },
+      "importsNone": {
+       "$ref": "#/$defs/words"
+      },
+      "importedBy": {
+       "$ref": "#/$defs/words"
+      },
+      "open": {
+       "$ref": "#/$defs/words"
+      },
+      "source": {
+       "$ref": "#/$defs/words"
+      },
+      "rest": {
+       "$ref": "#/$defs/words"
+      },
+      "restSays": {
+       "$ref": "#/$defs/words"
+      },
+      "tests": {
+       "$ref": "#/$defs/words"
+      },
+      "testsSay": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "members": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "member",
+      "verdict",
+      "does",
+      "none",
+      "effects",
+      "effect",
+      "staysCode",
+      "sejSays",
+      "carries",
+      "byRule",
+      "via",
+      "capabilities",
+      "where",
+      "calledByH",
+      "takes",
+      "becomes",
+      "open",
+      "called",
+      "pure",
+      "clock",
+      "sej",
+      "sejBody",
+      "could",
+      "code",
+      "extract"
+     ],
+     "properties": {
+      "member": {
+       "$ref": "#/$defs/words"
+      },
+      "verdict": {
+       "$ref": "#/$defs/words"
+      },
+      "does": {
+       "$ref": "#/$defs/words"
+      },
+      "none": {
+       "$ref": "#/$defs/words"
+      },
+      "effects": {
+       "$ref": "#/$defs/words"
+      },
+      "effect": {
+       "$ref": "#/$defs/words"
+      },
+      "staysCode": {
+       "$ref": "#/$defs/words"
+      },
+      "sejSays": {
+       "$ref": "#/$defs/words"
+      },
+      "carries": {
+       "$ref": "#/$defs/words"
+      },
+      "byRule": {
+       "$ref": "#/$defs/words"
+      },
+      "via": {
+       "$ref": "#/$defs/words"
+      },
+      "capabilities": {
+       "$ref": "#/$defs/words"
+      },
+      "where": {
+       "$ref": "#/$defs/words"
+      },
+      "calledByH": {
+       "$ref": "#/$defs/words"
+      },
+      "takes": {
+       "$ref": "#/$defs/words"
+      },
+      "becomes": {
+       "$ref": "#/$defs/words"
+      },
+      "open": {
+       "$ref": "#/$defs/words"
+      },
+      "called": {
+       "$ref": "#/$defs/words"
+      },
+      "pure": {
+       "$ref": "#/$defs/words"
+      },
+      "clock": {
+       "$ref": "#/$defs/words"
+      },
+      "sej": {
+       "$ref": "#/$defs/words"
+      },
+      "sejBody": {
+       "$ref": "#/$defs/words"
+      },
+      "could": {
+       "$ref": "#/$defs/words"
+      },
+      "code": {
+       "$ref": "#/$defs/words"
+      },
+      "extract": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "replace": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "at",
+      "was",
+      "now",
+      "changed",
+      "changedValue",
+      "pinned",
+      "runs",
+      "runsValue",
+      "file",
+      "fileSays",
+      "pinsSay",
+      "runnerSays",
+      "dropped",
+      "droppedSays",
+      "how"
+     ],
+     "properties": {
+      "at": {
+       "$ref": "#/$defs/words"
+      },
+      "was": {
+       "$ref": "#/$defs/words"
+      },
+      "now": {
+       "$ref": "#/$defs/words"
+      },
+      "changed": {
+       "$ref": "#/$defs/words"
+      },
+      "changedValue": {
+       "$ref": "#/$defs/words"
+      },
+      "pinned": {
+       "$ref": "#/$defs/words"
+      },
+      "runs": {
+       "$ref": "#/$defs/words"
+      },
+      "runsValue": {
+       "$ref": "#/$defs/words"
+      },
+      "file": {
+       "$ref": "#/$defs/words"
+      },
+      "fileSays": {
+       "$ref": "#/$defs/words"
+      },
+      "pinsSay": {
+       "$ref": "#/$defs/words"
+      },
+      "runnerSays": {
+       "$ref": "#/$defs/words"
+      },
+      "dropped": {
+       "$ref": "#/$defs/words"
+      },
+      "droppedSays": {
+       "$ref": "#/$defs/words"
+      },
+      "how": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "tests": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "lede",
+      "of",
+      "stale",
+      "test",
+      "onCode",
+      "onReplaced",
+      "passed",
+      "failed",
+      "open",
+      "pins",
+      "pinsSay",
+      "capability",
+      "revision",
+      "digest"
+     ],
+     "properties": {
+      "lede": {
+       "$ref": "#/$defs/words"
+      },
+      "of": {
+       "$ref": "#/$defs/words"
+      },
+      "stale": {
+       "$ref": "#/$defs/words"
+      },
+      "test": {
+       "$ref": "#/$defs/words"
+      },
+      "onCode": {
+       "$ref": "#/$defs/words"
+      },
+      "onReplaced": {
+       "$ref": "#/$defs/words"
+      },
+      "passed": {
+       "$ref": "#/$defs/words"
+      },
+      "failed": {
+       "$ref": "#/$defs/words"
+      },
+      "open": {
+       "$ref": "#/$defs/words"
+      },
+      "pins": {
+       "$ref": "#/$defs/words"
+      },
+      "pinsSay": {
+       "$ref": "#/$defs/words"
+      },
+      "capability": {
+       "$ref": "#/$defs/words"
+      },
+      "revision": {
+       "$ref": "#/$defs/words"
+      },
+      "digest": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "proposal": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "repository",
+      "repositoryValue",
+      "against",
+      "branch",
+      "files",
+      "filesValue",
+      "tests",
+      "testsValue",
+      "body",
+      "member",
+      "change",
+      "tests_"
+     ],
+     "properties": {
+      "repository": {
+       "$ref": "#/$defs/words"
+      },
+      "repositoryValue": {
+       "$ref": "#/$defs/words"
+      },
+      "against": {
+       "$ref": "#/$defs/words"
+      },
+      "branch": {
+       "$ref": "#/$defs/words"
+      },
+      "files": {
+       "$ref": "#/$defs/words"
+      },
+      "filesValue": {
+       "$ref": "#/$defs/words"
+      },
+      "tests": {
+       "$ref": "#/$defs/words"
+      },
+      "testsValue": {
+       "$ref": "#/$defs/words"
+      },
+      "body": {
+       "$ref": "#/$defs/words"
+      },
+      "member": {
+       "$ref": "#/$defs/words"
+      },
+      "change": {
+       "$ref": "#/$defs/words"
+      },
+      "tests_": {
+       "$ref": "#/$defs/words"
+      }
+     }
     }
    }
   }

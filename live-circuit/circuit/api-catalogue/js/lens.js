@@ -252,10 +252,16 @@ export function formOf(S, D, id, key) {
 const objectIn = (s) => { try { const v = JSON.parse(String(s ?? '')); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; } };
 /** The callers a form names. @param {any} D @param {any} f */
 const callersIn = (D, f) => Object.keys(D.kinds.callers).filter((k) => f[`who:${k}`] === 'yes');
-/** The new command a form stands for, as it would be published. @param {any} D @param {any} f */
+/** Whether a template names the capability its command calls (else its steps are its own). @param {any} t */
+export const namesTarget = (t) => String(t?.calls ?? '').includes('{target}');
+/**
+ * The new command a form stands for, as it would be published. On the live catalogue it is declared by its steps on the step form, and from
+ * a template that names no target; else by its request and answer. @param {any} D @param {any} f
+ */
 function commandInput(D, f) {
+  const t = D.kinds.templates.find((/** @type {any} */ x) => x.id === f.template), steps = f.template === 'ports' || (!!t && !namesTarget(t));
   return { template: f.template, id: String(f.id ?? '').trim(), target: String(f.target ?? '').trim(), domain: f.domain,
-    method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f), authored: D.liveCatalogue ? authoredOf(f) : null };
+    method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f), authored: D.liveCatalogue ? authoredOf(f, steps) : null };
 }
 /** @param {any} D @param {any} f */
 export const draftOf = (D, f) => newCommandOf(D, commandInput(D, f));
@@ -317,8 +323,8 @@ export function editorOf(S, D) {
     const pick = q && !D.estate.includes(q) ? D.estate.filter((/** @type {string} */ x) => x.includes(q)).slice(0, D.look.lens.most) : [];
     const id = String(f.id ?? '').trim();
     const okId = /^[a-z][a-z0-9-]*$/.test(id) && !S.E.commands.some((/** @type {any} */ c) => c.id === id) && !S.E.circuits[id];
-    const templates = D.liveCatalogue ? [K.templates[0], { id: 'ports', word: W.new.portsTitle, glyph: 'assembly', calls: '', about: W.new.portsAbout }] : K.templates;
-    const tpl = templates.find((/** @type {any} */ x) => x.id === f.template) ?? K.templates[0], named = String(tpl.calls).includes('{target}');
+    const templates = D.liveCatalogue ? [...K.templates, { id: 'ports', word: W.new.portsTitle, glyph: 'assembly', calls: '', about: W.new.portsAbout }] : K.templates;
+    const tpl = templates.find((/** @type {any} */ x) => x.id === f.template) ?? K.templates[0], named = namesTarget(tpl);
     let draft = null, error = '';
     if (okId && (q || !named)) {
       try {

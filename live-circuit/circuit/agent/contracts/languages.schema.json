@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The languages the coding agent draws code in",
- "description": "Each language profile under the sfx-website app's own profile contract (contracts/policy/learning-source.schema.json, `language`, adopted value for value at the revision the document names): the extensions a file of it has, the names a fenced block gives it, its tab stops and its grammar for the editor's lexer. A profile's id is the one a block names; no two profiles list the same extension or fence.",
+ "description": "Each language profile under the app's own profile contract (`language`), adopted value for value at the design revision `adopted` names: its kind, the extensions of the files it reads and the fences that name it, its tab width, and its grammar, each rule a role and the pattern that recognises it, which the app's editor lexer (js/source-syntax.js) compiles. A file is drawn in the profile that lists its extension, a fenced block in the one whose fences name it, a value as JSON.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -22,24 +22,13 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "repository",
-    "revision",
-    "app",
-    "design"
+    "revision"
    ],
+   "description": "The design revision the profiles were adopted at, value for value.",
    "properties": {
-    "repository": {
-     "const": "sfx-website"
-    },
     "revision": {
      "type": "string",
      "pattern": "^[0-9a-f]{40}$"
-    },
-    "app": {
-     "const": "src/policy/learning-source.json"
-    },
-    "design": {
-     "const": "designs/coding-agent/data/languages.json"
     }
    }
   },

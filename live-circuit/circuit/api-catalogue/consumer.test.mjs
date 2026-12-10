@@ -1,0 +1,244 @@
+// The catalogue's consumers, each held to itself and to the documents it names before anything is drawn: every consumer the registry lists
+// (data/consumers/<id>.json), whichever it is. Each need has one make, and each beat a need or a fixture comes from is a beat of the
+// consumer's use cases; the needs every use case relies on and the needs it shares with Maintenance resolve; every lane is a way a need is
+// made. A command calls an estate capability, a catalogue command or a capability the consumer names, from one of the catalogue's templates,
+// and its fixtures end at that template's variants; a foundation adds to a contract the consumer names; a store's script parses and creates
+// every object it names; an authored capability comes after makes the consumer has. Every command the consumer's own place sends is one of its
+// command makes. A need's status is read: where the read it stands on has not answered it is not read yet, and where it has answered it is
+// what that answer says. The estate's capability IDs are retained evidence (docs/maintenance/evidence/2026-12-08/api-catalogue-engineering);
+// the active catalogue is the five declarations generation 25 published (2026-12-09/api-catalogue); the inventories, the active catalogue
+// and the estate's catalogue as staging answered them are retained by GET only (2026-12-10/api-catalogue-consumers).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { A } from './js/data.js';
+import { W } from '../workbench/js/data.js';
+import { initial, step } from './js/app.js';
+import { activeRead, withActive } from './js/publication.js';
+import { catalogueOf } from './js/catalogue-of.js';
+import { engineeringParts, routeOf } from './js/engineering-of.js';
+import { statementsOf } from './js/engineering.js';
+import { neededOf } from './js/model.js';
+import { storedText } from './js/declaration.js';
+import { sha256 } from './js/sha256.js';
+import { batchesOf, parseOf } from '../sql/sql-text.js';
+import { caseFacts, makeFor, placeOf, reliesOf, statusOf, unreadOf, usedBy } from './js/consumer.js';
+
+const evidence = (/** @type {string} */ p) => new URL(`../../../docs/maintenance/evidence/${p}`, import.meta.url);
+const estateIds = new Set(JSON.parse(readFileSync(evidence('2026-12-08/api-catalogue-engineering/estate-capability-ids.json'), 'utf8')).capabilityIds);
+const consumers = Object.values(A.consumers);
+const kinds = A.kinds.areas;
+/** The templates' IDs, and each one's variants. */
+const templates = new Map(A.kinds.templates.map((/** @type {any} */ t) => [t.id, t]));
+/** Each make of a consumer, with the consumer it is of. */
+const makes = consumers.flatMap((C) => C.makes.map((/** @type {any} */ m) => ({ C, m })));
+/** The beats of a consumer's use cases, as `<case>#<beat>`. @param {any} C */
+const beatsOf = (C) => new Set(C.cases.flatMap((/** @type {any} */ x) => x.beats.map((/** @type {string} */ b) => `${x.id}#${b}`)));
+/** Schema and name, unbracketed. @param {string} s @param {string} n */
+const nameOf = (s, n) => `${s}.${n}`.replace(/[[\]]/g, '');
+
+test('the registry lists a consumer, and each one\'s place is one of the shell\'s places', () => {
+  assert(consumers.length > 0, 'no consumer is listed');
+  for (const C of consumers) assert(placeOf(C), `${C.id}'s place ${C.place} is not one of the shell's places`);
+});
+
+test('every need has one make, every make meets needs the consumer has, and every lane is a way a make is made', () => {
+  for (const C of consumers) {
+    const needs = new Set(C.needs.map((/** @type {any} */ n) => n.id)), ids = C.makes.map((/** @type {any} */ m) => m.id);
+    assert.equal(needs.size, C.needs.length, `${C.id}: a need is listed twice`);
+    assert.equal(new Set(ids).size, ids.length, `${C.id}: a make is listed twice`);
+    for (const n of C.needs) assert.equal(C.makes.filter((/** @type {any} */ m) => m.meets.includes(n.id)).length, 1, `${C.id}: ${n.id} has no one make`);
+    for (const m of C.makes) assert.deepEqual(m.meets.filter((/** @type {string} */ id) => !needs.has(id)), [], `${C.id}: ${m.id} meets a need the consumer does not have`);
+    const lanes = C.lanes.map((/** @type {any} */ l) => l.id), made = new Set(C.makes.map((/** @type {any} */ m) => m.kind));
+    assert.deepEqual(lanes.filter((id) => !made.has(id)), [], `${C.id}: a lane with no make`);
+    assert.deepEqual([...made].filter((k) => !lanes.includes(k)), [], `${C.id}: a make in no lane`);
+  }
+});
+
+test('every beat a need, a shared need or a fixture comes from is a beat of the consumer\'s use cases, and some use case relies on every need', () => {
+  for (const C of consumers) {
+    const beats = beatsOf(C);
+    const from = [...C.needs.flatMap((/** @type {any} */ n) => n.seen), ...Object.values(C.shared).flatMap((/** @type {any} */ s) => s.seen),
+      ...C.makes.flatMap((/** @type {any} */ m) => (m.fixtures ?? []).map((/** @type {any} */ f) => f.from))];
+    assert.deepEqual(from.filter((b) => !beats.has(b)), [], `${C.id}: a beat no use case has`);
+    for (const n of C.needs) assert(usedBy(C, n.id).length > 0, `${C.id}: no use case relies on ${n.id}`);
+    for (const x of C.cases) assert(reliesOf(C, x.id).length > 0, `${C.id}: ${x.id} relies on nothing`);
+  }
+});
+
+test('the needs every use case relies on are needs; each need shared with Maintenance is one the consumer shares, and a need that shares one names it', () => {
+  for (const C of consumers) {
+    const byId = new Map(C.needs.map((/** @type {any} */ n) => [n.id, n]));
+    assert.deepEqual(C.every.needs.filter((/** @type {string} */ id) => !byId.has(id)), [], `${C.id}: every use case relies on a need it does not have`);
+    const shared = C.needs.filter((/** @type {any} */ n) => n.shared).map((/** @type {any} */ n) => n.id);
+    assert.deepEqual(shared.toSorted(), Object.keys(C.shared).toSorted(), `${C.id}: the needs shared are not the needs it shares`);
+    for (const id of shared) assert.deepEqual(byId.get(id).seen, C.shared[id].seen, `${C.id}: ${id} is seen at other beats than it is shared at`);
+    for (const n of C.needs.filter((/** @type {any} */ x) => x.shares)) assert(byId.get(n.shares)?.shared, `${C.id}: ${n.id} shares ${n.shares}, which it does not share`);
+  }
+});
+
+test('every command make is added from one of the catalogue\'s templates, to one of the consumer\'s domains, and calls what the estate, the catalogue or the consumer has', () => {
+  const commands = new Set(A.commands.commands.map((/** @type {any} */ c) => c.id));
+  assert(estateIds.size > 100, 'the estate\'s capability IDs are not retained');
+  for (const { C, m } of makes.filter((x) => x.m.kind === 'command')) {
+    const t = templates.get(m.template), at = `${C.id}: ${m.id}`;
+    assert(t, `${at} is made from ${m.template}, which is not a template`);
+    assert(C.domains.includes(m.domain), `${at} is added to ${m.domain}, which is not one of its domains`);
+    assert(Object.hasOwn(A.kinds.domains, m.domain), `${at} is added to ${m.domain}, which is not a catalogue domain`);
+    const calls = m.target ?? t.calls, own = C.capabilities.some((/** @type {any} */ c) => c.id === calls);
+    assert(estateIds.has(calls) || commands.has(calls) || own, `${at} calls ${calls}, which the estate, the catalogue and the consumer do not have`);
+    assert(m.fixtures.length > 0, `${at} has no fixture`);
+    const variants = t.circuit.then.variants.map((/** @type {any} */ v) => v.id);
+    for (const f of m.fixtures) assert(variants.includes(f.outcome), `${at}: a fixture ends at ${f.outcome}, which ${m.template} does not answer`);
+  }
+});
+
+test('every capability a consumer names is one the estate does not have yet, and the catalogue counts it as needed', () => {
+  const needed = neededOf(A);
+  for (const C of consumers) for (const c of C.capabilities) {
+    assert(!estateIds.has(c.id), `${C.id}: ${c.id} is already an estate capability`);
+    assert(needed.includes(c.id), `${C.id}: ${c.id} is not counted as needed`);
+  }
+});
+
+test('every foundation adds to a contract the consumer names, with fixtures from its use cases', () => {
+  for (const { C, m } of makes.filter((x) => x.m.kind === 'foundation')) {
+    assert(Object.hasOwn(C.contracts, m.contract), `${C.id}: ${m.id} adds to ${m.contract}, which the consumer does not name`);
+    assert(m.fixtures.length > 0, `${C.id}: ${m.id} has no fixture`);
+  }
+});
+
+test('every store\'s script parses batch by batch, and creates every object it names, in a database an SQL area reads', () => {
+  const S = A.kinds.sql.statements;
+  for (const { C, m } of makes.filter((x) => x.m.kind === 'sql')) {
+    const at = `${C.id}: ${m.id}`;
+    assert(Object.values(kinds).some((/** @type {any} */ a) => a?.kind === 'sql' && a.database === m.db), `${at} is run on ${m.db}, which no SQL area reads`);
+    const batches = batchesOf(A, m.lines.join('\n'));
+    assert(batches.length > 0, `${at} has nothing to run`);
+    const created = new Set();
+    for (const b of batches) {
+      assert.equal(parseOf(A, b.text), null, `${at}: the batch at line ${b.line} does not parse`);
+      const text = statementsOf(b.text);
+      for (const re of [S.module, S.createTable]) for (const x of text.matchAll(new RegExp(re, 'gim'))) {
+        const [s, n] = re === S.module ? [x[3], x[4]] : [x[1], x[2]];
+        if (re !== S.module || /^CREATE/i.test(x[1])) created.add(nameOf(s, n));
+      }
+    }
+    assert.deepEqual(m.objects.filter((/** @type {string} */ o) => !created.has(o)), [], `${at} names an object its script does not create`);
+  }
+});
+
+test('every authored capability is authored by one of the consumer\'s command makes, after makes the consumer has', () => {
+  for (const { C, m } of makes.filter((x) => x.m.kind === 'authored')) {
+    const ids = new Set(C.makes.map((/** @type {any} */ x) => x.id));
+    assert.equal(C.makes.find((/** @type {any} */ x) => x.id === m.by)?.kind, 'command', `${C.id}: ${m.id} is authored by ${m.by}, which is not a command make`);
+    assert.deepEqual(m.after.filter((/** @type {string} */ id) => !ids.has(id)), [], `${C.id}: ${m.id} comes after a make it does not have`);
+    assert(m.after.includes(m.by), `${C.id}: ${m.id} does not wait for ${m.by}`);
+    assert(!estateIds.has(m.declaration.id), `${C.id}: ${m.declaration.id} is already an estate capability`);
+  }
+});
+
+test('every command the consumer\'s own place sends is one of its command makes', () => {
+  for (const C of consumers) {
+    const file = new URL(`..${placeOf(C).replace(/^\/circuit/, '')}/data/commands.json`, import.meta.url);
+    if (!existsSync(file)) continue;
+    const made = new Set(C.makes.filter((/** @type {any} */ m) => m.kind === 'command').map((/** @type {any} */ m) => m.id));
+    const own = JSON.parse(readFileSync(file, 'utf8')).commands.map((/** @type {any} */ c) => c.id);
+    assert.deepEqual(own.filter((/** @type {string} */ id) => !made.has(id)), [], `${C.id}: its place sends a command it has no make for`);
+  }
+});
+
+// ------------------------------------------------------------------ statuses
+
+/** The page's D on the live catalogue, from what was read: the active catalogue's answer, the estate's catalogue list and the engineering answers. */
+function live(/** @type {any} */ active, /** @type {string[] | null} */ estate, /** @type {Record<string, any>} */ answers) {
+  const a = active ? activeRead(active, null) : null;
+  return { ...A, liveCatalogue: true, active: a, catalogue: withActive(catalogueOf(A.catalogue, []), a), circuits: a?.circuits ?? {},
+    estate: estate ?? [], declarations: estate ? estate.length : null, engine: W, needed: neededOf(A), ...engineeringParts(A, answers) };
+}
+
+/** The active catalogue generation 25 published, as the host answers its read: its manifest, digest and documents. */
+function published() {
+  const { receipt, entries, documents, operations } = JSON.parse(gunzipSync(readFileSync(evidence('2026-12-09/api-catalogue/publication.json.gz'))).toString('utf8'));
+  const manifest = { contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: receipt.previousCatalogDigest, capabilities: entries, operations };
+  return { contractId: 'active-host-catalog.v1', catalogDigest: 'sha256:' + sha256(storedText(manifest)), manifest, documents };
+}
+
+/** What a make's status is, from what the reads answered: never from the page's own derivation. @param {any} m */
+function answered(/** @type {any} */ active, /** @type {Set<string>} */ estate, /** @type {Record<string, Set<string>>} */ inventories, m) {
+  if (m.kind === 'own') return 'own';
+  if (m.kind === 'command') return active.manifest.capabilities.some((/** @type {any} */ c) => c.capabilityId === m.id) ? 'served' : 'open';
+  if (m.kind === 'foundation') return (active.manifest.foundations ?? []).some((/** @type {any} */ f) => f.id === m.id) ? 'served' : 'open';
+  if (m.kind === 'sql') return m.objects.every((/** @type {string} */ o) => inventories[m.db]?.has(o)) ? 'served' : 'open';
+  return estate.has(m.declaration.id) ? 'served' : 'open';
+}
+
+test('with nothing read, every need but the consumer\'s own is not read yet, says which read it waits for, and no use case can run but on its own', () => {
+  const D = live(null, null, {});
+  for (const C of consumers) {
+    const S = initial(D, { consumer: C.id });
+    for (const m of C.makes) {
+      assert.equal(statusOf(S, D, m), m.kind === 'own' ? 'own' : 'unread', `${C.id}: ${m.id}`);
+      if (m.kind !== 'own') assert(unreadOf(D, m)?.trim(), `${C.id}: ${m.id} does not say what it waits for`);
+    }
+    for (const x of C.cases) {
+      const f = caseFacts(S, D, C, x.id), own = f.needs.filter((n) => makeFor(C, n.id).kind === 'own').length;
+      assert.equal(f.served, own, `${C.id}: ${x.id} counts a need not read as served`);
+    }
+  }
+});
+
+test('on generation 25\'s catalogue and the estate\'s capability IDs, each command, foundation and authored capability stands as those reads say; a store waits for its inventory', () => {
+  const active = published(), D = live(active, [...estateIds], {});
+  for (const C of consumers) {
+    const S = initial(D, { consumer: C.id });
+    for (const m of C.makes) {
+      if (m.kind === 'sql') { assert.equal(statusOf(S, D, m), 'unread', `${C.id}: ${m.id}`); continue; }
+      assert.equal(statusOf(S, D, m), answered(active, estateIds, {}, m), `${C.id}: ${m.id}`);
+    }
+  }
+});
+
+test('a command made is staged with its fixtures, and a foundation made is staged beside it; neither is served until a generation names it', () => {
+  const D = live(published(), [...estateIds], {});
+  for (const C of consumers) {
+    let S = initial(D, { consumer: C.id });
+    for (const m of C.makes.filter((/** @type {any} */ x) => x.kind === 'command' || x.kind === 'foundation')) {
+      if (statusOf(S, D, m) !== 'open') continue;
+      const T = step(step(S, { make: m.id }, D), { commit: true }, D);
+      assert.equal(statusOf(T, D, m), 'staged', `${C.id}: ${m.id} is not staged`);
+      if (m.kind === 'command') assert.equal(T.changes.length, S.changes.length + 1, `${C.id}: ${m.id} is not one change`);
+      else assert.deepEqual(T.found, [...S.found, m.id], `${C.id}: ${m.id} is not staged as a foundation`);
+      S = T;
+    }
+  }
+});
+
+test('as staging answered them: the active catalogue, the inventories and the estate\'s catalogue give every need the status those answers say', () => {
+  const file = evidence('2026-12-10/api-catalogue-consumers/reads.json.gz');
+  const { answers } = JSON.parse(gunzipSync(readFileSync(file)).toString('utf8'));
+  const at = (/** @type {string} */ p) => answers.find((/** @type {any} */ a) => a.path === p);
+  const active = at('/host-catalog/active'), circuits = at('/circuits');
+  assert.equal(active?.status, 200, 'the active catalogue was not read');
+  assert.equal(circuits?.status, 200, 'the estate\'s catalogue was not read');
+  const estate = (Array.isArray(circuits.body) ? circuits.body : circuits.body.capabilities ?? circuits.body.circuits).map((/** @type {any} */ c) => c.capabilityId ?? c.id);
+  /** @type {Record<string, any>} */
+  const byPath = {};
+  /** @type {Record<string, Set<string>>} */
+  const inventories = {};
+  for (const id of kinds.order.filter((/** @type {string} */ k) => kinds[k].kind === 'sql')) {
+    const p = routeOf(A, kinds[id].reads[0], { database: kinds[id].database }), r = at(p.replace(/^\/workspace/, ''));
+    assert(r, `${p} was not read`);
+    byPath[p] = { status: r.status, body: r.body };
+    if (r.status === 200) inventories[kinds[id].database] = new Set(r.body.objects.map((/** @type {any} */ o) => nameOf(o.schema, o.name)));
+  }
+  const D = live(active.body, estate, byPath);
+  for (const C of consumers) {
+    const S = initial(D, { consumer: C.id });
+    for (const m of C.makes) {
+      const read = m.kind !== 'sql' || inventories[m.db];
+      assert.equal(statusOf(S, D, m), read ? answered(active.body, new Set(estate), inventories, m) : 'unread', `${C.id}: ${m.id}`);
+    }
+  }
+});

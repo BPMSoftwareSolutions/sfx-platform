@@ -1,0 +1,303 @@
+// @ts-check
+/**
+ * Run analysis: its state, the one `step` every command goes through (a person's click, a key, a scene's beat), what the state reads
+ * (`readsOf`), and `view`, which draws the whole workspace for a state as markup. The state holds the tabs (each its own document's state),
+ * the layout, the selection the evidence inspector shows, the investigation, the clock, and every read's answer by its key. Every tab and
+ * selection is kept through every move.
+ *
+ * Reads are named, never made, here: `readsOf(S, D)` says every read the open documents need, each by its key (its route and query), and
+ * the page (or a scene's replay) makes each one not yet answered and folds its answer back in with `{ answered }`. A read admits nothing.
+ * Only the person's word admits a run: a step that does names it in `S.send`, which the page admits through POST /runs and answers with
+ * `{ admitted }`. A command the catalogue does not publish is kept as its absence, with its code, and drawn as not available yet.
+ *
+ * Adopted from the run analysis design's js/app.js as the platform's own. Its departure: the design's state owns a world made from its
+ * fixture and a T-SQL engine over it, and answers every view in the page; the platform's state holds only what the reads answered and what
+ * the person typed, and its SQL is the API catalogue's one workspace (live-circuit/circuit/sql/), opened on the identity database.
+ */
+import { PER_S } from './time.js';
+import { queryOf, readOf, pageOf, ROLLING } from './runs.js';
+import { ticksOf, fromWall } from './time.js';
+import { frame } from './views/frame.js';
+
+/** The read every open tab needs to draw, and the tree's. Each { key, id, path }. @param {any} S @param {any} D */
+export function readsOf(S, D) {
+  /** @type {any[]} */
+  const out = [];
+  const add = (/** @type {any} */ r) => { if (r && !out.some((x) => x.key === r.key)) out.push(r); };
+  // The object tree: the identity database's objects, as Object Explorer reads them.
+  add(inventoryRead(D));
+  const t = activeOf(S);
+  if (t?.kind === 'explorer') {
+    const r = explorerRead(S, D, t);
+    add(r);
+    // Nothing in the person's own runs: the same query over all history, so the page says where the rows are.
+    const a = answerOf(S, r.key);
+    if (a.state === 'ok' && a.value.rows.length === 0 && t.q.scope === 'mine') add(readOf(D, { ...t.q, scope: 'all', page: { ...t.q.page, size: 1, pages: 1, after: null } }, { zone: S.zone }));
+    // An export pages through every continuation.
+    if (t.exporting && !t.exporting.done) add(readOf(D, { ...t.q, page: { size: Math.max(...D.look.explorer.pageSizes), pages: 1, after: t.exporting.after } }, { zone: S.zone }));
+  }
+  return out;
+}
+
+/** The identity database's objects, as Object Explorer reads them. @param {any} D */
+export const inventoryRead = (D) => {
+  const r = D.commands.catalogue.reads.find((/** @type {any} */ x) => x.id === 'read-estate-sql-inventory');
+  return { key: r.route, id: r.id, path: r.route };
+};
+/** The read an Explorer tab draws. @param {any} S @param {any} D @param {any} t */
+export const explorerRead = (S, D, t) => readOf(D, t.q, { zone: S.zone, chart: t.charts && t.q.grain === 'runs' });
+
+/**
+ * A read's answer as the state keeps it: reading (asked, not answered), ok (with its value), absent (the catalogue does not publish its
+ * command), refused (any other code) or departs (an answer that does not hold to its contract).
+ * @param {any} S @param {string} key @returns {{ state: string, value?: any, code?: string, first?: string, id?: string }}
+ */
+export const answerOf = (S, key) => S.answers[key] ?? { state: 'reading' };
+/** A grain read's answer, its rows as the views draw them. @param {any} S @param {any} D @param {any} r */
+export function grainOf(S, D, r) {
+  const a = answerOf(S, r.key);
+  return a.state === 'ok' ? { ...a, value: pageOf(D, a.value) } : { ...a, id: r.id };
+}
+
+let SEQ = 0;
+/** A new tab's id. @param {any} S */
+const tabId = (S) => `t${S.next++}`;
+
+/**
+ * The state a page or a scene starts in. @param {any} D @param {any} [start] { tabs?: [...], zone?, active? } @param {number} [now] ticks
+ */
+export function initial(D, start = {}, now = 0) {
+  /** @type {any} */
+  const S = {
+    now, zone: start.zone ?? 'utc', utc: false, next: 1, tabs: [], active: null,
+    layout: { ...D.look.layout.start }, sel: null, form: {}, palette: null, menu: null, toast: null,
+    inv: { name: null, versions: [], notes: [], cohorts: [], snapshots: [], packages: [] },
+    tree: { open: [...D.look.tree.open] }, density: 'compact', answers: {}, send: [], fx: [],
+  };
+  const tabs = start.tabs ?? [{ kind: 'explorer', scope: 'all' }];
+  let s = S;
+  for (const t of tabs) s = step(s, { open: t }, D);
+  if (start.active != null) s = { ...s, active: s.tabs[start.active]?.id ?? s.active };
+  return s;
+}
+
+/** The active tab. @param {any} S */
+export const activeOf = (S) => S.tabs.find((/** @type {any} */ t) => t.id === S.active) ?? null;
+/** Replace a tab by its id. @param {any} S @param {string} id @param {(t: any) => any} f */
+const withTab = (S, id, f) => ({ ...S, tabs: S.tabs.map((/** @type {any} */ t) => (t.id === id ? f(t) : t)) });
+
+/**
+ * One command. Every click, key, answer and beat comes here. @param {any} S @param {any} c @param {any} D
+ * @returns {any}
+ */
+export function step(S, c, D) {
+  // What the page carried out is gone; a toast lasts one command.
+  S = { ...S, send: [], fx: [], menu: c.menuKeep ? S.menu : null, toast: c.answered || c.now != null ? S.toast : null };
+  if (c.now != null) return { ...S, now: c.now };
+  if (c.wait != null) return { ...S, now: S.now + Math.round(c.wait * PER_S) };
+  if (c.answered) return answered(S, c.answered, D);
+  const t = activeOf(S);
+  if (c.form) return { ...S, form: { ...S.form, ...c.form } };
+  if (c.tab) return { ...S, active: c.tab, palette: null };
+  if (c.close) return closeTab(S, c.close);
+  if (c.open) { const O = openTab(S, c.open, D); return c.select ? { ...O, sel: c.select } : O; }
+  if (c.treeToggle) return { ...S, tree: { ...S.tree, open: S.tree.open.includes(c.treeToggle) ? S.tree.open.filter((/** @type {string} */ k) => k !== c.treeToggle) : [...S.tree.open, c.treeToggle] } };
+  if (c.density) return { ...S, density: c.density };
+  if (c.theme || c.cam) return S;
+  if (c.copy) return { ...S, toast: { kind: 'copied', text: c.copy }, fx: [{ copy: c.copy }] };
+  if (c.refreshCatalog) return { ...S, answers: Object.fromEntries(Object.entries(S.answers).filter(([k]) => k !== inventoryRead(D).key)) };
+  if (c.reread) return { ...S, answers: Object.fromEntries(Object.entries(S.answers).filter(([k]) => k !== c.reread)) };
+  if (c.palette !== undefined) return { ...S, palette: c.palette ? { q: '' } : null };
+  if (c.menu !== undefined) return { ...S, menu: c.menu };
+  if (c.zone) return { ...S, zone: c.zone === 'toggle' ? (S.zone === 'utc' ? 'local' : 'utc') : c.zone };
+  if (c.showUtc !== undefined) return { ...S, utc: !!c.showUtc };
+  if (c.layout) return { ...S, layout: layoutOf(S.layout, c.layout, D) };
+  if (c.max !== undefined) return { ...S, layout: { ...S.layout, max: S.layout.max === c.max ? null : c.max } };
+  if (c.split) return { ...S, layout: { ...S.layout, split: c.split === 'toggle' ? (S.layout.split === 'v' ? 'h' : 'v') : c.split } };
+  if (c.pane) return { ...S, layout: { ...S.layout, pane: c.pane } };
+  if (c.narrow !== undefined) return { ...S, layout: { ...S.layout, narrow: !!c.narrow } };
+  if (c.detach) return withTab(S, c.detach, (x) => ({ ...x, detached: !x.detached }));
+  if ('select' in c && Object.keys(c).length === 1) return { ...S, sel: c.select };
+  if (c.note) return { ...S, inv: { ...S.inv, notes: [...S.inv.notes, { at: S.now, text: S.form[c.note] ?? '' }] }, form: { ...S.form, [c.note]: '' } };
+  if (c.asSql) return asSql(S, D, t);
+  if (!t) return S;
+  const N = kindStep(S, t, c, D);
+  return c.select ? { ...N, sel: c.select } : N;
+}
+
+/** A read answered: kept by its key, and an export carried on to its next page or finished. @param {any} S @param {any} a @param {any} D */
+function answered(S, a, D) {
+  const N = { ...S, answers: { ...S.answers, [a.key]: { state: a.state, value: a.value, code: a.code, first: a.first } } };
+  return S.tabs.filter((/** @type {any} */ x) => x.exporting && !x.exporting.done).reduce((/** @type {any} */ s, /** @type {any} */ x) => exportAnswered(s, x, a, D), N);
+}
+
+/** A command for the active document. @param {any} S @param {any} t @param {any} c @param {any} D */
+function kindStep(S, t, c, D) {
+  switch (t.kind) {
+    case 'explorer': return explorerStep(S, t, c, D);
+    default: return withTab(S, t.id, (x) => ({ ...x, ...(c.set ?? {}) }));
+  }
+}
+
+/** The layout after a change: a pane shown or hidden, a splitter moved, or the default. @param {any} L @param {any} c @param {any} D */
+function layoutOf(L, c, D) {
+  if (c.restore) return { ...D.look.layout.start };
+  const n = { ...L };
+  if (c.left === 'toggle') n.leftOpen = !L.leftOpen; else if (typeof c.left === 'number') n.left = Math.max(D.look.layout.min.left, c.left);
+  if (c.right === 'toggle') n.rightOpen = !L.rightOpen; else if (typeof c.right === 'number') n.right = Math.max(D.look.layout.min.right, c.right);
+  if (typeof c.results === 'number') n.results = Math.max(0.15, Math.min(0.85, c.results));
+  if (c.save) n.saved = { ...L, saved: undefined };
+  if (c.load && L.saved) return { ...L.saved, saved: L.saved };
+  return n;
+}
+
+/** Open a tab, or bring forward the one already open on the same thing. @param {any} S @param {any} o @param {any} D */
+export function openTab(S, o, D) {
+  const same = S.tabs.find((/** @type {any} */ x) => (o.kind === 'run' && x.kind === 'run' && x.run === o.run) || (o.kind === 'session' && x.kind === 'session' && x.session === o.session) || (o.kind === 'object' && x.kind === 'object' && x.object === o.object));
+  if (same) return { ...S, active: same.id, palette: null, ...(o.sel ? { sel: o.sel } : {}) };
+  const id = tabId(S);
+  /** @type {any} */
+  let tab;
+  if (o.kind === 'explorer') {
+    const q = { ...queryOf(D, o.scope ?? 'all'), ...(o.q ?? {}) };
+    tab = { id, kind: 'explorer', q, checked: [], focus: null, cols: null, charts: true, origin: o.origin ?? null, exporting: null };
+  } else if (o.kind === 'run') {
+    tab = { id, kind: 'run', run: o.run, view: o.view ?? 'circuit', exec: o.exec ?? 'root', cursor: o.cursor ?? null, attempt: o.attempt ?? null, playing: false, part: o.part ?? null, lens: 'tree', overlay: false, zoom: 'run', follow: { connected: true, freezeAt: null, lastCursor: null } };
+  } else if (o.kind === 'sql') {
+    const from = S.tabs.find((/** @type {any} */ x) => x.id === o.from);
+    const n = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql').length + 1;
+    tab = { id, kind: 'sql', n, title: o.title ?? null, text: o.text ?? '', from: from ? { tab: from.id, kind: from.kind, title: titleOf(D, from) } : null };
+  } else if (o.kind === 'claim') {
+    tab = { id, kind: 'claim', claim: o.claim ?? null, run: o.run ?? null, view: 'inquiry', prop: 0, line: null, entries: [], split: false };
+  } else if (o.kind === 'compare') {
+    tab = { id, kind: 'compare', runs: o.runs ?? [], baseline: o.baseline ?? o.runs?.[0] ?? null, align: o.align ?? 'identity', diff: null, view: 'grid' };
+  } else if (o.kind === 'analyze') {
+    tab = { id, kind: 'analyze', q: o.q ?? queryOf(D, 'all'), dim: o.dim ?? 'capability', metric: 'p95', bucket: o.bucket ?? 'day', brush: null, focus: o.focus ?? null };
+  } else if (o.kind === 'newrun') {
+    tab = { id, kind: 'newrun', source: o.source ?? null, cap: o.cap ?? null, mode: o.source ? 'fork' : 'current', submitted: [], view: 'form', from: o.from ?? null, within: o.within ?? null };
+  } else if (o.kind === 'session') {
+    tab = { id, kind: 'session', session: o.session, station: null, round: null };
+  } else if (o.kind === 'object') {
+    tab = { id, kind: 'object', object: o.object, view: 'columns' };
+  } else if (o.kind === 'package') {
+    tab = { id, kind: 'package', package: o.package, row: null, verified: null, reproduced: null, reruns: {} };
+  } else return S;
+  return { ...S, tabs: [...S.tabs, tab], active: id, palette: null, ...(o.sel ? { sel: o.sel } : {}) };
+}
+
+/** Close a tab; the one before it becomes active. @param {any} S @param {string} id */
+function closeTab(S, id) {
+  const i = S.tabs.findIndex((/** @type {any} */ x) => x.id === id);
+  if (i < 0) return S;
+  const tabs = S.tabs.filter((/** @type {any} */ y) => y.id !== id);
+  return { ...S, tabs, active: S.active === id ? tabs[Math.max(0, i - 1)]?.id ?? null : S.active };
+}
+
+/** A tab's title. @param {any} D @param {any} x */
+export function titleOf(D, x) {
+  const w = D.surface.tabs;
+  if (x.kind === 'explorer') return `${D.grains.grains[x.q.grain].word} · ${x.q.scope === 'mine' ? D.surface.explorer.mine : D.surface.explorer.all}`;
+  if (x.kind === 'run') return w.run.replace('{id}', x.run.slice(0, 8));
+  if (x.kind === 'sql') return x.title ?? w.sql.replace('{n}', x.n);
+  if (x.kind === 'claim') return w.claim;
+  if (x.kind === 'compare') return w.compare.replace('{n}', x.runs.length);
+  if (x.kind === 'analyze') return w.analyze;
+  if (x.kind === 'newrun') return w.newrun;
+  if (x.kind === 'session') return w.session.replace('{id}', x.session);
+  if (x.kind === 'object') return x.object;
+  if (x.kind === 'package') return w.package.replace('{n}', x.package);
+  return '';
+}
+
+/** Open as SQL: an Explorer's statement, the command's own, as its answer gave it. @param {any} S @param {any} D @param {any} t */
+function asSql(S, D, t) {
+  if (t?.kind !== 'explorer') return S;
+  const a = answerOf(S, explorerRead(S, D, t).key);
+  if (a.state !== 'ok') return S;
+  const st = a.value.statement;
+  const head = Object.entries(st.parameters).map(([k, v]) => `DECLARE ${k.startsWith('@') ? k : `@${k}`} ${typeof v === 'number' ? 'bigint' : 'nvarchar(max)'} = ${v == null ? 'NULL' : typeof v === 'number' ? v : `N'${String(v).replace(/'/g, "''")}'`};`);
+  return openTab(S, { kind: 'sql', from: t.id, text: [...head, st.text].join('\n') }, D);
+}
+
+/* ------------------------------------------------------------------ explorer */
+/** @param {any} S @param {any} t @param {any} c @param {any} D */
+function explorerStep(S, t, c, D) {
+  const set = (/** @type {any} */ q) => withTab(S, t.id, (x) => ({ ...x, q: { ...x.q, ...q, page: q.page ?? { ...x.q.page, pages: 1, after: null } } }));
+  const A = () => { const a = answerOf(S, explorerRead(S, D, t).key); return a.state === 'ok' ? pageOf(D, a.value) : null; };
+  if (c.grain) return set({ grain: c.grain, sort: [], where: [] });
+  if (c.scope) return set({ scope: c.scope });
+  if (c.search !== undefined) return set({ search: c.search === true ? S.form[`search:${t.id}`] ?? '' : c.search });
+  if (c.time !== undefined) return set({ time: timeOf(S, t, c.time, D) });
+  if (c.where) return set({ where: c.where.add ? [...t.q.where, c.where.add] : c.where.remove != null ? t.q.where.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== c.where.remove) : c.where.clear ? [] : t.q.where });
+  if (c.clearScope) return set({ scope: 'all', where: [], time: null, search: '' });
+  if (c.sort) {
+    const was = t.q.sort.find((/** @type {any} */ k) => k.field === c.sort);
+    const k = { field: c.sort, dir: was?.dir === 'desc' ? 'asc' : 'desc' };
+    return set({ sort: c.add ? [...t.q.sort.filter((/** @type {any} */ x) => x.field !== c.sort), k] : [k] });
+  }
+  if (c.pageSize) return set({ page: { size: Number(c.pageSize), pages: 1, after: null } });
+  if (c.more) return withTab(S, t.id, (x) => ({ ...x, q: { ...x.q, page: { ...x.q.page, pages: (x.q.page.pages ?? 1) + 1 } } }));
+  if (c.nextPage) { const a = A(); return a?.continuation ? withTab(S, t.id, (x) => ({ ...x, q: { ...x.q, page: { size: x.q.page.size, pages: 1, after: a.continuation } } })) : S; }
+  if (c.firstPage) return withTab(S, t.id, (x) => ({ ...x, q: { ...x.q, page: { size: x.q.page.size, pages: 1, after: null } } }));
+  if (c.freeze !== undefined) return withTab(S, t.id, (x) => ({ ...x, q: { ...x.q, membership: c.freeze ? 'frozen' : 'live', frozenAt: c.freeze ? (A()?.at ?? S.now) : null, time: c.freeze && x.q.time?.rolling ? { field: x.q.time.field, from: S.now - x.q.time.rolling * 10_000, to: S.now } : x.q.time } }));
+  if (c.group !== undefined) return withTab(S, t.id, (x) => ({ ...x, q: { ...x.q, group: c.group || null } }));
+  if (c.charts !== undefined) return withTab(S, t.id, (x) => ({ ...x, charts: !!c.charts }));
+  if (c.cols) return withTab(S, t.id, (x) => ({ ...x, cols: { ...(x.cols ?? {}), ...c.cols } }));
+  if (c.focus !== undefined) return { ...withTab(S, t.id, (x) => ({ ...x, focus: c.focus })), sel: c.focus ? { kind: 'row', grain: t.q.grain, key: c.focus, tab: t.id } : S.sel };
+  if (c.check !== undefined) return withTab(S, t.id, (x) => ({ ...x, checked: x.checked.includes(c.check) ? x.checked.filter((/** @type {string} */ k) => k !== c.check) : [...x.checked, c.check] }));
+  if (c.checkAll !== undefined) { const a = A(); return withTab(S, t.id, (x) => ({ ...x, checked: c.checkAll ? (a?.rows ?? []).map((/** @type {any} */ r) => r.key) : [], checkedAll: !!c.checkAll })); }
+  if (c.compareChecked) { const runs = t.checked; return runs.length > 1 ? openTab(S, { kind: 'compare', runs }, D) : S; }
+  if (c.analyzeQuery) return openTab(S, { kind: 'analyze', q: t.q }, D);
+  if (c.export) return withTab(S, t.id, (x) => ({ ...x, exporting: { after: null, rows: [], done: false, matched: null } }));
+  if (c.saveCohort) { const a = A(); return { ...S, inv: { ...S.inv, cohorts: [...S.inv.cohorts, { name: S.form[`cohort:${t.id}`] || `${D.surface.inv.cohort} ${S.inv.cohorts.length + 1}`, q: t.q, at: a?.at ?? S.now, keys: t.checked.length ? t.checked : (a?.rows ?? []).map((/** @type {any} */ r) => r.key) }] } }; }
+  return S;
+}
+
+/** A time filter from a command: a quick range, an exact interval typed in the zone shown, a field, or none. @param {any} S @param {any} t @param {any} c @param {any} D */
+function timeOf(S, t, c, D) {
+  if (c === null || c.clear) return null;
+  const was = t.q.time ?? { field: D.grains.timeField };
+  if (c.field) return { ...was, field: c.field };
+  if (c.rolling) return { field: was.field ?? D.grains.timeField, rolling: /** @type {any} */ (ROLLING)[c.rolling] };
+  if (c.typed) {
+    const z = D.look.zones[S.zone];
+    const read = (/** @type {string} */ s, /** @type {number | undefined} */ pick) => { if (!s) return null; if (/Z|[+-]\d{2}:\d{2}$/.test(s.trim())) return ticksOf(s); const xs = fromWall(s, z); return xs.length ? xs[Math.min(pick ?? 0, xs.length - 1)] : NaN; };
+    const from = read(S.form[`from:${t.id}`] ?? '', c.pickFrom), to = read(S.form[`to:${t.id}`] ?? '', c.pickTo);
+    return { field: was.field ?? D.grains.timeField, from, to, typed: { from: S.form[`from:${t.id}`] ?? '', to: S.form[`to:${t.id}`] ?? '', zone: S.zone, pickFrom: c.pickFrom ?? 0, pickTo: c.pickTo ?? 0 } };
+  }
+  if (c.from !== undefined || c.to !== undefined) return { field: was.field ?? D.grains.timeField, from: c.from != null ? ticksOf(c.from) : null, to: c.to != null ? ticksOf(c.to) : null };
+  if (c.hours !== undefined) return { ...was, hours: c.hours };
+  if (c.weekdays !== undefined) return { ...was, weekdays: c.weekdays };
+  return was;
+}
+
+/**
+ * An export's page answered: its rows kept, and the next page asked after its continuation, until the population ends. Then the file is
+ * written by the page (`fx`), with the count the answer gives beside the rows written.
+ * @param {any} S @param {any} t @param {any} a @param {any} D
+ */
+function exportAnswered(S, t, a, D) {
+  const want = readOf(D, { ...t.q, page: { size: Math.max(...D.look.explorer.pageSizes), pages: 1, after: t.exporting.after } }, { zone: S.zone });
+  if (a.key !== want.key) return S;
+  if (a.state !== 'ok') return withTab({ ...S, toast: { kind: 'export-failed', command: want.id, code: a.code ?? a.state } }, t.id, (x) => ({ ...x, exporting: null }));
+  const p = pageOf(D, a.value);
+  // The rows as the database gave them, instants as its own text.
+  const rows = [...t.exporting.rows, ...a.value.rows];
+  if (p.continuation) return withTab(S, t.id, (x) => ({ ...x, exporting: { ...x.exporting, rows, after: p.continuation, matched: p.matched } }));
+  const cols = D.grains.grains[t.q.grain].columns.filter((/** @type {any} */ c) => c.show).map((/** @type {any} */ c) => c.id);
+  const lines = rows.map((/** @type {any} */ r) => JSON.stringify(Object.fromEntries(cols.map((/** @type {string} */ k) => [k, r[k] ?? null]))));
+  const matched = typeof p.matched === 'number' ? p.matched : t.exporting.matched;
+  return withTab({ ...S, toast: { kind: 'export', rows: lines.length, matched, format: 'JSONL' }, fx: [{ download: { name: `${t.q.grain}.jsonl`, type: 'application/x-ndjson', text: lines.join('\n') } }] }, t.id, (x) => ({ ...x, exporting: null }));
+}
+
+/** The whole workspace for a state, as markup, and what the status strip says of the open document. @param {any} S @param {any} D */
+export function view(S, D) { return frame(S, D); }
+
+/** A <select>'s choice as a command. @param {string} name @param {string} value */
+export function selectCmd(name, value) {
+  if (name === 'group') return { group: value };
+  if (name === 'pageSize') return { pageSize: Number(value) };
+  return { set: { [name]: value } };
+}
+
+export { SEQ };

@@ -1,0 +1,19 @@
+{
+ "$schema": "contracts/registry.schema.json",
+ "documents": [
+  { "file": "data/surface.json", "as": "surface" },
+  { "file": "data/look.json", "as": "look" },
+  { "file": "data/commands.json", "as": "commands" },
+  { "file": "data/grains.json", "as": "grains" },
+  { "file": "data/claims.json", "as": "claims" }
+ ],
+ "contracts": [
+  "contracts/claims.schema.json",
+  "contracts/commands.schema.json",
+  "contracts/grain-answer.schema.json",
+  "contracts/grains.schema.json",
+  "contracts/look.schema.json",
+  "contracts/registry.schema.json",
+  "contracts/surface.schema.json"
+ ]
+}
