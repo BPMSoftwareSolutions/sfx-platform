@@ -100,8 +100,8 @@ export const specificationOf = (L) => /** @type {string} */ (Object.keys(L).find
 /** A value as pretty JSON, or a text in the language named, as a block. @param {any} L @param {any} v @param {string} [language] */
 export const codeOf = (L, v, language = valuesOf(L)) => textOf(L, language, language === valuesOf(L) ? JSON.stringify(v, null, 2) ?? 'null' : String(v));
 
-/** A text in a language, as a block, as it was written. @param {any} L @param {string} language @param {string} text */
-const textOf = (L, language, text) => block(language, tokensOf(L, language, text).map((tokens) => line(tokens, L[language].tabWidth)).join(''));
+/** A text in a language, as a block, as it was written: a file's text, a value's language's file (a JSON file) included. @param {any} L @param {string} language @param {string} text */
+export const textOf = (L, language, text) => block(language, tokensOf(L, language, text).map((tokens) => line(tokens, L[language].tabWidth)).join(''));
 
 /** A value as compact JSON, inline. @param {any} L @param {any} v */
 export const inlineOf = (L, v) => `<code class="ca-json" data-language="${valuesOf(L)}">${spans(tokensOf(L, valuesOf(L), JSON.stringify(v) ?? 'null')[0] ?? [])}</code>`;

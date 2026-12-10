@@ -126,7 +126,11 @@
     },
     "working": "Still working",
     "key": "conversation",
-    "about": "Every conversation of yours, kept with you, so every device draws the same; one whose work is going on is marked."
+    "about": "Every conversation of yours, kept with you, so every device draws the same; one whose work is going on is marked.",
+    "groups": {
+     "glyph": "folder",
+     "key": "project"
+    }
    }
   },
   {

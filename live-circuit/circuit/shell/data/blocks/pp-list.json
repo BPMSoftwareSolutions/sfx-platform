@@ -2,7 +2,7 @@
  "$schema": "contracts/block.schema.json",
  "id": "pp-list",
  "label": "List",
- "meaning": "The open place's list beside the rail, where another place keeps its sections, the same in both apps: the place's name, the action that opens a new one, each item the page read (the open one lit, one whose work goes on marked) and what the page said of its read. Each item is drawn with its id and name as data for the parity check.",
+ "meaning": "The open place's list beside the rail, the same in both apps: the place's name, the action that opens a new one, the groups the page read (each folding open on what it holds, its page a link, its count) with the action that names one, each item (the open one lit, one working marked, its menu) and what the page said. A menu, an add or the form goes back to the page whole (data-pp-list-do).",
  "slots": {
   "label": {
    "kind": "text",
@@ -35,6 +35,82 @@
   "fresh-current": {
    "kind": "value"
   },
+  "groups": {
+   "kind": "text",
+   "about": "The groups' heading; absent, the page reads none and no groups are drawn."
+  },
+  "groups-add": {
+   "kind": "text"
+  },
+  "groups-add-t": {
+   "kind": "value"
+  },
+  "groups-add-do": {
+   "kind": "value"
+  },
+  "groups-none": {
+   "kind": "text",
+   "about": "Said when the page read no group and none is being named."
+  },
+  "group-items": {
+   "kind": "list",
+   "fields": {
+    "id": "value",
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "color": "value",
+    "current": "value",
+    "state": "value",
+    "open": "flag",
+    "show": "text",
+    "t": "value",
+    "count": "value",
+    "counted": "text",
+    "items": "list",
+    "empty": "text"
+   }
+  },
+  "naming": {
+   "kind": "flag",
+   "about": "A group being named: the form drawn under the groups."
+  },
+  "naming-label": {
+   "kind": "text"
+  },
+  "naming-value": {
+   "kind": "value"
+  },
+  "naming-placeholder": {
+   "kind": "text"
+  },
+  "naming-t": {
+   "kind": "value"
+  },
+  "naming-form": {
+   "kind": "value"
+  },
+  "naming-cancel": {
+   "kind": "text"
+  },
+  "naming-cancel-t": {
+   "kind": "value"
+  },
+  "naming-cancel-do": {
+   "kind": "value"
+  },
+  "naming-create": {
+   "kind": "text"
+  },
+  "naming-create-t": {
+   "kind": "value"
+  },
+  "naming-create-do": {
+   "kind": "value"
+  },
+  "naming-unready": {
+   "kind": "value"
+  },
   "items": {
    "kind": "list",
    "required": true,
@@ -45,7 +121,22 @@
     "glyph": "value",
     "current": "value",
     "working": "flag",
-    "working-label": "text"
+    "working-label": "text",
+    "t": "value",
+    "state": "value",
+    "more": "text",
+    "more-t": "value",
+    "more-do": "value",
+    "expanded": "value",
+    "open": "flag",
+    "move": "text",
+    "moves": "list",
+    "remove": "text",
+    "remove-t": "value",
+    "remove-do": "value",
+    "fresh": "text",
+    "fresh-t": "value",
+    "fresh-do": "value"
    }
   },
   "said": {
@@ -105,46 +196,625 @@
      ]
     },
     {
-     "tag": "p",
-     "class": "pp-list-group",
-     "text": "@label"
-    },
-    {
-     "tag": "ul",
-     "class": "pp-sections-list",
+     "tag": "div",
+     "class": "pp-list-scroll",
      "children": [
       {
-       "tag": "li",
-       "each": "@items",
-       "as": "i",
+       "tag": "section",
+       "class": "pp-list-sec",
+       "when": "@groups",
+       "attrs": {
+        "aria-label": "@groups",
+        "data-pp-list-groups": "@groups"
+       },
        "children": [
         {
-         "tag": "a",
-         "class": "pp-section pp-list-item",
+         "tag": "div",
+         "class": "pp-list-sec-head",
+         "children": [
+          {
+           "tag": "p",
+           "class": "pp-list-group",
+           "text": "@groups"
+          },
+          {
+           "tag": "button",
+           "class": "pp-list-add",
+           "attrs": {
+            "type": "button",
+            "aria-label": "@groups-add",
+            "title": "@groups-add",
+            "data-t": "@groups-add-t",
+            "data-pp-list-do": "@groups-add-do"
+           },
+           "children": [
+            {
+             "icon": "plus",
+             "size": "sm"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "tag": "div",
+         "each": "@group-items",
+         "as": "g",
+         "class": "pp-list-proj pp-pc-{@g/color} {@g/state}",
          "attrs": {
-          "href": "@i/href",
-          "aria-current": "@i/current",
-          "data-pp-list-item": "@i/id",
-          "data-pp-label": "@i/label"
+          "data-pp-list-group": "@g/id",
+          "data-pp-label": "@g/label"
          },
          "children": [
           {
-           "icon": "@i/glyph",
-           "size": "sm"
-          },
-          {
-           "tag": "span",
-           "class": "pp-list-title",
-           "text": "@i/label"
-          },
-          {
-           "tag": "span",
-           "class": "pp-list-working",
-           "when": "@i/working",
+           "tag": "details",
+           "class": "pp-list-fold",
            "attrs": {
-            "role": "img",
-            "aria-label": "@i/working-label"
+            "open": "@g/open"
+           },
+           "children": [
+            {
+             "tag": "summary",
+             "class": "pp-list-toggle",
+             "attrs": {
+              "aria-label": "@g/show",
+              "title": "@g/show"
+             },
+             "children": [
+              {
+               "icon": "@g/glyph",
+               "size": "sm"
+              },
+              {
+               "icon": "chev-right",
+               "size": "sm"
+              }
+             ]
+            },
+            {
+             "tag": "div",
+             "class": "pp-list-proj-rows",
+             "children": [
+              {
+               "each": "@g/items",
+               "as": "i",
+               "children": [
+                {
+                 "tag": "div",
+                 "class": "pp-list-row {@i/state}",
+                 "children": [
+                  {
+                   "tag": "a",
+                   "class": "pp-section pp-list-item",
+                   "attrs": {
+                    "href": "@i/href",
+                    "aria-current": "@i/current",
+                    "data-pp-list-item": "@i/id",
+                    "data-pp-label": "@i/label",
+                    "data-t": "@i/t"
+                   },
+                   "children": [
+                    {
+                     "icon": "@i/glyph",
+                     "size": "sm"
+                    },
+                    {
+                     "tag": "span",
+                     "class": "pp-list-title",
+                     "text": "@i/label"
+                    },
+                    {
+                     "tag": "span",
+                     "class": "pp-list-working",
+                     "when": "@i/working",
+                     "attrs": {
+                      "role": "img",
+                      "aria-label": "@i/working-label"
+                     }
+                    }
+                   ]
+                  },
+                  {
+                   "tag": "div",
+                   "class": "pp-list-menu",
+                   "when": "@i/more",
+                   "children": [
+                    {
+                     "tag": "button",
+                     "class": "pp-list-more",
+                     "attrs": {
+                      "type": "button",
+                      "aria-label": "@i/more",
+                      "title": "@i/more",
+                      "aria-haspopup": "menu",
+                      "aria-expanded": "@i/expanded",
+                      "data-t": "@i/more-t",
+                      "data-pp-list-do": "@i/more-do"
+                     },
+                     "children": [
+                      {
+                       "icon": "dots",
+                       "size": "sm"
+                      }
+                     ]
+                    },
+                    {
+                     "tag": "div",
+                     "class": "pp-list-pop",
+                     "when": "@i/open",
+                     "attrs": {
+                      "role": "menu",
+                      "aria-label": "@i/move"
+                     },
+                     "children": [
+                      {
+                       "tag": "p",
+                       "class": "pp-list-mlabel",
+                       "children": [
+                        {
+                         "icon": "folder-move",
+                         "size": "xs"
+                        },
+                        {
+                         "tag": "span",
+                         "text": "@i/move"
+                        }
+                       ]
+                      },
+                      {
+                       "each": "@i/moves",
+                       "as": "m",
+                       "children": [
+                        {
+                         "tag": "span",
+                         "class": "pp-list-mi pp-list-mi-here pp-pc-{@m/color}",
+                         "when": "@m/here",
+                         "attrs": {
+                          "role": "menuitem",
+                          "aria-disabled": "true"
+                         },
+                         "children": [
+                          {
+                           "icon": "folder",
+                           "size": "sm"
+                          },
+                          {
+                           "tag": "span",
+                           "class": "pp-list-mi-text",
+                           "children": [
+                            {
+                             "tag": "span",
+                             "text": "@m/label"
+                            },
+                            {
+                             "tag": "small",
+                             "text": "@m/here"
+                            }
+                           ]
+                          },
+                          {
+                           "icon": "check",
+                           "size": "sm"
+                          }
+                         ]
+                        },
+                        {
+                         "tag": "button",
+                         "class": "pp-list-mi pp-pc-{@m/color}",
+                         "unless": "@m/here",
+                         "attrs": {
+                          "type": "button",
+                          "role": "menuitem",
+                          "data-t": "@m/t",
+                          "data-pp-list-do": "@m/do"
+                         },
+                         "children": [
+                          {
+                           "icon": "folder",
+                           "size": "sm"
+                          },
+                          {
+                           "tag": "span",
+                           "class": "pp-list-mi-text",
+                           "text": "@m/label"
+                          }
+                         ]
+                        }
+                       ]
+                      },
+                      {
+                       "tag": "button",
+                       "class": "pp-list-mi",
+                       "when": "@i/remove",
+                       "attrs": {
+                        "type": "button",
+                        "role": "menuitem",
+                        "data-t": "@i/remove-t",
+                        "data-pp-list-do": "@i/remove-do"
+                       },
+                       "children": [
+                        {
+                         "icon": "folder-x",
+                         "size": "sm"
+                        },
+                        {
+                         "tag": "span",
+                         "class": "pp-list-mi-text",
+                         "text": "@i/remove"
+                        }
+                       ]
+                      },
+                      {
+                       "tag": "hr",
+                       "class": "pp-list-msep"
+                      },
+                      {
+                       "tag": "button",
+                       "class": "pp-list-mi",
+                       "attrs": {
+                        "type": "button",
+                        "role": "menuitem",
+                        "data-t": "@i/fresh-t",
+                        "data-pp-list-do": "@i/fresh-do"
+                       },
+                       "children": [
+                        {
+                         "icon": "folder-plus",
+                         "size": "sm"
+                        },
+                        {
+                         "tag": "span",
+                         "class": "pp-list-mi-text",
+                         "text": "@i/fresh"
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "tag": "p",
+               "class": "pp-list-empty",
+               "when": "@g/empty",
+               "text": "@g/empty"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "tag": "a",
+           "class": "pp-list-proj-link",
+           "attrs": {
+            "href": "@g/href",
+            "aria-current": "@g/current",
+            "data-t": "@g/t"
+           },
+           "children": [
+            {
+             "tag": "span",
+             "text": "@g/label"
+            }
+           ]
+          },
+          {
+           "tag": "span",
+           "class": "pp-list-count",
+           "children": [
+            {
+             "tag": "span",
+             "attrs": {
+              "aria-hidden": "true"
+             },
+             "text": "@g/count"
+            },
+            {
+             "tag": "span",
+             "class": "pp-sr",
+             "text": "@g/counted"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "class": "pp-list-empty",
+         "when": "@groups-none",
+         "text": "@groups-none"
+        },
+        {
+         "tag": "div",
+         "class": "pp-list-naming",
+         "when": "@naming",
+         "attrs": {
+          "data-t": "form:{@naming-form}"
+         },
+         "children": [
+          {
+           "tag": "label",
+           "class": "pp-list-mlabel",
+           "attrs": {
+            "for": "pp-list-naming"
+           },
+           "children": [
+            {
+             "icon": "folder-plus",
+             "size": "xs"
+            },
+            {
+             "tag": "span",
+             "text": "@naming-label"
+            }
+           ]
+          },
+          {
+           "tag": "input",
+           "class": "pp-list-minput",
+           "attrs": {
+            "id": "pp-list-naming",
+            "type": "text",
+            "value": "@naming-value",
+            "placeholder": "@naming-placeholder",
+            "maxlength": "60",
+            "data-t": "@naming-t",
+            "data-pp-list-form": "@naming-form"
            }
+          },
+          {
+           "tag": "div",
+           "class": "pp-list-naming-bar",
+           "children": [
+            {
+             "tag": "button",
+             "class": "pp-list-btn",
+             "attrs": {
+              "type": "button",
+              "data-t": "@naming-cancel-t",
+              "data-pp-list-do": "@naming-cancel-do"
+             },
+             "text": "@naming-cancel"
+            },
+            {
+             "tag": "button",
+             "class": "pp-list-btn pp-list-btn-go",
+             "attrs": {
+              "type": "button",
+              "disabled": "@naming-unready",
+              "data-t": "@naming-create-t",
+              "data-pp-list-do": "@naming-create-do"
+             },
+             "children": [
+              {
+               "icon": "check",
+               "size": "xs"
+              },
+              {
+               "tag": "span",
+               "text": "@naming-create"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "p",
+       "class": "pp-list-group",
+       "text": "@label"
+      },
+      {
+       "tag": "ul",
+       "class": "pp-sections-list",
+       "children": [
+        {
+         "tag": "li",
+         "each": "@items",
+         "as": "i",
+         "children": [
+          {
+           "tag": "div",
+           "class": "pp-list-row {@i/state}",
+           "children": [
+            {
+             "tag": "a",
+             "class": "pp-section pp-list-item",
+             "attrs": {
+              "href": "@i/href",
+              "aria-current": "@i/current",
+              "data-pp-list-item": "@i/id",
+              "data-pp-label": "@i/label",
+              "data-t": "@i/t"
+             },
+             "children": [
+              {
+               "icon": "@i/glyph",
+               "size": "sm"
+              },
+              {
+               "tag": "span",
+               "class": "pp-list-title",
+               "text": "@i/label"
+              },
+              {
+               "tag": "span",
+               "class": "pp-list-working",
+               "when": "@i/working",
+               "attrs": {
+                "role": "img",
+                "aria-label": "@i/working-label"
+               }
+              }
+             ]
+            },
+            {
+             "tag": "div",
+             "class": "pp-list-menu",
+             "when": "@i/more",
+             "children": [
+              {
+               "tag": "button",
+               "class": "pp-list-more",
+               "attrs": {
+                "type": "button",
+                "aria-label": "@i/more",
+                "title": "@i/more",
+                "aria-haspopup": "menu",
+                "aria-expanded": "@i/expanded",
+                "data-t": "@i/more-t",
+                "data-pp-list-do": "@i/more-do"
+               },
+               "children": [
+                {
+                 "icon": "dots",
+                 "size": "sm"
+                }
+               ]
+              },
+              {
+               "tag": "div",
+               "class": "pp-list-pop",
+               "when": "@i/open",
+               "attrs": {
+                "role": "menu",
+                "aria-label": "@i/move"
+               },
+               "children": [
+                {
+                 "tag": "p",
+                 "class": "pp-list-mlabel",
+                 "children": [
+                  {
+                   "icon": "folder-move",
+                   "size": "xs"
+                  },
+                  {
+                   "tag": "span",
+                   "text": "@i/move"
+                  }
+                 ]
+                },
+                {
+                 "each": "@i/moves",
+                 "as": "m",
+                 "children": [
+                  {
+                   "tag": "span",
+                   "class": "pp-list-mi pp-list-mi-here pp-pc-{@m/color}",
+                   "when": "@m/here",
+                   "attrs": {
+                    "role": "menuitem",
+                    "aria-disabled": "true"
+                   },
+                   "children": [
+                    {
+                     "icon": "folder",
+                     "size": "sm"
+                    },
+                    {
+                     "tag": "span",
+                     "class": "pp-list-mi-text",
+                     "children": [
+                      {
+                       "tag": "span",
+                       "text": "@m/label"
+                      },
+                      {
+                       "tag": "small",
+                       "text": "@m/here"
+                      }
+                     ]
+                    },
+                    {
+                     "icon": "check",
+                     "size": "sm"
+                    }
+                   ]
+                  },
+                  {
+                   "tag": "button",
+                   "class": "pp-list-mi pp-pc-{@m/color}",
+                   "unless": "@m/here",
+                   "attrs": {
+                    "type": "button",
+                    "role": "menuitem",
+                    "data-t": "@m/t",
+                    "data-pp-list-do": "@m/do"
+                   },
+                   "children": [
+                    {
+                     "icon": "folder",
+                     "size": "sm"
+                    },
+                    {
+                     "tag": "span",
+                     "class": "pp-list-mi-text",
+                     "text": "@m/label"
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "tag": "button",
+                 "class": "pp-list-mi",
+                 "when": "@i/remove",
+                 "attrs": {
+                  "type": "button",
+                  "role": "menuitem",
+                  "data-t": "@i/remove-t",
+                  "data-pp-list-do": "@i/remove-do"
+                 },
+                 "children": [
+                  {
+                   "icon": "folder-x",
+                   "size": "sm"
+                  },
+                  {
+                   "tag": "span",
+                   "class": "pp-list-mi-text",
+                   "text": "@i/remove"
+                  }
+                 ]
+                },
+                {
+                 "tag": "hr",
+                 "class": "pp-list-msep"
+                },
+                {
+                 "tag": "button",
+                 "class": "pp-list-mi",
+                 "attrs": {
+                  "type": "button",
+                  "role": "menuitem",
+                  "data-t": "@i/fresh-t",
+                  "data-pp-list-do": "@i/fresh-do"
+                 },
+                 "children": [
+                  {
+                   "icon": "folder-plus",
+                   "size": "sm"
+                  },
+                  {
+                   "tag": "span",
+                   "class": "pp-list-mi-text",
+                   "text": "@i/fresh"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
           }
          ]
         }

@@ -473,6 +473,10 @@ document.addEventListener('keydown', (e) => {
   if (cmd.send) cmd.messageId = crypto.randomUUID();
   act(cmd);
 });
+// A click outside an open menu (the composer's, or a conversation's in the shell's list) closes it, as the design's page does.
+document.addEventListener('click', (e) => {
+  if (/^(plus|conv:)/.test(S.menu ?? '') && !/** @type {Element} */ (e.target).closest?.('.ca-menu, .pp-list-menu')) act({ menu: null });
+});
 // What the person does in the shell's list: a conversation's menu, a move, a new project and its name, each the list's command for the one step.
 document.addEventListener('pp-list-do', (e) => { const cmd = /** @type {CustomEvent} */ (e).detail; if (cmd && typeof cmd === 'object') act(cmd); });
 // A sign-in under the same principal keeps the draft: the page takes it, and reads again.

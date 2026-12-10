@@ -17,7 +17,7 @@
  *                                   returned (observed names it), read through ctx.read
  *   liveAt(ctx, n, example)         how far the live run has gone, as the turn has said it: { lights, ended, current, done, said }
  */
-import { codeOf, inlineOf, sourceOf, languageOf, valuesOf, specificationOf } from './syntax.js';
+import { codeOf, textOf, inlineOf, sourceOf, languageOf, valuesOf, specificationOf } from './syntax.js';
 
 export const PROGRAM_KINDS = new Set(['code', 'construct', 'call', 'sej', 'blueprint', 'built', 'parity', 'live']);
 
@@ -292,7 +292,7 @@ export function programNode(o, ctx) {
       const bound = c.binding ? kv([[W.call.bound, c.binding.dependency], [W.call.state, c.binding.status === 'DECLARE' ? W.call.declare : W.call.declared], ...(c.binding.callee ? /** @type {[string, string][]} */ ([[W.call.callee, c.binding.callee]]) : []), ...howOf(W.how, c.provenance)])
         : `${p(fill(W.call.searched, { words: c.words.join(', ') }))}${ul(c.candidates.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> <span class="ca-quiet">${esc(fill(W.call.match, { n: x.match }))}</span>${x.capability === c.capability ? ` ${icon('check')}` : ''}<br><span>${esc(x.gives)}</span>${x.capability === c.capability || !x.lacks ? '' : `<br><span class="ca-quiet">${esc(x.lacks)}</span>`}`), 'ca-cands')}`;
       return {
-        body: `${codeOf(L, c.code, languageOf(L, P.file.name) ?? valuesOf(L))}${group}${bound}${how}`,
+        body: `${textOf(L, languageOf(L, P.file.name) ?? valuesOf(L), c.code)}${group}${bound}${how}`,
         more: [
           rel('reads', W.call.reads, () => ({ body: kv([[W.call.gives, c.gives ?? W.call.whole], [W.call.raisesWord, c.raises ? fill(W.call.raises, { path: c.raises.path, unless: c.raises.unless.join(', ') }) : W.call.never]]), more: [] })),
           rel('part', W.call.part, () => ({ body: circuitSvg(ctx, P, last, { sel: `operation:${c.step}` }), more: [] })),

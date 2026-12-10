@@ -31,6 +31,8 @@ const OUTPUTS = /** @type {Record<string, { docs: Record<string, any>, contract:
   proposal: { docs: evidence.proposals, contract: 'contracts/proposal.schema.json' },
 });
 const bad = /undefined|NaN|\[object /;
+/** The screen's own words, its code blocks left out: a block says what its source says (a program's own `return NaN`). @param {string} html */
+const wordsIn = (html) => html.replace(/<pre\b[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]*>/g, ' ');
 
 /** @param {string} s */
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -126,7 +128,7 @@ function play(sc, closed) {
     for (const x of b.do) {
       answer();
       const html = render(S, WX).html, L = listOf(S, W);
-      const m = bad.exec(html.replace(/<[^>]*>/g, ' '));
+      const m = bad.exec(wordsIn(html));
       if (m) found.push(`${b.id}: the screen says ${m[0]}`);
       try {
         if (x.clock != null) { now += Math.round(x.clock * 1000); S = step(S, { tick: now }, W).S; hear(x.events); continue; }

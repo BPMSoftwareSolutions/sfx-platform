@@ -16,7 +16,7 @@
  *   reuseNode(o, ctx)      the first answer and its relations; ctx: { W, L, key, read(as, run), wait(run) }
  */
 import { esc, icon, fill, rel, p, kv, ul, guide } from './parts.js';
-import { codeOf, languageOf, valuesOf } from './syntax.js';
+import { codeOf, textOf, languageOf, valuesOf } from './syntax.js';
 import { revisionOf, fileOf, fileView } from './repo.js';
 import { revisionAt, short } from './group.js';
 
@@ -162,15 +162,15 @@ export function reuseNode(o, ctx) {
       const lang = (/** @type {string} */ path) => languageOf(ctx.L, path) ?? valuesOf(ctx.L);
       if (o.kind === 'replace') {
         const P = W.replace;
-        const changes = X.changes.map((/** @type {any} */ c) => `<div class="ca-change"><p class="ca-change-h">${icon('file', 'wb-i-xs')} <code>${esc(c.file)}</code> <span class="ca-quiet">${esc(fill(P.at, { line: c.line }))}</span> · <code>${esc(nameOf(c.member))}</code> ${icon('arrow-right', 'wb-i-xs')} ${icon(capGlyph, 'wb-i-xs')} <b>${esc(c.capability)}</b> <span class="ca-quiet">r${c.revision}</span></p><div class="ca-ba"><div><b>${esc(P.was)}</b>${codeOf(ctx.L, c.before, lang(c.file))}</div><div><b>${esc(P.now)}</b>${codeOf(ctx.L, c.after, lang(c.file))}</div></div></div>`).join('');
+        const changes = X.changes.map((/** @type {any} */ c) => `<div class="ca-change"><p class="ca-change-h">${icon('file', 'wb-i-xs')} <code>${esc(c.file)}</code> <span class="ca-quiet">${esc(fill(P.at, { line: c.line }))}</span> · <code>${esc(nameOf(c.member))}</code> ${icon('arrow-right', 'wb-i-xs')} ${icon(capGlyph, 'wb-i-xs')} <b>${esc(c.capability)}</b> <span class="ca-quiet">r${c.revision}</span></p><div class="ca-ba"><div><b>${esc(P.was)}</b>${textOf(ctx.L, lang(c.file), c.before)}</div><div><b>${esc(P.now)}</b>${textOf(ctx.L, lang(c.file), c.after)}</div></div></div>`).join('');
         return {
           body: `${kv([[P.changed, fill(P.changedValue, { n: X.changes.length, files: changedFiles.length, dropped: (X.dropped ?? []).length })], [P.pinned, { html: Object.values(X.pins).map((/** @type {any} */ v) => `${icon(capGlyph, 'wb-i-xs')} <b>${esc(v.capability)}</b> r${v.revision}`).join(' · ') }], [P.runs, fill(P.runsValue, { runner: base(runnerOf?.path ?? ''), pins: base(pinsAdded?.path ?? '') })]])}${changes}`,
           more: [
-            ...changedFiles.map((y) => rel(`f-${base(unitOf(y))}`, fill(P.file, { file: base(y) }), () => ({ body: `${p(P.fileSays)}${codeOf(ctx.L, replacedText(y), lang(y))}`, more: [] }))),
-            ...(pinsAdded ? [rel('pins', fill(P.file, { file: base(pinsAdded.path) }), () => ({ body: `${p(P.pinsSay)}${codeOf(ctx.L, pinsAdded.text, lang(pinsAdded.path))}`, more: [] }))] : []),
-            ...(runnerOf ? [rel('runner', fill(P.file, { file: base(runnerOf.path) }), () => ({ body: `${p(P.runnerSays)}${codeOf(ctx.L, runnerOf.text, lang(runnerOf.path))}`, more: [] }))] : []),
-            ...((X.dropped ?? []).length ? [rel('dropped', fill(P.dropped, { n: X.dropped.length }), () => ({ body: `${p(P.droppedSays)}${X.dropped.map((/** @type {any} */ d) => { const at = (fileOf(R, d.file)?.text ?? '').split('\n').indexOf(d.text) + 1; return at > 0 ? file(d.file, [at, at]) : codeOf(ctx.L, d.text, lang(d.file)); }).join('')}`, more: [] }))] : []),
-            ...(X.how ? [rel('how', P.how, () => ({ body: `${p(X.how.says)}${codeOf(ctx.L, X.how.call, lang(R.start ?? changedFiles[0] ?? ''))}`, more: [] }))] : []),
+            ...changedFiles.map((y) => rel(`f-${base(unitOf(y))}`, fill(P.file, { file: base(y) }), () => ({ body: `${p(P.fileSays)}${textOf(ctx.L, lang(y), replacedText(y))}`, more: [] }))),
+            ...(pinsAdded ? [rel('pins', fill(P.file, { file: base(pinsAdded.path) }), () => ({ body: `${p(P.pinsSay)}${textOf(ctx.L, lang(pinsAdded.path), pinsAdded.text)}`, more: [] }))] : []),
+            ...(runnerOf ? [rel('runner', fill(P.file, { file: base(runnerOf.path) }), () => ({ body: `${p(P.runnerSays)}${textOf(ctx.L, lang(runnerOf.path), runnerOf.text)}`, more: [] }))] : []),
+            ...((X.dropped ?? []).length ? [rel('dropped', fill(P.dropped, { n: X.dropped.length }), () => ({ body: `${p(P.droppedSays)}${X.dropped.map((/** @type {any} */ d) => { const at = (fileOf(R, d.file)?.text ?? '').split('\n').indexOf(d.text) + 1; return at > 0 ? file(d.file, [at, at]) : textOf(ctx.L, lang(d.file), d.text); }).join('')}`, more: [] }))] : []),
+            ...(X.how ? [rel('how', P.how, () => ({ body: `${p(X.how.says)}${textOf(ctx.L, lang(R.start ?? changedFiles[0] ?? ''), X.how.call)}`, more: [] }))] : []),
           ],
         };
       }

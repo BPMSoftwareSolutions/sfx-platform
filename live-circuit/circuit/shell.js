@@ -128,7 +128,9 @@ export function mountShell(initial) {
     session: { state: 'checking', who: '', expires: null, workspace: '', environment: '' }, release: null,
     said: { channel: null }, collapsed: false, account: false,
     // A place's own list (navigation `list`): what the page read into it, the one open, and what the page said of its read.
-    list: { items: [], current: null, said: '', ...initial.list } };
+    list: { items: [], current: null, said: '', ...initial.list },
+    // The list's groups folded open or shut by hand, by ID: kept as the page hands the list again.
+    folds: {} };
   try { st.collapsed = localStorage.getItem('sfx.rail') === 'collapsed'; } catch {}
   const place = () => places.get(st.place);
   const root = document.createElement('div');
@@ -176,13 +178,30 @@ export function mountShell(initial) {
     return { label: N.sections.label, place: p.label, glyph: p.glyph,
       items: p.sections.map(s => ({ id: s.id, href: addressOf(p, s.id), label: s.label, glyph: s.glyph, about: s.about, current: s.id === st.section ? 'page' : '' })) };
   }
+  // A place's list as the page handed it: each item a link at the place's address with its key, and its menu; the page's groups (a
+  // project) each a link with the groups' key, folding on what it holds; the naming form. What a menu, an add or the form asks goes
+  // back to the page whole, as JSON (data-pp-list-do): the shell draws it and decides nothing of it.
   function listSlots() {
-    const p = place(), L = p.list, at = addressOf(p);
+    const p = place(), L = p.list, at = addressOf(p), G = L.groups && st.list.groups, json = v => (v == null ? '' : JSON.stringify(v));
+    const row = i => ({ id: i.id, href: at + '?' + new URLSearchParams({ [L.key]: i.id }), label: i.label, glyph: L.glyph, t: 'thread:' + i.id,
+      current: i.id === st.list.current ? 'page' : '', state: i.id === st.list.current ? 'is-current' : '', working: !!i.working, 'working-label': L.working,
+      ...(i.menu ? { more: i.menu.label, 'more-t': i.menu.t, 'more-do': json(i.menu.do), expanded: i.menu.open ? 'true' : 'false', open: !!i.menu.open, move: i.menu.title,
+        moves: i.menu.moves.map(m => ({ label: m.label, color: m.color, here: m.here ?? '', t: m.t ?? '', do: json(m.do) })),
+        remove: i.menu.remove?.label ?? '', 'remove-t': i.menu.remove?.t ?? '', 'remove-do': json(i.menu.remove?.do),
+        fresh: i.menu.fresh.label, 'fresh-t': i.menu.fresh.t, 'fresh-do': json(i.menu.fresh.do) } : {}) });
+    const N = G?.naming;
+    const groups = G ? { groups: G.label, 'groups-add': G.fresh.label, 'groups-add-t': G.fresh.t, 'groups-add-do': json(G.fresh.do),
+      'groups-none': G.items.length || N ? '' : G.none,
+      'group-items': G.items.map(g => ({ id: g.id, href: at + '?' + new URLSearchParams({ [L.groups.key]: g.id }), label: g.label, glyph: L.groups.glyph, color: g.color,
+        current: g.current ? 'page' : '', state: g.current ? 'is-current' : '', open: st.folds[g.id] ?? !!g.open, show: g.show, t: g.t, count: g.count, counted: g.counted,
+        items: g.items.map(row), empty: g.items.length ? '' : g.empty })),
+      ...(N ? { naming: true, 'naming-label': N.label, 'naming-value': N.value, 'naming-placeholder': N.placeholder, 'naming-t': N.t, 'naming-form': N.form,
+        'naming-cancel': N.cancel.label, 'naming-cancel-t': N.cancel.t, 'naming-cancel-do': json(N.cancel.do),
+        'naming-create': N.create.label, 'naming-create-t': N.create.t, 'naming-create-do': json(N.create.do), 'naming-unready': N.create.ready ? '' : 'disabled' } : {}) } : {};
+    const inGroup = G?.items.some(g => g.current);
     return { label: L.label, place: p.label, glyph: p.glyph,
-      fresh: L.fresh.label, 'fresh-href': at, 'fresh-glyph': L.fresh.glyph, 'fresh-about': L.fresh.about, 'fresh-current': st.list.current ? '' : 'page',
-      items: st.list.items.map(i => ({ id: i.id, href: at + '?' + new URLSearchParams({ [L.key]: i.id }), label: i.label, glyph: L.glyph,
-        current: i.id === st.list.current ? 'page' : '', working: !!i.working, 'working-label': L.working })),
-      said: st.list.said || '' };
+      fresh: L.fresh.label, 'fresh-href': at, 'fresh-glyph': L.fresh.glyph, 'fresh-about': L.fresh.about, 'fresh-current': st.list.current || inGroup ? '' : 'page',
+      ...groups, items: st.list.items.map(row), said: st.list.said || '' };
   }
   function statusSlots() {
     const s = st.session, state = N.session.states.find(x => x.id === s.state) ?? N.session.states[1];
@@ -228,7 +247,20 @@ export function mountShell(initial) {
     redraw(hosts.bar, n => draw(n, 'pp-bar', barSlots()));
     redraw(hosts.rail, n => draw(n, 'pp-rail', railSlots()));
     if (p.sections) redraw(hosts.sections, n => draw(n, 'pp-sections', sectionSlots()));
-    else if (p.list) redraw(hosts.sections, n => draw(n, 'pp-list', listSlots()));
+    else if (p.list) {
+      // The naming field takes the keyboard as it opens.
+      const had = hosts.sections.querySelector('#pp-list-naming');
+      redraw(hosts.sections, n => draw(n, 'pp-list', listSlots()));
+      if (!had) hosts.sections.querySelector('#pp-list-naming')?.focus();
+      // An item's open menu floats over the page beside its button, inside the window, so the list's scroll never clips it.
+      const pop = hosts.sections.querySelector('.pp-list-pop'), by = pop?.previousElementSibling?.getBoundingClientRect();
+      if (pop && by) {
+        const w = Math.min(264, innerWidth - 16), h = pop.offsetHeight, below = by.bottom + 4 + h <= innerHeight - 8;
+        pop.style.setProperty('--pp-w', w + 'px');
+        pop.style.setProperty('--pp-x', Math.max(8, Math.min(by.right - w, innerWidth - w - 8)) + 'px');
+        pop.style.setProperty('--pp-y', Math.max(8, below ? by.bottom + 4 : by.top - 4 - h) + 'px');
+      }
+    }
     else hosts.sections.replaceChildren();
     redraw(hosts.trail, n => draw(n, 'pp-trail', trailSlots()));
     redraw(hosts.status, n => draw(n, 'pp-status', statusSlots()));
@@ -322,6 +354,25 @@ export function mountShell(initial) {
     if ((e.ctrlKey || e.metaKey) && t?.startsWith('/circuit/')) { e.preventDefault(); return void carrier.openTab(t); }
     if (st.overlay === 'palette' && t) { st.overlay = null; render(); }
   });
+  // The list's own controls hand what they ask back to the page whole: a menu, a move, a new group, its name as it is typed (pp-list-do).
+  // Enter in the naming field is its form's go, Escape its cancel. A group folded open or shut by hand stays so as the list is drawn again.
+  const listDo = cmd => document.dispatchEvent(new CustomEvent('pp-list-do', { detail: cmd }));
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-pp-list-do]');
+    if (!b || b.disabled || !hosts.sections.contains(b)) return;
+    e.preventDefault(); listDo(JSON.parse(b.dataset.ppListDo));
+  });
+  root.addEventListener('input', e => { const f = e.target.dataset?.ppListForm; if (f) listDo({ form: { [f]: e.target.value } }); });
+  root.addEventListener('keydown', e => {
+    if (!e.target.dataset?.ppListForm || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+    const b = e.target.closest('.pp-list-naming')?.querySelector(e.key === 'Enter' ? '.pp-list-btn-go' : '.pp-list-btn:not(.pp-list-btn-go)');
+    e.preventDefault(); e.stopPropagation();
+    if (b && !b.disabled) listDo(JSON.parse(b.dataset.ppListDo));
+  });
+  root.addEventListener('click', e => {
+    const t = e.target.closest('.pp-list-toggle'), g = t?.closest('[data-pp-list-group]')?.dataset.ppListGroup;
+    if (g) st.folds[g] = !t.parentElement.open;
+  });
   root.addEventListener('toggle', e => { if (e.target.classList?.contains('pp-account')) st.account = e.target.open; }, true);
   root.addEventListener('input', e => { if (e.target.classList.contains('pp-palette-input')) search(e.target.value); });
   root.addEventListener('submit', async e => {
@@ -402,7 +453,7 @@ export function mountShell(initial) {
     page: hosts.page,
     root,
     update(next) { Object.assign(st, Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined))); render(); },
-    // What a place's list holds, as the page read it: { items: [{ id, label, working }], current, said }.
+    // What a place's list holds, as the page read it: { items: [{ id, label, working, menu? }], groups?, current, said }.
     list(next) { st.list = { ...st.list, ...next }; render(); },
     status: say,
     command: run,

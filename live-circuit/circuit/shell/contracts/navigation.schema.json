@@ -335,7 +335,7 @@
       "key",
       "about"
      ],
-     "description": "The person's own list a place keeps in the sections column, where another place keeps its sections: the coding agent's conversations. The shell draws it, the same in both apps; the page reads what is in it from a published read and hands it to the shell (mountShell's list), saying what it read or why it could not. Each item opens at the place's address with its ID. A place has sections, views or a list, never two.",
+     "description": "The person's own list a place keeps in the sections column, where another place keeps its sections: the coding agent's conversations. The shell draws it, the same in both apps; the page reads what is in it from a published read and hands it to the shell (mountShell's list), saying what it read or why it could not. Each item opens at the place's address with its ID; a group the page read (a project) opens at the place's address with its own key and holds its items, and each item carries the menu the page gives it. A place has sections, views or a list, never two.",
      "properties": {
       "label": {
        "$ref": "#/$defs/label",
@@ -376,6 +376,25 @@
       },
       "about": {
        "$ref": "#/$defs/words"
+      },
+      "groups": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph",
+        "key"
+       ],
+       "description": "The groups the page reads beside its items (the coding agent's projects), drawn above them: each folds open on its items, opens its own page at /circuit/<place>?<key>=<id>, and counts what it holds. Its words, its menus and its naming form are what the page hands over (mountShell's list.groups); the shell keeps only their glyph and address key.",
+       "properties": {
+        "glyph": {
+         "$ref": "#/$defs/glyph",
+         "description": "What each group wears."
+        },
+        "key": {
+         "$ref": "#/$defs/name",
+         "description": "The address query that names a group: /circuit/<place>?<key>=<id>."
+        }
+       }
       }
      }
     }

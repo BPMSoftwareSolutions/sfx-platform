@@ -236,7 +236,10 @@ export function apply(S, ev) {
     const turn = { ...(has ?? {}), ...d.turn, lines: has?.lines ?? d.turn.lines ?? [] };
     const turns = has ? S.conv.turns.map((/** @type {any} */ t) => (t.turnId === turn.turnId ? turn : t)) : [...S.conv.turns, turn];
     const pending = S.pending?.command === 'stop-agent-turn' && turn.turnId === S.pending.turnId && turn.state !== 'running' ? null : S.pending;
-    return { ...next, pending, asked: unheld(S.asked, [turn]), conv: { ...S.conv, turns }, seen: { ...S.seen, [turn.turnId]: S.now } };
+    // A status the resumed stream brought is an update the person missed, as a line is: both are counted until the stream is live.
+    const said = !!next.recovering && d.turn.status != null && d.turn.status !== has?.status;
+    const recovering = said ? { ...next.recovering, [turn.turnId]: (next.recovering[turn.turnId] ?? 0) + 1 } : next.recovering;
+    return { ...next, pending, recovering, asked: unheld(S.asked, [turn]), conv: { ...S.conv, turns }, seen: { ...S.seen, [turn.turnId]: S.now } };
   }
   if (ev.event === 'line') {
     const t = S.conv.turns.find((/** @type {any} */ x) => x.turnId === d.turnId);
@@ -328,8 +331,9 @@ export function step(S, c, W) {
     const messageId = String(c.messageId), words = text || s.attach?.name || '';
     const send = messageOf(S, W, messageId, words, as);
     // A message that starts a turn is drawn at once as the person's turn, SideFX working on it; a steer or a follow-up waits in the dock.
+    // A new turn starts the count of updates a resumed stream recovered again; a steer or a follow-up keeps it on the turn it is about.
     const asked = as === 'turn' ? [...S.asked, { messageId, text: words, attach: s.attach?.name ?? null, at: S.now, runId: null, answered: null }] : S.asked;
-    return { S: { ...S, refused: null, recovered: {}, menu: null, asked, pending: { command: send[send.length - 1].command, messageId, text: s.draft, attach: s.attach }, screen: { ...s, draft: '', attach: null, follow: true, anchor: as === 'turn' ? null : s.anchor } }, send };
+    return { S: { ...S, refused: null, recovered: as === 'turn' ? {} : S.recovered, menu: null, asked, pending: { command: send[send.length - 1].command, messageId, text: s.draft, attach: s.attach }, screen: { ...s, draft: '', attach: null, follow: true, anchor: as === 'turn' ? null : s.anchor } }, send };
   }
   if (c.reply) {
     if (busyOf(lastOf(S)) || S.pending) return { S };
