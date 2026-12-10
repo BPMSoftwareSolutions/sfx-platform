@@ -52,12 +52,16 @@ The design gave four steps. Each is done in both apps.
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | this checkout's web image at `1d9af71` with Run analysis's place (uncommitted then), on its own gateway against api-staging, 2026-12-10 12:22Z, signed in with the saved `sfx login` session, palette open, and signed out | 198 hold, 0 do not |
-| Desktop | desktop 0.2.3 from this checkout at `6d23f30`, 2026-12-10 12:29Z, the same session, palette open, and signed out | 198 hold, 0 do not |
+| Web | sidefx-web-staging release `770a30c`, with the coding agent's projects in the list, 2026-12-10 13:40Z, signed in with the saved `sfx login` session, palette open, and signed out | 198 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `22027dc` (another session's API catalogue test uncommitted), 2026-12-10 13:50Z, the same session, palette open, and signed out | 198 hold, 0 do not |
 
-A first desktop recording at 12:26Z found six cells not holding: the signed-out window showed no sign-in sheet on its
-fourth to sixth pages. Opened signed out on their own, in either order, every page showed the sheet, so the recording
-was made again and held.
+A first desktop recording at 13:48Z found twelve cells not holding: the signed-out window drew all six pages signed
+in, with no sign-in sheet, while another session's desktop app ran beside it. Made again at 13:50Z, every cell held.
+A first recording at 12:26Z had found six such cells, on the fourth to sixth pages. Opened signed out on their own, in
+either order, every page showed the sheet, and the recording made again held.
+
+Before the coding agent's projects were drawn in the list, this checkout's web image at `1d9af71`, on its own gateway
+(12:22Z), and the desktop at `6d23f30` (12:29Z) were recorded: 198 of 198 cells held in each.
 
 Before Run analysis, sidefx-web-staging release `8a81d3d` (2026-12-08 20:55Z) and the desktop at `3e3e79a` (20:49Z)
 were recorded: 161 of 161 cells held in each. Before it was deployed, the web app was recorded from this checkout at
