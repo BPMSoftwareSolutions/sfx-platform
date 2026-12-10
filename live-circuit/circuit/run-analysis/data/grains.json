@@ -12,6 +12,7 @@
   ],
   "timeField": "admitted",
   "suggestField": "capability",
+  "digestRuns": "SELECT run_id FROM evidence.run_completion WHERE material_digest = CONVERT(binary(32), @digest, 2) UNION ALL SELECT run_id FROM evidence.run_trace_chunk WHERE content_digest = CONVERT(binary(32), @digest, 2)",
   "grains": {
     "runs": {
       "word": "Runs",
@@ -41,7 +42,7 @@
           "word": "Origin",
           "kind": "text",
           "width": 92,
-          "sql": "q.origin",
+          "sql": null,
           "show": true
         },
         {
@@ -170,27 +171,32 @@
       "sql": {
         "key": "run",
         "idColumn": "run",
+        "unique": [
+          "run"
+        ],
+        "needs": {
+          "requested": "N-01",
+          "origin": "N-01"
+        },
         "select": [
-          "SELECT r.run_id, r.admitted_at, q.origin, p.identifier AS principal, r.capability_id,",
+          "SELECT r.run_id, r.admitted_at, p.identifier AS principal, r.capability_id,",
           "       state, JSON_VALUE(c.run_json, '$.outcome.variant') AS outcome, evidence, elapsed_ms",
           "  FROM evidence.run AS r",
           "  JOIN identity.principal AS p ON p.principal_id = r.principal_id",
-          "  LEFT JOIN evidence.run_request AS q ON q.run_id = r.run_id",
           "  LEFT JOIN evidence.run_completion AS c ON c.run_id = r.run_id",
-          "  LEFT JOIN (SELECT run_id, SUM(record_count) AS records, MAX(received_at) AS last_received, COUNT(*) AS chunks",
-          "               FROM evidence.run_trace_chunk GROUP BY run_id) AS t ON t.run_id = r.run_id",
+          " OUTER APPLY (SELECT SUM(k.record_count) AS records, MAX(k.received_at) AS last_received, COUNT(*) AS chunks",
+          "                FROM evidence.run_trace_chunk AS k WHERE k.run_id = r.run_id) AS t",
           " CROSS APPLY (SELECT CASE WHEN c.run_id IS NOT NULL THEN JSON_VALUE(c.run_json, '$.state')",
           "                          WHEN COALESCE(t.records, 0) <= 1 AND r.admitted_at < DATEADD(MINUTE, -10, @now) THEN N'never'",
           "                          WHEN t.last_received < DATEADD(MINUTE, -10, @now) THEN N'incomplete'",
           "                          ELSE N'active' END AS state,",
-          "                     CASE WHEN c.run_id IS NOT NULL AND t.run_id IS NULL THEN N'archived'",
+          "                     CASE WHEN c.run_id IS NOT NULL AND t.chunks = 0 THEN N'archived'",
           "                          WHEN EXISTS (SELECT 1 FROM evidence.run_capture_issue i WHERE i.run_id = r.run_id) THEN N'gaps'",
           "                          WHEN c.trace_complete = 1 THEN N'whole' ELSE N'arriving' END AS evidence,",
           "                     DATEDIFF_BIG(MILLISECOND, r.admitted_at, TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.endedAt'))) AS elapsed_ms) AS x"
         ],
         "mine": "r.principal_id = @me",
         "times": {
-          "requested": "q.requested_at",
           "started": "TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.startedAt'))",
           "ended": "TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.endedAt'))",
           "observed": "t.last_received",
@@ -299,6 +305,16 @@
       "sql": {
         "key": "request",
         "idColumn": "request",
+        "unique": [
+          "request"
+        ],
+        "reads": [
+          {
+            "object": "evidence.run_request",
+            "type": "U",
+            "need": "N-01"
+          }
+        ],
         "select": [
           "SELECT q.requested_at, q.request_id, q.correlation_id, q.origin, p.identifier AS principal, q.capability_id, q.response, q.refusal_code, q.run_id",
           "  FROM evidence.run_request AS q",
@@ -397,6 +413,17 @@
       "sql": {
         "key": "run",
         "idColumn": "run",
+        "unique": [
+          "run",
+          "attempt"
+        ],
+        "reads": [
+          {
+            "object": "evidence.run_attempt",
+            "type": "U",
+            "need": "N-02"
+          }
+        ],
         "select": [
           "SELECT a.started_at, a.run_id, a.attempt, r.capability_id, a.worker_id, a.state, a.failure_code,",
           "       DATEDIFF_BIG(MILLISECOND, a.started_at, a.ended_at) AS elapsed_ms",
@@ -484,6 +511,10 @@
       "sql": {
         "key": "run",
         "idColumn": "run",
+        "unique": [
+          "run",
+          "cursor"
+        ],
         "select": [
           "SELECT k.event_at, k.run_id, k.cursor_id, r.capability_id AS in_run_of, k.capability_id, k.invoking_cell_id,",
           "       CASE WHEN r.run_id IS NULL THEN 0 ELSE 1 END AS run_row",
@@ -563,6 +594,17 @@
       "sql": {
         "key": "run",
         "idColumn": "run",
+        "unique": [
+          "run",
+          "cursor"
+        ],
+        "reads": [
+          {
+            "object": "evidence.brotli_decompress",
+            "type": "FN",
+            "need": "trace-events"
+          }
+        ],
         "select": [
           "SELECT k.run_id, e.cursor, e.[at], e.kind, e.payload",
           "  FROM evidence.run_trace_chunk AS k",
@@ -632,6 +674,9 @@
       "sql": {
         "key": "session",
         "idColumn": "session",
+        "unique": [
+          "session"
+        ],
         "select": [
           "SELECT s.created_at, s.session_id, p.identifier AS principal, s.last_seen_at,",
           "       (SELECT COUNT(*) FROM evidence.run r WHERE r.session_id = s.session_id) AS runs",
@@ -711,13 +756,36 @@
           "sql": "JSON_VALUE(c.references_json, '$[0]')",
           "show": true,
           "opens": "run"
+        },
+        {
+          "id": "claim",
+          "word": "Claim",
+          "kind": "id",
+          "width": 110,
+          "sql": "c.claim_id",
+          "show": false
         }
       ],
       "sql": {
         "key": "claim",
         "idColumn": "claim",
+        "unique": [
+          "claim"
+        ],
+        "reads": [
+          {
+            "object": "analysis.claim",
+            "type": "U",
+            "need": "N-06"
+          },
+          {
+            "object": "analysis.claim_finding",
+            "type": "U",
+            "need": "N-07"
+          }
+        ],
         "select": [
-          "SELECT c.said_at, c.speaker, c.harness, c.claim_type, COALESCE(f.finding, N'unreviewed') AS finding, c.text, JSON_VALUE(c.references_json, '$[0]') AS about_run",
+          "SELECT c.said_at, c.claim_id, c.speaker, c.harness, c.claim_type, COALESCE(f.finding, N'unreviewed') AS finding, c.text, JSON_VALUE(c.references_json, '$[0]') AS about_run",
           "  FROM analysis.claim AS c",
           "  OUTER APPLY (SELECT TOP 1 finding FROM analysis.claim_finding x WHERE x.claim_id = c.claim_id ORDER BY x.found_at DESC) AS f"
         ],

@@ -7,8 +7,8 @@
     "narrowBelow": 1100
   },
   "zones": {
-    "utc": { "id": "utc", "fixed": 0, "label": "UTC" },
-    "local": { "id": "local", "standard": -300, "daylight": -240, "label": "New York", "rule": "us" }
+    "utc": { "id": "utc", "fixed": 0, "label": "UTC", "sql": "UTC" },
+    "local": { "id": "local", "standard": -300, "daylight": -240, "label": "New York", "rule": "us", "sql": "Eastern Standard Time" }
   },
   "clock": { "step": 0.6, "play": 280, "live": 2.5, "agent": 0.5 },
   "explorer": { "page": 50, "pageSizes": [25, 50, 100, 500], "chartsDays": 14, "densities": ["compact", "comfortable"], "pick": { "weekStart": 0 }, "suggest": { "max": 8, "wait": 150 } },

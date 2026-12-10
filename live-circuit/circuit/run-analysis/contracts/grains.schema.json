@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "What the Run Explorer can list",
-  "description": "The grains the explorer lists (data/grains.json, read by js/runs.js and js/views/explorer.js): runs, requests, attempts, calls, events, sessions and claims. Each has its words, its icon, the columns it can show (with the SQL that yields each), the SQL that lists it, and what it can be grouped by. A grain a database table does not yet back names the need that proposes it.",
+  "description": "The grains the explorer lists (data/grains.json, read by js/runs.js and js/views/explorer.js): runs, requests, attempts, calls, events, sessions and claims. Each has its words, its icon, the columns it can show (with the SQL that yields each), the SQL that lists it, and what it can be grouped by. A grain a database table does not yet back names the need that proposes it. It is also read-run-grain's data in the API capability catalogue: the command lists each grain with this SQL (docs/run-analysis/read-run-grain/form.mjs), so revising it is a republish of that command.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "about", "order", "timeField", "suggestField", "grains"],
@@ -10,6 +10,7 @@
     "about": { "type": "string", "minLength": 1 },
     "order": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+$" }, "description": "The order grains are offered in; each is a key of grains." },
     "suggestField": { "type": "string", "pattern": "^[A-Za-z]+$", "description": "The column whose values the search box suggests as the person types (read-run-grain's suggest member), filtering by those that start with or contain the text; a grain without that column suggests only searching." },
+    "digestRuns": { "type": "string", "minLength": 1, "description": "The runs a searched digest names, as a statement over @digest (64 hex digits): a grain's rows are those whose run it lists." },
     "timeField": { "type": "string", "pattern": "^[a-z]+$", "description": "The time a time filter reads until the person chooses another: one of the explorer's fields (surface.json explorer.fields)." },
     "grains": {
       "type": "object", "minProperties": 1,
@@ -43,6 +44,20 @@
             "properties": {
               "key": { "enum": ["run", "request", "session", "claim"], "description": "What a row opens." },
               "idColumn": { "type": "string", "minLength": 1, "description": "The column holding that identity." },
+              "unique": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The columns whose values together tell one row from every other: the last key a page continues after, and a row's key (joined by a colon where there are several)." },
+              "reads": {
+                "type": "array",
+                "description": "The objects of the identity database its SQL reads that a need makes, each with that need: until the database holds one, read-run-grain answers the grain as not held, with its need.",
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["object", "type", "need"],
+                  "properties": {
+                    "object": { "type": "string", "pattern": "^[a-z_]+\.[a-z_]+$" },
+                    "type": { "enum": ["U", "V", "P", "FN", "IF", "TF"], "description": "The object's type, as sys.objects names it." },
+                    "need": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "needs": { "type": "object", "propertyNames": { "pattern": "^[a-zA-Z]+$" }, "additionalProperties": { "type": "string", "minLength": 1 }, "description": "The time fields and columns it names whose store a need makes: a query that filters, sorts, groups or places time by one is answered as not held, with that need." },
               "select": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "The statement's lines." },
               "mine": { "type": "string", "minLength": 1, "description": "The condition that keeps only what the signed-in person started." },
               "times": { "type": "object", "propertyNames": { "pattern": "^[a-z]+$" }, "additionalProperties": { "type": "string", "minLength": 1 }, "description": "The expressions the time filter can use." },

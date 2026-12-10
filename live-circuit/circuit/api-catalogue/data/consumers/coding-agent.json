@@ -478,7 +478,7 @@
      "input": {
       "digest": "sha256:d96155d3b9e57e164f6d7918544fa4db22faafc1fcf0c79681e8c385cdc63a4e"
      },
-     "outcome": "NOT_FOUND"
+     "outcome": "RETURNED"
     }
    ]
   },

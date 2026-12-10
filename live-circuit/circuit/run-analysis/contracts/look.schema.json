@@ -45,7 +45,8 @@
           "fixed": { "type": "number", "description": "A fixed offset from UTC in minutes." },
           "standard": { "type": "number", "description": "Offset in minutes in standard time." },
           "daylight": { "type": "number", "description": "Offset in minutes in daylight time." },
-          "rule": { "type": "string", "description": "The daylight rule the zone follows." }
+          "rule": { "type": "string", "description": "The daylight rule the zone follows." },
+          "sql": { "type": "string", "minLength": 1, "description": "The zone's name on the database's clock (AT TIME ZONE), where read-run-grain places hours, weekdays and days." }
         }
       }
     },
