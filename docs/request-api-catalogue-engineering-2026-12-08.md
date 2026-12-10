@@ -384,6 +384,29 @@ What the page does until each is published:
 - Plan, Apply and Run the load test admit their command on the click. A code the page counts as not published says
   so, nothing ran, and the change stays staged. A tier with no setting changed sends nothing.
 
+### 7. Foundations in a generation (added 2026-12-10)
+
+The design's revision that adds the integration plan of 2026-12-10 (“API catalogue maintenance in sfx-platform: the integration
+plan”) lets a consumer's need be made as a foundation: an addition to a contract the catalogue publishes (the scenario circuit, SEJ,
+the reading profiles, the runtime or OV3's turn), with its fixtures. A generation's manifest names the foundations it publishes,
+each by its ID and by the SHA-256 of its addition. Activating the generation runs every foundation's fixtures, on every kernel where
+its contract is one the kernels evaluate.
+
+What is asked:
+
+- `publish-host-capabilities` takes foundations in a publication, and writes `foundations` in every manifest it makes, an empty list when there are none, so a reader can tell that it publishes them;
+- `verify-capability-evolution` runs each foundation's fixtures on each kernel, and its receipt carries each kernel's observation.
+
+What the page does until then:
+
+- The publisher carries foundations once the active manifest from `GET /sfx/v1/host-catalog/active` has a `foundations`
+  member. Then Publish sends the staged foundations in the publication, each with its ID, contract, addition, fixtures and
+  digest, beside the commands, and checks the receipt against them as it does for commands.
+- Until then, staged foundations wait in Changes, each saying the publisher does not publish foundations yet. Publish publishes
+  the commands and leaves the foundations staged, and a change set of foundations alone keeps Publish disabled, saying so.
+- The generation lens's foundations tile draws each kernel's observation from `verify-capability-evolution`'s newest
+  receipt, and *Not read yet* until a receipt carries one.
+
 ## Where the design was resolved
 
 The design named some steps with capabilities that are already the estate's, or that do another thing. The

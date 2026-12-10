@@ -8,6 +8,12 @@
    "tools": "data/mcp/catalogue.json"
   }
  },
+ "languages": {
+  "path": "agent/data/languages.json",
+  "uses": [
+   "json"
+  ]
+ },
  "kinds": {
   "command": {
    "label": "Command",
@@ -33,6 +39,22 @@
   "ontology": {
    "word": "Ontology",
    "glyph": "domain"
+  },
+  "cloud": {
+   "word": "Google Cloud",
+   "glyph": "cloud"
+  },
+  "agent": {
+   "word": "Agent conversations",
+   "glyph": "chat"
+  },
+  "authoring": {
+   "word": "Authoring",
+   "glyph": "compose"
+  },
+  "code": {
+   "word": "Code into circuits",
+   "glyph": "braces"
   }
  },
  "callers": {
@@ -508,6 +530,8 @@
     "plan-infrastructure-change",
     "apply-infrastructure-change",
     "read-infrastructure-state",
+    "read-gcp-sku-prices",
+    "estimate-gcp-cost",
     "read-gcp-cost",
     "run-declared-load-test",
     "read-service-levels",
@@ -533,6 +557,25 @@
    ],
    "reads": [
     "read-infrastructure-configuration"
+   ]
+  },
+  "estimate": {
+   "word": "Estimate",
+   "glyph": "receipt",
+   "within": "gcp",
+   "tone": "teal",
+   "kind": "estimate",
+   "about": "What Google Cloud would cost a month, beside what it costs today: start from what runs now, the staged changes or a stage of the roadmap, change any setting, choose the peak and its hours, a request’s cost and a commitment, and every line of the bill is priced for both.",
+   "capabilities": [
+    "read-gcp-platform",
+    "estimate-gcp-cost",
+    "read-gcp-sku-prices",
+    "read-gcp-cost",
+    "plan-gke-workload",
+    "plan-infrastructure-change"
+   ],
+   "reads": [
+    "read-gcp-platform"
    ]
   },
   "credentials": {

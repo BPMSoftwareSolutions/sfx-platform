@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "How a statement about runs is checked",
+  "description": "How a model's statement about runs is split into propositions and checked (data/claims.json, read by js/views/claim.js). 'split' lists the patterns that recognise each kind of proposition; 'causal' recognises a cause; 'types' names each kind and which lines of inquiry apply to it; 'lines' defines each line of inquiry: what it looks for, which tables it reads and the query it runs; 'precedence' orders the findings a statement can end with; 'groupings' lists what a month of claims can be grouped by.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "split", "causal", "types", "lines", "precedence", "groupings"],
+  "properties": {
+    "$schema": { "const": "../contracts/claims.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "split": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["type", "match"],
+        "properties": {
+          "type": { "enum": ["never-reached", "blocked", "timed-out", "succeeded", "causal"] },
+          "match": { "type": "string", "minLength": 1, "description": "A regular expression, case ignored." }
+        }
+      }
+    },
+    "causal": { "type": "string", "minLength": 1, "description": "A regular expression that marks a statement of cause." },
+    "types": {
+      "type": "object", "additionalProperties": false,
+      "required": ["never-reached", "blocked", "timed-out", "succeeded", "causal"],
+      "properties": {
+        "never-reached": { "$ref": "#/$defs/type" }, "blocked": { "$ref": "#/$defs/type" }, "timed-out": { "$ref": "#/$defs/type" },
+        "succeeded": { "$ref": "#/$defs/type" }, "causal": { "$ref": "#/$defs/type" }
+      }
+    },
+    "lines": {
+      "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
+      "description": "The lines of inquiry, keyed by id.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["word", "glyph", "mechanism", "sources", "predicate"],
+        "properties": {
+          "word": { "type": "string", "minLength": 1 },
+          "glyph": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+          "mechanism": { "type": "string", "minLength": 1, "description": "How the thing happens, in plain words." },
+          "sources": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" }, "description": "The schema-qualified tables it reads." },
+          "predicate": { "type": "string", "minLength": 1, "description": "The query that finds it, or a comment saying there is none." }
+        }
+      }
+    },
+    "precedence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["supported", "conflicting", "unresolved", "contradicted"] }, "description": "The findings in the order that wins when a statement has several." },
+    "groupings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["speaker", "harness", "version", "capability", "type"] } }
+  },
+  "$defs": {
+    "type": {
+      "type": "object", "additionalProperties": false, "required": ["word", "lines"],
+      "properties": {
+        "word": { "type": "string", "minLength": 1 },
+        "lines": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "description": "The ids of the lines of inquiry that apply, in order." }
+      }
+    }
+  }
+}

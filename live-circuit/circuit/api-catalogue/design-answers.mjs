@@ -7,7 +7,8 @@
 // One translation is the design's own, not the contract's: its record keeps the first sixteen hex characters of each digest. An answer
 // carries the whole SHA-256, so a digest the object is installed at now is given whole, and any other is the sixteen padded with zeros
 // (a digest no object holds, as the design's sixteen are).
-import { engineeringParts, objectLoaded, routeOf, runByOf } from './js/engineering-of.js';
+import { neededOf } from './js/model.js';
+import { engineeringParts, objectLoaded, pricesOf, pricesPathOf, routeOf, runByOf } from './js/engineering-of.js';
 
 /** @param {any} A the API catalogue's documents @param {any} design the design's bundle */
 export function designAnswers(A, design) {
@@ -40,6 +41,13 @@ export function designAnswers(A, design) {
   // the answer's contract and when it was read in their place.
   const { $schema: _ps, about: _pa, ...platform } = design.platform;
   answers[routeOf(A, 'read-gcp-platform')] = ok({ contractId: 'gcp-platform.v1', readAt: at, ...platform });
+  // Google's prices, as read-gcp-sku-prices answers them for the platform's region and the bill's services: each price the design's bill
+  // gives a SKU, at the price the design declares, in effect when it was read.
+  const asked = /** @type {any} */ (answers[routeOf(A, 'read-gcp-platform')].body);
+  answers[pricesPathOf(A, asked)] = ok({
+    contractId: 'read-gcp-sku-prices-result.v1', readAt: at, region: asked.cluster.region, currency: A.scale.bill.reads.currency,
+    skus: Object.values(design.scale.bill.prices).filter((/** @type {any} */ p) => p.sku).map((/** @type {any} */ p) => ({ service: p.sku.service, sku: p.sku.word, unit: p.unit, price: p.value, effective: at })),
+  });
   // Each object the design keeps whole, as read-estate-sql-object answers it.
   /** @type {Record<string, any>} */
   const objects = {};
@@ -71,6 +79,9 @@ export function designD(A, W, design) {
     ...rest, kinds: A.kinds, checks: A.checks, surface: A.surface, look: A.look, commands: A.commands, scale: A.scale, art: A.art,
     engine: { ...design.engine, kinds: W.kinds, look: W.look, surface: W.surface, checks: W.checks },
     ...engineeringParts(A, answers, { sources, runBy }),
-    needed: A.commands.commands.filter((/** @type {any} */ c) => c.status !== 'exists').map((/** @type {any} */ c) => c.id),
+    // The platform's own consumers and the profiles code is drawn in; Google's prices as the estimate reads them once it is served.
+    consumers: A.consumers, languages: A.languages,
+    prices: pricesOf(A, answers[pricesPathOf(A, answers[routeOf(A, 'read-gcp-platform')].body)]),
+    needed: neededOf(A),
   };
 }

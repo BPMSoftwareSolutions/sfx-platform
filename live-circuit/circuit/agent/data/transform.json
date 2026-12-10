@@ -1,0 +1,888 @@
+{
+ "$schema": "contracts/transform.schema.json",
+ "adopted": "b7a9d7ba",
+ "about": "What holds whatever the language and whatever the file: every kind of construct and the part of a circuit it becomes, every way code is entered and the circuit it makes, the rounding modes as whole-number SEJ, how a reading becomes a rule, what each effect code can have means for a capability standing in for it, and how code already in a codebase becomes capabilities and is replaced by them. A language or a framework adds rules (the mapping authorities); nothing here names one.",
+ "kinds": {
+  "entry": {
+   "becomes": [
+    "capability"
+   ],
+   "says": "Where the code is entered (a route, a schedule, a member two or more entries share) becomes a circuit of its own."
+  },
+  "signature": {
+   "becomes": [
+    "given"
+   ],
+   "says": "A function's or method's parameters become the circuit's input."
+  },
+  "parameter": {
+   "becomes": [
+    "field",
+    "operation"
+   ],
+   "says": "Each parameter becomes a field of the same name and type, with the pattern or required mark the code puts on it; a connection or a client handed in becomes the call it makes."
+  },
+  "default": {
+   "becomes": [
+    "field",
+    "operation"
+   ],
+   "says": "A value the code supplies when the caller doesn't becomes the field's default; one supplied inside the work (a ?? b) becomes the step's own default, written as SEJ."
+  },
+  "config": {
+   "becomes": [
+    "field",
+    "operation",
+    "provider",
+    "capability"
+   ],
+   "says": "A setting the code reads becomes a field with the setting's value as its default, or what a step composes for its provider, or the time a scheduled circuit runs; a connection's address and password stay the platform's."
+  },
+  "constant": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A constant becomes a literal in the SEJ, a fraction as whole basis points."
+  },
+  "guard": {
+   "becomes": [
+    "field",
+    "operation"
+   ],
+   "says": "A test before the work becomes the field's own pattern where it tests one value, else a condition the step that tests it writes as SEJ."
+  },
+  "call": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A call outside the code becomes a step bound to what does it: a capability in the catalogue, another circuit of the group, or one the catalogue doesn't have yet, recorded as a need."
+  },
+  "shared": {
+   "becomes": [
+    "capability",
+    "operation"
+   ],
+   "says": "A member two or more entries reach becomes one capability; every circuit that reaches it binds it by reference, at a pinned revision, and never copies it."
+  },
+  "transaction": {
+   "becomes": [
+    "event"
+   ],
+   "says": "Work the code does as one unit becomes the steps it spans; running them as one unit is the platform's (need steps-as-one-unit)."
+  },
+  "prompt": {
+   "becomes": [
+    "model"
+   ],
+   "says": "What the code asks a model becomes the model role's instructions."
+  },
+  "schema": {
+   "becomes": [
+    "operation",
+    "model"
+   ],
+   "says": "A shape the code reads or asks for becomes what a step reads, or the schema a model answers under."
+  },
+  "secret": {
+   "becomes": [
+    "operation",
+    "provider"
+   ],
+   "says": "A secret becomes the credential reference the provider resolves; its value never enters the circuit."
+  },
+  "catch": {
+   "becomes": [
+    "operation",
+    "variant",
+    "then"
+   ],
+   "says": "What the code does when a call fails becomes the outcome that call's failure selects; a handler that answers an error with its own status becomes the outcome of the same name."
+  },
+  "branch": {
+   "becomes": [
+    "operation",
+    "variant"
+   ],
+   "says": "A branch that ends the work becomes an outcome; one that skips an item becomes a filter."
+  },
+  "loop": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A loop over items becomes map and filter over them in one step's SEJ."
+  },
+  "condition": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A test becomes greater-than or equals in SEJ: x < n is greater-than(n, x), x >= n is greater-than(x, n - 1), a test that ignores case compares lower-cased words."
+  },
+  "lookup": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A member read by name becomes the path to it in the answer it is read from."
+  },
+  "arithmetic": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "Arithmetic becomes add, subtract, multiply and divide on whole numbers: money in cents, rates in basis points."
+  },
+  "rounding": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "Rounding becomes the SEJ of its mode (rounding), over whole numbers."
+  },
+  "fraction": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "Arithmetic with a fraction, the larger of two numbers, or a number written to so many places becomes SEJ's fraction operators (fraction-add, fraction-divide, max, fixed), each answering as a double does."
+  },
+  "text": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "Text worked out of text (a pattern replaced, a part taken, a value written as text, a number read from text, a text encoded for an address or a query written) becomes SEJ's text operators."
+  },
+  "time": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A time read from its text becomes instant, its fraction kept as the code keeps it."
+  },
+  "order": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A sort becomes sort, by the key the code compares, largest first where the code puts it first."
+  },
+  "fold": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A loop that carries a value from one item to the next becomes fold; one that runs until a condition becomes iterate."
+  },
+  "reuse": {
+   "becomes": [
+    "operation"
+   ],
+   "says": "A call of a member a capability stands in for, made inside a loop, becomes the capability operator: that capability's answer at the revision pinned, by reference, never its work written again."
+  },
+  "return": {
+   "becomes": [
+    "then",
+    "variant",
+    "operation"
+   ],
+   "says": "What the code returns becomes the result: its status or decision the outcome, the rest what the result carries. What a function inside the work returns (a callback handed to a filter or a map) becomes the value its step yields."
+  },
+  "raise": {
+   "becomes": [
+    "field",
+    "variant"
+   ],
+   "says": "An error the code raises becomes an admission refusal where a field's own rule catches it, else the outcome its code names."
+  }
+ },
+ "triggers": {
+  "route": {
+   "word": "Route",
+   "glyph": "route",
+   "input": "The request's body or query parameters, each a field.",
+   "admitted": "A request admits a run; its answer is the circuit's result, a refusal its outcome's status."
+  },
+  "schedule": {
+   "word": "Schedule",
+   "glyph": "clock",
+   "input": "The settings the scheduled work reads, each a field with its setting's value as the default.",
+   "admitted": "The schedule admits a run at its time, in its zone.",
+   "needs": [
+    "schedule-trigger"
+   ]
+  },
+  "shared": {
+   "word": "Shared",
+   "glyph": "hexagons",
+   "input": "What its callers pass it.",
+   "admitted": "Each circuit that reaches it invokes it, and its run nests in theirs."
+  },
+  "function": {
+   "word": "Function",
+   "glyph": "braces",
+   "input": "The function's parameters.",
+   "admitted": "A person or another circuit admits a run with its input."
+  },
+  "reused": {
+   "word": "Reused",
+   "glyph": "relations",
+   "input": "Its parameters, each a field of the same name.",
+   "admitted": "Each module that called it calls the capability in its place, from its pinned revision, where it runs."
+  }
+ },
+ "rounding": {
+  "half-even": {
+   "word": "Half to even",
+   "says": "A half goes to the even neighbour: 46.225 is 46.22, 46.235 is 46.24.",
+   "sej": {
+    "op": "let",
+    "bindings": {
+     "n": {
+      "hole": "n"
+     },
+     "q": {
+      "op": "divide",
+      "left": {
+       "op": "path",
+       "from": "n",
+       "path": ""
+      },
+      "right": {
+       "hole": "d"
+      }
+     },
+     "twice": {
+      "op": "multiply",
+      "left": {
+       "op": "modulo",
+       "left": {
+        "op": "path",
+        "from": "n",
+        "path": ""
+       },
+       "right": {
+        "hole": "d"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     }
+    },
+    "value": {
+     "op": "if",
+     "when": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "from": "twice",
+       "path": ""
+      },
+      "right": {
+       "hole": "d"
+      }
+     },
+     "then": {
+      "op": "add",
+      "left": {
+       "op": "path",
+       "from": "q",
+       "path": ""
+      },
+      "right": {
+       "op": "literal",
+       "value": 1
+      }
+     },
+     "else": {
+      "op": "if",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "from": "twice",
+        "path": ""
+       },
+       "right": {
+        "hole": "d"
+       }
+      },
+      "then": {
+       "op": "add",
+       "left": {
+        "op": "path",
+        "from": "q",
+        "path": ""
+       },
+       "right": {
+        "op": "modulo",
+        "left": {
+         "op": "path",
+         "from": "q",
+         "path": ""
+        },
+        "right": {
+         "op": "literal",
+         "value": 2
+        }
+       }
+      },
+      "else": {
+       "op": "path",
+       "from": "q",
+       "path": ""
+      }
+     }
+    }
+   }
+  },
+  "half-up": {
+   "word": "Half up",
+   "says": "A half goes up: 46.225 is 46.23.",
+   "sej": {
+    "op": "divide",
+    "left": {
+     "op": "add",
+     "left": {
+      "op": "multiply",
+      "left": {
+       "hole": "n"
+      },
+      "right": {
+       "op": "literal",
+       "value": 2
+      }
+     },
+     "right": {
+      "hole": "d"
+     }
+    },
+    "right": {
+     "op": "multiply",
+     "left": {
+      "hole": "d"
+     },
+     "right": {
+      "op": "literal",
+      "value": 2
+     }
+    }
+   }
+  },
+  "ceiling": {
+   "word": "Up to a whole one",
+   "says": "Any part goes up to the next whole: 8.25 cases is 9.",
+   "sej": {
+    "op": "divide",
+    "left": {
+     "op": "add",
+     "left": {
+      "hole": "n"
+     },
+     "right": {
+      "op": "subtract",
+      "left": {
+       "hole": "d"
+      },
+      "right": {
+       "op": "literal",
+       "value": 1
+      }
+     }
+    },
+    "right": {
+     "hole": "d"
+    }
+   }
+  },
+  "floor": {
+   "word": "Down",
+   "says": "Any part is dropped: 8.75 is 8.",
+   "sej": {
+    "op": "divide",
+    "left": {
+     "hole": "n"
+    },
+    "right": {
+     "hole": "d"
+    }
+   }
+  }
+ },
+ "ratchet": [
+  "A reader applies the rules of every profile that applies to the files: the language's by extension, a framework's by what the build declares.",
+  "A construct a rule recognizes is read by that rule, the same way every time. One no rule recognizes is read by the model, and the reading says so.",
+  "Every reading is checked by running the code and the circuit on the same examples, the code's own tests first.",
+  "Where they differ, the reading is mended until they agree; where the model read it, that agreed reading becomes a rule of the profile, with the example that proved it.",
+  "The next repository is read with the profile's newer revision, so the same construct is read by rule, and the model is asked less each time."
+ ],
+ "model": [
+  "Choose among the catalogue's capabilities where two or more could do a call, and say what each lacks.",
+  "Name the circuits, their steps and their outcomes, and write what each does in a sentence.",
+  "Read a construct no rule recognizes yet, and say it was read that way, until the examples prove it."
+ ],
+ "effects": {
+  "draws": {
+   "word": "Draws the page",
+   "glyph": "canvas",
+   "stays": "code",
+   "carries": true,
+   "says": "It changes what the person sees. The page stays code: it is what calls the capabilities."
+  },
+  "network": {
+   "word": "Calls over the network",
+   "glyph": "network",
+   "stays": "code",
+   "carries": true,
+   "says": "A read or a send is the platform's to make. Where the catalogue has the read, it is bound by reference; the code that makes the call stays."
+  },
+  "storage": {
+   "word": "Keeps what it read",
+   "glyph": "archive",
+   "stays": "code",
+   "carries": true,
+   "says": "What the browser keeps between visits is the page's."
+  },
+  "clock": {
+   "word": "Reads the clock",
+   "glyph": "clock",
+   "stays": "code",
+   "carries": true,
+   "says": "A capability is handed the time, never reads it. The clock is never made a capability."
+  },
+  "timer": {
+   "word": "Waits or repeats",
+   "glyph": "stopwatch",
+   "stays": "code",
+   "carries": true,
+   "says": "A timer is the page's. It is never made a capability."
+  },
+  "chance": {
+   "word": "Draws a random number",
+   "glyph": "uncertain",
+   "stays": "code",
+   "carries": true,
+   "says": "A capability answers the same for the same input."
+  },
+  "browser": {
+   "word": "Reads the browser",
+   "glyph": "globe",
+   "stays": "code",
+   "carries": true,
+   "says": "The address, the history and the window are the page's."
+  },
+  "state": {
+   "word": "Changes what it is given or keeps",
+   "glyph": "history",
+   "stays": "code",
+   "carries": true,
+   "says": "A capability answers from its input alone and changes nothing: not what it is given, not anything kept between calls."
+  },
+  "callback": {
+   "word": "Is handed a function",
+   "glyph": "plug",
+   "stays": "code",
+   "carries": false,
+   "says": "A function can't be sent to a capability, only data."
+  },
+  "collection": {
+   "word": "Takes a map or a set",
+   "glyph": "cluster",
+   "stays": "code",
+   "carries": "handed",
+   "says": "What it is handed holds a map or a set, which isn't data a capability can take; one built and dropped inside the member is. A member that hands its own parameter on to one is handed it too."
+  },
+  "answers-map": {
+   "word": "Answers a map or a set",
+   "glyph": "nest",
+   "stays": "code",
+   "carries": "answer",
+   "says": "What it answers holds a map or a set, which isn't data a capability can give. A member that keeps the whole of its answer, bound to a name or spread into its own, answers one too; one that reads a part of it doesn't."
+  },
+  "promise": {
+   "word": "Answers later",
+   "glyph": "hourglass",
+   "stays": "code",
+   "carries": false,
+   "says": "It answers a promise, the page's way of waiting."
+  },
+  "text": {
+   "word": "Text from text",
+   "glyph": "pilcrow",
+   "stays": "sej",
+   "carries": true,
+   "needs": [
+    "sej-text-time-order"
+   ],
+   "operators": [
+    "replace",
+    "slice",
+    "to-text",
+    "to-number",
+    "encode-uri-component",
+    "form-encode",
+    "matches-all"
+   ],
+   "says": "Replacing a pattern, taking part of a text, encoding it for an address or reading a number from it. SEJ says it with its text operators."
+  },
+  "time": {
+   "word": "Reads a time from text",
+   "glyph": "calendar",
+   "stays": "sej",
+   "carries": true,
+   "needs": [
+    "sej-text-time-order"
+   ],
+   "operators": [
+    "instant"
+   ],
+   "says": "An instant read from its text. SEJ says it with instant."
+  },
+  "order": {
+   "word": "Sorts",
+   "glyph": "arrange",
+   "stays": "sej",
+   "carries": true,
+   "needs": [
+    "sej-text-time-order"
+   ],
+   "operators": [
+    "sort"
+   ],
+   "says": "A list sorted by a key. SEJ says it with sort."
+  },
+  "fold": {
+   "word": "Folds or loops until",
+   "glyph": "loop",
+   "stays": "sej",
+   "carries": true,
+   "needs": [
+    "sej-text-time-order"
+   ],
+   "operators": [
+    "fold",
+    "iterate"
+   ],
+   "says": "A list folded into one value, or a value worked on until a condition holds. SEJ says it with fold and iterate."
+  },
+  "fraction": {
+   "word": "Works with fractions",
+   "glyph": "calc",
+   "stays": "sej",
+   "carries": true,
+   "needs": [
+    "sej-text-time-order"
+   ],
+   "operators": [
+    "fraction-add",
+    "fraction-subtract",
+    "fraction-multiply",
+    "fraction-divide",
+    "fixed",
+    "max"
+   ],
+   "says": "Arithmetic with a fraction, and a number written to so many places. SEJ says it with its fraction operators."
+  }
+ },
+ "verdicts": {
+  "capability": {
+   "word": "Becomes a capability",
+   "glyph": "hexagons",
+   "says": "Nothing it does keeps it code, it takes and gives data, and another module calls it: one capability every caller binds."
+  },
+  "could": {
+   "word": "Could be one",
+   "glyph": "cube",
+   "says": "It could become a capability, but only its own module calls it. It stays code until something else needs it."
+  },
+  "code": {
+   "word": "Stays code",
+   "glyph": "braces",
+   "says": "It draws, calls out, keeps state or reads the clock, or what it takes or answers isn't data. It stays code, and calls the capabilities."
+  }
+ },
+ "extract": [
+  "Read every file the code you start from imports, and every file those import: the whole graph, never one file alone.",
+  "Read each member's effects by rule (drawing, the network, storage, the clock, timers, chance, the browser, state), and carry what a member calls to it.",
+  "A member that draws, calls out, keeps state or reads the clock stays code. The clock, a timer or the page is never made a capability: what stays code is what calls the capabilities.",
+  "A member that takes and gives data, with no effect, becomes a capability where another module calls it. A module isn't a capability; a member is.",
+  "A call is bound only to a capability that exists, in the catalogue or made from code that was read. One with nothing behind it is never declared.",
+  "Each capability is checked against the member it stands in for, on the codebase's own tests and examples, before anything is replaced.",
+  "The member's body becomes a call of the capability, its revision pinned as data beside the code; its signature stays, so nothing that calls it changes.",
+  "The codebase's own tests run again on the replaced code, and the change goes to the repository it came from, never anywhere else."
+ ],
+ "operators": {
+  "about": "The SEJ operators this design declares beyond the kernels' own, which the circuits made from code use where the code works out text, times, orderings, folds or fractions. Each answers as JavaScript answers the same work, so a circuit and the function it stands in for agree. Every kernel answers them once the need sej-text-time-order is served.",
+  "needs": [
+   "sej-text-time-order"
+  ],
+  "list": [
+   {
+    "op": "replace",
+    "effect": "text",
+    "word": "Replace",
+    "says": "The text with what find or pattern names replaced by with: the first, or every one where all is true.",
+    "operands": {
+     "value": "the text",
+     "find": "plain text to find (an expression)",
+     "pattern": "a regular expression to find (a string)",
+     "with": "what replaces it (an expression)",
+     "all": "every one, not only the first (true or false)"
+    },
+    "required": [
+     "value",
+     "with"
+    ],
+    "oneOf": [
+     [
+      "find"
+     ],
+     [
+      "pattern"
+     ]
+    ]
+   },
+   {
+    "op": "slice",
+    "effect": "text",
+    "word": "Part of",
+    "says": "Part of a text or a list, from one place up to another, as slice takes it.",
+    "operands": {
+     "value": "the text or the list",
+     "from": "where it starts",
+     "to": "where it stops, left out for the end"
+    },
+    "required": [
+     "value",
+     "from"
+    ]
+   },
+   {
+    "op": "to-text",
+    "effect": "text",
+    "word": "As text",
+    "says": "A value written as text, as String writes it.",
+    "operands": {
+     "value": "a value that is not a list or an object"
+    },
+    "required": [
+     "value"
+    ]
+   },
+   {
+    "op": "to-number",
+    "effect": "text",
+    "word": "As a number",
+    "says": "A value read as a number, as Number reads it; nothing where it is not one.",
+    "operands": {
+     "value": "a value that is not a list or an object"
+    },
+    "required": [
+     "value"
+    ]
+   },
+   {
+    "op": "encode-uri-component",
+    "effect": "text",
+    "word": "Encoded for an address",
+    "says": "A text encoded as one part of an address, as encodeURIComponent does.",
+    "operands": {
+     "value": "the text"
+    },
+    "required": [
+     "value"
+    ]
+   },
+   {
+    "op": "form-encode",
+    "effect": "text",
+    "word": "Form-encoded",
+    "says": "An object's members, in the order it gives them, written as an address's query, as URLSearchParams writes it; without leaves out the names listed.",
+    "operands": {
+     "value": "the object",
+     "without": "the names left out (an expression)"
+    },
+    "required": [
+     "value"
+    ]
+   },
+   {
+    "op": "matches-all",
+    "effect": "text",
+    "word": "Every match",
+    "says": "Every match of a pattern in a text, each with what its groups took.",
+    "operands": {
+     "value": "the text",
+     "pattern": "a regular expression (a string)"
+    },
+    "required": [
+     "value",
+     "pattern"
+    ]
+   },
+   {
+    "op": "instant",
+    "effect": "time",
+    "word": "An instant",
+    "says": "An ISO 8601 time read from its text as milliseconds since 1970: with a zone, its fraction kept to every digit; or, with digits, its fraction kept to that many and a time with no zone read as UTC. Nothing where it is not a time.",
+    "operands": {
+     "value": "the text",
+     "digits": "how many digits of the fraction it keeps (a number)"
+    },
+    "required": [
+     "value"
+    ]
+   },
+   {
+    "op": "sort",
+    "effect": "order",
+    "word": "Sorted",
+    "says": "A list sorted by a key worked out of each item, keeping the order of items whose keys are the same; nothing sorts below every value.",
+    "operands": {
+     "from": "the list",
+     "as": "the name each item is bound to",
+     "by": "the key (an expression)",
+     "descending": "largest first (true or false)"
+    },
+    "required": [
+     "from",
+     "as",
+     "by"
+    ]
+   },
+   {
+    "op": "fold",
+    "effect": "fold",
+    "word": "Folded",
+    "says": "A list folded into one value: initial, then value worked out for each item in turn with what came before bound to into.",
+    "operands": {
+     "from": "the list",
+     "as": "the name each item is bound to",
+     "into": "the name what came before is bound to",
+     "initial": "where it starts (an expression)",
+     "value": "the next value (an expression)"
+    },
+    "required": [
+     "from",
+     "as",
+     "into",
+     "initial",
+     "value"
+    ]
+   },
+   {
+    "op": "iterate",
+    "effect": "fold",
+    "word": "Until",
+    "says": "A value worked on again while a condition holds: initial, then value with the last bound to as, until while is false.",
+    "operands": {
+     "initial": "where it starts (an expression)",
+     "as": "the name the last value is bound to",
+     "while": "the condition (an expression)",
+     "value": "the next value (an expression)"
+    },
+    "required": [
+     "initial",
+     "as",
+     "while",
+     "value"
+    ]
+   },
+   {
+    "op": "fraction-add",
+    "effect": "fraction",
+    "word": "Plus",
+    "says": "Two numbers added, fractions kept, as a double adds them.",
+    "operands": {
+     "left": "a number",
+     "right": "a number"
+    },
+    "required": [
+     "left",
+     "right"
+    ]
+   },
+   {
+    "op": "fraction-subtract",
+    "effect": "fraction",
+    "word": "Minus",
+    "says": "One number less another, fractions kept, as a double subtracts.",
+    "operands": {
+     "left": "a number",
+     "right": "a number"
+    },
+    "required": [
+     "left",
+     "right"
+    ]
+   },
+   {
+    "op": "fraction-multiply",
+    "effect": "fraction",
+    "word": "Times",
+    "says": "Two numbers multiplied, fractions kept, as a double multiplies.",
+    "operands": {
+     "left": "a number",
+     "right": "a number"
+    },
+    "required": [
+     "left",
+     "right"
+    ]
+   },
+   {
+    "op": "fraction-divide",
+    "effect": "fraction",
+    "word": "Divided by",
+    "says": "One number divided by another, fractions kept, as a double divides; refused for zero.",
+    "operands": {
+     "left": "a number",
+     "right": "a number, never zero"
+    },
+    "required": [
+     "left",
+     "right"
+    ]
+   },
+   {
+    "op": "fixed",
+    "effect": "fraction",
+    "word": "To so many places",
+    "says": "A number written with so many digits after the point, as toFixed writes it.",
+    "operands": {
+     "value": "the number",
+     "digits": "how many digits (a number)"
+    },
+    "required": [
+     "value",
+     "digits"
+    ]
+   },
+   {
+    "op": "max",
+    "effect": "fraction",
+    "word": "The larger",
+    "says": "The larger of two numbers.",
+    "operands": {
+     "left": "a number",
+     "right": "a number"
+    },
+    "required": [
+     "left",
+     "right"
+    ]
+   },
+   {
+    "op": "capability",
+    "effect": "fold",
+    "word": "A capability",
+    "says": "Another capability's answer on a value, at the revision pinned: one with no provider, called from inside an expression by reference (a call the code makes for each item of a list), never its work written again.",
+    "operands": {
+     "id": "the capability (a string)",
+     "revision": "its revision (a number)",
+     "value": "its input (an expression)",
+     "carry": "what of its answer is taken (a string)"
+    },
+    "required": [
+     "id",
+     "revision",
+     "value",
+     "carry"
+    ]
+   }
+  ]
+ }
+}

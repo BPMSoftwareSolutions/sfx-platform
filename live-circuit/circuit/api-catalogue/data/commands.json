@@ -307,6 +307,33 @@
    "why": "Each tier is priced by the strategy until it answers."
   },
   {
+   "id": "estimate-gcp-cost",
+   "kind": "served",
+   "status": "need",
+   "owner": "catalogue",
+   "glyph": "difference",
+   "does": "Prices a configuration of the platform line by line with the Cloud Billing Catalog’s prices for its region: each product on the bill, at rest and for the hours a day at a declared load, with any committed use discount; answers each line’s terms, the price of each and the SKU it was read from, beside today’s configuration priced the same way.",
+   "today": []
+  },
+  {
+   "id": "read-gcp-sku-prices",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "glyph": "download",
+   "route": "/gcp/prices",
+   "request": "read-gcp-sku-prices-request.v1",
+   "answer": "read-gcp-sku-prices-result.v1",
+   "does": "Reads the Cloud Billing Catalog’s prices for a region and the services named, each SKU with its unit, its price and when it took effect, through the estate’s http-exchange with the vault-held Google credential. Nothing is written.",
+   "today": [
+    {
+     "id": "http-exchange",
+     "what": "The estate sends one HTTP request with a credential released from the host vault and answers its response whole: here, the Cloud Billing Catalog with the vault-held Google credential."
+    }
+   ],
+   "why": "Until it answers, every price stays as the bill declares it."
+  },
+  {
    "id": "read-service-levels",
    "kind": "read",
    "status": "need",

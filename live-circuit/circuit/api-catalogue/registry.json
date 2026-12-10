@@ -32,6 +32,10 @@
   {
    "file": "data/art.json",
    "as": "art"
+  },
+  {
+   "file": "data/consumers/coding-agent.json",
+   "as": "consumer"
   }
  ],
  "contracts": [
@@ -39,6 +43,7 @@
   "contracts/catalogue.schema.json",
   "contracts/checks.schema.json",
   "contracts/commands.schema.json",
+  "contracts/consumer.schema.json",
   "contracts/engineering.schema.json",
   "contracts/kinds.schema.json",
   "contracts/look.schema.json",

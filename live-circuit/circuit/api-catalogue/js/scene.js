@@ -76,10 +76,16 @@ export function act(S, a, D, html) {
   throw new Error(`no action in ${JSON.stringify(a)}`);
 }
 
+/**
+ * The state a scene starts from: its start, or where the scene it follows ends (start.after), so scenes that build on each other chain.
+ * @param {any} D @param {any} scene @returns {any}
+ */
+export const startOf = (D, scene) => (scene.start.after ? replay(D, D.scenes[scene.start.after]) : initial(D, scene.start));
+
 /** The state before beat `upTo` (all of them: the end). @param {any} D @param {any} scene @param {number} [upTo] */
 export function replay(D, scene, upTo) {
   const beats = beatsOf(scene);
-  let S = initial(D, scene.start);
+  let S = startOf(D, scene);
   const end = upTo == null ? beats.length : Math.min(upTo, beats.length);
   for (let i = 0; i < end; i += 1) for (const a of beats[i].do) S = act(S, a, D);
   return S;

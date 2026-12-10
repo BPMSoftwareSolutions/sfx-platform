@@ -1,0 +1,32 @@
+{
+  "$schema": "contracts/claims.schema.json",
+  "about": "How a statement about runs is checked. A statement is split into propositions by the phrases below, each about one run. A proposition is tested along independent lines of inquiry, each naming the sources it reads and the exact predicate it runs. A line finds supported, contradicted, unresolved (no evidence covers the interval) or conflicting (sources disagree). A causal link is never found from order alone. A later success does not disprove an earlier wait, and an empty answer proves absence only inside its coverage.",
+  "split": [
+    { "type": "never-reached", "match": "never (?:reached|contacted|got to|called) (?:the |its )?provider" },
+    { "type": "blocked", "match": "(?:was |were |got )?(?:locked|blocked|waiting on a lock|waited on a lock|held up by a lock|waited)" },
+    { "type": "timed-out", "match": "timed? ?out" },
+    { "type": "succeeded", "match": "succeeded|completed" }
+  ],
+  "causal": "\\bbecause\\b|\\bdue to\\b|\\bcaused by\\b",
+  "types": {
+    "never-reached": { "word": "Never reached its provider", "lines": ["provider", "submission", "admission"] },
+    "blocked": { "word": "Was locked or blocked", "lines": ["lease", "admission", "sql", "deadlock", "timeout", "provider-refusal", "submission"] },
+    "timed-out": { "word": "Timed out", "lines": ["timeout", "sql"] },
+    "succeeded": { "word": "Succeeded", "lines": ["outcome"] },
+    "causal": { "word": "One caused the other", "lines": ["mechanism"] }
+  },
+  "lines": {
+    "lease": { "word": "Application lease", "glyph": "key", "mechanism": "The lease service grants one holder a lease on a ticker's statements; a second asker is denied while it's held.", "sources": ["evidence.lease_observation"], "predicate": "SELECT * FROM evidence.lease_observation\nWHERE lease_key = @lease\n  AND observed_at >= @from AND observed_at < @to\nORDER BY observed_at, observation_id;" },
+    "admission": { "word": "Admission refusal", "glyph": "admission", "mechanism": "The API refuses a request before any run exists: the request keeps its row with a refusal code and no run id.", "sources": ["evidence.run_request"], "predicate": "SELECT * FROM evidence.run_request\nWHERE run_id = @run OR (capability_id = @capability AND requested_at >= @from AND requested_at < @to AND response = 'REFUSED');" },
+    "sql": { "word": "SQL blocking", "glyph": "lock", "mechanism": "A database session waits on a lock another session holds. Only the capture of the engine's waits can show it afterward, and only where the capture was running.", "sources": ["diagnostics.wait_capture", "diagnostics.capture_interval"], "predicate": "SELECT w.* FROM diagnostics.wait_capture AS w\nWHERE w.run_id = @run AND w.captured_at >= @from AND w.captured_at < @to;\nSELECT i.* FROM diagnostics.capture_interval AS i\nWHERE i.from_at < @to AND i.to_at > @from ORDER BY i.from_at;" },
+    "deadlock": { "word": "Deadlock", "glyph": "converge", "mechanism": "Two sessions each hold what the other wants; the engine ends one as the victim with error 1205.", "sources": ["diagnostics.wait_capture", "diagnostics.capture_interval", "evidence.run_attempt"], "predicate": "SELECT a.* FROM evidence.run_attempt AS a\nWHERE a.run_id = @run AND a.failure_code = 'DEADLOCK_VICTIM';" },
+    "timeout": { "word": "Timeout", "glyph": "hourglass", "mechanism": "An attempt or a provider call ran past its limit and was ended.", "sources": ["evidence.run_attempt", "evidence.run_trace_chunk"], "predicate": "SELECT a.* FROM evidence.run_attempt AS a\nWHERE a.run_id = @run AND a.failure_code IN ('TIMEOUT', 'PROVIDER_TIMEOUT');" },
+    "provider-refusal": { "word": "Provider refusal", "glyph": "refused", "mechanism": "An operation reached its provider binding and was refused, the refusal kept in its testimony.", "sources": ["evidence.run_trace_chunk"], "predicate": "-- the run's testimonies, read from its trace (evidence.read_trace_chunks)\nEXEC evidence.read_trace_chunks @run_id = @run;" },
+    "submission": { "word": "No submission", "glyph": "envelope", "mechanism": "Nothing was asked for: no request row and no admission for the run.", "sources": ["evidence.run_request", "evidence.run"], "predicate": "SELECT q.request_id, q.response, r.admitted_at FROM evidence.run_request AS q\nLEFT JOIN evidence.run AS r ON r.run_id = q.run_id\nWHERE q.run_id = @run;" },
+    "provider": { "word": "Provider contact", "glyph": "plug", "mechanism": "An operation's testimony keeps what its provider was sent and what came back.", "sources": ["evidence.run_trace_chunk", "evidence.run_call_chain_call"], "predicate": "SELECT c.* FROM evidence.run_call_chain_call AS c\nWHERE c.run_id = @run ORDER BY c.cursor_id;\n-- and each call's testimony, read from the run's trace" },
+    "outcome": { "word": "Outcome", "glyph": "check-circle", "mechanism": "The completion keeps the outcome the run's circuit reached.", "sources": ["evidence.run_completion"], "predicate": "SELECT run_id, JSON_VALUE(run_json, '$.outcome.variant') AS variant, completed_at FROM evidence.run_completion WHERE run_id = @run;" },
+    "mechanism": { "word": "Mechanism", "glyph": "relations", "mechanism": "A cause is found only through a record that links the two: a refusal that names its holder, a wait that names its blocker. Order alone is not a cause.", "sources": [], "predicate": "-- no query: a causal link stands on its premises and a record that joins them" }
+  },
+  "precedence": ["supported", "conflicting", "unresolved", "contradicted"],
+  "groupings": ["speaker", "harness", "version", "capability", "type"]
+}

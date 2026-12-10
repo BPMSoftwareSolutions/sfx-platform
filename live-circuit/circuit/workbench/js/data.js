@@ -1,7 +1,7 @@
 // The workbench's own data (circuit maintenance), sfx-platform's own source in workbench/: every document its registry
 // lists, each held at load to the contract its $schema names. A departure stops the page and is said in full, as the
 // error. Environment-neutral: the page, the desktop and the Node tests load the same documents the same way.
-//   registryData(base) → { registry, contracts: Map<file, schema>, docs: { [as]: document } } for any registry folder
+//   registryData(base) → { registry, contracts: Map<file, schema>, docs: { [as]: document }, files: { [file]: document } } for any registry folder
 //   holds(contracts, file, doc) → the departures of one document from the contract its $schema names (none: [])
 //   W: the workbench's documents by what each is (kinds, checks, surface, look, experience, review-checks)
 import { problems } from '../../contract-check.js';
@@ -27,7 +27,7 @@ async function load(base, read) {
   const loaded = await Promise.all(registry.documents.map(async d => [d.as, await json(d.file), d.file]));
   const departures = [['registry.json', registry], ...loaded.map(([, doc, file]) => [file, doc])].flatMap(([file, doc]) => holds(contracts, file, doc));
   if (departures.length) throw new Error('The data departs from its contracts:\n' + departures.join('\n'));
-  return { registry, contracts, docs: Object.fromEntries(loaded.map(([as, doc]) => [as, doc])) };
+  return { registry, contracts, docs: Object.fromEntries(loaded.map(([as, doc]) => [as, doc])), files: Object.fromEntries(loaded.map(([, doc, file]) => [file, doc])) };
 }
 
 // A registry folder's documents. A page may hold an earlier deployment's JSON in its module map: on a failure the

@@ -20,7 +20,8 @@
       "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it.",
       "area": "Everything else the platform runs on: its SQL, its credentials, its declarations and its releases. Open anything to change it here.",
       "gcp": "Google Cloud, where sfx-api runs: each tier wired to what it calls, a box for every Pod and a tick for every kernel, what it costs, how each class of service stands and the roadmap to 10K users. Click anything to change it.",
-      "sql": "Object Explorer on the left: click an object and its source opens, ready to change. F5 runs what is open, or what is selected."
+      "sql": "Object Explorer on the left: click an object and its source opens, ready to change. F5 runs what is open, or what is selected.",
+      "consumer": "Each consumer of the catalogue: its use cases on top, every need beneath by how it is made here. Click a use case to light what it relies on, or a need to make it."
     },
     "cam": {
       "zoom-out": "Zoom out",
@@ -30,7 +31,8 @@
     },
     "engineering": "Engineering",
     "gcp": "Google Cloud",
-    "sql": "SQL"
+    "sql": "SQL",
+    "consumer": "Consumers"
   },
   "catalogue": {
     "title": "The API capability catalogue",
@@ -57,6 +59,11 @@
         "glyph": "cloud",
         "n": "Revision {revision} · built {built}",
         "nUnrevised": "{cluster} · its revision and build not read yet"
+      },
+      "consumers": {
+        "word": "Its consumers",
+        "glyph": "chat",
+        "n": "{n} {n|consumer|consumers} · {ready} of {cases} use cases ready"
       },
       "engineering": {
         "word": "Engineering",
@@ -1154,6 +1161,208 @@
       "unreadSource": "{command} answered {code}: {why}"
     }
   },
+  "estimate": {
+    "title": "Estimate",
+    "sub": "Today {now} a month, estimated {est}: {when}.",
+    "rows": {
+      "month": {
+        "word": "The month",
+        "glyph": "receipt"
+      },
+      "bill": {
+        "word": "The bill",
+        "glyph": "receipt"
+      },
+      "scaling": {
+        "word": "Scaled down, scaled up",
+        "glyph": "expand",
+        "n": "{h} {h|hour|hours} a day scaled up"
+      },
+      "loads": {
+        "word": "Under load",
+        "glyph": "measure",
+        "n": "A request: {cost}"
+      }
+    },
+    "tot": {
+      "now": {
+        "word": "Today",
+        "glyph": "cloud"
+      },
+      "est": {
+        "word": "Estimated",
+        "glyph": "receipt",
+        "sub": "{basis} · {n} {n|change|changes}"
+      },
+      "diff": {
+        "word": "Difference",
+        "glyph": "difference",
+        "same": "The same as today",
+        "up": "{pct}% more a month",
+        "down": "{pct}% less a month"
+      },
+      "peak": {
+        "word": "At the peak",
+        "glyph": "clock",
+        "value": "{h} h a day",
+        "none": "None",
+        "noneSub": "Every hour at rest, at today’s traffic",
+        "sub": "{load} · classes met {met} of {n}"
+      }
+    },
+    "when": {
+      "rest": "every hour at rest, at today’s traffic",
+      "peak": "{h} {h|hour|hours} a day at {load}, the rest at today’s traffic"
+    },
+    "month": "{n} a month",
+    "today": "Today",
+    "estimated": "Estimated",
+    "none": "—",
+    "pods": "{rest} {rest|Pod|Pods} at rest · {peak} at the peak",
+    "term": "{qty} × {price} per {unit}",
+    "perHour": "{n} an hour",
+    "scaling": {
+      "down": {
+        "word": "Scaled down",
+        "glyph": "collapse",
+        "sub": "At rest, between peaks: the floor each tier falls back to"
+      },
+      "up": {
+        "word": "Scaled up",
+        "glyph": "expand",
+        "sub": "At {load}: as far as each tier scales"
+      },
+      "zero": "None",
+      "pods": "{n} {n|Pod|Pods}",
+      "today": "today {n} {n|Pod|Pods}, {hour} an hour",
+      "hour": "The whole platform, an hour",
+      "month": "The month",
+      "blend": "{h} {h|hour|hours} a day scaled up, the rest scaled down",
+      "tiers": "Its Pods, tier by tier",
+      "tierPop": "{down} at rest, {up} at the peak",
+      "what": "The settings that scale it"
+    },
+    "was": "Today: {was}",
+    "repairWith": "Press it to repair it in the estimate: {tier}, {set}",
+    "goTo": "Open {tier} to repair it",
+    "basis": {
+      "now": "Today’s configuration",
+      "staged": "What’s staged",
+      "stagedN": "What’s staged ({n})",
+      "stage": "Stage {n}: {word}",
+      "short": "Stage {n}"
+    },
+    "ctl": {
+      "basis": "Start from",
+      "load": "The peak",
+      "hours": "Hours a day at the peak",
+      "hoursWord": "{n} {n|hour|hours}",
+      "hoursNone": "None",
+      "cost": "A request’s cost",
+      "costStages": "As the stages bring it",
+      "commit": "Committed use",
+      "off": "{n}% off the floor"
+    },
+    "tiles": {
+      "now": {
+        "word": "Today",
+        "glyph": "cloud"
+      },
+      "est": {
+        "word": "Estimated",
+        "glyph": "receipt"
+      },
+      "diff": {
+        "word": "Difference",
+        "glyph": "difference"
+      },
+      "peak": {
+        "word": "Classes at the peak",
+        "glyph": "gauge",
+        "value": "{now} → {est} of {n} met",
+        "sub": "{load}: {now} → {est} request Pods"
+      },
+      "changes": {
+        "word": "What changes",
+        "glyph": "sliders",
+        "sub": "{n} {n|setting|settings} on {tiers} {tiers|tier|tiers}",
+        "none": "Nothing yet",
+        "noneSub": "Start from a stage, or open a line and change a setting"
+      },
+      "caps": {
+        "word": "Its capabilities",
+        "glyph": "catalog"
+      },
+      "found": {
+        "word": "Findings in the estimate",
+        "glyph": "finding",
+        "sub": "{n} {n|rule holds|rules hold} on what it puts in place",
+        "none": "None",
+        "noneSub": "Nothing it puts in place stands on a finding"
+      }
+    },
+    "line": {
+      "sub": "{tier} · today {now}, estimated {est}",
+      "notNow": "Not on today’s bill",
+      "notEst": "Not in the estimate",
+      "from": "Priced from sfx-api’s docs/scale/{from}",
+      "assumed": "The design’s assumption: estimate-gcp-cost reads it from the Cloud Billing Catalog",
+      "read": "Read from the Cloud Billing Catalog by {capability}: {service}, {sku}",
+      "side": {
+        "both": "{now} → {est} a month",
+        "now": "{n} a month today",
+        "est": "{n} a month estimated"
+      },
+      "priced": {
+        "word": "Priced",
+        "read": "From the Cloud Billing Catalog",
+        "from": "From sfx-api’s docs",
+        "assumed": "The design’s assumption",
+        "assumedSub": "Until {capability} reads it from the Cloud Billing Catalog",
+        "notCarried": "As the bill declares it",
+        "notCarriedSub": "{capability} did not carry its SKU"
+      },
+      "off": "{n}% off the Pods that run all month, for the commitment",
+      "what": "Change the estimate",
+      "whatNote": "A choice here moves the estimate only. Stage this change to plan it and apply it as any other.",
+      "notCarried": "The read did not carry it ({service}, {sku}): as the bill declares it"
+    },
+    "load": {
+      "line": "{pods} {pods|Pod|Pods} · {hour} an hour · {met} of {n} met"
+    },
+    "actions": {
+      "reset": {
+        "word": "Start over",
+        "glyph": "undo"
+      },
+      "stage": {
+        "word": "Stage this change",
+        "glyph": "proposal"
+      },
+      "stageTier": {
+        "word": "{tier}: stage its change",
+        "glyph": "proposal"
+      }
+    },
+    "popup": {
+      "open": "Click to open it",
+      "priced": "Priced",
+      "pictured": "Pictured",
+      "cost": "A request’s cost",
+      "commit": "Committed use",
+      "peak": "The peak",
+      "requests": "Requests a month",
+      "change": "Change it in the lens below",
+      "choose": "Click to make it the peak"
+    },
+    "toasts": {
+      "reset": "The estimate starts over from today’s configuration",
+      "repaired": "Repaired in the estimate: {title}",
+      "staging": "{tier}’s change, from the estimate: plan it, then stage it"
+    },
+    "readNote": "{command} answered {code}: every price stays as the bill declares it. {why}",
+    "reading": "Reading Google’s prices through {command}…"
+  },
   "gcp": {
     "title": "Google Cloud",
     "sub": "{cluster} · {region} · project {project} · revision {revision} · {month} a month at rest",
@@ -1378,6 +1587,10 @@
       "opentofu": {
         "word": "Open the OpenTofu",
         "glyph": "file"
+      },
+      "estimate": {
+        "word": "Estimate the cost",
+        "glyph": "receipt"
       },
       "service": {
         "word": "Declare a command’s service",
@@ -1734,5 +1947,293 @@
     "scriptTitle": "{full} · {how}",
     "keptOpen": "Kept {n} {n|query|queries} open: {n|it has|they have} unsaved changes or {n|is|are} still running.",
     "recordUnread": "The record is not read: {command} answered {code}. {why}"
+  },
+  "consumer": {
+    "seg": "Consumers",
+    "title": "{word}: its use cases, and every need the catalogue meets",
+    "sub": "{ready} of {cases} use cases ready · {served} of {needs} needs served · the active catalogue {active}",
+    "aria": "{word}: its use cases and the needs each relies on",
+    "cases": {
+      "word": "Use cases",
+      "glyph": "walkthrough",
+      "n": "{ready} of {n} ready"
+    },
+    "lane": "{served} of {n} served",
+    "caseAria": "{title}: {served} of {n} needs served",
+    "needAria": "{word}: {status}",
+    "steps": "{n} {n|step|steps}",
+    "met": "{served} of {n} needs",
+    "status": {
+      "served": {
+        "word": "Served",
+        "glyph": "check-circle",
+        "tone": "ok",
+        "about": "The active catalogue serves it, or the store it names stands created."
+      },
+      "published": {
+        "word": "Published",
+        "glyph": "publish",
+        "tone": "plain",
+        "about": "Published in a generation the pointer doesn't name yet: activate it to serve it."
+      },
+      "staged": {
+        "word": "Staged",
+        "glyph": "proposal",
+        "tone": "plain",
+        "about": "Made and staged: publish the changes and activate them to serve it."
+      },
+      "open": {
+        "word": "To make",
+        "glyph": "gap",
+        "tone": "warn",
+        "about": "Nothing here makes it yet. Make it to stage it."
+      },
+      "own": {
+        "word": "Its own screens",
+        "glyph": "desktop",
+        "tone": "plain",
+        "about": "The coding agent draws it on its own screens: nothing the catalogue makes."
+      },
+      "unread": {
+        "word": "Not read yet",
+        "glyph": "eye-off",
+        "tone": "plain",
+        "about": "{read} has not answered, so whether it is served is not known yet. Until it answers it counts as not served."
+      }
+    },
+    "ready": {
+      "word": "Ready",
+      "glyph": "verified"
+    },
+    "waiting": {
+      "word": "{n} to make",
+      "glyph": "gap"
+    },
+    "overview": {
+      "sub": "{ready} of {cases} use cases ready · {served} of {needs} needs served"
+    },
+    "tiles": {
+      "cases": {
+        "word": "Use cases ready",
+        "glyph": "walkthrough",
+        "value": "{ready} of {n}",
+        "sub": "each one of its scenes, ready when every need it relies on is served"
+      },
+      "lane": {
+        "value": "{served} of {n}",
+        "sub": "{staged} staged · {open} to make"
+      },
+      "design": {
+        "word": "Its design",
+        "glyph": "desktop",
+        "value": "{address}",
+        "sub": "its use cases and needs, resolved whole into its document"
+      },
+      "active": {
+        "word": "The active catalogue",
+        "glyph": "timeline"
+      },
+      "steps": {
+        "word": "Its steps",
+        "glyph": "walkthrough",
+        "value": "{n} {n|step|steps}",
+        "sub": "{chapters} {chapters|chapter|chapters}"
+      },
+      "needs": {
+        "word": "Needs served",
+        "glyph": "check-circle",
+        "value": "{served} of {n}",
+        "sub": "{open} still to make"
+      },
+      "readiness": {
+        "word": "Can it run",
+        "glyph": "verified",
+        "yes": "Ready",
+        "yesSub": "every need it relies on is served",
+        "no": "Not yet",
+        "noSub": "{n} {n|need|needs} still to make"
+      },
+      "relies": {
+        "word": "What it relies on",
+        "glyph": "check-circle"
+      },
+      "what": {
+        "word": "What it needs",
+        "glyph": "info"
+      },
+      "where": {
+        "word": "Where it lands",
+        "glyph": "route"
+      },
+      "used": {
+        "word": "Use cases that rely on it",
+        "glyph": "walkthrough",
+        "sub": "{n} {n|use case|use cases}"
+      },
+      "how": {
+        "word": "How it is made here",
+        "glyph": "wand"
+      },
+      "fixtures": {
+        "word": "Its fixtures",
+        "glyph": "fixture",
+        "value": "{n} {n|fixture|fixtures}",
+        "sub": "from the coding agent's own examples"
+      },
+      "status": {
+        "word": "Where it stands",
+        "glyph": "check-circle"
+      },
+      "objects": {
+        "word": "What it creates",
+        "glyph": "database",
+        "value": "{n} {n|object|objects}",
+        "sub": "{made} of {n} created"
+      },
+      "contract": {
+        "word": "The contract it adds to",
+        "glyph": "contract"
+      },
+      "kernels": {
+        "word": "Every kernel",
+        "glyph": "check-circle",
+        "value": "{n} {n|kernel|kernels}",
+        "sub": "each answers every fixture alike",
+        "none": "OV3 holds it",
+        "noneSub": "no kernel evaluates this contract"
+      },
+      "capability": {
+        "word": "What the backend must add",
+        "glyph": "catalog",
+        "sub": "an estate capability its command calls"
+      },
+      "declaration": {
+        "word": "Its declaration",
+        "glyph": "compose",
+        "none": "Not authored yet",
+        "noneSub": "authored once {after} {n|is|are} served"
+      },
+      "stored": {
+        "word": "Stored by the estate",
+        "glyph": "database",
+        "sub": "{outcome} · run {run}"
+      },
+      "seen": {
+        "word": "Where it shows",
+        "glyph": "walkthrough",
+        "value": "{n} {n|beat|beats}",
+        "sub": "of the coding agent's scenes"
+      }
+    },
+    "where": {
+      "catalogue": "The catalogue",
+      "identity": "The identity database",
+      "estate": "The estate",
+      "agent": "OV3",
+      "app": "The app",
+      "kernel": "Every kernel",
+      "host": "The host"
+    },
+    "how": {
+      "command": "A command, {id}: {route}, answering from {target}",
+      "foundation": "An addition to {contract}",
+      "sql": "{title}, run whole in {db}",
+      "authored": "Authored through {by}, stored by the estate",
+      "own": "Drawn on the coding agent's own screens"
+    },
+    "runs": "POST /runs",
+    "actions": {
+      "make": {
+        "word": "Make it",
+        "glyph": "wand"
+      },
+      "author": {
+        "word": "Author it",
+        "glyph": "compose"
+      },
+      "open": {
+        "word": "Open it",
+        "glyph": "arrow-right"
+      },
+      "visit": {
+        "word": "Open in the coding agent",
+        "glyph": "external"
+      },
+      "back": {
+        "word": "Back to the coding agent's needs",
+        "glyph": "chat"
+      },
+      "gen": {
+        "word": "Open its generation",
+        "glyph": "timeline"
+      }
+    },
+    "editor": {
+      "fixtures": "Its fixtures, from the coding agent's own examples",
+      "from": "from {at}",
+      "made": "Adding it stages the command with its {n} {n|fixture|fixtures}. Publishing the changes and activating them serves it.",
+      "foundation": {
+        "title": "{word}: an addition to {contract}",
+        "note": "Staged as an addition to the contract the catalogue publishes. Publishing puts it in the next generation with its fixtures; activating that generation runs every fixture under it, and every command it holds still has to compile.",
+        "addition": "The addition",
+        "proves": "What activation proves",
+        "compiles": "Every command still compiles: {n} of {n}",
+        "kernels": "Each kernel answers every fixture alike",
+        "turn": "OV3's turn holds it on every fixture",
+        "simulated": "Activating its generation runs every fixture under it on every kernel. Each kernel’s own observation is read from verify-capability-evolution’s newest receipt.",
+        "ok": "Stage the addition"
+      },
+      "author": {
+        "title": "Author {id} through {by}",
+        "note": "The catalogue composes the declaration whole, mints its digests and checks it is complete, then the estate stores it as given against the digest it expects: nothing in it writes through the estate's own writers.",
+        "declaration": "The declaration",
+        "ok": "Author it"
+      }
+    },
+    "popup": {
+      "case": "Its steps",
+      "needs": "Needs served",
+      "ready": "Can it run",
+      "status": "Where it stands",
+      "how": "How it is made here",
+      "used": "Relied on by",
+      "open": "Click to open it, and light what it touches"
+    },
+    "chipCases": "{ready} of {cases} use cases ready",
+    "chipNeeds": "{served} of {needs} needs served",
+    "chipAria": "{word}: {ready} of {cases} use cases ready",
+    "generation": {
+      "word": "Foundations it publishes",
+      "glyph": "basis",
+      "value": "{n} {n|addition|additions}",
+      "kernels": {
+        "word": "Each kernel’s observation",
+        "glyph": "check-circle",
+        "unread": "Not read yet",
+        "unreadSub": "verify-capability-evolution’s newest receipt carries no kernel’s observation of it yet",
+        "value": "{held} of {n} {n|kernel|kernels} held it"
+      }
+    },
+    "changes": {
+      "word": "Foundations",
+      "glyph": "basis",
+      "row": "An addition to {contract}",
+      "waiting": "Waiting: the publisher does not publish foundations yet",
+      "alone": "The publisher does not publish foundations yet, so a change set of foundations alone cannot be published.",
+      "held": "Publish publishes the commands. The foundations stay staged: the publisher does not publish foundations yet."
+    },
+    "toasts": {
+      "made": "{id} added with its {n} {n|fixture|fixtures}. Waiting to be published: {staged}",
+      "founded": "{word} staged. Waiting to be published: {staged}",
+      "authored": "{id} authored by {by}, {outcome}: the estate stored it as {digest}",
+      "authorRefused": "{id}: {by} answered {outcome}. {why}",
+      "authorListed": "{id} is in the estate’s catalogue: the need is served.",
+      "authorUnlisted": "{id} was stored, and the estate’s catalogue does not list it yet. Read again once it does."
+    },
+    "reads": {
+      "active": "The active catalogue (GET /sfx/v1/host-catalog/active)",
+      "circuits": "The estate’s catalogue (GET /sfx/v1/circuits)",
+      "inventory": "{command} on {db}"
+    }
   }
 }

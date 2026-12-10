@@ -23,7 +23,9 @@ import {
   applyChange, blocksOf, changeOf, commitsOf, credOf, credsOf, diffOf, fileFindingsOf, fileOf, filesOf, gateOf, objectOf, objectsOf, preflightOf,
   revisionsOf, runByOf, schemasOf, stageChange, statementOf, storeCredential,
 } from './engineering.js';
-import { findingsAll, monthOf, podsOf, tiersOf } from './gcp.js';
+import { findingsAll, podsOf, tiersOf } from './gcp.js';
+import { monthOf } from './bill.js';
+import { capOf } from './model.js';
 
 /** The surface's words filled, a counted word in its form for the count: `{n|change|changes}` says "change" when n is 1. @param {any} s @param {any} v */
 const fill = (s, v) => fillWords(String(s).replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k, one, many) => (v?.[k] == null ? m : Number(v[k]) === 1 ? one : many)), v);
@@ -369,7 +371,7 @@ export function stepsOf(S, D, c, at) {
   const needs = [...(V?.needs ?? []), ...(c.area === 'identity' ? ['sql-data-source'] : [])].map((n) => ({ id: n, ...D.kinds.areas.needs[n] }));
   const lis = steps.map((/** @type {any} */ s, /** @type {number} */ k) => {
     const cap = s.capability === '{verb}' ? V.capability : s.capability;
-    const C = cap ? commandIn(D, cap) : null, St = C ? W.status[statusOf(D, C)] : null;
+    const C = cap ? commandIn(D, cap) : null, St = C ? W.status[capOf(S, D, cap).status] : null;
     const done = s.when === 'checked' ? at.checked : s.when === 'pre' ? at.pre : false;
     const mine = needs.filter((n) => cap && n.capability === cap);
     return `<li class="eg-step${done ? ' done' : ''}" data-t="${esc(`step:${s.id}`)}" tabindex="0"><i>${done ? icon('check') : k + 1}</i><b>${esc(s.word)}</b><small>${esc(cap ?? W.here)}</small>${St ? `<em class="tone-${St.tone}">${icon(St.glyph)}${esc(St.word)}</em>` : ''}${mine.map((n) => `<em class="tone-need">${icon(D.checks.severity.need.glyph)}${esc(n.word)}</em>`).join('')}<span class="pop" role="tooltip"><b>${esc(s.word)}</b><span>${esc(`${s.about}${C ? `\n\n${cap}: ${C.does}` : ''}${mine.map((n) => `\n\n${D.checks.severity.need.word}: ${n.what}`).join('')}`)}</span></span></li>`;

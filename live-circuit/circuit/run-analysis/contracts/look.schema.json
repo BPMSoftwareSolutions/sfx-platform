@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "How the run-analysis workspace is laid out and paced",
+  "description": "Pane sizes and their least, the zones times are shown in, the clock's step per command, the explorer's page, the waterfall's and the timeline's sizes, the analysis chart's sizes, how many result rows show, the tones each kind of thing takes, which tree branches start open, and how the scene player is paced (data/look.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "layout", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "results", "tones", "tree", "player"],
+  "properties": {
+    "$schema": { "const": "../contracts/look.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "layout": {
+      "type": "object", "additionalProperties": false,
+      "required": ["start", "min", "narrowBelow"],
+      "properties": {
+        "start": {
+          "type": "object", "additionalProperties": false,
+          "required": ["left", "right", "leftOpen", "rightOpen", "results", "max", "split", "narrow", "pane"],
+          "description": "The layout the workspace opens in, at 1600 by 1000.",
+          "properties": {
+            "left": { "type": "number", "minimum": 0, "description": "Width of the left rail in pixels." },
+            "right": { "type": "number", "minimum": 0, "description": "Width of the right inspector in pixels." },
+            "leftOpen": { "type": "boolean" },
+            "rightOpen": { "type": "boolean" },
+            "results": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Share of the height the results take." },
+            "max": { "type": ["string", "null"], "description": "The pane laid over the rest, or none." },
+            "split": { "enum": ["h", "v"] },
+            "narrow": { "type": "boolean" },
+            "pane": { "type": "string", "minLength": 1 }
+          }
+        },
+        "min": { "type": "object", "additionalProperties": false, "required": ["left", "right"], "properties": { "left": { "type": "number", "minimum": 0 }, "right": { "type": "number", "minimum": 0 } }, "description": "The least each side pane may be dragged to." },
+        "narrowBelow": { "type": "number", "minimum": 0, "description": "Window width below which the narrow layout is used." }
+      }
+    },
+    "zones": {
+      "type": "object",
+      "description": "The zones times can be shown in, keyed by id.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "fixed": { "type": "number", "description": "A fixed offset from UTC in minutes." },
+          "standard": { "type": "number", "description": "Offset in minutes in standard time." },
+          "daylight": { "type": "number", "description": "Offset in minutes in daylight time." },
+          "rule": { "type": "string", "description": "The daylight rule the zone follows." }
+        }
+      }
+    },
+    "clock": {
+      "type": "object", "additionalProperties": false, "required": ["step", "play", "live", "agent"],
+      "properties": {
+        "step": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds the clock moves on with each command." },
+        "play": { "type": "number", "exclusiveMinimum": 0, "description": "Milliseconds between steps when a run's replay plays." },
+        "live": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds between arrivals when following live." },
+        "agent": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds the clock moves on, each that many seconds, while SQL Studio's agent works." }
+      }
+    },
+    "explorer": {
+      "type": "object", "additionalProperties": false, "required": ["page", "pageSizes", "chartsDays", "densities"],
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "pageSizes": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } },
+        "chartsDays": { "type": "integer", "minimum": 1 },
+        "densities": { "type": "array", "minItems": 1, "items": { "enum": ["compact", "comfortable"] } }
+      }
+    },
+    "waterfall": { "type": "object", "additionalProperties": false, "required": ["label", "row", "minBar", "ticks"], "properties": { "label": { "type": "number", "minimum": 0 }, "row": { "type": "number", "minimum": 1 }, "minBar": { "type": "number", "minimum": 0 }, "ticks": { "type": "integer", "minimum": 1 } } },
+    "timeline": { "type": "object", "additionalProperties": false, "required": ["height", "marks"], "properties": { "height": { "type": "number", "minimum": 1 }, "marks": { "type": "integer", "minimum": 1 } } },
+    "analyze": { "type": "object", "additionalProperties": false, "required": ["buckets", "bar", "gap", "height"], "properties": { "buckets": { "type": "integer", "minimum": 1 }, "bar": { "type": "number", "minimum": 1 }, "gap": { "type": "number", "minimum": 0 }, "height": { "type": "number", "minimum": 1 } } },
+    "results": { "type": "object", "additionalProperties": false, "required": ["rowsShown", "cellMax"], "properties": { "rowsShown": { "type": "integer", "minimum": 1 }, "cellMax": { "type": "integer", "minimum": 1 } } },
+    "tones": {
+      "type": "object", "additionalProperties": false,
+      "description": "The tone each kind of thing takes, named by what it means; the colours are circuit maintenance's.",
+      "required": ["input", "execution", "provider", "model", "outcome", "failure", "unmatched", "observation", "proposed", "synthetic", "captured", "catalog"],
+      "properties": {
+        "input": { "$ref": "#/$defs/tone" }, "execution": { "$ref": "#/$defs/tone" }, "provider": { "$ref": "#/$defs/tone" }, "model": { "$ref": "#/$defs/tone" },
+        "outcome": { "$ref": "#/$defs/tone" }, "failure": { "$ref": "#/$defs/tone" }, "unmatched": { "$ref": "#/$defs/tone" }, "observation": { "$ref": "#/$defs/tone" },
+        "proposed": { "$ref": "#/$defs/tone" }, "synthetic": { "$ref": "#/$defs/tone" }, "captured": { "$ref": "#/$defs/tone" }, "catalog": { "$ref": "#/$defs/tone" }
+      }
+    },
+    "tree": { "type": "object", "additionalProperties": false, "required": ["open"], "properties": { "open": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The branches of the object tree open at the start." } } },
+    "player": {
+      "type": "object", "additionalProperties": false,
+      "required": ["speed", "least", "most", "click", "key", "cps", "hover", "hold", "perWord", "gap", "speeds", "height"],
+      "description": "How the scene player is paced, in milliseconds unless stated.",
+      "properties": {
+        "speed": { "type": "number", "exclusiveMinimum": 0, "description": "The speed it starts at." },
+        "least": { "type": "number", "minimum": 0 }, "most": { "type": "number", "minimum": 0 },
+        "click": { "type": "number", "minimum": 0 }, "key": { "type": "number", "minimum": 0 },
+        "cps": { "type": "number", "exclusiveMinimum": 0, "description": "Characters typed per second." },
+        "hover": { "type": "number", "minimum": 0 }, "hold": { "type": "number", "minimum": 0 },
+        "perWord": { "type": "number", "minimum": 0 }, "gap": { "type": "number", "minimum": 0 },
+        "speeds": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0 } },
+        "height": { "type": "number", "minimum": 1 }
+      }
+    }
+  },
+  "$defs": { "tone": { "enum": ["gold", "blue", "violet", "magenta", "green", "red", "amber", "cyan"] } }
+}

@@ -20,6 +20,7 @@
     "player",
     "area",
     "gcp",
+    "estimate",
     "sql"
   ],
   "$defs": {
@@ -115,6 +116,40 @@
             "inset",
             "cols",
             "gap"
+          ]
+        }
+      ]
+    },
+    "estimate": {
+      "description": "The estimate’s canvas: the month’s four chips (totH), each tier a card of its lines in columns (groupW wide at most, its head groupHead tall, its lines inset, each lineH tall, a bar from barX to barEnd short of the edge, barH thick), the loads (loadH), and scaled down beside scaled up (scaleH tall, its head scaleHead, a strip a tier, every Pod a dot no larger than dot plus dotGap, from dotsX).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/sizes"
+        },
+        {
+          "required": [
+            "width",
+            "pad",
+            "title",
+            "head",
+            "rowGap",
+            "gap",
+            "totH",
+            "groupW",
+            "groupHead",
+            "inset",
+            "lineH",
+            "barX",
+            "barEnd",
+            "barH",
+            "loadH",
+            "scaleH",
+            "scaleHead",
+            "strip",
+            "stripGap",
+            "dotsX",
+            "dot",
+            "dotGap"
           ]
         }
       ]
@@ -369,6 +404,25 @@
             "capGap",
             "fileW",
             "fileH"
+          ]
+        }
+      ]
+    },
+    "consumer": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sizes"
+        },
+        {
+          "required": [
+            "caseH",
+            "caseCols",
+            "needH",
+            "needCols",
+            "gap",
+            "bar",
+            "pic",
+            "row"
           ]
         }
       ]

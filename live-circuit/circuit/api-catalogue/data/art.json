@@ -50,6 +50,14 @@
    "name": "Cloud Load Balancing",
    "plate": "light"
   },
+  "mark-google-cloud-nat": {
+   "kind": "mark",
+   "description": "Cloud NAT: its mark, for Cloud NAT, drawn from its vector (cloud.google.com).",
+   "file": "art/mark-google-cloud-nat.png",
+   "sha256": "789651ba948053e26725cd191caabb0aeb0f73dc6b03593710d537dcaed7df8d",
+   "name": "Cloud NAT",
+   "plate": "light"
+  },
   "mark-google-cloud-sql": {
    "kind": "mark",
    "description": "Cloud SQL: its mark, for Cloud SQL, drawn from its vector (cloud.google.com).",

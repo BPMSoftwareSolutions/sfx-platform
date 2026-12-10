@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A scene of the run-analysis workspace",
+  "description": "One narrated walk through the workspace (data/scenes/*.json, read by js/scene.js and played by js/player.js). It names the question the scene answers, what it covers, the tabs the workspace starts with, the thing the walk ends on, and its chapters. Each chapter is a run of beats; a beat is one spoken line (say) and the actions the player performs while it is heard (do): clicks, typing, choices, keys, hovers, clock moves and waits, each sent through the workspace's own commands as a person's input would be.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "short", "title", "question", "about", "covers", "start", "ends", "chapters"],
+  "properties": {
+    "$schema": { "const": "../../contracts/scene.draft.schema.json" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The scene's name, the same as its file's." },
+    "short": { "type": "string", "minLength": 1, "description": "The scene's name in a list." },
+    "title": { "type": "string", "minLength": 1, "description": "The scene's title as a call to watch it." },
+    "question": { "type": "string", "minLength": 1, "description": "The question the scene answers, in the words of the person asking." },
+    "about": { "type": "string", "minLength": 1, "description": "What the scene shows and what its data is (captured or synthetic), in plain words." },
+    "covers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "description": "The ideas the scene touches, as short tags." },
+    "start": { "$ref": "#/$defs/start" },
+    "ends": { "$ref": "#/$defs/ends" },
+    "chapters": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/chapter" } }
+  },
+  "$defs": {
+    "tab": {
+      "type": "object",
+      "description": "A tab to open, as the workspace's open command takes it. Which keys apply depends on the kind: an explorer takes a scope and query, a run its id and view, a sql tab its text, a claim its id and run, a compare its runs, an analyze its query, a newrun its source run, a session its id, an object its name, a package its number.",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["explorer", "run", "sql", "claim", "compare", "analyze", "newrun", "session", "object", "package"] },
+        "scope": { "enum": ["all", "mine"] },
+        "q": { "type": "object", "description": "The explorer's or analysis's query, as the workspace keeps it." },
+        "origin": { "type": "string" },
+        "run": { "type": "string", "minLength": 1 },
+        "view": { "type": "string", "minLength": 1 },
+        "exec": { "type": "string", "minLength": 1 },
+        "cursor": { "type": ["string", "number", "null"] },
+        "attempt": { "type": ["number", "null"] },
+        "part": { "type": ["string", "null"] },
+        "text": { "type": "string" },
+        "title": { "type": "string" },
+        "from": { "type": "string" },
+        "session": { "type": ["string", "number"] },
+        "claim": { "type": "string", "minLength": 1 },
+        "runs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "baseline": { "type": "string" },
+        "align": { "type": "string" },
+        "dim": { "type": "string" },
+        "bucket": { "type": "string" },
+        "focus": { "type": ["string", "null"] },
+        "source": { "type": "string", "minLength": 1 },
+        "cap": { "type": "string" },
+        "input": { "type": "object" },
+        "object": { "type": "string", "minLength": 1 },
+        "package": { "type": ["string", "number"] },
+        "sel": { "type": ["string", "object", "null"] }
+      }
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tabs"],
+      "description": "What the workspace holds when the scene begins.",
+      "properties": {
+        "tabs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tab" } },
+        "zone": { "enum": ["utc", "local"] },
+        "active": { "type": "integer", "minimum": 0, "description": "The index of the tab that is in front." }
+      }
+    },
+    "ends": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "description": "The thing the walk should finish on: the kind of tab in front and, where it is one thing, which.",
+      "properties": {
+        "kind": { "enum": ["explorer", "run", "sql", "claim", "compare", "analyze", "newrun", "session", "object", "package"] },
+        "run": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+        "claim": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" }
+      }
+    },
+    "action": {
+      "description": "One thing the player does, exactly one of eight shapes.",
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["click"], "properties": { "click": { "type": "string", "minLength": 1, "description": "The part to press." } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "text"], "properties": { "type": { "type": "string", "minLength": 1, "description": "The field to type into." }, "text": { "type": "string" }, "append": { "type": "boolean", "description": "Add to what is there instead of replacing it." }, "paste": { "type": "boolean", "description": "Put the text in at once, as a paste, instead of typing it." } } },
+        { "type": "object", "additionalProperties": false, "required": ["select", "text"], "properties": { "select": { "type": "string", "minLength": 1, "description": "The field to select within." }, "text": { "type": "string", "description": "The text to select." } } },
+        { "type": "object", "additionalProperties": false, "required": ["choose", "value"], "properties": { "choose": { "type": "string", "minLength": 1, "description": "The list to choose from." }, "value": { "type": ["string", "number"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["key"], "properties": { "key": { "type": "string", "minLength": 1, "description": "The key or chord to press." } } },
+        { "type": "object", "additionalProperties": false, "required": ["hover"], "properties": { "hover": { "type": "string", "minLength": 1, "description": "The part to rest the pointer on." } } },
+        { "type": "object", "additionalProperties": false, "required": ["clock"], "properties": { "clock": { "type": "number", "description": "Seconds the workspace's clock moves on." } } },
+        { "type": "object", "additionalProperties": false, "required": ["wait"], "properties": { "wait": { "type": "number", "minimum": 0, "description": "Milliseconds to stand still." } } }
+      ]
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "say", "do"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "say": { "type": "string", "minLength": 1, "description": "The line the narrator speaks and the caption shows." },
+        "do": { "type": "array", "items": { "$ref": "#/$defs/action" }, "description": "What the player does while the line is heard." }
+      }
+    },
+    "chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "beats"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "beats": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/beat" } }
+      }
+    }
+  }
+}

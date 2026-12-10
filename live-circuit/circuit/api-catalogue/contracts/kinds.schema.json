@@ -311,6 +311,7 @@
         "identity",
         "gcp",
         "infrastructure",
+        "estimate",
         "credentials",
         "declarations",
         "releases",
@@ -520,6 +521,65 @@
             "within": {
               "const": "gcp",
               "description": "The area it opens from: OpenTofu is one level under Google Cloud, never a tab of its own."
+            }
+          }
+        },
+        "estimate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "tone",
+            "kind",
+            "about",
+            "capabilities",
+            "within"
+          ],
+          "description": "The estimate: what Google Cloud would cost beside what it costs today, priced by data/scale.json bill. One level under Google Cloud.",
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "within": {
+              "const": "gcp"
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "art": {
+              "$ref": "#/$defs/art"
+            },
+            "kind": {
+              "const": "estimate"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            "reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
             }
           }
         },
@@ -1635,6 +1695,30 @@
           "items": {
             "type": "string",
             "pattern": "^[a-z][a-zA-Z]*$"
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "uses"
+      ],
+      "description": "Where the profiles code is drawn in are kept, relative to live-circuit/circuit (the coding agent's agent/data/languages.json, held to its contract), and the ones these screens use: JSON, in colour, as the agent's one editor lexer draws it (agent/js/syntax.js).",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*/data/[a-z0-9-]+\\.json$"
+        },
+        "uses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
           }
         }
       }

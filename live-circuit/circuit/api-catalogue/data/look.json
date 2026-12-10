@@ -79,6 +79,30 @@
   ],
   "height": 140
  },
+ "estimate": {
+  "width": 1840,
+  "pad": 28,
+  "title": 64,
+  "head": 190,
+  "rowGap": 24,
+  "gap": 12,
+  "totH": 110,
+  "groupW": 340,
+  "groupHead": 42,
+  "inset": 10,
+  "lineH": 96,
+  "barX": 92,
+  "barEnd": 64,
+  "barH": 8,
+  "loadH": 96,
+  "scaleH": 200,
+  "scaleHead": 62,
+  "strip": 36,
+  "stripGap": 6,
+  "dotsX": 240,
+  "dot": 9,
+  "dotGap": 3
+ },
  "gcp": {
   "width": 1840,
   "pad": 28,
@@ -174,5 +198,15 @@
   "openUnder": 40,
   "tabSize": 4,
   "rowHead": 46
+ },
+ "consumer": {
+  "caseH": 112,
+  "caseCols": 7,
+  "needH": 74,
+  "needCols": 10,
+  "gap": 12,
+  "bar": 6,
+  "pic": 18,
+  "row": 40
  }
 }

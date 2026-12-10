@@ -3,7 +3,7 @@
 // publisher receipt can supply a missing member of the active catalogue.
 import { sha256 } from './sha256.js';
 import { documentOf, operationOf, domainOf, storedText, revisedOf, stepsOf, invokedOf } from './declaration.js';
-import { activeOf, findingsOf, genId } from './model.js';
+import { activeOf, findingsOf, foundationDigestOf, foundationOf, foundationsCarried, genId } from './model.js';
 
 export const ACTIVE = '/workspace/host-catalog/active';
 const object = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -101,16 +101,16 @@ export function withActive(catalogue, source) {
 /** Only staged edits belong in tab storage. The active documents stay in memory.
  * @param {any} S */
 export function savedChanges(S) {
-  if (!S.changes.length) return null;
+  if (!S.changes.length && !S.found?.length) return null;
   const changed = new Set(S.changes.map((/** @type {any} */ ch) => ch.cap));
   const commands = S.E.commands.filter((/** @type {any} */ c) => changed.has(c.id));
   const circuits = Object.fromEntries(commands.filter((/** @type {any} */ c) => c._state === 'added').map((/** @type {any} */ c) => [c.id, S.E.circuits[c.id]]));
-  return { changes: S.changes, commands, circuits, basis: S.basis };
+  return { changes: S.changes, commands, circuits, basis: S.basis, found: S.found ?? [] };
 }
 
 /** @param {any} S @param {any} saved */
 export function restoreChanges(S, saved) {
-  if (!saved?.changes?.length) return S;
+  if (!saved?.changes?.length && !saved?.found?.length) return S;
   const changed = new Set(saved.changes.map((/** @type {any} */ ch) => ch.cap));
   const staged = new Map(saved.commands.filter((/** @type {any} */ c) => changed.has(c.id)).map((/** @type {any} */ c) => [c.id, c]));
   const commands = S.E.commands.map((/** @type {any} */ c) => {
@@ -118,14 +118,16 @@ export function restoreChanges(S, saved) {
     staged.delete(c.id);
     return replacement ?? c;
   });
-  return { ...S, changes: saved.changes, basis: saved.basis ?? null,
+  return { ...S, changes: saved.changes, basis: saved.basis ?? null, found: saved.found ?? S.found ?? [],
     E: { ...S.E, commands: [...commands, ...staged.values()], circuits: { ...S.E.circuits, ...saved.circuits } } };
 }
 
 /** @param {any} S @param {any} D */
 export function publicationOf(S, D) {
   const source = D.active;
-  if (!source || !S.changes.length) throw Error(D.readFailure ?? 'HOST_CATALOG_INCOMPLETE');
+  // The foundations staged go with the commands only where the active manifest carries foundations; otherwise they stay staged.
+  const found = source && foundationsCarried(D) ? S.found ?? [] : [];
+  if (!source || !(S.changes.length || found.length)) throw Error(D.readFailure ?? 'HOST_CATALOG_INCOMPLETE');
   if (source.catalogDigest !== activeOf(S)?.digest || (S.basis && S.basis !== source.catalogDigest)) throw Error('HOST_CATALOG_CHANGED');
   const changed = new Set(S.changes.map((/** @type {any} */ ch) => ch.cap));
   const refusal = findingsOf(S.E, D).find(f => f.rule.refuses && changed.has(f.key));
@@ -169,7 +171,8 @@ export function publicationOf(S, D) {
     if (operations.slice(0, i).some(other => other.operationId === op.operationId || (other.method === op.method
       && Object.keys(other.segments).length === parts.length && parts.every((p, j) => object(p) || object(other.segments[j]) || p === other.segments[j])))) throw Error('HOST_CATALOG_ROUTE_CONFLICT');
   }
-  return { operation: 'publish', previousCatalogDigest: source.catalogDigest, capabilities: [...capabilities.values()], operations };
+  const foundations = found.map((/** @type {string} */ id) => { const m = foundationOf(D, id); if (!m) throw Error('HOST_CATALOG_CHANGED'); return { id, contract: m.contract, addition: m.addition, fixtures: m.fixtures, digest: foundationDigestOf(m) }; });
+  return { operation: 'publish', previousCatalogDigest: source.catalogDigest, capabilities: [...capabilities.values()], operations, ...(foundations.length ? { foundations } : {}) };
 }
 
 /** @param {any} receipt @param {any} payload @param {string} runId */
@@ -181,7 +184,8 @@ export function published(receipt, payload, runId) {
   }));
   const expected = digest({ contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations });
   const writes = [...capabilities.map((/** @type {any} */ e) => e.documentDigest), expected];
-  return receipt.candidateDigest === expected && receipt.writes.length === writes.length
+  const founded = !payload.foundations?.length || (Array.isArray(receipt.foundations) && payload.foundations.every((/** @type {any} */ f) => receipt.foundations.some((/** @type {any} */ r) => r?.id === f.id && r?.digest === f.digest)));
+  return founded && receipt.candidateDigest === expected && receipt.writes.length === writes.length
     && receipt.writes.every((/** @type {any} */ w, /** @type {number} */ i) => w?.operation === 'write-document' && ['WRITTEN', 'EXISTING'].includes(w.status) && w.digest === writes[i])
     && Number.isSafeInteger(receipt.pointerGenerationBefore) && receipt.pointerGenerationBefore === receipt.pointerGenerationAfter && receipt?.contractId === 'host-catalog-receipt.v1' && receipt.operation === 'publish' && receipt.status === 'PUBLISHED'
     && receipt.runId === runId && Array.isArray(receipt.failures) && !receipt.failures.length && receipt.previousCatalogDigest === payload.previousCatalogDigest

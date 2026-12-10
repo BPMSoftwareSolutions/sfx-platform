@@ -1,0 +1,25 @@
+{
+  "$schema": "contracts/look.schema.json",
+  "about": "How the workspace is laid out and paced: pane sizes at 1600 × 1000 and their least, the zones times are shown in, the explorer's page, the clock's step per command, the waterfall's and the timeline's sizes, and the tones each kind of thing takes. The tones are circuit maintenance's (workbench.css), named here by what they mean.",
+  "layout": {
+    "start": { "left": 250, "right": 360, "leftOpen": true, "rightOpen": true, "results": 0.52, "max": null, "split": "h", "narrow": false, "pane": "main" },
+    "min": { "left": 180, "right": 280 },
+    "narrowBelow": 1100
+  },
+  "zones": {
+    "utc": { "id": "utc", "fixed": 0, "label": "UTC" },
+    "local": { "id": "local", "standard": -300, "daylight": -240, "label": "New York", "rule": "us" }
+  },
+  "clock": { "step": 0.6, "play": 280, "live": 2.5, "agent": 0.5 },
+  "explorer": { "page": 50, "pageSizes": [25, 50, 100, 500], "chartsDays": 14, "densities": ["compact", "comfortable"] },
+  "waterfall": { "label": 260, "row": 22, "minBar": 2, "ticks": 8 },
+  "timeline": { "height": 34, "marks": 12 },
+  "analyze": { "buckets": 40, "bar": 24, "gap": 4, "height": 140 },
+  "results": { "rowsShown": 200, "cellMax": 120 },
+  "tones": {
+    "input": "gold", "execution": "blue", "provider": "violet", "model": "magenta", "outcome": "green", "failure": "red", "unmatched": "amber", "observation": "cyan",
+    "proposed": "violet", "synthetic": "amber", "captured": "green", "catalog": "cyan"
+  },
+  "tree": { "open": ["inv", "views", "db", "db:evidence"] },
+  "player": { "speed": 1, "least": 260, "most": 900, "click": 260, "key": 700, "cps": 38, "hover": 1900, "hold": 1400, "perWord": 260, "gap": 260, "speeds": [1, 1.5, 2, 0.5], "height": 140 }
+}

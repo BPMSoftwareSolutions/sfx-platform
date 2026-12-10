@@ -16,6 +16,9 @@
  *   areaIdsOf(A)                      every area, in order, each followed by the areas within it (OpenTofu, within Google Cloud)
  *   commandOf(A, id)                  a command of the table, or null
  *   absentCode(A, code)               whether a code says the command is not published
+ *   pricesRequestOf(A, platform)      read-gcp-sku-prices' parameters: the platform's region, the bill's currency, each service its prices name
+ *   pricesPathOf(A, platform)         the workspace path the price read is sent to, each parameter in its query
+ *   pricesOf(A, r)                    the price read as the estimate takes it: { answer } at 200, else { absent } (its command, code and why)
  */
 
 /** A command of the table, or null. @param {any} A @param {string} id */
@@ -138,3 +141,29 @@ export const runByOf = (body) => (body?.runBy ?? []).map((/** @type {any} */ s) 
 /** The engineering parts of the page's D: what the answers read so far project to, with the sources and steps read of the objects opened.
  *  @param {any} A @param {Record<string, any>} [answers] @param {{ sources: Record<string, any>, runBy: Record<string, [string, string][]> }} [opened] */
 export const engineeringParts = (A, answers = {}, opened = { sources: {}, runBy: {} }) => ({ ...engineeringRead(A, answers), sources: opened.sources, runBy: opened.runBy });
+
+/**
+ * read-gcp-sku-prices' parameters (contracts/engineering.schema.json read-gcp-sku-prices-request.v1): the region the platform runs in, as
+ * read-gcp-platform answers it; the currency data/scale.json bill.reads names; and each distinct service among the bill's prices with a SKU.
+ * @param {any} A @param {any} platform read-gcp-platform's answer
+ */
+export function pricesRequestOf(A, platform) {
+  const B = A.scale.bill;
+  return { region: platform.cluster.region, currency: B.reads.currency, services: [...new Set(Object.values(B.prices).filter((/** @type {any} */ p) => p.sku).map((/** @type {any} */ p) => p.sku.service))] };
+}
+
+/** The workspace path the price read is sent to: its route, then region, currency and one services parameter for each service. @param {any} A @param {any} platform */
+export function pricesPathOf(A, platform) {
+  const q = pricesRequestOf(A, platform), p = new URLSearchParams({ region: q.region, currency: q.currency });
+  for (const s of q.services) p.append('services', s);
+  return `${routeOf(A, A.scale.bill.reads.via)}?${p}`;
+}
+
+/**
+ * The price read as the estimate takes it: its answer where it answered 200; else its absence, as every read's is drawn (its command, the code
+ * it answered and why), and every price stays as the bill declares it. @param {any} A @param {{ status: number, body: any, code?: string | null } | undefined} r
+ */
+export function pricesOf(A, r) {
+  if (r?.status === 200 && r.body && typeof r.body === 'object') return { answer: r.body, absent: null };
+  return { answer: null, absent: absenceOf(A, A.scale.bill.reads.via, r) };
+}

@@ -2492,6 +2492,112 @@
     }
    }
   },
+  "read-gcp-sku-prices-request.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "region",
+    "currency",
+    "services"
+   ],
+   "description": "read-gcp-sku-prices: what GET /gcp/prices is sent, as its query parameters: the region the prices are read for (read-gcp-platform's cluster region), the currency (data/scale.json bill.reads.currency), and one services parameter for each distinct service among data/scale.json bill.prices' SKUs.",
+   "properties": {
+    "region": {
+     "type": "string",
+     "pattern": "^[a-z]+-[a-z]+[0-9]+$"
+    },
+    "currency": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$"
+    },
+    "services": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     }
+    }
+   }
+  },
+  "read-gcp-sku-prices-result.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "readAt",
+    "region",
+    "currency",
+    "skus"
+   ],
+   "description": "read-gcp-sku-prices: the Cloud Billing Catalog's prices for the region and services asked, each SKU with its service, what the catalog calls it, its unit, its price in the currency asked and when that price took effect. A SKU the services asked do not price in the region is not in it. Nothing is written.",
+   "properties": {
+    "contractId": {
+     "const": "read-gcp-sku-prices-result.v1"
+    },
+    "readAt": {
+     "$ref": "#/$defs/at"
+    },
+    "region": {
+     "type": "string",
+     "pattern": "^[a-z]+-[a-z]+[0-9]+$"
+    },
+    "currency": {
+     "type": "string",
+     "pattern": "^[A-Z]{3}$"
+    },
+    "skus": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "service",
+       "sku",
+       "unit",
+       "price",
+       "effective"
+      ],
+      "properties": {
+       "service": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "The service the SKU is billed under, as data/scale.json bill.prices names it (sku.service)."
+       },
+       "sku": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "What the catalog calls the SKU, as data/scale.json bill.prices names it (sku.word)."
+       },
+       "id": {
+        "type": "string",
+        "pattern": "^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$",
+        "description": "The catalog's SKU ID."
+       },
+       "unit": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "What one unit of the price is, as data/scale.json bill.prices says a unit (vCPU-hour, GiB-hour, month and the like)."
+       },
+       "price": {
+        "type": "number",
+        "minimum": 0,
+        "description": "The price of one unit, in the currency asked."
+       },
+       "effective": {
+        "$ref": "#/$defs/at",
+        "description": "When the price took effect."
+       }
+      }
+     }
+    }
+   }
+  },
   "service-levels.v1": {
    "type": "object",
    "additionalProperties": false,

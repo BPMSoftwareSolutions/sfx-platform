@@ -15,21 +15,24 @@ import { fill, live } from '../../workbench/js/model.js';
 import { btn, icon } from '../../workbench/js/lens.js';
 import { popupOf as enginePopupOf } from '../../workbench/js/app.js';
 import { drawCatalogue } from './canvas.js';
-import { activate, activeOf, addCommand, catalogueOf, commandOf, edit, findingsOf, genOf, publish, stateOf, tryOf } from './model.js';
+import { activate, activeOf, addCommand, catalogueOf, commandOf, edit, findingsOf, genOf, publish, publishableOf, stateOf, tryOf } from './model.js';
 import { catalogPopupOf, cmdKey, commitOf, formOf, lensOf, partOf } from './lens.js';
 import { areaLensOf, areaOf, areaPopupOf, drawArea, engStep } from './areas.js';
 import { drawGcp, gcpCrumbOf, gcpLensOf, gcpPopupOf, gcpStep, isGcp } from './gcp-draw.js';
+import { drawEstimate, estimateCrumbOf, estimateLensOf, estimatePopupOf, estimateStep } from './estimate-draw.js';
 import { gcpOf } from './gcp.js';
 import { engineeringOf } from './engineering.js';
-import { sqlOf, sqlStep, tabOf } from './sql.js';
-import { drawSql } from './sql-draw.js';
+import { sqlOf, sqlStep, tabOf } from '../../sql/sql.js';
+import { drawSql } from '../../sql/sql-draw.js';
+import { consumerLensOf, consumerOf, consumerPopupOf, consumerStep, drawConsumer, makeOf } from './consumer.js';
 
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
 export function initial(D, start = {}) {
   /** @type {any} */
-  const S = { view: 'catalogue', cap: null, area: null, wb: null, sel: null, editor: null, panel: null, form: {}, changes: [], run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D), X: engineeringOf(D), G: gcpOf(D), Q: sqlOf(D, start.ui) };
+  const S = { view: 'catalogue', cap: null, area: null, wb: null, sel: null, editor: null, panel: null, form: {}, changes: [], found: [], authored: {}, consumer: Object.keys(D.consumers)[0] ?? null, run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D), X: engineeringOf(D), G: gcpOf(D), Q: sqlOf(D, start.ui) };
   if (start.cap) { S.view = 'circuit'; S.cap = start.cap; }
   if (start.area) { S.view = 'area'; S.area = start.area; }
+  if (start.consumer) { S.view = 'consumer'; S.consumer = start.consumer; }
   if (start.sel) S.sel = start.sel;
   if (start.sql) return sqlStep(S, { sql: start.sql }, D);
   return S;
@@ -39,7 +42,9 @@ export function initial(D, start = {}) {
 function openEditor(S, D, id) {
   const key = id === 'new' ? null : cmdKey(S);
   if (id !== 'new' && !key) return S;
-  return { ...S, editor: { id, key }, panel: null, form: formOf(S, D, id, key) };
+  // A new command is the catalogue's, from wherever the top bar's New command is pressed: its editor opens in the catalogue's lens.
+  const where = id === 'new' && S.view !== 'catalogue' && S.view !== 'circuit' ? { view: 'catalogue', area: null, sel: null } : {};
+  return { ...S, ...where, editor: { id, key }, panel: null, form: formOf(S, D, id, key) };
 }
 
 /**
@@ -53,6 +58,10 @@ export function step(S, c, D) {
   const Tw = D.surface.toasts, refresh = D.catalogue.host?.store?.refreshSeconds ?? '—';
   const q = sqlStep(T, c, D);
   if (q) return q;
+  const k = consumerStep(T, c, D, S);
+  if (k) return k;
+  const es = estimateStep(T, c, D);
+  if (es) return es;
   const g = gcpStep(T, c, D);
   if (g) return g;
   const e = engStep(T, c, D);
@@ -83,7 +92,7 @@ export function step(S, c, D) {
       return { ...T, view: 'circuit', cap: id, sel: null, editor: null, panel: null, run: { cap: id, result, n: (S.run?.n ?? 0) + 1 }, toast: fill(Tw.ran, { id, outcome: result.outcome.id }) };
     }
     if (c.act === 'publish') {
-      if (!S.changes.length) return T;
+      if (!publishableOf(S, D)) return T;
       const next = publish(T, D);
       const { g, ...rest } = next;
       return { ...rest, view: 'catalogue', sel: `gen:${g.id}`, panel: null, editor: null, form: {}, toast: fill(Tw.published, { id: g.id }) };
@@ -136,7 +145,9 @@ export function circuitOf(S, D) {
 /** The popup a part opens on hover or focus. @param {any} S @param {any} D @param {string} t */
 export function popupOf(S, D, t) {
   if (S.view === 'area' && areaOf(D, S.area).kind === 'gcp') return gcpPopupOf(S, D, t);
+  if (S.view === 'area' && areaOf(D, S.area).kind === 'estimate') return estimatePopupOf(S, D, t);
   if (S.view === 'area' || S.view === 'sql') return areaPopupOf(S, D, t);
+  if (S.view === 'consumer') return consumerPopupOf(S, D, t);
   if (S.view === 'circuit') return enginePopupOf({ view: 'circuit', E: { ...S.E, roles: [] }, cap: S.cap, last: S.run?.cap === S.cap ? { [S.cap]: S.run.result } : {}, history: { estate: null } }, D.engine, t);
   return catalogPopupOf(S, D, t);
 }
@@ -160,26 +171,32 @@ export function view(S, D) {
     const A = areaOf(D, S.area);
     if (A.within) { const O = areaOf(D, A.within); crumbs.push(btn('crumb:within', { area: A.within }, `${icon(O.glyph)}<span>${esc(O.word)}</span>`, 'crumb')); }
     crumbs.push(btn('crumb:area', { area: S.area }, `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `crumb${!S.sel ? ' here' : ''}`));
-    if (S.sel) crumbs.push(`<span class="crumb here">${esc(A.kind === 'gcp' ? gcpCrumbOf(S, D) : kind === 'res' ? (key ?? '').split('#')[1] : key ?? '')}</span>`);
+    if (S.sel) crumbs.push(`<span class="crumb here">${esc(A.kind === 'gcp' ? gcpCrumbOf(S, D) : A.kind === 'estimate' ? estimateCrumbOf(S, D) : kind === 'res' ? (key ?? '').split('#')[1] : key ?? '')}</span>`);
   }
   if (S.view === 'sql') {
     crumbs.push(btn('crumb:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `crumb${!tabOf(S) ? ' here' : ''}`));
     if (tabOf(S)) crumbs.push(`<span class="crumb here">${esc(tabOf(S).title)}</span>`);
   }
+  if (S.view === 'consumer') {
+    const C = consumerOf(S, D);
+    crumbs.push(btn('crumb:consumer', { consumer: C.id }, `${icon(C.glyph)}<span>${esc(C.word)}</span>`, `crumb${!S.sel && !S.editor ? ' here' : ''}`));
+    const word = kind === 'case' ? C.cases.find((/** @type {any} */ x) => x.id === key)?.title : kind === 'need' ? C.needs.find((/** @type {any} */ n) => n.id === key)?.word : S.editor?.make ? makeOf(C, S.editor.make)?.id : null;
+    if (word) crumbs.push(`<span class="crumb here">${esc(word)}</span>`);
+  }
   const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
-  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb', !!S.publishing)}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !S.changes.length || refusing || !!S.publishing || (D.liveCatalogue && (S.editor || !D.active || (S.basis && S.basis !== D.active.catalogDigest))))}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb', !!S.publishing)}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.found.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.found.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !publishableOf(S, D) || refusing || !!S.publishing || (D.liveCatalogue && (S.editor || !D.active || (S.basis && S.basis !== D.active.catalogDigest))))}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
   // Engineering opens the area open (or the first that is neither SQL nor Google Cloud's); Google Cloud is a tab of its own.
   const gcp = S.view === 'area' && isGcp(D, S.area), plain = (/** @type {string} */ a) => D.kinds.areas[a].kind !== 'sql' && !isGcp(D, a);
   const cloud = D.kinds.areas.order.find((/** @type {string} */ a) => D.kinds.areas[a].kind === 'gcp');
-  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap, S.view === 'circuit'], ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, 'database', false, S.view === 'sql']];
+  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap, S.view === 'circuit'], ['consumer', { consumer: S.consumer }, consumerOf(S, D)?.glyph ?? 'chat', !S.consumer, S.view === 'consumer'], ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, 'database', false, S.view === 'sql']];
   const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off, here]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${here ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[gcp ? 'gcp' : S.view])}</p><div class="cam"${S.view === 'sql' ? ' hidden' : ''}>${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
   if (S.view === 'sql') return `${S.Q.ui.full ? '' : `${top}${viewbar}`}<main class="stage v-sql${S.Q.ui.full ? ' is-full' : ''}"><div class="canvas" data-canvas="sql">${drawSql(S, D)}</div></main>${S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : ''}`;
-  const cloudy = S.view === 'area' && areaOf(D, S.area).kind === 'gcp';
-  const canvas = S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
-  const below = S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D);
+  const cloudy = S.view === 'area' && areaOf(D, S.area).kind === 'gcp', costed = S.view === 'area' && areaOf(D, S.area).kind === 'estimate';
+  const canvas = S.view === 'consumer' ? drawConsumer(S, D) : S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
+  const below = S.view === 'consumer' ? consumerLensOf(S, D) : S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D);
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
-  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div></main>${toast}`;
+  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div></main>${toast}`;
 }
 
 export { activeOf };

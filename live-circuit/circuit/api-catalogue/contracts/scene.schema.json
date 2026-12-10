@@ -84,7 +84,12 @@
           "plan",
           "stage",
           "load",
-          "service"
+          "service",
+          "estimate",
+          "scaling",
+          "consumer",
+          "foundation",
+          "authored"
         ]
       }
     },
@@ -92,7 +97,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [],
-      "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), in an engineering area (area), with a part selected (sel), or framed in another page's shell.",
+      "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), in an engineering area (area), on a consumer (consumer), with a part selected (sel), where another scene ends (after), or framed in another page's shell.",
       "properties": {
         "area": {
           "enum": [
@@ -102,7 +107,8 @@
             "credentials",
             "declarations",
             "releases",
-            "gcp"
+            "gcp",
+            "estimate"
           ]
         },
         "cap": {
@@ -117,6 +123,18 @@
         },
         "framed": {
           "type": "boolean"
+        },
+        "consumer": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80,
+          "description": "On a consumer of the catalogue (data/consumers)."
+        },
+        "after": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80,
+          "description": "Where another scene ends (its ID): scenes that build on each other chain, each starting from the last one’s end."
         }
       }
     },

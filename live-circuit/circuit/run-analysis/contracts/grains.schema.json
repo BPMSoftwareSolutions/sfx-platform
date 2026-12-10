@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What the Run Explorer can list",
+  "description": "The grains the explorer lists (data/grains.json, read by js/runs.js and js/views/explorer.js): runs, requests, attempts, calls, events, sessions and claims. Each has its words, its icon, the columns it can show (with the SQL that yields each), the SQL that lists it, and what it can be grouped by. A grain a database table does not yet back names the need that proposes it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "order", "grains"],
+  "properties": {
+    "$schema": { "const": "../contracts/grains.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "order": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+$" }, "description": "The order grains are offered in; each is a key of grains." },
+    "grains": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["word", "one", "glyph", "about", "columns", "sql", "groups"],
+        "properties": {
+          "word": { "type": "string", "minLength": 1, "description": "The grain's name in the plural." },
+          "one": { "type": "string", "minLength": 1, "description": "One of them." },
+          "glyph": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+          "about": { "type": "string", "minLength": 1 },
+          "proposed": { "type": "string", "pattern": "^N-[0-9]{2}$", "description": "The need whose proposed table backs this grain, where the database has none yet." },
+          "columns": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "word", "kind", "width", "sql", "show"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$" },
+                "word": { "type": "string", "minLength": 1 },
+                "kind": { "enum": ["time", "id", "text", "capability", "number", "state", "outcome", "evidence", "span", "event", "bool", "finding"], "description": "How the column's cell is drawn and sorted." },
+                "width": { "type": "number", "minimum": 20 },
+                "sql": { "type": ["string", "null"], "minLength": 1, "description": "The expression that yields it, or none where the explorer works the cell out itself." },
+                "show": { "type": "boolean", "description": "Whether it shows by default." }
+              }
+            }
+          },
+          "sql": {
+            "type": "object", "additionalProperties": false, "required": ["key", "idColumn", "select", "text"],
+            "properties": {
+              "key": { "enum": ["run", "request", "session", "claim"], "description": "What a row opens." },
+              "idColumn": { "type": "string", "minLength": 1, "description": "The column holding that identity." },
+              "select": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "The statement's lines." },
+              "mine": { "type": "string", "minLength": 1, "description": "The condition that keeps only what the signed-in person started." },
+              "times": { "type": "object", "propertyNames": { "pattern": "^[a-z]+$" }, "additionalProperties": { "type": "string", "minLength": 1 }, "description": "The expressions the time filter can use." },
+              "text": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "The expressions free-text search looks in." }
+            }
+          },
+          "groups": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The column ids it can be grouped by." }
+        }
+      }
+    }
+  }
+}

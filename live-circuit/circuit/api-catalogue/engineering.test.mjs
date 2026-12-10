@@ -17,7 +17,7 @@ import { initial, step, view } from './js/app.js';
 import { applyChange, objectOf, objectsOf, preflightOf, revisionsOf, stageChange, changeOf } from './js/engineering.js';
 import { areaIdsOf, commandOf, engineeringParts, engineeringRead, readsOf, routeOf } from './js/engineering-of.js';
 import { admissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './js/engineering-runs.js';
-import { cancelRequestOf, execRequestOf, tabOf } from './js/sql.js';
+import { cancelRequestOf, execRequestOf, tabOf } from '../sql/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));

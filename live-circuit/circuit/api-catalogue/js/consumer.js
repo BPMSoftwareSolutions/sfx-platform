@@ -1,0 +1,405 @@
+// @ts-check
+/**
+ * The catalogue's consumers, and how the catalogue meets every need each has. A consumer is a place of the platform that relies on the catalogue
+ * (the coding agent is the first): its use cases and needs were resolved whole into its document at adoption (data/consumers/<id>.json), which
+ * also says how each need is made on these screens. The canvas stands its use cases on top, each with the needs it relies on served so far and
+ * whether it can run, then every need in a lane by how it is made: a command added with its fixtures, an addition to a contract every kernel
+ * holds, a store run in SQL, a capability authored through the catalogue, or the consumer's own screens. A use case opened lights the needs it
+ * relies on; a need opened lights the use cases that rely on it, and its lens makes it: Make it opens the New command editor filled from the
+ * data with its fixtures, the foundation editor with its addition and its fixtures in colour, or the SQL view with its whole script; Author it
+ * opens the author editor, whose OK the page admits as the catalogue's authoring command on the person's word (page.js), its answer folded in
+ * here. Each need's status is read, never assumed: the active catalogue for a command or a foundation, the database's inventory for a store,
+ * the estate's catalogue for an authored capability; where that read has not answered it is not read yet, and counts as not served. Off the
+ * live catalogue (the scene replays) the design's simulation stands in for the authoring run. Nothing in this file names a consumer, a need or
+ * a command: all of it is data.
+ */
+import { esc, cut, glyph } from '../../workbench/js/draw.js';
+import { chipBox } from '../../workbench/js/ontology.js';
+import { live } from '../../workbench/js/model.js';
+import { btn, icon } from '../../workbench/js/lens.js';
+import { codeOf, inlineOf } from '../../agent/js/syntax.js';
+import { navigation } from '../../shell-data.js';
+import { activeOf, addCommand, foundationDigestOf, short, tryOf } from './model.js';
+import { changesOf, commitOf, editorOf, formOf, partOf, tile } from './lens.js';
+import { picHtml, rowTile } from './art.js';
+import { objectOf } from './engineering.js';
+import { fill, sqlStep } from '../../sql/sql.js';
+import { sha256 } from './sha256.js';
+
+/** @param {any} v */
+const cmd = (v) => esc(JSON.stringify(v));
+
+// ------------------------------------------------------------------ the model
+
+/** The consumer a state is on (the first, before one is chosen). @param {any} S @param {any} D @returns {any} */
+export const consumerOf = (S, D) => D.consumers[S.consumer] ?? Object.values(D.consumers)[0] ?? null;
+/** A make, by its ID. @param {any} C @param {string | null} id */
+export const makeOf = (C, id) => C.makes.find((/** @type {any} */ m) => m.id === id) ?? null;
+/** The make that meets a need. @param {any} C @param {string | null} need */
+export const makeFor = (C, need) => C.makes.find((/** @type {any} */ m) => m.meets.includes(need)) ?? null;
+/** @param {any} C @param {string | null} id */
+const needOf = (C, id) => C.needs.find((/** @type {any} */ n) => n.id === id) ?? null;
+/** @param {any} C @param {string | null} id */
+const caseOf = (C, id) => C.cases.find((/** @type {any} */ x) => x.id === id) ?? null;
+
+/** How many of a store's objects stand created. @param {any} S @param {any} D @param {any} m */
+const madeOf = (S, D, m) => m.objects.filter((/** @type {string} */ o) => { const x = objectOf(S, D, `${m.db}:${o}`); return !!x && x.state !== 'retired'; }).length;
+
+/** The SQL area that reads a database's inventory. @param {any} D @param {string} db */
+const storeArea = (D, db) => Object.keys(D.kinds.areas).find((k) => D.kinds.areas[k]?.database === db) ?? null;
+
+/**
+ * The read a make's status stands on, in words, where it has not answered (else null): the active catalogue for a command or a foundation,
+ * the estate's catalogue for an authored capability, the database's inventory for a store. Off the live catalogue everything is read.
+ * @param {any} D @param {any} m @returns {string | null}
+ */
+export function unreadOf(D, m) {
+  const R = D.surface.consumer.reads;
+  if (!D.liveCatalogue || !m || m.kind === 'own') return null;
+  if (m.kind === 'command' || m.kind === 'foundation') return D.active ? null : R.active;
+  if (m.kind === 'authored') return D.declarations == null ? R.circuits : null;
+  if (m.kind === 'sql') {
+    const area = storeArea(D, m.db), gone = area ? D.engineering?.unread?.[area] : null;
+    return !area || gone ? fill(R.inventory, { command: (area && D.kinds.areas[area].reads?.[0]) ?? m.db, db: D.engineering?.databases?.find((/** @type {any} */ d) => d.id === m.db)?.name ?? m.db }) : null;
+  }
+  return null;
+}
+
+/**
+ * Where a make stands: served (the active catalogue names it, its store stands created, or the estate's catalogue lists what it authored),
+ * published (in a generation the pointer does not name yet), staged, open (nothing makes it yet), unread (the read it stands on has not
+ * answered), or own (the consumer's own screens).
+ * @param {any} S @param {any} D @param {any} m @returns {'served' | 'published' | 'staged' | 'open' | 'own' | 'unread'}
+ */
+export function statusOf(S, D, m) {
+  if (!m || m.kind === 'own') return 'own';
+  if (unreadOf(D, m)) return 'unread';
+  if (m.kind === 'command') {
+    if (activeOf(S)?.commands.includes(m.id)) return 'served';
+    if (S.gens.some((/** @type {any} */ g) => g.commands.includes(m.id))) return 'published';
+    return S.E.commands.some((/** @type {any} */ c) => c.id === m.id && live(c)) ? 'staged' : 'open';
+  }
+  if (m.kind === 'foundation') {
+    // On the live catalogue, the active manifest names it at its digest; in the replays, the active generation.
+    if (D.liveCatalogue ? (D.active.manifest.foundations ?? []).some((/** @type {any} */ f) => f.id === m.id && f.digest === foundationDigestOf(m)) : (activeOf(S)?.foundations ?? []).includes(m.id)) return 'served';
+    if (S.gens.some((/** @type {any} */ g) => (g.foundations ?? []).includes(m.id))) return 'published';
+    return S.found.includes(m.id) ? 'staged' : 'open';
+  }
+  if (m.kind === 'sql') return madeOf(S, D, m) === m.objects.length ? 'served' : 'open';
+  return (D.liveCatalogue ? D.estate.includes(m.declaration.id) : !!S.authored[m.id]) ? 'served' : 'open';
+}
+/** @param {string} st */
+const met = (st) => st === 'served' || st === 'own';
+/** Where a need stands: as its make does. @param {any} S @param {any} D @param {any} C @param {string} id */
+export const needStatus = (S, D, C, id) => statusOf(S, D, makeFor(C, id));
+
+/** The needs a use case relies on: every use case's, and each shown at one of its beats. @param {any} C @param {string | null} id @returns {any[]} */
+export const reliesOf = (C, id) => C.needs.filter((/** @type {any} */ n) => C.every.needs.includes(n.id) || n.seen.some((/** @type {string} */ b) => b.split('#')[0] === id));
+/** The use cases that rely on a need. @param {any} C @param {string | null} id @returns {any[]} */
+export const usedBy = (C, id) => C.cases.filter((/** @type {any} */ x) => reliesOf(C, x.id).some((n) => n.id === id));
+
+/** A use case's needs, how many are served, and whether it can run. @param {any} S @param {any} D @param {any} C @param {string} id */
+export function caseFacts(S, D, C, id) {
+  const needs = reliesOf(C, id), served = needs.filter((n) => met(needStatus(S, D, C, n.id))).length;
+  return { needs, served, n: needs.length, open: needs.length - served, ready: served === needs.length };
+}
+
+/** A consumer's use cases ready and needs served. @param {any} S @param {any} D @param {any} C */
+export function consumerFacts(S, D, C) {
+  const ready = C.cases.filter((/** @type {any} */ x) => caseFacts(S, D, C, x.id).ready).length;
+  const served = C.needs.filter((/** @type {any} */ n) => met(needStatus(S, D, C, n.id))).length;
+  return { word: C.word, ready, cases: C.cases.length, served, needs: C.needs.length, active: activeOf(S)?.id ?? null };
+}
+
+/** Where a need lands, in words. @param {any} D @param {string} where */
+const whereOf = (D, where) => D.surface.consumer.where[where] ?? where;
+/** The capability a command make calls: its target, or what its template calls. @param {any} D @param {any} m */
+const targetOf = (D, m) => m.target ?? D.kinds.templates.find((/** @type {any} */ t) => t.id === m.template)?.calls ?? '';
+/** How a make is made here, in words. @param {any} D @param {any} C @param {any} m */
+function howOf(D, C, m) {
+  const H = D.surface.consumer.how;
+  if (m.kind === 'command') return fill(H.command, { id: m.id, route: m.path ? `${m.method} ${m.path}` : D.surface.consumer.runs, target: targetOf(D, m) });
+  if (m.kind === 'foundation') return fill(H.foundation, { contract: C.contracts[m.contract].word });
+  if (m.kind === 'sql') return fill(H.sql, { title: m.title, db: D.engineering.databases.find((/** @type {any} */ d) => d.id === m.db)?.name ?? m.db });
+  if (m.kind === 'authored') return fill(H.authored, m);
+  return H.own;
+}
+/** The address of the consumer's place in the shell's navigation, or null where the navigation has no such place. @param {any} C */
+export const placeOf = (C) => navigation.places.find((/** @type {any} */ p) => p.id === C.place)?.address ?? null;
+
+// ------------------------------------------------------------------ the step
+
+/**
+ * A consumer's commands: open one (consumer), make a need (make), commit what an editor made (commit, with its make), and open what a make
+ * is in (show). Returns null for any other command, which app.js steps.
+ * @param {any} T the state after the command's bookkeeping @param {any} c @param {any} D @param {any} S the state before it
+ */
+export function consumerStep(T, c, D, S) {
+  const W = D.surface.consumer;
+  if (c.consumer) return { ...T, view: 'consumer', consumer: c.consumer, sel: c.sel ?? null, editor: null, panel: null, form: {} };
+  if (c.show) return { ...T, view: 'catalogue', sel: c.show, editor: null, panel: null, form: {} };
+  const C = consumerOf(S, D);
+  if (!C) return null;
+  if (c.make) {
+    const m = makeOf(C, c.make);
+    if (!m || statusOf(S, D, m) !== 'open') return T;
+    if (m.kind === 'command') {
+      const who = Object.fromEntries(Object.keys(D.kinds.callers).map((k) => [`who:${k}`, m.callers.includes(k) ? 'yes' : 'no']));
+      return { ...T, view: 'consumer', panel: null, editor: { id: 'new', key: null, make: m.id }, form: { ...formOf(T, D, 'new', null), template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, ...who } };
+    }
+    if (m.kind === 'sql') return sqlStep(T, { draft: { db: m.db, title: m.title, text: m.lines.join('\n') } }, D);
+    if (m.kind === 'authored' && !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served')) return T;
+    return { ...T, panel: null, editor: { id: m.kind === 'foundation' ? 'foundation' : 'author', key: null, make: m.id }, form: {} };
+  }
+  // What the catalogue's authoring command answered, the page having admitted it on the person's word: a success variant of its template
+  // stores the declaration's digest; any other answer says so and leaves the editor open.
+  if (c.authored) {
+    const m = makeOf(C, c.authored.make);
+    if (!m) return T;
+    const a = authoredOf(D, C, m, c.authored.ran), sel = `need:${m.meets[0]}`;
+    if (!a.ok) return { ...T, toast: fill(W.toasts.authorRefused, { id: m.id, by: m.by, outcome: a.outcome ?? a.code, why: a.why }) };
+    return { ...T, authored: { ...S.authored, [m.id]: a }, editor: null, form: {}, sel, toast: fill(W.toasts.authored, { id: m.id, by: m.by, outcome: a.outcome, digest: short(a.digest ?? '') }) };
+  }
+  if (c.commit && S.editor?.make) {
+    const m = makeOf(C, S.editor.make);
+    if (!m) return T;
+    const sel = `need:${m.meets[0]}`;
+    if (m.kind === 'command') {
+      const r = commitOf(S, D);
+      if (!r.add) return T;
+      const next = addCommand(T, D, { ...r.add, fixtures: m.fixtures.map((/** @type {any} */ f) => ({ input: f.input, expected: null, outcome: f.outcome, from: f.from })) });
+      return { ...next, view: 'consumer', editor: null, form: {}, sel, toast: fill(W.toasts.made, { id: r.add.id, n: m.fixtures.length, staged: next.changes.length + next.found.length }) };
+    }
+    if (m.kind === 'foundation') {
+      const found = S.found.includes(m.id) ? S.found : [...S.found, m.id];
+      return { ...T, found, editor: null, form: {}, sel, toast: fill(W.toasts.founded, { word: m.word, staged: T.changes.length + found.length }) };
+    }
+    if (m.kind === 'authored') {
+      // On the live catalogue the page admits it (page.js); here, in the scene replays, the authoring command runs its circuit as served and the
+      // estate stores the declaration as given, under its digest.
+      if (D.liveCatalogue) return T;
+      const r = tryOf(T, D, m.by), digest = `sha256:${sha256(JSON.stringify(m.declaration))}`;
+      const run = sha256(`${m.by}|${digest}|${T.n}`).slice(0, 8);
+      return { ...T, authored: { ...S.authored, [m.id]: { digest, outcome: r.outcome.id, by: m.by, run } }, editor: null, form: {}, sel, toast: fill(W.toasts.authored, { id: m.id, by: m.by, outcome: r.outcome.id, digest: short(digest) }) };
+    }
+  }
+  return null;
+}
+
+// ------------------------------------------------------------------ the canvas
+
+/** A consumer's canvas: its use cases, then a lane of needs for each way a need is made. @param {any} S @param {any} D */
+export function drawConsumer(S, D) {
+  const L = D.look.canvas, Lc = D.look.consumer, W = D.surface.consumer, C = consumerOf(S, D);
+  const x0 = L.pad + L.head, width = L.width - L.pad - x0;
+  const { kind, key } = partOf(S.sel);
+  /** @type {Set<string> | null} */
+  const lit = kind === 'case' ? new Set([S.sel, ...reliesOf(C, key).map((n) => `need:${n.id}`)]) : kind === 'need' ? new Set([S.sel, ...usedBy(C, key).map((x) => `case:${x.id}`)]) : null;
+  /** @param {string} t */
+  const on = (t) => (!lit ? '' : t === S.sel ? ' is-on is-sel' : lit.has(t) ? ' is-on is-rel' : ' is-off');
+  // The canvas rises a row of chips at a time, so a long consumer is whole within the view's intro.
+  let row = 0;
+  /** @param {string} t @param {any} c @param {string} cls @param {string} aria @param {string} inner @param {number} r */
+  const link = (t, c, cls, aria, inner, r) => `<g class="${cls}${on(t)}" style="--i:${r}" data-t="${esc(t)}" data-cmd="${cmd(c)}" tabindex="0" role="button" aria-label="${esc(aria)}">${inner}</g>`;
+  /** @type {string[]} */
+  const body = [];
+  /** @type {{ word: string, glyph: string, top: number, h: number, n: string }[]} */
+  const rows = [];
+  const F = consumerFacts(S, D, C);
+  let y = L.pad + L.title;
+
+  // The use cases, each with the needs it relies on served so far.
+  {
+    const cols = Lc.caseCols, w = (width - (cols - 1) * Lc.gap) / cols, top = y, H = Lc.caseH;
+    C.cases.forEach((/** @type {any} */ x, /** @type {number} */ k) => {
+      const cx = x0 + (k % cols) * (w + Lc.gap), cy = y + Math.floor(k / cols) * (H + Lc.gap);
+      const f = caseFacts(S, D, C, x.id), st = f.ready ? W.ready : W.waiting, bw = w - 28;
+      body.push(link(`case:${x.id}`, { sel: `case:${x.id}` }, `chip ac cn-case${f.ready ? ' is-ready' : ''}`, fill(W.caseAria, { title: x.title, served: f.served, n: f.n }),
+        `${chipBox(cx, cy, w, H)}${glyph(st.glyph, cx + 12, cy + 11, Lc.pic, `chip-g ${f.ready ? 'tone-ok' : 'tone-warn'}`)}<text class="chip-name" x="${cx + 38}" y="${cy + 25}">${esc(cut(x.short, w - 52, 13))}</text>`
+        + `<text class="chip-n" x="${cx + 14}" y="${cy + 48}">${esc(cut(x.title, w - 28, 11))}</text><text class="chip-n" x="${cx + 14}" y="${cy + 67}">${esc(fill(W.steps, { n: x.beats.length }))}</text>`
+        + `<text class="chip-n cn-word ${f.ready ? 'tone-ok' : 'tone-warn'}" x="${cx + w - 14}" y="${cy + 67}" text-anchor="end">${esc(fill(st.word, { n: f.open }))}</text>`
+        + `<rect class="cn-bar" x="${cx + 14}" y="${cy + H - 30}" width="${bw}" height="${Lc.bar}" rx="${Lc.bar / 2}"/><rect class="cn-bar-fill${f.ready ? ' ok' : ''}" x="${cx + 14}" y="${cy + H - 30}" width="${f.n ? (bw * f.served) / f.n : 0}" height="${Lc.bar}" rx="${Lc.bar / 2}"/>`
+        + `<text class="chip-n" x="${cx + 14}" y="${cy + H - 10}">${esc(fill(W.met, f))}</text>`, row + Math.floor(k / cols)));
+    });
+    const h = Math.ceil(C.cases.length / cols) * (H + Lc.gap) - Lc.gap;
+    row += Math.ceil(C.cases.length / cols);
+    rows.push({ word: W.cases.word, glyph: W.cases.glyph, top, h, n: fill(W.cases.n, { ready: F.ready, n: F.cases }) });
+    y = top + h + L.rowGap;
+  }
+
+  // A lane for each way a need is made, each need a chip with where it stands.
+  for (const lane of C.lanes) {
+    const list = C.needs.filter((/** @type {any} */ n) => makeFor(C, n.id)?.kind === lane.id);
+    if (!list.length) continue;
+    const cols = Lc.needCols, w = (width - (cols - 1) * Lc.gap) / cols, top = y, H = Lc.needH;
+    list.forEach((/** @type {any} */ n, /** @type {number} */ k) => {
+      const cx = x0 + (k % cols) * (w + Lc.gap), cy = y + Math.floor(k / cols) * (H + Lc.gap);
+      const m = makeFor(C, n.id), st = needStatus(S, D, C, n.id), Sw = W.status[st];
+      const sub = m.kind === 'command' ? m.id : m.kind === 'foundation' ? C.contracts[m.contract].word : m.kind === 'sql' ? m.title : m.kind === 'authored' ? m.by : whereOf(D, n.where);
+      body.push(link(`need:${n.id}`, { sel: `need:${n.id}` }, `chip ac cn-need st-${st}`, fill(W.needAria, { word: n.word, status: Sw.word }),
+        `${chipBox(cx, cy, w, H)}${glyph(Sw.glyph, cx + 10, cy + 10, 15, `chip-g tone-${Sw.tone}`)}<text class="chip-name" x="${cx + 32}" y="${cy + 22}">${esc(cut(n.word, w - 44, 12))}</text>`
+        + `<text class="chip-n mono" x="${cx + 12}" y="${cy + 44}">${esc(cut(sub, w - 24, 10.5))}</text><text class="chip-n cn-word tone-${Sw.tone}" x="${cx + 12}" y="${cy + 63}">${esc(Sw.word)}</text>`, row + Math.floor(k / cols)));
+    });
+    const h = Math.ceil(list.length / cols) * (H + Lc.gap) - Lc.gap;
+    row += Math.ceil(list.length / cols);
+    rows.push({ word: lane.word, glyph: lane.glyph, top, h, n: fill(W.lane, { served: list.filter((/** @type {any} */ n) => met(needStatus(S, D, C, n.id))).length, n: list.length }) });
+    y = top + h + L.rowGap;
+  }
+
+  const Wd = L.width, Hd = y - L.rowGap + L.pad;
+  const bands = rows.map((r) => `<g class="lvl"><rect class="lvl-band" x="${L.pad - 8}" y="${r.top - 8}" width="${Wd - L.pad * 2 + 16}" height="${r.h + 16}" rx="14"/>${glyph(r.glyph, L.pad + 4, r.top + 10, 22, 'lvl-g')}<text class="lvl-w" x="${L.pad + 34}" y="${r.top + 27}">${esc(r.word)}</text><text class="lvl-n" x="${L.pad + 4}" y="${r.top + 52}">${esc(cut(r.n, L.head - 12, 12))}</text></g>`);
+  const head = `<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(fill(W.title, F))}</text><text class="est-s" x="${L.pad}" y="${L.pad + 38}">${esc(fill(W.sub, F))}</text>`;
+  return `<svg class="estate ac-cat cn" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(fill(W.aria, F))}">${head}${bands.join('')}${body.join('')}</svg>`;
+}
+
+// ------------------------------------------------------------------ the lens
+
+/** The lens's head. @param {{ glyph: string, title: string, sub: string, tone: string, chips?: string }} h */
+const headOf = (h) => `<header class="lens-head tone-${h.tone}"><span class="medal">${icon(h.glyph)}</span><div class="lens-title"><h2>${esc(h.title)}</h2><p>${esc(h.sub)}</p></div><div class="chips">${h.chips ?? ''}</div></header>`;
+/** An action of the consumer's lens. @param {any} D @param {string} id @param {any} c @param {{ primary?: boolean, off?: boolean }} [o] */
+const act = (D, id, c, o = {}) => { const A = D.surface.consumer.actions[id]; return btn(`act:${id}`, c, `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `act${o.primary ? ' primary' : ''}`, !!o.off); };
+/** The link that opens the consumer's own place in the shell, or nothing where the navigation has no such place. @param {any} D @param {any} C */
+const visit = (D, C) => { const A = D.surface.consumer.actions.visit, href = placeOf(C); return href ? `<a class="act" href="${esc(href)}" data-t="act:visit">${icon(A.glyph)}<span>${esc(A.word)}</span></a>` : ''; };
+
+/** A need as an icon of a row of icons: its status, its name on hover, a link to it. @param {any} S @param {any} D @param {any} C @param {any} n */
+function needIcon(S, D, C, n) {
+  const st = needStatus(S, D, C, n.id), Sw = D.surface.consumer.status[st];
+  return { id: n.id, pic: icon(Sw.glyph, `tone-${Sw.tone}`), word: n.word, pop: `${Sw.word} · ${howOf(D, C, makeFor(C, n.id))}`, tone: Sw.tone, go: { sel: `need:${n.id}` } };
+}
+
+/** A make's fixtures, each with the beat of the consumer's scenes it comes from, its input in colour and the outcome it ends at. @param {any} D @param {any} C @param {any} m */
+function fixturesOf(D, C, m) {
+  const W = D.surface.consumer.editor;
+  return `<div class="fld cn-fx"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${esc(f.outcome)}</span></b></li>`).join('')}</ol></div>`;
+}
+
+/** The lens beneath a consumer's canvas: the consumer, a use case, or a need with its make, and the editor open. @param {any} S @param {any} D */
+export function consumerLensOf(S, D) {
+  if (S.panel === 'changes') return changesOf(S, D);
+  const C = consumerOf(S, D), W = D.surface.consumer, T = W.tiles;
+  const { kind, key } = partOf(S.sel);
+  /** @type {string[]} */
+  const tiles = [];
+  /** @type {string[]} */
+  const acts = [];
+  let head = '', extra = '';
+  const laneRows = (/** @type {string} */ t, /** @type {any[]} */ needs) => C.lanes.map((/** @type {any} */ l) => [l, needs.filter((n) => makeFor(C, n.id)?.kind === l.id)]).filter(([, list]) => list.length).map(([l, list]) => rowTile(`${t}-${l.id}`, { word: l.word, glyph: l.glyph, items: list.map((/** @type {any} */ n) => needIcon(S, D, C, n)), sub: fill(W.lane, { served: list.filter((/** @type {any} */ n) => met(needStatus(S, D, C, n.id))).length, n: list.length }) }));
+  const x = kind === 'case' ? caseOf(C, key) : null, n = kind === 'need' ? needOf(C, key) : null;
+  if (x) {
+    const f = caseFacts(S, D, C, x.id);
+    head = headOf({ glyph: f.ready ? W.ready.glyph : T.steps.glyph, title: x.title, sub: `${C.word} · ${x.short}`, tone: f.ready ? 'green' : 'blue' });
+    tiles.push(tile('case-steps', { ...T.steps, value: fill(T.steps.value, { n: x.beats.length }), sub: fill(T.steps.sub, { chapters: x.chapters.length }), pop: x.chapters.join('\n') }));
+    tiles.push(tile('case-needs', { ...T.needs, value: fill(T.needs.value, f), sub: fill(T.needs.sub, f), tone: f.ready ? 'ok' : 'warn', pop: f.needs.map((x) => `${W.status[needStatus(S, D, C, x.id)].word} · ${x.word}`).join('\n') }));
+    tiles.push(tile('case-ready', { ...T.readiness, value: f.ready ? T.readiness.yes : T.readiness.no, sub: f.ready ? T.readiness.yesSub : fill(T.readiness.noSub, { n: f.open }), tone: f.ready ? 'ok' : 'warn' }));
+    tiles.push(...laneRows('case', f.needs));
+    acts.push(visit(D, C));
+  } else if (n) {
+    const m = makeFor(C, n.id), st = statusOf(S, D, m), Sw = W.status[st], used = usedBy(C, n.id);
+    head = headOf({ glyph: Sw.glyph, title: n.word, sub: `${whereOf(D, n.where)} · ${Sw.word}`, tone: st === 'served' ? 'green' : st === 'open' ? 'amber' : 'blue' });
+    tiles.push(tile('need-what', { ...T.what, value: n.what, pop: n.what }));
+    tiles.push(tile('need-where', { ...T.where, value: whereOf(D, n.where), sub: n.via ?? undefined }));
+    tiles.push(tile('need-how', { ...T.how, value: howOf(D, C, m), pop: m.about }));
+    tiles.push(tile('need-status', { ...T.status, glyph: Sw.glyph, value: Sw.word, sub: fill(Sw.about, { read: unreadOf(D, m) ?? '' }), tone: Sw.tone }));
+    if (used.length) tiles.push(rowTile('need-used', { ...T.used, sub: fill(T.used.sub, { n: used.length }), items: used.map((u) => { const f = caseFacts(S, D, C, u.id); return { id: u.id, pic: icon(f.ready ? W.ready.glyph : W.waiting.glyph, f.ready ? 'tone-ok' : 'tone-warn'), word: u.title, pop: fill(W.met, f), tone: f.ready ? 'ok' : 'warn', go: { sel: `case:${u.id}` } }; }) }));
+    if (m.kind === 'command' || m.kind === 'foundation') tiles.push(tile('need-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: m.fixtures.length }), pop: m.fixtures.map((/** @type {any} */ f) => `${f.from} → ${f.outcome}`).join('\n') }));
+    if (m.kind === 'command') {
+      const t = targetOf(D, m), cap = C.capabilities.find((/** @type {any} */ c) => c.id === t);
+      if (cap) tiles.push(tile('need-capability', { ...T.capability, value: t, sub: T.capability.sub, tone: 'warn', pop: `${cap.word}\n\n${cap.what}` }));
+    }
+    if (m.kind === 'foundation') {
+      const K = C.contracts[m.contract];
+      tiles.push(tile('need-contract', { ...T.contract, glyph: K.glyph, value: K.word, pop: K.about }));
+      if (K.kernels) tiles.push(rowTile('need-kernels', { ...T.kernels, sub: T.kernels.sub, items: D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return { id: k, pic: picHtml(D, Lg.art, 'braces'), word: Lg.word, pop: T.kernels.sub, go: { sel: S.sel } }; }) }));
+      else tiles.push(tile('need-kernels', { ...T.kernels, value: T.kernels.none, sub: T.kernels.noneSub }));
+    }
+    if (m.kind === 'sql') { const k = madeOf(S, D, m); tiles.push(tile('need-objects', { ...T.objects, value: fill(T.objects.value, { n: m.objects.length }), sub: fill(T.objects.sub, { made: k, n: m.objects.length }), tone: k === m.objects.length ? 'ok' : 'plain', pop: m.objects.join('\n') })); }
+    if (m.kind === 'authored') {
+      const a = S.authored[m.id];
+      tiles.push(tile('need-declaration', a ? { ...T.declaration, value: short(a.digest ?? ''), sub: a.outcome, tone: 'ok', pop: a.digest ?? '' } : st === 'served' ? { ...T.declaration, value: m.declaration.id, sub: Sw.about, tone: 'ok' } : { ...T.declaration, value: T.declaration.none, sub: fill(T.declaration.noneSub, { after: m.after.join(', '), n: m.after.length }) }));
+      if (a) tiles.push(tile('need-stored', { ...T.stored, value: m.declaration.id, sub: fill(T.stored.sub, { outcome: a.outcome, run: a.run }), tone: 'ok' }));
+    }
+    if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: T.seen.sub, pop: n.seen.join('\n') }));
+    if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
+    if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D.languages, m.kind === 'foundation' ? m.addition : m.declaration)}</div>`;
+    // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
+    if (st === 'open' && m.kind === 'authored') acts.push(act(D, 'author', { make: m.id }, { primary: true, off: !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served') }));
+    else if (st === 'open') acts.push(act(D, 'make', { make: m.id }, { primary: true }));
+    else if (m.kind === 'command') acts.push(act(D, 'open', { open: m.id }));
+    else if (m.kind === 'foundation' && st !== 'staged') { const g = [...S.gens].reverse().find((/** @type {any} */ x) => (x.foundations ?? []).includes(m.id)); if (g) acts.push(act(D, 'gen', { show: `gen:${g.id}` })); }
+    else if (m.kind === 'foundation') acts.push(act(D, 'open', { panel: 'changes' }));
+    else if (m.kind === 'sql') acts.push(act(D, 'open', { sql: m.db }));
+    if (n.seen.length || used.length) acts.push(visit(D, C));
+  } else {
+    const F = consumerFacts(S, D, C), active = activeOf(S) ?? null;
+    head = headOf({ glyph: C.glyph, title: C.word, sub: fill(W.overview.sub, F), tone: F.ready === F.cases ? 'green' : 'blue' });
+    tiles.push(tile('cn-cases', { ...T.cases, value: fill(T.cases.value, { ready: F.ready, n: F.cases }), sub: T.cases.sub, tone: F.ready === F.cases ? 'ok' : 'warn', pop: C.cases.map((/** @type {any} */ x) => `${caseFacts(S, D, C, x.id).ready ? W.ready.word : fill(W.waiting.word, { n: caseFacts(S, D, C, x.id).open })} · ${x.title}`).join('\n') }));
+    for (const l of C.lanes) {
+      const list = C.needs.filter((/** @type {any} */ x) => makeFor(C, x.id)?.kind === l.id);
+      const by = (/** @type {string} */ s) => list.filter((/** @type {any} */ x) => needStatus(S, D, C, x.id) === s).length, served = list.filter((/** @type {any} */ x) => met(needStatus(S, D, C, x.id))).length;
+      const first = list.find((/** @type {any} */ x) => needStatus(S, D, C, x.id) === 'open');
+      tiles.push(tile(`cn-lane-${l.id}`, { word: l.word, glyph: l.glyph, value: fill(T.lane.value, { served, n: list.length }), sub: fill(T.lane.sub, { staged: by('staged') + by('published'), open: by('open') }), tone: served === list.length ? 'ok' : 'plain', pop: l.about, go: first ? { sel: `need:${first.id}` } : undefined }));
+    }
+    tiles.push(tile('cn-design', { ...T.design, value: fill(T.design.value, { address: placeOf(C) ?? C.place }), sub: T.design.sub, pop: C.about }));
+    const U = W.status.unread;
+    tiles.push(tile('cn-active', active ? { ...T.active, value: active.id, sub: active.digest, go: { show: `gen:${active.id}` } } : { ...T.active, value: U.word, sub: fill(U.about, { read: W.reads.active }) }));
+    tiles.push(rowTile('cn-row', { word: W.cases.word, glyph: W.cases.glyph, items: C.cases.map((/** @type {any} */ x) => { const f = caseFacts(S, D, C, x.id); return { id: x.id, pic: icon(f.ready ? W.ready.glyph : W.waiting.glyph, f.ready ? 'tone-ok' : 'tone-warn'), word: x.title, pop: fill(W.met, f), tone: f.ready ? 'ok' : 'warn', go: { sel: `case:${x.id}` } }; }), sub: C.every.about }));
+  }
+  const ed = S.editor ? consumerEditorOf(S, D, C) : '';
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${head}<div class="tiles">${tiles.join('')}</div>${extra ? `<div class="cn-extra">${extra}</div>` : ''}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ed}</section>`;
+}
+
+/** The editor's foot. @param {any} D @param {string} word @param {boolean} off */
+const foot = (D, word, off) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon('check')}<span>${esc(word)}</span>`, 'act primary', off)}</div>`;
+
+/** The editor open on a consumer's need: the New command editor filled from its make, with its fixtures; a foundation; or an authoring. @param {any} S @param {any} D @param {any} C */
+function consumerEditorOf(S, D, C) {
+  const W = D.surface.consumer.editor, m = makeOf(C, S.editor.make);
+  if (!m) return editorOf(S, D);
+  if (m.kind === 'command') return editorOf(S, D).replace('<div class="ed-foot">', `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p><div class="ed-foot">`);
+  if (m.kind === 'foundation') {
+    const F = W.foundation, K = C.contracts[m.contract], n = S.E.commands.filter(live).length;
+    const kernels = K.kernels ? D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return `<span class="cn-k" title="${esc(Lg.word)}">${picHtml(D, Lg.art, 'braces')}</span>`; }).join('') : '';
+    return `<div class="editor" data-editor="foundation"><h3>${icon(K.glyph)}${esc(fill(F.title, { word: m.word, contract: K.word }))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(F.note)}</p><div class="fld"><span>${esc(F.addition)}</span>${codeOf(D.languages, m.addition)}</div>`
+      + `<div class="fld"><span>${esc(F.proves)}</span><ul class="cn-proves"><li>${icon('check-circle', 'tone-ok')}<span>${esc(fill(F.compiles, { n }))}</span></li><li>${icon(K.kernels ? 'check-circle' : 'loop', 'tone-ok')}<span>${esc(K.kernels ? F.kernels : F.turn)}</span>${kernels}</li></ul></div>`
+      + `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(F.simulated)}</p>${foot(D, F.ok, false)}</div>`;
+  }
+  const A = W.author;
+  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D.languages, m.declaration)}</div>${foot(D, A.ok, false)}</div>`;
+}
+
+// ------------------------------------------------------------------ popups
+
+/** The popup a use case or a need opens on hover or focus. @param {any} S @param {any} D @param {string} t */
+export function consumerPopupOf(S, D, t) {
+  const C = consumerOf(S, D), W = D.surface.consumer, P = W.popup;
+  const { kind, key } = partOf(t);
+  /** @type {[string, string][]} */
+  let rows = [];
+  let title = key ?? '', g = C.glyph;
+  const x = kind === 'case' ? caseOf(C, key) : null, n = kind === 'need' ? needOf(C, key) : null;
+  if (x) { const f = caseFacts(S, D, C, x.id); title = x.title; g = f.ready ? W.ready.glyph : W.waiting.glyph; rows = [[P.case, `${fill(W.steps, { n: x.beats.length })} · ${x.chapters.join(', ')}`], [P.needs, fill(W.met, f)], [P.ready, f.ready ? W.tiles.readiness.yes : fill(W.tiles.readiness.noSub, { n: f.open })]]; }
+  else if (n) { const m = makeFor(C, n.id), st = needStatus(S, D, C, n.id); title = n.word; g = W.status[st].glyph; rows = [[P.status, W.status[st].word], [P.how, howOf(D, C, m)], [P.used, usedBy(C, n.id).map((u) => u.short).join(', ') || '—']]; }
+  return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(cut(b, 600, 10))}</dd>`).join('')}</dl><em>${esc(P.open)}</em>`;
+}
+
+// ------------------------------------------------------------------ the authoring run
+
+/**
+ * What the page admits when Author it is pressed: the make's authoring command, with the declaration whole at the input's root and no expected
+ * digest, as its template's request takes it. @param {any} m
+ */
+export const authorRequestOf = (m) => ({ command: m.by, request: { declaration: m.declaration, expectedDigest: null } });
+
+/**
+ * What an authoring run answered, by the template its command was made from: ok on a success variant, with the digest the estate stored; else
+ * the variant or the code, and why (the command's why where it is not published).
+ * @param {any} D @param {any} C @param {any} m @param {{ ok?: boolean, run?: string | null, answer?: any, code?: string | null, absent?: boolean }} ran
+ */
+export function authoredOf(D, C, m, ran) {
+  const tpl = D.kinds.templates.find((/** @type {any} */ t) => t.id === makeOf(C, m.by)?.template);
+  const success = (tpl?.circuit.then.variants ?? []).filter((/** @type {any} */ v) => v.classification === 'success').map((/** @type {any} */ v) => v.id);
+  const outcome = ran.answer?.status ?? null;
+  if (outcome && success.includes(outcome)) return { ok: true, outcome, digest: ran.answer.digest ?? null, by: m.by, run: ran.run ?? null };
+  const why = ran.absent ? D.commands.commands.find((/** @type {any} */ c) => c.id === m.by)?.why ?? '' : '';
+  return { ok: false, outcome, code: ran.code ?? null, by: m.by, run: ran.run ?? null, why };
+}

@@ -16,11 +16,11 @@
  *   - A result longer than execute-estate-sql's answer carries says so over its grid.
  *   - The status bar says when what was asked is not available yet.
  */
-import { esc } from '../../workbench/js/draw.js';
-import { picHtml } from './art.js';
-import { btn, icon } from '../../workbench/js/lens.js';
-import { commandOf } from './engineering-of.js';
-import { historyOf, linksOf, objectOf, objectsOf, runByOf } from './engineering.js';
+import { esc } from '../workbench/js/draw.js';
+import { picHtml } from '../api-catalogue/js/art.js';
+import { btn, icon } from '../workbench/js/lens.js';
+import { commandOf } from '../api-catalogue/js/engineering-of.js';
+import { historyOf, linksOf, objectOf, objectsOf, runByOf } from '../api-catalogue/js/engineering.js';
 import { clock, cmdOf, dbsOf, dig, dirtyOf, enabledOf, fill, findsOf, nodeOpen, num, onOf, tabOf, unreadDbOf, when } from './sql.js';
 import { isOn, spanOf, textOf, widthsOf } from './sql-grid.js';
 import { posOf } from './sql-text.js';

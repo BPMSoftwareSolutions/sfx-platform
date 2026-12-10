@@ -14,6 +14,8 @@ import { chipBox, miniOf } from '../../workbench/js/ontology.js';
 import { fill, live } from '../../workbench/js/model.js';
 import { areaFactsOf, areasOf } from './areas.js';
 import { activeOf, findingsOf, genOf, routeKey, short, stateOf, worstOf } from './model.js';
+import { consumerFacts } from './consumer.js';
+import { fill as words } from '../../sql/sql.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -161,6 +163,20 @@ export function drawCatalogue(S, D) {
       x += Hh.w + L.gutter;
     }
     rows.push({ id: 'host', top, h: Hh.h, n: !H ? W.unread : H.revision == null || H.built == null ? fill(W.rows.host.nUnrevised, { cluster: H.cluster ?? W.unread }) : fill(W.rows.host.n, H) });
+    y = top + Hh.h + L.rowGap;
+  }
+
+  // The catalogue's consumers: each a chip, a link to its own canvas, with its use cases ready and its needs served.
+  {
+    const Hh = D.look.host, top = y, Wc = D.surface.consumer;
+    let x = x0, ready = 0, cases = 0;
+    for (const C of Object.values(D.consumers)) {
+      const f = consumerFacts(S, D, /** @type {any} */ (C));
+      ready += f.ready; cases += f.cases;
+      body.push(link(`consumer:${/** @type {any} */ (C).id}`, { consumer: /** @type {any} */ (C).id }, `chip ac eng cn-chip${f.ready === f.cases ? ' is-ready' : ''}`, words(Wc.chipAria, f), `${chipBox(x, y, Hh.w, Hh.h)}${glyph(/** @type {any} */ (C).glyph, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(/** @type {any} */ (C).word)}</text><text class="chip-n" x="${x + 14}" y="${y + 54}">${esc(cut(words(Wc.chipCases, f), Hh.w - 28, 11.5))}</text><text class="chip-n" x="${x + 14}" y="${y + 74}">${esc(cut(words(Wc.chipNeeds, f), Hh.w - 28, 11.5))}</text>`));
+      x += Hh.w + L.gutter;
+    }
+    rows.push({ id: 'consumers', top, h: Hh.h, n: words(W.rows.consumers.n, { n: Object.keys(D.consumers).length, ready, cases }) });
     y = top + Hh.h + L.rowGap;
   }
 

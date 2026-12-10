@@ -23,8 +23,10 @@ import { tile } from './lens.js';
 import { areaFactsOf, areaLensOf, areaPopupOf, capTile, chipOf, drawArea, headOf, stepsOf, unreadOf } from './areas.js';
 import { blocksOf, filesOf, stageChange } from './engineering.js';
 import { artWord, picChoices, picHtml, picSvg, rowTile } from './art.js';
+import { monthOf } from './bill.js';
+import { capOf } from './model.js';
 import {
-  allKernels, applyScale, classNow, costOf, findingsAll, findingsOn, gcpFactsOf, holds, inForce, loadTest, monthOf, planRun, platformOf, podHour, podsOf,
+  allKernels, applyScale, classNow, costOf, findingsAll, findingsOn, gcpFactsOf, holds, inForce, loadTest, planRun, platformOf, podHour, podsOf,
   rpsOf, scaleChange, stageMet, tierOf, tierPlanOf, tiersOf, valuesOf, wordOf,
 } from './gcp.js';
 
@@ -45,18 +47,10 @@ const secs = (s) => (s < 1 ? `${Math.round(s * 1000)} ms` : s < 100 ? `${s.toFix
 /** What a class measures, as its goal reads. @param {any} k @param {number | null} v */
 const valueOf = (k, v) => (v == null ? '—' : k.goal.kind === 'ratio' ? `${(v * 100).toFixed(2)}%` : secs(v));
 
-/**
- * A command of data/commands.json as Google Cloud's rows draw it: its status (served where its read answered here, else the table's), whose
- * it is, what it does, what serves part of it today, and its glyph and picture. One the table does not name is drawn as not published yet.
- * @param {any} D @param {string} id
- */
-export function capOf(D, id) {
-  const C = D.commands.commands.find((/** @type {any} */ c) => c.id === id);
-  if (!C) return { id, status: 'need', where: 'catalogue', does: '', today: '', glyph: null, art: null };
-  return { ...C, status: D.engineering.served?.includes(id) ? 'exists' : C.status, where: C.owner, today: (C.today ?? []).map((/** @type {any} */ t) => `${t.id}: ${t.what}`).join('\n') };
-}
-
 /** Is an area Google Cloud's, or held within it? @param {any} D @param {string | null} id */
+/** The estimate's area, one level under Google Cloud. @param {any} D */
+const costsArea = (D) => Object.keys(D.kinds.areas).find((k) => D.kinds.areas[k]?.kind === 'estimate') ?? null;
+
 export const isGcp = (D, id) => { const A = id ? D.kinds.areas[id] : null; return !!A && (A.kind === 'gcp' || D.kinds.areas[A.within ?? '']?.kind === 'gcp'); };
 
 /** Every finding on a tier now, the most severe first. @param {any} S @param {any} D @param {string} id */
@@ -159,7 +153,7 @@ export function drawGcp(S, D) {
         return link(`pod:${p.id}`, 'gp-pod small', p.id, `<rect class="gp-pod-box z-${p.zone}" x="${px}" y="${py}" width="${side}" height="${side}" rx="${side > 5 ? 2 : 1}"/>`);
       }).join('');
       const classes = t.classes.join(' · ');
-      body.push(link(`tier:${t.id}`, `chip gp-tier${t.pods && !pods.length ? ' merged' : ''}${t.id === 'cluster' ? ' frame' : ''}${sev ? ` sev-${sev}` : ''}`, `${t.word}: ${line}`, `${chipBox(x, ty, L.tierW, h)}${picSvg(D, t.art, t.glyph, x + 10, ty + 9, 20)}<text class="chip-name" x="${x + 36}" y="${ty + 24}">${esc(cut(t.word, L.tierW - 90, 13))}</text>${flag}<text class="chip-n" x="${x + 12}" y="${ty + 46}">${esc(cut(line, L.tierW - 24, 11))}</text><text class="chip-n" x="${x + 12}" y="${ty + 64}">${esc(m == null ? (t.cost ? W.monthNone : '') : fill(W.month, { n: usd(m) }))}</text><text class="chip-n mono gp-cls" x="${x + 12}" y="${ty + 82}">${esc(classes)}</text>${badge}`));
+      body.push(link(`tier:${t.id}`, `chip gp-tier${t.pods && !pods.length ? ' merged' : ''}${t.id === 'cluster' ? ' frame' : ''}${sev ? ` sev-${sev}` : ''}`, `${t.word}: ${line}`, `${chipBox(x, ty, L.tierW, h)}${picSvg(D, t.art, t.glyph, x + 10, ty + 9, 20)}<text class="chip-name" x="${x + 36}" y="${ty + 24}">${esc(cut(t.word, L.tierW - 90, 13))}</text>${flag}<text class="chip-n" x="${x + 12}" y="${ty + 46}">${esc(cut(line, L.tierW - 24, 11))}</text><text class="chip-n" x="${x + 12}" y="${ty + 64}">${esc(m == null ? '' : fill(W.month, { n: usd(m) }))}</text><text class="chip-n mono gp-cls" x="${x + 12}" y="${ty + 82}">${esc(classes)}</text>${badge}`));
       body.push(podMarks);
     }
     // The wires, under the chips: from a tier to each it calls, out of the side that faces it.
@@ -211,16 +205,16 @@ export function drawGcp(S, D) {
 
   // The API catalogue's capabilities that run it.
   {
-    const top = y, ids = D.kinds.areas.gcp.capabilities, Cs = Object.fromEntries(ids.map((/** @type {string} */ id) => [id, capOf(D, id)]));
+    const top = y, ids = D.kinds.areas.gcp.capabilities, Cs = Object.fromEntries(ids.map((/** @type {string} */ id) => [id, capOf(S, D, id)]));
     const per = Math.max(1, Math.floor((width + L.capGap) / (L.capW + L.capGap)));
     const w = (width - (per - 1) * L.capGap) / per;
     ids.forEach((/** @type {string} */ id, /** @type {number} */ k) => {
-      const C = Cs[id], St = D.surface.engineering.status[C.status];
+      const C = capOf(S, D, id), St = D.surface.engineering.status[C.status];
       const x = x0 + (k % per) * (w + L.capGap), cy = top + Math.floor(k / per) * (L.capH + L.capGap);
       body.push(link(`gcap:${id}`, `chip gp-cap c-${C.status}`, `${id}: ${St.word}`, `${chipBox(x, cy, w, L.capH)}${glyph(C.glyph ?? St.glyph, x + 10, cy + 10, 16, `chip-g tone-${St.tone}`)}${C.art ? picSvg(D, C.art, St.glyph, x + w - 34, cy + 10, 24) : ''}<text class="chip-name mono" x="${x + 32}" y="${cy + 23}">${esc(cut(id, w - (C.art ? 80 : 44), 12))}</text><text class="chip-v tone-${St.tone}" x="${x + 12}" y="${cy + 44}">${esc(St.word)}</text><text class="chip-n" x="${x + 12}" y="${cy + 64}">${esc(cut(C.does, w - 24, 10.5))}</text>`));
     });
     const h = Math.ceil(ids.length / per) * (L.capH + L.capGap) - L.capGap;
-    const by = (/** @type {string} */ s) => ids.filter((/** @type {string} */ id) => Cs[id].status === s).length;
+    const by = (/** @type {string} */ s) => ids.filter((/** @type {string} */ id) => capOf(S, D, id).status === s).length;
     rows.push({ id: 'capabilities', top, h, n: fill(W.rows.capabilities.n, { exists: by('exists'), approved: by('approved'), need: by('need') }) });
     y = top + h + L.rowGap;
   }
@@ -230,7 +224,7 @@ export function drawGcp(S, D) {
     const top = y, fs = filesOf(S, D);
     const per = Math.max(1, Math.floor((width + L.capGap) / (L.fileW + L.capGap)));
     const w = (width - (per - 1) * L.capGap) / per;
-    const within = Object.keys(D.kinds.areas).find((k) => D.kinds.areas[k]?.within === S.area) ?? null;
+    const within = Object.keys(D.kinds.areas).find((k) => D.kinds.areas[k]?.within === S.area && D.kinds.areas[k].kind === 'files') ?? null;
     if (!fs.length && within) body.push(`<text class="chip-n" x="${x0 + 4}" y="${top + 26}">${esc(cut(areaFactsOf(S, D, within).line, width - 8, 11.5))}</text>`);
     fs.forEach((f, k) => {
       const x = x0 + (k % per) * (w + L.capGap), fy = top + Math.floor(k / per) * (L.fileH + L.capGap);
@@ -322,7 +316,7 @@ function tierIcon(S, D, id) {
  * @param {any} S @param {any} D @param {string[]} classes @param {number[]} stages @param {string[]} caps
  */
 function listTiles(S, D, classes, stages, caps) {
-  const W = D.surface.gcp, T = W.tiles, Cs = Object.fromEntries(caps.map((id) => [id, capOf(D, id)])), St = D.surface.engineering.status;
+  const W = D.surface.gcp, T = W.tiles, Cs = Object.fromEntries(caps.map((id) => [id, capOf(S, D, id)])), St = D.surface.engineering.status;
   const out = [];
   if (classes.length) {
     const ks = classes.map((id) => D.scale.classes.find((/** @type {any} */ x) => x.id === id)), now = ks.map((k) => classNow(S, D, k));
@@ -334,8 +328,8 @@ function listTiles(S, D, classes, stages, caps) {
     out.push(rowTile('l-stages', { word: T.roadmap, glyph: 'timeline', sub: fill(T.stagesValue, { met: state.filter((x) => x === 'met').length, n: stages.length }), items: sts.map((st, j) => { const V = W.stage[state[j]]; return { id: String(st.n), pic: `${icon(st.glyph)}<b>${st.n}</b>`, word: `${fill(W.stageN, st)} · ${st.word}`, pop: V.word, em: st.exit, tone: V.tone, go: { sel: `stage:${st.n}` } }; }) }));
   }
   if (caps.length) {
-    const by = (/** @type {string} */ s) => caps.filter((id) => Cs[id].status === s).length;
-    out.push(rowTile('l-caps', { word: T.caps, glyph: 'catalog', sub: fill(T.capsValue, { exists: by('exists'), approved: by('approved'), need: by('need') }), items: caps.map((id) => { const C = Cs[id], X = St[C.status]; return { id, pic: picHtml(D, C.art, C.glyph ?? X.glyph), word: id, pop: `${X.word} · ${D.surface.engineering.where[C.where]}\n${C.does}`, em: C.art ? fill(W.providerToday, { d: artWord(D, C.art) }) : undefined, tone: X.tone, go: { sel: `gcap:${id}` } }; }) }));
+    const by = (/** @type {string} */ s) => caps.filter((id) => capOf(S, D, id).status === s).length;
+    out.push(rowTile('l-caps', { word: T.caps, glyph: 'catalog', sub: fill(T.capsValue, { exists: by('exists'), approved: by('approved'), need: by('need') }), items: caps.map((id) => { const C = capOf(S, D, id), X = St[C.status]; return { id, pic: picHtml(D, C.art, C.glyph ?? X.glyph), word: id, pop: `${X.word} · ${D.surface.engineering.where[C.where]}\n${C.does}`, em: C.art ? fill(W.providerToday, { d: artWord(D, C.art) }) : undefined, tone: X.tone, go: { sel: `gcap:${id}` } }; }) }));
   }
   return out;
 }
@@ -358,7 +352,7 @@ export function gcpLensOf(S, D) {
       tiles.push(tile(`s-${s.id}`, { word: s.word, glyph: 'sliders', ...(art ? { pic: picHtml(D, art, 'sliders') } : {}), value: wordOf(s, v[s.id]), sub: s.object, pop: `${s.object}\n${s.field}\n\n${S.G.set[key]?.[s.id] !== undefined ? W.applied : s.read ? fill(W.read, { read: s.read, command: D.kinds.areas.gcp.reads[0], at: P.readAt ?? '—' }) : W.stated}`, go: { gedit: 'gcp-scale', tier: key } }));
     }
     if (t.pods) tiles.push(tile('t-pods', { word: T.pods, glyph: 'cube', value: pods.length ? fill(W.pods, { n: pods.length, cpu: pods[0].cpu, memory: pods[0].memory }) : W.podsNone, sub: pods.length ? fill(W.kernelsIn, { n: pods[0].kernels.length, roles: [...new Set(pods[0].kernels.map((k) => k.role))].join(', ') }) : W.podsNoneSub, go: pods.length ? { sel: `pod:${pods[0].id}` } : { gedit: 'gcp-scale', tier: key } }));
-    if (t.cost || t.pods) tiles.push(tile('t-month', { word: T.month, glyph: 'calc', value: m == null ? W.monthNone : usd(m), sub: m == null ? undefined : t.pods ? fill(T.monthPods, { hour: usd2(pods.reduce((a, p) => a + podHour(D, p.cpu, p.memory, key === 'request'), 0)) }) : T.monthFixed, pop: fill(T.monthPop, { vcpu: D.scale.prices.vcpuHour, gib: D.scale.prices.gibHour, from: D.scale.prices.from }) }));
+    if (m != null) tiles.push(tile('t-month', { word: T.month, glyph: 'calc', value: usd(m), go: costsArea(D) ? { area: costsArea(D), sel: `tier:${key}` } : undefined, sub: m == null ? undefined : t.pods ? fill(T.monthPods, { hour: usd2(pods.reduce((a, p) => a + podHour(D, p.cpu, p.memory, key === 'request'), 0)) }) : T.monthFixed, pop: fill(T.monthPop, { vcpu: D.scale.bill.prices.vcpuHour.value, gib: D.scale.bill.prices.gibHour.value, from: D.scale.bill.prices.vcpuHour.from }) }));
     if (S.G.receipts[key]) tiles.push(receiptTile(D, S.G.receipts[key]));
     if (t.today) tiles.push(todayTile(D, key, t.today));
     tiles.push(...listTiles(S, D, t.classes, t.stages, t.capabilities));
@@ -397,7 +391,7 @@ export function gcpLensOf(S, D) {
     if (st.met.fact === 'service-active') acts.push(act(D, 'service', { go: 'catalogue' }, { primary: !ok }));
     if (S.G.load && st.capabilities.includes('run-declared-load-test')) extra = loadView(S, D);
   } else if (kind === 'gcap' && key) {
-    const C = capOf(D, key), St = D.surface.engineering.status[C.status];
+    const C = capOf(S, D, key), St = D.surface.engineering.status[C.status];
     head = headOf({ glyph: St.glyph, pic: C.art ? picHtml(D, C.art, St.glyph, 'medal-img') : undefined, title: key, sub: C.does, tone: C.status === 'exists' ? 'green' : 'blue' });
     tiles.push(capTile(D, key));
     if (C.today) tiles.push(tile('gc-today', { word: D.surface.engineering.today, glyph: 'history', value: cut(C.today, 300, 10), pop: C.today }));
@@ -414,7 +408,7 @@ export function gcpLensOf(S, D) {
     head = headOf({ glyph: 'cloud', pic: picHtml(D, D.kinds.areas.gcp.art, 'cloud', 'medal-img'), title: W.title, sub: D.kinds.areas.gcp.about, tone: 'blue' });
     tiles.push(tile('o-cluster', { word: T.cluster, glyph: 'cluster', value: P.cluster.cluster, sub: fill(T.clusterSub, { region: P.cluster.region, mode: P.cluster.mode, version: valuesOf(S, D, 'cluster').version }), go: { sel: 'tier:cluster' }, pop: `${P.cluster.project} · ${P.cluster.region}\n${P.cluster.origin}\n${fill(T.revision, { n: P.cluster.revision })}` }));
     tiles.push(tile('o-pods', { word: T.pods, glyph: 'cube', value: String(pods), sub: fill(T.podsSub, { kernels: allKernels(D).length }), go: { sel: 'tier:request' } }));
-    tiles.push(tile('o-month', { word: T.month, glyph: 'calc', value: usd(platformMonth(S, D)), sub: fill(T.monthSub, { floor: D.scale.prices.floor }), pop: tiersOf(D).filter((t) => monthOf(S, D, t.id) != null).map((t) => `${t.word}: ${usd(/** @type {number} */ (monthOf(S, D, t.id)))}`).join('\n') }));
+    tiles.push(tile('o-month', { word: T.month, glyph: 'calc', value: usd(platformMonth(S, D)), go: costsArea(D) ? { area: costsArea(D) } : undefined, sub: fill(T.monthSub, { floor: D.scale.bill.floor }), pop: tiersOf(D).filter((t) => monthOf(S, D, t.id) != null).map((t) => `${t.word}: ${usd(/** @type {number} */ (monthOf(S, D, t.id)))}`).join('\n') }));
     tiles.push(tile('o-found', { word: T.found, glyph: 'finding', value: String(fs.length), sub: fill(T.foundSub, { danger: fs.filter((/** @type {any} */ f) => f.severity === 'danger').length, warn: fs.filter((/** @type {any} */ f) => f.severity === 'warn').length }), tone: fs.some((/** @type {any} */ f) => f.severity === 'danger') ? 'danger' : fs.length ? 'warn' : 'ok', go: fs[0] ? { sel: `tier:${fs[0].on[0]}` } : undefined, pop: fs.map((/** @type {any} */ f) => `${f.short}: ${f.title}`).join('\n') || T.foundNone }));
     tiles.push(tile('o-classes', { word: T.classes, glyph: 'gauge', value: fill(T.classesValue, { met, n: D.scale.classes.length }), sub: W.by.staging, tone: met === D.scale.classes.length ? 'ok' : 'warn', go: { sel: `class:${D.scale.classes[0].id}` } }));
     tiles.push(tile('o-next', { word: T.next, glyph: 'stages', value: next ? `${fill(W.stageN, next)} · ${next.word}` : T.allMet, sub: next ? cut(next.exit, 300, 10) : undefined, go: next ? { sel: `stage:${next.n}` } : undefined }));
@@ -422,8 +416,10 @@ export function gcpLensOf(S, D) {
     const st = S.X.staged.filter((/** @type {any} */ c) => c.area === 'gcp');
     tiles.push(tile('o-staged', { word: D.surface.engineering.legend.staged, glyph: 'proposal', value: String(st.length), sub: st.map((/** @type {any} */ c) => c.full).join(', ') || D.surface.engineering.tiles.stagedNone, go: { panel: 'changes' } }));
     acts.push(act(D, 'gcp-load', { gedit: 'gcp-load' }, { primary: !S.G.load }));
-    const within = Object.keys(D.kinds.areas).find((k) => D.kinds.areas[k]?.within === S.area);
+    const within = Object.keys(D.kinds.areas).find((k) => D.kinds.areas[k]?.within === S.area && D.kinds.areas[k].kind === 'files');
     if (within) acts.push(act(D, 'opentofu', { area: within }));
+    const costs = Object.keys(D.kinds.areas).find((k) => D.kinds.areas[k]?.within === S.area && D.kinds.areas[k].kind === 'estimate');
+    if (costs) acts.push(act(D, 'estimate', { area: costs }));
     extra = loadView(S, D);
   }
   const ed = S.editor ? gcpEditorOf(S, D) : '';
@@ -558,7 +554,7 @@ export function gcpPopupOf(S, D, t) {
     title = `${fill(W.stageN, st)} · ${st.word}`; g = st.glyph;
     rows.push([W.tiles.exit, st.exit], [W.tiles.repos, st.repos.join(', ')], [W.tiles.after, st.after.length ? st.after.map((/** @type {number} */ n) => fill(W.stageN, { n })).join(', ') : '—']);
   } else if (kind === 'gcap' && key) {
-    const C = capOf(D, key);
+    const C = capOf(S, D, key);
     title = key; g = D.surface.engineering.status[C.status].glyph; art = C.art;
     rows.push([W.tiles.status, D.surface.engineering.status[C.status].word], [W.tiles.where, D.surface.engineering.where[C.where]], [Pp.meaning, C.does]);
     if (C.today) rows.push([D.surface.engineering.today, C.today]);

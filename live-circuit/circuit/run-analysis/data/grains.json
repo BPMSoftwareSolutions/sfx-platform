@@ -1,0 +1,728 @@
+{
+  "$schema": "contracts/grains.schema.json",
+  "about": "What the Run Explorer can list, one row per thing: each grain's columns (what each shows, how it's drawn, how wide it starts, the column of the database it is, and whether it shows at first) and the SQL that lists it, every predicate added to it. A request can exist with no run, a call can name a run the database has no row for, and every one is listed.",
+  "order": [
+    "runs",
+    "requests",
+    "attempts",
+    "calls",
+    "events",
+    "sessions",
+    "claims"
+  ],
+  "grains": {
+    "runs": {
+      "word": "Runs",
+      "one": "run",
+      "glyph": "play",
+      "about": "One row per run, every actor, origin, capability, version and age: completed, failed, active, incomplete, admitted and never executed, and archived.",
+      "columns": [
+        {
+          "id": "at",
+          "word": "Admitted",
+          "kind": "time",
+          "width": 232,
+          "sql": "r.admitted_at",
+          "show": true
+        },
+        {
+          "id": "run",
+          "word": "Run",
+          "kind": "id",
+          "width": 110,
+          "sql": "r.run_id",
+          "show": true
+        },
+        {
+          "id": "origin",
+          "word": "Origin",
+          "kind": "text",
+          "width": 92,
+          "sql": "q.origin",
+          "show": true
+        },
+        {
+          "id": "principal",
+          "word": "On behalf of",
+          "kind": "text",
+          "width": 118,
+          "sql": "p.identifier",
+          "show": true
+        },
+        {
+          "id": "capability",
+          "word": "Capability",
+          "kind": "capability",
+          "width": 270,
+          "sql": "r.capability_id",
+          "show": true
+        },
+        {
+          "id": "version",
+          "word": "Version",
+          "kind": "number",
+          "width": 78,
+          "sql": "JSON_VALUE(c.run_json, '$.declaration.version')",
+          "show": false
+        },
+        {
+          "id": "state",
+          "word": "State",
+          "kind": "state",
+          "width": 104,
+          "sql": "state",
+          "show": true
+        },
+        {
+          "id": "outcome",
+          "word": "Outcome",
+          "kind": "outcome",
+          "width": 138,
+          "sql": "JSON_VALUE(c.run_json, '$.outcome.variant')",
+          "show": true
+        },
+        {
+          "id": "evidence",
+          "word": "Evidence",
+          "kind": "evidence",
+          "width": 104,
+          "sql": "evidence",
+          "show": true
+        },
+        {
+          "id": "elapsed",
+          "word": "Elapsed",
+          "kind": "span",
+          "width": 86,
+          "sql": "elapsed_ms",
+          "show": true
+        },
+        {
+          "id": "last",
+          "word": "Last event",
+          "kind": "event",
+          "width": 210,
+          "sql": null,
+          "show": true
+        },
+        {
+          "id": "writer",
+          "word": "Writer",
+          "kind": "text",
+          "width": 120,
+          "sql": "r.writer_id",
+          "show": false
+        },
+        {
+          "id": "failure",
+          "word": "Failure",
+          "kind": "text",
+          "width": 120,
+          "sql": "JSON_VALUE(c.run_json, '$.failure.code')",
+          "show": false
+        },
+        {
+          "id": "model",
+          "word": "Model",
+          "kind": "text",
+          "width": 110,
+          "sql": "JSON_VALUE(c.run_json, '$.model')",
+          "show": false
+        },
+        {
+          "id": "tokens",
+          "word": "Tokens",
+          "kind": "number",
+          "width": 80,
+          "sql": "TRY_CONVERT(int, JSON_VALUE(c.run_json, '$.tokens.input')) + TRY_CONVERT(int, JSON_VALUE(c.run_json, '$.tokens.output'))",
+          "show": false
+        },
+        {
+          "id": "local",
+          "word": "In your workbench",
+          "kind": "bool",
+          "width": 90,
+          "sql": null,
+          "show": false
+        },
+        {
+          "id": "principalId",
+          "word": "Principal id",
+          "kind": "id",
+          "width": 110,
+          "sql": "r.principal_id",
+          "show": false
+        },
+        {
+          "id": "session",
+          "word": "Session",
+          "kind": "id",
+          "width": 110,
+          "sql": "r.session_id",
+          "show": false
+        }
+      ],
+      "sql": {
+        "key": "run",
+        "idColumn": "run",
+        "select": [
+          "SELECT r.run_id, r.admitted_at, q.origin, p.identifier AS principal, r.capability_id,",
+          "       state, JSON_VALUE(c.run_json, '$.outcome.variant') AS outcome, evidence, elapsed_ms",
+          "  FROM evidence.run AS r",
+          "  JOIN identity.principal AS p ON p.principal_id = r.principal_id",
+          "  LEFT JOIN evidence.run_request AS q ON q.run_id = r.run_id",
+          "  LEFT JOIN evidence.run_completion AS c ON c.run_id = r.run_id",
+          "  LEFT JOIN (SELECT run_id, SUM(record_count) AS records, MAX(received_at) AS last_received, COUNT(*) AS chunks",
+          "               FROM evidence.run_trace_chunk GROUP BY run_id) AS t ON t.run_id = r.run_id",
+          " CROSS APPLY (SELECT CASE WHEN c.run_id IS NOT NULL THEN JSON_VALUE(c.run_json, '$.state')",
+          "                          WHEN COALESCE(t.records, 0) <= 1 AND r.admitted_at < DATEADD(MINUTE, -10, @now) THEN N'never'",
+          "                          WHEN t.last_received < DATEADD(MINUTE, -10, @now) THEN N'incomplete'",
+          "                          ELSE N'active' END AS state,",
+          "                     CASE WHEN c.run_id IS NOT NULL AND t.run_id IS NULL THEN N'archived'",
+          "                          WHEN EXISTS (SELECT 1 FROM evidence.run_capture_issue i WHERE i.run_id = r.run_id) THEN N'gaps'",
+          "                          WHEN c.trace_complete = 1 THEN N'whole' ELSE N'arriving' END AS evidence,",
+          "                     DATEDIFF_BIG(MILLISECOND, r.admitted_at, TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.endedAt'))) AS elapsed_ms) AS x"
+        ],
+        "mine": "r.principal_id = @me",
+        "times": {
+          "requested": "q.requested_at",
+          "started": "TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.startedAt'))",
+          "ended": "TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.endedAt'))",
+          "observed": "t.last_received",
+          "persisted": "c.completed_at"
+        },
+        "text": [
+          "r.capability_id",
+          "p.identifier",
+          "r.writer_id",
+          "JSON_VALUE(c.run_json, '$.outcome.variant')",
+          "JSON_VALUE(c.run_json, '$.failure.code')"
+        ]
+      },
+      "groups": [
+        "capability",
+        "state",
+        "principal",
+        "origin",
+        "outcome",
+        "evidence",
+        "model",
+        "day"
+      ]
+    },
+    "requests": {
+      "word": "Requests",
+      "one": "request",
+      "glyph": "admission",
+      "about": "One row per request to run a capability, admitted or refused. A refused request never gets a run id, and it's listed here.",
+      "proposed": "N-01",
+      "columns": [
+        {
+          "id": "at",
+          "word": "Requested",
+          "kind": "time",
+          "width": 232,
+          "sql": "q.requested_at",
+          "show": true
+        },
+        {
+          "id": "request",
+          "word": "Request",
+          "kind": "id",
+          "width": 110,
+          "sql": "q.request_id",
+          "show": true
+        },
+        {
+          "id": "correlation",
+          "word": "Correlation",
+          "kind": "id",
+          "width": 130,
+          "sql": "q.correlation_id",
+          "show": true
+        },
+        {
+          "id": "origin",
+          "word": "Origin",
+          "kind": "text",
+          "width": 92,
+          "sql": "q.origin",
+          "show": true
+        },
+        {
+          "id": "principal",
+          "word": "On behalf of",
+          "kind": "text",
+          "width": 118,
+          "sql": "p.identifier",
+          "show": true
+        },
+        {
+          "id": "capability",
+          "word": "Capability",
+          "kind": "capability",
+          "width": 260,
+          "sql": "q.capability_id",
+          "show": true
+        },
+        {
+          "id": "response",
+          "word": "Response",
+          "kind": "state",
+          "width": 100,
+          "sql": "q.response",
+          "show": true
+        },
+        {
+          "id": "refusal",
+          "word": "Refusal",
+          "kind": "text",
+          "width": 190,
+          "sql": "q.refusal_code",
+          "show": true
+        },
+        {
+          "id": "run",
+          "word": "Run",
+          "kind": "id",
+          "width": 110,
+          "sql": "q.run_id",
+          "show": true
+        }
+      ],
+      "sql": {
+        "key": "request",
+        "idColumn": "request",
+        "select": [
+          "SELECT q.requested_at, q.request_id, q.correlation_id, q.origin, p.identifier AS principal, q.capability_id, q.response, q.refusal_code, q.run_id",
+          "  FROM evidence.run_request AS q",
+          "  JOIN identity.principal AS p ON p.principal_id = q.principal_id"
+        ],
+        "mine": "q.principal_id = @me",
+        "text": [
+          "q.capability_id",
+          "q.refusal_code",
+          "q.correlation_id",
+          "q.origin"
+        ]
+      },
+      "groups": [
+        "capability",
+        "response",
+        "refusal",
+        "origin",
+        "principal",
+        "day"
+      ]
+    },
+    "attempts": {
+      "word": "Attempts",
+      "one": "attempt",
+      "glyph": "replay",
+      "about": "One row per attempt of a run: a retry is its own row, with the worker that ran it and why it ended.",
+      "proposed": "N-02",
+      "columns": [
+        {
+          "id": "at",
+          "word": "Started",
+          "kind": "time",
+          "width": 232,
+          "sql": "a.started_at",
+          "show": true
+        },
+        {
+          "id": "run",
+          "word": "Run",
+          "kind": "id",
+          "width": 110,
+          "sql": "a.run_id",
+          "show": true
+        },
+        {
+          "id": "attempt",
+          "word": "Attempt",
+          "kind": "number",
+          "width": 76,
+          "sql": "a.attempt",
+          "show": true
+        },
+        {
+          "id": "capability",
+          "word": "Capability",
+          "kind": "capability",
+          "width": 260,
+          "sql": "r.capability_id",
+          "show": true
+        },
+        {
+          "id": "worker",
+          "word": "Worker",
+          "kind": "text",
+          "width": 120,
+          "sql": "a.worker_id",
+          "show": true
+        },
+        {
+          "id": "state",
+          "word": "State",
+          "kind": "state",
+          "width": 100,
+          "sql": "a.state",
+          "show": true
+        },
+        {
+          "id": "failure",
+          "word": "Failure",
+          "kind": "text",
+          "width": 140,
+          "sql": "a.failure_code",
+          "show": true
+        },
+        {
+          "id": "elapsed",
+          "word": "Elapsed",
+          "kind": "span",
+          "width": 86,
+          "sql": "DATEDIFF_BIG(MILLISECOND, a.started_at, a.ended_at)",
+          "show": true
+        }
+      ],
+      "sql": {
+        "key": "run",
+        "idColumn": "run",
+        "select": [
+          "SELECT a.started_at, a.run_id, a.attempt, r.capability_id, a.worker_id, a.state, a.failure_code,",
+          "       DATEDIFF_BIG(MILLISECOND, a.started_at, a.ended_at) AS elapsed_ms",
+          "  FROM evidence.run_attempt AS a",
+          "  JOIN evidence.run AS r ON r.run_id = a.run_id"
+        ],
+        "mine": "r.principal_id = @me",
+        "text": [
+          "r.capability_id",
+          "a.worker_id",
+          "a.failure_code"
+        ]
+      },
+      "groups": [
+        "capability",
+        "state",
+        "worker",
+        "day"
+      ]
+    },
+    "calls": {
+      "word": "Calls",
+      "one": "call",
+      "glyph": "nest",
+      "about": "One row per capability a run called, from the call index: the operation that made it and its parent execution. Some name runs the database has no row for, and they're listed as unknown.",
+      "columns": [
+        {
+          "id": "at",
+          "word": "Called",
+          "kind": "time",
+          "width": 232,
+          "sql": "k.event_at",
+          "show": true
+        },
+        {
+          "id": "run",
+          "word": "Run",
+          "kind": "id",
+          "width": 110,
+          "sql": "k.run_id",
+          "show": true
+        },
+        {
+          "id": "cursor",
+          "word": "Cursor",
+          "kind": "number",
+          "width": 70,
+          "sql": "k.cursor_id",
+          "show": true
+        },
+        {
+          "id": "root",
+          "word": "In run of",
+          "kind": "capability",
+          "width": 230,
+          "sql": "r.capability_id",
+          "show": true
+        },
+        {
+          "id": "capability",
+          "word": "Called",
+          "kind": "capability",
+          "width": 220,
+          "sql": "k.capability_id",
+          "show": true
+        },
+        {
+          "id": "cell",
+          "word": "From operation",
+          "kind": "text",
+          "width": 300,
+          "sql": "k.invoking_cell_id",
+          "show": true
+        },
+        {
+          "id": "known",
+          "word": "Run row",
+          "kind": "bool",
+          "width": 80,
+          "sql": "CASE WHEN r.run_id IS NULL THEN 0 ELSE 1 END",
+          "show": true
+        }
+      ],
+      "sql": {
+        "key": "run",
+        "idColumn": "run",
+        "select": [
+          "SELECT k.event_at, k.run_id, k.cursor_id, r.capability_id AS in_run_of, k.capability_id, k.invoking_cell_id,",
+          "       CASE WHEN r.run_id IS NULL THEN 0 ELSE 1 END AS run_row",
+          "  FROM evidence.run_call_chain_call AS k",
+          "  LEFT JOIN evidence.run AS r ON r.run_id = k.run_id"
+        ],
+        "mine": "r.principal_id = @me",
+        "text": [
+          "k.capability_id",
+          "k.invoking_cell_id",
+          "r.capability_id"
+        ]
+      },
+      "groups": [
+        "capability",
+        "root",
+        "known",
+        "day"
+      ]
+    },
+    "events": {
+      "word": "Events",
+      "one": "event",
+      "glyph": "list",
+      "about": "One row per event every run kept, decoded from its trace chunks, in cursor order within a run.",
+      "columns": [
+        {
+          "id": "at",
+          "word": "At",
+          "kind": "time",
+          "width": 232,
+          "sql": "TRY_CONVERT(datetimeoffset(7), e.[at])",
+          "show": true
+        },
+        {
+          "id": "run",
+          "word": "Run",
+          "kind": "id",
+          "width": 110,
+          "sql": "k.run_id",
+          "show": true
+        },
+        {
+          "id": "cursor",
+          "word": "Cursor",
+          "kind": "number",
+          "width": 70,
+          "sql": "e.cursor",
+          "show": true
+        },
+        {
+          "id": "kind",
+          "word": "Kind",
+          "kind": "event",
+          "width": 250,
+          "sql": "e.kind",
+          "show": true
+        },
+        {
+          "id": "capability",
+          "word": "Capability",
+          "kind": "capability",
+          "width": 230,
+          "sql": "JSON_VALUE(e.payload, '$.capabilityId')",
+          "show": true
+        },
+        {
+          "id": "operation",
+          "word": "Operation",
+          "kind": "text",
+          "width": 160,
+          "sql": "JSON_VALUE(e.payload, '$.cellId')",
+          "show": true
+        }
+      ],
+      "sql": {
+        "key": "run",
+        "idColumn": "run",
+        "select": [
+          "SELECT k.run_id, e.cursor, e.[at], e.kind, e.payload",
+          "  FROM evidence.run_trace_chunk AS k",
+          " CROSS APPLY OPENJSON(CAST(evidence.brotli_decompress(k.content) AS nvarchar(max)))",
+          "       WITH (cursor bigint '$.cursor', [at] nvarchar(40) '$.at', kind nvarchar(64) '$.kind', payload nvarchar(max) '$.payload' AS JSON) AS e"
+        ],
+        "mine": "k.run_id IN (SELECT run_id FROM evidence.run WHERE principal_id = @me)",
+        "text": [
+          "e.kind"
+        ]
+      },
+      "groups": [
+        "kind",
+        "capability",
+        "operation",
+        "day"
+      ]
+    },
+    "sessions": {
+      "word": "Sessions",
+      "one": "session",
+      "glyph": "key",
+      "about": "One row per sign-in session, with how many runs it admitted.",
+      "columns": [
+        {
+          "id": "at",
+          "word": "Created",
+          "kind": "time",
+          "width": 232,
+          "sql": "s.created_at",
+          "show": true
+        },
+        {
+          "id": "session",
+          "word": "Session",
+          "kind": "id",
+          "width": 110,
+          "sql": "s.session_id",
+          "show": true
+        },
+        {
+          "id": "principal",
+          "word": "Principal",
+          "kind": "text",
+          "width": 140,
+          "sql": "p.identifier",
+          "show": true
+        },
+        {
+          "id": "last",
+          "word": "Last seen",
+          "kind": "time",
+          "width": 232,
+          "sql": "s.last_seen_at",
+          "show": true
+        },
+        {
+          "id": "runs",
+          "word": "Runs",
+          "kind": "number",
+          "width": 70,
+          "sql": "(SELECT COUNT(*) FROM evidence.run r WHERE r.session_id = s.session_id)",
+          "show": true
+        }
+      ],
+      "sql": {
+        "key": "session",
+        "idColumn": "session",
+        "select": [
+          "SELECT s.created_at, s.session_id, p.identifier AS principal, s.last_seen_at,",
+          "       (SELECT COUNT(*) FROM evidence.run r WHERE r.session_id = s.session_id) AS runs",
+          "  FROM identity.session AS s",
+          "  JOIN identity.principal AS p ON p.principal_id = s.principal_id"
+        ],
+        "mine": "s.principal_id = @me",
+        "text": [
+          "p.identifier"
+        ]
+      },
+      "groups": [
+        "principal",
+        "day"
+      ]
+    },
+    "claims": {
+      "word": "Claims",
+      "one": "claim",
+      "glyph": "explanation",
+      "about": "One row per statement a model made about a run, with the latest finding on it. Unreviewed claims stay listed.",
+      "proposed": "N-05",
+      "columns": [
+        {
+          "id": "at",
+          "word": "Said",
+          "kind": "time",
+          "width": 232,
+          "sql": "c.said_at",
+          "show": true
+        },
+        {
+          "id": "speaker",
+          "word": "Model",
+          "kind": "text",
+          "width": 120,
+          "sql": "c.speaker",
+          "show": true
+        },
+        {
+          "id": "harness",
+          "word": "Harness",
+          "kind": "text",
+          "width": 140,
+          "sql": "c.harness",
+          "show": true
+        },
+        {
+          "id": "type",
+          "word": "Claim",
+          "kind": "text",
+          "width": 120,
+          "sql": "c.claim_type",
+          "show": true
+        },
+        {
+          "id": "finding",
+          "word": "Finding",
+          "kind": "finding",
+          "width": 120,
+          "sql": "COALESCE(f.finding, N'unreviewed')",
+          "show": true
+        },
+        {
+          "id": "text",
+          "word": "What it said",
+          "kind": "text",
+          "width": 360,
+          "sql": "c.text",
+          "show": true
+        },
+        {
+          "id": "run",
+          "word": "About run",
+          "kind": "id",
+          "width": 110,
+          "sql": "JSON_VALUE(c.references_json, '$[0]')",
+          "show": true
+        }
+      ],
+      "sql": {
+        "key": "claim",
+        "idColumn": "claim",
+        "select": [
+          "SELECT c.said_at, c.speaker, c.harness, c.claim_type, COALESCE(f.finding, N'unreviewed') AS finding, c.text, JSON_VALUE(c.references_json, '$[0]') AS about_run",
+          "  FROM analysis.claim AS c",
+          "  OUTER APPLY (SELECT TOP 1 finding FROM analysis.claim_finding x WHERE x.claim_id = c.claim_id ORDER BY x.found_at DESC) AS f"
+        ],
+        "text": [
+          "c.text",
+          "c.speaker",
+          "c.claim_type"
+        ]
+      },
+      "groups": [
+        "speaker",
+        "harness",
+        "finding",
+        "type",
+        "day"
+      ]
+    }
+  }
+}

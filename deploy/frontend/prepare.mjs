@@ -12,7 +12,7 @@ export async function prepare(destination) {
   await mkdir(destination);
   const files = new Map();
   for (const [route, [file, type]] of CIRCUIT_FILES) {
-    if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|shell|workbench|api-catalogue|agent)\/([a-z]+\/){0,2})?[a-zA-Z0-9_-]+(\.[a-z0-9]+){1,2}$/.test(file))
+    if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|shell|workbench|api-catalogue|agent|sql)\/([a-z]+\/){0,2})?[a-zA-Z0-9_-]+(\.[a-z0-9]+){1,2}$/.test(file))
       throw new Error('Invalid frontend asset: ' + route);
     const guard = type.startsWith('text/html') && !publicPages.has(route);
     if (files.has(file) && files.get(file) !== guard) throw new Error('Inconsistent page access: ' + file);

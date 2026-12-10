@@ -72,9 +72,10 @@
       "enum": [
        "read",
        "run",
-       "called"
+       "called",
+       "served"
       ],
-      "description": "read: by its route, admitting nothing; run: through POST /runs on the person's word; called: by the command or place `by` names, never by this page."
+      "description": "read: by its route, admitting nothing; run: through POST /runs on the person's word; called: by the command or place `by` names, never by this page; served: the catalogue's, served for any caller, which the page draws with its status and never calls."
      },
      "status": {
       "enum": [
@@ -94,7 +95,7 @@
      },
      "route": {
       "type": "string",
-      "pattern": "^/engineering/[a-z0-9/{}-]+$",
+      "pattern": "^/(engineering|gcp)/[a-z0-9/{}-]+$",
       "description": "A read's path under /sfx/v1; the page reads it at /workspace plus the same path."
      },
      "feature": {
@@ -103,7 +104,8 @@
       "description": "sfx-api's feature that declares its behavior."
      },
      "request": {
-      "$ref": "#/$defs/contract"
+      "$ref": "#/$defs/contract",
+      "description": "A run's request, or the parameters a read sends on its route: a definition in contracts/engineering.schema.json."
      },
      "answer": {
       "$ref": "#/$defs/contract"
@@ -173,17 +175,8 @@
         "why"
        ],
        "not": {
-        "anyOf": [
-         {
-          "required": [
-           "request"
-          ]
-         },
-         {
-          "required": [
-           "by"
-          ]
-         }
+        "required": [
+         "by"
         ]
        }
       }
@@ -245,6 +238,46 @@
          {
           "required": [
            "answer"
+          ]
+         },
+         {
+          "required": [
+           "why"
+          ]
+         }
+        ]
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "served"
+        }
+       }
+      },
+      "then": {
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "route"
+          ]
+         },
+         {
+          "required": [
+           "request"
+          ]
+         },
+         {
+          "required": [
+           "answer"
+          ]
+         },
+         {
+          "required": [
+           "by"
           ]
          },
          {

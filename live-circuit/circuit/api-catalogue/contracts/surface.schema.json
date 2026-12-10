@@ -23,6 +23,7 @@
     "player",
     "engineering",
     "gcp",
+    "estimate",
     "sql"
   ],
   "$defs": {
@@ -355,6 +356,38 @@
       "$ref": "#/$defs/words",
       "description": "SQL’s words: the menu bar, the toolbar and every command, Object Explorer, Properties, the tabs, the editor, find and go to, the panes, the grid, the status bar, the dialogs, the toasts and every message a run answers."
     },
+    "estimate": {
+      "description": "The estimate’s words: its canvas (the month, each tier’s lines, each load), its lens (the choices it is made from, a line’s terms, a tier’s settings), its popups, actions and toasts. Every line, price, stage and setting takes its own words from data/scale.json.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/words"
+        },
+        {
+          "required": [
+            "title",
+            "sub",
+            "rows",
+            "tot",
+            "when",
+            "month",
+            "today",
+            "estimated",
+            "none",
+            "pods",
+            "term",
+            "was",
+            "basis",
+            "ctl",
+            "tiles",
+            "line",
+            "load",
+            "actions",
+            "popup",
+            "toasts"
+          ]
+        }
+      ]
+    },
     "gcp": {
       "description": "Google Cloud’s words: the platform drawing, its tiles, its two editors (a tier’s change, the load test), its actions and its toasts. Every tier, setting, rule, class and stage takes its own words from data/scale.json.",
       "allOf": [
@@ -487,6 +520,10 @@
           }
         }
       ]
+    },
+    "consumer": {
+      "$ref": "#/$defs/words",
+      "description": "The consumers view: a consumer of the catalogue, its use cases and every need it has, each with how it is made here, its status and its actions; the foundation editor, the popups and the toasts."
     }
   }
 }

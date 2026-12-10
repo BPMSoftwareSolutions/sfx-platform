@@ -17,7 +17,9 @@ const workbenchFiles = ['registry.json', ...workbenchRegistry.documents.map(d =>
 const workbenchModules = ['page','data','app','camera','morph','draw','layout','lens','lights','estate','ontology','mcp','experience','panels','model','reads','runs','circuit-of','run-of','run-circuits','mcp-of','review-of','models-of','evidence-of','submission'];
 // The API catalogue's own files, exactly as its registry lists them, and the modules of its own its page reaches (the rest are Maintenance's).
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts];
-const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','sql','sql-text','sql-grid','sql-draw','declaration','publication','gcp','gcp-draw','art'];
+const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer'];
+// The one SQL workspace (sql/), shared by the API catalogue's SQL view and Run analysis's SQL Studio.
+const sqlModules = ['sql','sql-text','sql-grid','sql-draw'];
 // Its pictures, each the file data/art.json names (a logo's tile, an emblem or a crafted tile).
 const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.file);
 const artType = { png: 'image/png', svg: 'image/svg+xml' };
@@ -60,6 +62,8 @@ export const CIRCUIT_FILES = new Map([
   ...apiCatalogueModules.map(name => ['/circuit/api-catalogue/js/' + name + '.js', ['api-catalogue/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...apiCatalogueFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, 'application/json; charset=utf-8']]),
   ...apiCatalogueArtFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, artType[file.split('.').pop()]]]),
+  // The one SQL workspace, at one address for every page that opens it.
+  ...sqlModules.map(name => ['/circuit/sql/' + name + '.js', ['sql/' + name + '.js', 'text/javascript; charset=utf-8']]),
   // The coding agent (/circuit/agent): its page, its look and its own data.
   ['/circuit/agent', ['agent.html', 'text/html; charset=utf-8']],
   ['/circuit/agent.css', ['agent.css', 'text/css; charset=utf-8']],

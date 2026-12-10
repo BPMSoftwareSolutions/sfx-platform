@@ -1,5 +1,6 @@
-// Every scene of the API catalogue maintenance design (sfx-website, at the revision the adoption commit names; designs/api-catalogue-maintenance/data/scenes:
-// catalogue, engineering, retire, scale, sql, ssms) replays against the API catalogue's own step: each beat from the start through js/scene.js, each click,
+// Every scene of the API catalogue maintenance design (sfx-website, at the revision the adoption commit names; designs/api-catalogue-maintenance/data/scenes,
+// in its story's order) replays against the API catalogue's own step: each beat from where the scene starts (its start, or where the scene it
+// follows ends: js/scene.js startOf) through js/scene.js, each click,
 // hover and field held to the screen the state before it draws (a target not drawn, or disabled, fails), every screen drawn
 // with no undefined, NaN or [object (a route's {name} is sfx-api's own path syntax); and each scene ends where the design
 // says it does. As the design's scripts/check.mjs replays them, through the platform's code and the platform's own words,
@@ -7,20 +8,23 @@
 // The catalogue and estate the scenes stand on are the design's (docs/maintenance/design/api-catalogue.json.gz, the
 // design's bundle at the same revision): design reference for these replays only. Neither client reads it. The engineering the scenes
 // change is the design's too, as the reads of data/commands.json would answer it (design-answers.mjs), projected by js/engineering-of.js:
-// what the scenes draw is carried by those reads. Where a scene applies or stores, the replay uses the design's simulation of the run;
-// the page admits the command instead (engineering.test.mjs).
+// what the scenes draw is carried by those reads, Google's prices among them once the active catalogue serves the command that reads them.
+// Where a scene applies, stores or authors, the replay uses the design's simulation of the run; the page admits the command instead
+// (engineering.test.mjs). Every end below is the design's own (its scripts/check.mjs), each value it names read from the scene's own steps.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { A } from './js/data.js';
 import { W } from '../workbench/js/data.js';
-import { beatsOf, act, targetIn } from './js/scene.js';
+import { beatsOf, act, targetIn, startOf } from './js/scene.js';
 import { initial, view } from './js/app.js';
-import { findingsOf, genOf, verifyOf } from './js/model.js';
+import { activeOf, commandOf, findingsOf, genOf, verifyOf } from './js/model.js';
+import { estimateOf } from './js/bill.js';
+import { caseFacts, consumerOf, statusOf } from './js/consumer.js';
 import { credOf, fileOf, objectOf, revisionsOf, sourceOf } from './js/engineering.js';
-import { scriptOf, tabOf, uiOf } from './js/sql.js';
-import { spanOf } from './js/sql-grid.js';
+import { scriptOf, tabOf, uiOf } from '../sql/sql.js';
+import { spanOf } from '../sql/sql-grid.js';
 import { findingsAll, stageMet } from './js/gcp.js';
 import { designD } from './design-answers.mjs';
 
@@ -28,12 +32,12 @@ const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maint
 // The platform's own documents, over the design's catalogue, circuits and estate; the engine's are Maintenance's.
 const D = designD(A, W, design);
 
-const bad = /undefined|NaN|\[object /;
+const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
 
 /** A scene played to its end, or to the first beat it cannot do; with the state after each beat. @param {string} id */
 function played(id) {
   const scene = D.scenes[id], beats = beatsOf(scene), found = [], after = {};
-  let S = initial(D, scene.start), screens = 0;
+  let S = startOf(D, scene), screens = 0;
   for (const [i, b] of beats.entries()) {
     for (const a of b.do) {
       const html = view(S, D);
@@ -49,8 +53,18 @@ function played(id) {
   return { scene, beats, found, after, S };
 }
 
-test('the design names the six scenes', () => {
-  assert.deepEqual(Object.keys(D.scenes).sort(), ['catalogue', 'engineering', 'retire', 'scale', 'sql', 'ssms']);
+/** What a scene's step sets on the estimate: the tier, the setting and the value its click names (what:<tier>:<setting>:<value>). @param {any} b */
+const whatOf = (b) => { const m = /^what:([^:]+):([^:]+):(.+)$/.exec(b?.do.map((/** @type {any} */ a) => a.click ?? '').find((/** @type {string} */ c) => c.startsWith('what:')) ?? ''); return m ? { tier: m[1], setting: m[2], value: m[3] } : null; };
+/** The beat of a scene by its ID. @param {any[]} beats @param {string} id */
+const beatOf = (beats, id) => beats.find((b) => b.id === id);
+/** The Pods a configuration runs at one end, in all, or of one tier. @param {any} S @param {'down' | 'up'} end @param {string} [tier] */
+const podsAt = (S, end, tier) => estimateOf(S, D).scaled.est[end].pods.filter((/** @type {any} */ p) => !tier || p.tier === tier).reduce((a, /** @type {any} */ p) => a + p.n, 0);
+/** Each amount a beat says, and whether the screen it leaves shows it. @param {any[]} beats @param {Record<string, any>} after */
+const saidOff = (beats, after) => beats.flatMap((b) => [...String(b.say).matchAll(/\$\d+(?:,\d{3})*(?:\.\d+)?/g)].map((m) => [b.id, m[0]]).filter(([id, amt]) => !view(after[id], D).includes(amt)).map(([id, amt]) => `beat ${id} says ${amt}, which its screen does not show`));
+
+test("every scene of the design's story is one the bundle holds, and each that follows another follows one of them", () => {
+  assert.deepEqual(Object.keys(D.scenes).sort(), [...D.story.scenes].sort());
+  for (const sc of Object.values(D.scenes)) if (sc.start.after) assert(D.scenes[sc.start.after], `${sc.id} follows ${sc.start.after}, which is not a scene`);
 });
 
 test('catalogue: every beat plays on a clean screen; its candidate activates verified, and the rollback puts the pointer back on the active generation', () => {
@@ -127,4 +141,79 @@ test('engineering: every beat plays on a clean screen; its file is applied from 
   assert.equal(credOf(S, D, ref)?.stored?.version, (credOf(S0, D, ref)?.version ?? 0) + 1, `${ref} is not at the version after the one read`);
   assert.equal(revisionsOf(S, D).length, revisionsOf(S0, D).length + 1, 'no revision was released');
   assert.equal(S.X.active, S0.X.active, `it ends serving revision ${S.X.active}, not ${S0.X.active}`);
+});
+
+test('estimate: every beat plays on a clean screen and every amount it says is on the screen its beat leaves; it starts as today, and the change it stages carries the estimate\'s values', () => {
+  const { found, after, S, beats } = played('estimate');
+  assert.deepEqual(found, []);
+  assert.deepEqual(saidOff(beats, after), []);
+  const opened = beats.find((b) => b.do.some((/** @type {any} */ a) => a.click === 'act:estimate'));
+  const X0 = estimateOf(after[opened.id], D), last = beats.findLast((b) => b.do.some((/** @type {any} */ a) => a.click === 'stage'));
+  const ch = after[last?.id ?? '']?.X.staged.at(-1), was = estimateOf(after[beats[beats.indexOf(last) - 2]?.id ?? ''], D);
+  assert(Math.round(X0.est.month) === Math.round(X0.now.month) && !X0.changed.length, 'the estimate does not start as today');
+  assert(ch && JSON.stringify(ch.now) === JSON.stringify(was.Q[ch.key]), `the staged change ${ch?.key ?? '(none)'} is not the estimate's values`);
+  const X = estimateOf(S, D);
+  assert(X.E.basis === 'staged' && X.changed.every((/** @type {any} */ c) => c.tier === ch?.key), 'the estimate from what is staged is not the staged change');
+});
+
+test('scaled-up: every beat plays on a clean screen and says only amounts it shows; today scales neither way, a stage scales up past its floor and costs more an hour up than down, and a cap holds its tier to it', () => {
+  const { found, after, beats } = played('scaled-up');
+  assert.deepEqual(found, []);
+  assert.deepEqual(saidOff(beats, after), []);
+  const opened = beats[0], staged = beats.find((b) => b.do.some((/** @type {any} */ a) => /^est:basis:stage:/.test(a.click ?? '')));
+  assert.equal(podsAt(after[opened.id], 'up'), podsAt(after[opened.id], 'down'), 'today scales up');
+  const X5 = estimateOf(after[staged.id], D);
+  assert(podsAt(after[staged.id], 'up') > podsAt(after[staged.id], 'down') && X5.scaled.est.up.hour > X5.scaled.est.down.hour, `${staged.id} does not scale up past its floor, or costs no more an hour up`);
+  const capped = beats.find((b) => whatOf(b)), cap = whatOf(capped);
+  assert.equal(podsAt(after[capped.id], 'up', cap.tier), Number(cap.value), `capped at ${cap.value}, ${cap.tier} runs ${podsAt(after[capped.id], 'up', cap.tier)} Pods at the peak`);
+});
+
+test('scaled-down: every beat plays on a clean screen and says only amounts it shows; each step down costs less an hour, a tier set to none reaches none, too far down raises its finding and the repair clears it', () => {
+  const { found, after, beats } = played('scaled-down');
+  assert.deepEqual(found, []);
+  assert.deepEqual(saidOff(beats, after), []);
+  const h = (/** @type {any} */ S) => estimateOf(S, D).scaled.est.down.hour;
+  const on = (/** @type {RegExp} */ re) => beats.find((b) => b.do.some((/** @type {any} */ a) => re.test(a.click ?? '')));
+  const down = on(/^scale:down$/), zero = beats.find((b) => whatOf(b)?.value === '0'), repair = on(/^finding:/), raised = beats[beats.indexOf(repair) - 1];
+  const smaller = beats.slice(beats.indexOf(repair) + 1).find((b) => whatOf(b)), commit = on(/^est:commit:/);
+  for (const [b, was] of [[zero, down], [smaller, repair], [commit, smaller]]) assert(h(after[b.id]) < h(after[was.id]), `${b.id} does not cost less an hour than ${was.id}`);
+  const z = whatOf(zero);
+  assert.equal(podsAt(after[zero.id], 'down', z.tier), 0, `${z.tier} did not scale to zero`);
+  assert(estimateOf(after[raised.id], D).found.length && !estimateOf(after[repair.id], D).found.length, `${raised.id} raised no finding, or its repair left one standing`);
+});
+
+test('real-prices: every beat plays on a clean screen; the estimate assumes until both price commands are activated with their fixtures, then reads every Google price, and puts the database as billed today beside one read from Google', () => {
+  const { found, after, S, beats } = played('real-prices');
+  assert.deepEqual(found, []);
+  assert.deepEqual(saidOff(beats, after), []);
+  const R = D.scale.bill.reads, cmds = [R.via, R.capability];
+  const unread = (/** @type {any} */ X) => [...X.now.lines, ...X.est.lines].filter((/** @type {any} */ l) => l.on && l.terms.some((/** @type {any} */ x) => x.price.assumed && !x.price.read));
+  const before = beats.find((b) => b.do.some((/** @type {any} */ a) => /^line:/.test(a.click ?? ''))), X0 = estimateOf(after[before.id], D), X1 = estimateOf(S, D);
+  assert(!X0.read && unread(X0).length, 'before the commands, the estimate marks nothing as assumed');
+  for (const c of cmds) assert(activeOf(S)?.commands.includes(c), `${c} is not in the active catalogue`);
+  for (const c of cmds) assert(commandOf(S.E, c)?.fixtures.length, `${c} has no fixture`);
+  assert(X1.read, 'the estimate does not read prices once its command is served');
+  assert.deepEqual(unread(X1).map((/** @type {any} */ l) => l.id), [], 'a line still prices at an assumption');
+  const tierBeat = beats.findLast((b) => b.do.some((/** @type {any} */ a) => /^tier:/.test(a.click ?? ''))), tier = tierBeat.do.find((/** @type {any} */ a) => /^tier:/.test(a.click ?? '')).click.slice(5);
+  const Xd = estimateOf(after[tierBeat.id], D), az = Xd.now.lines.find((/** @type {any} */ l) => l.tier === tier && l.on), cs = Xd.est.lines.find((/** @type {any} */ l) => l.tier === tier && l.on);
+  assert(az && cs && az.id !== cs.id && az.terms.every((/** @type {any} */ x) => !x.price.read) && cs.terms.every((/** @type {any} */ x) => x.price.read), `${tier} is not as billed today beside read from Google tomorrow`);
+});
+
+test("each consumer's scene: every beat plays on a clean screen; everything it makes is served with its fixtures, nothing is left staged, more use cases can run, and the last of a chain ends with every one ready", () => {
+  const scenes = Object.values(D.scenes).filter((/** @type {any} */ sc) => sc.covers.includes('consumer'));
+  assert(scenes.length, 'the design has no scene of a consumer');
+  for (const sc of scenes) {
+    const { found, S } = played(sc.id);
+    assert.deepEqual(found, [], sc.id);
+    const S0 = startOf(D, sc), C = consumerOf(S, D);
+    const ready = (/** @type {any} */ s) => C.cases.filter((/** @type {any} */ x) => caseFacts(s, D, C, x.id).ready).length;
+    const made = C.makes.filter((/** @type {any} */ m) => statusOf(S0, D, m) === 'open' && statusOf(S, D, m) !== 'open');
+    const last = !Object.values(D.scenes).some((/** @type {any} */ x) => x.start.after === sc.id);
+    assert(made.length, `${sc.id} makes nothing`);
+    for (const m of made) assert.equal(statusOf(S, D, m), 'served', `${sc.id}: ${m.id} is not served`);
+    for (const m of made.filter((/** @type {any} */ x) => x.kind === 'command')) assert.equal(commandOf(S.E, m.id)?.fixtures.length ?? 0, m.fixtures.length, `${sc.id}: ${m.id} is served without its fixtures`);
+    assert.equal(S.changes.length + S.found.length, 0, `${sc.id} ends with changes left staged`);
+    assert(ready(S) > ready(S0), `${sc.id} ends with ${ready(S)} use cases ready, as it started`);
+    if (last) assert.equal(ready(S), C.cases.length, `${sc.id}, the last of its chain, ends with ${ready(S)} of ${C.cases.length} use cases ready`);
+  }
 });

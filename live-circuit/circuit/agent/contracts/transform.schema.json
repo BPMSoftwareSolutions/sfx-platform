@@ -1,0 +1,426 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "How code becomes circuits, whatever its language: the coding agent's vocabulary",
+ "description": "The words and glyphs the coding agent draws a reading with (agent/data/transform.json): every kind of construct and the parts of a circuit it becomes, every way code is entered (its trigger) and the circuit it makes, the rounding modes as whole-number SEJ with holes, the ratchet by which a reading becomes a rule, each effect code can have and what it means for a capability standing in for it, each verdict a member is weighed to, the extract rules by which code already in a codebase becomes capabilities, and each SEJ operator a circuit made from code may use. The page draws from it and decides nothing by it: the rules themselves are the estate's mapping authorities and the catalogue's commands. Adopted from the coding agent design at the revision `adopted` names; no member names a language, a framework or a file.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "kinds",
+  "triggers",
+  "rounding",
+  "ratchet",
+  "model",
+  "effects",
+  "verdicts",
+  "extract",
+  "operators",
+  "adopted"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/transform.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kinds": {
+   "type": "object",
+   "minProperties": 1,
+   "description": "Every kind of construct, by its name: the parts of a circuit it can become (the part's kind, as the blueprint names parts: given, then, event, capability, field, operation, model, provider, slot, variant) and what it becomes, in a sentence. A program's construct of a kind becomes one of its parts.",
+   "propertyNames": {
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "becomes",
+     "says"
+    ],
+    "properties": {
+     "becomes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "enum": [
+        "given",
+        "then",
+        "event",
+        "capability",
+        "field",
+        "operation",
+        "model",
+        "provider",
+        "slot",
+        "variant"
+       ]
+      }
+     },
+     "says": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "triggers": {
+   "type": "object",
+   "minProperties": 1,
+   "description": "Each way code is entered, and the circuit it makes: what its input is, how a run is admitted, and what the platform still needs for it (needs.json), if anything.",
+   "propertyNames": {
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "word",
+     "glyph",
+     "input",
+     "admitted"
+    ],
+    "properties": {
+     "word": {
+      "type": "string",
+      "minLength": 1
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+     },
+     "input": {
+      "type": "string",
+      "minLength": 1
+     },
+     "admitted": {
+      "type": "string",
+      "minLength": 1
+     },
+     "needs": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      }
+     }
+    }
+   }
+  },
+  "rounding": {
+   "type": "object",
+   "minProperties": 1,
+   "description": "Each rounding mode as the SEJ that keeps it in whole numbers: n over d rounded, the operands written as holes ({ \"hole\": \"n\" }) that a program's SEJ fills with its own expressions, the same hole the same expression wherever it stands.",
+   "propertyNames": {
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "word",
+     "says",
+     "sej"
+    ],
+    "properties": {
+     "word": {
+      "type": "string",
+      "minLength": 1
+     },
+     "says": {
+      "type": "string",
+      "minLength": 1
+     },
+     "sej": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "ratchet": {
+   "type": "array",
+   "minItems": 1,
+   "description": "How the reading grows more deterministic, in order: each a sentence.",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "model": {
+   "type": "array",
+   "minItems": 1,
+   "description": "What is left to the model once the rules have read what they can, each a sentence.",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "effects": {
+   "type": "object",
+   "minProperties": 1,
+   "description": "Every effect a member of a codebase can have besides answering, which profiles recognize by rule (kind effect): what it keeps the member as (code: no capability stands in for it; sej: SEJ says it with the operators named, which the design declares, so it keeps nothing code) and how a member that calls one has it too (true: always; answer: where it keeps the whole of what the other answers; handed: where it hands its own parameter on to it; false: never).",
+   "propertyNames": {
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "word",
+     "glyph",
+     "stays",
+     "carries",
+     "says"
+    ],
+    "properties": {
+     "word": {
+      "type": "string",
+      "minLength": 1
+     },
+     "glyph": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+     },
+     "stays": {
+      "enum": [
+       "code",
+       "sej"
+      ]
+     },
+     "carries": {
+      "oneOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "enum": [
+         "answer",
+         "handed"
+        ]
+       }
+      ]
+     },
+     "says": {
+      "type": "string",
+      "minLength": 1
+     },
+     "needs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "description": "sej: what the platform needs (needs.json) to say it as the design declares."
+     },
+     "operators": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "description": "sej: the declared operators (operators) that say it."
+     }
+    },
+    "if": {
+     "properties": {
+      "stays": {
+       "const": "sej"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "needs",
+      "operators"
+     ]
+    }
+   }
+  },
+  "verdicts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "capability",
+    "could",
+    "code"
+   ],
+   "description": "What a reading says of each member of a codebase (the reading): it becomes a capability (no effect keeps it code, and another module calls it), it could (only its own module calls it), or it stays code.",
+   "properties": {
+    "capability": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "word",
+      "glyph",
+      "says"
+     ],
+     "properties": {
+      "word": {
+       "type": "string",
+       "minLength": 1
+      },
+      "glyph": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]+$"
+      },
+      "says": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "could": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "word",
+      "glyph",
+      "says"
+     ],
+     "properties": {
+      "word": {
+       "type": "string",
+       "minLength": 1
+      },
+      "glyph": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]+$"
+      },
+      "says": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "code": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "word",
+      "glyph",
+      "says"
+     ],
+     "properties": {
+      "word": {
+       "type": "string",
+       "minLength": 1
+      },
+      "glyph": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]+$"
+      },
+      "says": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   }
+  },
+  "extract": {
+   "type": "array",
+   "minItems": 1,
+   "description": "How code already in a codebase becomes reusable capabilities and is replaced by them, in order: each a sentence.",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "operators": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "needs",
+    "list"
+   ],
+   "description": "The SEJ operators the design declares beyond the kernels' own: each with the effect it says, its words, its operands (each with what it is) and the ones it requires, and, where one of a set must be given, the sets. every kernel answers each once sej-text-time-order is served; the check holds every node a circuit writes with one to its operands.",
+   "properties": {
+    "about": {
+     "type": "string",
+     "minLength": 1
+    },
+    "needs": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     }
+    },
+    "list": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "op",
+       "effect",
+       "word",
+       "says",
+       "operands",
+       "required"
+      ],
+      "properties": {
+       "op": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "effect": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "word": {
+        "type": "string",
+        "minLength": 1
+       },
+       "says": {
+        "type": "string",
+        "minLength": 1
+       },
+       "operands": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+         "pattern": "^[a-z][a-zA-Z]*$"
+        },
+        "additionalProperties": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "required": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "oneOf": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "adopted": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8,40}$",
+   "description": "The design revision the vocabulary was adopted at, value for value."
+  }
+ }
+}

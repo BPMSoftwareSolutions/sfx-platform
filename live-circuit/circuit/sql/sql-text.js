@@ -10,7 +10,7 @@
  * adoption commit names) as the platform's own, unchanged. The page sends batchesOf's batches to execute-estate-sql; msOf and parseOf serve
  * the design's simulation, which only the scene replays use.
  */
-import { statementsOf } from './engineering.js';
+import { statementsOf } from '../api-catalogue/js/engineering.js';
 
 /** The 1-based line an offset falls on. @param {string} text @param {number} i */
 export const lineAt = (text, i) => String(text).slice(0, Math.max(0, i)).split('\n').length;

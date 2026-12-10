@@ -10,7 +10,7 @@
   "about",
   "records",
   "zones",
-  "prices",
+  "bill",
   "health",
   "languages",
   "tiers",
@@ -129,6 +129,291 @@
    "type": "string",
    "pattern": "^[a-z][a-z0-9-]*$",
    "description": "An asset id of the infographic layer’s retained artwork (kinds.json art.catalogs), drawn in place of the glyph: a logo’s tile, an estate provider’s emblem, or a crafted tile."
+  },
+  "from": {
+   "type": "string",
+   "pattern": "^0[0-9]-[a-z0-9-]+\\.md#[a-z0-9-]+$",
+   "description": "The section of sfx-api’s docs/scale that gives it."
+  },
+  "price": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "word",
+    "value",
+    "unit"
+   ],
+   "oneOf": [
+    {
+     "required": [
+      "from"
+     ]
+    },
+    {
+     "required": [
+      "assumed"
+     ]
+    }
+   ],
+   "properties": {
+    "word": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "value": {
+     "type": "number",
+     "minimum": 0
+    },
+    "unit": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "from": {
+     "$ref": "#/$defs/from"
+    },
+    "assumed": {
+     "const": true,
+     "description": "The design’s own figure: no doc gives it, and estimate-gcp-cost reads it from the Cloud Billing Catalog."
+    },
+    "sku": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "service",
+      "word"
+     ],
+     "description": "Where the Cloud Billing Catalog keeps it: the service and the SKU it is read as, once the capability that reads prices is served. A price with none (Azure SQL) stays as its source gives it.",
+     "properties": {
+      "service": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "word": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      }
+     }
+    }
+   }
+  },
+  "term": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "word",
+    "price",
+    "per"
+   ],
+   "description": "One term of a line: a price times what it is paid for in a month.",
+   "properties": {
+    "word": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "price": {
+     "oneOf": [
+      {
+       "type": "string",
+       "pattern": "^[a-z][A-Za-z0-9]*$"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "setting",
+        "prices"
+       ],
+       "description": "A price that turns on a setting of the line’s tier (the license on its edition).",
+       "properties": {
+        "setting": {
+         "type": "string",
+         "pattern": "^[a-z][A-Za-z0-9]*$"
+        },
+        "prices": {
+         "type": "object",
+         "minProperties": 1,
+         "additionalProperties": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*$"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "per": {
+     "enum": [
+      "month",
+      "pod-vcpu",
+      "pod-gib",
+      "requests",
+      "egress",
+      "setting-hours",
+      "gib-months"
+     ],
+     "description": "What the price is paid for: a month; the vCPU- or GiB-hours of the tier’s Pods at rest and at the peak; a million requests; a GiB sent; a setting’s value an hour; GiB read from the platform a month."
+    },
+    "setting": {
+     "type": "string",
+     "pattern": "^[a-z][A-Za-z0-9]*$"
+    },
+    "read": {
+     "type": "string",
+     "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9-]+)+$"
+    },
+    "share": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 1
+    },
+    "times": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "min": {
+     "type": "number",
+     "minimum": 0
+    },
+    "double": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "setting",
+      "value"
+     ],
+     "properties": {
+      "setting": {
+       "type": "string",
+       "pattern": "^[a-z][A-Za-z0-9]*$"
+      },
+      "value": {
+       "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+       ]
+      }
+     }
+    },
+    "when": {
+     "$ref": "#/$defs/condition"
+    },
+    "by": {
+     "type": "array",
+     "minItems": 1,
+     "description": "What scales the quantity while a condition holds: each a share of it, cited or assumed.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "word",
+       "when",
+       "share"
+      ],
+      "oneOf": [
+       {
+        "required": [
+         "from"
+        ]
+       },
+       {
+        "required": [
+         "assumed"
+        ]
+       }
+      ],
+      "properties": {
+       "word": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       },
+       "when": {
+        "$ref": "#/$defs/condition"
+       },
+       "share": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+       },
+       "from": {
+        "$ref": "#/$defs/from"
+       },
+       "assumed": {
+        "const": true
+       }
+      }
+     }
+    }
+   }
+  },
+  "line": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "word",
+    "tier",
+    "terms"
+   ],
+   "oneOf": [
+    {
+     "required": [
+      "art"
+     ]
+    },
+    {
+     "required": [
+      "glyph"
+     ]
+    }
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "word": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "tier": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "art": {
+     "$ref": "#/$defs/art"
+    },
+    "glyph": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "health": {
+     "const": true,
+     "description": "Its Pods carry the health sidecar."
+    },
+    "committed": {
+     "const": true,
+     "description": "Its Pods at rest run all month, so a committed use discount takes them."
+    },
+    "when": {
+     "$ref": "#/$defs/condition"
+    },
+    "terms": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/term"
+     }
+    }
+   }
   }
  },
  "properties": {
@@ -146,59 +431,6 @@
   "zones": {
    "type": "integer",
    "minimum": 1
-  },
-  "prices": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "vcpuHour",
-    "gibHour",
-    "hoursMonth",
-    "edgeMonth",
-    "filestoreZonalMonth",
-    "filestoreRegionalMonth",
-    "databasesMonth",
-    "floor",
-    "from"
-   ],
-   "properties": {
-    "vcpuHour": {
-     "type": "number",
-     "minimum": 0
-    },
-    "gibHour": {
-     "type": "number",
-     "minimum": 0
-    },
-    "hoursMonth": {
-     "type": "number",
-     "minimum": 0
-    },
-    "edgeMonth": {
-     "type": "number",
-     "minimum": 0
-    },
-    "filestoreZonalMonth": {
-     "type": "number",
-     "minimum": 0
-    },
-    "filestoreRegionalMonth": {
-     "type": "number",
-     "minimum": 0
-    },
-    "databasesMonth": {
-     "type": "number",
-     "minimum": 0
-    },
-    "floor": {
-     "type": "string",
-     "minLength": 1
-    },
-    "from": {
-     "type": "string",
-     "minLength": 1
-    }
-   }
   },
   "health": {
    "type": "object",
@@ -375,23 +607,6 @@
         "python",
         "java"
        ]
-      }
-     },
-     "cost": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-       "month"
-      ],
-      "properties": {
-       "month": {
-        "enum": [
-         "edge",
-         "databases",
-         "storage",
-         "sized"
-        ]
-       }
       }
      },
      "today": {
@@ -901,6 +1116,33 @@
      },
      "met": {
       "$ref": "#/$defs/condition"
+     },
+     "set": {
+      "type": "object",
+      "description": "What the stage puts in place, tier by tier: an estimate that starts from the stage has every stage up to it done.",
+      "propertyNames": {
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+       "type": "object",
+       "minProperties": 1,
+       "propertyNames": {
+        "pattern": "^[a-z][A-Za-z0-9]*$"
+       },
+       "additionalProperties": {
+        "type": [
+         "string",
+         "number",
+         "boolean",
+         "null"
+        ]
+       }
+      }
+     },
+     "cost": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The cost of a request the stage brings (load.costs), from it on."
      }
     }
    }
@@ -1283,6 +1525,173 @@
       "headMs": {
        "type": "number",
        "minimum": 0
+      }
+     }
+    }
+   }
+  },
+  "bill": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "hoursMonth",
+    "floor",
+    "prices",
+    "lines",
+    "peaks",
+    "commitments",
+    "scaling",
+    "reads"
+   ],
+   "description": "What the platform costs, line by line, for any configuration of the tiers: the Google Cloud view’s month and the estimate are both this bill.",
+   "properties": {
+    "about": {
+     "type": "string",
+     "minLength": 1
+    },
+    "hoursMonth": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "floor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "prices": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": {
+      "pattern": "^[a-z][A-Za-z0-9]*$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/price"
+     }
+    },
+    "reads": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "capability",
+      "via",
+      "word",
+      "currency"
+     ],
+     "description": "The catalogue capability that prices a configuration with real prices, and the one it reads them through: once the active catalogue serves it, every price with a SKU is read, not cited or assumed.",
+     "properties": {
+      "capability": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "via": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "word": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "currency": {
+       "type": "string",
+       "pattern": "^[A-Z]{3}$",
+       "description": "The ISO 4217 currency the price read asks the Cloud Billing Catalog for, and every price is said in."
+      }
+     }
+    },
+    "lines": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/line"
+     }
+    },
+    "peaks": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "word",
+      "choices",
+      "today"
+     ],
+     "properties": {
+      "word": {
+       "type": "string",
+       "minLength": 1
+      },
+      "choices": {
+       "type": "array",
+       "minItems": 2,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 24
+       }
+      },
+      "today": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 24
+      }
+     }
+    },
+    "commitments": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "word",
+       "off"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "word": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+       },
+       "off": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "from": {
+        "$ref": "#/$defs/from"
+       }
+      }
+     }
+    },
+    "scaling": {
+     "type": "array",
+     "minItems": 1,
+     "description": "The settings that scale the platform up and down, tier by tier: the floor it falls back to, what it scales on, how far, the size of each Pod. The estimate’s scaled-down and scaled-up sides change them.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "tier",
+       "settings"
+      ],
+      "properties": {
+       "tier": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "settings": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z][A-Za-z0-9]*$"
+        }
+       }
       }
      }
     }

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Every word the run-analysis workspace says",
+  "description": "The words of the workspace (data/surface.json, read through js/app.js and every view): labels, headings, tooltips, empty states, messages and the entries of the new-tab menu. They are grouped by where they are said: common words, the shell, the tab strip, the status bar, toasts, the investigation, the object tree, then one group for each kind of tab (explorer, run, sql, claim, compare, analyze, newrun, session, object, package), the inspector and the player. A group is nested words: a string, a list of strings, or further groups, so a view reads its words by path and none is written in code.",
+  "type": "object",
+  "required": ["$schema", "about", "common", "words", "shell", "tabs", "status", "toast", "inv", "tree", "explorer", "run", "sql", "claim", "compare", "analyze", "newrun", "session", "object", "package", "inspector", "player"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "../contracts/surface.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "common": { "$ref": "#/$defs/group", "description": "Words every view shares." },
+    "words": { "$ref": "#/$defs/group", "description": "The names of states and kinds (completed, failed, running and so on)." },
+    "shell": { "$ref": "#/$defs/group", "description": "The window's header, rails and menus." },
+    "tabs": { "$ref": "#/$defs/group", "description": "Tab titles." },
+    "status": { "$ref": "#/$defs/group", "description": "The status bar." },
+    "toast": { "$ref": "#/$defs/group", "description": "Passing messages." },
+    "inv": { "$ref": "#/$defs/group", "description": "The investigation and what it keeps." },
+    "tree": { "$ref": "#/$defs/group", "description": "The object tree." },
+    "explorer": { "$ref": "#/$defs/group" }, "run": { "$ref": "#/$defs/group" }, "sql": { "$ref": "#/$defs/group" }, "claim": { "$ref": "#/$defs/group" },
+    "compare": { "$ref": "#/$defs/group" }, "analyze": { "$ref": "#/$defs/group" }, "newrun": { "$ref": "#/$defs/group" }, "session": { "$ref": "#/$defs/group" },
+    "object": { "$ref": "#/$defs/group" }, "package": { "$ref": "#/$defs/group" }, "sqlAgent": { "$ref": "#/$defs/group" }, "inspector": { "$ref": "#/$defs/group" }, "player": { "$ref": "#/$defs/group" }
+  },
+  "$defs": {
+    "group": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/words" } },
+    "words": {
+      "description": "A word: a string, nothing (a key left unset), a number or flag a view reads, a list of words, or a group.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": ["number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/words" } },
+        { "$ref": "#/$defs/group" }
+      ]
+    }
+  }
+}

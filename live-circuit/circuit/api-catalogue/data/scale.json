@@ -3,16 +3,643 @@
  "about": "sfx-api's strategy for being reliable at scale (its docs/scale, 2026-12-09, corrected in 721e72b), as the data the Google Cloud view draws and changes: the platform's tiers and every setting a person can change on each, the nine service-level classes, the seven stages of the roadmap, the findings a setting can raise, and the load model the load test plays. What sfx-api's files hold today is read into data/platform.json by scripts/platform-read.mjs; a setting's `read` names where its value today comes from there. Each tier, class and stage names the record it comes from. The databases land on Cloud SQL for SQL Server: SideFX fully migrates from Azure to Google Cloud (docs/gcp-integration/README.md, designs/gcp-cluster).",
  "records": "sfx-api docs/scale, at the commit data/platform.json names",
  "zones": 3,
- "prices": {
-  "vcpuHour": 0.0501,
-  "gibHour": 0.0055442,
+ "bill": {
+  "about": "What the platform costs, line by line: each line a product on the bill, drawn by its logo, priced at the prices below for what a configuration of the tiers puts in place. A price is the strategy’s, where sfx-api’s docs/scale give it (from), or the design’s assumption until estimate-gcp-cost reads the Cloud Billing Catalog (assumed). The Google Cloud view’s month for a tier and the estimate are both this bill.",
   "hoursMonth": 730,
-  "edgeMonth": 25,
-  "filestoreZonalMonth": 73,
-  "filestoreRegionalMonth": 137,
-  "databasesMonth": 410,
   "floor": "about $280–340 a month",
-  "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+  "prices": {
+   "vcpuHour": {
+    "word": "Autopilot vCPU",
+    "value": 0.0501,
+    "unit": "vCPU-hour",
+    "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+    "sku": {
+     "service": "Kubernetes Engine",
+     "word": "Autopilot Pod vCPU requests, us-east4"
+    }
+   },
+   "gibHour": {
+    "word": "Autopilot memory",
+    "value": 0.0055442,
+    "unit": "GiB-hour",
+    "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+    "sku": {
+     "service": "Kubernetes Engine",
+     "word": "Autopilot Pod memory requests, us-east4"
+    }
+   },
+   "forwardingRuleMonth": {
+    "word": "A forwarding rule",
+    "value": 18,
+    "unit": "month",
+    "from": "04-platform.md#are-we-using-the-platform-effectively",
+    "sku": {
+     "service": "Networking",
+     "word": "A forwarding rule, for the hours of a month"
+    }
+   },
+   "natMonth": {
+    "word": "Cloud NAT’s gateway: the floor’s 5 for the rule and NAT, less the rule",
+    "value": 7,
+    "unit": "month",
+    "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+    "sku": {
+     "service": "Networking",
+     "word": "A Cloud NAT gateway, for the hours of a month"
+    }
+   },
+   "clusterMonth": {
+    "word": "The cluster fee, under GKE’s free tier",
+    "value": 0,
+    "unit": "month",
+    "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+    "sku": {
+     "service": "Kubernetes Engine",
+     "word": "The Autopilot cluster fee, less the free tier"
+    }
+   },
+   "filestoreZonalMonth": {
+    "word": "Filestore zonal, 100 GiB at 2,000 IOPS",
+    "value": 73,
+    "unit": "month",
+    "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+    "sku": {
+     "service": "Filestore",
+     "word": "Zonal capacity, 100 GiB, us-east4"
+    }
+   },
+   "filestoreRegionalMonth": {
+    "word": "Filestore regional, 100 GiB",
+    "value": 137,
+    "unit": "month",
+    "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+    "sku": {
+     "service": "Filestore",
+     "word": "Regional capacity, 100 GiB, us-east4"
+    }
+   },
+   "azureSqlMonth": {
+    "word": "Azure SQL as billed: S3 at .84 a day and serverless at 499 vCore-hours",
+    "value": 410,
+    "unit": "month",
+    "from": "06-database-engine-decision.md#why"
+   },
+   "sqlVcpuHour": {
+    "word": "Cloud SQL vCPU",
+    "value": 0.0442,
+    "unit": "vCPU-hour",
+    "from": "06-database-engine-decision.md#why",
+    "sku": {
+     "service": "Cloud SQL",
+     "word": "SQL Server vCPU, us-east4"
+    }
+   },
+   "sqlGibHour": {
+    "word": "Cloud SQL memory",
+    "value": 0.0075,
+    "unit": "GiB-hour",
+    "from": "06-database-engine-decision.md#why",
+    "sku": {
+     "service": "Cloud SQL",
+     "word": "SQL Server memory, us-east4"
+    }
+   },
+   "sqlLicenseStandard": {
+    "word": "SQL Server Standard license",
+    "value": 0.13,
+    "unit": "vCPU-hour",
+    "from": "06-database-engine-decision.md#why",
+    "sku": {
+     "service": "Cloud SQL",
+     "word": "SQL Server Standard license, a vCPU-hour"
+    }
+   },
+   "sqlLicenseEnterprise": {
+    "word": "SQL Server Enterprise license",
+    "value": 0.47,
+    "unit": "vCPU-hour",
+    "from": "06-database-engine-decision.md#why",
+    "sku": {
+     "service": "Cloud SQL",
+     "word": "SQL Server Enterprise license, a vCPU-hour"
+    }
+   },
+   "egressGib": {
+    "word": "Internet egress",
+    "value": 0.12,
+    "unit": "GiB",
+    "from": "06-database-engine-decision.md#why",
+    "sku": {
+     "service": "Networking",
+     "word": "Internet egress from North America"
+    }
+   },
+   "diskGibMonth": {
+    "word": "Regional balanced disk",
+    "value": 0.2,
+    "unit": "GiB-month",
+    "assumed": true,
+    "sku": {
+     "service": "Compute Engine",
+     "word": "Regional balanced persistent disk, us-east4"
+    }
+   },
+   "valkeyMonth": {
+    "word": "Memorystore for Valkey, the smallest instance with a replica",
+    "value": 60,
+    "unit": "month",
+    "assumed": true,
+    "sku": {
+     "service": "Memorystore for Valkey",
+     "word": "The smallest node and its replica, for the hours of a month"
+    }
+   },
+   "firestoreMillion": {
+    "word": "Firestore operations",
+    "value": 0.6,
+    "unit": "million operations",
+    "assumed": true,
+    "sku": {
+     "service": "Firestore",
+     "word": "Document reads and writes, us-east4"
+    }
+   },
+   "cdnGib": {
+    "word": "Cloud CDN cache egress",
+    "value": 0.08,
+    "unit": "GiB",
+    "assumed": true,
+    "sku": {
+     "service": "Networking",
+     "word": "Cloud CDN cache egress, North America"
+    }
+   },
+   "armorPolicyMonth": {
+    "word": "A Cloud Armor policy",
+    "value": 5,
+    "unit": "month",
+    "assumed": true,
+    "sku": {
+     "service": "Networking",
+     "word": "A Cloud Armor policy, a month"
+    }
+   },
+   "armorRuleMonth": {
+    "word": "A Cloud Armor rule",
+    "value": 1,
+    "unit": "month",
+    "assumed": true,
+    "sku": {
+     "service": "Networking",
+     "word": "A Cloud Armor rule, a month"
+    }
+   },
+   "armorMillion": {
+    "word": "Requests Cloud Armor screens",
+    "value": 0.75,
+    "unit": "million requests",
+    "assumed": true,
+    "sku": {
+     "service": "Networking",
+     "word": "Cloud Armor requests screened, a million"
+    }
+   }
+  },
+  "reads": {
+   "capability": "estimate-gcp-cost",
+   "via": "read-gcp-sku-prices",
+   "word": "the Cloud Billing Catalog",
+   "currency": "USD"
+  },
+  "lines": [
+   {
+    "id": "request-pods",
+    "word": "Request Pods",
+    "tier": "request",
+    "art": "mark-kubernetes",
+    "health": true,
+    "committed": true,
+    "terms": [
+     {
+      "word": "vCPU",
+      "price": "vcpuHour",
+      "per": "pod-vcpu"
+     },
+     {
+      "word": "Memory",
+      "price": "gibHour",
+      "per": "pod-gib"
+     }
+    ]
+   },
+   {
+    "id": "worker-pods",
+    "word": "Worker Pods",
+    "tier": "workers",
+    "glyph": "parallel",
+    "committed": true,
+    "terms": [
+     {
+      "word": "vCPU",
+      "price": "vcpuHour",
+      "per": "pod-vcpu"
+     },
+     {
+      "word": "Memory",
+      "price": "gibHour",
+      "per": "pod-gib"
+     }
+    ]
+   },
+   {
+    "id": "singleton-pods",
+    "word": "Singleton Pods",
+    "tier": "singletons",
+    "glyph": "badge",
+    "committed": true,
+    "terms": [
+     {
+      "word": "vCPU",
+      "price": "vcpuHour",
+      "per": "pod-vcpu"
+     },
+     {
+      "word": "Memory",
+      "price": "gibHour",
+      "per": "pod-gib"
+     }
+    ]
+   },
+   {
+    "id": "forwarding-rule",
+    "word": "Forwarding rule",
+    "tier": "gateway",
+    "art": "mark-google-cloud-load-balancing",
+    "terms": [
+     {
+      "word": "The rule",
+      "price": "forwardingRuleMonth",
+      "per": "month"
+     }
+    ]
+   },
+   {
+    "id": "egress",
+    "word": "Bytes to clients",
+    "tier": "gateway",
+    "glyph": "route",
+    "terms": [
+     {
+      "word": "Every byte sent",
+      "price": "egressGib",
+      "per": "egress",
+      "by": [
+       {
+        "word": "Less the third the edge serves, as the design assumes",
+        "when": {
+         "tier": "gateway",
+         "setting": "cdn",
+         "op": "=",
+         "value": "on"
+        },
+        "share": 0.667,
+        "assumed": true
+       },
+       {
+        "word": "Compressed: 6.72 MB of answers went out as 0.75 MB",
+        "when": {
+         "tier": "gateway",
+         "setting": "compression",
+         "op": "=",
+         "value": "on"
+        },
+        "share": 0.112,
+        "from": "02-data-in-motion.md#what-moves-today"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cdn",
+    "word": "Cloud CDN",
+    "tier": "gateway",
+    "art": "mark-google-cloud-cdn",
+    "when": {
+     "tier": "gateway",
+     "setting": "cdn",
+     "op": "=",
+     "value": "on"
+    },
+    "terms": [
+     {
+      "word": "The digest-addressed bytes the edge serves, a third as the design assumes",
+      "price": "cdnGib",
+      "per": "egress",
+      "share": 0.333,
+      "by": [
+       {
+        "word": "Compressed: 6.72 MB of answers went out as 0.75 MB",
+        "when": {
+         "tier": "gateway",
+         "setting": "compression",
+         "op": "=",
+         "value": "on"
+        },
+        "share": 0.112,
+        "from": "02-data-in-motion.md#what-moves-today"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "armor",
+    "word": "Cloud Armor",
+    "tier": "gateway",
+    "art": "mark-google-cloud-armor",
+    "when": {
+     "tier": "gateway",
+     "setting": "armor",
+     "op": "=",
+     "value": "on"
+    },
+    "terms": [
+     {
+      "word": "The policy",
+      "price": "armorPolicyMonth",
+      "per": "month"
+     },
+     {
+      "word": "Two rules",
+      "price": "armorRuleMonth",
+      "per": "month",
+      "times": 2
+     },
+     {
+      "word": "Every request screened",
+      "price": "armorMillion",
+      "per": "requests"
+     }
+    ]
+   },
+   {
+    "id": "valkey",
+    "word": "Memorystore for Valkey",
+    "tier": "shared",
+    "art": "mark-google-memorystore",
+    "when": {
+     "tier": "shared",
+     "setting": "kind",
+     "op": "=",
+     "value": "valkey"
+    },
+    "terms": [
+     {
+      "word": "The instance",
+      "price": "valkeyMonth",
+      "per": "month"
+     }
+    ]
+   },
+   {
+    "id": "firestore",
+    "word": "Firestore",
+    "tier": "shared",
+    "art": "mark-google-firestore",
+    "when": {
+     "tier": "shared",
+     "setting": "kind",
+     "op": "=",
+     "value": "firestore"
+    },
+    "terms": [
+     {
+      "word": "Two operations a request",
+      "price": "firestoreMillion",
+      "per": "requests",
+      "times": 2
+     }
+    ]
+   },
+   {
+    "id": "disk",
+    "word": "Regional disk",
+    "tier": "vault",
+    "art": "mark-google-persistent-disk",
+    "when": {
+     "tier": "vault",
+     "setting": "storage",
+     "op": "=",
+     "value": "ReadWriteOnce"
+    },
+    "terms": [
+     {
+      "word": "The vault’s /home",
+      "price": "diskGibMonth",
+      "per": "gib-months",
+      "read": "workload.volume.size"
+     }
+    ]
+   },
+   {
+    "id": "filestore-zonal",
+    "word": "Filestore zonal",
+    "tier": "vault",
+    "art": "mark-google-filestore",
+    "when": {
+     "tier": "vault",
+     "setting": "storage",
+     "op": "=",
+     "value": "filestore-zonal"
+    },
+    "terms": [
+     {
+      "word": "100 GiB",
+      "price": "filestoreZonalMonth",
+      "per": "month"
+     }
+    ]
+   },
+   {
+    "id": "filestore-regional",
+    "word": "Filestore regional",
+    "tier": "vault",
+    "art": "mark-google-filestore",
+    "when": {
+     "tier": "vault",
+     "setting": "storage",
+     "op": "=",
+     "value": "filestore-regional"
+    },
+    "terms": [
+     {
+      "word": "100 GiB",
+      "price": "filestoreRegionalMonth",
+      "per": "month"
+     }
+    ]
+   },
+   {
+    "id": "azure-sql",
+    "word": "Azure SQL",
+    "tier": "data",
+    "art": "mark-microsoft-azure",
+    "when": {
+     "tier": "data",
+     "setting": "engine",
+     "op": "=",
+     "value": "azure"
+    },
+    "terms": [
+     {
+      "word": "Both databases",
+      "price": "azureSqlMonth",
+      "per": "month"
+     }
+    ]
+   },
+   {
+    "id": "cloud-sql",
+    "word": "Cloud SQL for SQL Server",
+    "tier": "data",
+    "art": "mark-google-cloud-sql",
+    "when": {
+     "tier": "data",
+     "setting": "engine",
+     "op": "=",
+     "value": "cloudsql"
+    },
+    "terms": [
+     {
+      "word": "vCPU, twice with a standby",
+      "price": "sqlVcpuHour",
+      "per": "setting-hours",
+      "setting": "vcpu",
+      "double": {
+       "setting": "ha",
+       "value": "regional"
+      }
+     },
+     {
+      "word": "Memory, twice with a standby",
+      "price": "sqlGibHour",
+      "per": "setting-hours",
+      "setting": "memory",
+      "double": {
+       "setting": "ha",
+       "value": "regional"
+      }
+     },
+     {
+      "word": "License, for at least four vCPU",
+      "price": {
+       "setting": "edition",
+       "prices": {
+        "standard": "sqlLicenseStandard",
+        "enterprise": "sqlLicenseEnterprise"
+       }
+      },
+      "per": "setting-hours",
+      "setting": "vcpu",
+      "min": 4
+     }
+    ]
+   },
+   {
+    "id": "nat",
+    "word": "Cloud NAT",
+    "tier": "cluster",
+    "art": "mark-google-cloud-nat",
+    "terms": [
+     {
+      "word": "The gateway",
+      "price": "natMonth",
+      "per": "month"
+     }
+    ]
+   },
+   {
+    "id": "cluster-fee",
+    "word": "The cluster fee",
+    "tier": "cluster",
+    "art": "mark-google-kubernetes-engine",
+    "terms": [
+     {
+      "word": "One Autopilot cluster, under the free tier",
+      "price": "clusterMonth",
+      "per": "month"
+     }
+    ]
+   }
+  ],
+  "peaks": {
+   "word": "Hours a day at the peak",
+   "choices": [
+    0,
+    1,
+    4,
+    8,
+    24
+   ],
+   "today": 0
+  },
+  "commitments": [
+   {
+    "id": "none",
+    "word": "None",
+    "off": 0
+   },
+   {
+    "id": "one",
+    "word": "One year",
+    "off": 0.28,
+    "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+   },
+   {
+    "id": "three",
+    "word": "Three years",
+    "off": 0.46,
+    "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+   }
+  ],
+  "scaling": [
+   {
+    "tier": "request",
+    "settings": [
+     "floor",
+     "zones",
+     "scalesOn",
+     "most",
+     "target",
+     "cpu",
+     "memory"
+    ]
+   },
+   {
+    "tier": "workers",
+    "settings": [
+     "split",
+     "csharp",
+     "node",
+     "python",
+     "java",
+     "scalesOn"
+    ]
+   },
+   {
+    "tier": "singletons",
+    "settings": [
+     "split"
+    ]
+   },
+   {
+    "tier": "cluster",
+    "settings": [
+     "version"
+    ]
+   }
+  ]
  },
  "health": {
   "cpu": 0.05,
@@ -79,9 +706,6 @@
     "plan-gke-workload",
     "apply-gke-workload-plan"
    ],
-   "cost": {
-    "month": "edge"
-   },
    "verb": "scale",
    "settings": [
     {
@@ -473,9 +1097,6 @@
     "apply-infrastructure-change",
     "read-gcp-platform"
    ],
-   "cost": {
-    "month": "sized"
-   },
    "verb": "provision",
    "settings": [
     {
@@ -547,9 +1168,6 @@
     "apply-gke-workload-plan",
     "plan-infrastructure-change"
    ],
-   "cost": {
-    "month": "storage"
-   },
    "verb": "provision",
    "settings": [
     {
@@ -883,16 +1501,127 @@
     "apply-infrastructure-change",
     "execute-estate-sql"
    ],
-   "cost": {
-    "month": "databases"
-   },
    "today": {
     "word": "Where it is today",
     "facts": "databases",
     "art": "mark-microsoft-azure",
     "via": "mark-google-cloud-nat"
    },
-   "settings": []
+   "settings": [
+    {
+     "id": "engine",
+     "word": "Runs on",
+     "art": "mark-microsoft-azure",
+     "object": "DatabaseInstance/sfx-databases",
+     "field": "where the estate and identity databases run",
+     "today": "azure",
+     "choices": [
+      {
+       "value": "azure",
+       "word": "Azure SQL, eastus",
+       "art": "mark-microsoft-azure"
+      },
+      {
+       "value": "cloudsql",
+       "word": "Cloud SQL for SQL Server",
+       "art": "mark-google-cloud-sql"
+      }
+     ]
+    },
+    {
+     "id": "vcpu",
+     "word": "vCPU",
+     "object": "DatabaseInstance/sfx-databases",
+     "field": "the instance’s vCPU",
+     "today": 4,
+     "only": {
+      "setting": "engine",
+      "value": "cloudsql"
+     },
+     "choices": [
+      {
+       "value": 2,
+       "word": "2 vCPU"
+      },
+      {
+       "value": 4,
+       "word": "4 vCPU"
+      },
+      {
+       "value": 8,
+       "word": "8 vCPU"
+      }
+     ]
+    },
+    {
+     "id": "memory",
+     "word": "Memory",
+     "object": "DatabaseInstance/sfx-databases",
+     "field": "the instance’s memory",
+     "today": "16Gi",
+     "only": {
+      "setting": "engine",
+      "value": "cloudsql"
+     },
+     "choices": [
+      {
+       "value": "8Gi",
+       "word": "8 GiB"
+      },
+      {
+       "value": "16Gi",
+       "word": "16 GiB"
+      },
+      {
+       "value": "32Gi",
+       "word": "32 GiB"
+      }
+     ]
+    },
+    {
+     "id": "edition",
+     "word": "Edition",
+     "object": "DatabaseInstance/sfx-databases",
+     "field": "the SQL Server license",
+     "today": "standard",
+     "only": {
+      "setting": "engine",
+      "value": "cloudsql"
+     },
+     "choices": [
+      {
+       "value": "standard",
+       "word": "Standard"
+      },
+      {
+       "value": "enterprise",
+       "word": "Enterprise"
+      }
+     ]
+    },
+    {
+     "id": "ha",
+     "word": "Availability",
+     "object": "DatabaseInstance/sfx-databases",
+     "field": "one zone, or a standby in a second",
+     "today": "zonal",
+     "only": {
+      "setting": "engine",
+      "value": "cloudsql"
+     },
+     "choices": [
+      {
+       "value": "zonal",
+       "word": "One zone"
+      },
+      {
+       "value": "regional",
+       "word": "Two zones"
+      }
+     ]
+    }
+   ],
+   "verb": "provision"
   },
   {
    "id": "cluster",
@@ -1660,7 +2389,13 @@
       "fact": "elsewhere"
      }
     ]
-   }
+   },
+   "set": {
+    "request": {
+     "limit": "request"
+    }
+   },
+   "cost": "target"
   },
   {
    "n": 3,
@@ -1706,6 +2441,11 @@
       "fact": "elsewhere"
      }
     ]
+   },
+   "set": {
+    "gateway": {
+     "compression": "on"
+    }
    }
   },
   {
@@ -1792,6 +2532,25 @@
       "value": "gateway"
      }
     ]
+   },
+   "set": {
+    "request": {
+     "floor": 2,
+     "zones": 2,
+     "rollout": "RollingUpdate",
+     "pdb": 1
+    },
+    "shared": {
+     "kind": "valkey"
+    },
+    "vault": {
+     "storage": "filestore-zonal",
+     "writer": "one"
+    },
+    "gateway": {
+     "kind": "gateway",
+     "draining": 200
+    }
    }
   },
   {
@@ -1861,6 +2620,29 @@
       "fact": "load-met"
      }
     ]
+   },
+   "set": {
+    "workers": {
+     "split": "own",
+     "csharp": 1,
+     "node": 0,
+     "python": 0,
+     "java": 0,
+     "scalesOn": "queue",
+     "limit": "request"
+    },
+    "singletons": {
+     "split": "own",
+     "limit": "request"
+    },
+    "request": {
+     "scalesOn": "inflight",
+     "most": 800,
+     "target": 0.5
+    },
+    "cluster": {
+     "version": "1.37.1"
+    }
    }
   },
   {
@@ -1897,6 +2679,15 @@
    ],
    "met": {
     "fact": "elsewhere"
+   },
+   "set": {
+    "data": {
+     "engine": "cloudsql",
+     "vcpu": 4,
+     "memory": "16Gi",
+     "edition": "standard",
+     "ha": "zonal"
+    }
    }
   }
  ],

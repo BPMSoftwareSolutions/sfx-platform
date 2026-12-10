@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A SQL agent's reply",
+  "description": "What the model returns in each round of composing or repairing T-SQL in SQL Studio. The harness (sql/sql-agent.js) holds every reply to this contract before it looks at the statements, then checks the statements themselves on the database and its catalog: they change nothing, every name binds, every join is on a key the catalog declares, each column it declares is reached the way it says, and the result's columns are the ones it declares. What fails goes back into the same conversation. The page holds a reply to this contract with the harness's own reading of it, so it uses no $ref and only type, const, enum, required, properties, additionalProperties, items, minItems, minLength, maxLength and pattern.",
+  "type": "object",
+  "required": ["statements", "note"],
+  "additionalProperties": false,
+  "properties": {
+    "statements": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The statements, in the order they run. The editor receives them separated by a blank line.",
+      "items": {
+        "type": "object",
+        "required": ["sql", "returns"],
+        "additionalProperties": false,
+        "properties": {
+          "sql": { "type": "string", "minLength": 1, "pattern": ";\\s*$", "description": "One T-SQL statement, ending with its semicolon." },
+          "returns": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Every column the statement returns, in order, as the reply means it.",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "description": "The column's name in the result." },
+                "is": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+\\.[a-z_]+$", "description": "The catalog column it is, as schema.table.column, when it is one rather than a computed value." },
+                "through": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+\\.[a-z_]+$", "description": "The column the table of `is` is joined on, as schema.table.column, when the reply says how that table is reached." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "note": { "type": "string", "minLength": 1, "maxLength": 400, "description": "What the reply did, in a sentence or two, for the person." }
+  }
+}

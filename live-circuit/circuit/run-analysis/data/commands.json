@@ -1,0 +1,392 @@
+{
+  "$schema": "contracts/commands.schema.json",
+  "about": "Every command the workspace offers in its command palette and on its command bar, with its key, the views it applies to and the command it sends. The keys are SSMS's where SSMS has one: F5 and Ctrl+E execute, Alt+Break cancels, Ctrl+R shows or hides results.",
+  "commands": [
+    {
+      "id": "execute",
+      "word": "Execute",
+      "glyph": "play",
+      "key": "F5",
+      "also": [
+        "Ctrl+E"
+      ],
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "exec": "auto"
+      },
+      "keys": [
+        "F5",
+        "Ctrl+E"
+      ]
+    },
+    {
+      "id": "cancel",
+      "word": "Cancel executing query",
+      "glyph": "stop",
+      "key": "Alt+Break",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "cancel": true
+      }
+    },
+    {
+      "id": "results",
+      "word": "Show or hide results",
+      "glyph": "rows",
+      "key": "Ctrl+R",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "toggleResults": true
+      }
+    },
+    {
+      "id": "estimated",
+      "word": "Display estimated plan",
+      "glyph": "route",
+      "key": "Ctrl+L",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "exec": "auto",
+        "plan": "estimated"
+      }
+    },
+    {
+      "id": "actual",
+      "word": "Include actual plan",
+      "glyph": "waterfall",
+      "key": "Ctrl+M",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "actualPlan": true
+      }
+    },
+    {
+      "id": "new-session",
+      "word": "New query in a new session",
+      "glyph": "plus",
+      "key": "Ctrl+N",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "open": {
+          "kind": "sql",
+          "session": "new"
+        }
+      }
+    },
+    {
+      "id": "same-session",
+      "word": "New query in this session",
+      "glyph": "link",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "open": {
+          "kind": "sql",
+          "session": "same"
+        }
+      }
+    },
+    {
+      "id": "begin",
+      "word": "Begin a transaction",
+      "glyph": "lock",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "snippet": "begin"
+      }
+    },
+    {
+      "id": "format",
+      "word": "Format the statement",
+      "glyph": "outline",
+      "key": "Ctrl+K Ctrl+D",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "format": true
+      }
+    },
+    {
+      "id": "agent",
+      "word": "Ask the agent",
+      "glyph": "ask",
+      "key": "Ctrl+I",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "agentPane": "toggle"
+      },
+      "keys": [
+        "Ctrl+I"
+      ]
+    },
+    {
+      "id": "explorer",
+      "word": "All history",
+      "glyph": "history",
+      "key": "Ctrl+Shift+H",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "open": {
+          "kind": "explorer",
+          "scope": "all"
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "word": "My runs",
+      "glyph": "user",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "open": {
+          "kind": "explorer",
+          "scope": "mine"
+        }
+      }
+    },
+    {
+      "id": "new-run",
+      "word": "New run",
+      "glyph": "plus",
+      "key": "Ctrl+Shift+N",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "open": {
+          "kind": "newrun"
+        }
+      }
+    },
+    {
+      "id": "open-sql",
+      "word": "Open as SQL",
+      "glyph": "database",
+      "key": "Ctrl+Shift+Q",
+      "in": [
+        "explorer",
+        "run",
+        "claim",
+        "compare",
+        "analyze"
+      ],
+      "cmd": {
+        "asSql": true
+      }
+    },
+    {
+      "id": "check-claim",
+      "word": "Check a claim",
+      "glyph": "explanation",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "open": {
+          "kind": "claim"
+        }
+      }
+    },
+    {
+      "id": "compare",
+      "word": "Compare selected",
+      "glyph": "comparison",
+      "in": [
+        "explorer"
+      ],
+      "cmd": {
+        "compareChecked": true
+      }
+    },
+    {
+      "id": "analyze",
+      "word": "Analyze these runs",
+      "glyph": "trend",
+      "in": [
+        "explorer"
+      ],
+      "cmd": {
+        "analyzeQuery": true
+      }
+    },
+    {
+      "id": "freeze",
+      "word": "Freeze membership",
+      "glyph": "pin",
+      "in": [
+        "explorer"
+      ],
+      "cmd": {
+        "freeze": true
+      }
+    },
+    {
+      "id": "follow",
+      "word": "Follow live arrivals",
+      "glyph": "signal",
+      "in": [
+        "explorer"
+      ],
+      "cmd": {
+        "freeze": false
+      }
+    },
+    {
+      "id": "export",
+      "word": "Export the whole result",
+      "glyph": "download",
+      "key": "Ctrl+Shift+E",
+      "in": [
+        "explorer",
+        "sql"
+      ],
+      "cmd": {
+        "export": true
+      }
+    },
+    {
+      "id": "save",
+      "word": "Save the investigation",
+      "glyph": "archive",
+      "key": "Ctrl+S",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "saveInvestigation": true
+      }
+    },
+    {
+      "id": "package",
+      "word": "Export an evidence package",
+      "glyph": "receipt",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "package": true
+      }
+    },
+    {
+      "id": "maximize",
+      "word": "Maximize this pane",
+      "glyph": "expand",
+      "key": "Ctrl+Shift+Space",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "max": "main"
+      }
+    },
+    {
+      "id": "split",
+      "word": "Split the editor and results the other way",
+      "glyph": "layout",
+      "in": [
+        "sql",
+        "run"
+      ],
+      "cmd": {
+        "split": "toggle"
+      }
+    },
+    {
+      "id": "tree",
+      "word": "Show or hide the object tree",
+      "glyph": "sidebar",
+      "key": "Ctrl+Alt+L",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "layout": {
+          "left": "toggle"
+        }
+      }
+    },
+    {
+      "id": "inspector",
+      "word": "Show or hide the evidence inspector",
+      "glyph": "panel-right",
+      "key": "Ctrl+Alt+I",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "layout": {
+          "right": "toggle"
+        }
+      }
+    },
+    {
+      "id": "restore",
+      "word": "Restore the default layout",
+      "glyph": "restart",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "layout": {
+          "restore": true
+        }
+      }
+    },
+    {
+      "id": "zone",
+      "word": "Show times in UTC or local time",
+      "glyph": "globe",
+      "key": "Ctrl+Shift+Z",
+      "in": [
+        "*"
+      ],
+      "cmd": {
+        "zone": "toggle"
+      }
+    },
+    {
+      "id": "first-refusal",
+      "word": "Jump to the first refusal",
+      "glyph": "refused",
+      "in": [
+        "run"
+      ],
+      "cmd": {
+        "cursor": "first-refusal"
+      }
+    },
+    {
+      "id": "last-observation",
+      "word": "Jump to the last observation",
+      "glyph": "step-fwd",
+      "in": [
+        "run"
+      ],
+      "cmd": {
+        "cursor": "last"
+      }
+    }
+  ]
+}

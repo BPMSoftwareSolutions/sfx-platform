@@ -64,7 +64,7 @@ bar, rail or theme of its own.
 | Page | Address query | Change set |
 | --- | --- | --- |
 | Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
-| The API catalogue | `open`, `area` (an engineering area), `sel`, `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']`; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
+| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']`, which also holds the staged foundations (`found`); its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
 
 ## Implementation boundaries
 
@@ -93,6 +93,13 @@ bar, rail or theme of its own.
        change set has no field for, stay, saying why.
    - **The API catalogue:** Publish, Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
+     - Publish's foundations: once the active manifest has a `foundations` member, Publish sends the staged foundations beside the
+       commands, each with its ID, contract, addition, fixtures and digest, and checks the receipt against them. Until then they wait in
+       Changes, saying the publisher does not publish foundations yet, and Publish publishes the commands alone.
+     - *Author it*, on a consumer's authored need, admits `author-capability` with `{ declaration, expectedDigest: null }` whole at the
+       input's root, folds its answer in, and reads the estate's catalogue again. While `author-capability` is not served it is *Not
+       available yet*.
+     - A consumer's store is opened in SQL as a new query tab holding its script; nothing runs until the person's F5.
      - What Publish carries: a new command compiled from its form, and a command whose steps are revised (*Revise its
        steps*) rebuilt from them (`js/declaration.js` `revisedOf`). Every other document is carried back as it was
        read.
@@ -155,6 +162,9 @@ bar, rail or theme of its own.
 | The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
 | The API catalogue's own circuits | the estate where it lists them, else the events of the newest completed run that carries each | `api-catalogue/js/run-circuit-of.js` |
 | The API catalogue's engineering | each area's reads (`kinds.json` `areas.*.reads`), routes from `data/commands.json`, through `/workspace/engineering/...`, one at a time behind the catalogue; the estate's record every page by its cursor; an object read whole when it is opened | `api-catalogue/js/engineering-of.js` |
+| The estimate | `read-gcp-platform`, which Google Cloud reads already; then `read-gcp-sku-prices` once, when the estimate opens, once the active generation serves `scale.json` `bill.reads.capability` (`estimate-gcp-cost`), with the platform's region, the bill's currency and each service its prices name. Every choice is computed in the page and admits nothing | `api-catalogue/js/bill.js`, drawn by `js/estimate-draw.js`; the prices by `engineering-of.js` `pricesOf` |
+| A consumer's view | nothing more: the active catalogue, the databases' inventories and the estate's catalogue (`GET /sfx/v1/circuits`), already read. A need whose read has not answered is *Not read yet* | `api-catalogue/js/consumer.js`, with `data/consumers/<id>.json` |
+| A generation's foundations | the active manifest's `foundations`, and each kernel's observation from `verify-capability-evolution`'s newest receipt | `api-catalogue/js/model.js`, `js/host-of.js` |
 | The SQL view | the same reads: each database's inventory for Object Explorer, drawn as its absence until it answers; an object's source read whole when it is clicked | `engineering-of.js`; its state is `api-catalogue/js/sql.js`, drawn by `js/sql-draw.js`, with the editor's text in `js/sql-text.js` and the grid in `js/sql-grid.js` |
 
 ## Tests
@@ -162,7 +172,11 @@ bar, rail or theme of its own.
 Each scene of both designs replays against the page's own step:
 
 - Maintenance's troubleshoot, compose, ontology and mcp (`workbench/scenes.test.mjs`);
-- the catalogue's catalogue, retire, scale, sql, ssms and engineering (`api-catalogue/scenes.test.mjs`).
+- the catalogue's fourteen: catalogue, retire, scale, sql, ssms, engineering, estimate, scaled-up, scaled-down, real-prices and the four
+  agent scenes, which chain (`api-catalogue/scenes.test.mjs`).
+
+Each consumer document is held by `api-catalogue/consumer.test.mjs`: every need made one way, every step it is seen at, every store's
+objects, and every command the coding agent calls (`agent/data/commands.json`) one of its makes.
 
 The replays hold the design's own ends. They stand on the design's bundles at the pin and on the platform's own
 words, look and checks. The engineering scenes stand on the design's data as each read would answer it

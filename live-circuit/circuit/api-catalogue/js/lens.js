@@ -8,9 +8,10 @@ import { authoredOf, invokedOf, invokesIn, invokesOf, operationOf, revisedOf, st
 import { esc, cut } from '../../workbench/js/draw.js';
 import { fill, live } from '../../workbench/js/model.js';
 import { btn, choices, icon, input } from '../../workbench/js/lens.js';
+import { fill as words } from '../../sql/sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { artWord, picHtml, rowTile } from './art.js';
-import { activeOf, commandOf, findingsOf, findingsOfCommand, genOf, moveBlock, newCommandOf, receiptOf, routeKey, short, stateOf } from './model.js';
+import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, foundationsCarried, genOf, moveBlock, newCommandOf, publishableOf, receiptOf, routeKey, short, stateOf } from './model.js';
 
 /** A command's steps as the active catalogue declares them, when it is one scenario of ordered steps that can be revised here; else null. @param {any} D @param {string | null} id */
 const declaredSteps = (D, id) => (D.liveCatalogue && id ? stepsOf(D.active?.originals.get(id)?.document) : null);
@@ -110,6 +111,7 @@ export function lensOf(S, D) {
     const prev = S.gens.find((/** @type {any} */ x) => x.digest === g.follows);
     tiles.push(tile('g-follows', { ...T.follows, value: prev ? prev.id : short(g.follows), pop: g.follows ?? '', go: prev ? { sel: `gen:${prev.id}` } : undefined }));
     tiles.push(tile('g-runs', g.mine ? { ...T.runs, value: T.runs.mine, pop: T.runs.minePop } : { ...T.runs, pop: fill(T.runs.pop, g) }));
+    if (g.foundations?.length) { const Wg = D.surface.consumer.generation; tiles.push(tile('g-found', { word: Wg.word, glyph: Wg.glyph, value: words(Wg.value, { n: g.foundations.length }), sub: (g.founded ?? []).length ? `+ ${g.founded.length}` : undefined, tone: 'ok', pop: g.foundations.map((/** @type {string} */ id) => `${(g.founded ?? []).includes(id) ? '+ ' : ''}${foundationOf(D, id)?.word ?? id}`).join('\n') })); }
     if (g.rolledBack) tiles.push(tile('g-back', { ...T.rolledBack, value: fill(T.rolledBack.value, g.rolledBack), sub: fill(T.rolledBack.sub, g.rolledBack), tone: 'warn', go: { sel: `gen:${g.rolledBack.to}` } }));
     if (g.note) tiles.push(tile('g-note', { ...T.note, value: g.note }));
     if (st === 'withdrawn' && C.incident?.generation === g.digest) tiles.push(tile('g-incident', { ...T.incident, value: fill(T.incident.value, C.incident), sub: fill(T.incident.sub, C.incident), tone: 'danger', pop: `${C.incident.finding}\n${C.incident.provider}.${C.incident.field} = ${C.incident.value}\nrollback ${C.incident.rollback}` }));
@@ -389,14 +391,20 @@ export function changesOf(S, D) {
     const rows = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).map((/** @type {any} */ ch) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, { sel: `command:${cap}` }, `${icon(V[ch.verb].glyph)}<b>${esc(V[ch.verb].word)}${ch.field ? ` · ${esc(D.surface.fields[ch.field] ?? ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(cut(brief(ch.field === 'steps' && ch.before == null ? declaredSteps(D, cap) : ch.before), 160, 11))}</s>${icon('arrow-right')}<ins>${esc(cut(brief(ch.after), 160, 11))}</ins></span></li>`).join('');
     return `<li class="cs-cap"><h4>${icon(D.kinds.kinds.command.glyph)}${esc(cap)}</h4><ul>${rows}</ul></li>`;
   });
+  // The foundations staged, each an addition to a contract a consumer's need asked for, each a link to that need.
+  const Wc = D.surface.consumer.changes;
+  const fz = S.found.map((/** @type {string} */ id) => { const C = /** @type {any} */ (Object.values(D.consumers).find((/** @type {any} */ c) => c.makes.some((/** @type {any} */ m) => m.id === id))); const m = C.makes.find((/** @type {any} */ x) => x.id === id); return `<li class="cs-row v-add">${btn(`change:found:${id}`, { consumer: C.id, sel: `need:${m.meets[0]}` }, `${icon(V.add.glyph)}<b>${esc(V.add.word)} · ${esc(m.word)}</b>`, 'cs-at')}<span class="cs-diff"><ins>${esc(fill(Wc.row, { contract: C.contracts[m.contract].word }))}</ins></span></li>`; });
+  if (fz.length) groups.push(`<li class="cs-cap"><h4>${icon(Wc.glyph)}${esc(Wc.word)}</h4><ul>${fz.join('')}</ul></li>`);
+  const staged = S.changes.length + S.found.length;
   const live_ = S.E.commands.filter(live);
   const checks = [
     ...(D.active && S.basis && S.basis !== D.active.catalogDigest ? [{ ok: false, word: D.surface.catalogue.page.stale }] : []),
     ...(D.liveCatalogue && !D.active ? [{ ok: false, word: fill(D.surface.catalogue.page.publishUnavailable, { code: D.readFailure }) }] : []),
+    ...(S.found.length && !foundationsCarried(D) ? [{ ok: false, word: publishableOf(S, D) ? Wc.held : Wc.alone }] : []),
     ...(refusing.length ? refusing.map((f) => ({ ok: false, word: fill(W.refusing, { code: f.rule.refuses, id: f.key, title: f.rule.title }) })) : [{ ok: true, word: W.none }]),
     { ok: live_.every((/** @type {any} */ c) => c.fixtures.length), word: fill(W.fixtures, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }) },
   ];
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, m: caps.length }) : S.X.staged.length ? W.engOnly : W.empty)}</p></div><div class="chips">${D.liveCatalogue && S.changes.length ? btn('changes:discard', { discard: true }, esc(D.surface.catalogue.page.discard), 'act ghost', !!S.publishing) : ''}${btn('changes:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(W.publish)}</span>`, 'act primary', !S.changes.length || refusing.length > 0 || !!S.publishing || (D.liveCatalogue && (!D.active || (S.basis && S.basis !== D.active.catalogDigest))))}</div></header>${S.changes.length || !S.X.staged.length ? `<div class="cs"><ul class="cs-list">${groups.join('')}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(W.how)}</span></li></ul></div>` : ''}${engChangesOf(S, D)}</section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(staged ? fill(W.sub, { n: staged, m: caps.length }) : S.X.staged.length ? W.engOnly : W.empty)}</p></div><div class="chips">${D.liveCatalogue && staged ? btn('changes:discard', { discard: true }, esc(D.surface.catalogue.page.discard), 'act ghost', !!S.publishing) : ''}${btn('changes:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(W.publish)}</span>`, 'act primary', !publishableOf(S, D) || refusing.length > 0 || !!S.publishing || (D.liveCatalogue && (!D.active || (S.basis && S.basis !== D.active.catalogDigest))))}</div></header>${staged || !S.X.staged.length ? `<div class="cs"><ul class="cs-list">${groups.join('')}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(W.how)}</span></li></ul></div>` : ''}${engChangesOf(S, D)}</section>`;
 }
 
 // ------------------------------------------------------------------ popups
@@ -415,6 +423,7 @@ export function catalogPopupOf(S, D, t) {
   else if (kind === 'domain') { const dw = K.domains[key ?? '']; title = dw?.word ?? key; g = dw?.glyph ?? 'route'; rows.push([W.commands, String(S.E.commands.filter((/** @type {any} */ c) => c.domain === key).length)]); }
   else if (kind === 'host') { const w = D.surface.catalogue.host[key ?? '']; title = w.word; g = w.glyph; pic = picHtml(D, w.art, w.glyph); rows.push([W.meaning, C.host?.origin ?? D.surface.catalogue.unread]); if (w.art) rows.push([W.pictured, artWord(D, w.art)]); }
   else if (kind === 'area') { const A = areaOf(D, key ?? ''); title = A.word; g = A.glyph; pic = picHtml(D, A.art, A.glyph); rows.push([W.meaning, cut(A.about, 1200, 10)], [W.holds, areaFactsOf(S, D, A.id).line]); if (A.art) rows.push([W.pictured, artWord(D, A.art)]); }
+  else if (kind === 'consumer') { const X = D.consumers[key ?? '']; title = X?.word ?? key; g = X?.glyph ?? 'chat'; rows.push([W.meaning, cut(X?.about ?? '', 900, 10)]); }
   else if (kind === 'boot') { const b = C.bootstrap?.find((/** @type {any} */ x) => x.id === key); g = 'lock'; if (b) rows.push([W.routes, b.routes == null ? D.surface.catalogue.unread : b.routes.map(routeKey).join('\n') || '—'], [W.meaning, b.meaning == null ? D.surface.catalogue.unread : cut(b.meaning, 300, 10)]); }
   return `<b>${pic || icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}${f.what.length ? ` · ${esc(f.what.join(', '))}` : ''}</p>`).join('')}<em>${esc(open)}</em>`;
 }

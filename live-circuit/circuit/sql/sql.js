@@ -28,10 +28,10 @@
  *   - Without a run's answer, executing, cancelling and parsing are the design's simulation, which only the scene replays use; the page
  *     never does.
  */
-import { fill as fillWords } from '../../workbench/js/model.js';
-import { sha256 } from './sha256.js';
-import { commandOf } from './engineering-of.js';
-import { applyChange, changeOf, objectOf, objectsOf, preflightOf, recordOf, schemasOf, sourceOf, stageChange, statementsOf, clockOf, runIdOf } from './engineering.js';
+import { fill as fillWords } from '../workbench/js/model.js';
+import { sha256 } from '../api-catalogue/js/sha256.js';
+import { commandOf } from '../api-catalogue/js/engineering-of.js';
+import { applyChange, changeOf, objectOf, objectsOf, preflightOf, recordOf, schemasOf, sourceOf, stageChange, statementsOf, clockOf, runIdOf } from '../api-catalogue/js/engineering.js';
 import { batchesOf, editOf, identAt, lineAt, lineStart, matchesOf, msOf, parseOf } from './sql-text.js';
 import { copyOf, pickOf, saveOf, spanOf, textOf, widthsOf } from './sql-grid.js';
 
@@ -576,6 +576,12 @@ export function sqlStep(S, c, D) {
     // A source that could not be read keeps its tab unread, saying why: never an empty editor that looks read.
     if (c.loaded.error || !o) return T;
     return { ...T, Q: { ...T.Q, tabs: T.Q.tabs.map((/** @type {any} */ t) => { if (t.key !== k || t.text != null) return t; const text = t.script ? scriptFor(T, D, o, t.script) ?? '' : openTextOf(T, D, o); return { ...t, text, was: t.script ? '' : text, ...(t.script ? {} : { base: o.digest }) }; }) } };
+  }
+  // A script handed over whole from elsewhere (a consumer's store to make): opened in a new tab on its database, ready for F5.
+  if (c.draft) {
+    const db = c.draft.db;
+    const T = { ...S, view: 'sql', sel: null, editor: null, panel: null, Q: { ...S.Q, open: [...new Set([...S.Q.open, `db:${db}`])], shut: S.Q.shut.filter((/** @type {string} */ n) => n !== `db:${db}`) } };
+    return withTab(T, { key: null, db, title: c.draft.title.replace(/\.sql$/i, ''), text: c.draft.text, was: '', file: c.draft.title });
   }
   if (S.view !== 'sql') return null;
   const tab = tabOf(S);

@@ -253,8 +253,117 @@ code does not change. Platform `53b6040` sends it. It is active in catalogue gen
 
 **`run-code-on-examples` is not built.**
 
-- **The code side** runs the person's uploaded code. Nothing in the catalogue runs a person's code. Where that code
-  may run is the owner's decision, and it has not been made.
+- **The code side** runs the person's uploaded code. Nothing in the catalogue runs a person's code. It runs in a GKE
+  Sandbox Pod with no egress (see [What the coding agent needs since
+  2026-12-10](#what-the-coding-agent-needs-since-2026-12-10)).
 - **The circuit side** cannot be one catalog document. SEJ has no operation that evaluates an expression it is given
   as data, so the program's circuit must first be published as its own capability. No limit holds that back now:
   the publication hang is fixed.
+
+## What the coding agent needs since 2026-12-10
+
+Dated section, 2026-12-10. The page adopted the coding agent design at sfx-website `b7a9d7ba`
+([the record](coding-agent/README.md#adopted-at-b7a9d7ba-2026-12-10)). It now draws projects, a repository read into a
+circuit group, and a codebase's functions made into reusable capabilities. It draws them only from what the commands
+below answer. Each need is made exactly one way: the coding agent's consumer document,
+`live-circuit/circuit/api-catalogue/data/consumers/coding-agent.json`, holds each one's `makes` entry (how it is made,
+and its fixtures), and the API catalogue's Consumers view is where each is seen and made. Every fixture is taken from
+the coding agent's own examples, and every file a fixture reads is held by its sha256.
+
+How each kind of need is made:
+
+- **A command:** built in sfx-api's catalogue, as `read-code-into-circuit` was, then published and activated from the
+  API catalogue page.
+- **A foundation:** an addition to a contract the catalogue publishes. It is carried in its generation's manifest by
+  digest, and every kernel answers its fixtures when the generation is activated.
+- **SQL:** run from the API catalogue's SQL view, batch by batch.
+- **An authored capability:** written whole by `author-capability`, and stored by the estate against its digest.
+- **A C#, Java or Spring Boot mapping authority:** estate work, under the authoring SLA's provider rules. C# has its
+  parser already: `parse-csharp-source`, on `tree-sitter-csharp`. Java's parser is declared the same way, as a
+  `DEPENDENCY` and a provider profile over `tree-sitter-java`.
+
+### The needs, and where each stands
+
+The needs every conversation relies on:
+
+| Need | Made as | Stands today |
+| --- | --- | --- |
+| `list-conversations`, `read-conversation`, `follow-conversations` | Commands `list-agent-conversations`, `read-agent-conversation`, `follow-agent-conversations` | Served (generation 27) |
+| `send-message` | Command `send-agent-message` | Served |
+| `conversation-store` | SQL, identity database | Served |
+| `agent-turns` | Foundation `checkpoints` (OV3's turn) | Not built |
+
+The needs particular use cases rely on:
+
+| Need | Made as | Stands today | Shown in |
+| --- | --- | --- | --- |
+| `withdraw-message`, `stop-turn`, `resume-turn` | Commands `withdraw-agent-message`, `stop-agent-turn`, `resume-agent-turn` | Served; nothing acts on them until `agent-turns` | Resilience |
+| `arrange-conversation` | Command `arrange-agent-conversation` | Served; drawn as projects | Repository, project |
+| `keep-attachment` | Command `keep-agent-attachment` | Served | Dividend, and every scene that attaches a file |
+| `pinned-lines` | Foundation `pins` | Not recorded | Pickup |
+| `destination-at` | The page | Maintenance at a run | Blocked, dividend |
+| `kernel-evidence` | Command `verify` | Not recorded | Pickup |
+| `read-code` | Command `read-code-into-circuit` | Served for JavaScript, TypeScript and Python. C# and Java wait on `reading-profiles` | Node, Python, C#, Java |
+| `run-code` | Command `run-code-on-examples` | Not built | Node, Python, C#, Java |
+| `code-decimals` | Foundation `decimals` | Not recorded | Python |
+| `live-run` | Foundation `told-as-it-lands` | Not built | the four code scenes |
+| `code-colour` | The page | Ten profiles | every scene |
+| `read-repository` | Command `read-repository-into-circuits` | Not built | Repository, reuse |
+| `run-application` | Command `run-application-on-examples` | Not built | Repository, reuse |
+| `reading-profiles` | Foundation `profiles`: the mapping authorities, by revision. Node and Python declared; C#, Java and Spring Boot to declare | Partly | Repository, reuse, C#, Java |
+| `nested-circuit` | Foundation `pinned-group` | Not built | Repository |
+| `sql-database-writer` | Authored by `author-capability` | Not built | Repository |
+| `conditional-step` | Foundation `when-step` | Not built | Repository |
+| `steps-as-one-unit` | Foundation `step-unit` | Not built | Repository |
+| `schedule-trigger` | Foundation `schedule` | Not built | Repository, project |
+| `project-store` | SQL, identity database | Not built | Repository, project |
+| `pure-capability` | Foundation `no-provider` | Not built | Reuse |
+| `sej-text-time-order` | Foundation `text-time-order` | Not built | Reuse |
+| `in-process-capability` | Foundation `in-process` | Not built | Reuse |
+| `source-change` | Command `propose-repository-change` | Not built | Reuse |
+| Shared: `author-capability`, `read-declaration`, `search-catalogue`, `verify` | Commands | Not recorded | Dividend, pickup, the code scenes |
+| Shared: `store-declaration` | SQL, estate database | Not recorded | Dividend, the code scenes |
+| Shared: `decimal-arithmetic` | Foundation `decimals` | Not recorded | Python |
+
+*Not recorded* means this record has not yet read the active generation's manifest for it. It is read and recorded
+here when the work reaches that need, and each row is updated as its need is served.
+
+### The commands the page sends
+
+- **`read-repository-into-circuits`** (`POST /runs`). A message that starts a turn with a zip is sent as this command,
+  after `keep-agent-attachment`. Its request is `{conversationId, messageId, text, file: {name, digest}}`: it names the
+  kept zip by its digest, and its bytes go nowhere but `keep-agent-attachment`. Its output is `agent-repository.v1`
+  (`live-circuit/circuit/agent/contracts/repository.schema.json`): the repository (its attachment digest, its build
+  file, its stack, its files once each, its test files), the file the person starts from, and each revision of its
+  reading (its authorities, ways in, the members two ways in share, the call graph, each construct derived or
+  inferred, the pins, and for reuse the import graph and every member weighed).
+- **`read-code-into-circuit`, by digest.** In the same generation, the command takes the kept file by its digest, as
+  the repository command does, and the page stops sending its bytes.
+- **`run-code-on-examples`** (a file) and **`run-application-on-examples`** (a repository as its own application, and
+  a codebase's own tests on its code and as replaced) each answer `agent-code-run.v1`
+  (`live-circuit/circuit/agent/contracts/code-run.schema.json`): on each example, what the code returned or raised,
+  what it sent, every row it wrote, the runtime that ran it, and the digest of what it ran. A program's `observed`
+  names that run.
+- **`propose-repository-change`** answers `agent-proposal.v1` (`live-circuit/circuit/agent/contracts/proposal.schema.json`):
+  each member replaced (its head kept, its body a call of the capability), the module that runs each capability in
+  the code's own process and the pins beside it, and the pull request (the repository, the base commit, the branch,
+  its address and its files).
+- **`arrange-agent-conversation`** makes a project (its name and colour) and moves a conversation into or out of it.
+  `list-agent-conversations` answers the person's projects beside their conversations (`list.schema.json`
+  `projects`).
+
+### Where a person's code runs (decided)
+
+- `run-code-on-examples` and `run-application-on-examples` answer from the capability `run-in-sandbox`.
+- It runs a person's code on Google Cloud, in the GKE Autopilot cluster the migration stands, as one GKE Sandbox
+  (gVisor) Pod per request.
+- A NetworkPolicy denies the Pod all egress. Every call the code makes outside itself is answered by the example's
+  given answer, through a stub in the Pod.
+- An application's database is stood up in the Pod and seeded from the examples' answers.
+- Each toolchain comes from a digest-pinned image, and a repository's dependencies from a digest-pinned package set
+  (SRC-04). Nothing is installed at run time. A dependency the set lacks is answered as unresolved, and named.
+- Java runs here with its JDK and Maven, and every other language the same way: the sandbox, not the kernel, runs a
+  person's code.
+
+This holds to the target architecture: the design's need is "sandboxed, … never the network", the migration places
+every new workload on Google Cloud, and gVisor is how GKE isolates code nobody reviewed.

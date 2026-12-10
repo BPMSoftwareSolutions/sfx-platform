@@ -51,7 +51,7 @@ or "execution runtime". The
   The API catalogue (`/circuit/api-catalogue`) is drawn by Maintenance's engine. Both read only
   published reads and draw what none carries as its absence. Only the person's word admits runs:
   - in Maintenance, Run it and Run checks;
-  - in the API catalogue, Publish, Activate, Roll back and Read again.
+  - in the API catalogue, Publish, Activate, Roll back, Read again and Author it.
 
   Their contracts, data and code are their own source, in `live-circuit/circuit/workbench/` and
   `live-circuit/circuit/api-catalogue/`. Read the
@@ -61,7 +61,9 @@ or "execution runtime". The
   database, and the API capability catalogue's commands manage them. The page keeps nothing of a
   conversation but its own screen, per device. Build against the commands the design names, never
   against today's conversation capabilities. A command not yet published is drawn as not available
-  yet. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
+  yet. Conversations can be kept in projects; a repository attached becomes a circuit group; a codebase's functions
+  become capabilities and its code is replaced only on the person's word, proposed as a pull request where the code
+  lives. The page never reads code itself. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
   [coding agent skill](docs/implementation-skills/coding-agent/README.md) before working on it.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the

@@ -22,7 +22,7 @@ export const gib = (q) => { const s = String(q ?? 0); const n = parseFloat(s); r
 export const vcpu = (q) => { const s = String(q ?? 0); return /m$/.test(s) ? parseFloat(s) / 1000 : parseFloat(s); };
 
 /** What the screens start from: nothing changed on Google Cloud, no load test run. @param {any} D */
-export const gcpOf = (D) => ({ set: {}, receipts: {}, load: null, at: null, cost: D.scale.load.costs[0].id });
+export const gcpOf = (D) => ({ set: {}, receipts: {}, load: null, at: null, cost: D.scale.load.costs[0].id, est: null });
 
 /** One tier. @param {any} D @param {string} id */
 export const tierOf = (D, id) => D.scale.tiers.find((/** @type {any} */ t) => t.id === id) ?? null;
@@ -131,9 +131,17 @@ function requestRoles(D, P) {
  * @returns {{ id: string, zone: number, kernels: { role: string, lang: string }[], lang?: string, cpu: number, memory: number }[]}
  */
 export function podsOf(S, D, id) {
-  const t = tierOf(D, id), P = platformOf(S, D);
+  return podsIn(D, platformOf(S, D), id, S.G.load && S.G.at != null ? S.G.load.phases[S.G.at] : null);
+}
+
+/**
+ * The Pods a tier runs in a configuration: at rest (no phase) or at a load test's phase.
+ * @param {any} D @param {Record<string, Record<string, any>>} P @param {string} id @param {any} phase
+ * @returns {{ id: string, zone: number, kernels: { role: string, lang: string }[], lang?: string, cpu: number, memory: number }[]}
+ */
+export function podsIn(D, P, id, phase) {
+  const t = tierOf(D, id);
   if (!t?.pods) return [];
-  const phase = S.G.load && S.G.at != null ? S.G.load.phases[S.G.at] : null;
   const zones = Math.max(1, Number(P.request.zones ?? 1));
   if (id === 'request') {
     const n = phase ? phase.pods : Number(P.request.floor ?? 0);
@@ -159,21 +167,8 @@ export const allKernels = (D) => D.platform.roles.flatMap((/** @type {any} */ r)
 
 /** A Pod's price an hour, for what it requests (Autopilot bills requests per second). @param {any} D @param {number} cpu @param {number} memory @param {boolean} [health] */
 export function podHour(D, cpu, memory, health = false) {
-  const Pr = D.scale.prices, H = D.scale.health;
-  return (cpu + (health ? H.cpu : 0)) * Pr.vcpuHour + (memory + (health ? H.memory : 0)) * Pr.gibHour;
-}
-
-/** What a tier costs a month at rest, or null where the record prices it elsewhere. @param {any} S @param {any} D @param {string} id */
-export function monthOf(S, D, id) {
-  const t = tierOf(D, id), Pr = D.scale.prices, P = platformOf(S, D);
-  if (t.pods) {
-    const rest = { ...S, G: { ...S.G, at: null } };
-    return podsOf(rest, D, id).reduce((a, p) => a + podHour(D, p.cpu, p.memory, id === 'request') * Pr.hoursMonth, 0);
-  }
-  if (t.cost?.month === 'edge') return Pr.edgeMonth;
-  if (t.cost?.month === 'databases') return Pr.databasesMonth;
-  if (t.cost?.month === 'storage') return P.vault.storage === 'filestore-zonal' ? Pr.filestoreZonalMonth : P.vault.storage === 'filestore-regional' ? Pr.filestoreRegionalMonth : null;
-  return null;
+  const Pr = D.scale.bill.prices, H = D.scale.health;
+  return (cpu + (health ? H.cpu : 0)) * Pr.vcpuHour.value + (memory + (health ? H.memory : 0)) * Pr.gibHour.value;
 }
 
 // ------------------------------------------------------------------ changes: planned, staged, applied
@@ -296,7 +291,12 @@ export function costOf(D, id) {
  */
 export function loadTest(S, D, costId, ran = null) {
   if (ran) { const a = ran.answer; return { cost: a.cost ?? costOf(D, costId), run: ran.run, phases: a.phases, measured: true }; }
-  const L = D.scale.load, P = platformOf(S, D), cost = costOf(D, costId), Pr = D.scale.prices;
+  return loadTestOn(D, platformOf(S, D), costId);
+}
+
+/** The declared load test, played on a configuration of the tiers. @param {any} D @param {Record<string, Record<string, any>>} P @param {string} costId */
+export function loadTestOn(D, P, costId) {
+  const L = D.scale.load, cost = costOf(D, costId);
   const cpu = vcpu(P.request.cpu), mem = gib(P.request.memory), k = L.kernelsPerPod;
   const cap = Math.min(k / cost.seconds, cpu / cost.cpuSeconds);
   const floor = Number(P.request.floor ?? 0), scales = P.request.scalesOn !== 'none';

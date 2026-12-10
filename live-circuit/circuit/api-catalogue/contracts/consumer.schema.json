@@ -1,0 +1,653 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/consumer.json",
+  "title": "A consumer of the API catalogue, and how the catalogue meets every need it has (sfx-platform, live-circuit/circuit/api-catalogue/data/consumers)",
+  "description": "A consumer (data/consumers/<id>.json) is a place of the platform that relies on the API capability catalogue: the coding agent is the first. Its use cases and its needs were read whole from its design at adoption (cases, needs) and are the platform's own. What else it holds is the catalogue's side: for every need, how it is made on these screens (a command added with its fixtures, an addition to a contract every kernel holds, a store run in SQL, a capability authored through the catalogue, or a change the consumer draws on its own screens), and for each need it shares with Maintenance, the beats of the consumer's use cases that rely on it. Every need is met by exactly one make, and every beat a fixture or a shared need cites is one of its use cases': consumer.test.mjs holds both. js/consumer.js is its one reader; nothing in code names a consumer, a use case or a need.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "word",
+    "glyph",
+    "about",
+    "place",
+    "every",
+    "lanes",
+    "domains",
+    "contracts",
+    "shared",
+    "capabilities",
+    "makes",
+    "cases",
+    "needs"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/consumer.schema.json"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "glyph": {
+      "$ref": "#/$defs/glyph"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 900
+    },
+    "place": {
+      "$ref": "#/$defs/id",
+      "description": "The place the consumer is in the shell's navigation (shell/data/navigation.json places): where a use case opens, and where its own screens draw a need of kind own."
+    },
+    "every": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "needs"
+      ],
+      "description": "The needs every use case relies on, whichever beats show them: what makes each of the consumer’s use cases what it is.",
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "needs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "lanes": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "description": "The ways a need is made, each a lane of the consumer's canvas, in the order drawn.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "command",
+              "foundation",
+              "sql",
+              "authored",
+              "own"
+            ]
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The catalogue domains (kinds.json `domains`) its commands are added to.",
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "contracts": {
+      "type": "object",
+      "description": "The contracts a foundation adds to, each by its key: what it holds, and whether every kernel evaluates it (then a fixture is answered by each kernel, and they must agree).",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph",
+          "about",
+          "kernels"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "kernels": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "shared": {
+      "type": "object",
+      "description": "Each need the consumer shares with Maintenance, by its ID, with the beats of the consumer's use cases that rely on it.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seen"
+        ],
+        "properties": {
+          "seen": {
+            "$ref": "#/$defs/beats"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "description": "Estate capabilities its commands call that no need lists yet: each is what the backend must add, as Maintenance's needs are.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        }
+      }
+    },
+    "makes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/make"
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The consumer's use cases, in its story's order, each read whole from its own scene at adoption: its short name, its title, its chapters' titles and its beats' IDs.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "short",
+          "title",
+          "chapters",
+          "beats"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "short": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "chapters": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "beats": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    },
+    "needs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every need the consumer has, read whole at adoption: its own, then each it shares with Maintenance (shared: true). Each with its word, what it is, where it lands, the route it is reached by (a command's), the need of Maintenance's it relies on (shares), and the beats of the use cases it is seen at.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "what",
+          "where",
+          "via",
+          "shares",
+          "seen",
+          "shared"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "what": {
+            "type": "string",
+            "maxLength": 1200
+          },
+          "where": {
+            "enum": [
+              "catalogue",
+              "identity",
+              "agent",
+              "app",
+              "kernel",
+              "host",
+              "estate"
+            ]
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/beat"
+            }
+          },
+          "shared": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40
+    },
+    "beat": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$",
+      "maxLength": 120,
+      "description": "A beat of one of the consumer's use cases: <case>#<beat>."
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/beat"
+      }
+    },
+    "meets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "description": "The needs this make meets, by their IDs (the consumer's own needs and the ones it shares)."
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "input",
+        "outcome"
+      ],
+      "description": "A fixture taken from the consumer's own example at a beat of its use cases: the input given, and the outcome the run ends at (a command's) or the answer every kernel gives (a foundation's).",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/beat"
+        },
+        "input": {
+          "type": "object"
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "make": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "meets",
+            "template",
+            "domain",
+            "method",
+            "path",
+            "callers",
+            "about",
+            "fixtures"
+          ],
+          "description": "A command added to the catalogue from a template, with its fixtures; served once a catalogue that names it is active.",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "command"
+            },
+            "meets": {
+              "$ref": "#/$defs/meets"
+            },
+            "template": {
+              "enum": [
+                "answer-from-capability",
+                "author-declaration"
+              ]
+            },
+            "target": {
+              "$ref": "#/$defs/id"
+            },
+            "domain": {
+              "$ref": "#/$defs/id"
+            },
+            "method": {
+              "enum": [
+                "GET",
+                "POST"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^(/[A-Za-z0-9{}._-]+)*$",
+              "maxLength": 160,
+              "description": "Empty: it runs only through POST /runs."
+            },
+            "callers": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "user",
+                  "machine",
+                  "anonymous"
+                ]
+              }
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "fixtures": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/fixture"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "meets",
+            "contract",
+            "word",
+            "about",
+            "addition",
+            "fixtures"
+          ],
+          "description": "An addition to a contract the catalogue publishes (the circuit specification, SEJ, the reading profiles, the runtime, OV3's turn), staged and published in a generation, proved by its fixtures on every kernel; served once that generation is active.",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "foundation"
+            },
+            "meets": {
+              "$ref": "#/$defs/meets"
+            },
+            "contract": {
+              "$ref": "#/$defs/id"
+            },
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "addition": {
+              "type": "object",
+              "minProperties": 1
+            },
+            "fixtures": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/fixture"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "meets",
+            "db",
+            "title",
+            "about",
+            "objects",
+            "lines"
+          ],
+          "description": "A store run in SQL against a database the engineering areas keep, opened in the SQL view whole and run with F5; served once every object it names stands created.",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "sql"
+            },
+            "meets": {
+              "$ref": "#/$defs/meets"
+            },
+            "db": {
+              "enum": [
+                "estate",
+                "identity"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*\\.sql$",
+              "maxLength": 80
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "objects": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z_][a-z0-9_]*\\.[a-z_][a-z0-9_]*$"
+              }
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "meets",
+            "by",
+            "after",
+            "about",
+            "declaration"
+          ],
+          "description": "A capability authored through the catalogue's own authoring command (by) once what it needs is served (after), the estate storing the declaration as given.",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "authored"
+            },
+            "meets": {
+              "$ref": "#/$defs/meets"
+            },
+            "by": {
+              "$ref": "#/$defs/id"
+            },
+            "after": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "declaration": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "meets",
+            "about"
+          ],
+          "description": "A change the consumer draws on its own screens (the app's routing, its editor renderer): nothing the catalogue makes.",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "own"
+            },
+            "meets": {
+              "$ref": "#/$defs/meets"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          }
+        }
+      ]
+    }
+  }
+}

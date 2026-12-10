@@ -27,6 +27,16 @@
  * absence until it answers. A tier's Plan admits the command its steps name (plan-gke-workload, or plan-infrastructure-change for a
  * provisioning tier) with each setting that changes; Apply admits its apply by the plan's SHA-256, and the platform is read again after it;
  * Run the load test admits run-declared-load-test. Each answer is folded in as the command says it; the design's simulation is never run here.
+ * Its estimate (area=estimate, js/bill.js drawn by js/estimate-draw.js) is computed in the page from scale.json's bill: choosing admits
+ * nothing. Once the active catalogue serves scale.json bill.reads.capability, opening it reads read-gcp-sku-prices once, behind the page
+ * (js/engineering-of.js pricesOf), and every price with a SKU is the Cloud Billing Catalog's; a read that answers no 200 is said, and every
+ * price stays as the bill declares it.
+ *
+ * The consumers (consumer=<id>, js/consumer.js, data/consumers) are drawn from what is read already: the active catalogue, the databases'
+ * inventories and the estate's catalogue; a need whose read has not answered is not read yet. Making a need is the page's own way: New
+ * command, the foundation staged (kept with the change set, published once the publisher carries foundations), a store opened in SQL and
+ * run with F5, and Author it, which admits the authoring command its make names on the person's word, folds its answer in and reads the
+ * estate's catalogue again.
  *
  * SQL (js/sql.js, drawn by js/sql-draw.js) is one click from anywhere, laid out as SSMS is, and stands in the address (view=sql, db for the
  * identity database). Its Object Explorer draws each database's inventory read; clicking an object reads it whole (read-estate-sql-object)
@@ -58,13 +68,15 @@ import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
 import { activeOf, genId, genOf, moveBlock, neededOf } from './model.js';
+import { authoredOf, authorRequestOf, consumerOf, makeOf } from './consumer.js';
+import { priceReadOf } from './bill.js';
 import { partOf } from './lens.js';
-import { draftOfEditor } from './areas.js';
+import { areaOf, draftOfEditor } from './areas.js';
 import { changeOf } from './engineering.js';
-import { cancelRequestOf, cmdOf, enabledOf, execRequestOf, runningOf, tabOf, uiOf } from './sql.js';
-import { widthsOf } from './sql-grid.js';
-import { posOf } from './sql-text.js';
-import { areaIdsOf, engineeringParts, commandOf, objectLoaded, readsOf, routeOf, runByOf } from './engineering-of.js';
+import { cancelRequestOf, cmdOf, enabledOf, execRequestOf, runningOf, tabOf, uiOf } from '../../sql/sql.js';
+import { widthsOf } from '../../sql/sql-grid.js';
+import { posOf } from '../../sql/sql-text.js';
+import { areaIdsOf, engineeringParts, commandOf, objectLoaded, pricesOf, pricesPathOf, readsOf, routeOf, runByOf } from './engineering-of.js';
 import { admissionOf as engAdmissionOf, loadRequestOf, publishedOf, ranOf, requestOf, storeRequestOf } from './engineering-runs.js';
 import { scaleChange } from './gcp.js';
 
@@ -160,6 +172,22 @@ function restateEngineering() {
   Object.assign(D, engineeringParts(A, answers, opened));
   if (S && S.X.active == null && D.engineering.releases.serving != null) S = { ...S, X: { ...S.X, active: D.engineering.releases.serving } };
   if (S) render({ glide: false });
+  void readPrices();
+}
+
+/**
+ * Google's prices, read once, behind the page, when the estimate is open and the active catalogue serves the command that prices with them:
+ * read-gcp-sku-prices for the platform's region, the bill's currency and each service its prices name. Its answer, or its absence, is D.prices.
+ */
+let pricing = false;
+async function readPrices() {
+  if (pricing || D.prices !== undefined || !D.platform || !S || S.view !== 'area' || areaOf(D, S.area)?.kind !== 'estimate' || !priceReadOf(S, D).served) return;
+  pricing = true;
+  render({ glide: false });
+  const r = await call(pricesPathOf(A, D.platform)).catch(() => ({ status: 0, body: null, code: 'NETWORK' }));
+  D.prices = pricesOf(A, r);
+  pricing = false;
+  render({ glide: false });
 }
 /** One engineering read: the estate's record every page of it, by its cursor. @param {string} path */
 async function readWhole(path) {
@@ -242,6 +270,8 @@ function at(S0) {
   let T = step(S0, { go: 'catalogue' }, D);
   const open = q.get('open'), sel = q.get('sel'), area = q.get('area');
   if (q.get('view') === 'sql') return step(T, { sql: D.engineering.databases.some((/** @type {any} */ d) => d.id === q.get('db')) ? q.get('db') : true }, D);
+  const consumer = q.get('consumer');
+  if (consumer && Object.hasOwn(D.consumers, consumer)) return step(T, { consumer, sel }, D);
   if (open && T.E.circuits[open]) T = step(T, { open }, D);
   else if (area && Object.hasOwn(D.kinds.areas, area) && areaIdsOf(D).includes(area)) T = step(T, { area }, D);
   if (sel) T = step(T, { sel }, D);
@@ -258,6 +288,7 @@ function addressOf(S) {
   }
   if (S.view === 'circuit' && S.cap) q.set('open', S.cap);
   if (S.view === 'area' && S.area) q.set('area', S.area);
+  if (S.view === 'consumer' && S.consumer) q.set('consumer', S.consumer);
   if (S.sel) q.set('sel', S.sel);
   const s = q.toString();
   return ADDRESS + (s ? `?${s}` : '');
@@ -276,7 +307,7 @@ function keep(S) {
     else sessionStorage.removeItem(KEPT_ENG);
   } catch { /* a session that keeps nothing loses the staged changes at a reload, never sooner */ }
   try {
-    if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
+    if (!S.changes.length && !S.found.length) { sessionStorage.removeItem(KEPT); return; }
     sessionStorage.setItem(KEPT, JSON.stringify(savedChanges(S)));
   } catch { /* a session that keeps nothing loses the change set at a reload, never sooner */ }
 }
@@ -288,7 +319,7 @@ function kept(S) {
   } catch { /* nothing kept */ }
   try {
     const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
-    if (!k?.changes?.length) return S;
+    if (!k?.changes?.length && !k?.found?.length) return S;
     return restoreChanges(S, k);
   } catch { return S; }
 }
@@ -307,7 +338,8 @@ function render(o = {}) {
   const belowWas = app.querySelector('.below');
   const scrollKey = `${S.view}|${S.cap}|${S.area}|${S.sel}|${S.panel}|${S.editor?.id ?? ''}`;
   const scroll = belowWas && belowWas.getAttribute('data-key') === scrollKey ? belowWas.scrollTop : null;
-  const editorWas = !!app.querySelector('.editor');
+  // An editor opened scrolls into view; one that is always part of its lens (data-inline: the estimate's choices and settings) does not.
+  const editorWas = !!app.querySelector('.editor:not([data-inline])');
   morph(app, view(S, D));
   const below = app.querySelector('.below');
   if (below) { below.setAttribute('data-key', scrollKey); below.scrollTop = scroll ?? 0; }
@@ -315,7 +347,7 @@ function render(o = {}) {
     const el = /** @type {HTMLInputElement | null} */ (app.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
     if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch { /* a field without a caret */ } }
   }
-  const ed = app.querySelector('.editor');
+  const ed = app.querySelector('.editor:not([data-inline])');
   if (ed && !editorWas) ed.scrollIntoView({ block: 'nearest' });
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
@@ -327,7 +359,7 @@ function render(o = {}) {
 function camera(glide) {
   const svg = svgOf(), cv = canvasOf();
   if (!svg || !cv) return;
-  const drawing = S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue';
+  const drawing = S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : S.view === 'consumer' ? `consumer:${S.consumer}` : 'catalogue';
   const key = `${drawing}|${S.sel ?? ''}`;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   const same = drawing === cam.drawing && !!cam.box;
@@ -424,8 +456,8 @@ async function dispatch(c) {
   if (c.open && !S.E.circuits[c.open] && !(await circuitFor(c.open))) return toast(fill(P.circuitUnread, { id: c.open }));
   if (S.publishing && (c.edit || c.commit || c.discard || ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act))) return;
   if (c.discard) {
-    if (S.changes.length && window.confirm(P.confirmDiscard)) {
-      S = { ...S, sel: null, editor: null, toast: null };
+    if ((S.changes.length || S.found.length) && window.confirm(P.confirmDiscard)) {
+      S = { ...S, sel: null, editor: null, toast: null, found: [] };
       restate(true);
       stand(false);
     }
@@ -445,6 +477,7 @@ async function dispatch(c) {
     if (reason) return toast(reason);
     return publisher({ operation: c.act === 'rollback' ? 'rollback' : 'activate', candidateDigest: g.digest });
   }
+  if (c.commit && S.view === 'consumer' && S.editor?.make && makeOf(consumerOf(S, D), S.editor.make)?.kind === 'authored') return authorIt(S.editor.make);
   if (c.preflight) return engPreflight();
   // Google Cloud's Plan and load test admit their commands; nothing is simulated here.
   if (c.gplan) return gcpPlan();
@@ -462,6 +495,34 @@ async function dispatch(c) {
   const { kind, key } = partOf(S.sel);
   if (S.view === 'area' && kind === 'obj' && key && S.sel !== was.sel) void openObject(key);
   readOpenTab();
+  void readPrices();
+}
+
+/**
+ * Author it: the authoring command a consumer's make names, admitted on the person's word with the declaration whole and no expected digest,
+ * followed to its answer, which the consumer's step folds in; then the estate's catalogue is read again, and the need is served once it lists
+ * the declaration. @param {string} id the make
+ */
+async function authorIt(id) {
+  const C = consumerOf(S, D), m = makeOf(C, id), Wt = A.surface.consumer.toasts;
+  if (!m || S.authoring) return;
+  S = { ...S, authoring: true };
+  try {
+    const ran = await engRun(authorRequestOf(m));
+    S = step(S, { authored: { make: m.id, ran } }, D);
+    render({ glide: false });
+    stand(false);
+    if (!authoredOf(D, C, m, ran).ok) return;
+    const estate = await catalogueRead(read).catch(() => null);
+    if (estate) {
+      D.estate = estate.map((/** @type {any} */ c) => c.capabilityId ?? c.id);
+      D.declarations = estate.length;
+      listed = D.estate;
+    }
+    toast(fill(Wt[D.estate.includes(m.declaration.id) ? 'authorListed' : 'authorUnlisted'], { id: m.declaration.id }));
+  } finally {
+    S = { ...S, authoring: false };
+  }
 }
 
 /** The object SQL's open tab shows, read whole where its source is not read yet. */
@@ -646,7 +707,7 @@ async function followPublisher(payload) {
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
   if (isPublish) {
     const id = genId(receipt.output.generation, receipt.output.candidateDigest);
-    S = { ...S, view: 'catalogue', cap: null, sel: 'gen:' + id, panel: null, editor: null, form: {}, toast: fill(P.published, { id }) };
+    S = { ...S, view: 'catalogue', cap: null, sel: 'gen:' + id, panel: null, editor: null, form: {}, found: payload.foundations ? [] : S.found, toast: fill(P.published, { id }) };
     restate(true);
     stand(true);
     return;

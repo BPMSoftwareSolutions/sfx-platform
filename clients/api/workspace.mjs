@@ -150,7 +150,10 @@ function workspaceRead(path, params) {
 //   /workspace/engineering/releases                                 sfx-api's revisions and the commits since
 //   /workspace/engineering/gcp/{platform|cost|service-levels}       what Google Cloud runs for sfx-api, what each tier costs, each class
 //                                                                   of service over its window (read-gcp-platform, read-gcp-cost, read-service-levels)
+//   /workspace/gcp/prices?region=&currency=&services=…              the Cloud Billing Catalog's prices for a region, in a currency, for
+//                                                                   each service named, one services parameter each (read-gcp-sku-prices)
 export function engineeringRoute(path, search = '') {
+  if (path === '/workspace/gcp/prices') return pricesRoute(new URLSearchParams(search));
   if (!path.startsWith('/workspace/engineering/')) return undefined;
   const rest = path.slice('/workspace'.length);
   const given = new URLSearchParams(search);
@@ -166,6 +169,18 @@ export function engineeringRoute(path, search = '') {
   if (/^\/engineering\/sql\/(estate|identity)\/objects\/[A-Za-z_][A-Za-z0-9_]{0,127}\.[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(rest)) return '/sfx/v1' + rest;
   if (/^\/engineering\/sql-sources\/[0-9a-f]{64}$/.test(rest)) return '/sfx/v1' + rest;
   return null;
+}
+
+// The price read's parameters, each validated: one region, one currency and at least one service, nothing else.
+function pricesRoute(given) {
+  const region = given.getAll('region'), currency = given.getAll('currency'), services = given.getAll('services');
+  if ([...given.keys()].some(k => !['region', 'currency', 'services'].includes(k))) return null;
+  if (region.length !== 1 || !/^[a-z]+-[a-z]+[0-9]+$/.test(region[0])) return null;
+  if (currency.length !== 1 || !/^[A-Z]{3}$/.test(currency[0])) return null;
+  if (!services.length || services.length > 40 || new Set(services).size !== services.length || services.some(x => !/^[A-Za-z0-9][A-Za-z0-9 ()&,./-]{0,79}$/.test(x))) return null;
+  const p = new URLSearchParams({ region: region[0], currency: currency[0] });
+  for (const x of services) p.append('services', x);
+  return '/sfx/v1/gcp/prices?' + p;
 }
 
 export async function declaredWorkspaceResponse(url, method, forward, identity) {
