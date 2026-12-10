@@ -275,8 +275,10 @@ How each kind of need is made:
 
 - **A command:** built in sfx-api's catalogue, as `read-code-into-circuit` was, then published and activated from the
   API catalogue page.
-- **A foundation:** an addition to a contract the catalogue publishes. It is carried in its generation's manifest by
-  digest, and every kernel answers its fixtures when the generation is activated.
+- **A foundation:** an addition to a contract the catalogue publishes. It is made by the declarations that realize
+  what it adds: the catalogue's commands (a turn's pins are `send-agent-message`'s) or the estate's declarations. It is
+  never made by changing the API host, its image or its publisher. The
+  [product contract](sla/product-contract.md#architecture-components-and-vocabulary) states that rule (2026-12-10).
 - **SQL:** run from the API catalogue's SQL view, batch by batch.
 - **An authored capability:** written whole by `author-capability`, and stored by the estate against its digest.
 - **A C#, Java or Spring Boot mapping authority:** estate work, under the authoring SLA's provider rules. C# has its

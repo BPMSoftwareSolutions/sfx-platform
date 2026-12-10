@@ -386,6 +386,12 @@ What the page does until each is published:
 
 ### 7. Foundations in a generation (added 2026-12-10)
 
+**Withdrawn 2026-12-10.** The owner's rule: the API host is a stable surface, and every change applies through the
+catalogue ([product contract](sla/product-contract.md#architecture-components-and-vocabulary)). This section asked
+for changes to `publish-host-capabilities` and `verify-capability-evolution`, which the image keeps. Neither is asked.
+A foundation is made by the declarations that realize what it adds, which are the catalogue's commands or the estate's
+declarations. The text below is kept as the record of what was asked.
+
 The design's revision that adds the integration plan of 2026-12-10 (“API catalogue maintenance in sfx-platform: the integration
 plan”) lets a consumer's need be made as a foundation: an addition to a contract the catalogue publishes (the scenario circuit, SEJ,
 the reading profiles, the runtime or OV3's turn), with its fixtures. A generation's manifest names the foundations it publishes,

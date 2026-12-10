@@ -806,6 +806,10 @@ integration plan, sfx-website commit `f0ba1357`, governs them. They add:
     and digest.
   - Until then, they wait in Changes saying so. Publish publishes the commands and leaves them staged, and a change
     set of foundations alone keeps Publish disabled.
+  - **Departs from the product contract since 2026-12-10.** The API host is a stable surface, and the publisher is
+    never changed to carry foundations ([the rule](../sla/product-contract.md#architecture-components-and-vocabulary)).
+    The active manifest will never have a `foundations` member, so this staging waits forever. Each foundation is
+    made by the declarations that realize what it adds, and the page is to draw it that way.
 - **Code in colour:** the catalogue imports `agent/js/syntax.js`. The stylesheet takes the design's estimate, consumer
   and code rules, scoped to the page, in both themes. It also takes the editor's line and role rules, as the agent
   page carries them.
@@ -825,7 +829,7 @@ integration plan, sfx-website commit `f0ba1357`, governs them. They add:
 | **Open in the coding agent** opens the coding agent's design at the step | It opens the consumer's `place` at its address in the shell's navigation | The coding agent is the platform's own place |
 | A fixture's *From the coding agent's example* links to that step | The same words, with no link | No URL to sfx-website |
 | A status from the design's state | From the reads above, with *not read yet* for a read that has not answered | Unknown stays unknown |
-| A foundation published and activated in the page | Published once the publisher carries foundations | The publisher's contract decides what it takes |
+| A foundation published and activated in the page | Published once the publisher carries foundations. Withdrawn 2026-12-10: the publisher is never changed, and each foundation is made by the declarations that realize it | The API host is a stable surface ([product contract](../sla/product-contract.md#architecture-components-and-vocabulary)) |
 | An authored capability stored by the simulation | `author-capability` admitted, its answer folded in, and the estate's catalogue read again | Ship nothing synthetic |
 | A command from the `author-declaration` template composed by the page | On the live catalogue, declared through the step form, filled from the template's own steps; the person can change any of it | The publisher takes a command by its steps, or by a target's request and answer |
 | A made command's fixture is its input and the outcome it ends at | On the live catalogue each fixture also takes its expected answer, beneath it, and the command stages only once every one is given | The publisher holds every fixture to the whole answer it declares, as it holds every command's; the answer is the person's word, as Add fixture takes it |
