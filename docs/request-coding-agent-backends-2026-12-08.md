@@ -322,7 +322,8 @@ The needs particular use cases rely on:
 | `sej-text-time-order` | Foundation `text-time-order` | Not built | Reuse |
 | `in-process-capability` | Foundation `in-process` | Not built | Reuse |
 | `source-change` | Command `propose-repository-change` | Not built | Reuse |
-| Shared: `author-capability`, `read-declaration`, `search-catalogue`, `verify` | Commands | Not built (generation 38) | Dividend, pickup, the code scenes |
+| Shared: `read-declaration` | Command `read-declaration`, `GET /declarations/{digest}` | Served (generation 42) | Every line that pins a declaration: pickup, dividend, the code scenes |
+| Shared: `author-capability`, `search-catalogue`, `verify` | Commands | Not built (generation 38) | Dividend, pickup, the code scenes |
 | Shared: `store-declaration` | SQL, estate database | Not built (estate database, 2026-12-10) | Dividend, the code scenes |
 | Shared: `decimal-arithmetic` | Foundation `decimals` | Not built (generation 38) | Python |
 
@@ -336,6 +337,23 @@ operations:
 The estate database's SQL objects were read the same day. It holds no procedure that stores an authored declaration as
 `store-declaration` names it. Its own authoring procedures (`model.declare_*`, `model.install_*_change`) are the
 estate's, and the catalogue publishes none of them as a command. Each row is updated as its need is served.
+
+**`read-declaration`, served in generation 42@1104dae3 (2026-12-10).** It was made from the Consumers view and
+published and activated from the API catalogue page (runs `4384df94`, `147096d7`). Its statement is
+[read-declaration.sql](coding-agent/read-declaration/read-declaration.sql): one estate read, nothing installed. It answers
+`agent-declaration.v1` ([the contract](../live-circuit/circuit/agent/contracts/declaration.schema.json)): the
+generation the digest names, never the current one in its place, with its revision among its object's revisions, the
+digest it follows, whether the current model selects it, and the declaration itself. A digest the estate does not hold
+answers 404 `DECLARATION_NOT_FOUND`, and one that is not `sha256:` and 64 lowercase hex answers 400
+`DECLARATION_DIGEST_INVALID`. Its fixture is the pickup scene's digest, which the estate does not hold. Read live the
+same day, each declaration held to the contract:
+
+| Digest | Answer |
+| --- | --- |
+| `sha256:5b1685a8…` | `resolve-equity-market-price-evidence-v2`, revision 3 of 3, selected now |
+| `sha256:19fb27b6…`, the generation it follows | Revision 2 of 3, not selected now |
+| `sha256:4de08491…` | `read-declared-capability-document`, revision 4 of 4, selected now |
+| `sha256:d96155d3…`, the fixture | 404 `DECLARATION_NOT_FOUND` |
 
 ### The commands the page sends
 
