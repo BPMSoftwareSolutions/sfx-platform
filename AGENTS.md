@@ -63,6 +63,10 @@ or "execution runtime". The
   against today's conversation capabilities. A command not yet published is drawn as not available
   yet. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
   [coding agent skill](docs/implementation-skills/coding-agent/README.md) before working on it.
+- Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
+  catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the
+  console's evidence model. Neither is built twice. Read the
+  [run analysis skill](docs/implementation-skills/run-analysis/README.md) before working on it.
 - Both clients draw every page inside [one shell](docs/app-parity/README.md) (`live-circuit/circuit/shell.js`)
   from one navigation (`live-circuit/circuit/shell/data/navigation.json`). A page never draws a bar,
   left nav or section panel of its own. The desktop opens each page at its address in its own window

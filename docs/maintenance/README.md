@@ -578,6 +578,9 @@ The API catalogue adopts the design's revision `d78f9548`, "SQL, the way SSMS wo
 - **Tabs:** dragged to reorder and closed with a middle click. Closing an unsaved or running tab asks first.
 - **Status bar:** the query's state, its database, elapsed time, rows, line and column.
 
+The workspace is shared (`live-circuit/circuit/sql/`): Run analysis opens it on the identity database. Sessions,
+transactions, plans, Parse through `describe-sql-statement`, and the SQL agent are the workspace's, in both places.
+
 ### What was built
 
 - **The design's modules, adopted as the platform's own.** `js/sql.js` (the state and the one step for SQL's
