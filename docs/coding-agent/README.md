@@ -475,6 +475,18 @@ Five of the scenes' open plays stay red until `read-declaration` and the destina
 
 ## Verification
 
+### A first message, deployed, 2026-12-10
+
+The fix for a first message's conversation (`72f0da1`) was verified live, with the saved `sfx login` session against
+api-staging. In each app, a new conversation sent *What's MSFT market price today?* once.
+
+| App | The turn | Answered | Then, at once |
+| --- | --- | --- | --- |
+| Web, sidefx-web-staging release `f68c9ae` | conversation `6d908a17-…`, run `be1b709e`, `observedPrice 457.89`, *FULFILLED*, *Worked for 72s* | 77 s after Send | the conversation read, the stream followed again for it, its address, and the turn drawn; no reload, no page error |
+| Desktop 0.2.3 from this checkout at `1c5146d` | conversation `3beda018-…`, run `2006dfa4`, `observedPrice 457.89`, *FULFILLED*, *Worked for 63s* | 71 s after Send | the same |
+
+The status bar said *Live* in both, and the conversation stood first in the list, current.
+
 ### Step 3, in an inspection browser, 2026-12-10
 
 No backend command makes a project, reads a repository or replaces code yet: the commands and the project store
