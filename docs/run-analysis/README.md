@@ -18,7 +18,7 @@ What the backend must add is [the request](../request-run-analysis-backends-2026
 | 1 | The governing documents: the product contract's rows *One shell* and *Run analysis*, `AGENTS.md`, the skill, the SQL section of `docs/maintenance/README.md`, the request and this record | Done, 2026-12-10 |
 | 2 | The place and the page's data: the place in the shell, the page mounted with its layout, contracts and data; SQL's modules moved to `live-circuit/circuit/sql/`; `scenes.json.gz` made from the design. Tests 1, 4 and 5 | Done, 2026-12-10 |
 | 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package. Tests 2 and 3 | |
-| 4 | The needs, each made in order and its scene checked live | In progress: `read-run-grain` |
+| 4 | The needs, each made in order and its scene checked live | In progress: `read-run-grain` served (generation 45) |
 | 5 | The links: *Analyze* from Explorer, *Watch live in Explorer*, the coding agent's claim lines with `back` | |
 | 6 | The owner's local proof, then one push on the owner's word | |
 
@@ -105,6 +105,24 @@ Declared from the API catalogue page as a new command with three ports, like `fo
 
 Its route is `GET /sfx/v1/run-grains/{grain}?query=<query>`, given the caller, the path's grain and the query.
 
+**Served on staging:**
+
+- It was published as generation 43@93a7a5d4 (activated in run 8bafbb20).
+- It was revised as 45@0a85582a (run a7f03bd5) to read the page on its keys first.
+- Explorer lists the identity database's runs in the web app (release 60023fb) and in the desktop from the same commit:
+  78,050 runs, the first 50 rows after 16–18 s.
+- Reads on 45, the first 50 rows each, while other sessions were publishing:
+
+  | Read | Matched | Time |
+  |---|---|---|
+  | Every run, with the chart's days | 78,048 | 6.3–8.3 s |
+  | Mine | 77,451 | 12.6 s |
+  | Calls | 62,282 | 8.6–23.1 s |
+  | Sessions | 909 | 9.0–21.6 s |
+
+  Sessions took 2.2 s on 43 when the host was quiet, so most of the spread is load. Calls come close to the 30 s limit
+  under load: they are the next to measure.
+
 - **Its source** is [`read-run-grain/read-run-grain.sql`](read-run-grain/read-run-grain.sql) and
   [`read-run-grain/form.mjs`](read-run-grain/form.mjs), which writes the New command form.
 - **Its data** is Run analysis's own: `grains.json`'s columns and SQL, its time field and its digests' runs, and `look.json`'s
@@ -117,6 +135,9 @@ Its route is `GET /sfx/v1/run-grains/{grain}?query=<query>`, given the caller, t
   population names; the continuation after the last row's sort keys and unique key, with nulls last at every key; and, as
   the query asks, the groups (count, failures and median elapsed), the chart's days by state, the day counts, and the
   suggestions.
+- **The page is read on its keys first.** The statement orders and filters the population by what those read alone,
+  keeps the page's unique keys, then draws the page's columns for those keys only. The chart's days read only the rows in
+  its days. Its *outside* count is the count less them.
 - **What the identity database does not keep yet** is answered 404 `RUN_GRAIN_NOT_HELD` with its need, and the page draws it
   as *Not available yet* with `surface.json` `platform.unheld`'s words for that need:
   - requests, the runs grain's origin, and its requested time field: N-01;
@@ -132,14 +153,19 @@ Its route is `GET /sfx/v1/run-grains/{grain}?query=<query>`, given the caller, t
 `read-estate-sql-object` on 2026-12-10:
 
 - the runs grain does not join `evidence.run_request`, which N-01 makes;
-- a run's trace is summed per run (`OUTER APPLY`), not over every chunk;
+- a run's trace chunks are read only where its row needs them. A run with no completion sums its chunks for its state,
+  *evidence* asks only whether one chunk is kept, and *observed* reads its last chunk. Summing every run's chunks first
+  read the whole trace table, and staging's reader stopped it at 30 s;
+- the calls grain compares a run id in `evidence.run`'s collation (`Latin1_General_100_BIN2`), because
+  `evidence.run_call_chain_call.run_id` is in the database's default (`SQL_Latin1_General_CP1_CI_AS`). A digest's runs are
+  named in the default, so each grain can compare them;
 - the `identity` schema is bracketed, because `IDENTITY` is a reserved word;
 - `claims` gains its `claim` column, the key its rows open;
 - each grain names its unique key (`unique`) and what a need makes (`reads`, `needs`).
 
-**Checked before publishing**, in a throwaway LocalDB database with staging's run tables (scratch only, dropped after):
-30 queries, each answer held to `grain-answer.schema.json`, each statement run as *Open as SQL* opens it. The queries
-covered:
+**Checked before publishing**, in a throwaway LocalDB database with staging's run tables and their collations (scratch
+only, dropped after): 32 queries, each answer held to `grain-answer.schema.json`, each statement run as *Open as SQL*
+opens it. The queries covered:
 
 - paging across a tie;
 - ids, digests and words with wildcards;
@@ -152,9 +178,22 @@ covered:
 - a month's day counts;
 - suggestions;
 - frozen membership;
-- calls and sessions;
+- calls, a run's calls by its digest, and sessions;
 - refused values;
 - the not-held grains.
 
 Injected text stayed a value. The packed statement, as declared, gave the same answers.
+
+**At scale**, measured on 40,000 runs with four 2 KB chunks each:
+
+| The query | First statement | Keys first |
+|---|---|---|
+| The opening: every run, 50 rows, the chart's 14 days | 92.8 s; 107,600 chunk pages read | 1.5 s; 1,958 |
+| Mine, 50 rows | 4.9 s | 0.6 s |
+| A word | 3.3 s | 1.6 s |
+| Grouped by capability | 6.8 s | 2.6 s |
+| State is failed | 3.3 s | 2.7 s |
+| Sorted by evidence | 4.5 s | 5.4 s |
+
+The last two still read the chunks of every run, because each run's state or evidence is read before it is kept.
 

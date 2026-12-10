@@ -259,4 +259,13 @@ As each one is served, this request records it, and its scene's live check is ru
 
 ## Status
 
-2026-12-10: none is served yet. The page is being built against them.
+2026-12-10: `read-run-grain` is served.
+
+- It was published as generation 43@93a7a5d4 (activated in run 8bafbb20).
+- It was revised as 45@0a85582a (run a7f03bd5) to read the page on its keys first. Before that, reading every run met
+  the reader's 30 s limit.
+- Run analysis's Explorer on staging lists the identity database's runs in both apps: 78,050 runs, the first 50 rows
+  after 16–18 s while another publication was running.
+- Requests, attempts, claims and events are answered as not held yet: N-01, N-02, N-06 and N-07, and `trace-events`.
+
+The other needs are not served yet.

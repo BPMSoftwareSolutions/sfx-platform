@@ -210,6 +210,14 @@ word.
   for the month shown.
 - **What isn't kept yet.** What the identity database does not keep yet is answered 404 `RUN_GRAIN_NOT_HELD` with its
   need (`grains.json` `reads` and `needs`), and drawn as *Not available yet* with `surface.json` `platform.unheld`'s words.
+- **Cost.** Staging's reader stops a statement at 30 s, and the answer is then 422 `RUN_GRAINS_UNAVAILABLE`. The page is
+  read on its unique keys first: the population is ordered and filtered by what those read alone, then the page's columns
+  are drawn for its keys only. Keep a grain's SQL so that a column it does not draw costs nothing. Read a run's trace
+  chunks inside the expression that needs them, never in an `APPLY` that sums every run's chunks. Measure a revision on
+  a LocalDB copy with tens of thousands of runs before publishing it.
+- **Collations.** Staging's run ids are `Latin1_General_100_BIN2`, but `evidence.run_call_chain_call.run_id` is the
+  database's default, `SQL_Latin1_General_CP1_CI_AS`. A join between them states the collation on the side it does not
+  seek. The LocalDB copy keeps both collations, or it hides the conflict.
 
 The routes are `run-grains`, `run-requests`, `run-diagnostics`, `run-claims` and `run-investigations`, never `runs/...`:
 the catalogue refuses a route that a run's address (`/runs/{runId}`) would also match.
