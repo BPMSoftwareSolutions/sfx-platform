@@ -168,7 +168,8 @@
       "pattern": "[^\\s\"<|]+"
      }
     ]
-   }
+   },
+   "specification": true
   },
   "yaml": {
    "kind": "code",
@@ -378,7 +379,8 @@
     "words": {
      "literal": "true false null"
     }
-   }
+   },
+   "values": true
   },
   "javascript": {
    "kind": "code",

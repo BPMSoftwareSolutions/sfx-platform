@@ -22,7 +22,62 @@ follows it:
 - The app keeps nothing of a conversation beyond its own screen.
 - A line references its run's evidence and never copies it.
 
-## What was built
+## Adopted at b7a9d7ba, 2026-12-10
+
+The owner asked for the coding agent design at `b7a9d7ba3e3a7406e3feb33b7422f61879068d4d` to be brought into the
+page. It adds projects, a repository read into a circuit group, and a codebase's functions made reusable
+capabilities. The work follows the integration plan's order. This section is kept as each step lands.
+
+**Step 1, the governing documents** (in `e3afe9d`):
+
+- the product contract's row *The coding agent*;
+- the authoring SLA's *Source into declarations*;
+- `AGENTS.md`;
+- [the request](../request-coding-agent-backends-2026-12-08.md#what-the-coding-agent-needs-since-2026-12-10).
+
+**Step 2, the page's data and contracts.** Done on 2026-12-10, with every agent test passing (51).
+
+- **The vocabulary:** `data/transform.json`, the design's, held by `contracts/transform.schema.json`.
+- **The program, revision 2** (`agent-program.v2`). It holds every v1 output, and gains every member the design's
+  program gained. Three members the design's engine computes are carried too:
+  - each built revision's circuit digest, which a group's pins name;
+  - each call's request as sent;
+  - a shared circuit's run nested in the step that invokes it.
+
+  A parity row may be one of the code's effects.
+- **The new outputs:** `agent-repository.v1`, `agent-code-run.v1` and `agent-proposal.v1`. A code run's `sent` is the
+  design's: method, path, the header a credential went in, and the body.
+- **The conversation:**
+  - the line kinds for a repository and for reuse;
+  - `object.repo`, `rule`, `ran`, `proposal` and `live`;
+  - a blueprint names its program only where it was read from code (the dividend's is drafted from a description).
+- **The list and the stream:** the list answers the person's projects. The stream carries a `project` event, and a
+  `conversation` event its project.
+- **The words, colours and languages:**
+  - `surface.json` gains projects, repo and reuse;
+  - `look.json` gains the projects' colours;
+  - `languages.json` adopts the app's YAML, XML and SQL. The JSON and specification profiles are found by what they
+    say (`values`, `specification`), never by name.
+- **The composer:** it takes `.zip` and, as the command that reads it always did, `.cjs`.
+- **The commands:** `read-repository-into-circuits` is the eleventh.
+- **The evidence:** `design/scenes.json.gz`, made from the design at `b7a9d7ba` with its own modules, and mapped to
+  these contracts.
+  - It holds 20 programs, 2 repository readings, 7 code runs, 1 proposal, and the 13 scenes.
+  - It measures 2,605 KB as JSON and 345 KB gzipped.
+  - Each run and conversation ID is minted from the revision and what it names.
+  - Each scene holds:
+    - its opening reads;
+    - its beats, each as the person's actions on the page and the stream's events;
+    - the facts the design pins after each beat;
+    - its end, played with every detail closed.
+  - Every document in it holds its contract, and no line's words leave a slot unfilled.
+- **The guard:** `agent/guard.test.mjs` fails on any module that names a value of the evidence or the vocabulary. The
+  same file holds the evidence to the vocabulary and every glyph to the console's sprite.
+
+The needs the request had not read were read on 2026-12-10, from generation 38 and the estate database. None of them
+is built.
+
+**Next:** step 3, the new screens.
 
 1. **A place of the one shell**, *Coding agent*, at `/circuit/agent` and `/circuit/agent?conversation=<id>`, in
    both apps. Explorer stays the home.
@@ -326,10 +381,10 @@ not draw them yet.
   - a selected part marked and every other part at full strength;
   - the composer's files, and the modules both apps serve.
 
-The code scenes are `design/code-scenes.json.gz`: the design's four code scenes at `d78f9548`, replayed with the
-design's own modules and mapped to the page's contracts. Their runs and conversation IDs are minted from each
-program's digest. They are test-only evidence: the tests read them, and an inspection browser may answer from them.
-The page ships none of them.
+The evidence the tests read is `design/scenes.json.gz` (see [Adopted at b7a9d7ba](#adopted-at-b7a9d7ba-2026-12-10)).
+It replaced `design/code-scenes.json.gz`, the four code scenes at `d78f9548`, on 2026-12-10, and holds those four
+again at `b7a9d7ba`. It is test-only evidence: the tests read it, and an inspection browser may answer from it. The
+page ships none of it.
 
 Not yet built: the design's conversation scenes replayed against the page's step, as Maintenance's are.
 

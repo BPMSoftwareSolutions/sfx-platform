@@ -176,9 +176,10 @@ works, and no program lines. What is asked here are the design's needs of the sa
    - The output is `agent-program.v1` (`live-circuit/circuit/agent/contracts/program.schema.json`): the page's
      reading of the design's program contract. Once the catalogue publishes its own, the page is aligned to it.
    - An output that cannot be read, or departs from the contract, is drawn as the reason, with *Read again*.
-5. **Worked examples of the shape.** `docs/coding-agent/design/code-scenes.json.gz` holds the design's four code
-   scenes at sfx-website `d78f9548`, each program and conversation held to the page's contracts. They are the
-   design's simulations: evidence of the shape the page reads, never of a result.
+5. **Worked examples of the shape.** `docs/coding-agent/design/scenes.json.gz` holds the design's 13 scenes at
+   `b7a9d7ba`: every program, repository reading, code run and proposal, and each conversation, all held to the
+   page's contracts. It replaced the four code scenes at `d78f9548` on 2026-12-10. They are the design's
+   simulations: evidence of the shape the page reads, never of a result.
 
 ### Where the code commands stand, 2026-12-09
 
@@ -300,12 +301,12 @@ The needs particular use cases rely on:
 | `withdraw-message`, `stop-turn`, `resume-turn` | Commands `withdraw-agent-message`, `stop-agent-turn`, `resume-agent-turn` | Served; nothing acts on them until `agent-turns` | Resilience |
 | `arrange-conversation` | Command `arrange-agent-conversation` | Served; drawn as projects | Repository, project |
 | `keep-attachment` | Command `keep-agent-attachment` | Served | Dividend, and every scene that attaches a file |
-| `pinned-lines` | Foundation `pins` | Not recorded | Pickup |
+| `pinned-lines` | Foundation `pins` | Not built (generation 38) | Pickup |
 | `destination-at` | The page | Maintenance at a run | Blocked, dividend |
-| `kernel-evidence` | Command `verify` | Not recorded | Pickup |
+| `kernel-evidence` | Command `verify` | Not built (generation 38) | Pickup |
 | `read-code` | Command `read-code-into-circuit` | Served for JavaScript, TypeScript and Python. C# and Java wait on `reading-profiles` | Node, Python, C#, Java |
 | `run-code` | Command `run-code-on-examples` | Not built | Node, Python, C#, Java |
-| `code-decimals` | Foundation `decimals` | Not recorded | Python |
+| `code-decimals` | Foundation `decimals` | Not built (generation 38) | Python |
 | `live-run` | Foundation `told-as-it-lands` | Not built | the four code scenes |
 | `code-colour` | The page | Ten profiles | every scene |
 | `read-repository` | Command `read-repository-into-circuits` | Not built | Repository, reuse |
@@ -321,12 +322,20 @@ The needs particular use cases rely on:
 | `sej-text-time-order` | Foundation `text-time-order` | Not built | Reuse |
 | `in-process-capability` | Foundation `in-process` | Not built | Reuse |
 | `source-change` | Command `propose-repository-change` | Not built | Reuse |
-| Shared: `author-capability`, `read-declaration`, `search-catalogue`, `verify` | Commands | Not recorded | Dividend, pickup, the code scenes |
-| Shared: `store-declaration` | SQL, estate database | Not recorded | Dividend, the code scenes |
-| Shared: `decimal-arithmetic` | Foundation `decimals` | Not recorded | Python |
+| Shared: `author-capability`, `read-declaration`, `search-catalogue`, `verify` | Commands | Not built (generation 38) | Dividend, pickup, the code scenes |
+| Shared: `store-declaration` | SQL, estate database | Not built (estate database, 2026-12-10) | Dividend, the code scenes |
+| Shared: `decimal-arithmetic` | Foundation `decimals` | Not built (generation 38) | Python |
 
-*Not recorded* means this record has not yet read the active generation's manifest for it. It is read and recorded
-here when the work reaches that need, and each row is updated as its need is served.
+The rows marked *generation 38* were read from the active generation's manifest on 2026-12-10 (catalogue digest
+`sha256:4612cda8833c54c73ec5c5f9b75492a3765f79c33af1cc414b8e02d35d223363`). It declares 50 host capabilities and 32
+operations:
+
+- none of `author-capability`, `read-declaration`, `search-catalogue` and `verify` is among them;
+- no foundation is carried in it.
+
+The estate database's SQL objects were read the same day. It holds no procedure that stores an authored declaration as
+`store-declaration` names it. Its own authoring procedures (`model.declare_*`, `model.install_*_change`) are the
+estate's, and the catalogue publishes none of them as a command. Each row is updated as its need is served.
 
 ### The commands the page sends
 

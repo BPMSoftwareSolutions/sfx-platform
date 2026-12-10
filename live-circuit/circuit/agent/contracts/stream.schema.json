@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "One occurrence on the conversations' live stream",
- "description": "What the coding agent's page receives on follow-agent-conversations (GET /conversations/events, server-sent events): every occurrence of the open conversation as it happens and each change to the person's others, each event with a stable ID the stream resumes after (?after=<id>, or Last-Event-ID). A line, a turn started or changed (its lines arrive as lines), the queue as it now stands, a conversation's title or working state for the list, and `live` once a resumed stream has sent everything the screen missed. A repeated ID changes nothing. The page is aligned to the command's own contract once the catalogue publishes it.",
+ "description": "What the coding agent's page receives on follow-agent-conversations (GET /conversations/events, server-sent events): every occurrence of the open conversation as it happens and each change to the person's others, each event with a stable ID the stream resumes after (?after=<id>, or Last-Event-ID). A line, a turn started or changed (its lines arrive as lines), the queue as it now stands, a conversation's title, working state or project for the list, a project made or changed, and `live` once a resumed stream has sent everything the screen missed. A repeated ID changes nothing. The page is aligned to the command's own contract once the catalogue publishes it.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -16,6 +16,7 @@
     "turn",
     "queue",
     "conversation",
+    "project",
     "live"
    ]
   },
@@ -149,6 +150,62 @@
        },
        "working": {
         "type": "boolean"
+       },
+       "project": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^[A-Za-z0-9-]{1,80}$",
+        "description": "The project it is kept in, by its ID; null: in none."
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "event": {
+      "const": "project"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "projectId",
+       "name",
+       "color"
+      ],
+      "description": "A project made, renamed or holding a new source: as list-agent-conversations lists it (contracts/list.schema.json).",
+      "properties": {
+       "projectId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]{1,80}$"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+       },
+       "color": {
+        "enum": [
+         "gold",
+         "green",
+         "indigo",
+         "orchid"
+        ]
+       },
+       "repository": {
+        "type": [
+         "object",
+         "null"
+        ]
        }
       }
      }

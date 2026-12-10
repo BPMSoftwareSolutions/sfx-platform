@@ -15,7 +15,7 @@
  *   programNode(o, ctx)             { body, more } for a line's object; ctx: { P, L, W, cm, turn }
  *   liveAt(ctx, n, example)         how far the live run has gone, as the turn has said it: { lights, ended, current, done, said }
  */
-import { codeOf, inlineOf, sourceOf, languageOf } from './syntax.js';
+import { codeOf, inlineOf, sourceOf, languageOf, valuesOf, specificationOf } from './syntax.js';
 
 export const PROGRAM_KINDS = new Set(['code', 'construct', 'call', 'sej', 'blueprint', 'built', 'parity', 'live']);
 
@@ -255,7 +255,7 @@ export function programNode(o, ctx) {
       const bound = c.binding ? kv([[W.call.bound, c.binding.dependency], [W.call.state, c.binding.status === 'DECLARE' ? W.call.declare : W.call.declared], ...(c.binding.callee ? /** @type {[string, string][]} */ ([[W.call.callee, c.binding.callee]]) : []), ...howOf(W.how, c.provenance)])
         : `${p(fill(W.call.searched, { words: c.words.join(', ') }))}${ul(c.candidates.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> <span class="ca-quiet">${esc(fill(W.call.match, { n: x.match }))}</span>${x.capability === c.capability ? ` ${icon('check')}` : ''}<br><span>${esc(x.gives)}</span>${x.capability === c.capability || !x.lacks ? '' : `<br><span class="ca-quiet">${esc(x.lacks)}</span>`}`), 'ca-cands')}`;
       return {
-        body: `${codeOf(L, c.code, languageOf(L, P.file.name) ?? 'json')}${bound}`,
+        body: `${codeOf(L, c.code, languageOf(L, P.file.name) ?? valuesOf(L))}${bound}`,
         more: [
           rel('reads', W.call.reads, () => ({ body: kv([[W.call.gives, c.gives ?? W.call.whole], [W.call.raisesWord, c.raises ? fill(W.call.raises, { path: c.raises.path, unless: c.raises.unless.join(', ') }) : W.call.never]]), more: [] })),
           rel('part', W.call.part, () => ({ body: circuitSvg(ctx, P, last, { sel: `operation:${c.step}` }), more: [] })),
@@ -283,7 +283,7 @@ export function programNode(o, ctx) {
       return {
         body: `${sp.capability.promise ? p(sp.capability.promise) : ''}${ul(sp.scenarios.map((/** @type {any} */ sc) => `<b>${esc(sc.id)}</b> ${esc(sc.event.steps.map((/** @type {any} */ st) => st.name).join(' → '))} <span class="ca-quiet">${esc(fill(B.outcomes, { n: sc.then.outcomes.length }))}</span>`))}`,
         more: [
-          rel('feature', B.feature, () => ({ body: codeOf(L, [fill(B.featureLine, sp.feature), ...sp.feature.narrative.map((/** @type {string} */ y) => `  ${y}`), '', ...sp.feature.scenarios.flatMap((/** @type {any} */ x) => [`  ${fill(B.scenarioLine, x)}`, ...x.steps.map((/** @type {string} */ y) => `    ${y}`), ''])].join('\n').trimEnd(), 'gherkin'), more: [] })),
+          rel('feature', B.feature, () => ({ body: codeOf(L, [fill(B.featureLine, sp.feature), ...sp.feature.narrative.map((/** @type {string} */ y) => `  ${y}`), '', ...sp.feature.scenarios.flatMap((/** @type {any} */ x) => [`  ${fill(B.scenarioLine, x)}`, ...x.steps.map((/** @type {string} */ y) => `    ${y}`), ''])].join('\n').trimEnd(), specificationOf(L)), more: [] })),
           rel('providers', fill(B.providers, { n: sp.providers.length }), () => ({ body: ul(sp.providers.map((/** @type {any} */ x) => `<b>${esc(x.id)}</b> <span class="ca-quiet">${esc(x.use ?? '')}</span> ${esc(x.for ?? '')}`)), more: [] })),
           rel('experience', B.experience, () => ({ body: codeOf(L, sp.experience), more: [] })),
           rel('whole', B.whole, () => ({ body: codeOf(L, sp), more: [] })),

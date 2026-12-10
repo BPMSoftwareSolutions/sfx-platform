@@ -407,7 +407,8 @@ root.addEventListener('click', (e) => {
 });
 root.addEventListener('input', (e) => {
   const t = /** @type {HTMLTextAreaElement} */ (e.target);
-  if (t.dataset.form === 'prompt') { S = step(S, { form: { prompt: t.value } }, W).S; draw(); }
+  // A field the screen draws says what it writes (data-form); its value goes to the page's step as that field.
+  if (t.dataset.form) { S = step(S, { form: { [t.dataset.form]: t.value } }, W).S; draw(); }
 });
 root.addEventListener('change', async (e) => {
   const t = /** @type {HTMLInputElement} */ (e.target);

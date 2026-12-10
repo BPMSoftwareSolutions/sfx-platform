@@ -204,6 +204,14 @@
        "$comment": "For a word in no list, in order: the first whose tests hold gives its role; none, and it is plain."
       }
      }
+    },
+    "values": {
+     "const": true,
+     "$comment": "The profile every JSON value is drawn in: a request, an answer, a pin. Exactly one profile says so."
+    },
+    "specification": {
+     "const": true,
+     "$comment": "The profile a capability's specification is written in, its feature and scenarios. Exactly one profile says so."
     }
    }
   }

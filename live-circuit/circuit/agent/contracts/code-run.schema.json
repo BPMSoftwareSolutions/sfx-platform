@@ -77,27 +77,7 @@
          "properties": {
           "returned": {},
           "sent": {
-           "type": "array",
-           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-             "to",
-             "body"
-            ],
-            "properties": {
-             "to": {
-              "type": "string",
-              "minLength": 1
-             },
-             "method": {
-              "type": "string",
-              "minLength": 1
-             },
-             "body": {}
-            }
-           },
-           "description": "Each request the code sent outside itself, in order: where, how and what."
+           "$ref": "#/$defs/sent"
           },
           "wrote": {
            "type": "object",
@@ -131,27 +111,7 @@
            "type": "string"
           },
           "sent": {
-           "type": "array",
-           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-             "to",
-             "body"
-            ],
-            "properties": {
-             "to": {
-              "type": "string",
-              "minLength": 1
-             },
-             "method": {
-              "type": "string",
-              "minLength": 1
-             },
-             "body": {}
-            }
-           },
-           "description": "Each request the code sent outside itself, in order: where, how and what."
+           "$ref": "#/$defs/sent"
           },
           "wrote": {
            "type": "object",
@@ -290,6 +250,39 @@
     }
    },
    "description": "Each dependency the pinned package set lacks, named: the code did not run for it."
+  }
+ },
+ "$defs": {
+  "sent": {
+   "type": "array",
+   "minItems": 1,
+   "description": "What the code sent over HTTP, in order, as the remote end received it: the method, the path, the header its credential went in (never the credential), and the body.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "method",
+     "path",
+     "body"
+    ],
+    "properties": {
+     "method": {
+      "type": "string",
+      "minLength": 1
+     },
+     "path": {
+      "type": "string",
+      "minLength": 1
+     },
+     "credentialHeader": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "body": {}
+    }
+   }
   }
  }
 }

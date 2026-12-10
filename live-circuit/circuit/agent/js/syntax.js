@@ -84,21 +84,27 @@ export function languageOf(L, file) {
  * @param {any} L @param {string} file @param {string} text @param {{ span?: number[], marked?: Map<number, string> }} [o]
  */
 export function sourceOf(L, file, text, o = {}) {
-  const language = languageOf(L, file) ?? 'json', tab = L[language].tabWidth;
+  const language = languageOf(L, file) ?? valuesOf(L), tab = L[language].tabWidth;
   const all = tokensOf(L, language, text), count = text.endsWith('\n') ? all.length - 1 : all.length;
   const [a, b] = o.span ?? [1, count];
   const rows = all.slice(a - 1, b).map((tokens, i) => { const n = a + i, why = o.marked?.get(n); return line(tokens, tab, { n, cls: why ? 'is-read' : '', title: why }); });
   return block(language, rows.join(''), 'ca-src', String(file).split(/[/\\]/).pop());
 }
 
+/** The profile every JSON value is drawn in (languages.json `values`). @param {any} L @returns {string} */
+export const valuesOf = (L) => /** @type {string} */ (Object.keys(L).find((id) => L[id].values));
+
+/** The profile a capability's specification is written in (languages.json `specification`). @param {any} L @returns {string} */
+export const specificationOf = (L) => /** @type {string} */ (Object.keys(L).find((id) => L[id].specification));
+
 /** A value as pretty JSON, or a text in the language named, as a block. @param {any} L @param {any} v @param {string} [language] */
-export const codeOf = (L, v, language = 'json') => textOf(L, language, language === 'json' ? JSON.stringify(v, null, 2) ?? 'null' : String(v));
+export const codeOf = (L, v, language = valuesOf(L)) => textOf(L, language, language === valuesOf(L) ? JSON.stringify(v, null, 2) ?? 'null' : String(v));
 
 /** A text in a language, as a block, as it was written. @param {any} L @param {string} language @param {string} text */
 const textOf = (L, language, text) => block(language, tokensOf(L, language, text).map((tokens) => line(tokens, L[language].tabWidth)).join(''));
 
 /** A value as compact JSON, inline. @param {any} L @param {any} v */
-export const inlineOf = (L, v) => `<code class="ca-json" data-language="json">${spans(tokensOf(L, 'json', JSON.stringify(v) ?? 'null')[0] ?? [])}</code>`;
+export const inlineOf = (L, v) => `<code class="ca-json" data-language="${valuesOf(L)}">${spans(tokensOf(L, valuesOf(L), JSON.stringify(v) ?? 'null')[0] ?? [])}</code>`;
 
 /** One line of text in colour, inline. @param {any} L @param {string} language @param {string} text */
 export const lineOf = (L, language, text) => spans(tokensOf(L, language, text)[0] ?? []);
@@ -113,7 +119,7 @@ export const listOf = (L, language, rows) => block(language, rows.map((r) => lin
 function fenced(L, name, text) {
   const n = name.trim().toLowerCase();
   if (n) return Object.keys(L).find((id) => L[id].fences.includes(n)) ?? null;
-  try { JSON.parse(text); return 'json'; } catch { return null; }
+  try { JSON.parse(text); return valuesOf(L); } catch { return null; }
 }
 
 /**

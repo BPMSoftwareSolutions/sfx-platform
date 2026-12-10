@@ -20,14 +20,19 @@ const viewHolds = (/** @type {any} */ S) => { const V = viewOf(S, W); holds('vie
 test('every document the registry lists holds the contract it names, and every contract it lists is a file', async () => {
   for (const d of registry.documents) assert(contracts.has(JSON.parse(await readFile(new URL(d.file, import.meta.url), 'utf8')).$schema), d.file);
   for (const file of registry.contracts) assert(contracts.get(file)?.$schema, file);
-  assert.deepEqual(Object.keys(W).sort(), ['commands', 'keys', 'languages', 'look', 'surface']);
+  assert.deepEqual(Object.keys(W).sort(), ['commands', 'keys', 'languages', 'look', 'surface', 'transform']);
 });
 
-test('the commands are the ten the design names, the reads with their routes, every run admitted through the catalogue', () => {
+test('the commands are the eleven the design names, the reads with their routes, every run admitted through the catalogue', () => {
   const ids = W.commands.commands.map((/** @type {any} */ c) => c.id);
   assert.deepEqual(ids, ['list-agent-conversations', 'read-agent-conversation', 'follow-agent-conversations', 'send-agent-message',
     'withdraw-agent-message', 'stop-agent-turn', 'resume-agent-turn', 'arrange-agent-conversation', 'keep-agent-attachment',
-    'read-code-into-circuit']);
+    'read-code-into-circuit', 'read-repository-into-circuits']);
+  // A file is read by one command at most, so the page sends each kind of file one way.
+  const reads = W.commands.commands.flatMap((/** @type {any} */ c) => c.reads ?? []);
+  assert.equal(new Set(reads).size, reads.length, 'no extension is read by two commands');
+  // The composer takes every kind of file a command reads.
+  for (const e of reads) assert(W.surface.composer.accept.includes(e), `the composer takes ${e}`);
   for (const c of W.commands.commands) {
     assert.equal(c.kind === 'read', !!c.route, c.id);
     assert(c.why.trim(), `${c.id} says what follows when it is not there`);

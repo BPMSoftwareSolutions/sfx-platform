@@ -42,6 +42,16 @@ sfx-api operation.
   - `conversation.schema.json`, `list.schema.json` and `stream.schema.json` are the documents the reads answer, as
     the page reads the design's view data. Align them to the catalogue's own contracts once they are published.
   - `view.schema.json` is what the screen draws, derived from the design's view contract.
+  - `program.schema.json` (`agent-program.v2`, which holds every `agent-program.v1` output), `repository.schema.json`
+    (`agent-repository.v1`), `code-run.schema.json` (`agent-code-run.v1`) and `proposal.schema.json`
+    (`agent-proposal.v1`) are the outputs a line's runs answer. They are a program, a repository's reading, what code
+    returned on its examples, and a change proposed to the repository the code came from.
+  - `transform.schema.json` holds `data/transform.json`, the vocabulary. It covers:
+    - each construct kind and the parts it becomes;
+    - each way in, each effect and each verdict;
+    - each rounding mode;
+    - the ratchet and extract rules;
+    - each SEJ operator the design declares.
 - **The modules:**
   - `js/data.js` loads every document and holds each to its contract.
   - `js/app.js` is pure:
@@ -56,8 +66,10 @@ sfx-api operation.
 - **Code in colour:** every block of code or JSON the page shows is drawn with the app's editor lexer and palette.
   - `js/source-syntax.js` is the app's lexer (sfx-website `src/lib/source-syntax.js`), adopted value for value.
   - `data/languages.json` holds the language profiles under the app's profile contract
-    (`contracts/languages.schema.json`): Java and Gherkin from the app; JSON, JavaScript, Python, C# and
-    sej-decisions as the design drafted them. `adopted` names the sfx-website revision they were taken at.
+    (`contracts/languages.schema.json`): Java, Gherkin, YAML, XML and SQL from the app; JSON, JavaScript, Python, C#
+    and sej-decisions as the design drafted them. `adopted` names the design revision they were taken at. The profile
+    every JSON value is drawn in says `values`, and the one a specification is written in says `specification`. Code
+    finds them by that, never by name.
   - `js/syntax.js` draws with them:
     - `sourceOf` draws a file numbered, its read lines marked;
     - `codeOf` and `inlineOf` draw a value;
@@ -78,7 +90,9 @@ sfx-api operation.
   `call`, `sej`, `blueprint`, `built`, `parity`, `live`) names the run whose output is the program in
   `object.program`.
   - The page reads that output once, through `/workspace/runs/{id}/output`, when such a line is opened or shown. It
-    holds the output to `contracts/program.schema.json` (`agent-program.v1`).
+    holds the output to `contracts/program.schema.json` (`agent-program.v2`). A v2 program read from a repository
+    names its reading in `repo` and holds no `code`. Its `observed` names the code run whose output is what the code
+    returned.
   - `js/program.js` draws each kind from the program:
     - the file with what was read marked;
     - each construct and the part it becomes;
@@ -102,6 +116,13 @@ sfx-api operation.
 
 ## How to change it
 
+- **Name nothing particular in code.** No module in `agent/js` holds any of these as a string literal: a language, an
+  extension, a file path, a capability ID, a rule, a construct kind, an effect, a verdict, a way in, or a word of two
+  or more words. Read them from the data and from what a line names.
+  - `agent/guard.test.mjs` reads every such value from the kept evidence and the vocabulary, and fails on any module
+    that holds one.
+  - These are not values of the evidence: a member of the page's own contracts, a glyph passed to `icon()`, and a
+    JSON import's `type`.
 - **Words or keys:** change the data, and its contract if the shape changes. `agent/agent.test.mjs` holds every
   document at load.
 - **A new command or route:** add it to `data/commands.json`. For a read, add its route to `workspace.mjs` too, and
@@ -122,10 +143,15 @@ sfx-api operation.
 ## Checking it
 
 - `node --test live-circuit/circuit/agent/*.test.mjs live-circuit/circuit/shell.test.mjs live-circuit/circuit/shell-parity.test.mjs`
-- The code scenes: `docs/coding-agent/design/code-scenes.json.gz` holds the design's four code scenes (Node, Python,
-  C#, Java), mapped to the page's contracts. The tests read them, and an inspection browser may answer
-  `/workspace/conversations/{id}` and `/workspace/runs/{id}/output` from them by route interception. The page ships
-  none of them.
+- The scenes: `docs/coding-agent/design/scenes.json.gz` holds the design's 13 scenes at `b7a9d7ba`, mapped to the
+  page's contracts:
+  - every program, repository reading, code run and proposal, each by the run whose output it is;
+  - each scene's opening reads, its beats as the person's actions and the stream's events, the facts the design pins
+    after each beat, and its end played with every detail closed;
+  - `code`: the four code scenes (Node, Python, C#, Java), each by its program's run and its conversation.
+
+  The tests read it. An inspection browser may answer `/workspace/conversations`, `/workspace/conversations/{id}` and
+  `/workspace/runs/{id}/output` from it by route interception. The page ships none of it.
 - Open `/circuit/agent` in both apps signed in. A message sent on the person's word, such as *What's MSFT market
   price today?*, is drawn at once as their turn:
   - *Sending…*, then *Working* with the run that opens in Explorer;

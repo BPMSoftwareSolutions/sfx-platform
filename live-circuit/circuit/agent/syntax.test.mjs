@@ -2,7 +2,7 @@
 // draws the Learning Studio's Java, with the app's one editor lexer (js/source-syntax.js), the language's profile (data/languages.json) and
 // the editor's palette (wb-ls-syn-<role> in agent.css). A file is read in the profile that lists its extension, a fenced block in the
 // profile whose fences name it, and a value as JSON; no language is named in code. The files here are the design's four attached code
-// files at the pin (docs/coding-agent/design/code-scenes.json.gz), read only by the tests.
+// files at the pin (docs/coding-agent/design/scenes.json.gz), read only by the tests.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -13,13 +13,16 @@ import { languageOf, sourceOf, codeOf, inlineOf, lineOf, wordsOf } from './js/sy
 import { initial, read, view } from './js/app.js';
 
 const L = W.languages.languages;
-const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/code-scenes.json.gz', import.meta.url))).toString('utf8'));
+const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
+/** The design's four code scenes: each one's program, the run whose output it is, and its conversation as kept at the scene's end. */
+const design = { revision: evidence.revision, scenes: Object.fromEntries(Object.entries(evidence.code).map(([lang, /** @type {any} */ c]) => [lang,
+  { program: evidence.programs[c.programRun], programRun: c.programRun, conversation: evidence.scenes[c.scene].final[c.conversationId], evidence }])) };
 const css = await readFile(new URL('../agent.css', import.meta.url), 'utf8');
 /** Every block a markup draws, with the language it names. @param {string} html */
 const blocks = (html) => [...html.matchAll(/<pre\b[^>]*>/g)].map((m) => /data-language="([^"]+)"/.exec(m[0])?.[1] ?? null);
 
-test("the languages are the app's Java and Gherkin and the design's five drafts, adopted at the pin, each compiling with the app's lexer", () => {
-  assert.deepEqual(Object.keys(L), ['java', 'gherkin', 'json', 'javascript', 'python', 'csharp', 'sej-decisions']);
+test("the languages are the app's Java, Gherkin, YAML, XML and SQL and the design's five drafts, adopted at the pin, each compiling with the app's lexer", () => {
+  assert.deepEqual(Object.keys(L), ['java', 'gherkin', 'yaml', 'xml', 'sql', 'json', 'javascript', 'python', 'csharp', 'sej-decisions']);
   assert.equal(W.languages.adopted.revision, design.revision, 'the languages and the scenes the tests read come from one revision of the design');
   const ext = new Map(), fence = new Map();
   for (const [id, p] of Object.entries(L)) {

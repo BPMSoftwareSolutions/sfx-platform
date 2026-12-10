@@ -583,7 +583,7 @@ function entryHtml(S, W, t, v, answered) {
     case 'ack':
       return `<div class="ca-ack" ${tag}><p class="ca-say">${esc(v.words)}</p></div>`;
     case 'steer':
-      return `<div class="ca-steer" ${tag}><span class="wb-bubble">${esc(v.words)}</span><small>${icon(e.taken != null ? 'check' : 'clock', 'wb-i-xs')}${esc(e.taken != null ? fill(T.steerTaken, { s: Math.floor(e.taken) }) : T.steerWaiting)}</small></div>`;
+      return `<div class="ca-steer" ${tag}><span class="wb-bubble">${esc(v.words)}</span><small>${e.taken != null ? icon('check', 'wb-i-xs') : icon('clock', 'wb-i-xs')}${esc(e.taken != null ? fill(T.steerTaken, { s: Math.floor(e.taken) }) : T.steerWaiting)}</small></div>`;
     default:
       return '';
   }

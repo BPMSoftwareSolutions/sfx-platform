@@ -90,7 +90,7 @@
     "revision",
     "digest"
    ],
-   "description": "The named object a line is about, by identity, revision and digest, so the line opens onto it as it was when the line was said. A part of an attached code file read into a circuit (kinds code, construct, call, sej, blueprint, built, parity and live) names its program by the program's ID and the digest of the file, and the run whose output is the program as it stood when the line was said (program, agent-program.v1); the line opens onto that output at the revision it names. A line about a repository read into circuits (kinds repo, entries, coverage, group, rule, checks) names the run whose output is the reading in repo (agent-repository.v1); one about a codebase whose functions become capabilities names it too (graph, members). A rule line names the rule, by its authority, version and ID. A line about a parity, a check or the tests names the code run in ran (agent-code-run.v1); one about the replacement or the proposal names the run whose output is the proposal in proposal (agent-proposal.v1). A group line with live plays its program's run.",
+   "description": "The named object a line is about, by identity, revision and digest, so the line opens onto it as it was when the line was said. A part of an attached code file read into a circuit (kinds code, construct, call, sej, blueprint, built, parity and live) names its program by the program's ID and the digest of the file, and the run whose output is the program as it stood when the line was said (program, agent-program.v1); the line opens onto that output at the revision it names. A line about a repository read into circuits (kinds repo, entries, coverage, group, rule, checks) names the run whose output is the reading in repo (agent-repository.v1); one about a codebase whose functions become capabilities names it too (graph, members). A rule line names the rule, by its authority, version and ID. A line about a parity, a check or the tests names the code run in ran (agent-code-run.v1); one about the replacement or the proposal names the run whose output is the proposal in proposal (agent-proposal.v1). A group line with live plays its program's run. A blueprint names its program where it was read from code, and none where it was drafted from a description.",
    "properties": {
     "kind": {
      "type": "string",
@@ -191,7 +191,6 @@
          "construct",
          "call",
          "sej",
-         "blueprint",
          "built",
          "parity",
          "live"
@@ -208,6 +207,27 @@
         "type": "string"
        },
        "digest": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "type": "object",
+      "required": [
+       "kind",
+       "program"
+      ],
+      "properties": {
+       "kind": {
+        "const": "blueprint"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "program": {
         "type": "string"
        }
       }

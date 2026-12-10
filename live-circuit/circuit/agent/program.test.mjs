@@ -2,8 +2,8 @@
 // checked against what the code returns and run live. The page draws each line about it from the output of the run the line names
 // (contracts/program.schema.json): the file with what was read marked, each construct, each call and the capability bound, the SEJ beside
 // the code, the circuit as Maintenance's engine lays it out and draws it, the code and the circuit on every example, and the live run lit as
-// the turn says each step lands, never faded. The programs and conversations here are the design's four code scenes at the pin, mapped to
-// the platform's contracts (docs/coding-agent/design/code-scenes.json.gz), read only by the tests: the page ships none.
+// the turn says each step lands, never faded. The programs and conversations here are the design's scenes at the pin, mapped to
+// the platform's contracts (docs/coding-agent/design/scenes.json.gz), read only by the tests: the page ships none.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -19,7 +19,10 @@ import { PROGRAM_KINDS, engineOf, liveAt } from './js/program.js';
 import { initial, read, step, view, viewOf, programsWanted, programReading, programRead, programFailed, programOf } from './js/app.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 
-const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/code-scenes.json.gz', import.meta.url))).toString('utf8'));
+const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
+/** The design's four code scenes: each one's program, the run whose output it is, and its conversation as kept at the scene's end. */
+const design = { revision: evidence.revision, scenes: Object.fromEntries(Object.entries(evidence.code).map(([lang, /** @type {any} */ c]) => [lang,
+  { program: evidence.programs[c.programRun], programRun: c.programRun, conversation: evidence.scenes[c.scene].final[c.conversationId], evidence }])) };
 const css = await readFile(new URL('../agent.css', import.meta.url), 'utf8');
 const cm = engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf });
 const WX = { ...W, cm };

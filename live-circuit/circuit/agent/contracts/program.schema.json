@@ -838,7 +838,7 @@
      },
      "test": {
       "type": "string",
-      "pattern": "^[^#\\]+#S.*$",
+      "pattern": "^[^#\\\\]+#\\S.*$",
       "description": "v2: the codebase's own test this example is, as `<the test file's path in the repository>#<the test>`."
      }
     }
@@ -1020,6 +1020,11 @@
         "additionalProperties": {
          "$ref": "#/$defs/run"
         }
+       },
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "description": "v2: the SHA-256 of the circuit at this revision, the digest a group's pins and a replacement's pins name."
        }
       }
      }
@@ -1297,11 +1302,29 @@
          "circuitValue": {},
          "same": {
           "type": "boolean"
+         },
+         "effect": {
+          "type": "boolean",
+          "description": "v2: the row compares one of the code's effects (a row it wrote, a request it sent) with what the circuit's step was handed, rather than what it returned."
          }
         }
        }
       }
      }
+    },
+    "requests": {
+     "type": "object",
+     "description": "v2: what each call step sent, by its step: the request as the capability it binds received it, or null where the step never ran."
+    },
+    "nested": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/id"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/nested"
+     },
+     "description": "v2: each step that runs another circuit of the group, by the step: that circuit's own run on what the step handed it, at the revision this revision pins. It is run by reference, never copied."
     }
    }
   },
@@ -1366,13 +1389,133 @@
    "type": "string",
    "minLength": 1,
    "maxLength": 400,
-   "pattern": "^[^/\\][^\\]*$",
+   "pattern": "^[^/\\\\#][^\\\\#]*$",
    "description": "A path inside the repository, as the repository reading names its files."
   },
   "runId": {
    "type": "string",
    "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
    "description": "A run, by its ID: the run whose output a member names."
+  },
+  "nested": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "program",
+    "revision",
+    "admitted",
+    "refused",
+    "steps",
+    "answers",
+    "values",
+    "result",
+    "outcome"
+   ],
+   "description": "A shared circuit run inside a step of another (composition by reference): the program it is, the revision pinned, and its run.",
+   "properties": {
+    "program": {
+     "$ref": "#/$defs/id"
+    },
+    "revision": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "admitted": {
+     "type": "boolean"
+    },
+    "refused": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "steps": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "op",
+       "kind",
+       "state",
+       "result"
+      ],
+      "properties": {
+       "op": {
+        "type": "string",
+        "minLength": 1
+       },
+       "kind": {
+        "type": "string",
+        "minLength": 1
+       },
+       "state": {
+        "type": "string",
+        "minLength": 1
+       },
+       "result": {
+        "enum": [
+         "ok",
+         "fail",
+         "skip"
+        ]
+       },
+       "code": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "answers": {
+     "type": "object"
+    },
+    "requests": {
+     "type": "object"
+    },
+    "nested": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/nested"
+     }
+    },
+    "values": {
+     "type": "object"
+    },
+    "result": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "outcome": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "classification"
+       ],
+       "properties": {
+        "id": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "classification": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      }
+     ]
+    },
+    "stopped": {}
+   }
   }
  },
  "allOf": [
