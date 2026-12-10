@@ -148,6 +148,52 @@ test("Revise its steps opens a command's declared steps and publishes its docume
   // Opened again, the editor holds the steps staged.
   assert.deepEqual(JSON.parse(act(step(S, { sel: 'command:' + id }, D), { click: 'act:steps' }, D).form.ports), revised);
 });
+test('Revise its steps names the commands it invokes: each is that command\'s published closure row at depth one', () => {
+  // The API host declares a run's crossings from its document's closure: a command another command invokes in another
+  // language is a row of the invoking command's closure (sfx-api tools/project_run_languages.py, the crossing probe).
+  const D = page(5), i = 1, { document: d } = documents[i], id = d.capabilityId;
+  const callee = documents[3].document, other = documents[4].document;
+  let S = act(step(initial(D, {}), { sel: 'command:' + id }, D), { click: 'act:steps' }, D);
+  assert.deepEqual(JSON.parse(S.form.invokes), [], 'the editor opens with the commands it invokes as declared: none');
+  for (const [invokes, code] of [['["Not A Name"]', 'HOST_CATALOG_INVOKES_INVALID'], ['["no-such-command"]', 'HOST_CATALOG_INVOKES_INVALID'],
+    [JSON.stringify([id]), 'HOST_CATALOG_INVOKES_INVALID'], [JSON.stringify([callee.capabilityId, callee.capabilityId]), 'HOST_CATALOG_INVOKES_INVALID'], ['{', 'JSON_INVALID']]) {
+    const bad = step(S, { form: { invokes } }, D);
+    assert.match(view(bad, D), new RegExp(code), invokes);
+    assert.ok(targetIn(view(bad, D), 'ok').disabled, invokes);
+  }
+  S = step(S, { form: { invokes: JSON.stringify([callee.capabilityId, other.capabilityId]) } }, D);
+  assert.equal(targetIn(view(S, D), 'ok').disabled, false, 'naming what it invokes is a revision even with its steps unchanged');
+  S = act(S, { click: 'ok' }, D);
+  assert.deepEqual(S.changes.map(ch => [ch.cap, ch.verb, ch.field]), [[id, 'set', 'invokes']]);
+  const p = publicationOf(restoreChanges(initial(D, {}), JSON.parse(JSON.stringify(savedChanges(S)))), D);
+  const expected = structuredClone(d);
+  expected.closure.push({ ...callee.closure[0], minimum_depth: 1 }, { ...other.closure[0], minimum_depth: 1 });
+  assert.deepEqual(p.capabilities[i], { document: expected, fixtures: entries[i].fixtures }, 'its steps and its own row stand; the rows follow');
+  assert.deepEqual(p.capabilities.filter((_, j) => j !== i), documents.filter((_, j) => j !== i).map(({ document }, j) => ({ document, fixtures: entries.filter((_, k) => k !== i)[j].fixtures })));
+  // Published so, it is still offered to revise, and opens with the commands it invokes.
+  const read = structuredClone(subset(5));
+  read.documents[i].document = expected;
+  read.documents[i].digest = read.manifest.capabilities[i].documentDigest = digest(expected);
+  read.catalogDigest = digest(read.manifest);
+  const active = activeRead(read, null);
+  const D2 = { ...D, active, catalogue: withActive(catalogueOf(A.catalogue, []), active), circuits: active.circuits };
+  const S2 = act(step(initial(D2, {}), { sel: 'command:' + id }, D2), { click: 'act:steps' }, D2);
+  assert.deepEqual(JSON.parse(S2.form.invokes), [callee.capabilityId, other.capabilityId]);
+  assert.ok(targetIn(view(S2, D2), 'ok').disabled, 'as declared, it changes nothing');
+});
+test('a new command of declared steps names the commands it invokes', () => {
+  const D = page(5), callee = documents[3].document;
+  const ports = JSON.stringify([{ name: 'answer', platform: 'sda-authority-transformation-port.v1', configuration: { expression: { op: 'path', path: '' } } }]);
+  const form = { template: 'ports', id: 'compose-reads', meaning: 'Compose a read.', output: 'api-response.v1', ports, invokes: JSON.stringify([callee.capabilityId]) };
+  const S = add(initial(D, {}), D, form);
+  const doc = publicationOf(S, D).capabilities.find(c => c.document.capabilityId === 'compose-reads').document;
+  assert.deepEqual(doc.closure.slice(1), [{ ...callee.closure[0], minimum_depth: 1 }]);
+  assert.equal(doc.closure[0].owning_capability_id, 'compose-reads');
+  const none = add(initial(D, {}), D, { ...form, id: 'compose-nothing', invokes: '' });
+  assert.equal(publicationOf(none, D).capabilities.find(c => c.document.capabilityId === 'compose-nothing').document.closure.length, 1);
+  const refused = step(step(initial(D, {}), { edit: 'new' }, D), { form: { ...form, id: 'compose-wrong', invokes: '["no-such-command"]' } }, D);
+  assert.match(view(refused, D), /HOST_CATALOG_INVOKES_INVALID/);
+});
 test('a command not declared as one scenario of ordered steps is not offered to revise', () => {
   const read = structuredClone(subset(2)), doc = read.documents[1].document;
   doc.graphSource.transitions = [{ from: doc.rootScenarioId, to: doc.rootScenarioId }];

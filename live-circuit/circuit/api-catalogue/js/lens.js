@@ -4,7 +4,7 @@
  * its repair, its actions, and the editor open on it. Also the change set, the try-it panel and the popup each part of the drawing opens on
  * hover or focus. Every word is surface.json's; the controls are the circuit maintenance design's own (its btn, icon, input, choices).
  */
-import { authoredOf, operationOf, revisedOf, stepsOf } from './declaration.js';
+import { authoredOf, invokedOf, invokesIn, invokesOf, operationOf, revisedOf, stepsOf } from './declaration.js';
 import { esc, cut } from '../../workbench/js/draw.js';
 import { fill, live } from '../../workbench/js/model.js';
 import { btn, choices, icon, input } from '../../workbench/js/lens.js';
@@ -14,6 +14,10 @@ import { activeOf, commandOf, findingsOf, findingsOfCommand, genOf, moveBlock, n
 
 /** A command's steps as the active catalogue declares them, when it is one scenario of ordered steps that can be revised here; else null. @param {any} D @param {string | null} id */
 const declaredSteps = (D, id) => (D.liveCatalogue && id ? stepsOf(D.active?.originals.get(id)?.document) : null);
+/** The commands a published command names as invoked. @param {any} D @param {string | null} id */
+const declaredInvokes = (D, id) => (D.liveCatalogue && id ? invokesOf(D.active?.originals.get(id)?.document) : []);
+/** A published command's document, by id. @param {any} D */
+const publishedFor = (D) => (/** @type {string} */ x) => D.active?.originals.get(x)?.document;
 
 /** @param {string | null} t */
 export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i = t.indexOf(':'); return i < 0 ? { kind: t, key: null } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
@@ -237,7 +241,7 @@ export function formOf(S, D, id, key) {
   const who = Object.fromEntries(Object.keys(D.kinds.callers).map((k) => [`who:${k}`, c ? (c.callers.includes(k) ? 'yes' : 'no') : k === 'user' ? 'yes' : 'no']));
   if (id === 'fixture') { const v = S.E.circuits[key ?? '']?.then?.variants ?? []; return { input: '{}', outcome: v.find((/** @type {any} */ x) => x.classification === 'success')?.id ?? v[0]?.id ?? '' }; }
   if (id === 'route') return { method: c?.route?.method ?? D.kinds.methods[0], path: c?.route?.path ?? '', ...who };
-  if (id === 'steps') return { ports: JSON.stringify(c?.steps ?? declaredSteps(D, key), null, 1) };
+  if (id === 'steps') return { ports: JSON.stringify(c?.steps ?? declaredSteps(D, key), null, 1), invokes: JSON.stringify(c?.invokes ?? declaredInvokes(D, key)) };
   if (id === 'new') return { template: D.kinds.templates[0].id, id: '', target: '', domain: Object.keys(D.kinds.domains)[0], method: D.kinds.methods[0], path: '', ...who };
   return {};
 }
@@ -290,18 +294,20 @@ export function editorOf(S, D) {
     body.push(foot(D, W.route.ok, routeKey(record.route) === routeKey(c.route) && record.callers.join() === c.callers.join()));
   } else if (ed.id === 'steps') {
     // The steps as published or staged, revised as JSON: each step's name, platform and configuration, checked as Publish rebuilds the document.
-    const was = commandOf(S.E, ed.key).steps ?? declaredSteps(D, ed.key);
-    let steps = null, error = '';
+    const cmd = commandOf(S.E, ed.key), was = cmd.steps ?? declaredSteps(D, ed.key), wasInvokes = cmd.invokes ?? declaredInvokes(D, ed.key);
+    let steps = null, invokes = null, error = '';
     try {
       steps = JSON.parse(String(f.ports ?? ''));
-      revisedOf(D.active.originals.get(ed.key).document, steps);
+      invokes = invokesIn(f.invokes);
+      revisedOf(D.active.originals.get(ed.key).document, steps, invokedOf(invokes, publishedFor(D), ed.key));
     } catch (e) {
       steps = null;
       error = fill(W.steps.invalid, { code: e instanceof SyntaxError ? 'JSON_INVALID' : /** @type {Error} */ (e).message });
     }
     body.push(h(fill(W.steps.title, { id: ed.key }), 'assembly'), `<p class="ed-note">${esc(W.steps.note)}</p>`, input(S, 'ports', W.steps.ports, { mono: true, area: true, hint: W.steps.portsHint }));
+    body.push(input(S, 'invokes', W.steps.invokes, { mono: true, hint: W.steps.invokesHint }));
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
-    body.push(foot(D, W.steps.ok, !steps || JSON.stringify(steps) === JSON.stringify(was)));
+    body.push(foot(D, W.steps.ok, !steps || (JSON.stringify(steps) === JSON.stringify(was) && JSON.stringify(invokes) === JSON.stringify(wasInvokes))));
   } else if (ed.id === 'retire') {
     body.push(h(fill(W.retire.title, { id: ed.key }), 'archive'), `<p class="ed-note">${esc(W.retire.note)}</p>`, foot(D, W.retire.ok, false, true));
   } else if (ed.id === 'new') {
@@ -331,7 +337,7 @@ export function editorOf(S, D) {
     if (D.liveCatalogue) {
       body.push(input(S, 'meaning', W.new.meaning, { hint: W.new.meaningHint }), input(S, 'output', W.new.output, { mono: true, hint: W.new.outputHint }));
       body.push(input(S, 'routeMeaning', W.new.routeMeaning, { hint: W.new.routeMeaningHint }), input(S, 'telemetry', W.new.telemetry, { mono: true, hint: W.new.telemetryHint }));
-      for (const field of named ? ['routeInput', 'request', 'answer'] : ['routeInput', 'ports']) body.push(input(S, field, W.new[field], { mono: true, area: true, hint: W.new[field + 'Hint'] }));
+      for (const field of named ? ['routeInput', 'request', 'answer'] : ['routeInput', 'ports', 'invokes']) body.push(input(S, field, W.new[field], { mono: true, area: true, hint: W.new[field + 'Hint'] }));
     }
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
@@ -356,7 +362,14 @@ export function commitOf(S, D) {
     if ([...callers].sort().join() !== [...c.callers].sort().join()) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'callers', value: callers });
     return { edits, add: null, sel: S.sel };
   }
-  if (ed.id === 'steps') return { edits: [{ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'steps', value: JSON.parse(String(f.ports)) }], add: null, sel: S.sel };
+  if (ed.id === 'steps') {
+    // Each of the steps and what the command invokes, staged when it changes.
+    const cmd = commandOf(S.E, ed.key), steps = JSON.parse(String(f.ports)), invokes = invokesIn(f.invokes);
+    const edits = [];
+    if (JSON.stringify(steps) !== JSON.stringify(cmd.steps ?? declaredSteps(D, ed.key))) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'steps', value: steps });
+    if (JSON.stringify(invokes) !== JSON.stringify(cmd.invokes ?? declaredInvokes(D, ed.key))) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'invokes', value: invokes });
+    return { edits, add: null, sel: S.sel };
+  }
   if (ed.id === 'retire') return { edits: [{ verb: 'remove', cap: ed.key, kind: 'command', key: ed.key }], add: null, sel: S.sel };
   if (ed.id === 'new') { const id = String(f.id).trim(); return { edits: [], add: commandInput(D, f), sel: `command:${id}` }; }
   return { edits: [], add: null, sel: S.sel };

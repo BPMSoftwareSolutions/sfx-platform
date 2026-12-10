@@ -95,8 +95,33 @@ export function documentOf(c) {
   return {
     contractId: 'sfx-api-host-capability.v1', capabilityId: id, namespaceId: c.namespace, rootScenarioId: id, graphSource, cliConfiguration,
     closure: [{ downstream_scenario_id: id, minimum_depth: 0, cycle_detected: 0, owning_capability_id: id,
-      input_id: id + '-request', event_id: c.event.id, responsibility: c.words.intent, outcome_id: id + '-outcome', scenario_definition_digest: digest }],
+      input_id: id + '-request', event_id: c.event.id, responsibility: c.words.intent, outcome_id: id + '-outcome', scenario_definition_digest: digest },
+      ...(c.invokes ?? [])],
   };
+}
+
+/** The closure rows of the commands a command invokes, in order: each the invoked command's own row as published, at depth
+ * one. The API host declares a run's crossings from these rows, so a command run in another language is named here (sfx-api
+ * tools/project_run_languages.py, the crossing probe). Refused unless each is a published command, named once, not itself.
+ * @param {any} ids @param {(id: string) => any} documentFor @param {string} self */
+export function invokedOf(ids, documentFor, self) {
+  if (!Array.isArray(ids) || ids.some(x => typeof x !== 'string' || !idPattern.test(x) || x === self) || new Set(ids).size !== ids.length) throw Error('HOST_CATALOG_INVOKES_INVALID');
+  return ids.map(x => {
+    const row = documentFor(x)?.closure?.[0];
+    if (!row || row.owning_capability_id !== x) throw Error('HOST_CATALOG_INVOKES_INVALID');
+    return { ...row, minimum_depth: 1 };
+  });
+}
+
+/** The commands a published document names as invoked: its closure rows after its own. @param {any} doc */
+export const invokesOf = (doc) => (doc?.closure ?? []).slice(1).map((/** @type {any} */ r) => r.owning_capability_id);
+
+/** The ids an author typed as a JSON array; blank is none. @param {any} text */
+export function invokesIn(text) {
+  if (!String(text ?? '').trim()) return [];
+  const ids = JSON.parse(String(text));
+  if (!Array.isArray(ids)) throw Error('HOST_CATALOG_INVOKES_INVALID');
+  return ids;
 }
 
 /** Steps as the form takes them, each { name, platform, configuration }; refused unless each has a name, a platform and a configuration object.
@@ -108,9 +133,10 @@ function stepsIn(ports) {
   return ports;
 }
 
-/** A published document rebuilt with the steps given, as `documentOf` builds one: its contracts, event, outcomes and purpose as they stand.
- * @param {any} doc @param {any[]} ports */
-function rebuilt(doc, ports) {
+/** A published document rebuilt with the steps given, as `documentOf` builds one: its contracts, event, outcomes, purpose and
+ * the rows of what it invokes as they stand, unless others are given.
+ * @param {any} doc @param {any[]} ports @param {any[]} [invokes] */
+function rebuilt(doc, ports, invokes = doc.closure?.slice(1) ?? []) {
   const id = doc.capabilityId, g = doc.graphSource, root = g.scenarios[0];
   return documentOf({
     id, namespace: doc.namespaceId, given: { contract: root.input.contract.contractId }, then: { contract: root.outcome.contract.contractId,
@@ -118,6 +144,7 @@ function rebuilt(doc, ports) {
     event: { id: root.event.eventId }, words: { intent: doc.closure?.[0]?.responsibility },
     slots: stepsIn(ports).map(p => ({ id: id + '-' + p.name, platform: p.platform })),
     operations: ports.map(p => ({ name: p.name, slot: id + '-' + p.name, binding: JSON.stringify(p.configuration) })),
+    invokes,
   });
 }
 
@@ -130,11 +157,12 @@ export function stepsOf(doc) {
   try { return storedText(rebuilt(doc, steps)) === storedText(doc) ? steps : null; } catch { return null; }
 }
 
-/** A published document with its steps revised: nothing else of it changes but the closure's digest of what it declares.
- * @param {any} doc @param {any[]} ports */
-export function revisedOf(doc, ports) {
+/** A published document with its steps revised, and the commands it invokes when they are given: nothing else of it changes
+ * but the closure's digest of what it declares.
+ * @param {any} doc @param {any[]} ports @param {any[]} [invokes] the rows, as `invokedOf` gives them */
+export function revisedOf(doc, ports, invokes) {
   if (!stepsOf(doc)) throw Error('HOST_CATALOG_DECLARATION_INVALID');
-  return rebuilt(doc, ports);
+  return rebuilt(doc, ports, invokes);
 }
 
 /** Parse only author-entered JSON. Target and contract identifiers never become JSON syntax.
@@ -152,7 +180,7 @@ export function authoredOf(form) {
   if (form.template === 'ports') {
     const ports = JSON.parse(form.ports || 'null');
     if (!common.meaning || !output) throw Error('HOST_CATALOG_BINDING_INVALID');
-    return { ...common, ports: stepsIn(ports) };
+    return { ...common, ports: stepsIn(ports), invokes: invokesIn(form.invokes) };
   }
   return { ...common, request: read('request'), answer: read('answer') };
 }

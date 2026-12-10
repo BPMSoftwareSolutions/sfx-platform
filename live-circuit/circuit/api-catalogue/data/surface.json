@@ -174,7 +174,8 @@
     "fixtures": "fixtures",
     "route": "route",
     "callers": "callers",
-    "steps": "steps"
+    "steps": "steps",
+    "invokes": "commands it invokes"
   },
   "lens": {
     "aria": "What is open",
@@ -504,6 +505,8 @@
       "note": "Revise its steps as JSON: each step’s name, platform and configuration, in order. Publish stores the command’s document with these steps and nothing else of it changed: its route, callers, contracts and fixtures stand. Activate serves it after verification.",
       "ports": "Ordered steps (JSON array)",
       "portsHint": "Each step has name, platform and configuration. The last step returns the response.",
+      "invokes": "Commands it invokes in another language (JSON array)",
+      "invokesHint": "The commands its steps run on another kernel, by id, such as [\"parse-node-syntax\"]. Each must be published. Leave blank for none.",
       "invalid": "Check the steps ({code}).",
       "ok": "Stage the steps"
     },
@@ -537,6 +540,8 @@
       "portsAbout": "Enter a purpose, a response contract and the ordered port bindings for one scenario. Each binding needs a name, a platform capability ID and its configuration.",
       "ports": "Ordered steps (JSON array)",
       "portsHint": "Each step has name, platform and configuration. The last step returns the response.",
+      "invokes": "Commands it invokes in another language (JSON array, optional)",
+      "invokesHint": "The commands its steps run on another kernel, by id. Each must be published. Leave blank for none.",
       "telemetry": "Telemetry name",
       "telemetryHint": "Defaults to the command ID",
       "domain": "Domain",

@@ -10,7 +10,7 @@
  */
 import { apply, clone, estateOf, fillAll, get, live, runOf, settle, stage } from '../../workbench/js/model.js';
 import { sha256 } from './sha256.js';
-import { documentOf as declarationOf, domainOf, storedText } from './declaration.js';
+import { documentOf as declarationOf, domainOf, invokedOf, storedText } from './declaration.js';
 
 /** A digest's first eight hex characters, as the record names a catalogue. @param {string | null | undefined} d */
 export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);
@@ -151,6 +151,7 @@ export function newCommandOf(D, v) {
     c.then.contract = a.output;
     c.providers = [];
     c.slots = a.ports.map((/** @type {any} */ p) => ({ id: v.id + '-' + p.name, platform: p.platform }));
+    c.invokes = invokedOf(a.invokes ?? [], (x) => D.active?.originals.get(x)?.document, v.id);
     c.operations = a.ports.map((/** @type {any} */ p) => ({
       name: p.name, slot: v.id + '-' + p.name, kind: p.configuration.expression ? 'transformation' : 'other',
       provider: null, calls: null, dispatch: false, language: 'plain', binding: JSON.stringify(p.configuration), digest: null,

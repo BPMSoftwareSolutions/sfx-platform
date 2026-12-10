@@ -2,7 +2,7 @@
 // The read is the basis of a publication. Neither the drawing, tab storage nor a
 // publisher receipt can supply a missing member of the active catalogue.
 import { sha256 } from './sha256.js';
-import { documentOf, operationOf, domainOf, storedText, revisedOf } from './declaration.js';
+import { documentOf, operationOf, domainOf, storedText, revisedOf, stepsOf, invokedOf } from './declaration.js';
 import { activeOf, findingsOf, genId } from './model.js';
 
 export const ACTIVE = '/workspace/host-catalog/active';
@@ -152,9 +152,12 @@ export function publicationOf(S, D) {
       return { input: f.input, expected: f.expected };
     });
     // Steps revised: the published document rebuilt with them, everything else of it as it stands.
-    const revising = edits.some((/** @type {any} */ e) => e.field === 'steps');
-    if (revising && (adding || !Array.isArray(cmd.steps))) throw Error('HOST_CATALOG_DECLARATION_INVALID');
-    capabilities.set(id, { document: revising ? revisedOf(prior.document, cmd.steps) : prior?.document ?? documentOf(circuit), fixtures: [...fixtures, ...appended] });
+    // Steps or what it invokes revised: the published document rebuilt with them, everything else of it as it stands.
+    const revising = edits.some((/** @type {any} */ e) => e.field === 'steps' || e.field === 'invokes');
+    const steps = cmd.steps ?? (revising && !adding ? stepsOf(prior.document) : null);
+    if (revising && (adding || !Array.isArray(steps))) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+    const invokes = Array.isArray(cmd.invokes) ? invokedOf(cmd.invokes, (x) => D.active?.originals.get(x)?.document, id) : undefined;
+    capabilities.set(id, { document: revising ? revisedOf(prior.document, steps, invokes) : prior?.document ?? documentOf(circuit), fixtures: [...fixtures, ...appended] });
     if (adding || edits.some((/** @type {any} */ e) => ['route', 'callers'].includes(e.field))) {
       const op = operationOf(cmd, operations[index], adding ? circuit.authored.routeInput : undefined);
       if (index >= 0) operations.splice(index, 1, ...(op ? [op] : []));
