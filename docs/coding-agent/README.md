@@ -711,6 +711,49 @@ Five of the scenes' open plays stay red until `read-declaration` and the destina
 
 ## Verification
 
+### Authoring: the estate's store and author-capability, 2026-12-10
+
+Both were made from the API catalogue's Consumers view (platform `b3e4af1`, `b95b0e5`).
+
+- **`store-declaration`**, the estate's one persistence contract. Make opened
+  [store-declaration.sql](store-declaration/store-declaration.sql) in the SQL view, and Execute ran it on staging's estate
+  (run `9f920133`). It created `model.declaration_document` and `model.store_declaration`, and its read-back found both,
+  executable by the reader's principal. The procedure answers STORED, UNCHANGED or STALE_DIGEST. Each generation keeps
+  its place, so a declaration that returns to an earlier document is stored again, and the check and the store are one
+  unit. No grant is made to another principal.
+- **`author-capability`** ([form.mjs](author-capability/form.mjs)), a run-only command (`POST /runs`) in six steps:
+  - compile: the declaration read for its id, intent, what it is given, what it answers, and one platform port or
+    steps in the catalogue's step form;
+  - compose: a `sidefx-capability-authority.v1` document with its contracts, scenario, operations and bindings;
+  - digest: sha256 over the document's canonical JSON, minted in SEJ;
+  - complete: a declaration that misses anything answers INCOMPLETE with what it misses, before anything is stored;
+  - store: [store.sql](author-capability/store.sql) through `sql-database-reader`, then read back by its digest;
+  - answer: AUTHORED, UNCHANGED or STALE_DIGEST, with the digest and the one it follows.
+
+  Nothing in it calls an estate writer. Its two fixtures are the design's, and each declaration names only an id, so
+  each is refused by value as INCOMPLETE: activation stores nothing. The design's replay still shows them ending AUTHORED.
+
+Before publishing:
+- the chain ran in the SDA Python evaluator, with its store answered by the same SQL in a throwaway LocalDB database;
+- the steps were those in the captured publish request, byte for byte;
+- it covered INCOMPLETE, AUTHORED, UNCHANGED, STALE_DIGEST and AUTHORED-after-a-change;
+- the Node evaluator minted the same digest for the writer (`sha256:9556e15a…`).
+
+Live, from the desktop app built from this checkout:
+- `author-capability` was published and activated as 51@c49b43e5 (runs `81926c4b`, `81c71dd9`), with both fixtures
+  passing.
+- Author it on `sql-database-writer` (run `0c3b0ea7`) stored the declaration, then was refused
+  AUTHORED_READBACK_DIFFERS. The kernel's invocation answers `{executionTarget, disposition, result}` only, so the
+  answer step compared the stored text against nothing. The local check had built the step's input as everything
+  before plus the result; it now builds the kernel's envelope, and refuses a changed text.
+- The answer step now holds the stored text to the digest it was stored under. It was revised from the page as
+  53@710cc5c8 (runs `fde4a3d2`, `af977138`).
+- Author it again (run `5a68e763`) answered UNCHANGED at `sha256:9556e15a…`, the digest the local evaluators mint. The
+  page drew the declaration as stored by the estate.
+
+Still open: the writer stays drawn open, since the estate's catalogue does not list a stored declaration and the
+runtime kernel cannot load it ([the request](../request-coding-agent-backends-2026-12-08.md)).
+
 ### Pinned lines open onto their declarations, 2026-12-10
 
 This ran on catalogue generation 44@96f3e789, which serves `read-declaration` (generation 42) and `send-agent-message`
