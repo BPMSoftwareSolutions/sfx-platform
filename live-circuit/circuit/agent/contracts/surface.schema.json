@@ -438,6 +438,7 @@
     "filling",
     "refused",
     "maintain",
+    "explore",
     "full",
     "fit",
     "again"
@@ -457,6 +458,7 @@
     "refused": {
      "$ref": "#/$defs/words"
     },
+    "explore": { "$ref": "#/$defs/words" },
     "maintain": {
      "$ref": "#/$defs/words"
     },

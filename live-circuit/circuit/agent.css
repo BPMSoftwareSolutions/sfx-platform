@@ -366,7 +366,9 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .ca-circuit.wb-surface{height:auto;max-height:min(72vh,760px);overflow:auto;margin:8px 0 2px;border:1px solid var(--line);border-radius:12px}
 .ca-circuit.wb-surface svg.estate{display:block;width:100%;height:auto}
 .ca-circuit.wb-surface.is-full svg.estate{width:auto;max-width:none}
-.ca-circuit .chip{cursor:pointer}
+.ca-circuit .chip,.ca-circuit .chip-explore{cursor:pointer}
+.ca-circuit .chip-explore:is(:hover,:focus-visible) text{text-decoration:underline}
+.ca-circuit .chip-explore:focus-visible rect{stroke:var(--blue);stroke-width:2}
 .ca-circuit-to{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:2px 0 0}
 /* An attached file's circuit, as Maintenance's engine lays it out and draws it, in Maintenance's styles on its own surface. A circuit is
    never faded: a selected part is marked by its own light and the run's lights by theirs, and every other part stays at full strength. */

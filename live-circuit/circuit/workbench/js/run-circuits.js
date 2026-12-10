@@ -20,6 +20,7 @@
  *   the run matched it (estate.js).
  */
 import { runRead, circuitRead } from './reads.js';
+import { runExecutions } from '../../nested-execution.js';
 import { capabilitiesOf, recordsOf, timelineOf } from '../../experience-timeline.js';
 import { inlineGraph, graphsRead } from '../../observe-panel.js';
 import { circuitOf } from './circuit-of.js';
@@ -113,9 +114,9 @@ async function liveRead(read, runId, events, cache, working) {
 
 /**
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any} W
- * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean }} [o]
+ * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, explore?: string, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean }} [o]
  */
-export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, wait = true } = {}) {
+export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, explore = '', wait = true } = {}) {
   const r = events ? await liveRead(read, runId, events, cache, working) : await runRead(read, runId);
   const built = /** @type {any} */ (r.built);
   if (!built || built.refused) {
@@ -131,11 +132,24 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   const reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
   if (!reached.length) { if (events) return null; throw Object.assign(new Error(`run ${runId.slice(0, 8)} reached no capability`), { status: 422 }); }
   const run = runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') });
+  // A chip can represent repeated calls. Link the execution whose outcome the chip displays.
+  const calls = explore ? new Map(runExecutions(built.run).map(x => [x.key, x.invocation])) : null;
+  const explorerLink = (/** @type {any} */ execution) => {
+    const root = built.roots.get(execution.key), child = execution.parent != null;
+    if (child && !root) return null;
+    const fact = calls?.get(root);
+    const namespace = fact?.namespaceId ?? (child ? null : r.run?.capability?.namespace);
+    const query = new URLSearchParams({ run: runId, capability: execution.cap });
+    if (namespace) query.set('namespace', namespace);
+    if (fact?.scenarioId) query.set('scenario', fact.scenarioId);
+    if (child) query.set('child', root);
+    return { href: '/circuit/explorer?' + query, label: explore };
+  };
   // The run lit by every circuit read so far; a chip whose circuit is still being read says it is not read yet.
   const draw = () => {
     const circuits = Object.fromEntries(reached.filter((c) => cache.circuits[c.capability]).map((c) => [c.capability, cache.circuits[c.capability]]));
     const result = resultOf(T, Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working });
-    const D = { ...W, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
+    const D = { ...W, explorerLink: explore ? explorerLink : null, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
     const d = drawEstate({ E: { circuits, roles: [] }, history: { estate: result } }, D);
     const out = { svg: d.svg, w: d.w, h: d.h, short: run.short, reached: reached.map((/** @type {any} */ c) => c.capability),
       pending: [...cache.pending].filter(id => seen.has(id)), refused: Object.fromEntries([...cache.refused].filter(([id]) => seen.has(id))),

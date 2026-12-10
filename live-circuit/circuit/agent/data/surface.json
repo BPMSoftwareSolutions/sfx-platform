@@ -121,6 +121,7 @@
   "filling": "Reading {n} more of its circuits…",
   "refused": "Run {run} could not be drawn: {code}",
   "maintain": "Open in Maintenance",
+  "explore": "Explorer \u2197",
   "full": "Full size",
   "fit": "Fit to the conversation",
   "again": "Read again"
