@@ -12,7 +12,7 @@
   ],
   "timeField": "admitted",
   "suggestField": "capability",
-  "digestRuns": "SELECT run_id FROM evidence.run_completion WHERE material_digest = CONVERT(binary(32), @digest, 2) UNION ALL SELECT run_id FROM evidence.run_trace_chunk WHERE content_digest = CONVERT(binary(32), @digest, 2)",
+  "digestRuns": "SELECT run_id COLLATE DATABASE_DEFAULT FROM evidence.run_completion WHERE material_digest = CONVERT(binary(32), @digest, 2) UNION ALL SELECT run_id COLLATE DATABASE_DEFAULT FROM evidence.run_trace_chunk WHERE content_digest = CONVERT(binary(32), @digest, 2)",
   "grains": {
     "runs": {
       "word": "Runs",
@@ -184,14 +184,13 @@
           "  FROM evidence.run AS r",
           "  JOIN [identity].principal AS p ON p.principal_id = r.principal_id",
           "  LEFT JOIN evidence.run_completion AS c ON c.run_id = r.run_id",
-          " OUTER APPLY (SELECT SUM(k.record_count) AS records, MAX(k.received_at) AS last_received, COUNT(*) AS chunks",
-          "                FROM evidence.run_trace_chunk AS k WHERE k.run_id = r.run_id) AS t",
           " CROSS APPLY (SELECT CASE WHEN c.run_id IS NOT NULL THEN JSON_VALUE(c.run_json, '$.state')",
-          "                          WHEN COALESCE(t.records, 0) <= 1 AND r.admitted_at < DATEADD(MINUTE, -10, @now) THEN N'never'",
-          "                          WHEN t.last_received < DATEADD(MINUTE, -10, @now) THEN N'incomplete'",
-          "                          ELSE N'active' END AS state,",
-          "                     CASE WHEN c.run_id IS NOT NULL AND t.chunks = 0 THEN N'archived'",
-          "                          WHEN EXISTS (SELECT 1 FROM evidence.run_capture_issue i WHERE i.run_id = r.run_id) THEN N'gaps'",
+          "                          ELSE (SELECT TOP (1) CASE WHEN COALESCE(SUM(k.record_count), 0) <= 1 AND r.admitted_at < DATEADD(MINUTE, -10, @now) THEN N'never'",
+          "                                                    WHEN MAX(k.received_at) < DATEADD(MINUTE, -10, @now) THEN N'incomplete'",
+          "                                                    ELSE N'active' END",
+          "                                  FROM evidence.run_trace_chunk AS k WHERE k.run_id = r.run_id) END AS state,",
+          "                     CASE WHEN c.run_id IS NOT NULL AND (SELECT TOP (1) 1 FROM evidence.run_trace_chunk AS k WHERE k.run_id = r.run_id) IS NULL THEN N'archived'",
+          "                          WHEN (SELECT TOP (1) 1 FROM evidence.run_capture_issue AS i WHERE i.run_id = r.run_id) IS NOT NULL THEN N'gaps'",
           "                          WHEN c.trace_complete = 1 THEN N'whole' ELSE N'arriving' END AS evidence,",
           "                     DATEDIFF_BIG(MILLISECOND, r.admitted_at, TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.endedAt'))) AS elapsed_ms) AS x"
         ],
@@ -199,7 +198,7 @@
         "times": {
           "started": "TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.startedAt'))",
           "ended": "TRY_CONVERT(datetimeoffset(7), JSON_VALUE(c.run_json, '$.endedAt'))",
-          "observed": "t.last_received",
+          "observed": "(SELECT TOP (1) MAX(k.received_at) FROM evidence.run_trace_chunk AS k WHERE k.run_id = r.run_id)",
           "persisted": "c.completed_at"
         },
         "text": [
@@ -519,7 +518,7 @@
           "SELECT k.event_at, k.run_id, k.cursor_id, r.capability_id AS in_run_of, k.capability_id, k.invoking_cell_id,",
           "       CASE WHEN r.run_id IS NULL THEN 0 ELSE 1 END AS run_row",
           "  FROM evidence.run_call_chain_call AS k",
-          "  LEFT JOIN evidence.run AS r ON r.run_id = k.run_id"
+          "  LEFT JOIN evidence.run AS r ON r.run_id = k.run_id COLLATE Latin1_General_100_BIN2"
         ],
         "mine": "r.principal_id = @me",
         "text": [

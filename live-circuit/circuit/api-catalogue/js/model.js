@@ -237,7 +237,7 @@ export function publish(S, D) {
   const commands = E.commands.map((/** @type {any} */ c) => ({ ...c, document: documentOf(E, c, changed) }));
   const follows = activeOf(S);
   const n = Math.max(...S.gens.map((/** @type {any} */ g) => g.generation)) + 1;
-  // The foundations staged go with it where the publisher carries them; elsewhere they stay staged (foundationsCarried).
+  // Only the retained design replay models separate additions.
   const carried = foundationsCarried(D), found = carried ? S.found : [];
   const foundations = [...follows.foundations, ...found.filter((/** @type {string} */ id) => !follows.foundations.includes(id))];
   const manifest = { contractId: D.kinds.manifest, generation: n, follows: follows.digest, capabilities: commands.map((/** @type {any} */ c) => ({ capabilityId: c.id, documentDigest: c.document.digest })), foundations: foundations.map((id) => ({ id, digest: foundationDigestOf(foundationOf(D, id)) })) };
@@ -297,14 +297,11 @@ export function activate(S, D, id) {
 /** The last receipt a generation's publication, activation or rollback answered. @param {any} S @param {string} id */
 export const receiptOf = (S, id) => [...S.receipts].reverse().find((/** @type {any} */ r) => r.gen === id) ?? null;
 
-/**
- * Does the publisher carry foundations? On the live catalogue, only once the active manifest has a foundations member (sfx-api, the request
- * of 2026-12-08, 7); until then they wait in Changes and Publish publishes the commands alone. @param {any} D
- */
-export const foundationsCarried = (D) => !D.liveCatalogue || (!!D.active?.manifest && 'foundations' in D.active.manifest);
-
-/** How many staged changes Publish would publish: the commands' changes, and the foundations staged where they are carried. @param {any} S @param {any} D */
-export const publishableOf = (S, D) => S.changes.length + (foundationsCarried(D) ? S.found.length : 0);
+/** Only the retained design replay stages separate additions. Live changes are declarations.
+ * @param {any} D */
+export const foundationsCarried = (D) => !D.liveCatalogue;
+/** @param {any} S @param {any} D */
+export const publishableOf = (S, D) => S.changes.length + (D.liveCatalogue ? 0 : S.found.length);
 
 /** A foundation's digest, as a manifest names it: the SHA-256 of its addition. @param {any} m */
 export const foundationDigestOf = (m) => `sha256:${sha256(JSON.stringify(m?.addition ?? null))}`;

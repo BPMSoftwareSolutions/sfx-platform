@@ -64,7 +64,7 @@ bar, rail or theme of its own.
 | Page | Address query | Change set |
 | --- | --- | --- |
 | Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
-| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']`, which also holds the staged foundations (`found`); its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
+| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']` for command drafts; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
 
 ## Implementation boundaries
 
@@ -93,9 +93,11 @@ bar, rail or theme of its own.
        change set has no field for, stay, saying why.
    - **The API catalogue:** Publish, Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
-     - Publish's foundations: once the active manifest has a `foundations` member, Publish sends the staged foundations beside the
-       commands, each with its ID, contract, addition, fixtures and digest, and checks the receipt against them. Until then they wait in
-       Changes, saying the publisher does not publish foundations yet, and Publish publishes the commands alone.
+     - In Consumers, a shared behavior opens its command declarations. Publish carries the commands and fixtures.
+       The active digest and its successful activation receipt identify the observed answers. A scene fixture may
+       map to a complete wire fixture through `observation`. Otherwise it checks the first command with the scene
+       input and an exact `{outcome}` answer. Keep the requirement open until all commands are active and every
+       example matches. Old saved additions are ignored when restoring command drafts.
      - *Author it*, on a consumer's authored need, admits `author-capability` with `{ declaration, expectedDigest: null }` whole at the
        input's root, folds its answer in, and reads the estate's catalogue again. While `author-capability` is not served it is *Not
        available yet*.
@@ -171,7 +173,7 @@ bar, rail or theme of its own.
 | The API catalogue's engineering | each area's reads (`kinds.json` `areas.*.reads`), routes from `data/commands.json`, through `/workspace/engineering/...`, one at a time behind the catalogue; the estate's record every page by its cursor; an object read whole when it is opened | `api-catalogue/js/engineering-of.js` |
 | The estimate | `read-gcp-platform`, which Google Cloud reads already; then `read-gcp-sku-prices` once, when the estimate opens, once the active generation serves `scale.json` `bill.reads.capability` (`estimate-gcp-cost`), with the platform's region, the bill's currency and each service its prices name. Every choice is computed in the page and admits nothing | `api-catalogue/js/bill.js`, drawn by `js/estimate-draw.js`; the prices by `engineering-of.js` `pricesOf` |
 | A consumer's view | nothing more: the active catalogue, the databases' inventories and the estate's catalogue (`GET /sfx/v1/circuits`), already read. A need whose read has not answered is *Not read yet* | `api-catalogue/js/consumer.js`, with `data/consumers/<id>.json` |
-| A generation's foundations | the active manifest's `foundations`, and each kernel's observation from `verify-capability-evolution`'s newest receipt | `api-catalogue/js/model.js`, `js/host-of.js` |
+| Shared behavior in Consumers | active commands and matching fixture observations from the activation receipt | `api-catalogue/js/publication.js`, `js/consumer.js` |
 | The SQL view | the same reads: each database's inventory for Object Explorer, drawn as its absence until it answers; an object's source read whole when it is clicked | `engineering-of.js`; its state is `api-catalogue/js/sql.js`, drawn by `js/sql-draw.js`, with the editor's text in `js/sql-text.js` and the grid in `js/sql-grid.js` |
 
 ## Tests

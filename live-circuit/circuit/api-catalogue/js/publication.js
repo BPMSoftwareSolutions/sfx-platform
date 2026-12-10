@@ -3,7 +3,7 @@
 // publisher receipt can supply a missing member of the active catalogue.
 import { sha256 } from './sha256.js';
 import { documentOf, operationOf, domainOf, storedText, revisedOf, stepsOf, invokedOf } from './declaration.js';
-import { activeOf, findingsOf, foundationDigestOf, foundationOf, foundationsCarried, genId } from './model.js';
+import { activeOf, findingsOf, genId } from './model.js';
 
 export const ACTIVE = '/workspace/host-catalog/active';
 const object = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -76,9 +76,46 @@ export function activeRead(answer, at) {
   return { manifest, catalogDigest, originals, circuits, commands };
 }
 
+/** JSON object order is immaterial to a fixture. Array order and value types are significant.
+ * @param {any} a @param {any} b @returns {boolean} */
+export function sameValue(a, b) {
+  if (a === b) return true;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((v, i) => sameValue(v, b[i]));
+  return object(a) && object(b) && Object.keys(a).length === Object.keys(b).length
+    && Object.keys(a).every(k => Object.hasOwn(b, k) && sameValue(a[k], b[k]));
+}
+
+/** Join the active declaration's inputs to observed answers by the publisher's one-based
+ * ordinal across the generation. Never infer a pass from publication or an expected answer.
+ * @param {any} source @param {any[]} receipts */
+export function activationEvidence(source, receipts) {
+  const { manifest, catalogDigest } = source;
+  const record = receipts.find(({ runId, output: r }) => r?.contractId === 'host-catalog-receipt.v1'
+    && r.operation === 'activate' && r.status === 'ACTIVATED' && r.runId === runId && runId
+    && r.candidateDigest === catalogDigest && r.generation === manifest.generation
+    && Array.isArray(r.failures) && !r.failures.length && Array.isArray(r.fixtures));
+  if (!record) return null;
+  const { runId, output } = record, revision = `${manifest.generation}@${catalogDigest}`;
+  const byOrdinal = new Map();
+  for (const f of output.fixtures) {
+    if (!Number.isSafeInteger(f?.fixtureOrdinal) || byOrdinal.has(f.fixtureOrdinal)) return null;
+    byOrdinal.set(f.fixtureOrdinal, f);
+  }
+  let ordinal = 0;
+  const passed = [];
+  for (const c of manifest.capabilities) for (const fixture of c.fixtures) {
+    const f = byOrdinal.get(++ordinal);
+    if (f?.runId === runId && f.authorityRevision === revision && f.capabilityId === c.capabilityId
+        && f.passed === true && f.failure === null && sameValue(f.outcome, fixture.expected)) {
+      passed.push({ command: c.capabilityId, input: fixture.input, outcome: f.outcome, ordinal });
+    }
+  }
+  return { catalogDigest, runId, passed };
+}
+
 /** The active read can name a generation before its publication receipt has loaded.
- * @param {any} catalogue @param {any} source */
-export function withActive(catalogue, source) {
+ * @param {any} catalogue @param {any} source @param {any[]} receipts */
+export function withActive(catalogue, source, receipts = []) {
   if (!source) return catalogue;
   const { catalogDigest, manifest, commands } = source;
   const generations = catalogue.generations.map((/** @type {any} */ g) => g.state === 'active' ? { ...g, state: 'past' } : { ...g });
@@ -95,22 +132,22 @@ export function withActive(catalogue, source) {
   delete unread['/generations'];
   unread['/commands/since'] = 'not-read-yet';
   if (!catalogue.governed) unread['/commands/governed'] = 'not-read-yet';
-  return { ...catalogue, generations, unread, commands: commands.map((/** @type {any} */ c) => ({ ...c, governed: catalogue.governed?.capabilities.includes(c.id) ?? null })) };
+  return { ...catalogue, generations, unread, activation: activationEvidence(source, receipts), commands: commands.map((/** @type {any} */ c) => ({ ...c, governed: catalogue.governed?.capabilities.includes(c.id) ?? null })) };
 }
 
 /** Only staged edits belong in tab storage. The active documents stay in memory.
  * @param {any} S */
 export function savedChanges(S) {
-  if (!S.changes.length && !S.found?.length) return null;
+  if (!S.changes.length) return null;
   const changed = new Set(S.changes.map((/** @type {any} */ ch) => ch.cap));
   const commands = S.E.commands.filter((/** @type {any} */ c) => changed.has(c.id));
   const circuits = Object.fromEntries(commands.filter((/** @type {any} */ c) => c._state === 'added').map((/** @type {any} */ c) => [c.id, S.E.circuits[c.id]]));
-  return { changes: S.changes, commands, circuits, basis: S.basis, found: S.found ?? [] };
+  return { changes: S.changes, commands, circuits, basis: S.basis };
 }
 
 /** @param {any} S @param {any} saved */
 export function restoreChanges(S, saved) {
-  if (!saved?.changes?.length && !saved?.found?.length) return S;
+  if (!saved?.changes?.length) return S;
   const changed = new Set(saved.changes.map((/** @type {any} */ ch) => ch.cap));
   const staged = new Map(saved.commands.filter((/** @type {any} */ c) => changed.has(c.id)).map((/** @type {any} */ c) => [c.id, c]));
   const commands = S.E.commands.map((/** @type {any} */ c) => {
@@ -118,16 +155,14 @@ export function restoreChanges(S, saved) {
     staged.delete(c.id);
     return replacement ?? c;
   });
-  return { ...S, changes: saved.changes, basis: saved.basis ?? null, found: saved.found ?? S.found ?? [],
+  return { ...S, changes: saved.changes, basis: saved.basis ?? null, found: [],
     E: { ...S.E, commands: [...commands, ...staged.values()], circuits: { ...S.E.circuits, ...saved.circuits } } };
 }
 
 /** @param {any} S @param {any} D */
 export function publicationOf(S, D) {
   const source = D.active;
-  // The foundations staged go with the commands only where the active manifest carries foundations; otherwise they stay staged.
-  const found = source && foundationsCarried(D) ? S.found ?? [] : [];
-  if (!source || !(S.changes.length || found.length)) throw Error(D.readFailure ?? 'HOST_CATALOG_INCOMPLETE');
+  if (!source || !S.changes.length) throw Error(D.readFailure ?? 'HOST_CATALOG_INCOMPLETE');
   if (source.catalogDigest !== activeOf(S)?.digest || (S.basis && S.basis !== source.catalogDigest)) throw Error('HOST_CATALOG_CHANGED');
   const changed = new Set(S.changes.map((/** @type {any} */ ch) => ch.cap));
   const refusal = findingsOf(S.E, D).find(f => f.rule.refuses && changed.has(f.key));
@@ -170,30 +205,21 @@ export function publicationOf(S, D) {
     if (operations.slice(0, i).some(other => other.operationId === op.operationId || (other.method === op.method
       && Object.keys(other.segments).length === parts.length && parts.every((p, j) => object(p) || object(other.segments[j]) || p === other.segments[j])))) throw Error('HOST_CATALOG_ROUTE_CONFLICT');
   }
-  // Where the publisher carries foundations a publication always names them, an empty list when none is staged.
-  const foundations = found.map((/** @type {string} */ id) => { const m = foundationOf(D, id); if (!m) throw Error('HOST_CATALOG_CHANGED'); return { id, contract: m.contract, addition: m.addition, fixtures: m.fixtures, digest: foundationDigestOf(m) }; });
-  return { operation: 'publish', previousCatalogDigest: source.catalogDigest, capabilities: [...capabilities.values()], operations, ...(foundationsCarried(D) ? { foundations } : {}) };
+  return { operation: 'publish', previousCatalogDigest: source.catalogDigest, capabilities: [...capabilities.values()], operations };
 }
 
-/**
- * Whether a receipt is the publication's: its documents written, and the candidate the manifest the page expects, which names the foundations
- * the generation publishes (the active manifest's, each one staged again at its new digest, then those staged new) where the publication
- * carries foundations, each by its ID and its digest.
- * @param {any} receipt @param {any} payload @param {string} runId @param {{ id: string, digest: string }[]} [prior] the active manifest's foundations
+/** Match the submitted commands, routes, document writes and pointer.
+ * @param {any} receipt @param {any} payload @param {string} runId
  */
-export function published(receipt, payload, runId, prior = []) {
+export function published(receipt, payload, runId) {
   if (!Array.isArray(receipt?.writes) || !Array.isArray(payload?.capabilities)) return false;
   const digest = (/** @type {any} */ value) => 'sha256:' + sha256(storedText(value));
   const capabilities = payload.capabilities.map((/** @type {any} */ item) => ({
     capabilityId: item.document.capabilityId, namespaceId: item.document.namespaceId, documentDigest: digest(item.document), fixtures: item.fixtures,
   }));
-  const staged = new Map((payload.foundations ?? []).map((/** @type {any} */ f) => [f.id, f.digest]));
-  const named = payload.foundations ? [...prior.map((f) => ({ id: f.id, digest: staged.get(f.id) ?? f.digest })),
-    ...[...staged].filter(([id]) => !prior.some((f) => f.id === id)).map(([id, d]) => ({ id, digest: d }))] : null;
-  const expected = digest({ contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations, ...(named ? { foundations: named } : {}) });
+  const expected = digest({ contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations });
   const writes = [...capabilities.map((/** @type {any} */ e) => e.documentDigest), expected];
-  const founded = !payload.foundations?.length || (Array.isArray(receipt.foundations) && payload.foundations.every((/** @type {any} */ f) => receipt.foundations.some((/** @type {any} */ r) => r?.id === f.id && r?.digest === f.digest)));
-  return founded && receipt.candidateDigest === expected && receipt.writes.length === writes.length
+  return receipt.candidateDigest === expected && receipt.writes.length === writes.length
     && receipt.writes.every((/** @type {any} */ w, /** @type {number} */ i) => w?.operation === 'write-document' && ['WRITTEN', 'EXISTING'].includes(w.status) && w.digest === writes[i])
     && Number.isSafeInteger(receipt.pointerGenerationBefore) && receipt.pointerGenerationBefore === receipt.pointerGenerationAfter && receipt?.contractId === 'host-catalog-receipt.v1' && receipt.operation === 'publish' && receipt.status === 'PUBLISHED'
     && receipt.runId === runId && Array.isArray(receipt.failures) && !receipt.failures.length && receipt.previousCatalogDigest === payload.previousCatalogDigest

@@ -46,8 +46,9 @@ The seven still missing are `author-capability`, `search-catalogue`, `verify`, `
 `read-repository-into-circuits`, `run-application-on-examples` and `propose-repository-change`.
 Run Analysis also needs `read-run-claim`. Every case relies on `agent-turns`. Check checkpoint behavior
 through the declared turn commands, the identity database's retained state and witnessed stop, resume,
-steer and queue results. The lack of a separate manifest entry cannot decide readiness. The Consumers
-status calculation still looks for that entry and needs to follow the declarations that provide the behavior.
+steer and queue results. The lack of a separate manifest entry cannot decide readiness. Consumers opens the
+commands behind each behavior and checks the required examples against the active generation’s activation receipt.
+An unmatched example stays open. Operational acceptance still requires the retained turn and state evidence.
 Both the API host and SDA kernel remain stable. Complete the work through catalogue and estate declarations.
 
 **Local verification.** All 314 tests across the agent, shell and parity, Maintenance, API catalogue and

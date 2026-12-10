@@ -2173,6 +2173,12 @@
       "from": "from {at}",
       "made": "Adding it stages the command with its {n} {n|fixture|fixtures}. Publishing the changes and activating them serves it.",
       "foundation": {
+        "matched": "Observed",
+        "pending": "Awaiting evidence",
+        "declare": "Open a command below to revise its declaration or make it. Publish and activate the command with fixtures that exercise this behavior.",
+        "coverage": "{passed} of {total} required results matched the active declarations and activation receipt.",
+        "unverified": "No matching activation evidence has been read for this generation.",
+        "observed": "Activation run {run}",
         "title": "{word}: an addition to {contract}",
         "note": "Staged as an addition to the contract the catalogue publishes. Publishing puts it in the next generation with its fixtures; activating that generation runs every fixture under it, and every command it holds still has to compile.",
         "addition": "The addition",
@@ -2217,10 +2223,7 @@
     "changes": {
       "word": "Foundations",
       "glyph": "basis",
-      "row": "An addition to {contract}",
-      "waiting": "Waiting: the publisher does not publish foundations yet",
-      "alone": "The publisher does not publish foundations yet, so a change set of foundations alone cannot be published.",
-      "held": "Publish publishes the commands. The foundations stay staged: the publisher does not publish foundations yet."
+      "row": "An addition to {contract}"
     },
     "toasts": {
       "made": "{id} added with its {n} {n|fixture|fixtures}. Waiting to be published: {staged}",

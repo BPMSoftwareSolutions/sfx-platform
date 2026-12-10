@@ -416,15 +416,21 @@ SET @shown = CONCAT(@head, @nl, @nl, @shown);
 DECLARE @decl nvarchar(max) = (SELECT STRING_AGG(CAST(N'DECLARE ' + name + N' ' + typ + N' = (SELECT value FROM OPENJSON(@x_pj) WHERE [key] = N''' + name + N''');' AS nvarchar(max)), @nl)
                                       WITHIN GROUP (ORDER BY n) FROM @p);
 DECLARE @wholeOr1 nvarchar(max) = COALESCE(@whole, N'1 = 1');
--- The batch that runs it: the page into a table, in order, with the keys a continuation carries; then the count, the rows before the page and
--- the runs it names; then the groups, the chart's days and the suggestions, each over the same population.
+-- The batch that runs it: the page's unique keys first, in order, from what the order and the filters read alone; then the page's columns
+-- for those keys only, with the keys a continuation carries, so no row outside the page is drawn. Then the count, the rows before the page
+-- and the runs it names; then the groups, the chart's days and the suggestions, each over the same population.
+DECLARE @uSel nvarchar(max) = (SELECT STRING_AGG(CAST(c.expr + N' AS [~u' + CONVERT(nvarchar(12), CONVERT(int, u.[key])) + N']' AS nvarchar(max)), N', ')
+                                      WITHIN GROUP (ORDER BY CONVERT(int, u.[key])) FROM OPENJSON(@unique) AS u JOIN @c AS c ON c.id = u.value);
+DECLARE @uOn nvarchar(max) = (SELECT STRING_AGG(CAST(N'[~q].[~u' + CONVERT(nvarchar(12), CONVERT(int, u.[key])) + N'] = ' + c.expr AS nvarchar(max)), N' AND ')
+                                     WITHIN GROUP (ORDER BY CONVERT(int, u.[key])) FROM OPENJSON(@unique) AS u JOIN @c AS c ON c.id = u.value);
 DECLARE @x nvarchar(max) = CONCAT(@decl, @nl,
+  N'SELECT ', @uSel, N', ROW_NUMBER() OVER (ORDER BY ', @order, N') AS [~n]', @nl, N'  INTO #keys', @nl, @from, @pageWhere, @nl, N' ORDER BY ', @order, @nl,
+  N'OFFSET 0 ROWS FETCH NEXT @take ROWS ONLY;', @nl,
+  N'SET @x_loaded = @@ROWCOUNT;', @nl,
   N'SELECT ', @cols,
   (SELECT STRING_AGG(CAST(@nl + N'     , ' + CASE WHEN kind = N'time' THEN N'CONVERT(nvarchar(27), CAST(SWITCHOFFSET(' + expr + N', ''+00:00'') AS datetime2(7)), 126) + N''Z''' ELSE expr END
                           + N' AS [~k' + CONVERT(nvarchar(12), n) + N']' AS nvarchar(max)), N'') WITHIN GROUP (ORDER BY n) FROM @k2),
-  @nl, N'     , ROW_NUMBER() OVER (ORDER BY ', @order, N') AS [~n]', @nl, N'  INTO #page', @nl, @from, @pageWhere, @nl, N' ORDER BY ', @order, @nl,
-  N'OFFSET 0 ROWS FETCH NEXT @take ROWS ONLY;', @nl,
-  N'SET @x_loaded = @@ROWCOUNT;', @nl,
+  @nl, N'     , [~q].[~n]', @nl, N'  INTO #page', @nl, @from, @nl, N'  JOIN #keys AS [~q] ON ', @uOn, N';', @nl,
   N'SET @x_rows = (SELECT [key]', (SELECT STRING_AGG(CAST(N', ' + QUOTENAME(id) AS nvarchar(max)), N'') WITHIN GROUP (ORDER BY ord) FROM @c), N' FROM #page ORDER BY [~n] FOR JSON PATH, INCLUDE_NULL_VALUES);', @nl,
   N'SET @x_cont = (SELECT ', (SELECT STRING_AGG(CAST(N'[~k' + CONVERT(nvarchar(12), n) + N'] AS ' + QUOTENAME(field) AS nvarchar(max)), N', ') WITHIN GROUP (ORDER BY n) FROM @k2),
   N', [key] FROM #page WHERE [~n] = @x_loaded FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES);', @nl,
@@ -438,13 +444,15 @@ DECLARE @x nvarchar(max) = CONCAT(@decl, @nl,
   N'                 WHERE ', @wholeOr1, N') AS z) AS y', @nl,
   CASE WHEN @groupBy = N'day' THEN N' WHERE k IS NOT NULL' ELSE N'' END,
   N' GROUP BY k ORDER BY COUNT_BIG(*) DESC, k FOR JSON PATH, INCLUDE_NULL_VALUES);', @nl) END,
+  -- The chart's days read only the rows inside its days on the zone's clock; the rest is the count less them, one row with no date.
   CASE WHEN @chart IS NULL THEN N'' ELSE CONCAT(
-  N'SET @x_days = (SELECT d AS [date], s AS [state], COUNT_BIG(*) AS [count]', @nl,
-  N'  FROM (SELECT CASE WHEN z.dd BETWEEN @x_d0 AND @x_d1 AND z.st IS NOT NULL THEN CONVERT(nvarchar(10), z.dd, 23) END AS d,', @nl,
-  N'               CASE WHEN z.dd BETWEEN @x_d0 AND @x_d1 AND z.st IS NOT NULL THEN z.st END AS s', @nl,
-  N'          FROM (SELECT CAST(', @atX, N' AT TIME ZONE @x_zone AS date) AS dd, ', COALESCE(@stateX, N'NULL'), N' AS st', @nl, @from, @nl,
-  N'                 WHERE ', @wholeOr1, N') AS z) AS y', @nl,
-  N' GROUP BY d, s ORDER BY CASE WHEN d IS NULL THEN 1 ELSE 0 END, s, d FOR JSON PATH, INCLUDE_NULL_VALUES);', @nl) END,
+  N'SELECT CONVERT(nvarchar(10), z.dd, 23) AS d, z.st AS s, COUNT_BIG(*) AS n INTO #days', @nl,
+  N'  FROM (SELECT CAST(', @atX, N' AT TIME ZONE @x_zone AS date) AS dd, ', COALESCE(@stateX, N'NULL'), N' AS st', @nl, @from, @nl,
+  N'         WHERE ', @wholeOr1, N' AND ', @atX, N' >= @x_t0 AND ', @atX, N' < @x_t1) AS z', @nl,
+  N' WHERE z.st IS NOT NULL AND z.dd BETWEEN @x_d0 AND @x_d1 GROUP BY z.dd, z.st;', @nl,
+  N'SET @x_days = (SELECT d AS [date], s AS [state], n AS [count]', @nl,
+  N'  FROM (SELECT d, s, n FROM #days UNION ALL SELECT NULL, NULL, @x_matched - (SELECT COALESCE(SUM(n), 0) FROM #days)) AS y', @nl,
+  N' WHERE n > 0 ORDER BY CASE WHEN d IS NULL THEN 1 ELSE 0 END, s, d FOR JSON PATH, INCLUDE_NULL_VALUES);', @nl) END,
   CASE WHEN @sX IS NULL THEN N'' ELSE CONCAT(
   N'SELECT v, n, CASE WHEN LOWER(v) LIKE @x_s1 THEN 1 ELSE 0 END AS st INTO #sug', @nl,
   N'  FROM (SELECT ', @sX, N' AS v, COUNT_BIG(*) AS n', @nl, @from, @nl,
@@ -457,14 +465,16 @@ DECLARE @rows nvarchar(max), @cont nvarchar(max), @loaded bigint, @matched bigin
         @sv nvarchar(max), @sstarts bigint, @shas bigint, @smore bigint;
 DECLARE @d1 date = CAST(@at AT TIME ZONE @tz AS date);
 DECLARE @d0 date = CASE WHEN @chart IS NULL THEN @d1 ELSE DATEADD(DAY, 1 - @chart, @d1) END;
+DECLARE @t0 datetimeoffset(7) = CAST(@d0 AS datetime2(7)) AT TIME ZONE @tz;
+DECLARE @t1 datetimeoffset(7) = CAST(DATEADD(DAY, 1, @d1) AS datetime2(7)) AT TIME ZONE @tz;
 DECLARE @smaxI int = COALESCE(TRY_CONVERT(int, @sMax), 0);
 BEGIN TRY
 EXEC sys.sp_executesql @x,
-  N'@x_pj nvarchar(max), @x_zone nvarchar(128), @x_d0 date, @x_d1 date, @x_s1 nvarchar(max), @x_s2 nvarchar(max), @x_smax int,
+  N'@x_pj nvarchar(max), @x_zone nvarchar(128), @x_d0 date, @x_d1 date, @x_t0 datetimeoffset(7), @x_t1 datetimeoffset(7), @x_s1 nvarchar(max), @x_s2 nvarchar(max), @x_smax int,
     @x_rows nvarchar(max) OUTPUT, @x_cont nvarchar(max) OUTPUT, @x_loaded bigint OUTPUT, @x_matched bigint OUTPUT, @x_after bigint OUTPUT,
     @x_distinct bigint OUTPUT, @x_groups nvarchar(max) OUTPUT, @x_days nvarchar(max) OUTPUT, @x_sv nvarchar(max) OUTPUT,
     @x_sstarts bigint OUTPUT, @x_shas bigint OUTPUT, @x_smore bigint OUTPUT',
-  @x_pj = @pj, @x_zone = @tz, @x_d0 = @d0, @x_d1 = @d1, @x_s1 = @s1, @x_s2 = @s2, @x_smax = @smaxI,
+  @x_pj = @pj, @x_zone = @tz, @x_d0 = @d0, @x_d1 = @d1, @x_t0 = @t0, @x_t1 = @t1, @x_s1 = @s1, @x_s2 = @s2, @x_smax = @smaxI,
   @x_rows = @rows OUTPUT, @x_cont = @cont OUTPUT, @x_loaded = @loaded OUTPUT, @x_matched = @matched OUTPUT, @x_after = @afterN OUTPUT,
   @x_distinct = @distinct OUTPUT, @x_groups = @groups OUTPUT, @x_days = @days OUTPUT, @x_sv = @sv OUTPUT,
   @x_sstarts = @sstarts OUTPUT, @x_shas = @shas OUTPUT, @x_smore = @smore OUTPUT;

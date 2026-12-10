@@ -27,7 +27,7 @@
    "id": "foundation",
    "word": "Foundations",
    "glyph": "basis",
-   "about": "An addition to a contract the catalogue publishes: the circuit specification, SEJ, the reading profiles, the runtime or OV3's turn. Published in a generation with its fixtures, which every kernel answers alike, and served once that generation is active."
+   "about": "Behavior provided by declared commands and estate declarations. Check the active declarations and their observed results against each required case."
   },
   {
    "id": "sql",
@@ -489,7 +489,7 @@
     "search-catalogue"
    ],
    "template": "answer-from-capability",
-   "target": "search-provider-registry",
+   "target": "sql-database-reader",
    "domain": "authoring",
    "method": "GET",
    "path": "/catalogue/search",
@@ -497,7 +497,7 @@
     "user",
     "machine"
    ],
-   "about": "Weighs the capabilities and providers the estate declares for a call: what each takes and answers, and how close it comes.",
+   "about": "Ranks selected estate identifiers by matching words and returns the digest for inspecting each declaration.",
    "fixtures": [
     {
      "from": "dividend#searched",
@@ -520,7 +520,263 @@
      },
      "outcome": "RETURNED"
     }
-   ]
+   ],
+   "declarationForm": {
+    "meaning": "Search selected estate declarations by identifier. Rank exact identifiers first, then the number of matching words. Open each result by its digest to inspect its declaration.",
+    "output": "search-catalogue-result.v1",
+    "routeMeaning": "Search by text, optionally restricting kinds and paging by offset.",
+    "telemetry": "agent.catalogue.search",
+    "routeInput": {
+     "text": "$query.text",
+     "kinds": "$query.kinds",
+     "offset": "$query.offset"
+    },
+    "ports": [
+     {
+      "name": "prepare",
+      "platform": "sda-authority-transformation-port.v1",
+      "configuration": {
+       "expression": {
+        "op": "object",
+        "fields": {
+         "executionTarget": {
+          "op": "literal",
+          "value": "sql-database-reader"
+         },
+         "executionNamespace": {
+          "op": "literal",
+          "value": "sidefx:capabilities"
+         },
+         "executionScenario": {
+          "op": "literal",
+          "value": "sql-database-reader"
+         },
+         "inputType": {
+          "op": "literal",
+          "value": "json"
+         },
+         "dispatchRequest": {
+          "op": "object",
+          "fields": {
+           "dataSource": {
+            "op": "literal",
+            "value": "sfx-estate-database"
+           },
+           "statement": {
+            "op": "literal",
+            "value": "SET NOCOUNT ON;\nDECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1);\nIF @model IS NULL THROW 50001, 'CATALOGUE_MODEL_UNAVAILABLE', 1;\nDECLARE @text nvarchar(4000) = LOWER(LTRIM(RTRIM(JSON_VALUE(@input, '$.text'))));\nDECLARE @kinds nvarchar(max) = COALESCE(JSON_QUERY(@input, '$.kinds'), JSON_VALUE(@input, '$.kinds'));\nDECLARE @offset int = TRY_CONVERT(int, COALESCE(JSON_VALUE(@input, '$.offset'), '0'));\nDECLARE @allowed TABLE (kind varchar(32) PRIMARY KEY, family varchar(32));\nINSERT @allowed VALUES ('CAPABILITY','capability'),('PROVIDER','provider'),('PROVIDER_CONNECTION','provider'),\n ('PORT','port'),('MECHANIC','mechanic'),('EXECUTION_AUTHORITY','mechanic'),('CONTRACT','contract');\nDECLARE @requested TABLE (family nvarchar(4000));\nIF LEFT(LTRIM(@kinds),1) = '[' AND ISJSON(@kinds) = 1\n INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM OPENJSON(@kinds);\nELSE IF NULLIF(@kinds,'') IS NOT NULL\n INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM STRING_SPLIT(@kinds, ',');\nDECLARE @terms TABLE (term nvarchar(200) PRIMARY KEY);\nINSERT @terms SELECT DISTINCT LEFT(value,200) FROM STRING_SPLIT(LEFT(@text,200),' ') WHERE value <> '';\nIF NOT EXISTS (SELECT 1 FROM @terms) OR LEN(@text)>200 OR @offset IS NULL OR @offset<0\n OR EXISTS (SELECT 1 FROM @requested r WHERE NOT EXISTS (SELECT 1 FROM @allowed a WHERE a.family=r.family))\nBEGIN\n SELECT N'{\"status\":\"INVALID\"}' AS value;\n RETURN;\nEND;\n;WITH selected AS (\n SELECT c.semantic_object_pk AS object_pk, ec.semantic_object_definition_pk AS definition_pk\n FROM model.estate_capability ec JOIN model.capability c ON c.capability_pk=ec.capability_pk\n WHERE ec.estate_model_pk=@model\n UNION ALL\n SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk)\n FROM model.estate_definition ed JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk\n JOIN model.semantic_object so ON so.semantic_object_pk=d.semantic_object_pk\n WHERE ed.estate_model_pk=@model AND so.object_kind<>'CAPABILITY'\n GROUP BY d.semantic_object_pk\n), hits AS (\n SELECT a.family, so.object_kind AS kind, n.namespace_id AS namespace, so.declared_id AS id,\n  'sha256:'+LOWER(CONVERT(varchar(64),d.definition_digest,2)) AS digest,\n  CASE WHEN LOWER(so.declared_id)=@text THEN 1 ELSE 0 END AS exactMatch,\n  score.matched\n FROM selected s JOIN model.semantic_object so ON so.semantic_object_pk=s.object_pk\n JOIN @allowed a ON a.kind=so.object_kind COLLATE DATABASE_DEFAULT\n JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk\n JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=s.definition_pk\n CROSS APPLY (SELECT COUNT(*) AS matched FROM @terms t\n  WHERE CHARINDEX(t.term,LOWER(so.declared_id) COLLATE DATABASE_DEFAULT)>0) score\n WHERE score.matched>0 AND (NOT EXISTS (SELECT 1 FROM @requested) OR EXISTS (SELECT 1 FROM @requested r WHERE r.family=a.family))\n)\nSELECT (SELECT N'OK' AS status, @model AS model, @offset AS [offset],\n JSON_QUERY((SELECT family,kind,namespace,id,digest,matched,exactMatch FROM hits\n ORDER BY exactMatch DESC,matched DESC,namespace,kind,id,digest\n OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY FOR JSON PATH)) AS matches\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;"
+           },
+           "resultColumn": {
+            "op": "literal",
+            "value": "value"
+           },
+           "input": {
+            "op": "object",
+            "fields": {
+             "text": {
+              "op": "path",
+              "path": "text"
+             },
+             "kinds": {
+              "op": "path",
+              "path": "kinds"
+             },
+             "offset": {
+              "op": "path",
+              "path": "offset"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "read",
+      "platform": "generic-capability-invocation.v1",
+      "configuration": {
+       "providerId": "generic-capability-invocation",
+       "authoritySource": "DATABASE",
+       "capabilityIdPath": "executionTarget",
+       "namespacePath": "executionNamespace",
+       "scenarioPath": "executionScenario",
+       "requestPath": "dispatchRequest",
+       "resultPath": "result",
+       "lineageMode": "retain-nested-execution"
+      }
+     },
+     {
+      "name": "answer",
+      "platform": "sda-authority-transformation-port.v1",
+      "configuration": {
+       "expression": {
+        "op": "let",
+        "bindings": {
+         "page": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "result.value"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "string"
+           }
+          },
+          "then": {
+           "op": "lookup",
+           "value": {
+            "op": "try-parse-json",
+            "value": {
+             "op": "path",
+             "path": "result.value"
+            },
+            "stripBom": true
+           },
+           "path": {
+            "op": "literal",
+            "value": "value"
+           }
+          },
+          "else": {
+           "op": "path",
+           "path": "result.value"
+          }
+         }
+        },
+        "value": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "path",
+           "path": "status",
+           "from": "page"
+          },
+          "right": {
+           "op": "literal",
+           "value": "OK"
+          }
+         },
+         "then": {
+          "op": "object",
+          "fields": {
+           "contractId": {
+            "op": "literal",
+            "value": "api-response.v1"
+           },
+           "disposition": {
+            "op": "literal",
+            "value": "RESPONDED"
+           },
+           "status": {
+            "op": "literal",
+            "value": 200
+           },
+           "headers": {
+            "op": "literal",
+            "value": {
+             "content-type": "application/json; charset=utf-8"
+            }
+           },
+           "body": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "literal",
+              "value": "catalogue-search.v1"
+             },
+             "model": {
+              "op": "path",
+              "path": "model",
+              "from": "page"
+             },
+             "offset": {
+              "op": "path",
+              "path": "offset",
+              "from": "page"
+             },
+             "matches": {
+              "op": "path",
+              "path": "matches",
+              "from": "page"
+             }
+            }
+           }
+          }
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "path",
+            "path": "status",
+            "from": "page"
+           },
+           "right": {
+            "op": "literal",
+            "value": "INVALID"
+           }
+          },
+          "then": {
+           "op": "object",
+           "fields": {
+            "contractId": {
+             "op": "literal",
+             "value": "api-response.v1"
+            },
+            "disposition": {
+             "op": "literal",
+             "value": "RESPONDED"
+            },
+            "status": {
+             "op": "literal",
+             "value": 400
+            },
+            "headers": {
+             "op": "literal",
+             "value": {
+              "content-type": "application/json; charset=utf-8"
+             }
+            },
+            "body": {
+             "op": "literal",
+             "value": {
+              "error": {
+               "code": "CATALOGUE_SEARCH_INVALID"
+              }
+             }
+            }
+           }
+          },
+          "else": {
+           "op": "object",
+           "fields": {
+            "code": {
+             "op": "literal",
+             "value": "CATALOGUE_SEARCH_UNAVAILABLE"
+            },
+            "message": {
+             "op": "literal",
+             "value": "CATALOGUE_SEARCH_UNAVAILABLE"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
   },
   {
    "id": "verify",
@@ -782,6 +1038,7 @@
   {
    "id": "when-step",
    "kind": "foundation",
+   "commands": ["run-application-on-examples","read-repository-into-circuits"],
    "meets": [
     "conditional-step"
    ],
@@ -820,6 +1077,7 @@
   {
    "id": "step-unit",
    "kind": "foundation",
+   "commands": ["run-application-on-examples","read-repository-into-circuits"],
    "meets": [
     "steps-as-one-unit"
    ],
@@ -867,6 +1125,7 @@
   {
    "id": "schedule",
    "kind": "foundation",
+   "commands": ["run-application-on-examples","read-repository-into-circuits"],
    "meets": [
     "schedule-trigger"
    ],
@@ -911,6 +1170,7 @@
   {
    "id": "no-provider",
    "kind": "foundation",
+   "commands": ["run-application-on-examples","author-capability"],
    "meets": [
     "pure-capability"
    ],
@@ -957,6 +1217,7 @@
   {
    "id": "pinned-group",
    "kind": "foundation",
+   "commands": ["run-application-on-examples","read-repository-into-circuits"],
    "meets": [
     "nested-circuit"
    ],
@@ -1005,6 +1266,7 @@
   {
    "id": "decimals",
    "kind": "foundation",
+   "commands": ["run-code-on-examples","read-code-into-circuit"],
    "meets": [
     "decimal-arithmetic",
     "code-decimals"
@@ -1070,6 +1332,7 @@
   {
    "id": "text-time-order",
    "kind": "foundation",
+   "commands": ["run-application-on-examples","author-capability"],
    "meets": [
     "sej-text-time-order"
    ],
@@ -1118,6 +1381,7 @@
   {
    "id": "profiles",
    "kind": "foundation",
+   "commands": ["read-repository-into-circuits","read-code-into-circuit"],
    "meets": [
     "reading-profiles"
    ],
@@ -1170,6 +1434,7 @@
   {
    "id": "in-process",
    "kind": "foundation",
+   "commands": ["run-application-on-examples","propose-repository-change"],
    "meets": [
     "in-process-capability"
    ],
@@ -1204,6 +1469,7 @@
   {
    "id": "checkpoints",
    "kind": "foundation",
+   "commands": ["send-agent-message","stop-agent-turn","resume-agent-turn","withdraw-agent-message","follow-agent-conversations"],
    "meets": [
     "agent-turns"
    ],
@@ -1240,6 +1506,7 @@
   {
    "id": "pins",
    "kind": "foundation",
+   "commands": ["read-agent-conversation","send-agent-message","read-declaration"],
    "meets": [
     "pinned-lines"
    ],
@@ -1276,6 +1543,7 @@
   {
    "id": "told-as-it-lands",
    "kind": "foundation",
+   "commands": ["follow-agent-conversations","send-agent-message"],
    "meets": [
     "live-run"
    ],

@@ -150,7 +150,7 @@ test('every command the consumer\'s own place sends is one of its command makes'
 function answered(/** @type {any} */ active, /** @type {Set<string>} */ estate, /** @type {Record<string, Set<string>>} */ inventories, m) {
   if (m.kind === 'own') return 'own';
   if (m.kind === 'command') return active.manifest.capabilities.some((/** @type {any} */ c) => c.capabilityId === m.id) ? 'served' : 'open';
-  if (m.kind === 'foundation') return (active.manifest.foundations ?? []).some((/** @type {any} */ f) => f.id === m.id) ? 'served' : 'open';
+  if (m.kind === 'foundation') return 'open'; // This read has no activation observations.
   if (m.kind === 'sql') return m.objects.every((/** @type {string} */ o) => inventories[m.db]?.has(o)) ? 'served' : 'open';
   return estate.has(m.declaration.id) ? 'served' : 'open';
 }
@@ -186,17 +186,23 @@ const answersOf = (m) => m.fixtures.map((/** @type {any} */ f) => ({ from: f.fro
 /** Those answers as the make editor's form holds them, each fixture's under its place. @param {any} m */
 const answerForm = (m) => Object.fromEntries(answersOf(m).map((a, i) => [`expected:${i}`, JSON.stringify(a)]));
 
-test('a command made is staged with its fixtures, and a foundation made is staged beside it; neither is served until a generation names it', () => {
+test('commands stage with their fixtures and behavior requirements lead to declarations', () => {
   const D = live(published(), [...estateIds], {});
   for (const C of consumers) {
     let S = initial(D, { consumer: C.id });
     for (const m of C.makes.filter((/** @type {any} */ x) => x.kind === 'command' || x.kind === 'foundation')) {
       if (statusOf(S, D, m) !== 'open') continue;
       const O = step(S, { make: m.id }, D);
-      const T = step(m.kind === 'command' ? step(O, { form: answerForm(m) }, D) : O, { commit: true }, D);
+      if (m.kind === 'foundation') {
+        assert.equal(O.sel, 'need:' + m.meets[0]);
+        assert.equal(O.editor, null);
+        assert.deepEqual(O.found, []);
+        for (const id of m.commands) assert(C.makes.some((/** @type {any} */ x) => x.kind === 'command' && x.id === id));
+        continue;
+      }
+      const T = step(step(O, { form: answerForm(m) }, D), { commit: true }, D);
       assert.equal(statusOf(T, D, m), 'staged', `${C.id}: ${m.id} is not staged`);
-      if (m.kind === 'command') assert.equal(T.changes.length, S.changes.length + 1, `${C.id}: ${m.id} is not one change`);
-      else assert.deepEqual(T.found, [...S.found, m.id], `${C.id}: ${m.id} is not staged as a foundation`);
+      assert.equal(T.changes.length, S.changes.length + 1, `${C.id}: ${m.id} is not one change`);
       S = T;
     }
   }

@@ -369,6 +369,17 @@
       ],
       "description": "A fixture taken from the consumer's own example at a beat of its use cases: the input given, and the outcome the run ends at (a command's) or the answer every kernel gives (a foundation's).",
       "properties": {
+        "observation": {
+          "description": "Exact activation fixture for a behavior whose command uses a different wire shape from the scene.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command", "input", "expected"],
+          "properties": {
+            "command": { "$ref": "#/$defs/id" },
+            "input": { "type": "object" },
+            "expected": { "type": "object" }
+          }
+        },
         "from": {
           "$ref": "#/$defs/beat"
         },
@@ -409,6 +420,16 @@
             },
             "meets": {
               "$ref": "#/$defs/meets"
+            },
+            "declarationForm": {
+              "type": "object", "additionalProperties": false,
+              "required": ["meaning", "output", "routeMeaning", "telemetry", "routeInput", "ports"],
+              "properties": {
+                "meaning": { "type": "string" }, "output": { "type": "string" },
+                "routeMeaning": { "type": "string" }, "telemetry": { "type": "string" },
+                "routeInput": { "type": "object" },
+                "ports": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+              }
             },
             "template": {
               "enum": [
@@ -470,10 +491,12 @@
             "word",
             "about",
             "addition",
+            "commands",
             "fixtures"
           ],
-          "description": "An addition to a contract the catalogue publishes (the circuit specification, SEJ, the reading profiles, the runtime, OV3's turn), staged and published in a generation, proved by its fixtures on every kernel; served once that generation is active.",
+          "description": "Behavior implemented by the named declarations and checked against observed results.",
           "properties": {
+            "commands": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
             "id": {
               "$ref": "#/$defs/id"
             },

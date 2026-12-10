@@ -1,0 +1,50 @@
+SET NOCOUNT ON;
+DECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1);
+IF @model IS NULL THROW 50001, 'CATALOGUE_MODEL_UNAVAILABLE', 1;
+DECLARE @text nvarchar(4000) = LOWER(LTRIM(RTRIM(JSON_VALUE(@input, '$.text'))));
+DECLARE @kinds nvarchar(max) = COALESCE(JSON_QUERY(@input, '$.kinds'), JSON_VALUE(@input, '$.kinds'));
+DECLARE @offset int = TRY_CONVERT(int, COALESCE(JSON_VALUE(@input, '$.offset'), '0'));
+DECLARE @allowed TABLE (kind varchar(32) PRIMARY KEY, family varchar(32));
+INSERT @allowed VALUES ('CAPABILITY','capability'),('PROVIDER','provider'),('PROVIDER_CONNECTION','provider'),
+ ('PORT','port'),('MECHANIC','mechanic'),('EXECUTION_AUTHORITY','mechanic'),('CONTRACT','contract');
+DECLARE @requested TABLE (family nvarchar(4000));
+IF LEFT(LTRIM(@kinds),1) = '[' AND ISJSON(@kinds) = 1
+ INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM OPENJSON(@kinds);
+ELSE IF NULLIF(@kinds,'') IS NOT NULL
+ INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM STRING_SPLIT(@kinds, ',');
+DECLARE @terms TABLE (term nvarchar(200) PRIMARY KEY);
+INSERT @terms SELECT DISTINCT LEFT(value,200) FROM STRING_SPLIT(LEFT(@text,200),' ') WHERE value <> '';
+IF NOT EXISTS (SELECT 1 FROM @terms) OR LEN(@text)>200 OR @offset IS NULL OR @offset<0
+ OR EXISTS (SELECT 1 FROM @requested r WHERE NOT EXISTS (SELECT 1 FROM @allowed a WHERE a.family=r.family))
+BEGIN
+ SELECT N'{"status":"INVALID"}' AS value;
+ RETURN;
+END;
+;WITH selected AS (
+ SELECT c.semantic_object_pk AS object_pk, ec.semantic_object_definition_pk AS definition_pk
+ FROM model.estate_capability ec JOIN model.capability c ON c.capability_pk=ec.capability_pk
+ WHERE ec.estate_model_pk=@model
+ UNION ALL
+ SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk)
+ FROM model.estate_definition ed JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk
+ JOIN model.semantic_object so ON so.semantic_object_pk=d.semantic_object_pk
+ WHERE ed.estate_model_pk=@model AND so.object_kind<>'CAPABILITY'
+ GROUP BY d.semantic_object_pk
+), hits AS (
+ SELECT a.family, so.object_kind AS kind, n.namespace_id AS namespace, so.declared_id AS id,
+  'sha256:'+LOWER(CONVERT(varchar(64),d.definition_digest,2)) AS digest,
+  CASE WHEN LOWER(so.declared_id)=@text THEN 1 ELSE 0 END AS exactMatch,
+  score.matched
+ FROM selected s JOIN model.semantic_object so ON so.semantic_object_pk=s.object_pk
+ JOIN @allowed a ON a.kind=so.object_kind COLLATE DATABASE_DEFAULT
+ JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk
+ JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=s.definition_pk
+ CROSS APPLY (SELECT COUNT(*) AS matched FROM @terms t
+  WHERE CHARINDEX(t.term,LOWER(so.declared_id) COLLATE DATABASE_DEFAULT)>0) score
+ WHERE score.matched>0 AND (NOT EXISTS (SELECT 1 FROM @requested) OR EXISTS (SELECT 1 FROM @requested r WHERE r.family=a.family))
+)
+SELECT (SELECT N'OK' AS status, @model AS model, @offset AS [offset],
+ JSON_QUERY((SELECT family,kind,namespace,id,digest,matched,exactMatch FROM hits
+ ORDER BY exactMatch DESC,matched DESC,namespace,kind,id,digest
+ OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY FOR JSON PATH)) AS matches
+ FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;

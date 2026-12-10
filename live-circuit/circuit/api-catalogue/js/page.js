@@ -34,7 +34,7 @@
  *
  * The consumers (consumer=<id>, js/consumer.js, data/consumers) are drawn from what is read already: the active catalogue, the databases'
  * inventories and the estate's catalogue; a need whose read has not answered is not read yet. Making a need is the page's own way: New
- * command, the foundation staged (kept with the change set, published once the publisher carries foundations), a store opened in SQL and
+ * command, the declarations that provide a foundation, a store opened in SQL and
  * run with F5, and Author it, which admits the authoring command its make names on the person's word, folds its answer in and reads the
  * estate's catalogue again.
  *
@@ -149,7 +149,7 @@ let hostRead = /** @type {{ profile: any, events: any[] | null, proof: { output:
 /** The capabilities the estate lists, or null where its catalogue could not be read. @type {string[] | null} */
 let listed = null;
 /** The catalogue from every receipt read, with the host read behind it. */
-const catalogueNow = () => withActive(hostOf(catalogueOf(A.catalogue, receipts), hostRead), D?.active);
+const catalogueNow = () => withActive(hostOf(catalogueOf(A.catalogue, receipts), hostRead), D?.active, receipts);
 async function readActive() {
   try {
     const body = await read.first(ACTIVE);
@@ -307,7 +307,7 @@ function keep(S) {
     else sessionStorage.removeItem(KEPT_ENG);
   } catch { /* a session that keeps nothing loses the staged changes at a reload, never sooner */ }
   try {
-    if (!S.changes.length && !S.found.length) { sessionStorage.removeItem(KEPT); return; }
+    if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
     sessionStorage.setItem(KEPT, JSON.stringify(savedChanges(S)));
   } catch { /* a session that keeps nothing loses the change set at a reload, never sooner */ }
 }
@@ -319,7 +319,7 @@ function kept(S) {
   } catch { /* nothing kept */ }
   try {
     const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
-    if (!k?.changes?.length && !k?.found?.length) return S;
+    if (!k?.changes?.length) return S;
     return restoreChanges(S, k);
   } catch { return S; }
 }
@@ -456,7 +456,7 @@ async function dispatch(c) {
   if (c.open && !S.E.circuits[c.open] && !(await circuitFor(c.open))) return toast(fill(P.circuitUnread, { id: c.open }));
   if (S.publishing && (c.edit || c.commit || c.discard || ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act))) return;
   if (c.discard) {
-    if ((S.changes.length || S.found.length) && window.confirm(P.confirmDiscard)) {
+    if (S.changes.length && window.confirm(P.confirmDiscard)) {
       S = { ...S, sel: null, editor: null, toast: null, found: [] };
       restate(true);
       stand(false);
@@ -703,11 +703,11 @@ async function followPublisher(payload) {
   const receipt = { runId: /** @type {string} */ (r.runId), output: r.output?.output ?? r.output };
   const code = receipt.output?.failures?.[0]?.code;
   const isPublish = payload.operation === 'publish';
-  if (isPublish && !published(receipt.output, payload, receipt.runId, D.active?.manifest?.foundations ?? [])) return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
+  if (isPublish && !published(receipt.output, payload, receipt.runId)) return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
   if (isPublish) {
     const id = genId(receipt.output.generation, receipt.output.candidateDigest);
-    S = { ...S, view: 'catalogue', cap: null, sel: 'gen:' + id, panel: null, editor: null, form: {}, found: payload.foundations ? [] : S.found, toast: fill(P.published, { id }) };
+    S = { ...S, view: 'catalogue', cap: null, sel: 'gen:' + id, panel: null, editor: null, form: {}, found: [], toast: fill(P.published, { id }) };
     restate(true);
     stand(true);
     return;

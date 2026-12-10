@@ -21,9 +21,8 @@ import { cancelRequestOf, execRequestOf, tabOf } from '../sql/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
 import { estimateOf } from './js/bill.js';
 import { authorRequestOf, authoredOf, statusOf } from './js/consumer.js';
-import { foundationDigestOf, publishableOf } from './js/model.js';
-import { publicationOf, published } from './js/publication.js';
-import { storedText } from './js/declaration.js';
+import { publishableOf } from './js/model.js';
+import { publicationOf, activationEvidence } from './js/publication.js';
 import { sha256 } from './js/sha256.js';
 import { liveD, retainedActive } from './retained.mjs';
 
@@ -586,38 +585,39 @@ test('Author it\'s four answers are folded in by its template: a success stores 
   }
 });
 
-test('foundations in a generation: held while the active manifest has no foundations; sent, named and checked once it does', () => {
-  const C = Object.values(A.consumers).find((x) => x.makes.some((/** @type {any} */ m) => m.kind === 'foundation')), m = C.makes.find((/** @type {any} */ x) => x.kind === 'foundation');
-  /** A foundation made and staged. @param {any} D */
-  const staged = (D) => step(step(initial(D, { consumer: C.id }), { make: m.id }, D), { commit: true }, D);
-  // Without: it waits in Changes; alone it keeps Publish disabled, and Publish sends nothing of it.
-  const D0 = liveD(retainedActive(), [...estateIds]), S0 = staged(D0);
-  assert.deepEqual(S0.found, [m.id]);
-  assert.equal(publishableOf(S0, D0), 0);
-  assert(targetIn(view(step(S0, { panel: 'changes' }, D0), D0), 'changes:publish')?.disabled, 'Publish is enabled for foundations alone');
-  assert(view(step(S0, { panel: 'changes' }, D0), D0).includes(A.surface.consumer.changes.alone), 'Changes does not say why');
-  assert.throws(() => publicationOf(S0, D0));
-  // With: Publish sends it with its contract, addition, fixtures and digest; the receipt must name it at its digest.
-  const D1 = liveD(retainedActive({ foundations: [] }), [...estateIds]), S1 = staged(D1);
-  assert.equal(publishableOf(S1, D1), 1);
-  assert(!targetIn(view(step(S1, { panel: 'changes' }, D1), D1), 'changes:publish')?.disabled, 'Publish is disabled');
-  const payload = publicationOf(S1, D1);
-  assert.deepEqual(payload.foundations, [{ id: m.id, contract: m.contract, addition: m.addition, fixtures: m.fixtures, digest: foundationDigestOf(m) }]);
-  assert.deepEqual(payload.capabilities.map((/** @type {any} */ x) => x.document.capabilityId), D1.active.manifest.capabilities.map((/** @type {any} */ x) => x.capabilityId), 'the commands are not carried whole');
-  // The receipt of the manifest the publisher is asked to write: the active manifest's foundations, then the one staged.
-  const digest = (/** @type {any} */ x) => 'sha256:' + sha256(storedText(x));
-  const capabilities = payload.capabilities.map((/** @type {any} */ x) => ({ capabilityId: x.document.capabilityId, namespaceId: x.document.namespaceId, documentDigest: digest(x.document), fixtures: x.fixtures }));
-  const generation = D1.active.manifest.generation + 1;
-  const receiptOf = (/** @type {any[]} */ named, /** @type {any[]} */ prior) => {
-    const candidate = digest({ contractId: 'host-catalog.v1', generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations, foundations: [...prior, ...named] });
-    return { contractId: 'host-catalog-receipt.v1', operation: 'publish', status: 'PUBLISHED', runId: 'r'.repeat(8), generation, previousCatalogDigest: payload.previousCatalogDigest,
-      candidateDigest: candidate, pointerGenerationBefore: generation - 1, pointerGenerationAfter: generation - 1, failures: [], foundations: named,
-      writes: [...capabilities.map((x) => ({ operation: 'write-document', status: 'EXISTING', digest: x.documentDigest })), { operation: 'write-document', status: 'WRITTEN', digest: candidate }] };
-  };
-  const named = [{ id: m.id, digest: foundationDigestOf(m) }];
-  assert(published(receiptOf(named, []), payload, 'r'.repeat(8), []), 'the receipt of the publication is not read as published');
-  assert(!published(receiptOf([{ id: m.id, digest: digest(null) }], []), payload, 'r'.repeat(8), []), 'a receipt naming another digest is read as published');
-  assert(!published({ ...receiptOf(named, []), foundations: [] }, payload, 'r'.repeat(8), []), 'a receipt not naming the foundation is read as published');
-  const prior = [{ id: `${m.id}-before`, digest: digest(m.id) }];
-  assert(published(receiptOf(named, prior), payload, 'r'.repeat(8), prior), 'the active manifest\'s foundations are not carried');
+test('live behavior opens its commands and cannot stage a manifest addition', () => {
+  const C = A.consumers['coding-agent'], m = C.makes.find((/** @type {any} */ x) => x.kind === 'foundation');
+  const D = liveD(retainedActive({ foundations: [m] }), [...estateIds]);
+  const S = step(initial(D, { consumer: C.id }), { make: m.id }, D);
+  assert.equal(statusOf(S, D, m), 'open');
+  assert.equal(publishableOf(S, D), 0);
+  assert.throws(() => publicationOf(S, D));
+  const html = view(S, D);
+  assert(!html.includes(D.surface.consumer.editor.foundation.ok));
+  for (const id of m.commands) assert(targetIn(html, 'declare:' + id), id);
+  const stale = step({ ...S, editor: { id: 'foundation', make: m.id } }, { commit: true }, D);
+  assert.deepEqual(stale.found, []);
+});
+
+test('only matching observed results in the active revision satisfy the complete behavior', async () => {
+  /** @param {string} file */
+  const read = async file => JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/' + file + '.json.gz', import.meta.url))).toString());
+  const record = await read('round-3-receipt'), earlier = await read('active-39');
+  // Exercise the join with the unchanged first fixture and the revision identified by the retained receipt.
+  const { generation, candidateDigest: catalogDigest } = record.output;
+  const c = earlier.manifest.capabilities.find((/** @type {any} */ x) => x.fixtures.length);
+  const active = { catalogDigest, manifest: { generation, capabilities: [c] } };
+  const observation = { command: c.capabilityId, ...c.fixtures[0] };
+  const m = { kind: 'foundation', commands: [c.capabilityId], fixtures: [{ observation }] };
+  const D = { ...liveD(retainedActive(), [...estateIds]), active, catalogue: { activation: activationEvidence(active, [record]) } };
+  assert.equal(statusOf({}, D, m), 'served');
+  assert.equal(statusOf({}, { ...D, active: earlier }, m), 'open');
+  assert.equal(statusOf({}, D, { ...m, commands: [...m.commands, 'missing'] }), 'open');
+  assert.equal(statusOf({}, D, { ...m, fixtures: [...m.fixtures, { observation: { ...observation, input: {} , expected: {} } }] }), 'open');
+  for (const patch of [{ passed: false }, { authorityRevision: 'other' }, { capabilityId: 'other' }, { outcome: null }, { failure: {} }]) {
+    const fixtures = [{ ...record.output.fixtures[0], ...patch }];
+    assert.deepEqual(activationEvidence(active, [{ ...record, output: { ...record.output, fixtures } }])?.passed, []);
+  }
+  record.output.fixtures.push(record.output.fixtures[0]);
+  assert.equal(activationEvidence(active, [record]), null);
 });

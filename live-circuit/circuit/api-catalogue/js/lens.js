@@ -11,7 +11,7 @@ import { btn, choices, icon, input } from '../../workbench/js/lens.js';
 import { fill as words } from '../../sql/sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { artWord, picHtml, rowTile } from './art.js';
-import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, foundationsCarried, genOf, moveBlock, newCommandOf, publishableOf, receiptOf, routeKey, short, stateOf } from './model.js';
+import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, genOf, moveBlock, newCommandOf, publishableOf, receiptOf, routeKey, short, stateOf } from './model.js';
 
 /** A command's steps as the active catalogue declares them, when it is one scenario of ordered steps that can be revised here; else null. @param {any} D @param {string | null} id */
 const declaredSteps = (D, id) => (D.liveCatalogue && id ? stepsOf(D.active?.originals.get(id)?.document) : null);
@@ -409,7 +409,6 @@ export function changesOf(S, D) {
   const checks = [
     ...(D.active && S.basis && S.basis !== D.active.catalogDigest ? [{ ok: false, word: D.surface.catalogue.page.stale }] : []),
     ...(D.liveCatalogue && !D.active ? [{ ok: false, word: fill(D.surface.catalogue.page.publishUnavailable, { code: D.readFailure }) }] : []),
-    ...(S.found.length && !foundationsCarried(D) ? [{ ok: false, word: publishableOf(S, D) ? Wc.held : Wc.alone }] : []),
     ...(refusing.length ? refusing.map((f) => ({ ok: false, word: fill(W.refusing, { code: f.rule.refuses, id: f.key, title: f.rule.title }) })) : [{ ok: true, word: W.none }]),
     { ok: live_.every((/** @type {any} */ c) => c.fixtures.length), word: fill(W.fixtures, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }) },
   ];

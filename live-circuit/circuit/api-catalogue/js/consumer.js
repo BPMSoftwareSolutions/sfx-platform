@@ -19,11 +19,12 @@ import { live } from '../../workbench/js/model.js';
 import { btn, icon, input } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { navigation } from '../../shell-data.js';
-import { activeOf, addCommand, foundationDigestOf, short, tryOf } from './model.js';
+import { activeOf, addCommand, short, tryOf } from './model.js';
 import { changesOf, commitOf, editorOf, formOf, namesTarget, objectIn, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from '../../sql/sql.js';
+import { sameValue } from './publication.js';
 import { sha256 } from './sha256.js';
 
 /** @param {any} v */
@@ -65,6 +66,24 @@ export function unreadOf(D, m) {
   return null;
 }
 
+/** Only the active revision's observed answers can satisfy a behavior. A binding
+ * translates a scene example into a specific command's complete wire fixture.
+ * @param {any} D @param {any} m */
+export function foundationEvidence(D, m) {
+  const a = D.active, proof = D.catalogue.activation;
+  const receipt = proof && a?.catalogDigest && proof.catalogDigest === a.catalogDigest ? proof : null;
+  const ids = new Set(a?.manifest.capabilities.map((/** @type {any} */ c) => c.capabilityId));
+  const commands = m.commands ?? [];
+  const matches = m.fixtures.map((/** @type {any} */ f) => {
+    const w = f.observation ?? { command: commands[0], input: f.input, expected: { outcome: f.outcome } };
+    return commands.includes(w.command) && !!receipt?.passed.some((/** @type {any} */ r) =>
+      r.command === w.command && sameValue(r.input, w.input) && sameValue(r.outcome, w.expected));
+  });
+  const passed = matches.filter(Boolean).length;
+  return { run: receipt?.runId, matches, passed, total: matches.length,
+    served: passed > 0 && passed === matches.length && commands.every((/** @type {string} */ id) => ids.has(id)) };
+}
+
 /**
  * Where a make stands: served (the active catalogue names it, its store stands created, or the estate's catalogue lists what it authored),
  * published (in a generation the pointer does not name yet), staged, open (nothing makes it yet), unread (the read it stands on has not
@@ -81,8 +100,8 @@ export function statusOf(S, D, m) {
     return S.E.commands.some((/** @type {any} */ c) => c.id === m.id && live(c)) ? 'staged' : 'open';
   }
   if (m.kind === 'foundation') {
-    // On the live catalogue, the active manifest names it at its digest; in the replays, the active generation.
-    if (D.liveCatalogue ? (D.active.manifest.foundations ?? []).some((/** @type {any} */ f) => f.id === m.id && f.digest === foundationDigestOf(m)) : (activeOf(S)?.foundations ?? []).includes(m.id)) return 'served';
+    if (D.liveCatalogue) return foundationEvidence(D, m).served ? 'served' : 'open';
+    if ((activeOf(S)?.foundations ?? []).includes(m.id)) return 'served';
     if (S.gens.some((/** @type {any} */ g) => (g.foundations ?? []).includes(m.id))) return 'published';
     return S.found.includes(m.id) ? 'staged' : 'open';
   }
@@ -120,6 +139,7 @@ const targetOf = (D, m) => m.target ?? D.kinds.templates.find((/** @type {any} *
 function howOf(D, C, m) {
   const H = D.surface.consumer.how;
   if (m.kind === 'command') return fill(H.command, { id: m.id, route: m.path ? `${m.method} ${m.path}` : D.surface.consumer.runs, target: targetOf(D, m) });
+  if (m.kind === 'foundation' && D.liveCatalogue) return m.commands.join(', ');
   if (m.kind === 'foundation') return fill(H.foundation, { contract: C.contracts[m.contract].word });
   if (m.kind === 'sql') return fill(H.sql, { title: m.title, db: D.engineering.databases.find((/** @type {any} */ d) => d.id === m.db)?.name ?? m.db });
   if (m.kind === 'authored') return fill(H.authored, m);
@@ -154,12 +174,15 @@ export function consumerStep(T, c, D, S) {
   if (!C) return null;
   if (c.make) {
     const m = makeOf(C, c.make);
+    if (D.liveCatalogue && m?.kind === 'foundation') return { ...T, sel: 'need:' + m.meets[0], editor: null, panel: null };
     if (!m || statusOf(S, D, m) !== 'open') return T;
     if (m.kind === 'command') {
       const who = Object.fromEntries(Object.keys(D.kinds.callers).map((k) => [`who:${k}`, m.callers.includes(k) ? 'yes' : 'no']));
       // On the live catalogue, a template that names no target is declared by its own steps.
       const t = D.kinds.templates.find((/** @type {any} */ x) => x.id === m.template), steps = D.liveCatalogue && t && !namesTarget(t) ? stepsFormOf(t, m.id) : {};
-      return { ...T, view: 'consumer', panel: null, editor: { id: 'new', key: null, make: m.id }, form: { ...formOf(T, D, 'new', null), template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, ...who, ...steps } };
+      const d = D.liveCatalogue && m.declarationForm;
+      const declared = d ? { ...d, template: 'ports', routeInput: JSON.stringify(d.routeInput), ports: JSON.stringify(d.ports, null, 1) } : {};
+      return { ...T, view: 'consumer', panel: null, editor: { id: 'new', key: null, make: m.id }, form: { ...formOf(T, D, 'new', null), template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, ...who, ...steps, ...declared } };
     }
     if (m.kind === 'sql') return sqlStep(T, { draft: { db: m.db, title: m.title, text: m.lines.join('\n') } }, D);
     if (m.kind === 'authored' && !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served')) return T;
@@ -185,6 +208,7 @@ export function consumerStep(T, c, D, S) {
       return { ...next, view: 'consumer', editor: null, form: {}, sel, toast: fill(W.toasts.made, { id: r.add.id, n: m.fixtures.length, staged: next.changes.length + next.found.length }) };
     }
     if (m.kind === 'foundation') {
+      if (D.liveCatalogue) return { ...T, editor: null, form: {}, sel };
       const found = S.found.includes(m.id) ? S.found : [...S.found, m.id];
       return { ...T, found, editor: null, form: {}, sel, toast: fill(W.toasts.founded, { word: m.word, staged: T.changes.length + found.length }) };
     }
@@ -336,7 +360,7 @@ export function consumerLensOf(S, D) {
       const t = targetOf(D, m), cap = C.capabilities.find((/** @type {any} */ c) => c.id === t);
       if (cap) tiles.push(tile('need-capability', { ...T.capability, value: t, sub: T.capability.sub, tone: 'warn', pop: `${cap.word}\n\n${cap.what}` }));
     }
-    if (m.kind === 'foundation') {
+    if (m.kind === 'foundation' && !D.liveCatalogue) {
       const K = C.contracts[m.contract];
       tiles.push(tile('need-contract', { ...T.contract, glyph: K.glyph, value: K.word, pop: K.about }));
       if (K.kernels) tiles.push(rowTile('need-kernels', { ...T.kernels, sub: T.kernels.sub, items: D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return { id: k, pic: picHtml(D, Lg.art, 'braces'), word: Lg.word, pop: T.kernels.sub, go: { sel: S.sel } }; }) }));
@@ -352,7 +376,22 @@ export function consumerLensOf(S, D) {
     if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
     if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D.languages, m.kind === 'foundation' ? m.addition : m.declaration)}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
-    if (st === 'open' && m.kind === 'authored') acts.push(act(D, 'author', { make: m.id }, { primary: true, off: !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served') }));
+    if (D.liveCatalogue && m.kind === 'foundation') {
+      const F = W.editor.foundation, evidence = foundationEvidence(D, m);
+      const source = evidence.run ? '<a href="/circuit/explorer?run=' + encodeURIComponent(evidence.run) + '">' +
+        esc(fill(F.observed, { run: evidence.run })) + '</a>' : esc(F.unverified);
+      const results = m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) =>
+        '<li>' + esc(f.from + ' → ' + f.outcome + ' · ' + (evidence.matches[i] ? F.matched : F.pending)) + '</li>').join('');
+      extra = '<p class="ed-note">' + esc(fill(F.coverage, evidence)) + '</p><p class="ed-note">' + source
+        + '</p><ul>' + results + '</ul><p class="ed-note">' + esc(F.declare) + '</p>' + extra;
+      for (const id of m.commands) {
+        const target = makeOf(C, id), status = statusOf(S, D, target);
+        const go = S.E.commands.some((/** @type {any} */ x) => x.id === id && live(x)) ? { open: id }
+          : status === 'open' ? { make: id } : { sel: 'need:' + target.meets[0] };
+        acts.push(btn('declare:' + id, go, '<span>' + esc(id + ' · ' + W.status[status].word) + '</span>', 'act'));
+      }
+    }
+    else if (st === 'open' && m.kind === 'authored') acts.push(act(D, 'author', { make: m.id }, { primary: true, off: !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served') }));
     else if (st === 'open') acts.push(act(D, 'make', { make: m.id }, { primary: true }));
     else if (m.kind === 'command') acts.push(act(D, 'open', { open: m.id }));
     else if (m.kind === 'foundation' && st !== 'staged') { const g = [...S.gens].reverse().find((/** @type {any} */ x) => (x.foundations ?? []).includes(m.id)); if (g) acts.push(act(D, 'gen', { show: `gen:${g.id}` })); }
@@ -387,6 +426,7 @@ function consumerEditorOf(S, D, C) {
   if (!m) return editorOf(S, D);
   if (m.kind === 'command') return editorOf(S, D, { html: `${fixturesOf(D, C, m, S)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p>`, off: !madeFixtures(D, m, S.form ?? {}) });
   if (m.kind === 'foundation') {
+    if (D.liveCatalogue) return '';
     const F = W.foundation, K = C.contracts[m.contract], n = S.E.commands.filter(live).length;
     const kernels = K.kernels ? D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return `<span class="cn-k" title="${esc(Lg.word)}">${picHtml(D, Lg.art, 'braces')}</span>`; }).join('') : '';
     return `<div class="editor" data-editor="foundation"><h3>${icon(K.glyph)}${esc(fill(F.title, { word: m.word, contract: K.word }))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(F.note)}</p><div class="fld"><span>${esc(F.addition)}</span>${codeOf(D.languages, m.addition)}</div>`
