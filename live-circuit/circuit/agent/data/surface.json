@@ -133,7 +133,22 @@
    "raises": "Unless {path} is {unless}",
    "never": "Never",
    "part": "Where it stands in the circuit",
-   "answer": "What it answers on {example}"
+   "answer": "What it answers on {example}",
+   "bound": "Bound to",
+   "state": "In the estate",
+   "declared": "Declared",
+   "declare": "Not declared yet: this reading names it",
+   "callee": "As the code calls it"
+  },
+  "how": {
+   "read": "Read",
+   "derived": "From its syntax: {type} at line {line}, by {parser} with {mappings} {version}",
+   "inferred": "Named by a model",
+   "words": "Words",
+   "wordsInferred": "A model's, answering the declared questions",
+   "wordsDerived": "Its syntax's own",
+   "reading": "From its syntax, by {parser} with {mappings} {version}",
+   "wordsBy": "{modelProvider}, answering {questions}"
   },
   "sej": {
    "code": "Code",

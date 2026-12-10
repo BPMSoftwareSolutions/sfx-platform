@@ -38,6 +38,15 @@ const kv = (rows) => `<dl class="ca-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</d
 const ul = (items, cls = '') => `<ul class="ca-ul${cls ? ` ${cls}` : ''}">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 /** A value as a line shows it: words as they are, anything else as compact JSON. @param {any} v */
 const shown = (v) => (v == null ? '—' : typeof v === 'string' ? v : JSON.stringify(v));
+/**
+ * How an element of the reading was made (authoring SLA SRC-06): the syntax node it was derived from, under the parser's and mappings'
+ * revisions, and whether its words are the derivation's or a model's. Nothing when the program does not say. @param {any} H program.how
+ * @param {any} v the element's provenance
+ */
+const howOf = (H, v) => (!v ? [] : /** @type {[string, string][]} */ ([
+  [H.read, fill(v.how === 'derived' ? H.derived : H.inferred, { type: v.type ?? v.construct ?? '', line: v.span?.[0] ?? v.line ?? '', parser: v.by?.parser ?? '', mappings: v.by?.mappings ?? '', version: v.by?.version ?? '' })],
+  ...(v.words ? /** @type {[string, string][]} */ ([[H.words, v.words === 'inferred' ? H.wordsInferred : H.wordsDerived]]) : []),
+]));
 
 /**
  * Maintenance's documents and engine, as a program's circuit is drawn with them: its kinds, its circuit words, its layout and art, and no
@@ -221,7 +230,8 @@ export function programNode(o, ctx) {
   switch (o.kind) {
     case 'code':
       return {
-        body: `${kv([[W.code.file, P.file.name], [W.code.language, W.languages[P.language] ?? P.language], [W.code.function, P.entry.name], [W.code.lines, String(linesOf(P).length)], [W.code.digest, P.file.digest.slice(0, 19)]])}${P.observed && !currentOf(P) ? p(W.code.stale, 'ca-warn') : ''}${codeView(ctx, P)}`,
+        body: `${kv([[W.code.file, P.file.name], [W.code.language, W.languages[P.language] ?? P.language], [W.code.function, P.entry.name], [W.code.lines, String(linesOf(P).length)], [W.code.digest, P.file.digest.slice(0, 19)],
+          ...(P.provenance ? /** @type {[string, string][]} */ ([[W.how.read, fill(W.how.reading, P.provenance.derived)], [W.how.words, P.provenance.inferred ? fill(W.how.wordsBy, P.provenance.inferred) : W.how.wordsDerived]]) : [])])}${P.observed && !currentOf(P) ? p(W.code.stale, 'ca-warn') : ''}${codeView(ctx, P)}`,
         more: [
           rel('constructs', fill(W.code.constructs, { n: P.constructs.length }), () => ({ body: ul(P.constructs.map((/** @type {any} */ c) => `<code>${esc(spanOf(c.lines))}</code> <span class="ca-quiet">${esc(c.kind)}</span> ${esc(c.says)} <span class="ca-quiet">→ ${esc(c.becomes.part)}</span>`)), more: [] })),
           ...(P.observed ? [rel('ran', fill(W.code.ran, { runtime, n: P.examples.length }), () => ({ body: `<table class="ca-table"><thead><tr><th>${esc(W.code.example)}</th><th>${esc(W.code.returned)}</th></tr></thead><tbody>${P.examples.map((/** @type {any} */ x) => { const r = P.observed.results?.[x.id]; return `<tr><td>${esc(x.label)}</td><td>${!r ? '' : 'raised' in r ? esc(fill(W.code.raised, r)) : inlineOf(L, r.returned)}</td></tr>`; }).join('')}</tbody></table>`, more: [] }))] : []),
@@ -230,7 +240,7 @@ export function programNode(o, ctx) {
     case 'construct': {
       const c = P.constructs.find((/** @type {any} */ x) => x.id === o.construct) ?? P.constructs[0];
       return {
-        body: `${codeView(ctx, P, c.lines)}${p(c.says)}${kv([[W.construct.becomes, c.becomes.part], ...(c.becomes.step ? /** @type {[string, string][]} */ ([[W.construct.step, c.becomes.step]]) : [])])}`,
+        body: `${codeView(ctx, P, c.lines)}${p(c.says)}${kv([[W.construct.becomes, c.becomes.part], ...(c.becomes.step ? /** @type {[string, string][]} */ ([[W.construct.step, c.becomes.step]]) : []), ...howOf(W.how, c.provenance)])}`,
         more: [
           rel('part', W.construct.part, () => ({ body: circuitSvg(ctx, P, last, { sel: c.becomes.part }), more: [] })),
           ...(c.becomes.ptr ? [rel('sej', fill(W.construct.sej, { n: last }), () => ({ body: codeOf(L, pointer(revOf(P, last).sej[c.becomes.step], c.becomes.ptr) ?? null), more: [] }))] : []),
@@ -239,9 +249,13 @@ export function programNode(o, ctx) {
     }
     case 'call': {
       const c = P.calls.find((/** @type {any} */ x) => x.step === o.step) ?? P.calls[0], ex = exampleOf(P, P.run);
-      const run = builtAt(P, last).runs[ex.id];
+      if (!c) return null;
+      const run = ex ? builtAt(P, last).runs[ex.id] : undefined;
+      // A call the derivation bound says the dependency and whether the estate declares it yet; one the catalogue was searched for says its candidates.
+      const bound = c.binding ? kv([[W.call.bound, c.binding.dependency], [W.call.state, c.binding.status === 'DECLARE' ? W.call.declare : W.call.declared], ...(c.binding.callee ? /** @type {[string, string][]} */ ([[W.call.callee, c.binding.callee]]) : []), ...howOf(W.how, c.provenance)])
+        : `${p(fill(W.call.searched, { words: c.words.join(', ') }))}${ul(c.candidates.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> <span class="ca-quiet">${esc(fill(W.call.match, { n: x.match }))}</span>${x.capability === c.capability ? ` ${icon('check')}` : ''}<br><span>${esc(x.gives)}</span>${x.capability === c.capability || !x.lacks ? '' : `<br><span class="ca-quiet">${esc(x.lacks)}</span>`}`), 'ca-cands')}`;
       return {
-        body: `${codeOf(L, c.code, languageOf(L, P.file.name) ?? 'json')}${p(fill(W.call.searched, { words: c.words.join(', ') }))}${ul(c.candidates.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> <span class="ca-quiet">${esc(fill(W.call.match, { n: x.match }))}</span>${x.capability === c.capability ? ` ${icon('check')}` : ''}<br><span>${esc(x.gives)}</span>${x.capability === c.capability || !x.lacks ? '' : `<br><span class="ca-quiet">${esc(x.lacks)}</span>`}`), 'ca-cands')}`,
+        body: `${codeOf(L, c.code, languageOf(L, P.file.name) ?? 'json')}${bound}`,
         more: [
           rel('reads', W.call.reads, () => ({ body: kv([[W.call.gives, c.gives ?? W.call.whole], [W.call.raisesWord, c.raises ? fill(W.call.raises, { path: c.raises.path, unless: c.raises.unless.join(', ') }) : W.call.never]]), more: [] })),
           rel('part', W.call.part, () => ({ body: circuitSvg(ctx, P, last, { sel: `operation:${c.step}` }), more: [] })),
@@ -251,7 +265,7 @@ export function programNode(o, ctx) {
     }
     case 'sej': {
       const step = o.step ?? Object.keys(revOf(P, n).sej)[0];
-      const r = revOf(P, n), x = r.sej[step], ex = exampleOf(P, P.run), run = builtAt(P, n).runs[ex.id];
+      const r = revOf(P, n), x = r.sej[step], ex = exampleOf(P, P.run), run = ex ? builtAt(P, n).runs[ex.id] : undefined;
       const before = o.base ? revOf(P, o.base).sej[step] : null, ptrs = before ? changesOf(before, x) : [];
       return {
         body: before
@@ -296,7 +310,9 @@ export function programNode(o, ctx) {
       };
     }
     case 'live': {
-      const ex = exampleOf(P, o.example ?? P.run), { run, R } = runOf(P, n, ex.id), Lw = W.live;
+      const ex = exampleOf(P, o.example ?? P.run);
+      if (!ex) return null;
+      const { run, R } = runOf(P, n, ex.id), Lw = W.live;
       if (o.step) {
         const op = R.circuit.operations.find((/** @type {any} */ x) => x.name === o.step);
         const role = R.roles.find((/** @type {any} */ x) => x.ops[x.ops.length - 1] === o.step);

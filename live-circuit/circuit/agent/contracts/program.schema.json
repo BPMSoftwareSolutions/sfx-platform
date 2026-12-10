@@ -119,7 +119,7 @@
      "text": {
       "type": "string",
       "minLength": 1,
-      "description": "Words the span holds, exactly."
+      "description": "Words the span holds, exactly, as far as one construct shows them."
      },
      "kind": {
       "enum": [
@@ -169,14 +169,17 @@
         "step"
        ]
       }
+     },
+     "provenance": {
+      "$ref": "#/$defs/provenance"
      }
     }
    }
   },
   "calls": {
    "type": "array",
-   "minItems": 1,
-   "description": "Each call the code makes outside itself: the step it becomes, the catalogue capabilities weighed for it and the one bound, and how the code's own client reads the answer.",
+   "minItems": 0,
+   "description": "Each call the code makes outside itself: the step it becomes, the dependency it is bound to (declared already, or declared from this reading), and how the code's own client reads the answer.",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -259,6 +262,50 @@
         }
        }
       }
+     },
+     "binding": {
+      "type": "object",
+      "required": [
+       "status",
+       "dependency"
+      ],
+      "description": "The dependency the derivation bound the call to: one the estate declares (REUSE), or one this reading names and the estate does not hold yet (DECLARE), with how the code reaches it (an import, a global the runtime provides, or a function of the file itself) and the sites it is called from.",
+      "properties": {
+       "status": {
+        "enum": [
+         "REUSE",
+         "DECLARE"
+        ]
+       },
+       "dependency": {
+        "$ref": "#/$defs/id"
+       },
+       "kind": {
+        "type": "string"
+       },
+       "module": {
+        "type": "string"
+       },
+       "imported": {
+        "type": "string"
+       },
+       "root": {
+        "type": "string"
+       },
+       "callee": {
+        "type": "string"
+       },
+       "runtime": {
+        "type": "string"
+       },
+       "sites": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     },
+     "provenance": {
+      "$ref": "#/$defs/provenance"
      }
     }
    }
@@ -517,7 +564,7 @@
   },
   "examples": {
    "type": "array",
-   "minItems": 1,
+   "minItems": 0,
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -543,11 +590,19 @@
       "description": "What the circuit is given."
      }
     }
-   }
+   },
+   "description": "Calls of the entry, each reaching a different outcome: none until a model answering the declared questions or the person gives them."
   },
   "run": {
-   "$ref": "#/$defs/id",
-   "description": "The example the conversation runs live."
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "$ref": "#/$defs/id"
+    }
+   ],
+   "description": "The example the conversation runs live; null when the program has no examples."
   },
   "observed": {
    "description": "What the code returned or raised on each example, run in its own language (run-code-on-examples), under the digest of the file it ran; null until it is run.",
@@ -700,6 +755,100 @@
        }
       }
      }
+    }
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "derived",
+    "inferred"
+   ],
+   "description": "How the reading was made (authoring SLA SRC-06): the parser and mapping revisions its structure was derived by, and the typed questions a model answered for its words, or why it answered none (its words are then the derivation's).",
+   "properties": {
+    "derived": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "parser",
+      "mappings",
+      "version"
+     ],
+     "properties": {
+      "parser": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "mappings": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      },
+      "digest": {
+       "oneOf": [
+        {
+         "type": "null"
+        },
+        {
+         "$ref": "#/$defs/digest"
+        }
+       ]
+      }
+     }
+    },
+    "inferred": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "questions",
+        "modelRole",
+        "modelProvider"
+       ],
+       "properties": {
+        "questions": {
+         "type": "string",
+         "minLength": 1
+        },
+        "version": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "modelRole": {
+         "type": "string",
+         "minLength": 1
+        },
+        "modelProvider": {
+         "type": "string",
+         "minLength": 1
+        },
+        "requestId": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "unanswered": {
+     "type": [
+      "string",
+      "null"
+     ]
     }
    }
   }
@@ -881,6 +1030,63 @@
        }
       }
      }
+    }
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "how"
+   ],
+   "description": "How an element was made (authoring SLA SRC-06): derived from the syntax tree its language's parser answered, read by that language's mapping authority, or inferred by a model answering a declared typed question. A derived element names its node, its type and its span, under the parser's and the mappings' revisions; words says whether the words beside it are the derivation's or the model's.",
+   "properties": {
+    "how": {
+     "enum": [
+      "derived",
+      "inferred"
+     ]
+    },
+    "node": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "construct": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    },
+    "line": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "span": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 2,
+     "maxItems": 4
+    },
+    "by": {
+     "type": "object",
+     "properties": {
+      "parser": {
+       "type": "string"
+      },
+      "mappings": {
+       "type": "string"
+      },
+      "version": {
+       "type": "string"
+      }
+     }
+    },
+    "words": {
+     "enum": [
+      "derived",
+      "inferred"
+     ]
     }
    }
   }

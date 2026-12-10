@@ -391,7 +391,8 @@
     "live",
     "reading",
     "refused",
-    "blueprint"
+    "blueprint",
+    "how"
    ],
    "properties": {
     "languages": {
@@ -507,7 +508,12 @@
       "raises",
       "never",
       "part",
-      "answer"
+      "answer",
+      "bound",
+      "state",
+      "declared",
+      "declare",
+      "callee"
      ],
      "properties": {
       "searched": {
@@ -538,6 +544,21 @@
        "$ref": "#/$defs/words"
       },
       "answer": {
+       "$ref": "#/$defs/words"
+      },
+      "bound": {
+       "$ref": "#/$defs/words"
+      },
+      "state": {
+       "$ref": "#/$defs/words"
+      },
+      "declared": {
+       "$ref": "#/$defs/words"
+      },
+      "declare": {
+       "$ref": "#/$defs/words"
+      },
+      "callee": {
        "$ref": "#/$defs/words"
       }
      }
@@ -820,6 +841,47 @@
        "$ref": "#/$defs/words"
       },
       "whole": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "how": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "read",
+      "derived",
+      "inferred",
+      "words",
+      "wordsInferred",
+      "wordsDerived",
+      "reading",
+      "wordsBy"
+     ],
+     "description": "How an element of a reading was made (authoring SLA SRC-06): derived from its syntax under the parser's and mappings' revisions, or named by a model answering the declared questions.",
+     "properties": {
+      "read": {
+       "$ref": "#/$defs/words"
+      },
+      "derived": {
+       "$ref": "#/$defs/words"
+      },
+      "inferred": {
+       "$ref": "#/$defs/words"
+      },
+      "words": {
+       "$ref": "#/$defs/words"
+      },
+      "wordsInferred": {
+       "$ref": "#/$defs/words"
+      },
+      "wordsDerived": {
+       "$ref": "#/$defs/words"
+      },
+      "reading": {
+       "$ref": "#/$defs/words"
+      },
+      "wordsBy": {
        "$ref": "#/$defs/words"
       }
      }
