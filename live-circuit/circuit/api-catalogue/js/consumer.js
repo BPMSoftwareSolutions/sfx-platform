@@ -16,11 +16,11 @@
 import { esc, cut, glyph } from '../../workbench/js/draw.js';
 import { chipBox } from '../../workbench/js/ontology.js';
 import { live } from '../../workbench/js/model.js';
-import { btn, icon } from '../../workbench/js/lens.js';
+import { btn, icon, input } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { navigation } from '../../shell-data.js';
 import { activeOf, addCommand, foundationDigestOf, short, tryOf } from './model.js';
-import { changesOf, commitOf, editorOf, formOf, namesTarget, partOf, tile } from './lens.js';
+import { changesOf, commitOf, editorOf, formOf, namesTarget, objectIn, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from '../../sql/sql.js';
@@ -179,9 +179,9 @@ export function consumerStep(T, c, D, S) {
     if (!m) return T;
     const sel = `need:${m.meets[0]}`;
     if (m.kind === 'command') {
-      const r = commitOf(S, D);
-      if (!r.add) return T;
-      const next = addCommand(T, D, { ...r.add, fixtures: m.fixtures.map((/** @type {any} */ f) => ({ input: f.input, expected: null, outcome: f.outcome, from: f.from })) });
+      const r = commitOf(S, D), fixtures = madeFixtures(D, m, S.form ?? {});
+      if (!r.add || !fixtures) return T;
+      const next = addCommand(T, D, { ...r.add, fixtures });
       return { ...next, view: 'consumer', editor: null, form: {}, sel, toast: fill(W.toasts.made, { id: r.add.id, n: m.fixtures.length, staged: next.changes.length + next.found.length }) };
     }
     if (m.kind === 'foundation') {
@@ -281,10 +281,26 @@ function needIcon(S, D, C, n) {
   return { id: n.id, pic: icon(Sw.glyph, `tone-${Sw.tone}`), word: n.word, pop: `${Sw.word} · ${howOf(D, C, makeFor(C, n.id))}`, tone: Sw.tone, go: { sel: `need:${n.id}` } };
 }
 
-/** A make's fixtures, each with the beat of the consumer's scenes it comes from, its input in colour and the outcome it ends at. @param {any} D @param {any} C @param {any} m */
-function fixturesOf(D, C, m) {
-  const W = D.surface.consumer.editor;
-  return `<div class="fld cn-fx"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${esc(f.outcome)}</span></b></li>`).join('')}</ol></div>`;
+/**
+ * A make's fixtures, each with the beat of the consumer's scenes it comes from, its input in colour and the outcome it ends at. In the editor on
+ * the live catalogue each also takes its expected answer, which the publisher holds every fixture to.
+ * @param {any} D @param {any} C @param {any} m @param {any} [S] the state, where the editor is open
+ */
+function fixturesOf(D, C, m, S) {
+  const W = D.surface.consumer.editor, F = D.surface.editors.fixture, asks = !!S && D.liveCatalogue;
+  return `<div class="fld cn-fx"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${esc(f.outcome)}</span></b>${asks ? input(S, `expected:${i}`, F.expected, { mono: true, area: true, hint: F.expectedHint }) : ''}</li>`).join('')}</ol></div>`;
+}
+
+/**
+ * A command make's fixtures as it stages them: each with its input and the beat it comes from, and on the live catalogue with the expected answer
+ * the person gave it, as a fixture added to any command has; null until every one is an object. Elsewhere each ends at the outcome it names.
+ * @param {any} D @param {any} m @param {Record<string, string>} form
+ */
+function madeFixtures(D, m, form) {
+  if (!D.liveCatalogue) return m.fixtures.map((/** @type {any} */ f) => ({ input: f.input, expected: null, outcome: f.outcome, from: f.from }));
+  const expected = m.fixtures.map((/** @type {any} */ _, /** @type {number} */ i) => objectIn(form[`expected:${i}`]));
+  if (expected.some((x) => !x)) return null;
+  return m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => ({ input: f.input, expected: expected[i], outcome: JSON.stringify(expected[i]), from: f.from }));
 }
 
 /** The lens beneath a consumer's canvas: the consumer, a use case, or a need with its make, and the editor open. @param {any} S @param {any} D */
@@ -369,7 +385,7 @@ const foot = (D, word, off) => `<div class="ed-foot">${btn('cancel', { cancel: t
 function consumerEditorOf(S, D, C) {
   const W = D.surface.consumer.editor, m = makeOf(C, S.editor.make);
   if (!m) return editorOf(S, D);
-  if (m.kind === 'command') return editorOf(S, D).replace('<div class="ed-foot">', `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p><div class="ed-foot">`);
+  if (m.kind === 'command') return editorOf(S, D, { html: `${fixturesOf(D, C, m, S)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p>`, off: !madeFixtures(D, m, S.form ?? {}) });
   if (m.kind === 'foundation') {
     const F = W.foundation, K = C.contracts[m.contract], n = S.E.commands.filter(live).length;
     const kernels = K.kernels ? D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return `<span class="cn-k" title="${esc(Lg.word)}">${picHtml(D, Lg.art, 'braces')}</span>`; }).join('') : '';

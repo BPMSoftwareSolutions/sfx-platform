@@ -13,10 +13,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { A } from './js/data.js';
-import { initial, step } from './js/app.js';
+import { initial, step, view } from './js/app.js';
 import { routeOf } from './js/engineering-of.js';
 import { statementsOf } from './js/engineering.js';
 import { neededOf } from './js/model.js';
+import { publicationOf } from './js/publication.js';
 import { batchesOf, parseOf } from '../sql/sql-text.js';
 import { caseFacts, makeFor, placeOf, reliesOf, statusOf, unreadOf, usedBy } from './js/consumer.js';
 import { estateIds, evidence, liveD as live, retainedActive as published } from './retained.mjs';
@@ -180,17 +181,47 @@ test('on generation 25\'s catalogue and the estate\'s capability IDs, each comma
   }
 });
 
+/** The answers a person gives a made command's fixtures, one for each: here each fixture's own beat and input, as an object. @param {any} m */
+const answersOf = (m) => m.fixtures.map((/** @type {any} */ f) => ({ from: f.from, input: f.input }));
+/** Those answers as the make editor's form holds them, each fixture's under its place. @param {any} m */
+const answerForm = (m) => Object.fromEntries(answersOf(m).map((a, i) => [`expected:${i}`, JSON.stringify(a)]));
+
 test('a command made is staged with its fixtures, and a foundation made is staged beside it; neither is served until a generation names it', () => {
   const D = live(published(), [...estateIds], {});
   for (const C of consumers) {
     let S = initial(D, { consumer: C.id });
     for (const m of C.makes.filter((/** @type {any} */ x) => x.kind === 'command' || x.kind === 'foundation')) {
       if (statusOf(S, D, m) !== 'open') continue;
-      const T = step(step(S, { make: m.id }, D), { commit: true }, D);
+      const O = step(S, { make: m.id }, D);
+      const T = step(m.kind === 'command' ? step(O, { form: answerForm(m) }, D) : O, { commit: true }, D);
       assert.equal(statusOf(T, D, m), 'staged', `${C.id}: ${m.id} is not staged`);
       if (m.kind === 'command') assert.equal(T.changes.length, S.changes.length + 1, `${C.id}: ${m.id} is not one change`);
       else assert.deepEqual(T.found, [...S.found, m.id], `${C.id}: ${m.id} is not staged as a foundation`);
       S = T;
+    }
+  }
+});
+
+// The publisher holds every fixture to the whole answer it declares, as it holds every command's (HOST_CATALOG_FIXTURE_INVALID where one
+// declares none). A consumer's fixture comes with its input and the beat it comes from; its answer is the person's word, as a fixture
+// added to any command takes it.
+test('on the live catalogue a command made asks for each fixture\'s expected answer, stages nothing until each is given, and is published with each fixture whole', () => {
+  const D = live(published(), [...estateIds], {});
+  for (const C of consumers) {
+    const S = initial(D, { consumer: C.id });
+    for (const m of C.makes.filter((/** @type {any} */ x) => x.kind === 'command')) {
+      if (statusOf(S, D, m) !== 'open') continue;
+      const O = step(S, { make: m.id }, D), html = view(O, D), form = answerForm(m);
+      for (const name of Object.keys(form)) assert(html.includes(`data-form="${name}"`), `${C.id}: ${m.id} does not ask for ${name}`);
+      assert.match(html, /<button[^>]*data-t="ok"[^>]*disabled/, `${C.id}: ${m.id} can be added with no expected answers`);
+      assert.equal(statusOf(step(O, { commit: true }, D), D, m), 'open', `${C.id}: ${m.id} was staged with no expected answers`);
+      const first = Object.keys(form)[0];
+      const short = step(step(O, { form: { ...form, [first]: '' } }, D), { commit: true }, D);
+      assert.equal(statusOf(short, D, m), 'open', `${C.id}: ${m.id} was staged without its ${first}`);
+      const T = step(step(O, { form }, D), { commit: true }, D);
+      assert.equal(statusOf(T, D, m), 'staged', `${C.id}: ${m.id} is not staged with its answers`);
+      const entry = publicationOf(T, D).capabilities.find((/** @type {any} */ x) => x.document.capabilityId === m.id);
+      assert.deepEqual(entry?.fixtures, m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => ({ input: f.input, expected: answersOf(m)[i] })), `${C.id}: ${m.id} is not published with its fixtures whole`);
     }
   }
 });

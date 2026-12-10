@@ -249,7 +249,7 @@ export function formOf(S, D, id, key) {
 }
 
 /** An object typed as JSON, or null. @param {string} s */
-const objectIn = (s) => { try { const v = JSON.parse(String(s ?? '')); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; } };
+export const objectIn = (s) => { try { const v = JSON.parse(String(s ?? '')); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; } };
 /** The callers a form names. @param {any} D @param {any} f */
 const callersIn = (D, f) => Object.keys(D.kinds.callers).filter((k) => f[`who:${k}`] === 'yes');
 /** Whether a template names the capability its command calls (else its steps are its own). @param {any} t */
@@ -278,8 +278,11 @@ const wouldList = (D, would) => (would.length ? `<ul class="ac-would">${would.ma
 /** The editor's foot. @param {any} D @param {string} word @param {boolean} off @param {boolean} [danger] */
 const foot = (D, word, off, danger = false) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon(danger ? 'archive' : 'check')}<span>${esc(word)}</span>`, `act primary${danger ? ' danger' : ''}`, off)}</div>`;
 
-/** The editor open. @param {any} S @param {any} D */
-export function editorOf(S, D) {
+/**
+ * The editor open. A New command editor can carry more before its foot (a consumer's make, its fixtures), and more it waits for before OK.
+ * @param {any} S @param {any} D @param {{ html: string, off: boolean }} [more]
+ */
+export function editorOf(S, D, more = { html: '', off: false }) {
   const W = D.surface.editors, ed = S.editor, f = S.form ?? {}, K = D.kinds;
   const h = (/** @type {string} */ word, /** @type {string} */ g) => `<h3>${icon(g)}${esc(word)}</h3>`;
   const who = (/** @type {string} */ label) => `<div class="fld"><span>${esc(label)}</span><div class="opts">${Object.entries(K.callers).map(([k, v]) => btn(`opt:who:${k}`, { opt: { name: `who:${k}`, value: f[`who:${k}`] === 'yes' ? 'no' : 'yes' } }, `${icon(/** @type {any} */ (v).glyph)}<span>${esc(/** @type {any} */ (v).word)}</span>`, `opt${f[`who:${k}`] === 'yes' ? ' on' : ''}`)).join('')}</div></div>`;
@@ -350,7 +353,7 @@ export function editorOf(S, D) {
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
     if (would.length) body.push(`<p class="ed-note">${icon('alert')}${esc(W.new.found)}</p>`, wouldList(D, would));
-    body.push(foot(D, W.new.ok, !draft));
+    body.push(more.html, foot(D, W.new.ok, !draft || more.off));
   }
   return `<div class="editor" data-editor="${esc(ed.id)}">${body.join('')}</div>`;
 }
