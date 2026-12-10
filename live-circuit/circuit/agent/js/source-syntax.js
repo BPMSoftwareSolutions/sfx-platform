@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * The sfx-website app's one editor lexer (src/lib/source-syntax.js), adopted value for value at d78f9548: the platform's own copy, so
+ * The sfx-website app's one editor lexer, adopted value for value: the platform's own copy, so
  * the coding agent draws code in colour as the app's editor draws it. Below, the app's own words.
  *
  * Source syntax (Ring 0, pure): split a source file into lines of classified tokens by a declared grammar, for the
- * Learning Studio's source reader (designs/learning-studio, INTEGRATION.md v0.6: one editor renderer with declared
+ * Learning Studio's source reader (its integration, v0.6: one editor renderer with declared
  * language profiles; the grammar selects token roles for the shared palette). The grammar is data
  * (policy/learning-source, injected by the caller): an ordered list of rules, each a role and a pattern, tried at every
  * position in order, the first that matches taking the text, as a lexer does. A rule whose role is `word` names a

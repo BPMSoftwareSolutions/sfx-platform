@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * What a line about a codebase whose functions become capabilities opens onto, the sfx-website design coding-agent's js/reuse.js, the
+ * What a line about a codebase whose functions become capabilities opens onto, as the coding agent design draws it, the
  * platform's own: the graph of files the code the person starts from imports, and every function of them weighed by what it does (the
  * vocabulary's effects and verdicts, agent/data/transform.json); the functions a capability stands in for, replaced by calls of their
  * capabilities; and the codebase's own tests, run on its code as it was and as replaced; and the pull request that proposes the change

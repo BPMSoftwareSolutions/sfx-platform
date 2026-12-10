@@ -8,7 +8,7 @@ The coding agent is a place of the one shell, *Coding agent*, at `/circuit/agent
 browser and the desktop app. One conversation with SideFX's agent fills the page, and the shell lists the person's
 projects and conversations beside the rail.
 
-Its look and logic are the sfx-website design `designs/coding-agent`. The design is a reference only: platform work
+Its look and logic are sfx-website's coding agent design. The design is a reference only: platform work
 never changes sfx-website. Everything the page draws is sfx-platform's own source.
 
 ## The rule it is built on
@@ -69,7 +69,7 @@ sfx-api operation.
     stream and admits on the person's word through Maintenance's `started` and `hostAdmissionOf`. It draws with
     Maintenance's `morph` and keeps the screen per device.
 - **Code in colour:** every block of code or JSON the page shows is drawn with the app's editor lexer and palette.
-  - `js/source-syntax.js` is the app's lexer (sfx-website `src/lib/source-syntax.js`), adopted value for value.
+  - `js/source-syntax.js` is the app's editor lexer, adopted value for value.
   - `data/languages.json` holds the language profiles under the app's profile contract
     (`contracts/languages.schema.json`): Java, Gherkin, YAML, XML and SQL from the app; JSON, JavaScript, Python, C#
     and sej-decisions as the design drafted them. `adopted` names the design revision they were taken at. The profile

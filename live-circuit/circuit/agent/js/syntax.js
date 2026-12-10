@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Code in colour, drawn as the sfx-website app's editor draws the Learning Studio's Java: the sfx-website design coding-agent's js/syntax.js,
+ * Code in colour, drawn as the sfx-website app's editor draws the Learning Studio's Java: as the coding agent design draws it,
  * the platform's own. Every block and inline value of code or JSON the conversation shows is classified by its language's profile
  * (data/languages.json, `languages`) with the app's one editor lexer (js/source-syntax.js), and each token is a span of the editor's palette
  * (wb-ls-syn-<role>, agent.css). Each line is the editor's own: its number where a file is shown, indentation guides at the language's tab

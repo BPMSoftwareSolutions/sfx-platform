@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * What a line about an attached code file opens onto, the sfx-website design coding-agent's js/program.js, the platform's own: the file
+ * What a line about an attached code file opens onto, as the coding agent design draws it, the platform's own: the file
  * itself with what the agent read in it marked, each construct and the part of the circuit it becomes, each call and the catalogue capability
  * bound to it, the SEJ written for each step beside the lines it came from, the blueprint, the circuit laid out by Maintenance's engine
  * (workbench/js/layout.js, draw.js), the code and the circuit run side by side on every example, and the run played live on the circuit, lit

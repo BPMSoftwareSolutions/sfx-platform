@@ -1,4 +1,4 @@
-// Every scene of the coding agent design (sfx-website designs/coding-agent at the revision docs/coding-agent/design/scenes.json.gz names),
+// Every scene of the coding agent design (at the revision docs/coding-agent/design/scenes.json.gz names),
 // replayed against the page's own step and apply, as api-catalogue/scenes.test.mjs replays the catalogue's: the person's clicks, keys and
 // typing go through js/app.js step, each held to the screen the state before it draws (the page's, or the shell's list as listOf hands it):
 // a target not drawn, or disabled, fails. The turns and lines the design's simulation answers arrive through apply, as the stream's events,

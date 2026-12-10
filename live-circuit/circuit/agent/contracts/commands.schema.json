@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The API capability catalogue's commands the coding agent calls",
- "description": "The sfx-website design coding-agent's commands (README, The commands the app calls), each as the page calls it: a read by its route through the workspace adapter, or a run admitted through POST /runs on the person's word, its request whole at its input's root, under the namespace named here. Each says, in `why`, what follows while the catalogue does not publish it.",
+ "description": "The coding agent design's commands, each as the page calls it: a read by its route through the workspace adapter, or a run admitted through POST /runs on the person's word, its request whole at its input's root, under the namespace named here. Each says, in `why`, what follows while the catalogue does not publish it.",
  "type": "object",
  "additionalProperties": false,
  "required": [

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * What a line about a repository read into circuits opens onto, the sfx-website design coding-agent's js/repo.js, the platform's own: the
+ * What a line about a repository read into circuits opens onto, as the coding agent design draws it, the platform's own: the
  * repository and its files, where the code is entered and what two ways in share, how much of it the authorities read by rule and what was
  * left to the model, the group its circuits make (js/group.js), a rule the reading learned, and every circuit run beside the code on every
  * example. Each answers its first question and offers its relations; a relation about one circuit of the group opens onto its program

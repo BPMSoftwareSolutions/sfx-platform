@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * The coding agent's page (/circuit/agent, /circuit/agent?conversation=<id> and a project's, /circuit/agent?project=<id>), the same in the browser and the desktop app, inside the
- * one shell (shell.js). It is the sfx-website design coding-agent's page controller (prototype.js), the platform's own: it draws each
+ * one shell (shell.js). It is the coding agent design's page controller, the platform's own: it draws each
  * state with js/app.js and sends every click, keystroke and key to the one step.
  *
  * It mounts the shell and the conversation's frame, then reads, through the workspace adapter, what the API capability catalogue's commands

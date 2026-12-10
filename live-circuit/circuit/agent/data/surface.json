@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/surface.schema.json",
- "about": "Every word the coding agent's page draws that no read carries: the sfx-website design coding-agent's words (data/surface.json) for the thread, the composer and the transcript, as they stand, and the platform's own for what the page says while it reads, a line's object and run, and a command the API capability catalogue does not publish yet. Nothing scripted: the design's examples, settings and simulation words are the design's and are not drawn.",
+ "about": "Every word the coding agent's page draws that no read carries: the coding agent design's words for the thread, the composer and the transcript, as they stand, and the platform's own for what the page says while it reads, a line's object and run, and a command the API capability catalogue does not publish yet. Nothing scripted: the design's examples, settings and simulation words are the design's and are not drawn.",
  "agent": "SideFX",
  "fresh": "New conversation",
  "page": {

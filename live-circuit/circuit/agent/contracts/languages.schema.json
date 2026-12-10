@@ -109,7 +109,7 @@
       "type": "string",
       "pattern": "^[a-z0-9+#.-]{1,30}$"
      },
-     "$comment": "The names a Markdown code fence gives this language (src/lib/markdown.js data-lang)."
+     "$comment": "The names a Markdown code fence gives this language, as the app's Markdown reader names it (data-lang)."
     },
     "tabWidth": {
      "enum": [

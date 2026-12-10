@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The coding agent's conversation, as the sfx-website design coding-agent draws it (js/app.js, js/stream.js), the platform's own: the
+ * The coding agent's conversation, as the coding agent design draws it, the platform's own: the
  * thread at the Workbench's width with the person's message and SideFX's turn beside its emblem, the lines of what the agent did, each
  * opening only when the person opens it onto what it names, the live line, what is queued and the composer; and a project's page, which
  * holds the source a conversation in it read, the circuit group read from it and its conversations, its composer starting a conversation

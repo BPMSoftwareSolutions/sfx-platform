@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The keys the conversation answers",
- "description": "The sfx-website design coding-agent's key contract (contracts/keys.draft.schema.json), the platform's copy: each binding sends the command a click on the same control sends, pressed where it says, in the states it names.",
+ "description": "The coding agent design's key contract, the platform's copy: each binding sends the command a click on the same control sends, pressed where it says, in the states it names.",
  "type": "object",
  "additionalProperties": false,
  "required": [

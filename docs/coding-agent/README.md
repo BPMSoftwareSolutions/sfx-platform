@@ -7,9 +7,8 @@ page as built. The [product contract](../sla/product-contract.md) governs, throu
 
 ## Where it comes from
 
-It is built from the sfx-website design `designs/coding-agent`, from that repository's working tree on 2026-12-08.
-The design's newest changes were not yet committed there, so the adoption names no revision yet. Once the design is
-committed, this record names it.
+It is built from sfx-website's coding agent design, from that repository's working tree on 2026-12-08. The design
+was committed later, and adopted whole at `b7a9d7ba` on 2026-12-10 ([below](#adopted-at-b7a9d7ba-2026-12-10)).
 
 *Code into a circuit* and *Code in colour* (items 5 and 6 below) were adopted on 2026-12-09 at sfx-website
 `d78f9548213fc7f168d048f9ca8413d62b0fe583`, the design's working tree clean.
@@ -245,9 +244,9 @@ is built.
    - Maintenance's engine loads only when a program is first read (`agent/js/program.js`, `page.js` `readProgram`).
 6. **Code in colour** (2026-12-09). Every block of code or JSON the page shows is drawn with the app's editor lexer and
    palette. No language is named in words.
-   - `agent/js/source-syntax.js` is the app's lexer (`src/lib/source-syntax.js`), adopted value for value.
+   - `agent/js/source-syntax.js` is the app's editor lexer, adopted value for value.
    - `agent/data/languages.json` holds the profiles under the app's profile contract: Java and Gherkin from the app's
-     `src/policy/learning-source.json`; JSON, JavaScript, Python, C# and sej-decisions as the design drafted them.
+     learning-source policy; JSON, JavaScript, Python, C# and sej-decisions as the design drafted them.
    - `agent/js/syntax.js` draws:
      - a file numbered, with indentation guides and hanging wraps;
      - a value as a block or inline;

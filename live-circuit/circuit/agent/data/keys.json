@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/keys.schema.json",
- "about": "The keys the conversation answers, as the sfx-website design coding-agent binds them (data/keys.json), each bound to the command a click on the same control sends. A key is pressed where its binding says (`in`: the composer, or the page outside it); where one key is bound more than once, the first whose states all hold is the one it sends. The composer's own keys (Shift+Enter for a new line) and the browser's (Tab, Space and Enter on a focused control, a disclosure's own toggle) stay native. New conversation is the shell's list's.",
+ "about": "The keys the conversation answers, as the coding agent design binds them, each bound to the command a click on the same control sends. A key is pressed where its binding says (`in`: the composer, or the page outside it); where one key is bound more than once, the first whose states all hold is the one it sends. The composer's own keys (Shift+Enter for a new line) and the browser's (Tab, Space and Enter on a focused control, a disclosure's own toggle) stay native. New conversation is the shell's list's.",
  "keys": [
   {
    "id": "send",
