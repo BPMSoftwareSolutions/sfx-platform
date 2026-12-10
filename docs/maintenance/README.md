@@ -1001,8 +1001,8 @@ The gap is that nothing defines when a declared dependency becomes loadable in t
   `admittedExternalDependencies`, empty).
 
 Installing numpy in the kernel image would be a kernel implementation change for an estate variation, which
-[boundary independence](../sla/product-contract.md) excludes. Retiring `deliver-numpy-package` would remove the estate's
-half of the path. Neither is the resolution. The kernel has to realize a declared dependency from the estate without
+[boundary independence](../sla/product-contract.md) excludes. Retiring `deliver-numpy-package` would settle the path
+before a rule does. Neither is the resolution. The kernel has to realize a declared dependency from the estate without
 a per-library change and without a write inside a run.
 
 ### Findings
