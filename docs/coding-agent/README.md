@@ -136,7 +136,11 @@ is built.
 
     Each waits on `read-declaration` (step 5) and on the destinations (step 6).
 
-**Next:** the walk of step 3 in an inspection browser, then step 4, the Consumers view (decision 14).
+**Step 3, walked.** The walk in an inspection browser is [recorded below](#step-3-in-an-inspection-browser-2026-12-10).
+It found four defects, each fixed in `72f0da1`, `6980f4a` and `b8faae1` and walked again. Both apps' shells were
+recorded again (`docs/app-parity/`).
+
+**Next:** step 4, the Consumers view (decision 14).
 
 1. **A place of the one shell**, *Coding agent*, at `/circuit/agent` and `/circuit/agent?conversation=<id>`, in
    both apps. Explorer stays the home.
@@ -470,6 +474,47 @@ Five of the scenes' open plays stay red until `read-declaration` and the destina
 [Adopted at b7a9d7ba](#adopted-at-b7a9d7ba-2026-12-10), step 3).
 
 ## Verification
+
+### Step 3, in an inspection browser, 2026-12-10
+
+No backend command makes a project, reads a repository or replaces code yet: the commands and the project store
+are step 5. So step 3's screens were walked with the kept scenes (`design/scenes.json.gz`). Chrome was driven by
+Playwright against this checkout's page files at 1440 px in dark and light, and at 390 px. The walk began at `6980f4a`;
+`b8faae1` (a project's page scrolled to its top each time it is shown) and `22027dc` (comments) landed while it ran.
+
+An inspection server answered every request on the inspection machine only:
+- the session, the list, each conversation and the stream, from the scenes;
+- each run's output, from the scenes' programs, readings, code runs and proposals;
+- an arrangement and a first message, as the design's simulation answers them.
+
+It refused every other admission. Nothing reached the workspace.
+
+| What | Seen, in dark and light |
+| --- | --- |
+| Projects in the list | A conversation moved into *Warehouse service* from its menu and out again, the count 1, 2, 1. A move opens nothing, and a project folded shut stays so until it is unfolded. In a project, the menu says *This conversation is here* and offers *Remove from Warehouse service*. *New project* gives the keyboard to its naming field, and *Create* opens the made project's page |
+| A first message | Typed and sent from *Warehouse service*'s page: the address became the conversation it started, which was read and drawn with its turn *Working*, once |
+| A project's page | Opened at its top: its folder and name, *warehouse-service.zip* (20 files, 13.1 KB, read into 4 circuits) and its stack, the group at r2 (89 of 89 constructs read by rule), its conversations as links, and *New conversation in Warehouse service…* |
+| The repository's lines | Each of the ten lines opened three levels down, 236 disclosures and relations in all: the files and entry points, the coverage, both groups, the checks of every circuit, the rule learned and the scheduled run |
+| The group | At rest, each circuit one of Maintenance's chips and each call an arrow, r1's three circuits that differ from the code red; a chip opens its circuit below. Lit live by the repository scene's events: admitted; nested, *place-order* at work and *price-order-line* called by *price*, *PRICED*; finished, *Ended · PLACED*. Nothing faded |
+| Reuse's lines | Each of the five lines opened three levels down, 92 in all: the module graph, a tick per function; the members' verdicts; 12 functions in 5 files as they were and as they are, with the pins in `capabilities.json`; the tests run again; the pull request |
+| 390 px | The list as the strip, a row's menu, a move, a project's page, the group with a circuit opened, and the reuse graph. The page never scrolls sideways; a wide circuit scrolls inside its own frame |
+| Every screen | No page error, no *undefined*, *NaN* or *[object* outside code, and every path served. The status bar says *Live* |
+
+The walk found four defects. Each is fixed and was walked again:
+
+- **A first message's conversation was never read.** Since `6c55371`, the page's drawing puts the open conversation
+  at its address. The answer to a first message then found the conversation already there and skipped reading and
+  following it. The page stayed on *Reading the conversation…* until a reload. The same walk against `1fcd17f`'s
+  modules showed it: no read was asked. It is live on sidefx-web-staging release `770a30c`. Since `72f0da1`, the
+  page opens the conversation the answer opened, by the screen's state.
+- **A row moved from a new conversation's page opened that conversation.** An arrangement's answer names the
+  conversation it moved, and the page took it for a conversation a first message started. Since `72f0da1`, a move
+  opens nothing, as the design's does. A project folded shut stays so, its count one more.
+- **The status bar said *Not followed on this page*.** Since `72f0da1`, the shell's live channel on this page is
+  the conversation's stream, in the chip's words: *Live*, *Reconnecting*, *Connecting…* or *Live updates not
+  available yet*.
+- **A project's page opened at its end**, as a transcript follows its latest, so its folder, name and source were
+  above the view. Since `6980f4a` and `b8faae1`, it opens at its top each time it is shown, as the design's page does.
 
 ### Followed live from another device, 2026-12-09
 

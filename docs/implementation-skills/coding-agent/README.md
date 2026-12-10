@@ -68,6 +68,10 @@ sfx-api operation.
   - `js/page.js` is the controller. It mounts the shell and the surface before any read. It reads, follows the
     stream and admits on the person's word through Maintenance's `started` and `hostAdmissionOf`. It draws with
     Maintenance's `morph` and keeps the screen per device.
+  - The page opens the conversation an answer opened by the screen's state, never by its address: the drawing has
+    already put the open conversation there. An arrangement's answer names the conversation it moved, and opens
+    nothing. A project's page opens at its top each time it is shown; a conversation follows its latest.
+  - The shell's live channel on this page is the conversation's stream, in the chip's words (`channelOf`).
 - **Code in colour:** every block of code or JSON the page shows is drawn with the app's editor lexer and palette.
   - `js/source-syntax.js` is the app's editor lexer, adopted value for value.
   - `data/languages.json` holds the language profiles under the app's profile contract
@@ -181,7 +185,10 @@ sfx-api operation.
   stays red until it is aligned; never pin today's screen as the expected one.
 
   The tests read it. An inspection browser may answer `/workspace/conversations`, `/workspace/conversations/{id}` and
-  `/workspace/runs/{id}/output` from it by route interception. The page ships none of it.
+  `/workspace/runs/{id}/output` from it by route interception. The page ships none of it. To walk a first message or
+  a move there, answer `send-agent-message` and `arrange-agent-conversation` as the design's simulation does, from
+  the scene's beat. Use the message ID the page sent, so its turn holds the message drawn at once. Refuse every other
+  admission.
 - Open `/circuit/agent` in both apps signed in. A message sent on the person's word, such as *What's MSFT market
   price today?*, is drawn at once as their turn:
   - *Sending…*, then *Working* with the run that opens in Explorer;
