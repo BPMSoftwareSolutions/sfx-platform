@@ -1,26 +1,30 @@
 // Read-only staging checks. Never print conversation text, claim text, session credentials or declaration bodies.
-// node docs/coding-agent/verify-catalogue.mjs [--claim ID] [--project ID] [--conversation ID] [--pin ID] [--activation RUN]
+// node docs/coding-agent/verify-catalogue.mjs [--claim ID] [--project ID] [--conversation ID] [--pin ID] [--program RUN] [--activation RUN]
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { activeRead, activationEvidence } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 import { problems } from '../../live-circuit/circuit/contract-check.js';
 
-const options = Object.fromEntries(['claim','project','conversation','activation','pin'].map(k => [k,{ type: 'string' }]));
+const options = Object.fromEntries(['claim','project','conversation','activation','pin','program'].map(k => [k,{ type: 'string' }]));
+options.program.multiple = true;
 const { values } = parseArgs({ options });
-for (const id of Object.values(values)) if (!/^[a-zA-Z0-9-]{1,80}$/.test(id)) throw Error('Invalid identifier');
+for (const id of Object.values(values).flat()) if (!/^[a-zA-Z0-9-]{1,80}$/.test(id)) throw Error('Invalid identifier');
 const json = path => JSON.parse(readFileSync(new URL('../../live-circuit/circuit/' + path, import.meta.url)));
 const C = json('api-catalogue/data/consumers/coding-agent.json');
 const session = sessionStore(), { endpoint } = session.selected();
 if (endpoint !== 'https://api-staging.sidefx.io') throw Error('Select the staging session');
-const { token } = session.read(endpoint);
+const { principalId } = session.read(endpoint);
 const check = (condition, message) => { if (!condition) throw Error(message); };
 async function get(path, status = 200) {
   for (let attempt = 1; ; attempt++) {
+    const current = session.read(endpoint);
+    check(current.principalId === principalId, 'The staging principal changed during verification');
     const r = await fetch(endpoint + '/sfx/v1/' + path, {
-      headers: { Authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(120000),
+      headers: { Authorization: 'Bearer ' + current.token }, redirect: 'error', signal: AbortSignal.timeout(180000),
     });
-    if (attempt < 3 && [502,503,504].includes(r.status)) {
+    const renewed = r.status === 401 && session.read(endpoint).token !== current.token;
+    if (attempt < 3 && (renewed || [502,503,504].includes(r.status))) {
       console.warn('Retrying read after HTTP', r.status);
       await r.body?.cancel();
       await new Promise(resolve => setTimeout(resolve, attempt * 5000));
@@ -34,6 +38,13 @@ function contract(name, value) {
   check(!problems(json(name + '.schema.json'), value).length, 'Invalid ' + name);
   return value;
 }
+// Compare checks against the same retained documents during this invocation. Never cache an error,
+// the active pointer or a pending completion.
+const documents = new Map();
+async function documentAt(path) {
+  if (!documents.has(path)) documents.set(path, await get(path));
+  return documents.get(path);
+}
 async function verify(label, fn) {
   try { console.log('PASS', label, await fn()); }
   catch (e) { console.error('OPEN', label, e.message); process.exitCode = 1; }
@@ -43,25 +54,44 @@ console.log('Active', active.manifest.generation, active.catalogDigest);
 const missing = C.makes.filter(m => m.kind === 'command' && !active.originals.has(m.id)).map(m => m.id);
 if (missing.length) { console.log('OPEN commands', missing.join(', ')); process.exitCode = 1; }
 if (values.activation) await verify('activation', async () => {
-  const runId = values.activation, { output } = await get('runs/' + runId + '/output');
+  const runId = values.activation;
+  // The active pointer can be visible before the identity database retains the receipt.
+  let { output } = await get('runs/' + runId + '/output');
+  for (let attempt = 0; output == null && attempt < 3; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 15000));
+    ({ output } = await get('runs/' + runId + '/output'));
+  }
+  check(output != null, 'Activation receipt still pending');
   const observed = activationEvidence(active, [{ runId, output }]);
   const n = active.manifest.capabilities.reduce((sum,c) => sum + c.fixtures.length,0);
   check(observed && observed.passed.length === n && output.fixtures.length === n, 'Incomplete or different activation');
   return n + ' matching observations';
 });
 await verify('conversation list', async () => {
-  const list = contract('agent/contracts/list', await get('conversations'));
+  const list = contract('agent/contracts/list', await documentAt('conversations'));
   if (values.project) check(list.projects?.some(p => p.projectId === values.project), 'Project missing');
   if (values.conversation && values.project) check(list.conversations.some(c => c.conversationId === values.conversation && c.project === values.project), 'Project membership missing');
   return 'contract and requested membership';
 });
 if (values.conversation) await verify('conversation', async () => {
-  const c = contract('agent/contracts/conversation', await get('conversations/' + values.conversation));
+  const c = contract('agent/contracts/conversation', await documentAt('conversations/' + values.conversation));
   check(c.conversationId === values.conversation, 'Conversation identity mismatch');
   return c.turns.length + ' turns';
 });
+if (values.conversation) await verify('turn outcome', async () => {
+  const c = await documentAt('conversations/' + values.conversation);
+  const last = c.turns.at(-1);
+  check(last?.state === 'done', 'Latest turn has no completion');
+  const run = last.lines.find(l => l.kind === 'done')?.run;
+  check(run, 'No completion run');
+  const { output } = await get('runs/' + run + '/output');
+  check(output?.conversationId === c.conversationId && output.status === 'KEPT', 'Completion identity mismatch');
+  const fulfillment = output.turn?.pursuit?.fulfillment ?? output.pursuit?.fulfillment;
+  check(fulfillment === 'FULFILLED', 'Objective fulfillment ' + (fulfillment ?? 'not established'));
+  return 'reported fulfilled, inspect the answer for correctness';
+});
 if (values.pin) await verify('pinned line', async () => {
-  const c = contract('agent/contracts/conversation', await get('conversations/' + values.pin));
+  const c = contract('agent/contracts/conversation', await documentAt('conversations/' + values.pin));
   check(c.conversationId === values.pin, 'Pinned conversation identity mismatch');
   const pin = c.turns.flatMap(t => t.lines).find(l => l.object?.digest)?.object;
   check(pin, 'No pinned line');
@@ -69,13 +99,32 @@ if (values.pin) await verify('pinned line', async () => {
   check(d.digest === pin.digest && d.id === pin.id && d.revision === pin.revision, 'Pin identity mismatch');
   return 'opened the exact revision';
 });
+for (const run of new Set(values.program)) await verify('source reading ' + run, async () => {
+  const { output } = await get('runs/' + run + '/output');
+  check(output?.command === 'read-code-into-circuit' && output.status === 'KEPT', 'No kept source reading');
+  const program = contract('agent/contracts/program', output.program);
+  check(program.file.digest === output.attach?.digest && program.file.name === output.attach?.name, 'Attachment identity mismatch');
+  const c = contract('agent/contracts/conversation', await documentAt('conversations/' + output.conversationId));
+  check(c.conversationId === output.conversationId && c.turns.some(t => t.lines.some(l => l.run === run)), 'Conversation does not reference the reading');
+  if (values.project) {
+    const list = await documentAt('conversations');
+    check(list.conversations.some(x => x.conversationId === c.conversationId && x.project === values.project), 'Source conversation outside project');
+  }
+  return program.language + ', ' + program.constructs.length + ' constructs, ' + (program.observed ? 'observation referenced' : 'no example run');
+});
 if (values.claim) await verify('claim', async () => {
-  const doc = contract('run-analysis/contracts/run-claim', await get('run-claims/' + values.claim));
+  const doc = contract('run-analysis/contracts/run-claim', await documentAt('run-claims/' + values.claim));
   check(doc.claim.id === values.claim, 'Claim identity mismatch');
+  const ids = doc.findings.map(f => f.findingId);
+  check(ids.every(Boolean) && new Set(ids).size === ids.length, 'Missing or repeated finding identity');
+  if (values.activation) {
+    const missing = await get('run-claims/' + values.activation, 404);
+    check(missing.error?.code === 'RUN_CLAIM_NOT_FOUND', 'A publication run was treated as a claim');
+  }
   return doc.findings.length + ' findings';
 });
 if (values.claim) await verify('claim listing', async () => {
-  const doc = await get('run-claims/' + values.claim);
+  const doc = await documentAt('run-claims/' + values.claim);
   for (const scope of ['all','mine']) {
     const query = JSON.stringify({ scope, search: values.claim, page: { size: 10 } });
     const page = contract('run-analysis/contracts/grain-answer', await get('run-grains/claims?' + new URLSearchParams({ query })));
@@ -116,6 +165,11 @@ if (active.originals.has('search-catalogue')) {
     const page = await search({ text: 'zznomatchingdeclarationzz', kinds: 'capability', offset: '0' });
     check(page.offset === 0 && page.matches?.length === 0, 'Expected an empty result');
     return 'empty page';
+  });
+  await verify('word boundaries', async () => {
+    const page = await search({ text: 'lease', kinds: 'capability', offset: '0' });
+    check(!page.matches.some(x => x.id === 'summarize-release-checks'), 'Matched lease inside release');
+    return 'excluded the unrelated release command';
   });
   await verify('search order and offset', async () => {
     const params = { text: 'read', kinds: 'capability' };

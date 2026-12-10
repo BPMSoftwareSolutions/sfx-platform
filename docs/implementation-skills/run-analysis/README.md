@@ -215,6 +215,14 @@ word.
   are drawn for its keys only. Keep a grain's SQL so that a column it does not draw costs nothing. Read a run's trace
   chunks inside the expression that needs them, never in an `APPLY` that sums every run's chunks. Measure a revision on
   a LocalDB copy with tens of thousands of runs before publishing it.
+- **Memory under load.** On a busy database a statement waits for its memory grant before it runs, so the work it does
+  matters less than the memory it asks for. Read each statement's `RequestedMemory` and waits from its actual plan
+  (`SET STATISTICS XML ON`). Keep these shapes:
+  - a table variable filled from JSON is a heap, because a key would sort `nvarchar(max)` rows on the way in;
+  - the page's keys are kept in order and numbered afterwards, among themselves, never with `ROW_NUMBER` over the whole
+    population. That statement is compiled with its values (`OPTION (RECOMPILE, MAXDOP 1)`), so the page size is known;
+  - a state is grouped as a short word (`nvarchar(64)`), not the 4,000 characters a JSON value may hold;
+  - where the unique key is the run, the runs a page names are its rows, counted rather than hashed.
 - **Collations.** Staging's run ids are `Latin1_General_100_BIN2`, but `evidence.run_call_chain_call.run_id` is the
   database's default, `SQL_Latin1_General_CP1_CI_AS`. A join between them states the collation on the side it does not
   seek. The LocalDB copy keeps both collations, or it hides the conflict.

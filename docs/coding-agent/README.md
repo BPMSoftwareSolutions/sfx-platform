@@ -2,33 +2,112 @@
 
 Dated record, 2026-12-08. The [implementation guide](../implementation-skills/coding-agent/README.md) describes the
 page as built. The [product contract](../sla/product-contract.md) governs, through its rows *The coding agent* and
-*One shell*. What the page needs from the backend is asked in
-[the request to sfx-api](../request-coding-agent-backends-2026-12-08.md).
+*One shell*. The [original request](../request-coding-agent-backends-2026-12-08.md) records the
+command contracts. Changes go through the capability catalogue and its declared operations.
 
 ## Staging evidence, 2026-12-10
+
+Generation 48 is the follow-up to 47 at `41af74ee`. Publication
+`0e1c8893-00b9-42e9-0a8e-016a651e4a5b` and activation `d3ea30db-2f58-3640-e6da-9da70ad8ef83`
+selected `sha256:1376b6332cf333f4875d094b7b52943ee7bb7566aedccc1d21b6e0132fc360c6`.
+All 66 observations matched the active manifest's fixtures.
+This carries forward the intervening circuit reads and revises search, claim detail and the Claims
+listing. The separately published 47 at `d6a38d73` was left inactive.
+
+* Search opened the exact selected C# parser digest, rejected empty text, returned an empty array
+  for a miss and kept overlapping pages in order. Neither the dividend nor the support ticket query
+  found a candidate. Both still need a suitable declared operation.
+* The Claims listing agreed with the detail history in both scopes. The hosted browser and desktop
+  each opened the retained claim from its row and expanded the second finding.
+* The design's [lease question](https://sidefx-web-staging.azurewebsites.net/circuit/agent?conversation=382b156a-0612-48c5-b9b0-40b27db45811)
+  reproduced the incomplete answer in run `a142578f-13e1-9a8c-f6ae-5ec0b0b0786c`. The objective reached
+  iteration 31, ended on `list-capabilities` and reported `CONTINUATION_REQUIRED` and
+  `NOT_FULFILLED`. The message occurrence keeps the disposition but supplies no continuation
+  state to the next message. The next invocation starts from its text. Repeating the same request
+  cannot demonstrate resume. Check selection, retained progress and the final cited answer together.
+
+To repeat the read checks as the recording principal, run the following from the checkout. The
+command exits nonzero for open checks. When another generation is active, use its activation run.
+
+```powershell
+node docs/coding-agent/verify-catalogue.mjs `
+  --activation d3ea30db-2f58-3640-e6da-9da70ad8ef83 `
+  --project 1d7b39e8-2d1d-07ff-6089-b8947369382a `
+  --conversation 382b156a-0612-48c5-b9b0-40b27db45811 `
+  --pin 0cfeffdc-60c1-4eab-8d2d-1162870bfe53 `
+  --program bc558b69-7ec9-47f7-8047-cf4745951c05 `
+  --program 62773b51-9062-4835-b803-543a03009b78 `
+  --claim a93ece49-3aa0-2f05-260a-5c99e0577923
+```
 
 The desktop API catalogue published generation 46 in `a9f8afcf-f68e-5d02-048b-44443549f996`.
 Activation `b57e50fe-8a46-9e2c-f38c-2eef8a1b794f` selected
 `sha256:4faaff892a58a4ff414bbe3437008d47d3abecc954bb78416fa72c92c35905b9`.
 All 66 declared fixtures matched. Another candidate has the same generation number. Compare digests.
 
-* Both design searches returned identifiers whose first digest opened the matching declaration.
-  Invalid text was refused, and overlapping pages agreed. A no-match search returned null in this
-  generation. The revised SQL explicitly returns an empty array.
+* Both design searches opened the returned digest, but neither result answered the question.
+  The dividend query matched engineering change history on “history”. The ticket query matched
+  a corpus classifier on “classify”. Invalid text was refused and overlapping pages agreed.
+  A no-match search returned null. The revised SQL returns an empty array on a miss, includes
+  capability intent, outcome and experience, and requires a majority of search terms unless the
+  identifier matches exactly. Ranking produces candidates. Suitability requires inspection.
 * The browser created [a project](projects/README.md) in run `1d7b39e8-2d1d-07ff-6089-b8947369382a`.
+  A new conversation started in it, moved out in the browser and moved back on desktop.
+  Each change was visible in a fresh list.
+* Desktop attached the design's `triage-ticket.mjs` in run `4fa60559-fc9d-383c-3af3-237e3dba2cd0`.
+  Run `bc558b69-7ec9-47f7-8047-cf4745951c05` identified `triageTicket`. The hosted browser opened
+  [the reading](https://sidefx-web-staging.azurewebsites.net/circuit/agent?conversation=667c1b6c-1ce1-48cb-b1f6-d3b293194b73)
+  under the same project. It reported an unresolved dependency and no execution on examples.
+* The browser attached `earnings_quality.py` in `b4b8d80d-33fe-ad68-7d7b-23531461ac9d`.
+  Run `62773b51-9062-4835-b803-543a03009b78` kept [the Python reading](https://sidefx-web-staging.azurewebsites.net/circuit/agent?conversation=7e2b75e7-d761-47b3-a9b4-83dfd55ba0e8)
+  with entry `earnings_quality`. Both readings returned 14 constructs and a null example observation.
+  The clients still send file bytes to the reader after attachment. Digest-only retrieval must bind
+  the authenticated owner before resolving the retained attachment.
+* Project membership succeeded independently of the answer. Asked which capability reads a declaration
+  by digest, turn `5ea7a228-8320-7c33-174a-a6d792b779a9` ended `NOT_FULFILLED`. The objective searched
+  estate capabilities. The matching command, `read-declaration`, lives in the API catalogue.
+  Turn selection needs that catalogue's published operations and evidence of which operation answered.
 * [Claim](../run-analysis/claims/README.md) `a93ece49-3aa0-2f05-260a-5c99e0577923` records the publication.
   Its read returned both findings in order after the second write.
 * The pin in conversation `3caa0f85-f6c5-4a0d-97a9-e381086a7440` opened its exact revision.
 * The estate selected the same C# parser graph as successful run `ddaaf30d-109e-4b6c-ac5b-b1b5b0cfb192`.
   With the invoice design source, run `cf8a1a13-9e77-ecc8-0454-31f2275ba47f` failed in the parse
   step with `CELL_EXECUTION_FAILED` and no JSON tokens. The API already wraps the input by contract.
+  Estate inventory run `e4023f31-f497-9f66-09f0-3f4ccfaf0622` located the parser dependency.
+  Its declaration `sha256:32cc78ad3de033e5803660831e5bc09e9f3ab0d3daef78c4a16983b17bafa830`
+  starts a Node child process and reads packages from disk. That conflicts with the current
+  [dependency rule](../sla/product-contract.md#architecture-components-and-vocabulary).
+  The repair belongs in the declared realization. Admit the parser and grammar by digest, load them
+  in memory and prove the invoice reading against the revised mapping. Do not install anything in a run.
 
 Run [the read checks](verify-catalogue.mjs) against the selected staging session. Pass the current
 activation run with `--activation`, a pinned conversation with `--pin`, a project and its conversation
-with `--project` and `--conversation`, and a claim with `--claim`. Missing commands keep the exit
+with `--project` and `--conversation`, a source reading run with `--program` and a claim with `--claim`. Missing commands keep the exit
 status nonzero. Generation 46 serves 12 of the 18 named coding commands. Authoring, verification,
 file and application examples, repository reading and change proposals remain open. Checkpoint,
 queue and repository holding behavior also need operational evidence. Earlier counts below are historical.
+
+## Live acceptance by design scene
+
+All thirteen scenes replay locally. The following checks distinguish those screen replays from
+observations on staging. A kept request, a matching identifier or a rendered screen alone cannot
+close a scene.
+
+| Scene | Staging evidence and remaining check |
+| --- | --- |
+| Question | The lease question ended unfulfilled. Verify a finished answer, its source, interpretation and cited evidence. |
+| Pickup | The exact pinned revision opened. Verify pointer changes, binding values and observations on the requested languages. |
+| Correction | Verify a steer changes the active turn and both selections remain inspectable. |
+| Blocked | Both clients opened a retained claim with two findings. Verify the agent produces the blocked line and links the correct claim. |
+| Dividend | Verify relevant declarations, authoring, the repair run and its selected Maintenance part. |
+| Node | The ticket reading crossed from desktop to browser. Resolve its dependency and compare real example outcomes. |
+| Python | The earnings reading identified its entry. Verify decimal behavior and example outcomes. |
+| C# | The selected parser failed on the invoice file. Restore parsing through the declared dependency, then verify derivation and examples. |
+| Java | Verify the parser, mappings, dependencies and example outcomes for the stock file. |
+| Repository | Verify archive reading, shared members, pinned group revisions and isolated application examples. |
+| Project | Creation, opening membership, removal and restoration were observed. Verify reuse of the attached repository and group in a new conversation. |
+| Reuse | Verify import and member selection, replacement parity and the proposal on an authorized repository. No external changes were made. |
+| Resilience | Verify actual checkpoint interruption, continuation, queue delivery, withdrawal and reconnection without duplicate work. |
 
 ## After the repairs, 2026-12-10
 

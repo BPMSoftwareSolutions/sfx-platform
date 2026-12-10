@@ -45,6 +45,7 @@
     "listNone",
     "absent",
     "refused",
+    "unconfirmed",
     "sending",
     "kept"
    ],
@@ -62,6 +63,9 @@
      "$ref": "#/$defs/words"
     },
     "refused": {
+     "$ref": "#/$defs/words"
+    },
+    "unconfirmed": {
      "$ref": "#/$defs/words"
     },
     "sending": {

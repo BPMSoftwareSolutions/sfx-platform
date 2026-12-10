@@ -9,6 +9,7 @@
   "listNone": "No conversations yet.",
   "absent": "Not available yet: {command} is not published in the API capability catalogue. {why}",
   "refused": "{command} answered {code}. {why}",
+  "unconfirmed": "The catalogue accepted {command}. Its result is still unknown. Check the run before sending again.",
   "sending": "Sending…",
   "kept": "Your message is kept here."
  },

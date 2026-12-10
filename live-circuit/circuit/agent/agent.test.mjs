@@ -491,6 +491,12 @@ test('a run that answered its occurrence is sent; one whose occurrence the catal
   S = step(S, { send: 'steer', messageId: 'm-2' }, W).S;
   const back = step(S, { sent: sentOf('send-agent-message', { output: { status: 'REFUSED', code: 'AGENT_MESSAGE_INVALID', detail: 'AGENT_MESSAGE_TEXT_INVALID' } }, absent) }, W).S;
   assert.equal(back.screen.draft, 'Too long');
+  const pending = step(S, { sent: { command: 'send-agent-message', ok: false, state: 'refused', code: 'RUN_UNFINISHED', runId: RUN } }, W);
+  assert.equal(pending.send, undefined);
+  assert.equal(pending.S.screen.draft, 'Too long');
+  const html = render(pending.S, W).html;
+  assert.match(html, /Check the run before sending again/);
+  assert.ok(html.includes('/circuit/explorer?run=' + RUN));
   assert.match(viewHolds(back).refused ?? '', /AGENT_MESSAGE_TEXT_INVALID/);
 });
 

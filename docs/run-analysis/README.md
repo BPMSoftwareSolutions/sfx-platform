@@ -138,6 +138,9 @@ Its route is `GET /sfx/v1/run-grains/{grain}?query=<query>`, given the caller, t
 - **The page is read on its keys first.** The statement orders and filters the population by what those read alone,
   keeps the page's unique keys, then draws the page's columns for those keys only. The chart's days read only the rows in
   its days. Its *outside* count is the count less them.
+- **It asks for little memory.** A busy database makes a statement wait for its memory before it runs, so the statement
+  keeps only the page's keys in order and numbers them afterwards. That statement is compiled with the page size. It
+  parses the grain's columns into a heap, and it counts states as short words.
 - **What the identity database does not keep yet** is answered 404 `RUN_GRAIN_NOT_HELD` with its need, and the page draws it
   as *Not available yet* with `surface.json` `platform.unheld`'s words for that need:
   - requests, the runs grain's origin, and its requested time field: N-01;

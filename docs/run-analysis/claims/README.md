@@ -20,8 +20,8 @@ by claim ID and authenticated principal. An unmatched ID will leave a finding un
 [The read](read-run-claim.sql) returns the original statement and every matching finding in admission
 order at `GET /sfx/v1/run-claims/{id}`. It binds the principal from the caller. Another caller's ID
 and a missing ID both answer 404. The Run Analysis claim link checks the statement's run and claim ID.
-The [Claims grain](../../../live-circuit/circuit/run-analysis/data/grains.json) needs a separate
-revision of `read-run-grain`. Both scopes restrict claims and findings to the caller. The listing
+Generation 48 serves the [Claims grain](../../../live-circuit/circuit/run-analysis/data/grains.json)
+through a revision of `read-run-grain`. Both scopes restrict claims and findings to the caller. The listing
 shows the last finding in the same order as the detail read, or unreviewed when there are none.
 Open Claim ID for the complete history. About run opens the subject, even if the first reference
 names a different run.

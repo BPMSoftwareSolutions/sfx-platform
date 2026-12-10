@@ -32,7 +32,8 @@ IF @need IS NOT NULL
 BEGIN SELECT CONCAT(N'{"status":"UNHELD","need":"', STRING_ESCAPE(@need, 'json'), N'"}') AS value; RETURN; END;
 
 -- The grain: its columns (an id, how it is drawn, its expression), what it reads FROM, its unique key and the rest of its SQL.
-DECLARE @c TABLE(id nvarchar(64) PRIMARY KEY, ord int NOT NULL, kind nvarchar(16), expr nvarchar(max));
+-- A heap: a key here would sort the columns' SQL on the way in, and that sort asks the database for memory on every read.
+DECLARE @c TABLE(id nvarchar(64) NOT NULL, ord int NOT NULL, kind nvarchar(16), expr nvarchar(max));
 INSERT @c(id, ord, kind, expr)
 SELECT id, CONVERT(int, [key]), kind, CASE WHEN kind = N'bool' AND [sql] IS NOT NULL THEN N'CAST(' + [sql] + N' AS bit)' ELSE [sql] END
   FROM OPENJSON(@gr, N'$.columns') AS j CROSS APPLY OPENJSON(j.value) WITH (id nvarchar(64), kind nvarchar(16), [sql] nvarchar(max));
@@ -424,31 +425,41 @@ DECLARE @uSel nvarchar(max) = (SELECT STRING_AGG(CAST(c.expr + N' AS [~u' + CONV
                                       WITHIN GROUP (ORDER BY CONVERT(int, u.[key])) FROM OPENJSON(@unique) AS u JOIN @c AS c ON c.id = u.value);
 DECLARE @uOn nvarchar(max) = (SELECT STRING_AGG(CAST(N'[~q].[~u' + CONVERT(nvarchar(12), CONVERT(int, u.[key])) + N'] = ' + c.expr AS nvarchar(max)), N' AND ')
                                      WITHIN GROUP (ORDER BY CONVERT(int, u.[key])) FROM OPENJSON(@unique) AS u JOIN @c AS c ON c.id = u.value);
+-- The page's keys keep their sort values ([~s…]) and are numbered after, among themselves: numbering the whole population would sort all of
+-- it, where keeping the first rows in order sorts only as many as the page holds, and asks the database for no more memory than that.
+DECLARE @sSel nvarchar(max) = (SELECT STRING_AGG(CAST(expr + N' AS [~s' + CONVERT(nvarchar(12), n) + N']' AS nvarchar(max)), N', ') WITHIN GROUP (ORDER BY n) FROM @k2);
+DECLARE @orderQ nvarchar(max) = (SELECT STRING_AGG(CAST(CASE WHEN nullable = 1 THEN N'CASE WHEN [~q].[~s' + CONVERT(nvarchar(12), n) + N'] IS NULL THEN 1 ELSE 0 END, ' ELSE N'' END
+                                                        + N'[~q].[~s' + CONVERT(nvarchar(12), n) + N']' + CASE WHEN dir = N'desc' THEN N' DESC' ELSE N' ASC' END AS nvarchar(max)), N', ')
+                                         WITHIN GROUP (ORDER BY n) FROM @k2);
+-- A state is one of a few words: counted as a word of the length a state has, the database sizes its memory for those words, not for
+-- the 4,000 characters a JSON value may hold.
+DECLARE @stN nvarchar(max) = COALESCE(N'CONVERT(nvarchar(64), ' + @stateX + N')', N'CAST(NULL AS nvarchar(64))');
 DECLARE @x nvarchar(max) = CONCAT(@decl, @nl,
-  N'SELECT ', @uSel, N', ROW_NUMBER() OVER (ORDER BY ', @order, N') AS [~n]', @nl, N'  INTO #keys', @nl, @from, @pageWhere, @nl, N' ORDER BY ', @order, @nl,
-  N'OFFSET 0 ROWS FETCH NEXT @take ROWS ONLY;', @nl,
+  N'SELECT ', @uSel, N', ', @sSel, @nl, N'  INTO #keys', @nl, @from, @pageWhere, @nl, N' ORDER BY ', @order, @nl,
+  N'OFFSET 0 ROWS FETCH NEXT @take ROWS ONLY OPTION (RECOMPILE, MAXDOP 1);', @nl,
   N'SET @x_loaded = @@ROWCOUNT;', @nl,
   N'SELECT ', @cols,
   (SELECT STRING_AGG(CAST(@nl + N'     , ' + CASE WHEN kind = N'time' THEN N'CONVERT(nvarchar(27), CAST(SWITCHOFFSET(' + expr + N', ''+00:00'') AS datetime2(7)), 126) + N''Z''' ELSE expr END
                           + N' AS [~k' + CONVERT(nvarchar(12), n) + N']' AS nvarchar(max)), N'') WITHIN GROUP (ORDER BY n) FROM @k2),
-  @nl, N'     , [~q].[~n]', @nl, N'  INTO #page', @nl, @from, @nl, N'  JOIN #keys AS [~q] ON ', @uOn, N';', @nl,
+  @nl, N'     , ROW_NUMBER() OVER (ORDER BY ', @orderQ, N') AS [~n]', @nl, N'  INTO #page', @nl, @from, @nl, N'  JOIN #keys AS [~q] ON ', @uOn, N';', @nl,
   N'SET @x_rows = (SELECT [key]', (SELECT STRING_AGG(CAST(N', ' + QUOTENAME(id) AS nvarchar(max)), N'') WITHIN GROUP (ORDER BY ord) FROM @c), N' FROM #page ORDER BY [~n] FOR JSON PATH, INCLUDE_NULL_VALUES);', @nl,
   N'SET @x_cont = (SELECT ', (SELECT STRING_AGG(CAST(N'[~k' + CONVERT(nvarchar(12), n) + N'] AS ' + QUOTENAME(field) AS nvarchar(max)), N', ') WITHIN GROUP (ORDER BY n) FROM @k2),
   N', [key] FROM #page WHERE [~n] = @x_loaded FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES);', @nl,
   N'SELECT @x_matched = COUNT_BIG(*), @x_after = ', CASE WHEN @afterX IS NULL THEN N'COUNT_BIG(*)' ELSE N'COALESCE(SUM(CASE WHEN ' + @afterX + N' THEN 1 ELSE 0 END), 0)' END,
-  N', @x_distinct = ', CASE WHEN @runX IS NULL THEN N'NULL' ELSE N'COUNT_BIG(DISTINCT ' + @runX + N')' END, @nl, @from, @nl, N' WHERE ', @wholeOr1, N';', @nl,
+  -- Where a row is its run (the unique key is the run alone), the runs it names are its rows: counted, not hashed.
+  N', @x_distinct = ', CASE WHEN @runX IS NULL THEN N'NULL' WHEN (SELECT COUNT(*) FROM OPENJSON(@unique)) = 1 AND JSON_VALUE(@unique, N'$[0]') = N'run' THEN N'COUNT_BIG(*)' ELSE N'COUNT_BIG(DISTINCT ' + @runX + N')' END, @nl, @from, @nl, N' WHERE ', @wholeOr1, N';', @nl,
   CASE WHEN @groupX IS NULL THEN N'' ELSE CONCAT(
   N'SET @x_groups = (SELECT k AS [key], COUNT_BIG(*) AS [count], SUM(CASE WHEN st = N''failed'' THEN 1 ELSE 0 END) AS failed,', @nl,
   N'                        MAX(CASE WHEN e IS NOT NULL AND rn = ne / 2 + 1 THEN e END) AS median', @nl,
   N'  FROM (SELECT k, st, e, ROW_NUMBER() OVER (PARTITION BY k ORDER BY CASE WHEN e IS NULL THEN 1 ELSE 0 END, e) AS rn, COUNT(e) OVER (PARTITION BY k) AS ne', @nl,
-  N'          FROM (SELECT ', @groupX, N' AS k, ', COALESCE(@stateX, N'NULL'), N' AS st, ', COALESCE(@spanX, N'CAST(NULL AS bigint)'), N' AS e', @nl, @from, @nl,
+  N'          FROM (SELECT ', @groupX, N' AS k, ', @stN, N' AS st, ', COALESCE(@spanX, N'CAST(NULL AS bigint)'), N' AS e', @nl, @from, @nl,
   N'                 WHERE ', @wholeOr1, N') AS z) AS y', @nl,
   CASE WHEN @groupBy = N'day' THEN N' WHERE k IS NOT NULL' ELSE N'' END,
   N' GROUP BY k ORDER BY COUNT_BIG(*) DESC, k FOR JSON PATH, INCLUDE_NULL_VALUES);', @nl) END,
   -- The chart's days read only the rows inside its days on the zone's clock; the rest is the count less them, one row with no date.
   CASE WHEN @chart IS NULL THEN N'' ELSE CONCAT(
   N'SELECT CONVERT(nvarchar(10), z.dd, 23) AS d, z.st AS s, COUNT_BIG(*) AS n INTO #days', @nl,
-  N'  FROM (SELECT CAST(', @atX, N' AT TIME ZONE @x_zone AS date) AS dd, ', COALESCE(@stateX, N'NULL'), N' AS st', @nl, @from, @nl,
+  N'  FROM (SELECT CAST(', @atX, N' AT TIME ZONE @x_zone AS date) AS dd, ', @stN, N' AS st', @nl, @from, @nl,
   N'         WHERE ', @wholeOr1, N' AND ', @atX, N' >= @x_t0 AND ', @atX, N' < @x_t1) AS z', @nl,
   N' WHERE z.st IS NOT NULL AND z.dd BETWEEN @x_d0 AND @x_d1 GROUP BY z.dd, z.st;', @nl,
   N'SET @x_days = (SELECT d AS [date], s AS [state], n AS [count]', @nl,

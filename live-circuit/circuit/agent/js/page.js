@@ -352,7 +352,7 @@ async function admit(send) {
       if (!L?.whole) liveRuns.delete(live);
     }
     const sent = sentOf(s.command, r, C.absent), from = S.project;
-    act({ sent });
+    act({ sent: live && !sent.ok ? { ...sent, runId: live } : sent });
     if (!sent.ok) return;
     const again = rereadOf(S, s.command);
     // The conversation the answer opened, and none other, is read and followed once: the drawing has already put it at the address.

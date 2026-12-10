@@ -379,8 +379,8 @@ export function step(S, c, W) {
       next = { ...next, circuits, asked: r.ok ? next.asked.map((/** @type {any} */ x) => (x.messageId === was.messageId ? { ...x, answered: S.now } : x)) : next.asked.filter((/** @type {any} */ x) => x.messageId !== was.messageId) };
     }
     if (!r.ok) {
-      next = { ...next, refused: { command: r.command, state: r.state, code: r.code ?? null } };
-      // Nothing was sent: the message comes back to the composer, unless the person has typed another since.
+      next = { ...next, refused: { command: r.command, state: r.state, code: r.code ?? null, ...(r.runId ? { runId: r.runId } : {}) } };
+      // Preserve the draft without resubmitting. An admitted run may still complete after the stream closes.
       if (TURNS.has(was?.command) && !next.screen.draft.trim() && !next.screen.attach) next = withScreen(next, (s) => ({ ...s, draft: was.text, attach: was.attach }));
     }
     return { S: next };
@@ -460,6 +460,7 @@ function liveOf(S, t, last) {
 /** What a command the catalogue does not publish, or refused, says. @param {any} W @param {any} r */
 function refusalOf(W, r) {
   const P = W.surface.page, why = W.commands.commands.find((/** @type {any} */ c) => c.id === r.command)?.why ?? '';
+  if (r.runId && r.code === 'RUN_UNFINISHED') return fill(P.unconfirmed, { command: r.command });
   return r.state === 'absent' ? fill(P.absent, { command: r.command, why }) : fill(P.refused, { command: r.command, code: r.code ?? '', why });
 }
 
@@ -564,6 +565,7 @@ export function viewOf(S, W) {
     link: S.link.state === 'live' ? 'live' : S.link.state === 'lost' ? 'interrupted' : S.link.state === 'none' ? 'connecting' : 'unavailable',
     linkSaid: S.link.state === 'absent' || S.link.state === 'refused' ? refusalOf(W, { command: 'follow-agent-conversations', state: S.link.state, code: S.link.code }) : null,
     refused: S.refused ? refusalOf(W, S.refused) : null,
+    refusedRun: S.refused?.runId ?? null,
     menu: S.menu,
   };
 }
@@ -818,7 +820,7 @@ function dock(W, V) {
   const hello = V.empty && !V.said ? `<div class="ca-hello"><h2>${esc(T.hello)}</h2></div>` : '';
   // A message being sent as a turn says so on its turn; a steer or a follow-up says so here.
   const sending = K.sending && !V.turns.some((/** @type {any} */ t) => t.asked) ? `<p class="wb-dock-note" role="status">${esc(W.surface.page.sending)}</p>` : '';
-  const refused = V.refused ? `<p class="ca-refused" role="alert">${icon('info', 'wb-i-xs')}<span>${esc(V.refused)}${K.draft ? ` ${esc(W.surface.page.kept)}` : ''}</span></p>` : '';
+  const refused = V.refused ? `<p class="ca-refused" role="alert">${icon('info', 'wb-i-xs')}<span>${esc(V.refused)}${K.draft ? ` ${esc(W.surface.page.kept)}` : ''}${V.refusedRun ? runLink(W, V.refusedRun) : ''}</span></p>` : '';
   const placeholder = K.busy ? C.placeholderBusy : V.page ? fill(C.placeholderProject, { project: V.page.name }) : C.placeholder;
   return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(C.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(placeholder)}">${esc(K.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon('arrow-up', 'wb-i-sm'), 'wb-send', K.busy ? C.steer : C.send, !K.canSend)}</div></form>${sending}${refused}<p class="wb-dock-note">${icon('shield', 'wb-i-xs')}<span>${esc(C.note)}</span></p></div>`;
 }

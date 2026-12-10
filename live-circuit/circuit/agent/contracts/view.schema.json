@@ -16,6 +16,7 @@
   "menu",
   "said",
   "refused",
+  "refusedRun",
   "linkSaid",
   "page",
   "crumb"
@@ -336,6 +337,10 @@
     "null"
    ],
    "description": "What the page says of the conversation's read: while it reads, or why it cannot draw it."
+  },
+  "refusedRun": {
+   "description": "The admitted run to inspect when its result could not be confirmed or it refused the request.",
+   "type": ["string", "null"]
   },
   "refused": {
    "type": [
