@@ -101,10 +101,17 @@ bar, rail or theme of its own.
        available yet*.
      - A consumer's store is opened in SQL as a new query tab holding its script; nothing runs until the person's F5.
      - What Publish carries: a new command compiled from its form, and a command whose steps are revised (*Revise its
-       steps*) rebuilt from them (`js/declaration.js` `revisedOf`). Every other document is carried back as it was
-       read.
-     - *Revise its steps* is offered only where the page rebuilds the command's stored document exactly from its
-       steps (`stepsOf`).
+       steps*) with only its steps replaced (`js/declaration.js` `revisedOf`). Every other document is carried back as
+       it was read.
+     - A revision replaces each scenario's operations and the port bindings its steps use, and nothing else: contracts,
+       scenarios, edge groups, other bindings and members stand as stored, and so do kept operations and bindings, members in
+       their order. The digest of the command's own closure rows becomes that of the graph it now declares, and the rows of
+       what it invokes are replaced only when the editor gives them.
+     - A step is an operation named `<scenario>.<name>`: `{ name, platform, configuration }` binds the port
+       `<scenario>-<name>`, and `{ name, kind, configuration }` (a for-each) carries the operation's own members. A command
+       of several scenarios names each step's `scenario`.
+     - *Revise its steps* is offered for every command whose steps read back to its stored document exactly
+       (`stepsOf`). All 50 of generation 39's commands do.
    - **The API catalogue's engineering:** Preflight or Plan, Apply and Store, each the command its step names in
      `api-catalogue/data/commands.json`, with its request whole at the input's root (`js/engineering-runs.js`).
      The page's one step folds the run's answer in. Without an answer, that step is the design's simulation, which

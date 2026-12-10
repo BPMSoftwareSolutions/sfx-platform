@@ -90,8 +90,7 @@ export function documentOf(c) {
     contractAuthorities: { authorityType: 'consumer-contract-authorities.v1', contracts: Object.fromEntries([input, output].map(k => [k, { schemaRef: k + '.schema.json', schema: { type: 'object' } }])) },
     edgeGroups: [],
   };
-  const hex = sha256(JSON.stringify(graphSource));
-  const digest = btoa(String.fromCharCode(...(hex.match(/../g) ?? []).map(b => parseInt(b, 16))));
+  const digest = graphDigest(graphSource);
   return {
     contractId: 'sfx-api-host-capability.v1', capabilityId: id, namespaceId: c.namespace, rootScenarioId: id, graphSource, cliConfiguration,
     closure: [{ downstream_scenario_id: id, minimum_depth: 0, cycle_detected: 0, owning_capability_id: id,
@@ -113,8 +112,8 @@ export function invokedOf(ids, documentFor, self) {
   });
 }
 
-/** The commands a published document names as invoked: its closure rows after its own. @param {any} doc */
-export const invokesOf = (doc) => (doc?.closure ?? []).slice(1).map((/** @type {any} */ r) => r.owning_capability_id);
+/** The commands a published document names as invoked: its closure rows that are not its own. @param {any} doc */
+export const invokesOf = (doc) => (doc?.closure ?? []).filter((/** @type {any} */ r) => r.owning_capability_id !== doc.capabilityId).map((/** @type {any} */ r) => r.owning_capability_id);
 
 /** The ids an author typed as a JSON array; blank is none. @param {any} text */
 export function invokesIn(text) {
@@ -133,36 +132,96 @@ function stepsIn(ports) {
   return ports;
 }
 
-/** A published document rebuilt with the steps given, as `documentOf` builds one: its contracts, event, outcomes, purpose and
- * the rows of what it invokes as they stand, unless others are given.
- * @param {any} doc @param {any[]} ports @param {any[]} [invokes] */
-function rebuilt(doc, ports, invokes = doc.closure?.slice(1) ?? []) {
-  const id = doc.capabilityId, g = doc.graphSource, root = g.scenarios[0];
-  return documentOf({
-    id, namespace: doc.namespaceId, given: { contract: root.input.contract.contractId }, then: { contract: root.outcome.contract.contractId,
-      variants: (g.scenarioOutcomes[0]?.variants ?? []).map((/** @type {any} */ v) => ({ id: v.variantId, classification: v.classification })) },
-    event: { id: root.event.eventId }, words: { intent: doc.closure?.[0]?.responsibility },
-    slots: stepsIn(ports).map(p => ({ id: id + '-' + p.name, platform: p.platform })),
-    operations: ports.map(p => ({ name: p.name, slot: id + '-' + p.name, binding: JSON.stringify(p.configuration) })),
-    invokes,
+/** @param {any} v */
+const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** The base64 SHA-256 of a graph's compact text: the closure digest the publisher computes for a command's own rows
+ * (sfx-api tools/stage-host-catalog.py). @param {any} graph */
+function graphDigest(graph) {
+  const hex = sha256(JSON.stringify(graph));
+  return btoa(String.fromCharCode(...(hex.match(/../g) ?? []).map(b => parseInt(b, 16))));
+}
+
+/** A published document with only its steps replaced. A step is an operation of the scenario that owns it, named
+ * `<scenario>.<name>`: one that invokes a port is { name, platform, configuration } and binds the port `<scenario>-<name>`; one that
+ * binds none (a for-each) is { name, kind, configuration }, its configuration the operation's own members. A command of several
+ * scenarios names each step's scenario. Every operation and binding kept keeps its members and their order; a binding no step uses
+ * stands where it is. Nothing else of the document changes but the digest of what it declares, and the rows of the commands it
+ * invokes when they are given.
+ * @param {any} doc @param {any} steps @param {any[]} [invokes] */
+function replaced(doc, steps, invokes) {
+  const id = doc?.capabilityId, g = doc?.graphSource, authorities = g?.executionAuthorities, bindings = g?.interfaceAuthority?.portBindings;
+  if (typeof id !== 'string' || !Array.isArray(authorities) || !authorities.length || !Array.isArray(bindings) || !Array.isArray(doc.closure)) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+  const scenarios = authorities.map((/** @type {any} */ a) => a.owningScenarioId), several = scenarios.length > 1;
+  if (scenarios.some((/** @type {any} */ s) => typeof s !== 'string') || new Set(scenarios).size !== scenarios.length) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+  const invalid = () => Error('HOST_CATALOG_BINDING_INVALID');
+  if (!Array.isArray(steps) || !steps.length) throw invalid();
+  const seen = new Set(), placed = steps.map(s => {
+    if (!plain(s) || typeof s.name !== 'string' || !idPattern.test(s.name) || !plain(s.configuration)) throw invalid();
+    const scenario = s.scenario ?? (several ? undefined : scenarios[0]);
+    if (!scenarios.includes(scenario)) throw invalid();
+    const port = typeof s.platform === 'string' && s.platform.trim() !== '', inline = typeof s.kind === 'string' && s.kind.trim() !== '';
+    if (port === inline || s.kind === 'invoke-port' || (port && 'kind' in s) || (inline && 'platform' in s)
+      || (inline && ('operationId' in s.configuration || 'kind' in s.configuration))) throw invalid();
+    const operationId = scenario + '.' + s.name, portId = scenario + '-' + s.name;
+    if (seen.has(operationId) || (port && seen.has(portId))) throw invalid();
+    seen.add(operationId); if (port) seen.add(portId);
+    return { ...s, scenario, port, operationId, portId };
   });
+  if (scenarios.some((/** @type {any} */ s) => !placed.some(p => p.scenario === s))) throw invalid();
+  // The ports the stored steps bind; every other binding is none of the steps'.
+  const stepPorts = new Set(authorities.flatMap((/** @type {any} */ a) => (a.operations ?? []).filter((/** @type {any} */ o) => o.kind === 'invoke-port').map((/** @type {any} */ o) => o.portId)));
+  const others = bindings.filter((/** @type {any} */ b) => !stepPorts.has(b.portId));
+  if (placed.some(p => p.port && others.some((/** @type {any} */ b) => b.portId === p.portId))) throw invalid();
+
+  const executionAuthorities = authorities.map((/** @type {any} */ a) => ({ ...a, operations: placed.filter(p => p.scenario === a.owningScenarioId).map(p => {
+    const was = (a.operations ?? []).find((/** @type {any} */ o) => o.operationId === p.operationId);
+    if (p.port) return was?.kind === 'invoke-port' && was.portId === p.portId ? was : { operationId: p.operationId, kind: 'invoke-port', portId: p.portId };
+    if (!was || was.kind === 'invoke-port') return { operationId: p.operationId, kind: p.kind, ...p.configuration };
+    // The operation's members in their stored order, each as configured; a member configured anew follows them.
+    /** @type {any} */ const op = {};
+    for (const key of Object.keys(was)) {
+      if (key === 'operationId') op.operationId = p.operationId;
+      else if (key === 'kind') op.kind = p.kind;
+      else if (Object.hasOwn(p.configuration, key)) op[key] = p.configuration[key];
+    }
+    return { ...op, ...p.configuration };
+  }) }));
+  const portBindings = placed.filter(p => p.port).map(p => {
+    const was = bindings.find((/** @type {any} */ b) => b.portId === p.portId && stepPorts.has(b.portId));
+    return was ? { ...was, platformCapabilityId: p.platform, configuration: p.configuration } : { portId: p.portId, platformCapabilityId: p.platform, configuration: p.configuration };
+  });
+  // Bindings none of the steps use stand where they are: those before the first step's binding before the steps', the rest after.
+  const first = bindings.findIndex((/** @type {any} */ b) => stepPorts.has(b.portId));
+  const before = first < 0 ? others : bindings.slice(0, first).filter((/** @type {any} */ b) => !stepPorts.has(b.portId));
+  const graphSource = { ...g, executionAuthorities, interfaceAuthority: { ...g.interfaceAuthority,
+    portBindings: [...before, ...portBindings, ...others.filter((/** @type {any} */ b) => !before.includes(b))] } };
+  const changed = storedText(graphSource) !== storedText(g), digest = changed ? graphDigest(graphSource) : null;
+  const own = doc.closure.filter((/** @type {any} */ r) => r.owning_capability_id === id).map((/** @type {any} */ r) => changed ? { ...r, scenario_definition_digest: digest } : r);
+  const closure = invokes ? [...own, ...invokes] : doc.closure.map((/** @type {any} */ r) => r.owning_capability_id === id ? own.shift() : r);
+  return { ...doc, graphSource, closure };
 }
 
-/** A published document's steps, as `revisedOf` takes them, or null when it is not one scenario of ordered steps that they rebuild exactly
- * (one declared with several scenarios is revised where it is declared). @param {any} doc */
+/** A published document's steps, as `revisedOf` takes them, or null when they do not read back to it exactly. @param {any} doc */
 export function stepsOf(doc) {
-  const id = doc?.capabilityId, bindings = doc?.graphSource?.interfaceAuthority?.portBindings;
-  if (typeof id !== 'string' || !Array.isArray(bindings) || doc.graphSource.scenarios?.length !== 1) return null;
-  const steps = bindings.map((/** @type {any} */ b) => ({ name: String(b.portId).slice(id.length + 1), platform: b.platformCapabilityId, configuration: b.configuration }));
-  try { return storedText(rebuilt(doc, steps)) === storedText(doc) ? steps : null; } catch { return null; }
+  try {
+    const g = doc.graphSource, authorities = g.executionAuthorities, several = authorities.length > 1;
+    const steps = authorities.flatMap((/** @type {any} */ a) => a.operations.map((/** @type {any} */ op) => {
+      const scenario = a.owningScenarioId, name = String(op.operationId).startsWith(scenario + '.') ? op.operationId.slice(scenario.length + 1) : '';
+      const where = several ? { scenario } : {};
+      if (op.kind !== 'invoke-port') { const { operationId, kind, ...configuration } = op; return { name, ...where, kind, configuration }; }
+      const b = g.interfaceAuthority.portBindings.find((/** @type {any} */ x) => x.portId === op.portId);
+      return { name, ...where, platform: b?.platformCapabilityId, configuration: b?.configuration };
+    }));
+    return storedText(replaced(doc, steps)) === storedText(doc) ? steps : null;
+  } catch { return null; }
 }
 
-/** A published document with its steps revised, and the commands it invokes when they are given: nothing else of it changes
- * but the closure's digest of what it declares.
- * @param {any} doc @param {any[]} ports @param {any[]} [invokes] the rows, as `invokedOf` gives them */
-export function revisedOf(doc, ports, invokes) {
+/** A published document with its steps revised, and the commands it invokes when they are given (`replaced`).
+ * @param {any} doc @param {any[]} steps @param {any[]} [invokes] the rows, as `invokedOf` gives them */
+export function revisedOf(doc, steps, invokes) {
   if (!stepsOf(doc)) throw Error('HOST_CATALOG_DECLARATION_INVALID');
-  return rebuilt(doc, ports, invokes);
+  return replaced(doc, steps, invokes);
 }
 
 /** Parse only author-entered JSON. Target and contract identifiers never become JSON syntax. A command is declared by its steps on the

@@ -10,7 +10,7 @@ import { act, targetIn } from './js/scene.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { engineeringParts } from './js/engineering-of.js';
 import { activeRead, withActive, publicationOf, published, savedChanges, restoreChanges } from './js/publication.js';
-import { storedText } from './js/declaration.js';
+import { revisedOf, stepsOf, storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
 
 const file = new URL('../../../docs/maintenance/evidence/2026-12-09/api-catalogue/publication.json.gz', import.meta.url);
@@ -194,9 +194,10 @@ test('a new command of declared steps names the commands it invokes', () => {
   const refused = step(step(initial(D, {}), { edit: 'new' }, D), { form: { ...form, id: 'compose-wrong', invokes: '["no-such-command"]' } }, D);
   assert.match(view(refused, D), /HOST_CATALOG_INVOKES_INVALID/);
 });
-test('a command not declared as one scenario of ordered steps is not offered to revise', () => {
+test('a command whose steps do not read back to its document exactly is not offered to revise', () => {
   const read = structuredClone(subset(2)), doc = read.documents[1].document;
-  doc.graphSource.transitions = [{ from: doc.rootScenarioId, to: doc.rootScenarioId }];
+  // An operation outside the scenario that owns it: no step names it, so no revision could keep the document as it stands.
+  doc.graphSource.executionAuthorities[0].operations[0].operationId = 'elsewhere.prepare';
   read.documents[1].digest = read.manifest.capabilities[1].documentDigest = digest(doc);
   read.catalogDigest = digest(read.manifest);
   const active = activeRead(read, null);
@@ -204,6 +205,88 @@ test('a command not declared as one scenario of ordered steps is not offered to 
   const view_ = (id) => view(step(initial(D, {}), { sel: 'command:' + id }, D), D);
   assert.ok(targetIn(view_(read.manifest.capabilities[0].capabilityId), 'act:steps'));
   assert.equal(targetIn(view_(doc.capabilityId), 'act:steps'), null);
+});
+// Generation 39 as staging answered its active read (2026-12-10): all 50 commands, as sfx-api built them and the page revised them.
+const live = JSON.parse(gunzipSync(readFileSync(new URL('../../../docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz', import.meta.url))));
+const liveDoc = (/** @type {string} */ id) => live.documents.find((/** @type {any} */ x) => x.document.capabilityId === id).document;
+const ownDigest = (/** @type {any} */ g) => Buffer.from(sha256(JSON.stringify(g)), 'hex').toString('base64');
+function livePage() {
+  const active = activeRead(live, null);
+  return { ...A, liveCatalogue: true, active, catalogue: withActive(catalogueOf(A.catalogue, []), active), circuits: active.circuits, estate: [], engine: W, ...engineeringParts(A) };
+}
+test('every command of generation 39 is offered to revise, and its steps read back to its stored document exactly', () => {
+  const D = livePage();
+  for (const { document: d } of live.documents) {
+    const steps = stepsOf(d);
+    assert.ok(steps, `${d.capabilityId}: its steps are not read`);
+    assert.equal(storedText(revisedOf(d, steps)), storedText(d), `${d.capabilityId}: revised with its own steps, it is not the document it was`);
+    assert.ok(targetIn(view(step(initial(D, {}), { sel: 'command:' + d.capabilityId }, D), D), 'act:steps'), `${d.capabilityId}: Revise its steps is not offered`);
+  }
+});
+test('Revise its steps replaces only the steps: the document\'s own contracts and members stand, and its digest is of what it declares', () => {
+  // read-ontology-declaration declares its request's required capabilityId and no edge groups: nothing a revision of its steps may change.
+  const D = livePage(), id = 'read-ontology-declaration', d = liveDoc(id);
+  let S = act(step(initial(D, {}), { sel: 'command:' + id }, D), { click: 'act:steps' }, D);
+  const steps = JSON.parse(S.form.ports);
+  assert.deepEqual(steps.map((/** @type {any} */ s) => [s.name, s.platform]), [['prepare', 'sda-authority-transformation-port.v1'], ['read', 'generic-capability-invocation.v1'], ['answer', 'sda-authority-transformation-port.v1']]);
+  const revised = structuredClone(steps);
+  revised[2].configuration = { expression: { op: 'path', path: 'result.value' } };
+  S = act(step(S, { form: { ports: JSON.stringify(revised) } }, D), { click: 'ok' }, D);
+  assert.deepEqual(S.changes.map((/** @type {any} */ ch) => [ch.cap, ch.field]), [[id, 'steps']]);
+  const got = publicationOf(S, D).capabilities.find((/** @type {any} */ c) => c.document.capabilityId === id).document;
+  const expected = structuredClone(d);
+  expected.graphSource.interfaceAuthority.portBindings[2].configuration = revised[2].configuration;
+  expected.closure[0].scenario_definition_digest = ownDigest(expected.graphSource);
+  assert.equal(storedText(got), storedText(expected));
+  assert.ok(!('edgeGroups' in got.graphSource));
+});
+test('a step added or removed changes its operation and its binding; a binding no step uses stands where it was', () => {
+  // read-api-estate-scopes binds a port its semantic transformation uses, which is none of its steps.
+  const id = 'read-api-estate-scopes', d = liveDoc(id), steps = stepsOf(d);
+  assert.deepEqual(steps.map((/** @type {any} */ s) => s.name), ['read']);
+  const answer = { name: 'answer', platform: 'sda-authority-transformation-port.v1', configuration: { expression: { op: 'path', path: '' } } };
+  const r = revisedOf(d, [...steps, answer]), g = r.graphSource;
+  assert.deepEqual(g.executionAuthorities[0].operations, [...d.graphSource.executionAuthorities[0].operations, { operationId: id + '.answer', kind: 'invoke-port', portId: id + '-answer' }]);
+  assert.deepEqual(g.interfaceAuthority.portBindings, [...d.graphSource.interfaceAuthority.portBindings, { portId: id + '-answer', platformCapabilityId: answer.platform, configuration: answer.configuration }]);
+  assert.equal(storedText({ ...g, executionAuthorities: null, interfaceAuthority: null }), storedText({ ...d.graphSource, executionAuthorities: null, interfaceAuthority: null }));
+  assert.equal(r.closure[0].scenario_definition_digest, ownDigest(g));
+  assert.equal(storedText(revisedOf(r, steps).graphSource), storedText(d.graphSource), 'removed again, its graph is as it was');
+});
+test('a command of several scenarios is revised scenario by scenario, each step naming its scenario, and a step that binds no port by its kind', () => {
+  const D = livePage(), id = 'list-ontology-reviews', read = id + '-read', d = liveDoc(id);
+  let S = act(step(initial(D, {}), { sel: 'command:' + id }, D), { click: 'act:steps' }, D);
+  const steps = JSON.parse(S.form.ports);
+  assert.deepEqual(steps.map((/** @type {any} */ s) => [s.scenario, s.name, s.platform ?? s.kind]), [
+    [id, 'prepare', 'sda-authority-transformation-port.v1'], [id, 'list', 'generic-capability-invocation.v1'], [id, 'state', 'sda-authority-transformation-port.v1'],
+    [read, 'read', 'for-each'], [read, 'answer', 'sda-authority-transformation-port.v1']]);
+  const { operationId, kind, ...each } = d.graphSource.executionAuthorities[1].operations[0];
+  assert.deepEqual(steps[3].configuration, each, 'a step that binds no port carries the operation as declared');
+  // The read scenario's loop bounded lower and its answer revised: only those two change.
+  const revised = structuredClone(steps);
+  revised[3].configuration.maximumIterations = 3;
+  revised[4].configuration = { expression: { op: 'path', path: 'items' } };
+  S = act(step(S, { form: { ports: JSON.stringify(revised) } }, D), { click: 'ok' }, D);
+  const got = publicationOf(S, D).capabilities.find((/** @type {any} */ c) => c.document.capabilityId === id).document;
+  const expected = structuredClone(d);
+  expected.graphSource.executionAuthorities[1].operations[0].maximumIterations = 3;
+  expected.graphSource.interfaceAuthority.portBindings[3].configuration = revised[4].configuration;
+  expected.closure[0].scenario_definition_digest = ownDigest(expected.graphSource);
+  assert.equal(storedText(got), storedText(expected));
+  // A step added to a scenario is that scenario's, by its own names.
+  const more = revisedOf(d, [...steps.slice(0, 4), { name: 'count', scenario: read, platform: 'sda-authority-transformation-port.v1', configuration: { expression: { op: 'literal', value: 0 } } }, steps[4]]);
+  assert.deepEqual(more.graphSource.executionAuthorities[1].operations.map((/** @type {any} */ o) => o.operationId), [read + '.read', read + '.count', read + '.answer']);
+  assert.deepEqual(more.graphSource.interfaceAuthority.portBindings.map((/** @type {any} */ b) => b.portId), [id + '-prepare', id + '-list', id + '-state', read + '-count', read + '-answer']);
+  // Refused: a scenario it does not have, a scenario left with no step, a step both and neither, a port's kind given as a step's, a name twice.
+  for (const [what, bad] of /** @type {[string, any[]][]} */ ([
+    ['another scenario', [...steps.slice(0, 4), { ...steps[4], scenario: 'elsewhere' }]],
+    ['a scenario with no step', steps.slice(0, 3)],
+    ['no scenario named', [...steps.slice(0, 4), { name: 'answer', platform: steps[4].platform, configuration: steps[4].configuration }]],
+    ['a platform and a kind', [...steps.slice(0, 3), { ...steps[3], platform: 'sda-authority-transformation-port.v1' }, steps[4]]],
+    ['neither', [...steps.slice(0, 3), { name: 'read', scenario: read, configuration: each }, steps[4]]],
+    ['a port\'s kind', [...steps.slice(0, 3), { ...steps[3], kind: 'invoke-port' }, steps[4]]],
+    ['a name twice', [...steps, { ...steps[4] }]],
+  ])) assert.throws(() => revisedOf(d, bad), /HOST_CATALOG_BINDING_INVALID/, what);
+  assert.throws(() => revisedOf(liveDoc('read-ontology-declaration'), [{ ...stepsOf(liveDoc('read-ontology-declaration'))[0], scenario: 'elsewhere' }]), /HOST_CATALOG_BINDING_INVALID/, 'a step of one scenario\'s command naming another');
 });
 test('workspace forwards only the declared GET and never accepts a client principal or digest', async () => {
   const url = new URL('https://localhost/workspace/host-catalog/active?principalId=other&digest=other');

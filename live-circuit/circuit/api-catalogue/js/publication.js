@@ -153,8 +153,7 @@ export function publicationOf(S, D) {
       if (!object(f.input) || !object(f.expected)) throw Error('HOST_CATALOG_FIXTURE_INVALID');
       return { input: f.input, expected: f.expected };
     });
-    // Steps revised: the published document rebuilt with them, everything else of it as it stands.
-    // Steps or what it invokes revised: the published document rebuilt with them, everything else of it as it stands.
+    // Steps or what it invokes revised: the published document with only those replaced, everything else of it as it stands.
     const revising = edits.some((/** @type {any} */ e) => e.field === 'steps' || e.field === 'invokes');
     const steps = cmd.steps ?? (revising && !adding ? stepsOf(prior.document) : null);
     if (revising && (adding || !Array.isArray(steps))) throw Error('HOST_CATALOG_DECLARATION_INVALID');

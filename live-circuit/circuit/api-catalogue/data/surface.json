@@ -509,9 +509,9 @@
     },
     "steps": {
       "title": "The steps of {id}",
-      "note": "Revise its steps as JSON: each step’s name, platform and configuration, in order. Publish stores the command’s document with these steps and nothing else of it changed: its route, callers, contracts and fixtures stand. Activate serves it after verification.",
+      "note": "Revise its steps as JSON, in order: each step’s name, platform and configuration. A step that invokes no port, such as a for-each, gives its kind instead of a platform, and a command of several scenarios names each step’s scenario. Publish stores the command’s document with only its steps replaced: its route, callers, scenarios, contracts and fixtures stand. Activate serves it after verification.",
       "ports": "Ordered steps (JSON array)",
-      "portsHint": "Each step has name, platform and configuration. The last step returns the response.",
+      "portsHint": "Each step has name, platform and configuration, or name, kind and configuration; and its scenario where the command has several. The last step returns the response.",
       "invokes": "Commands it invokes in another language (JSON array)",
       "invokesHint": "The commands its steps run on another kernel, by id, such as [\"parse-node-syntax\"]. Each must be published. Leave blank for none.",
       "invalid": "Check the steps ({code}).",
