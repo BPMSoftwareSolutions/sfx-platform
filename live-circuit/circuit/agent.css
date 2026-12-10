@@ -376,4 +376,130 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
   .wb-result{grid-template-columns:40px minmax(0,1fr);gap:12px}
   .wb-result-ico{width:40px;height:40px}
 }
+/* The live line when its turn has stopped, ended or lost the stream (styles/coding-agent.css). */
+.ca-live.is-done .ca-status, .ca-live.is-stopped .ca-status{color: var(--muted);}
+.ca-live.is-lost .ca-status{color: var(--gold);}
+
+/* A project's colour (workbench.css): one rgb triple drives every surface of it. */
+.wb-pc-indigo{--pc:var(--accent-2);--pc-rgb:var(--accent-2-rgb)}
+.wb-pc-green{--pc:var(--green);--pc-rgb:var(--green-rgb)}
+.wb-pc-gold{--pc:var(--gold);--pc-rgb:var(--gold-rgb)}
+.wb-pc-orchid{--pc:var(--orchid);--pc-rgb:var(--orchid-rgb)}
+.wb-muted{color:var(--muted)}
+/* The project a conversation is kept in, as a crumb before its title (workbench.css, coding-agent.css). */
+.wb-crumb{display:inline-flex;align-items:center;gap:7px;height:32px;max-width:260px;min-width:0;padding:0 8px;border-radius:8px;color:var(--muted);font-size:14px;white-space:nowrap;transition:background .15s,color .15s}
+.wb-crumb span{overflow:hidden;text-overflow:ellipsis}
+.wb-crumb:hover{background:var(--panel-2);color:var(--text)}
+.wb-crumb .wb-i{color:var(--pc,var(--muted))}
+.wb-crumb-sep{color:var(--muted-2);padding:0 1px}
+.ca-crumb{border: 0; background: none; font: inherit; cursor: pointer;}
+/* A project's page (workbench.css, coding-agent.css): its folder and name, the source it read, the circuit group read from it, and its
+   conversations, each a link to it, one whose work goes on marked. */
+.wb-page{position:relative;max-width:1000px;margin:0 auto;padding:36px 32px 80px}
+.wb-page-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:18px}
+.wb-page h1{display:flex;align-items:center;flex-wrap:wrap;gap:12px;max-width:none;margin:12px 0 0;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-0.03em;line-height:1.15}
+.wb-page>*{animation:wb-rise .55s var(--ease) backwards}
+.wb-page>:nth-child(2){animation-delay:.06s}
+.wb-page>:nth-child(3){animation-delay:.12s}
+.wb-page>:nth-child(4){animation-delay:.18s}
+.wb-page>:nth-child(5){animation-delay:.24s}
+.wb-page>:nth-child(n+6){animation-delay:.3s}
+.wb-section-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:36px;margin-bottom:12px}
+.wb-section-h h2{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.wb-section-h a,.wb-section-h .wb-muted{font-size:13px}
+.wb-pc-ico{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;color:var(--pc);background:rgba(var(--pc-rgb),.12);border:1px solid rgba(var(--pc-rgb),.3)}
+.wb-proj-hero{display:flex;align-items:center;gap:16px;min-width:0}
+.wb-proj-hero .wb-pc-ico{width:52px;height:52px;border-radius:14px}
+.wb-proj-hero .wb-pc-ico .wb-i{width:26px;height:26px}
+.wb-proj-hero h1{margin-top:0}
+.wb-sub{margin-top:4px;font-size:13.5px;color:var(--muted)}
+.wb-conv-list{display:grid;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015)}
+.wb-conv-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:12px 10px 12px 16px;border-top:1px solid var(--line);transition:background .15s}
+.wb-conv-item:first-child{border-top:0;border-radius:14px 14px 0 0}
+.wb-conv-item:last-child{border-radius:0 0 14px 14px}
+.wb-conv-item:only-child{border-radius:14px}
+.wb-conv-item:hover{background:rgba(255,255,255,.03)}
+.wb-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 20px;border:1px dashed var(--line-2);border-radius:14px;text-align:center;color:var(--muted);font-size:13.5px}
+.wb-empty .wb-i{color:var(--muted-2)}
+.wb-empty b{color:var(--text);font-weight:600}
+.ca-proj-page{padding-bottom: 24px;}
+.ca-proj-src{display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);}
+.ca-proj-src small{display: block; color: var(--muted); font-size: 12.5px;}
+.ca-proj-stack{display: flex; flex-wrap: wrap; gap: 6px;}
+.ca-proj-group{margin: 4px 0 8px; border: 1px solid var(--line);}
+.ca-proj-none p{display: grid; gap: 4px; margin: 0; max-width: 460px;}
+.ca-conv-item{grid-template-columns: auto minmax(0, 1fr) auto auto; width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;}
+.ca-conv-item:first-child{border-top: 0;}
+.ca-conv-item:hover{background: var(--panel-2);}
+.ca-conv-item-t{overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+/* A conversation whose work goes on (the sidebar's running mark, workbench.css .wb-conv-state.wb-st-running). */
+.ca-conv-state.is-working{width:7px;height:7px;border-radius:50%;flex:none;margin-right:2px;background:var(--accent-3);animation:wb-ping 1.8s var(--ease) infinite}
+
+/* A circuit group (js/group.js): Circuit Maintenance's estate chips and arrows, the whole group fitted to the view; a chip the live run is
+   in lights with its tone, one it hasn't invoked keeps its ink at full strength (coding-agent.css). */
+.ca-group-wrap > svg{min-width: 0;}
+.ca-bp .chip.end-working .chip-box{stroke: var(--tone); stroke-width: 3;}
+.ca-bp .chip.end-idle{--tone: var(--ink3);}
+/* How much of a repository the profiles read by rule, and its files (coding-agent.css). */
+.ca-meter{height: 8px; margin: 8px 0 10px; border-radius: 999px; background: var(--line-2); overflow: hidden;}
+.ca-meter > span{display: block; height: 100%; border-radius: inherit; background: var(--green);}
+.ca-tree{columns: 2 460px; column-gap: 24px; font-size: 12.5px;}
+.ca-tree li{break-inside: avoid;}
+/* A guide: a glyph that says what it stands for on hover and keyboard focus (coding-agent.css). */
+.ca-guides{display: inline-flex; gap: 6px; margin-left: 10px;}
+.ca-guide{position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line-2); border-radius: 8px; color: var(--accent-3); outline: none;}
+.ca-guide:focus-visible{box-shadow: 0 0 0 2px var(--accent-2);}
+.ca-guide-pop{position: absolute; z-index: 20; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: 260px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); color: var(--muted); font-size: 12.5px; line-height: 1.45; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s;}
+.ca-guide-pop b{display: block; color: var(--text); font-weight: 600;}
+.ca-guide:hover .ca-guide-pop, .ca-guide:focus-visible .ca-guide-pop{opacity: 1; visibility: visible;}
+.ca-guides-row{display: flex; flex-wrap: wrap; margin: 4px 0 8px;}
+td > .ca-guides-row{margin: 0;}
+.ca-guide-wide{width: auto; padding: 0 8px; gap: 5px; grid-auto-flow: column;}
+.ca-guide-wide small{font-size: 12px; color: var(--text);}
+/* Reuse: the module graph, each module's members by verdict, the verdicts counted, the names, the effects and each change (coding-agent.css). */
+.ca-legend{display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 8px; font-size: 12.5px; color: var(--muted);}
+.ca-legend-i{display: inline-flex; align-items: center; gap: 6px;}
+.ca-graph{display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 6px;}
+.ca-graph-col{flex: 1 1 170px; display: grid; align-content: start; gap: 6px; min-width: 0;}
+.ca-graph-col h4{margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);}
+.ca-mod{position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px 6px; padding: 7px 9px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); font-size: 12.5px; outline: none; cursor: pointer;}
+.ca-mod > b{font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.ca-mod > svg{color: var(--muted);}
+.ca-mod.v-capability{border-color: rgba(var(--green-rgb), .55);}
+.ca-mod.v-capability > svg{color: var(--green);}
+.ca-mod .ca-ticks{grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px;}
+.ca-mod:hover, .ca-mod:focus-visible{border-color: var(--accent-2);}
+.ca-mod:focus-visible, .ca-verdict:focus-visible{box-shadow: 0 0 0 2px var(--accent-2);}
+.ca-mod:hover .ca-guide-pop, .ca-mod:focus-visible .ca-guide-pop, .ca-verdict:hover .ca-guide-pop, .ca-verdict:focus-visible .ca-guide-pop{opacity: 1; visibility: visible;}
+.ca-tick{display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 2px; background: var(--line-2);}
+.ca-tick.v-capability{background: var(--green);}
+.ca-tick.v-could{background: var(--accent-3);}
+.ca-tick.v-waits{background: var(--gold);}
+.ca-tick.v-code{background: var(--muted-2);}
+.ca-verdicts{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px;}
+.ca-verdict{position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel); outline: none;}
+.ca-verdict > svg{width: 20px; height: 20px; color: var(--muted);}
+.ca-verdict > b{font-size: 22px; font-weight: 600; letter-spacing: -.02em;}
+.ca-verdict > span:not(.ca-guide-pop){grid-column: 1 / -1; font-size: 12.5px; color: var(--muted);}
+.ca-verdict.v-capability{border-color: rgba(var(--green-rgb), .55);}
+.ca-verdict.v-capability > svg{color: var(--green);}
+.ca-verdict.v-could > svg{color: var(--accent-3);}
+.ca-verdict.v-waits > svg{color: var(--gold);}
+.ca-names{display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0 10px;}
+.ca-names code{font-size: 12px; color: var(--accent-3);}
+.ca-eff-h{display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; font-size: 13px;}
+.ca-change{margin: 10px 0 14px;}
+.ca-change-h{display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; font-size: 13px;}
+@media (max-width:767px) {
+  .wb-crumb,.wb-crumb-sep{display:none}
+  .wb-page{padding:24px 16px 60px}
+  .wb-conv-item{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .ca-conv-item{grid-template-columns:auto minmax(0,1fr) auto auto}
+}
+@media (max-width: 560px) {
+  .ca-verdicts{grid-template-columns: repeat(2, minmax(0, 1fr));}
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-page>*, .ca-conv-state.is-working{animation:none}
+}
 }
