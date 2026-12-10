@@ -96,6 +96,8 @@ const runStream = async (path, on, signal) => readEventStream(await fetch(path, 
 let shownList = '';
 /** The live channel the shell was last told. */
 let shownChannel = '';
+/** The project whose page the view last showed. */
+let shownPage = /** @type {string | null} */ ('');
 let shownSubject = /** @type {string | null} */ (null);
 let saving = 0;
 function draw() {
@@ -108,9 +110,12 @@ function draw() {
   const v = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
   if (v) {
     // Following the latest, the view stays at the end; reading an earlier line, the line stays where it was while later ones arrive.
-    // A project's page is no transcript: it is read from its top.
-    if (S.screen.follow && v.closest('[data-wb-route]')?.getAttribute('data-wb-route') !== 'project') v.scrollTop = v.scrollHeight;
+    // A project's page is no transcript: it opens at its top, as a page does, and is then left where the person scrolls it.
+    const onPage = v.closest('[data-wb-route]')?.getAttribute('data-wb-route') === 'project' ? S.project : '';
+    if (onPage) { if (onPage !== shownPage) v.scrollTop = 0; }
+    else if (S.screen.follow) v.scrollTop = v.scrollHeight;
     else if (anchorEl && before != null && root.contains(anchorEl)) v.scrollTop += anchorEl.getBoundingClientRect().top - before;
+    shownPage = onPage;
     if (v !== view$) v.addEventListener('scroll', onScroll, { passive: true });
   }
   const list = listOf(S, W), json = JSON.stringify(list);
