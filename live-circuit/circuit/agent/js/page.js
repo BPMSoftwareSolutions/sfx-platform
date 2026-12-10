@@ -108,7 +108,8 @@ function draw() {
   const v = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
   if (v) {
     // Following the latest, the view stays at the end; reading an earlier line, the line stays where it was while later ones arrive.
-    if (S.screen.follow) v.scrollTop = v.scrollHeight;
+    // A project's page is no transcript: it is read from its top.
+    if (S.screen.follow && v.closest('[data-wb-route]')?.getAttribute('data-wb-route') !== 'project') v.scrollTop = v.scrollHeight;
     else if (anchorEl && before != null && root.contains(anchorEl)) v.scrollTop += anchorEl.getBoundingClientRect().top - before;
     if (v !== view$) v.addEventListener('scroll', onScroll, { passive: true });
   }
