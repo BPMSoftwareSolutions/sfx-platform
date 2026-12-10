@@ -143,19 +143,22 @@ const complete = when(eq(len(at('missing')), lit(0)),
 // ---------------------------------------------------------------- answer
 const INVOKE = { providerId: 'generic-capability-invocation', authoritySource: 'DATABASE', capabilityIdPath: 'executionTarget', namespacePath: 'executionNamespace',
   scenarioPath: 'executionScenario', requestPath: 'dispatchRequest', resultPath: 'result', lineageMode: 'retain-nested-execution' };
+// The invocation answers {executionTarget, disposition, result} only: what was sent is not carried to this step. So the text the estate
+// holds is held to the digest it was stored under, which is the digest minted here over the text sent: sha256 over the same bytes.
 const value = at('result.value');
 const page = (path) => at(path, 'page');
+const capabilityId = when(text(at('declaration.id', 'root'), ID), at('declaration.id', 'root'), lit(null));
 const answerOf = (status) => obj({
-  contractId: lit('author-capability-result.v1'), status, capabilityId: at('dispatchRequest.input.capabilityId'),
-  digest: when(eq(status, lit('INCOMPLETE')), lit(null), page('digest')),
+  contractId: lit('author-capability-result.v1'), status, capabilityId,
+  digest: page('digest'),
   follows: when(includes(['AUTHORED', 'UNCHANGED'], status), page('follows'), lit(null)),
-  missing: when(eq(status, lit('INCOMPLETE')), page('missing'), lit([])),
+  missing: lit([]),
 });
-const readBack = (status) => when(eq(page('stored'), at('dispatchRequest.input.document')), answerOf(lit(status)), { op: 'refuse', code: 'AUTHORED_READBACK_DIFFERS' });
+const readsBack = all(isKind(page('stored'), 'string'), eq(fmt('sha256:{hex}', { hex: { op: 'sha256', value: page('stored') } }), page('digest')));
+const readBack = (status) => when(readsBack, answerOf(lit(status)), { op: 'refuse', code: 'AUTHORED_READBACK_DIFFERS' });
 const answer = let_({ page: when(isKind(value, 'string'), { op: 'lookup', value: { op: 'try-parse-json', value, stripBom: true }, path: lit('value') }, value) },
   when(eq(page('status'), lit('INCOMPLETE')), obj({
-    contractId: lit('author-capability-result.v1'), status: lit('INCOMPLETE'),
-    capabilityId: when(text(at('declaration.id', 'root'), ID), at('declaration.id', 'root'), lit(null)),
+    contractId: lit('author-capability-result.v1'), status: lit('INCOMPLETE'), capabilityId,
     digest: lit(null), follows: lit(null), missing: page('missing'),
   }),
   when(eq(page('status'), lit('STORED')), readBack('AUTHORED'),

@@ -2699,15 +2699,47 @@
           "then": {
            "op": "if",
            "when": {
-            "op": "structural-equals",
-            "left": {
-             "op": "path",
-             "path": "stored",
-             "from": "page"
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "stored",
+               "from": "page"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
             },
-            "right": {
-             "op": "path",
-             "path": "dispatchRequest.input.document"
+            "then": {
+             "op": "structural-equals",
+             "left": {
+              "op": "format",
+              "template": "sha256:{hex}",
+              "values": {
+               "hex": {
+                "op": "sha256",
+                "value": {
+                 "op": "path",
+                 "path": "stored",
+                 "from": "page"
+                }
+               }
+              }
+             },
+             "right": {
+              "op": "path",
+              "path": "digest",
+              "from": "page"
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
             }
            },
            "then": {
@@ -2722,31 +2754,52 @@
               "value": "AUTHORED"
              },
              "capabilityId": {
-              "op": "path",
-              "path": "dispatchRequest.input.capabilityId"
-             },
-             "digest": {
               "op": "if",
               "when": {
-               "op": "structural-equals",
-               "left": {
-                "op": "literal",
-                "value": "AUTHORED"
+               "op": "if",
+               "when": {
+                "op": "structural-equals",
+                "left": {
+                 "op": "type",
+                 "value": {
+                  "op": "path",
+                  "path": "declaration.id",
+                  "from": "root"
+                 }
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "string"
+                }
                },
-               "right": {
+               "then": {
+                "op": "matches",
+                "value": {
+                 "op": "path",
+                 "path": "declaration.id",
+                 "from": "root"
+                },
+                "pattern": "^[a-z][a-z0-9-]{0,118}[a-z0-9]$"
+               },
+               "else": {
                 "op": "literal",
-                "value": "INCOMPLETE"
+                "value": false
                }
               },
               "then": {
-               "op": "literal",
-               "value": null
+               "op": "path",
+               "path": "declaration.id",
+               "from": "root"
               },
               "else": {
-               "op": "path",
-               "path": "digest",
-               "from": "page"
+               "op": "literal",
+               "value": null
               }
+             },
+             "digest": {
+              "op": "path",
+              "path": "digest",
+              "from": "page"
              },
              "follows": {
               "op": "if",
@@ -2775,27 +2828,8 @@
               }
              },
              "missing": {
-              "op": "if",
-              "when": {
-               "op": "structural-equals",
-               "left": {
-                "op": "literal",
-                "value": "AUTHORED"
-               },
-               "right": {
-                "op": "literal",
-                "value": "INCOMPLETE"
-               }
-              },
-              "then": {
-               "op": "path",
-               "path": "missing",
-               "from": "page"
-              },
-              "else": {
-               "op": "literal",
-               "value": []
-              }
+              "op": "literal",
+              "value": []
              }
             }
            },
@@ -2821,15 +2855,47 @@
            "then": {
             "op": "if",
             "when": {
-             "op": "structural-equals",
-             "left": {
-              "op": "path",
-              "path": "stored",
-              "from": "page"
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": "stored",
+                "from": "page"
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "string"
+              }
              },
-             "right": {
-              "op": "path",
-              "path": "dispatchRequest.input.document"
+             "then": {
+              "op": "structural-equals",
+              "left": {
+               "op": "format",
+               "template": "sha256:{hex}",
+               "values": {
+                "hex": {
+                 "op": "sha256",
+                 "value": {
+                  "op": "path",
+                  "path": "stored",
+                  "from": "page"
+                 }
+                }
+               }
+              },
+              "right": {
+               "op": "path",
+               "path": "digest",
+               "from": "page"
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
              }
             },
             "then": {
@@ -2844,31 +2910,52 @@
                "value": "UNCHANGED"
               },
               "capabilityId": {
-               "op": "path",
-               "path": "dispatchRequest.input.capabilityId"
-              },
-              "digest": {
                "op": "if",
                "when": {
-                "op": "structural-equals",
-                "left": {
-                 "op": "literal",
-                 "value": "UNCHANGED"
+                "op": "if",
+                "when": {
+                 "op": "structural-equals",
+                 "left": {
+                  "op": "type",
+                  "value": {
+                   "op": "path",
+                   "path": "declaration.id",
+                   "from": "root"
+                  }
+                 },
+                 "right": {
+                  "op": "literal",
+                  "value": "string"
+                 }
                 },
-                "right": {
+                "then": {
+                 "op": "matches",
+                 "value": {
+                  "op": "path",
+                  "path": "declaration.id",
+                  "from": "root"
+                 },
+                 "pattern": "^[a-z][a-z0-9-]{0,118}[a-z0-9]$"
+                },
+                "else": {
                  "op": "literal",
-                 "value": "INCOMPLETE"
+                 "value": false
                 }
                },
                "then": {
-                "op": "literal",
-                "value": null
+                "op": "path",
+                "path": "declaration.id",
+                "from": "root"
                },
                "else": {
-                "op": "path",
-                "path": "digest",
-                "from": "page"
+                "op": "literal",
+                "value": null
                }
+              },
+              "digest": {
+               "op": "path",
+               "path": "digest",
+               "from": "page"
               },
               "follows": {
                "op": "if",
@@ -2897,27 +2984,8 @@
                }
               },
               "missing": {
-               "op": "if",
-               "when": {
-                "op": "structural-equals",
-                "left": {
-                 "op": "literal",
-                 "value": "UNCHANGED"
-                },
-                "right": {
-                 "op": "literal",
-                 "value": "INCOMPLETE"
-                }
-               },
-               "then": {
-                "op": "path",
-                "path": "missing",
-                "from": "page"
-               },
-               "else": {
-                "op": "literal",
-                "value": []
-               }
+               "op": "literal",
+               "value": []
               }
              }
             },
@@ -2952,31 +3020,52 @@
                "value": "STALE_DIGEST"
               },
               "capabilityId": {
-               "op": "path",
-               "path": "dispatchRequest.input.capabilityId"
-              },
-              "digest": {
                "op": "if",
                "when": {
-                "op": "structural-equals",
-                "left": {
-                 "op": "literal",
-                 "value": "STALE_DIGEST"
+                "op": "if",
+                "when": {
+                 "op": "structural-equals",
+                 "left": {
+                  "op": "type",
+                  "value": {
+                   "op": "path",
+                   "path": "declaration.id",
+                   "from": "root"
+                  }
+                 },
+                 "right": {
+                  "op": "literal",
+                  "value": "string"
+                 }
                 },
-                "right": {
+                "then": {
+                 "op": "matches",
+                 "value": {
+                  "op": "path",
+                  "path": "declaration.id",
+                  "from": "root"
+                 },
+                 "pattern": "^[a-z][a-z0-9-]{0,118}[a-z0-9]$"
+                },
+                "else": {
                  "op": "literal",
-                 "value": "INCOMPLETE"
+                 "value": false
                 }
                },
                "then": {
-                "op": "literal",
-                "value": null
+                "op": "path",
+                "path": "declaration.id",
+                "from": "root"
                },
                "else": {
-                "op": "path",
-                "path": "digest",
-                "from": "page"
+                "op": "literal",
+                "value": null
                }
+              },
+              "digest": {
+               "op": "path",
+               "path": "digest",
+               "from": "page"
               },
               "follows": {
                "op": "if",
@@ -3005,27 +3094,8 @@
                }
               },
               "missing": {
-               "op": "if",
-               "when": {
-                "op": "structural-equals",
-                "left": {
-                 "op": "literal",
-                 "value": "STALE_DIGEST"
-                },
-                "right": {
-                 "op": "literal",
-                 "value": "INCOMPLETE"
-                }
-               },
-               "then": {
-                "op": "path",
-                "path": "missing",
-                "from": "page"
-               },
-               "else": {
-                "op": "literal",
-                "value": []
-               }
+               "op": "literal",
+               "value": []
               }
              }
             },
