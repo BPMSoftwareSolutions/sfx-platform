@@ -315,6 +315,10 @@ function keep() {
 
 /** @param {any} cmd */
 function act(cmd) {
+  if (cmd.redraw) {
+    circuitAsks.delete(cmd.redraw);
+    caches.delete(cmd.redraw);
+  }
   const r = step(S, { now: Date.now(), ...cmd }, W);
   S = r.S;
   draw();

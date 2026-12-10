@@ -278,11 +278,11 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
   for (const selection of capabilitiesOf(built)) documents.set(selection.capability, await readCircuit(kept, selection, built.run));
   const sample = documents.values().next().value.details.body;
   let stamp = sample.readingDefinitionSha256;
-  let changeDuringRead = false;
+  let changeDuringRead = false, layoutOnly = false, originals = 0;
   const requests = [];
   async function read(path) {
     if (path.startsWith('/workspace/runs/')) return kept(path);
-    if (changeDuringRead && /\/(scenario|details)(?:\?|$)/.test(path)) return kept(path);
+    if (changeDuringRead && /\/(scenario|details)(?:\?|$)/.test(path)) { originals++; return kept(path); }
     const response = await declaredWorkspaceResponse(new URL(path, 'http://client'), 'GET', async route => {
       const url = new URL(route, 'http://api'), [, , , , id, kind] = url.pathname.split('/');
       requests.push(url.pathname);
@@ -293,7 +293,7 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
       assert(Array.isArray(JSON.parse(url.searchParams.get('addresses'))));
       const doc = documents.get(decodeURIComponent(id));
       return Response.json({ ...common, contractId: 'read-circuit-drawing-result.v1',
-        scenarios: doc.scenarios.map(s => s.body), details: doc.details.body });
+        scenarios: doc.scenarios.map(s => s.body), details: layoutOnly ? null : doc.details.body });
     });
     assert.equal(response.status, 200, path);
     return response.json();
@@ -324,4 +324,13 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
   const changed = await draw();
   assert.deepEqual(changed.refused, {});
   assert.equal(changed.svg, expected.svg);
+  assert.equal(originals, 0, 'a complete newer drawing needs no original reads');
+  const before = requests.length;
+  await draw();
+  assert(requests.length > before + 1, 'newer results were not cached against the older version');
+  layoutOnly = true;
+  const fallback = await draw();
+  assert.deepEqual(fallback.refused, {});
+  assert.equal(fallback.svg, expected.svg);
+  assert(originals > 0, 'an incomplete changed drawing still rebuilds from the original reads');
 });

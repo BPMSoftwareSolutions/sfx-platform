@@ -405,6 +405,7 @@ test("a turn's run opens onto its circuit in the conversation, read only when op
   const waiting = circuitDrawn(S, RUN, { svg, reading: 0, pending: ['ask-model'] });
   assert.match(viewHolds(waiting).turns[0].circuit.said, /ask-model/);
   const refused = circuitDrawn(waiting, RUN, { svg, reading: 0, refused: { 'ask-model': 'HTTP_403' } });
+  assert(view(refused, W).includes('data-t="again:t-1/circuit"'));
   assert.match(viewHolds(refused).turns[0].circuit.said, /HTTP_403/);
   assert(view(refused, W).includes('data-t="chip:ask-model"'));
   const tick = render(step(S, { tick: Date.now() }, W).S, W, true).html;
