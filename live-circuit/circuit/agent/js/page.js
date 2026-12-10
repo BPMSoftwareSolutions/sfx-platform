@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The coding agent's page (/circuit/agent, and /circuit/agent?conversation=<id>), the same in the browser and the desktop app, inside the
+ * The coding agent's page (/circuit/agent, /circuit/agent?conversation=<id> and a project's, /circuit/agent?project=<id>), the same in the browser and the desktop app, inside the
  * one shell (shell.js). It is the sfx-website design coding-agent's page controller (prototype.js), the platform's own: it draws each
  * state with js/app.js and sends every click, keystroke and key to the one step.
  *
@@ -11,8 +11,13 @@
  * approval, Stop, Resume, taking back a queued message, a file), each the catalogue command data/commands.json names, its request whole.
  * A command the catalogue does not publish yet is said, with what follows, and a message that was not sent stays in the composer.
  *
- * A line about an attached code file opens onto its program, read from the output of the run its object names (contracts/program.schema.json)
- * once that line is opened or shown, and drawn with Maintenance's engine, loaded only then. A read only: it admits nothing.
+ * A line about an attached code file or a repository opens onto what the runs its object names answered: a program, a repository reading, a
+ * code run or a proposal (contracts/program, repository, code-run and proposal.schema.json), each read from its run's output once a line
+ * about it is opened or shown, two at a time, and drawn with Maintenance's engine, loaded with the first program. A project's page reads its
+ * repository reading and the programs of its group the same way. Reads only: they admit nothing.
+ *
+ * The shell's list holds the person's conversations and their projects (app.js listOf); what the person does in it (a conversation's menu,
+ * a move, a new project and its name) comes back to the one step as the list's command (pp-list-do). A project made opens its page here.
  *
  * The page keeps nothing of a conversation. This device keeps only its own screen of each: which lines are open, the anchor, whether it
  * follows the latest, the draft and the attachment's name (localStorage sfx.agent.screen.<id>), so leaving for Explorer or Maintenance
@@ -24,16 +29,18 @@ import { morph } from '../../workbench/js/morph.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, programsWanted, programReading, programRead, programFailed, programOf } from './app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 
 const C = W.commands, LOOK = W.look;
-const KEY = 'conversation';
+const KEY = 'conversation', PROJECT = 'project';
 const at = new URL(location.href).searchParams.get(KEY);
-const kept = (/** @type {string | null} */ id) => `sfx.agent.screen.${id ?? 'new'}`;
-/** @param {string | null} id */
-function keptScreen(id) {
+const project = at ? null : new URL(location.href).searchParams.get(PROJECT);
+/** Where this device keeps a screen: a conversation's, a project's page's, or a new conversation's. @param {string | null} id @param {string | null} [p] */
+const kept = (id, p = null) => `sfx.agent.screen.${id ?? (p ? `${PROJECT}-${p}` : 'new')}`;
+/** @param {string | null} id @param {string | null} [p] */
+function keptScreen(id, p = null) {
   try {
-    const s = JSON.parse(localStorage.getItem(kept(id)) ?? 'null');
+    const s = JSON.parse(localStorage.getItem(kept(id, p)) ?? 'null');
     return s && typeof s === 'object' ? { open: Array.isArray(s.open) ? s.open : [], anchor: s.anchor ?? null, follow: s.follow !== false, draft: String(s.draft ?? ''), attach: null } : null;
   } catch { return null; }
 }
@@ -50,7 +57,7 @@ theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; themed();
 function themed() { for (const el of surface.querySelectorAll('.ca-circuit, .ca-bp')) /** @type {HTMLElement} */ (el).dataset.theme = surface.dataset.theme ?? 'dark'; }
 const root = /** @type {HTMLElement} */ (surface.querySelector('.ca-root'));
 
-let S = initial(at, keptScreen(at), Date.now());
+let S = initial(at, keptScreen(at, project), Date.now(), project);
 /** The files the person attached, by digest: their bytes go with keep-agent-attachment, never into the state. @type {Map<string, File>} */
 const files = new Map();
 
@@ -93,7 +100,8 @@ function draw() {
   const view$ = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
   const anchorEl = !S.screen.follow && S.screen.anchor ? root.querySelector(`[data-t="d:${CSS.escape(S.screen.anchor)}"]`) : null;
   const before = anchorEl?.getBoundingClientRect().top ?? null;
-  morph(root, view(S, cm ? { ...W, cm } : W));
+  const drawn = render(S, cm ? { ...W, cm } : W);
+  morph(root, drawn.html);
   root.removeAttribute('aria-busy');
   const v = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
   if (v) {
@@ -114,9 +122,23 @@ function draw() {
   // A run's circuits the person opened, read once each, after this drawing.
   const wanted = circuitsWanted(S);
   if (wanted.length) queueMicrotask(() => { for (const run of wanted) void readCircuits(run); });
-  // The programs a line about an attached code file opened or shows, each read once.
-  const programs = programsWanted(S);
-  if (programs.length) queueMicrotask(() => { for (const run of programs) void readProgram(run); });
+  // The outputs a line opened or shows, or the project's page holds, each read once, two at a time.
+  if (drawn.wanted.length) queueMicrotask(() => { for (const w of drawn.wanted) wantOutput(w.as, w.run); });
+  addressed();
+}
+
+/** The address the page stands at: a project's page, a conversation, or a new one; a project made opens its page in place. */
+let shownAt = `${at ?? ''}|${project ?? ''}`;
+function addressed() {
+  const now = `${S.at ?? ''}|${S.project ?? ''}`;
+  if (now === shownAt) return;
+  const url = new URL(location.href);
+  url.searchParams.delete(KEY); url.searchParams.delete(PROJECT);
+  if (S.at) url.searchParams.set(KEY, S.at);
+  else if (S.project) url.searchParams.set(PROJECT, S.project);
+  // A project's page the person opened by making it is a place of its own, kept in the history; a conversation it started stands in its place.
+  if (!S.at && S.project) history.pushState(null, '', url); else history.replaceState(null, '', url);
+  shownAt = now;
 }
 
 // ------------------------------------------------------------------ an attached code file's program, in the conversation
@@ -125,28 +147,48 @@ function draw() {
 let emblemArt = null;
 const emblemsRead = () => (emblemArt ??= fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({})));
 
-/** Maintenance's engine as a program's circuit is drawn with it (program.js engineOf), once a program is first read. @type {any} */
+/** Maintenance's engine as a program's circuit and a circuit group are drawn with it (program.js engineOf), once a program is first read. @type {any} */
 let cm = null;
 /** @type {Promise<any> | null} */
 let programEngine = null;
+/** The contract each output is held to, by what it is. @type {Record<string, string>} */
+const OUTPUT = { program: 'contracts/program.schema.json', repository: 'contracts/repository.schema.json', 'code-run': 'contracts/code-run.schema.json', proposal: 'contracts/proposal.schema.json' };
+/** The outputs waiting to be read, in the order they were wanted, and how many are being read: two at a time, as Maintenance reads circuits. */
+const outputQueue = /** @type {{ as: string, run: string }[]} */ ([]);
+let reading = 0;
+/** An output the screen wants, asked for once. @param {string} as @param {string} run */
+function wantOutput(as, run) {
+  if (S.outputs[run] || outputQueue.some((x) => x.run === run)) return;
+  S = outputReading(S, run, as);
+  outputQueue.push({ as, run });
+  nextOutput();
+}
+function nextOutput() {
+  while (reading < 2 && outputQueue.length) {
+    const w = /** @type {{ as: string, run: string }} */ (outputQueue.shift());
+    reading += 1;
+    void readOutput(w.as, w.run).finally(() => { reading -= 1; nextOutput(); });
+  }
+}
 /**
- * A program, read from the output of the run a line's object names and held to its contract; Maintenance's engine is loaded beside the
- * first. A read only: it admits nothing. @param {string} run
+ * An output, read from the run a line's object names and held to the contract of what it is; Maintenance's engine is loaded beside the first
+ * program. A read only: it admits nothing. @param {string} as @param {string} run
  */
-async function readProgram(run) {
-  if (S.programs[run]) return;
-  S = programReading(S, run); draw();
-  programEngine ??= Promise.all([import('./program.js'), import('../../workbench/js/layout.js'), import('../../workbench/js/draw.js'),
-    import('../../workbench/js/lights.js'), import('../../workbench/js/data.js'), emblemsRead()])
-    .then(([p, l, d, li, data, emblems]) => p.engineOf(data.W, { layoutCircuit: l.layoutCircuit, drawCircuit: d.drawCircuit, routeOf: li.routeOf, lightsOf: li.lightsOf, emblems }));
-  const [engineLoaded, r] = await Promise.all([programEngine.catch(() => null), call(`/workspace/runs/${encodeURIComponent(run)}/output`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }))]);
-  if (!S.programs[run]) return;
-  if (!engineLoaded) { programEngine = null; S = programFailed(S, run, 'ENGINE_UNAVAILABLE'); return draw(); }
-  cm = engineLoaded;
-  if (r.status !== 200) { S = programFailed(S, run, failureOf(r).code); return draw(); }
+async function readOutput(as, run) {
+  if (as === 'program') {
+    programEngine ??= Promise.all([import('./program.js'), import('../../workbench/js/layout.js'), import('../../workbench/js/draw.js'),
+      import('../../workbench/js/lights.js'), import('../../workbench/js/data.js'), emblemsRead()])
+      .then(([p, l, d, li, data, emblems]) => p.engineOf(data.W, { layoutCircuit: l.layoutCircuit, drawCircuit: d.drawCircuit, glyph: d.glyph, cut: d.cut, routeOf: li.routeOf, lightsOf: li.lightsOf, emblems }));
+  }
+  const [engineLoaded, r] = await Promise.all([as === 'program' ? /** @type {Promise<any>} */ (programEngine).catch(() => null) : Promise.resolve(cm),
+    call(`/workspace/runs/${encodeURIComponent(run)}/output`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }))]);
+  if (S.outputs[run]?.state !== 'reading') return;
+  if (as === 'program' && !engineLoaded) { programEngine = null; S = outputFailed(S, run, as, 'ENGINE_UNAVAILABLE'); return draw(); }
+  if (engineLoaded) cm = engineLoaded;
+  if (r.status !== 200) { S = outputFailed(S, run, as, failureOf(r).code); return draw(); }
   const doc = programOf(r.body);
-  const h = held('contracts/program.schema.json', doc);
-  S = h.ok ? programRead(S, run, doc) : programFailed(S, run, h.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT');
+  const h = held(OUTPUT[as], doc);
+  S = h.ok ? outputRead(S, run, as, doc) : outputFailed(S, run, as, h.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT');
   draw();
 }
 
@@ -227,7 +269,7 @@ async function fetched(path) {
 
 function keep() {
   const s = S.screen;
-  try { localStorage.setItem(kept(S.at), JSON.stringify({ open: s.open, anchor: s.anchor, follow: s.follow, draft: s.draft })); } catch { /* the device keeps nothing more */ }
+  try { localStorage.setItem(kept(S.at, S.project), JSON.stringify({ open: s.open, anchor: s.anchor, follow: s.follow, draft: s.draft })); } catch { /* the device keeps nothing more */ }
 }
 
 /** @param {any} cmd */
@@ -283,8 +325,10 @@ async function admit(send) {
 function opened(id) {
   const url = new URL(location.href);
   url.searchParams.set(KEY, id);
+  url.searchParams.delete(PROJECT);
   history.replaceState(null, '', url);
-  try { localStorage.removeItem(kept(null)); } catch { /* nothing kept */ }
+  shownAt = `${id}|`;
+  try { localStorage.removeItem(kept(null, project)); } catch { /* nothing kept */ }
   void readConversation(id);
   follow(true);
 }
@@ -429,6 +473,8 @@ document.addEventListener('keydown', (e) => {
   if (cmd.send) cmd.messageId = crypto.randomUUID();
   act(cmd);
 });
+// What the person does in the shell's list: a conversation's menu, a move, a new project and its name, each the list's command for the one step.
+document.addEventListener('pp-list-do', (e) => { const cmd = /** @type {CustomEvent} */ (e).detail; if (cmd && typeof cmd === 'object') act(cmd); });
 // A sign-in under the same principal keeps the draft: the page takes it, and reads again.
 document.addEventListener('pp-signed-in', (e) => { e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); void follow(true); });
 

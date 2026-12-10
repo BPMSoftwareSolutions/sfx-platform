@@ -64,9 +64,9 @@ test("a program is read from its run's output once, and only when a line about i
   const build = s.conversation.turns[0], run = s.conversation.turns[1];
   const shown = run.lines.find((/** @type {any} */ l) => l.kind === 'show' && l.object?.kind === 'live');
   assert(shown, 'the run turn shows its live circuit');
-  assert.deepEqual(programsWanted(S), [s.programRun], 'a line that shows its program asks for it, opened or not');
+  assert.deepEqual(programsWanted(S, WX), [s.programRun], 'a line that shows its program asks for it, opened or not');
   S = programReading(S, s.programRun);
-  assert.deepEqual(programsWanted(S), [], 'asked once');
+  assert.deepEqual(programsWanted(S, WX), [], 'asked once');
   const code = build.lines.find((/** @type {any} */ l) => l.object?.kind === 'code');
   S = step(S, { open: `${build.turnId}/${code.lineId}` }, WX).S;
   assert.match(view(S, WX), new RegExp(W.surface.program.reading.replace(/[.*+?^${}()|[\]\\…]/g, '.')), 'while it is read, the line says so');
@@ -75,7 +75,7 @@ test("a program is read from its run's output once, and only when a line about i
   const failed = programFailed(S, s.programRun, 'ANSWER_DEPARTS_FROM_CONTRACT');
   assert.match(view(failed, WX), /ANSWER_DEPARTS_FROM_CONTRACT/, 'a program that could not be read says why');
   // Nothing of a conversation without a program line asks for one.
-  assert.deepEqual(programsWanted(read(initial('c-1', null, 0), { conversationId: 'c-1', title: null, working: false, turns: [], queue: [] })), []);
+  assert.deepEqual(programsWanted(read(initial('c-1', null, 0), { conversationId: 'c-1', title: null, working: false, turns: [], queue: [] }), WX), []);
 });
 
 test("a code reading's run answers its turn's occurrence, the program in it; a program's own run answers the program whole", () => {

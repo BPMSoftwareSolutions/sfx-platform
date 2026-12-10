@@ -26,7 +26,7 @@ const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.
 const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
-const agentModules = ['page','data','app','syntax','source-syntax','program'];
+const agentModules = ['page','data','app','syntax','source-syntax','program','parts','repo','group','reuse'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector'];

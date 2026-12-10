@@ -111,10 +111,44 @@ test('the list is what the read answered, the open one current and one whose wor
   const doc = { conversations: [{ conversationId: 'c-1', title: 'Price feed', working: true }, { conversationId: 'c-2', title: null, working: false }] };
   holds('list', doc);
   const S = listed(initial('c-1', null, 0), doc), L = listOf(S, W);
-  assert.deepEqual(L.items, [{ id: 'c-1', label: 'Price feed', working: true }, { id: 'c-2', label: W.surface.fresh, working: false }]);
+  assert.deepEqual(L.items.map(({ menu, ...i }) => i), [{ id: 'c-1', label: 'Price feed', working: true }, { id: 'c-2', label: W.surface.fresh, working: false }]);
+  assert.deepEqual(L.items[0].menu, { label: `Options for Price feed`, t: 'menu:conv:c-1', do: { menu: 'conv:c-1' }, open: false, title: W.surface.side.move, moves: [], remove: null,
+    fresh: { label: W.surface.side.newProject, t: 'act:new-project-menu', do: { newProject: true } } });
   assert.equal(L.current, 'c-1');
   assert.equal(L.said, '');
+  assert.deepEqual(L.groups.items, []);
+  assert.equal(L.groups.none, W.surface.side.noProjects);
+  assert.equal(L.groups.naming, null);
   assert.equal(listOf(listed(initial(null, null, 0), { conversations: [] }), W).said, W.surface.page.listNone);
+});
+
+test('projects hold their conversations in the list; a row moves into one or out of its own; a project named is made by its run', () => {
+  const doc = { projects: [{ projectId: 'p-1', name: 'Ledger', color: 'gold', repository: null }, { projectId: 'p-2', name: 'Feeds', color: 'green', repository: null }],
+    conversations: [{ conversationId: 'c-1', title: 'Price feed', working: false, project: 'p-1' }, { conversationId: 'c-2', title: 'Loose', working: true, project: null }] };
+  holds('list', doc);
+  let S = listed(initial('c-1', null, 0), doc), L = listOf(S, W);
+  assert.deepEqual(L.items.map((/** @type {any} */ i) => i.id), ['c-2'], 'a conversation kept in a project is listed under it, not loose');
+  assert.deepEqual(L.groups.items.map((/** @type {any} */ g) => [g.id, g.label, g.color, g.count, g.open, g.current]), [['p-1', 'Ledger', 'gold', 1, true, false], ['p-2', 'Feeds', 'green', 0, false, false]]);
+  assert.deepEqual(L.groups.items[0].items[0].menu.moves, [{ label: 'Ledger', color: 'gold', here: W.surface.side.current }, { label: 'Feeds', color: 'green', t: 'move:c-1:p-2', do: { move: { conversation: 'c-1', project: 'p-2' } } }]);
+  assert.deepEqual(L.groups.items[0].items[0].menu.remove, { label: 'Remove from Ledger', t: 'move:c-1:none', do: { move: { conversation: 'c-1', project: null } } });
+  // Moved, the arrangement's run is sent with the project; out, with none.
+  let r = step(S, { move: { conversation: 'c-1', project: 'p-2' } }, W);
+  assert.deepEqual(r.send, [{ command: 'arrange-agent-conversation', request: { conversationId: 'c-1', project: 'p-2' } }]);
+  r = step(S, { move: { conversation: 'c-1', project: null } }, W);
+  assert.deepEqual(r.send, [{ command: 'arrange-agent-conversation', request: { conversationId: 'c-1', project: null } }]);
+  // Named and created, the project is made by the run; nothing is made on the page until the run answers.
+  S = step(S, { newProject: true }, W).S;
+  assert.equal(listOf(S, W).groups.naming?.create.ready, false);
+  S = step(S, { form: { project: 'Ops' } }, W).S;
+  assert.equal(listOf(S, W).groups.naming?.create.ready, true);
+  r = step(S, { create: 'project' }, W);
+  assert.deepEqual(r.send?.map((/** @type {any} */ x) => [x.command, x.request.project.name, W.look.projects.colors.includes(x.request.project.color)]), [['arrange-agent-conversation', 'Ops', true]]);
+  assert.equal(r.S.list.projects.length, 2);
+  // The project the run made opens its page.
+  S = apply(r.S, { event: 'project', id: '9', data: { projectId: 'p-3', name: 'Ops', color: 'indigo', repository: null } });
+  assert.equal(S.project, 'p-3');
+  assert.equal(listOf(S, W).groups.items.find((/** @type {any} */ g) => g.id === 'p-3')?.current, true);
+  assert.equal(listOf(S, W).current, null, 'on a project page no conversation is current');
 });
 
 test('the stream: a line lands once and in order of its second, a turn keeps its lines, the queue stands as sent, the list follows', () => {
@@ -134,7 +168,7 @@ test('the stream: a line lands once and in order of its second, a turn keeps its
   S = apply(S, ev('queue', '4', { conversationId: 'c-1', queue }));
   assert.deepEqual(S.conv.queue, queue);
   S = apply(S, ev('conversation', '5', { conversationId: 'c-7', title: 'Another', working: true }));
-  assert.deepEqual(S.list.items[0], { id: 'c-7', title: 'Another', working: true });
+  assert.deepEqual(S.list.items[0], { id: 'c-7', title: 'Another', working: true, project: null });
   S = apply(S, ev('line', '6', { conversationId: 'c-7', turnId: 't-1', line: line('l-x', 1) }));
   assert.equal(S.conv.turns[0].lines.length, 3, "another conversation's line is not drawn in this one");
   const V = viewHolds(S);
@@ -357,13 +391,13 @@ test('a stream the catalogue does not publish: the chip says live updates are no
 test('a run that answered its occurrence is sent; one whose occurrence the catalogue refused is not, with the code it gave', () => {
   const absent = W.commands.absent;
   assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { contractId: 'agent-occurrence.v1', status: 'KEPT', conversationId: 'c-9' } }, absent),
-    { command: 'send-agent-message', ok: true, conversationId: 'c-9' });
+    { command: 'send-agent-message', ok: true, conversationId: 'c-9', projectId: null });
   assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { status: 'REFUSED', code: 'AGENT_MESSAGE_INVALID', detail: 'AGENT_MESSAGE_TEXT_INVALID' } }, absent),
     { command: 'send-agent-message', ok: false, state: 'refused', code: 'AGENT_MESSAGE_TEXT_INVALID' });
   assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { status: 'REFUSED', code: 'AGENT_TURN_UNANSWERED' } }, absent),
     { command: 'send-agent-message', ok: false, state: 'refused', code: 'AGENT_TURN_UNANSWERED' });
   assert.deepEqual(sentOf('read-code-into-circuit', { runId: RUN, output: { contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'KEPT', conversationId: 'c-9' } }, absent),
-    { command: 'read-code-into-circuit', ok: true, conversationId: 'c-9' });
+    { command: 'read-code-into-circuit', ok: true, conversationId: 'c-9', projectId: null });
   assert.deepEqual(sentOf('read-code-into-circuit', { runId: RUN, output: { status: 'REFUSED', code: 'AGENT_CODE_INVALID', detail: 'AGENT_CODE_LANGUAGE_UNREAD' } }, absent),
     { command: 'read-code-into-circuit', ok: false, state: 'refused', code: 'AGENT_CODE_LANGUAGE_UNREAD' });
   assert.deepEqual(sentOf('stop-agent-turn', { code: 'CAPABILITY_NOT_FOUND' }, absent), { command: 'stop-agent-turn', ok: false, state: 'absent', code: 'CAPABILITY_NOT_FOUND' });
