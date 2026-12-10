@@ -137,6 +137,12 @@ test('projects hold their conversations in the list; a row moves into one or out
   assert.deepEqual(r.send, [{ command: 'arrange-agent-conversation', request: { conversationId: 'c-1', project: 'p-2' } }]);
   r = step(S, { move: { conversation: 'c-1', project: null } }, W);
   assert.deepEqual(r.send, [{ command: 'arrange-agent-conversation', request: { conversationId: 'c-1', project: null } }]);
+  // A row moved from a new conversation's page leaves that page as it is: the arrangement's answer names the conversation it moved, which
+  // the person did not open.
+  const fresh = listed(initial(null, null, 0), doc);
+  r = step(fresh, { move: { conversation: 'c-2', project: 'p-1' } }, W);
+  const kept = step(r.S, { sent: { ok: true, command: 'arrange-agent-conversation', state: 'KEPT', conversationId: 'c-2' } }, W).S;
+  assert.deepEqual([kept.at, kept.read.state, kept.pending], [null, fresh.read.state, null], 'the move opened nothing');
   // Named and created, the project is made by the run; nothing is made on the page until the run answers.
   S = step(S, { newProject: true }, W).S;
   assert.equal(listOf(S, W).groups.naming?.create.ready, false);

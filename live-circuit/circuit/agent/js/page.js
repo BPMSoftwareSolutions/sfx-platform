@@ -29,7 +29,7 @@ import { morph } from '../../workbench/js/morph.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -94,6 +94,8 @@ const runStream = async (path, on, signal) => readEventStream(await fetch(path, 
 // ------------------------------------------------------------------ drawing
 
 let shownList = '';
+/** The live channel the shell was last told. */
+let shownChannel = '';
 let shownSubject = /** @type {string | null} */ (null);
 let saving = 0;
 function draw() {
@@ -112,6 +114,9 @@ function draw() {
   }
   const list = listOf(S, W), json = JSON.stringify(list);
   if (json !== shownList) { shownList = json; shell.list(list); }
+  // The shell's live channel is this page's stream, said as the composer's chip says it.
+  const channel = channelOf(S, W), said = JSON.stringify(channel);
+  if (said !== shownChannel) { shownChannel = said; shell.status('channel', channel); }
   // The window is titled by the open conversation, a new one as the screen names it, and while one is read by the place.
   const subject = S.conv ? S.conv.title ?? W.surface.fresh : S.at ? null : W.surface.fresh;
   if (subject !== shownSubject) { shownSubject = subject; shell.update({ subject }); }
@@ -311,24 +316,29 @@ async function admit(send) {
       if (L) { L.ended = true; L.whole = L.events.some((x) => x?.kind === 'run.exited'); }
       if (!L?.whole) liveRuns.delete(live);
     }
-    const sent = sentOf(s.command, r, C.absent);
+    const sent = sentOf(s.command, r, C.absent), from = S.project;
     act({ sent });
     if (!sent.ok) return;
     const again = rereadOf(S, s.command);
-    if (sent.conversationId && sent.conversationId !== at && !new URL(location.href).searchParams.get(KEY)) opened(sent.conversationId);
+    // The conversation the answer opened, and none other, is read and followed once: the drawing has already put it at the address.
+    if (sent.conversationId && S.at === sent.conversationId && S.conv?.conversationId !== S.at) opened(sent.conversationId, from);
     else if (again.conversation) void readConversation(again.conversation);
     if (again.list) void readList();
   }
 }
 
-/** A new conversation the first message started: its address, its read, and the stream for it. @param {string} id */
-function opened(id) {
+/**
+ * A new conversation the first message started: its address, its read, and the stream for it. The screen the device kept for the new
+ * conversation, on the project's page it was sent from or none, is forgotten.
+ * @param {string} id @param {string | null} from
+ */
+function opened(id, from) {
   const url = new URL(location.href);
   url.searchParams.set(KEY, id);
   url.searchParams.delete(PROJECT);
   history.replaceState(null, '', url);
   shownAt = `${id}|`;
-  try { localStorage.removeItem(kept(null, project)); } catch { /* nothing kept */ }
+  try { localStorage.removeItem(kept(null, from)); } catch { /* nothing kept */ }
   void readConversation(id);
   follow(true);
 }

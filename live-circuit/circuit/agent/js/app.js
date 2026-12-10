@@ -352,7 +352,8 @@ export function step(S, c, W) {
     const r = c.sent, was = S.pending;
     // A stop waits for the stream to say the turn stopped; a file kept before its message waits for the message.
     let next = { ...S, pending: r.ok && (r.command === 'stop-agent-turn' || r.command !== was?.command) ? was : null };
-    if (r.ok && r.conversationId && !S.at) next = { ...next, at: r.conversationId, project: null, read: { state: 'reading', code: null } };
+    // The conversation a first message started opens; one an arrangement moved stays where it was in the list.
+    if (r.ok && r.conversationId && !S.at && r.command !== ARRANGE) next = { ...next, at: r.conversationId, project: null, read: { state: 'reading', code: null } };
     // A project made opens its page once the catalogue names it, if the stream has not opened it already.
     if (r.command === ARRANGE && next.creating) next = r.ok && r.projectId ? toProject(next, r.projectId) : r.ok ? next : { ...next, creating: null };
     // Answered, an asked turn waits for the conversation's read, its clock stopped, and its run's circuits are read again for what the run
@@ -758,9 +759,7 @@ function dock(W, V) {
   const queue = V.queue.length ? `<div class="ca-queue" aria-label="${esc(T.queued)}">${V.queue.map((/** @type {any} */ q, /** @type {number} */ i) => `<div class="ca-queued">${icon('clock', 'wb-i-xs')}<span><b>${esc(q.unfolded ? T.unfolded : T.queued)}</b> ${esc(q.text)}</span>${btn(`unqueue:${i}`, { unqueue: i }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', T.unqueue)}</div>`).join('')}</div>` : '';
   const attach = K.attach ? `<div class="ca-attached"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(K.attach)}</span>${btn('act:detach', { detach: true }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', C.detach)}</div>` : '';
   const menu = `<div class="wb-menu ca-menu${V.menu === 'plus' ? ' is-open' : ''}">${btn('act:plus', { menu: 'plus' }, icon('plus', 'wb-i-sm'), 'wb-round', C.add)}${V.menu === 'plus' ? plusMenu(W) : ''}</div>`;
-  // Live, a dropped stream being followed again, the first follow, or a stream not available yet: only a drop is drawn as a failure.
-  const [state, word] = /** @type {Record<string, [string, string]>} */ ({ live: ['ok', C.chipState], interrupted: ['unavailable', C.chipLost],
-    connecting: ['connecting', C.chipConnecting], unavailable: ['absent', C.chipAbsent] })[V.link];
+  const { state, word } = linkOf(W, V.link);
   const chip = `<span class="wb-chip-btn wb-net-chip wb-state-${state}" title="${esc(V.linkSaid ?? C.chipTitle)}"><span class="wb-dot" aria-hidden="true"></span><b>${esc(W.surface.agent)}</b><span class="wb-chip-lbl">${esc(word)}</span></span>`;
   const stop = K.stoppable ? btn('act:stop', { stop: true }, `${icon('stop', 'wb-i-xs')}<span>${esc(C.stop)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm') : '';
   const queueBtn = K.busy && K.canSend ? btn('act:queue', { send: 'queue' }, `${icon('clock', 'wb-i-xs')}<span>${esc(C.queue)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm', C.queueTitle) : '';
@@ -826,6 +825,22 @@ export function render(S, W) {
 
 /** The screen. @param {any} S @param {any} W */
 export const view = (S, W) => render(S, W).html;
+
+/**
+ * The stream the conversation is followed over, in the chip's words: live, a dropped stream being followed again, the first follow, or a
+ * stream not available yet. Only a drop is a failure; a command not published yet is quiet, never red. @param {any} W @param {string} link
+ */
+function linkOf(W, link) {
+  const C = W.surface.composer;
+  return /** @type {Record<string, { state: string, word: string, tone: string }>} */ ({ live: { state: 'ok', word: C.chipState, tone: 'good' },
+    interrupted: { state: 'unavailable', word: C.chipLost, tone: 'danger' }, connecting: { state: 'connecting', word: C.chipConnecting, tone: 'quiet' },
+    unavailable: { state: 'absent', word: C.chipAbsent, tone: 'quiet' } })[link];
+}
+/** The shell's live channel on this page: the conversation's stream, as its chip says it. @param {any} S @param {any} W */
+export function channelOf(S, W) {
+  const { word, tone } = linkOf(W, viewOf(S, W).link);
+  return { value: word, tone };
+}
 
 // ------------------------------------------------------------------ what a rendered screen shows
 
