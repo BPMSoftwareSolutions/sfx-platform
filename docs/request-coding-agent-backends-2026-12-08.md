@@ -305,7 +305,7 @@ The needs particular use cases rely on:
 | `withdraw-message`, `stop-turn`, `resume-turn` | Commands `withdraw-agent-message`, `stop-agent-turn`, `resume-agent-turn` | Served; nothing acts on them until `agent-turns` | Resilience |
 | `arrange-conversation` | Command `arrange-agent-conversation` | Served; drawn as projects | Repository, project |
 | `keep-attachment` | Command `keep-agent-attachment` | Served | Dividend, and every scene that attaches a file |
-| `pinned-lines` | Foundation `pins` | Not built (generation 38) | Pickup |
+| `pinned-lines` | Foundation `pins`, provided by `send-agent-message`'s pin steps and by `read-declaration` | Served (generation 44); seen in both apps | Pickup |
 | `destination-at` | The page | Maintenance at a run | Blocked, dividend |
 | `kernel-evidence` | Command `verify` | Not built (generation 38) | Pickup |
 | `read-code` | Command `read-code-into-circuit` | Served for JavaScript, TypeScript and Python. C# and Java wait on `reading-profiles` | Node, Python, C#, Java |
@@ -358,6 +358,19 @@ same day, each declaration held to the contract:
 | `sha256:19fb27b6…`, the generation it follows | Revision 2 of 3, not selected now |
 | `sha256:4de08491…` | `read-declared-capability-document`, revision 4 of 4, selected now |
 | `sha256:d96155d3…`, the fixture | 404 `DECLARATION_NOT_FOUND` |
+
+**Pinned lines, served in generation 44@96f3e789 (2026-12-10).** `send-agent-message`'s steps were revised from the
+API catalogue page as sfx-api builds them (sfx-api b5e210d, 8b78044; publish run `ce39172d`, activation run
+`25ee9e76`). Once its work is done, the turn reads the estate once for every capability its lines name. That read is
+`pin-turn-objects`, a statement sent through `sql-database-reader`, which installs nothing. Each line then carries the
+revision and digest that the estate's current model selects. A capability the estate doesn't declare stays unpinned,
+and so does every line when the read answers nothing. Neither the API host nor the runtime kernel changed. On the same
+day, "What's MSFT market price today?" was sent once in each app:
+
+| App | Run | The line | Its declaration, opened |
+| --- | --- | --- | --- |
+| Web, sidefx-web-staging, release `bde841f` | `043b1c26` | `call-0`: `resolve-equity-market-price-evidence-v2` at r3, `sha256:5b1685a8…` | One read, 200 in 1.9 s. It drew r3 of 3, selected now, the revision before it (`sha256:19fb27b6…`) and 1,441 bytes. No run admitted |
+| Desktop, from this checkout | `1f487388` | The same line, at r3 | One read, 200 in 3.7 s. The same drawing. No run admitted |
 
 ### The commands the page sends
 

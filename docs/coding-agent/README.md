@@ -588,6 +588,30 @@ Five of the scenes' open plays stay red until `read-declaration` and the destina
 
 ## Verification
 
+### Pinned lines open onto their declarations, 2026-12-10
+
+This ran on catalogue generation 44@96f3e789, which serves `read-declaration` (generation 42) and `send-agent-message`
+with its pin steps (generation 44). Each app sent "What's MSFT market price today?" once. Each turn's line `call-0`
+named `resolve-equity-market-price-evidence-v2` at revision 3, with digest `sha256:5b1685a8…`. Opening that line, then
+opening *The declaration at r3*, sent `GET /workspace/declarations/{digest}` once. The read drew:
+
+- *r3 of 3*;
+- *Selected now: Yes*;
+- the revision before it, `sha256:19fb27b6…`;
+- *1,441 bytes*;
+- the declaration in colour.
+
+Opening admitted no run.
+
+| App | Run | The declaration's read | Page errors |
+| --- | --- | --- | --- |
+| Web, sidefx-web-staging, release `bde841f` | `043b1c26` | 200, 1.9 s after opening | None |
+| Desktop, from this checkout | `1f487388` | 200, 3.7 s after opening; drawn at 4.2 s | None |
+
+Before this, each read was checked directly on the API host and held to `agent-declaration.v1`. Revision 2 of the
+same capability (`sha256:19fb27b6…`) answers *not selected now* and names the revision it follows. A digest the
+estate doesn't hold answers 404 `DECLARATION_NOT_FOUND`, and a malformed digest goes no further than the adapter.
+
 ### A first message, deployed, 2026-12-10
 
 The fix for a first message's conversation (`72f0da1`) was verified live, with the saved `sfx login` session against
