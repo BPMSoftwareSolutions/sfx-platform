@@ -25,12 +25,16 @@ BEGIN
  SELECT N'{"status":"INVALID"}' AS value;
  RETURN;
 END;
+-- A lone generic word such as "history" or "classify" cannot answer a multi-word request.
+-- Use the selected version's stated purpose as well as its identifier. A miss is a valid answer.
+DECLARE @minimum int = (SELECT COUNT(*) / 2 + 1 FROM @terms);
 ;WITH selected AS (
- SELECT c.semantic_object_pk AS object_pk, ec.semantic_object_definition_pk AS definition_pk
+ SELECT c.semantic_object_pk AS object_pk, ec.semantic_object_definition_pk AS definition_pk,
+        ec.capability_version_pk AS version_pk
  FROM model.estate_capability ec JOIN model.capability c ON c.capability_pk=ec.capability_pk
  WHERE ec.estate_model_pk=@model
  UNION ALL
- SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk)
+ SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk), NULL
  FROM model.estate_definition ed JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk
  JOIN model.semantic_object so ON so.semantic_object_pk=d.semantic_object_pk
  WHERE ed.estate_model_pk=@model AND so.object_kind<>'CAPABILITY'
@@ -44,9 +48,11 @@ END;
  JOIN @allowed a ON a.kind=so.object_kind COLLATE DATABASE_DEFAULT
  JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk
  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=s.definition_pk
+ LEFT JOIN model.capability_version cv ON cv.capability_version_pk=s.version_pk
  CROSS APPLY (SELECT COUNT(*) AS matched FROM @terms t
-  WHERE CHARINDEX(t.term,LOWER(so.declared_id) COLLATE DATABASE_DEFAULT)>0) score
- WHERE (score.matched>0 OR LOWER(so.declared_id)=@text)
+  WHERE CHARINDEX(t.term,LOWER(so.declared_id) COLLATE DATABASE_DEFAULT)>0
+     OR CHARINDEX(t.term,LOWER(CONCAT(CONVERT(nvarchar(max),cv.intent),N' ',cv.outcome,N' ',cv.experience_promise)) COLLATE DATABASE_DEFAULT)>0) score
+ WHERE (score.matched>=@minimum OR LOWER(so.declared_id)=@text)
  AND (NOT EXISTS (SELECT 1 FROM @requested) OR EXISTS (SELECT 1 FROM @requested r WHERE r.family=a.family))
 )
 SELECT (SELECT N'OK' AS status, @model AS model, @offset AS [offset],

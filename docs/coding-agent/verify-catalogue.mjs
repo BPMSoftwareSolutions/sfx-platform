@@ -91,11 +91,21 @@ if (active.originals.has('search-catalogue')) {
     const page = await search({ text: f.input.text, kinds: f.input.kinds.join(','), offset: '0' });
     check(page.contractId === 'catalogue-search.v1' && page.offset === 0 && Array.isArray(page.matches), 'Search contract');
     check(page.matches.every(x => f.input.kinds.includes(x.family)), 'Unexpected family');
-    check(page.matches.length > 0, 'No matching declarations');
+    check(page.matches.length > 0, 'No candidate for this use case in the selected estate');
+    check(page.matches.every(x => x.matched >= 2), 'A single generic word matched this multi-word request');
     const first = page.matches[0];
     const d = contract('agent/contracts/declaration', await get('declarations/' + first.digest));
     check(d.digest === first.digest && d.id === first.id && d.namespace === first.namespace, 'Search result identity mismatch');
-    return page.matches.length + ' results, first digest opened';
+    return page.matches.length + ' candidates, opened ' + first.id + ' by digest. Suitability still needs review.';
+  });
+  await verify('exact identifier', async () => {
+    const text = 'parse-csharp-source';
+    const page = await search({ text, kinds: 'capability', offset: '0' });
+    const first = page.matches?.[0];
+    check(first?.id === text && first.exactMatch === 1, 'Exact identifier did not rank first');
+    const d = contract('agent/contracts/declaration', await get('declarations/' + first.digest));
+    check(d.current && d.id === text && d.digest === first.digest && d.namespace === first.namespace, 'Wrong declaration');
+    return 'selected revision opened';
   });
   await verify('invalid search', async () => {
     const refusal = await get('catalogue/search?text=&kinds=capability&offset=0',400);

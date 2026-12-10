@@ -30,7 +30,12 @@ import { designD } from './design-answers.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
 // The platform's own documents, over the design's catalogue, circuits and estate; the engine's are Maintenance's.
-const D = designD(A, W, design);
+// Two historical beats execute proposed table scripts. Keep their original inputs in this replay.
+// Live Consumers follows retained command evidence for both stores (consumer.test.mjs).
+const agent = A.consumers['coding-agent'];
+const makes = agent.makes.map((/** @type {any} */ m) => ['conversation-store', 'project-store'].includes(m.id)
+  ? design.consumers['coding-agent'].makes.find((/** @type {any} */ old) => old.id === m.id) : m);
+const D = designD({ ...A, consumers: { ...A.consumers, 'coding-agent': { ...agent, makes } } }, W, design);
 
 const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
 

@@ -8,7 +8,7 @@ const ports = estateRead(statement, ['text', 'kinds', 'offset'],
   { contractId: 'catalogue-search.v1', model: 'model', offset: 'offset', matches: 'matches' },
   [['INVALID', 400, 'CATALOGUE_SEARCH_INVALID']], 'CATALOGUE_SEARCH_UNAVAILABLE');
 export const declaration = {
-  meaning: 'Search selected estate declarations by identifier. Rank exact identifiers first, then the number of matching words. Open each result by its digest to inspect its declaration.',
+  meaning: 'Search selected estate identifiers and capability intent, outcome and experience. Rank exact identifiers first, then declarations matching most query words. Open a digest to assess suitability.',
   output: 'search-catalogue-result.v1',
   routeMeaning: 'Search by text, optionally restricting kinds and paging by offset.',
   telemetry: 'agent.catalogue.search',

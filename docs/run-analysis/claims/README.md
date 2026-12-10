@@ -3,7 +3,9 @@
 Generation 46 retained claim `a93ece49-3aa0-2f05-260a-5c99e0577923` about publication
 `a9f8afcf-f68e-5d02-048b-44443549f996`. The detail read returned finding
 `8847e5a7-20ca-770e-790b-a8053867eaf5` and then both that finding and
-`14200a12-f666-b237-fae4-479a2840ede7` in order.
+`14200a12-f666-b237-fae4-479a2840ede7` in order. Both findings opened in the hosted staging
+browser and in the desktop checkout at [the retained claim](https://sidefx-web-staging.azurewebsites.net/circuit/run-analysis?claim=a93ece49-3aa0-2f05-260a-5c99e0577923).
+Access requires the recording principal.
 
 [The three catalogue forms](forms.mjs) use the identity database's retained completions. A claim's ID is
 the run of `keep-run-claim`. Its `run` field identifies the run that made the statement. Supply that run
