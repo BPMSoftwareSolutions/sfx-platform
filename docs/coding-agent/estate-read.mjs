@@ -18,10 +18,14 @@ const json = lit({ 'content-type': 'application/json; charset=utf-8' });
 const response = (status, body) => obj({ contractId: lit('api-response.v1'), disposition: lit('RESPONDED'), status: lit(status), headers: json, body });
 
 export function estateRead(statement, fields, success, errors, unavailable) {
+  return databaseRead('sfx-estate-database', statement, fields, success, errors, unavailable);
+}
+
+export function databaseRead(dataSource, statement, fields, success, errors, unavailable) {
   const input = obj(Object.fromEntries(fields.map(key => [key, ref(key)])));
   const prepare = obj({
     executionTarget: lit('sql-database-reader'), executionNamespace: lit(NAMESPACE), executionScenario: lit('sql-database-reader'), inputType: lit('json'),
-    dispatchRequest: obj({ dataSource: lit('sfx-estate-database'), statement: lit(statement), resultColumn: lit('value'), input }),
+    dispatchRequest: obj({ dataSource: lit(dataSource), statement: lit(statement), resultColumn: lit('value'), input }),
   });
   let result = obj({ code: lit(unavailable), message: lit(unavailable) });
   for (const [status, http, code] of errors.slice().reverse()) {

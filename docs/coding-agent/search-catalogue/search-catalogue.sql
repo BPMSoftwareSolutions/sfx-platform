@@ -13,7 +13,12 @@ IF LEFT(LTRIM(@kinds),1) = '[' AND ISJSON(@kinds) = 1
 ELSE IF NULLIF(@kinds,'') IS NOT NULL
  INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM STRING_SPLIT(@kinds, ',');
 DECLARE @terms TABLE (term nvarchar(200) PRIMARY KEY);
-INSERT @terms SELECT DISTINCT LEFT(value,200) FROM STRING_SPLIT(LEFT(@text,200),' ') WHERE value <> '';
+INSERT @terms SELECT DISTINCT LEFT(value,200)
+ FROM STRING_SPLIT(TRANSLATE(LEFT(@text,200),N'-_./',N'    '),' ')
+ WHERE value <> '';
+-- Keep a literal one-word lookup possible, but do not rank every identifier containing "a" for a sentence.
+IF EXISTS (SELECT 1 FROM @terms WHERE term NOT IN ('a','an','and','for','of','the','to'))
+ DELETE FROM @terms WHERE term IN ('a','an','and','for','of','the','to');
 IF NOT EXISTS (SELECT 1 FROM @terms) OR LEN(@text)>200 OR @offset IS NULL OR @offset<0
  OR EXISTS (SELECT 1 FROM @requested r WHERE NOT EXISTS (SELECT 1 FROM @allowed a WHERE a.family=r.family))
 BEGIN
@@ -41,10 +46,11 @@ END;
  JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=s.definition_pk
  CROSS APPLY (SELECT COUNT(*) AS matched FROM @terms t
   WHERE CHARINDEX(t.term,LOWER(so.declared_id) COLLATE DATABASE_DEFAULT)>0) score
- WHERE score.matched>0 AND (NOT EXISTS (SELECT 1 FROM @requested) OR EXISTS (SELECT 1 FROM @requested r WHERE r.family=a.family))
+ WHERE (score.matched>0 OR LOWER(so.declared_id)=@text)
+ AND (NOT EXISTS (SELECT 1 FROM @requested) OR EXISTS (SELECT 1 FROM @requested r WHERE r.family=a.family))
 )
 SELECT (SELECT N'OK' AS status, @model AS model, @offset AS [offset],
- JSON_QUERY((SELECT family,kind,namespace,id,digest,matched,exactMatch FROM hits
+ JSON_QUERY(COALESCE((SELECT family,kind,namespace,id,digest,matched,exactMatch FROM hits
  ORDER BY exactMatch DESC,matched DESC,namespace,kind,id,digest
- OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY FOR JSON PATH)) AS matches
+ OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY FOR JSON PATH),N'[]')) AS matches
  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;

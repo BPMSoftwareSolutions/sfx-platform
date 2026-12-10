@@ -23,6 +23,17 @@ import { caseFacts, makeFor, placeOf, reliesOf, statusOf, unreadOf, usedBy } fro
 import { estateIds, evidence, liveD as live, retainedActive as published } from './retained.mjs';
 
 const consumers = Object.values(A.consumers);
+
+test('conversation and project retention open their catalogue commands without offering obsolete table scripts', () => {
+  const C = A.consumers['coding-agent'];
+  for (const id of ['conversation-store', 'project-store']) {
+    const m = C.makes.find((/** @type {any} */ x) => x.id === id);
+    assert.equal(m.kind, 'foundation');
+    assert.ok(m.commands.includes('list-agent-conversations'));
+    assert.ok(m.commands.includes('follow-agent-conversations'));
+    assert.equal(m.lines, undefined);
+  }
+});
 const kinds = A.kinds.areas;
 /** The templates' IDs, and each one's variants. */
 const templates = new Map(A.kinds.templates.map((/** @type {any} */ t) => [t.id, t]));

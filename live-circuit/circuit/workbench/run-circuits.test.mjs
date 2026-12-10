@@ -45,7 +45,8 @@ test('a run that ended is drawn with every capability it reached, each lit by it
   assert(!out.svg.includes(words.working));
   // Drawn at once with every circuit not read yet, then again as each is read.
   assert.equal(all[0].reading, reachedAll.length);
-  assert.equal(all.length, reachedAll.length + 2);
+  assert.equal(all.at(-1).reading, 0);
+  assert.deepEqual(all.at(-1).pending, []);
 });
 
 test('a run that still works is drawn from the events its stream sent: nothing before it reached a capability, then each it reached', async () => {
@@ -96,8 +97,152 @@ test('every drawing of one run shares one cache: each circuit is read once howev
 test('a stream followed to the run\'s exit draws the run as its kept read does', async () => {
   assert.equal(events.at(-1).kind, 'run.exited');
   const { read } = counted();
-  const fromStream = await runCircuits(read, R.id, W, { events, working: false });
+  const fromStream = await runCircuits(path => {
+    assert(!path.startsWith('/workspace/runs/') || path.includes('/graph?'), path);
+    return read(path);
+  }, R.id, W, { events, working: false });
   const fromKept = await runCircuits(read, R.id, W, {});
   assert.deepEqual(chipsOf(fromStream.svg), chipsOf(fromKept.svg));
   assert.deepEqual(fromStream.reached, fromKept.reached);
+});
+
+test('layouts arrive before blocked words, and survive a refusal', async () => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let ready;
+  const layouts = new Promise(resolve => { ready = resolve; });
+  const done = runCircuits(async path => {
+    if (path.includes('/details')) { await gate; throw new Error('HTTP_403'); }
+    return kept(path);
+  }, R.id, W, { events, working: false, drawn: d => { if (!d.reading) ready(d); } });
+  const early = await layouts;
+  release();
+  const last = await done;
+  assert.equal(early.reading, 0);
+  assert.deepEqual(early.pending.sort(), [...reachedAll].sort());
+  assert.deepEqual(chipsOf(last.svg), chipsOf(early.svg));
+  assert.equal(Object.keys(last.refused).length, reachedAll.length);
+  assert.deepEqual(last.pending, []);
+});
+
+test('a second whole stream reuses declaration reads, and clearing forces fresh reads', async () => {
+  const { declarationReads } = await import('./js/reads.js');
+  const shared = declarationReads();
+  const { read, n } = counted();
+  const draw = () => runCircuits(read, R.id, W, { events, working: false, shared });
+  await draw();
+  n.clear();
+  await draw();
+  assert.deepEqual([...n.keys()].filter(p => !p.includes('/graph?')), []);
+  shared.clear();
+  await draw();
+  assert([...n.keys()].some(p => p.includes('/scenario')));
+});
+
+test('explicit opens, whole runs, newest entries, executed scenarios, then details', async () => {
+  const { paced } = await import('./js/reads.js');
+  const order = [];
+  const read = paced(async path => { order.push(path); }, 1);
+  await Promise.all([read('busy'), read('/a/details'), read.executed('/a/scenario'),
+    read.forTurn(() => 1)('/old/scenario'), read.forTurn(() => 2)('/new/scenario'),
+    read('/workspace/runs/r'), read.first('/opened/details')]);
+  assert.deepEqual(order, ['busy', '/opened/details', '/workspace/runs/r', '/new/scenario', '/old/scenario', '/a/scenario', '/a/details']);
+});
+
+test('declarations expire independently, evict by use, and isolate graph and session changes', async () => {
+  const { declarationReads } = await import('./js/reads.js');
+  let time = 0, calls = 0;
+  const shared = declarationReads({ limit: 2, age: 10, now: () => time });
+  const read = (path, digest = 'a') => shared.get(path, digest, async () => ++calls);
+  assert.equal(await read('entry'), 1);
+  assert.equal(await read('details'), 2);
+  time = 9;
+  assert.equal(await read('entry'), 1);
+  assert.equal(await read('extra'), 3);
+  assert.equal(await read('details'), 4);
+  assert.equal(await read('details', 'b'), 5);
+  time = 19;
+  assert.equal(await read('details', 'b'), 6);
+  const late = read('entry');
+  shared.clear();
+  await late;
+  assert.equal(await read('entry'), 8);
+});
+
+test('queued reads of a closed turn never start', async () => {
+  const { paced } = await import('./js/reads.js');
+  const started = [];
+  const read = paced(async path => started.push(path), 1);
+  let turn = 1;
+  const first = read('running'), closed = read.forTurn(() => turn)('closed');
+  turn = -1;
+  await assert.rejects(closed, { name: 'AbortError' });
+  await first;
+  assert.deepEqual(started, ['running']);
+});
+
+test('the experience receives all executed scenarios before details resolve', async () => {
+  const { readCircuit } = await import('../experience-derive.js');
+  const selection = capabilitiesOf(built)[0];
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const early = [];
+  const result = await readCircuit(async path => {
+    if (path.includes('/details')) await gate;
+    return kept(path);
+  }, selection, built.run, frame => {
+    early.push(frame);
+    if (frame.complete) release();
+  });
+  assert(result.scenarios.length > 1);
+  assert.deepEqual(early.at(-1).scenarios, result.scenarios);
+  assert.equal(early.at(-1).details, null);
+  assert(result.details.body);
+});
+
+test('a different graph refreshes just that capability on a second turn', async () => {
+  const { declarationReads } = await import('./js/reads.js');
+  const shared = declarationReads(), { read, n } = counted();
+  await runCircuits(read, R.id, W, { events, shared });
+  const root = capabilitiesOf(built)[0];
+  const other = events.find(e => e.payload?.canonicalGraphDigest && !root.roots.includes(e.payload.rootExecutionId));
+  const changed = events.map(e => root.roots.includes(e.payload?.rootExecutionId) && e.payload.canonicalGraphDigest
+    ? { ...e, payload: { ...e.payload, canonicalGraphDigest: other.payload.canonicalGraphDigest } } : e);
+  n.clear();
+  await runCircuits(read, R.id, W, { events: changed, shared });
+  const paths = [...n.keys()].filter(p => p.startsWith('/workspace/circuits/'));
+  assert(paths.some(p => p.includes('/details')));
+  assert(paths.some(p => p.includes('/scenario')));
+  assert(paths.every(p => p.includes('/' + root.capability + '/')));
+});
+
+test('only the missing executed scenario is fetched on the next turn, and words arrive after layout', async () => {
+  const { declarationReads } = await import('./js/reads.js');
+  const shared = declarationReads(), { read, n } = counted();
+  const root = capabilitiesOf(built)[0];
+  let omitted, release, ready;
+  const gate = new Promise(resolve => { release = resolve; });
+  const layout = new Promise(resolve => { ready = resolve; });
+  const partial = { ...shared, get(path, digest, ask) {
+    if (path.includes('/' + root.capability + '/scenario') && path.includes('scenarioId=') && !omitted) {
+      omitted = path;
+      return ask(path);
+    }
+    return shared.get(path, digest, ask);
+  } };
+  const first = runCircuits(async path => {
+    if (path.includes('/details')) await gate;
+    return read(path);
+  }, R.id, W, { events, working: false, shared: partial, drawn: d => { if (!d.reading) ready(d); } });
+  const early = await layout;
+  release();
+  const complete = await first;
+  assert(omitted);
+  assert(early.pending.length);
+  assert.deepEqual(complete.pending, []);
+  assert.notEqual(complete.svg, early.svg);
+  n.clear();
+  const next = await runCircuits(read, R.id, W, { events, working: false, shared });
+  assert.deepEqual([...n.keys()].filter(p => p.startsWith('/workspace/circuits/')), [omitted]);
+  assert.equal(next.svg, complete.svg);
 });

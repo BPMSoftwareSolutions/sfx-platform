@@ -12,6 +12,8 @@ import { engineeringParts } from './js/engineering-of.js';
 import { activeRead, withActive, publicationOf, published, savedChanges, restoreChanges } from './js/publication.js';
 import { revisedOf, stepsOf, storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
+import { forms as claimForms } from '../../../docs/run-analysis/claims/forms.mjs';
+import { projectSteps } from '../../../docs/coding-agent/projects/steps.mjs';
 
 const file = new URL('../../../docs/maintenance/evidence/2026-12-09/api-catalogue/publication.json.gz', import.meta.url);
 const { receipt, entries, documents, operations } = JSON.parse(gunzipSync(readFileSync(file)));
@@ -56,6 +58,40 @@ test('the form reproduces all four SQL reads and the operator read, including cl
   assert.deepEqual(payload.capabilities, documents.map(({ document }, i) => ({ document, fixtures: entries[i].fixtures })));
   assert.deepEqual(payload.operations, operations);
   assert.deepEqual(step(S, { act: 'publish' }, D).gens, S.gens);
+});
+
+test('claim declarations compile through the catalogue and only the read exposes an HTTP route', () => {
+  const D = page(5);
+  let S = initial(D, {});
+  for (const f of claimForms) {
+    S = add(S, D, { ...f, template: 'ports', ports: JSON.stringify(f.ports),
+      routeInput: JSON.stringify(f.routeInput), 'who:machine': f.callers.includes('machine') ? 'yes' : 'no' });
+  }
+  const payload = publicationOf(S, D);
+  assert.equal(payload.operations.length, D.active.manifest.operations.length + 1);
+  const read = payload.operations.at(-1);
+  assert.equal(read.path, '/run-claims/{id}');
+  assert.deepEqual(read.input, { principalId: '$caller.principalId', id: '$path.id' });
+  assert.deepEqual(read.callers, ['user']);
+  assert.deepEqual(payload.capabilities.slice(-3).map(x => x.document.capabilityId), claimForms.map(f => f.id));
+});
+
+test('project revisions preserve existing arrangements and compile against retained catalogue documents', () => {
+  const path = new URL('../../../docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz', import.meta.url);
+  const { documents } = JSON.parse(gunzipSync(readFileSync(path)));
+  for (const id of ['arrange-agent-conversation', 'list-agent-conversations', 'read-code-into-circuit']) {
+    const doc = documents.find(x => x.document.capabilityId === id).document;
+    const before = stepsOf(doc), next = projectSteps(id, before);
+    assert.deepEqual(stepsOf(revisedOf(doc, next)), next);
+    assert.deepEqual(stepsOf(doc), before);
+    if (id === 'arrange-agent-conversation') assert.deepEqual(next[0].configuration.expression.else, before[0].configuration.expression);
+    if (id === 'list-agent-conversations') {
+      const sql = next[0].configuration.expression.fields.dispatchRequest.fields.statement.value;
+      assert.match(sql, /r\.principal_id=@principal/);
+      assert.match(sql, /WHEN placed\.moved=1 THEN placed\.project ELSE opened\.project/);
+      assert.throws(() => projectSteps(id, next));
+    }
+  }
 });
 test('Activate requires the active parent and stays disabled during a move and after reopening a pending run', () => {
   const D = page(5), S = initial(D, {});

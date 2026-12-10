@@ -696,8 +696,7 @@
       "word": "Claims",
       "one": "claim",
       "glyph": "explanation",
-      "about": "One row per statement a model made about a run, with the latest finding on it. Unreviewed claims stay listed.",
-      "proposed": "N-05",
+      "about": "Each statement you kept about a run, with your latest finding. Unreviewed claims stay listed.",
       "columns": [
         {
           "id": "at",
@@ -752,17 +751,18 @@
           "word": "About run",
           "kind": "id",
           "width": 110,
-          "sql": "JSON_VALUE(c.references_json, '$[0]')",
+          "sql": "c.about_run",
           "show": true,
           "opens": "run"
         },
         {
           "id": "claim",
-          "word": "Claim",
+          "word": "Claim ID",
           "kind": "id",
           "width": 110,
           "sql": "c.claim_id",
-          "show": false
+          "show": true,
+          "opens": "claim"
         }
       ],
       "sql": {
@@ -771,22 +771,22 @@
         "unique": [
           "claim"
         ],
-        "reads": [
-          {
-            "object": "analysis.claim",
-            "type": "U",
-            "need": "N-06"
-          },
-          {
-            "object": "analysis.claim_finding",
-            "type": "U",
-            "need": "N-07"
-          }
-        ],
+        "mine": "c.principal_id = @me",
         "select": [
-          "SELECT c.said_at, c.claim_id, c.speaker, c.harness, c.claim_type, COALESCE(f.finding, N'unreviewed') AS finding, c.text, JSON_VALUE(c.references_json, '$[0]') AS about_run",
-          "  FROM analysis.claim AS c",
-          "  OUTER APPLY (SELECT TOP 1 finding FROM analysis.claim_finding x WHERE x.claim_id = c.claim_id ORDER BY x.found_at DESC) AS f"
+          "SELECT c.said_at, c.claim_id, c.speaker, c.harness, c.claim_type, COALESCE(f.finding, N'unreviewed') AS finding, c.text, c.about_run",
+          "  FROM (SELECT r.run_id AS claim_id, r.principal_id, COALESCE(TRY_CONVERT(datetimeoffset(7), x.said, 127), r.admitted_at) AS said_at,",
+          "               COALESCE(x.speaker, x.model) AS speaker, x.harness, x.claim_type, x.[text], x.about_run",
+          "          FROM evidence.run r JOIN evidence.run_completion o ON o.run_id = r.run_id",
+          "          CROSS APPLY OPENJSON(o.output_json) WITH (said nvarchar(80) '$.at', speaker nvarchar(400), model nvarchar(400), harness nvarchar(400),",
+          "            claim_type nvarchar(400) '$.type', [text] nvarchar(max), about_run nvarchar(80) '$.run') x",
+          "         WHERE r.principal_id = @me AND r.capability_id = N'keep-run-claim'",
+          "           AND JSON_VALUE(o.output_json,'$.contractId') = N'run-claim-occurrence.v1' AND JSON_VALUE(o.output_json,'$.status') = N'KEPT') c",
+          "  OUTER APPLY (SELECT TOP (1) JSON_VALUE(o.output_json,'$.finding') AS finding",
+          "                 FROM evidence.run r JOIN evidence.run_completion o ON o.run_id = r.run_id",
+          "                WHERE r.principal_id = c.principal_id AND r.capability_id = N'keep-run-claim-finding'",
+          "                  AND JSON_VALUE(o.output_json,'$.contractId') = N'run-claim-finding-occurrence.v1' AND JSON_VALUE(o.output_json,'$.status') = N'KEPT'",
+          "                  AND JSON_VALUE(o.output_json,'$.claimId') COLLATE Latin1_General_100_BIN2 = c.claim_id",
+          "                ORDER BY r.admitted_at DESC, r.run_id DESC) f"
         ],
         "text": [
           "c.text",

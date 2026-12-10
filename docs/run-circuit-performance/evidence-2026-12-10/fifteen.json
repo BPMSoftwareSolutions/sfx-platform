@@ -1,0 +1,185 @@
+{
+  "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+  "source": "retained files",
+  "reached": {
+    "request-capability-from-objective-v3": "2026-11-17T02:40:25.222Z",
+    "ask-system-one": "2026-11-17T02:40:25.683Z",
+    "http-exchange": "2026-11-17T02:40:29.209Z",
+    "ask-model": "2026-11-17T02:40:30.172Z",
+    "generate-executive-financial-report": "2026-11-17T02:40:32.379Z",
+    "analyze-financial-position": "2026-11-17T02:40:33.044Z",
+    "score-financial-performance": "2026-11-17T02:40:33.639Z",
+    "normalize-financial-position": "2026-11-17T02:40:34.177Z",
+    "fetch-finance15-module": "2026-11-17T02:40:34.489Z",
+    "read-yahoo-financial-statements": "2026-11-17T02:40:37.094Z",
+    "scrape-web-page": "2026-11-17T02:40:37.600Z",
+    "apply-declared-change": "2026-11-17T02:41:19.240Z",
+    "download-artifact": "2026-11-17T02:41:19.800Z",
+    "deliver-estate-artifact": "2026-11-17T02:41:20.169Z",
+    "read-dsl-authoring-fingerprint": "2026-11-17T02:41:21.204Z"
+  },
+  "cold": {
+    "reads": 32,
+    "elapsedMs": 814,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 557,
+        "wordsMs": 557
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 279,
+        "wordsMs": 591
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 327,
+        "wordsMs": 591
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 327,
+        "wordsMs": 617
+      },
+      {
+        "name": "generate-executive-financial-report",
+        "layoutMs": 363,
+        "wordsMs": 677
+      },
+      {
+        "name": "analyze-financial-position",
+        "layoutMs": 363,
+        "wordsMs": 617
+      },
+      {
+        "name": "score-financial-performance",
+        "layoutMs": 392,
+        "wordsMs": 639
+      },
+      {
+        "name": "normalize-financial-position",
+        "layoutMs": 392,
+        "wordsMs": 711
+      },
+      {
+        "name": "fetch-finance15-module",
+        "layoutMs": 421,
+        "wordsMs": 711
+      },
+      {
+        "name": "read-yahoo-financial-statements",
+        "layoutMs": 421,
+        "wordsMs": 750
+      },
+      {
+        "name": "scrape-web-page",
+        "layoutMs": 449,
+        "wordsMs": 750
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 449,
+        "wordsMs": 790
+      },
+      {
+        "name": "download-artifact",
+        "layoutMs": 475,
+        "wordsMs": 790
+      },
+      {
+        "name": "deliver-estate-artifact",
+        "layoutMs": 475,
+        "wordsMs": 813
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 499,
+        "wordsMs": 813
+      }
+    ],
+    "refused": {}
+  },
+  "warm": {
+    "reads": 0,
+    "elapsedMs": 165,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "generate-executive-financial-report",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "analyze-financial-position",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "score-financial-performance",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "normalize-financial-position",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "fetch-finance15-module",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "read-yahoo-financial-statements",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "scrape-web-page",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "download-artifact",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "deliver-estate-artifact",
+        "layoutMs": 164,
+        "wordsMs": 164
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 164,
+        "wordsMs": 164
+      }
+    ],
+    "refused": {}
+  }
+}

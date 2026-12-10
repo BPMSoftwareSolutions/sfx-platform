@@ -5,7 +5,7 @@
  * the page reads through fetch, the tests through the retained evidence (experience-kept.mjs keptReads), with the same `read(path)`: the body
  * a read answers, or a throw that carries its status.
  *
- *   paced(read, most)             → read, a few at a time, the earliest asked first (the API host answers on two kernels);
+ *   paced(read, most)             → read, a few at a time, whole runs, entry scenarios, executed scenarios, then details;
  *                                   read.first, a read the person waits on, before every read still queued
  *   newestRun(read, capability?)  → the newest retained run's ID (of a capability, or of any), or null
  *   newestEstateRun(read, listed) → the newest retained run of a capability the estate's catalogue lists (listed, or a promise of it),
@@ -25,24 +25,58 @@ import { retainedRows } from '../../estate-runs.mjs';
 
 /** @typedef {(path: string) => Promise<any>} Read */
 
-/** @param {Read} read @param {number} [most] @returns {Read & { first: Read }} */
+/** @param {Read} read @param {number} [most] */
 export function paced(read, most = 2) {
-  /** @type {[string, Function, Function][]} */
+  /** @type {{path:string, rank:number, turn:()=>number, ok:Function, no:Function}[]} */
   const queue = [];
   let flying = 0;
   const pump = () => {
     while (flying < most && queue.length) {
-      const [path, ok, no] = /** @type {[string, Function, Function]} */ (queue.shift());
-      flying += 1;
-      read(path).then((v) => ok(v), (e) => no(e)).finally(() => { flying -= 1; pump(); });
+      queue.sort((a, b) => a.rank - b.rank || b.turn() - a.turn());
+      const job = queue.shift();
+      if (!job) break;
+      if (job.turn() < 0) { job.no(new DOMException('Closed', 'AbortError')); continue; }
+      flying++;
+      Promise.resolve().then(() => read(job.path)).then(job.ok, job.no).finally(() => { flying--; pump(); });
     }
   };
-  /** @type {Read & { first: Read }} */
-  const later = Object.assign((/** @type {string} */ path) => new Promise((ok, no) => { queue.push([path, ok, no]); pump(); }), {
-    // A read the person waits on (a circuit they open): asked before every read still queued.
-    first: (/** @type {string} */ path) => new Promise((ok, no) => { queue.unshift([path, ok, no]); pump(); }),
-  });
-  return later;
+  /** A negative turn drops work no longer visible. Equal ranks keep arrival order. @param {()=>number} turn */
+  function forTurn(turn) {
+    /** @param {string} path @param {number} rank */
+    const ask = (path, rank) => new Promise((ok, no) => {
+      queue.push({ path, rank, turn, ok, no });
+      pump();
+    });
+    return Object.assign((/** @type {string} */ path) => ask(path,
+      path.startsWith('/workspace/runs/') ? 1 : /\/details(?:\?|$)/.test(path) ? 4 : 2), {
+      executed: (/** @type {string} */ path) => ask(path, 3),
+      first: (/** @type {string} */ path) => ask(path, 0),
+    });
+  }
+  return Object.assign(forTurn(() => 0), { forTurn });
+}
+
+// Keep complete projections (including their source identities) only in this signed-in page.
+// A late answer from a previous session must never refill the new session's store.
+export function declarationReads({ limit = 64, age = 600000, now = Date.now } = {}) {
+  const kept = new Map();
+  let session = 0;
+  return {
+    clear() { session++; kept.clear(); },
+    /** @param {string} path @param {string} digest @param {Read} read */
+    async get(path, digest, read) {
+      if (!digest) return read(path);
+      const key = JSON.stringify([path, digest]), hit = kept.get(key), mine = session;
+      kept.delete(key);
+      if (hit && now() - hit.at < age) { kept.set(key, hit); return hit.body; }
+      const body = await read(path);
+      if (mine === session) {
+        kept.set(key, { at: now(), body });
+        if (kept.size > limit) kept.delete(kept.keys().next().value);
+      }
+      return body;
+    },
+  };
 }
 
 /** @param {Read} read @param {string | null} [capability] */
@@ -90,9 +124,14 @@ export async function runRead(read, runId) {
   return { run, records, built: timelineOf(records) };
 }
 
-/** @param {Read} read @param {{ capability: string, namespace?: string | null, scenario?: string | null, roots?: string[] }} selection @param {any} [run] */
-export async function circuitRead(read, selection, run = null) {
-  return circuitDocument(await readCircuit(read, selection, run));
+/** @param {Read} read @param {{ capability: string, namespace?: string | null, scenario?: string | null, roots?: string[] }} selection @param {any} [run] @param {((doc:any, state:any)=>void) | null} [progress] */
+export async function circuitRead(read, selection, run = null, progress = null) {
+  const result = await readCircuit(read, selection, run, progress && ((/** @type {any} */ c) => {
+    if (c.complete) progress(circuitDocument(c), c);
+  }));
+  const doc = circuitDocument(result);
+  progress?.(doc, { ...result, finished: true });
+  return doc;
 }
 
 /** @param {Read} read */

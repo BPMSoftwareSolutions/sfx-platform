@@ -78,7 +78,8 @@ DECLARE @p TABLE(n int IDENTITY(1, 1) PRIMARY KEY, name nvarchar(40) NOT NULL UN
 DECLARE @iso nvarchar(40);
 SET @iso = CONVERT(nvarchar(27), CAST(SWITCHOFFSET(@at, '+00:00') AS datetime2(7)), 126) + N'Z';
 INSERT @p(name, typ, v) VALUES (N'@now', N'datetimeoffset(7)', N'"' + @iso + N'"');
-IF @scope = N'mine' INSERT @p(name, typ, v) VALUES (N'@me', N'uniqueidentifier', N'"' + @me + N'"');
+-- Claims always belong to the caller, including the All view, just as in read-run-claim.
+IF @scope = N'mine' OR @grain = N'claims' INSERT @p(name, typ, v) VALUES (N'@me', N'uniqueidentifier', N'"' + @me + N'"');
 IF @frozenAt IS NOT NULL
   INSERT @p(name, typ, v) VALUES (N'@frozen_at', N'datetimeoffset(7)', N'"' + CONVERT(nvarchar(27), CAST(SWITCHOFFSET(@frozenAt, '+00:00') AS datetime2(7)), 126) + N'Z"');
 

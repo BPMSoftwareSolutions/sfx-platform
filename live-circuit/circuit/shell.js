@@ -333,6 +333,7 @@ export function mountShell(initial) {
     if (id === 'sign-out') {
       // Signed out on this device; where the app could not confirm the server revoked the session, the sheet says so.
       const said = await carrier.signOut();
+      document.dispatchEvent(new CustomEvent('pp-signed-out'));
       st.session = { ...st.session, state: 'signed-out', who: '', expires: null };
       st.sheet = { ...st.sheet, error: said ? refusals[said] ?? '' : '', progress: '', busy: false }; st.overlay = 'sheet'; return render();
     }
@@ -432,6 +433,7 @@ export function mountShell(initial) {
     const s = reason === 'SESSION_CHECK_REQUIRED' ? await carrier.session() : { ...st.session, state: 'expired' };
     st.session = s;
     if (s.state === 'verified') return render();
+    document.dispatchEvent(new CustomEvent('pp-signed-out'));
     st.sheet = { ...st.sheet, error: refusals[s.state === 'unavailable' ? 'IDENTITY_UNAVAILABLE' : reason] ?? '', progress: '', busy: false };
     st.overlay = 'sheet'; render();
   });

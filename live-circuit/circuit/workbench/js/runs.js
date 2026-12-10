@@ -130,8 +130,14 @@ export async function started(call, stream, admission, admitted = () => {}, paus
   let out = null;
   for (let wait = 0; wait <= 4; wait += 1) {
     out = await call(`${at}/output`).catch(() => null);
-    if (out?.status === 200) return { runId, output: out.body?.output ?? out.body };
-    await pause(500 * (wait + 1));
+    if (out?.status === 200) {
+      // A completed stream can precede the retained output. Never present its empty read envelope as the answer.
+      const body = out.body;
+      const output = body && Object.hasOwn(body, 'output') ? body.output : body;
+      if (output != null) return { runId, output };
+    }
+    if (wait < 4) await pause(500 * (wait + 1));
   }
+  if (out?.status === 200) return { runId, code: 'RUN_UNFINISHED' };
   return { runId, code: out?.code ?? `HTTP_${out?.status ?? 0}` };
 }

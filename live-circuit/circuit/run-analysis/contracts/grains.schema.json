@@ -34,7 +34,7 @@
                 "width": { "type": "number", "minimum": 20 },
                 "sql": { "type": ["string", "null"], "minLength": 1, "description": "The expression that yields it, or none where the explorer works the cell out itself." },
                 "show": { "type": "boolean", "description": "Whether it shows by default." },
-                "opens": { "enum": ["run", "session"], "description": "The document an id column's value opens: a run, or an authoring session." },
+                "opens": { "enum": ["run", "session", "claim"], "description": "The document an id column opens." },
                 "version": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$", "description": "For a capability column, the column holding the version it ran at, drawn beside it." }
               }
             }

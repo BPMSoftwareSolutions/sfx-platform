@@ -5,6 +5,31 @@ page as built. The [product contract](../sla/product-contract.md) governs, throu
 *One shell*. What the page needs from the backend is asked in
 [the request to sfx-api](../request-coding-agent-backends-2026-12-08.md).
 
+## Staging evidence, 2026-12-10
+
+The desktop API catalogue published generation 46 in `a9f8afcf-f68e-5d02-048b-44443549f996`.
+Activation `b57e50fe-8a46-9e2c-f38c-2eef8a1b794f` selected
+`sha256:4faaff892a58a4ff414bbe3437008d47d3abecc954bb78416fa72c92c35905b9`.
+All 66 declared fixtures matched. Another candidate has the same generation number. Compare digests.
+
+* Both design searches returned identifiers whose first digest opened the matching declaration.
+  Invalid text was refused, and overlapping pages agreed. A no-match search returned null in this
+  generation. The revised SQL explicitly returns an empty array.
+* The browser created [a project](projects/README.md) in run `1d7b39e8-2d1d-07ff-6089-b8947369382a`.
+* [Claim](../run-analysis/claims/README.md) `a93ece49-3aa0-2f05-260a-5c99e0577923` records the publication.
+  Its read returned both findings in order after the second write.
+* The pin in conversation `3caa0f85-f6c5-4a0d-97a9-e381086a7440` opened its exact revision.
+* The estate selected the same C# parser graph as successful run `ddaaf30d-109e-4b6c-ac5b-b1b5b0cfb192`.
+  With the invoice design source, run `cf8a1a13-9e77-ecc8-0454-31f2275ba47f` failed in the parse
+  step with `CELL_EXECUTION_FAILED` and no JSON tokens. The API already wraps the input by contract.
+
+Run [the read checks](verify-catalogue.mjs) against the selected staging session. Pass the current
+activation run with `--activation`, a pinned conversation with `--pin`, a project and its conversation
+with `--project` and `--conversation`, and a claim with `--claim`. Missing commands keep the exit
+status nonzero. Generation 46 serves 12 of the 18 named coding commands. Authoring, verification,
+file and application examples, repository reading and change proposals remain open. Checkpoint,
+queue and repository holding behavior also need operational evidence. Earlier counts below are historical.
+
 ## After the repairs, 2026-12-10
 
 **All 13 design replays pass with details open and closed. Live acceptance remains open.**
@@ -47,7 +72,7 @@ The command gaps below were unchanged. Consumers shows each result, links the re
 and opens the related declarations. When a scene uses shorthand, bind its exact command input and
 expected answer in the consumer fixture before relying on the match.
 
-**Catalogue search draft.** In API catalogue → Consumers → Coding agent → search-catalogue, Make opens
+**Earlier catalogue search draft.** In API catalogue → Consumers → Coding agent → search-catalogue, Make opens
 the [proposed declaration](search-catalogue/form.mjs). The estate's search-provider-registry intent in
 model 34 covers connected providers. The [new read](search-catalogue/search-catalogue.sql) ranks selected
 identifiers by exact match and matched words, returning up to 50 digests per page for read-declaration.

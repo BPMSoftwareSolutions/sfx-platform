@@ -1,0 +1,98 @@
+{
+  "run": "1ff23d6a-8c80-7abf-a16a-e3cfb409da11",
+  "source": "API",
+  "cold": {
+    "reads": 18,
+    "elapsedMs": 431144,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 197339,
+        "wordsMs": 254103
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 79794,
+        "wordsMs": 257803
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 114180,
+        "wordsMs": 306752
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 129102,
+        "wordsMs": 317836
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 147863,
+        "wordsMs": 377114
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 156064,
+        "wordsMs": 377169
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 166889,
+        "wordsMs": 431135
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 176013,
+        "wordsMs": 399584
+      }
+    ],
+    "refused": {}
+  },
+  "warm": {
+    "reads": 4,
+    "elapsedMs": 40040,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 22518,
+        "wordsMs": 22523
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 29110,
+        "wordsMs": 29116
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 36316,
+        "wordsMs": 36320
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 40032,
+        "wordsMs": 40036
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 10767,
+        "wordsMs": 10784
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 10771,
+        "wordsMs": 10792
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 10776,
+        "wordsMs": 10797
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 10780,
+        "wordsMs": 10801
+      }
+    ],
+    "refused": {}
+  }
+}

@@ -65,7 +65,18 @@ async function forwarded(path) {
   return { to: seen[0] ?? null, status: response.status, body: seen.length ? null : await response.json().catch(() => null) };
 }
 
-test('the four reads go to their routes on the API host, and nothing else of them', async () => {
+test('catalogue search forwards only the query, kinds and page offset', async () => {
+  assert.equal((await forwarded('/workspace/catalogue/search?text=price+order&kinds=capability&kinds=port&offset=50&principalId=other')).to,
+    '/sfx/v1/catalogue/search?text=price+order&kinds=capability%2Cport&offset=50');
+  assert.equal((await forwarded('/workspace/catalogue/search?text=price')).to, '/sfx/v1/catalogue/search?text=price&kinds=&offset=0');
+  for (const query of ['text=', 'text=a&text=b', 'text=a&offset=-1', 'text=a&kinds=unknown']) {
+    const r = await forwarded('/workspace/catalogue/search?' + query);
+    assert.equal(r.status, 400);
+    assert.equal(r.to, null);
+  }
+});
+
+test('the conversation and declaration reads go to their routes on the API host, and nothing else of them', async () => {
   assert.equal((await forwarded('/workspace/conversations')).to, '/sfx/v1/conversations');
   assert.equal((await forwarded('/workspace/conversations/c-1a2b')).to, '/sfx/v1/conversations/c-1a2b');
   // The stream has a route of its own: the host's catalogue refuses one that a conversation's address would also match (sfx-api, 2026-12-08).
@@ -161,7 +172,12 @@ test('projects hold their conversations in the list; a row moves into one or out
   assert.deepEqual(r.send?.map((/** @type {any} */ x) => [x.command, x.request.project.name, W.look.projects.colors.includes(x.request.project.color)]), [['arrange-agent-conversation', 'Ops', true]]);
   assert.equal(r.S.list.projects.length, 2);
   // The project the run made opens its page.
-  S = apply(r.S, { event: 'project', id: '9', data: { projectId: 'p-3', name: 'Ops', color: 'indigo', repository: null } });
+  const other = apply(r.S, { event: 'project', id: '8', data: { projectId: 'another', name: 'Ops', color: 'indigo', repository: null } });
+  assert.equal(other.project, r.S.project, 'a concurrent project with the same name stays closed');
+  const admitted = { admitted: { command: 'arrange-agent-conversation', runId: 'p-3' } };
+  const event = { event: 'project', id: '9', data: { projectId: 'p-3', name: 'Ops', color: 'indigo', repository: null } };
+  assert.equal(step(apply(other, event), admitted, W).S.project, 'p-3', 'stream before admission');
+  S = apply(step(other, admitted, W).S, event);
   assert.equal(S.project, 'p-3');
   assert.equal(listOf(S, W).groups.items.find((/** @type {any} */ g) => g.id === 'p-3')?.current, true);
   assert.equal(listOf(S, W).current, null, 'on a project page no conversation is current');
@@ -386,6 +402,14 @@ test("a turn's run opens onto its circuit in the conversation, read only when op
   S = circuitDrawn(S, RUN, { svg, reading: 2, reached: ['ask-model', 'http-exchange'], unread: [] });
   V = viewHolds(S);
   assert.deepEqual(V.turns[0].circuit, { open: true, state: 'drawn', said: C.filling.replace('{n}', '2'), full: false });
+  const waiting = circuitDrawn(S, RUN, { svg, reading: 0, pending: ['ask-model'] });
+  assert.match(viewHolds(waiting).turns[0].circuit.said, /ask-model/);
+  const refused = circuitDrawn(waiting, RUN, { svg, reading: 0, refused: { 'ask-model': 'HTTP_403' } });
+  assert.match(viewHolds(refused).turns[0].circuit.said, /HTTP_403/);
+  assert(view(refused, W).includes('data-t="chip:ask-model"'));
+  const tick = render(step(S, { tick: Date.now() }, W).S, W, true).html;
+  assert(tick.includes('data-preserve-children'));
+  assert(!tick.includes('data-t="chip:ask-model"'));
   let html = view(S, W);
   assert(html.includes('<div class="ca-circuit wb-surface"'), 'drawn in Maintenance\'s own styles, scoped to the drawing');
   assert(html.includes('data-t="chip:ask-model"') && !html.includes('&quot;open&quot;:&quot;ask-model&quot;'), 'a chip names its circuit; it sends the conversation no command');
@@ -444,6 +468,11 @@ test('a stream the catalogue does not publish: the chip says live updates are no
 
 test('a run that answered its occurrence is sent; one whose occurrence the catalogue refused is not, with the code it gave', () => {
   const absent = W.commands.absent;
+  for (const output of [null, { status: 'READ', output: null }]) {
+    assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output }, absent),
+      { command: 'send-agent-message', ok: false, state: 'refused', code: 'RUN_UNFINISHED' });
+  }
+  assert.equal(sentOf('send-agent-message', { output: { contractId: 'agent-occurrence.v1', command: 'stop-agent-turn', status: 'KEPT' } }, absent).ok, false);
   assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { contractId: 'agent-occurrence.v1', status: 'KEPT', conversationId: 'c-9' } }, absent),
     { command: 'send-agent-message', ok: true, conversationId: 'c-9', projectId: null });
   assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { status: 'REFUSED', code: 'AGENT_MESSAGE_INVALID', detail: 'AGENT_MESSAGE_TEXT_INVALID' } }, absent),
@@ -473,6 +502,7 @@ test('not followed live, a command done reads the list and the open conversation
   // A file kept changes no conversation: its message, sent next, is what is read again for.
   assert.deepEqual(rereadOf(open, 'keep-agent-attachment'), { list: false, conversation: null });
   assert.deepEqual(rereadOf(linked(open), 'send-agent-message'), { list: false, conversation: null });
+  assert.deepEqual(rereadOf(linked(open), 'arrange-agent-conversation'), { list: true, conversation: null });
 });
 
 test('the catalogue answers hold the page contracts, each naming its own contract', () => {

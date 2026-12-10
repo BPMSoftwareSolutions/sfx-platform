@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { createGzip, constants } from 'node:zlib';
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
@@ -46,14 +49,31 @@ function publicIdentity(data) {
   return { sessionId: data.sessionId, principalId: data.principalId, expiresAt };
 }
 
-async function sendResponse(res, response) {
+function acceptsGzip(header = '') {
+  const weights = new Map(header.toLowerCase().split(',').map(item => {
+    const [name, parameter] = item.trim().split(/\s*;\s*/);
+    return [name, parameter ? Number(parameter.replace(/^q=/, '')) : 1];
+  }));
+  const gzip = weights.get('gzip') ?? weights.get('*') ?? 0;
+  return gzip > 0 && gzip <= 1 && gzip >= (weights.get('identity') ?? 0);
+}
+
+async function sendResponse(req, res, response) {
   for (const header of ['content-type', 'x-accel-buffering', 'x-observer-instance', 'retry-after']) {
     const value = response.headers.get(header);
     if (value) res.setHeader(header, value);
   }
+  const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+  const stream = type === 'text/event-stream';
+  const compressible = response.body && (stream || type === 'application/json');
+  if (compressible) res.setHeader('vary', 'Accept-Encoding');
+  const compress = compressible && acceptsGzip(req.headers['accept-encoding']);
+  if (compress) res.setHeader('content-encoding', 'gzip');
   res.writeHead(response.status);
   res.flushHeaders();
-  if (response.body) await pipeline(Readable.fromWeb(response.body), res);
+  // Flush each event chunk even when the upstream stays open for the entire run.
+  if (compress) await pipeline(Readable.fromWeb(response.body), createGzip(stream ? { flush: constants.Z_SYNC_FLUSH } : {}), res);
+  else if (response.body) await pipeline(Readable.fromWeb(response.body), res);
   else res.end();
 }
 
@@ -142,7 +162,7 @@ export function gateway({ origin, assets, request = fetch }) {
         const body = method === 'POST' && path === prefix + '/runs' ? await readBody(req, 16 * 1024 * 1024) : undefined;
         const forward = route => call(route, method, body, token, supplied);
         const response = await declaredWorkspaceResponse(url, method, forward);
-        return await sendResponse(res, response);
+        return await sendResponse(req, res, response);
       }
       if (!['GET', 'HEAD'].includes(method)) return json(res, 405, { error: 'METHOD_NOT_ALLOWED' });
       if (path === '/circuit' || path === '/circuit/') return res.writeHead(302, { location: '/circuit/explorer' + url.search }).end();
@@ -158,6 +178,15 @@ export function gateway({ origin, assets, request = fetch }) {
       }
       if (publicPages.has(file) || ['operator.html', 'enrollment.html'].includes(file)) res.setHeader('content-security-policy', websitePolicy);
       res.setHeader('content-type', type);
+      if (/\.(?:m?js|css|json)$/.test(file)) {
+        const bytes = await readFile(resolve(assets, file));
+        const tag = '"' + createHash('sha256').update(bytes).digest('hex') + '"';
+        res.setHeader('cache-control', 'private, no-cache');
+        res.setHeader('etag', tag);
+        const tags = (req.headers['if-none-match'] ?? '').split(',').map(t => t.trim().replace(/^W\//, ''));
+        if (tags.includes(tag) || tags.includes('*')) return res.writeHead(304).end();
+        return res.end(method === 'HEAD' ? undefined : bytes);
+      }
       if (method === 'HEAD') return res.end();
       await pipeline(createReadStream(resolve(assets, file)), res);
     } catch (error) {

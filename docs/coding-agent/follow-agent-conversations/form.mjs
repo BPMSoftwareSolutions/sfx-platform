@@ -20,7 +20,7 @@ const SQL = readFileSync(join(here, 'follow-agent-conversations.sql'), 'utf8').r
 // bytes and binds the caller, conversation and cursor together as a separate parameter.
 // No request value is interpolated into executable SQL.
 const packed = gzipSync(Buffer.from(SQL, 'utf16le'), { level: 9 }).toString('base64');
-const statement = `DECLARE @z varchar(max)='${packed}';DECLARE @s nvarchar(max)=CONVERT(nvarchar(max),DECOMPRESS(CAST('' AS xml).value('xs:base64Binary(sql:variable("@z"))','varbinary(max)')));EXEC sys.sp_executesql @s,N'@input nvarchar(max)',@input=@input;`;
+export const statement = `DECLARE @z varchar(max)='${packed}';DECLARE @s nvarchar(max)=CONVERT(nvarchar(max),DECOMPRESS(CAST('' AS xml).value('xs:base64Binary(sql:variable("@z"))','varbinary(max)')));EXEC sys.sp_executesql @s,N'@input nvarchar(max)',@input=@input;`;
 const NAMESPACE = 'sidefx:capabilities';
 
 const lit = (value) => ({ op: 'literal', value });
@@ -73,4 +73,4 @@ const form = {
   routeInput: JSON.stringify({ principalId: '$caller.principalId', conversationId: '$query.conversation', after: '$query.after' }),
   ports: JSON.stringify(ports),
 };
-process.stdout.write(JSON.stringify(form, null, 1) + '\n');
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.stdout.write(JSON.stringify(form, null, 1) + '\n');

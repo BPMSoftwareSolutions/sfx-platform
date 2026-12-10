@@ -115,6 +115,8 @@
  "circuit": {
   "open": "The run’s circuit",
   "reading": "Reading run {run} and the circuits it reached…",
+  "pending": "Still reading the words for {names}.",
+  "missing": "Could not finish reading {name} ({why}).",
   "filling": "Reading {n} more of its circuits…",
   "refused": "Run {run} could not be drawn: {code}",
   "maintain": "Open in Maintenance",

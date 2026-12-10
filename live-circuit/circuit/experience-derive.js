@@ -30,33 +30,34 @@ export function ranScenarios(run, capability, roots, entry) {
 // The reads that draw a capability the run executed, through the page's read (a workspace path → its body; a failure
 // throws): its entry scenario, its details (null where it did not answer, with why), and each other scenario its
 // executions ran. Each read as the page holds it: a slide without its image, which its svg gives again.
-//   early receives the entry and any corrected scenarios while details are still on their way.
+//   early receives the entry when more work remains, then the complete scenarios while details are still on their way.
 //   A live reader accepts a second argument to refresh a disputed scenario. checks belongs to one run.
 export async function readCircuit(read, { capability, namespace = null, scenario = null, roots = [] }, run = null, early = null, { variants = [], checks = new Map() } = {}) {
   const path = (kind, scenarioId) => workspaceUrl('/workspace/circuits/{capabilityId}/' + kind,
     { capabilityId: capability, ...(namespace ? { namespaceId: namespace } : {}), ...(scenarioId ? { scenarioId } : {}) });
   const plain = body => ({ ...body, slides: (body.slides ?? []).map(({ imageUrl, ...slide }) => slide),
     ...(body.detailSlides ? { detailSlides: body.detailSlides.map(({ imageUrl, ...slide }) => slide) } : {}) });
-  const scenarioRead = async id => { const p = path('scenario', id); return { path: p, body: plain(await read(p)) }; };
+  const scenarioRead = async (id, ask = read) => { const p = path('scenario', id); return { path: p, body: plain(await ask(p)) }; };
   const first = await scenarioRead(scenario);
-  early?.({ capability, scenarios: [first], details: null, detailsBecause: null });
+  const ids = run ? ranScenarios(run, capability, roots, first.body) : [];
+  if (ids.length || variants.length) early?.({ capability, scenarios: [first], details: null, detailsBecause: null });
   // The last executed scenario supplies the outcome in capabilityDocument. A page may have
   // read it before the declaration changed. Check a disagreement once, including late returns.
   async function scenariosOf() {
-    const ids = run ? ranScenarios(run, capability, roots, first.body) : [];
-    const scenes = [first, ...await Promise.all(ids.map(scenarioRead))];
+    const scenes = [first, ...await Promise.all(ids.map(id => scenarioRead(id, read.executed ?? read)))];
     const last = scenes.at(-1), deck = last.body;
     const boundary = deck.observationMap?.boundaries?.find(b => b.scenarioId === deck.scenarioId);
     if (variants.some(id => !boundary?.variants?.some(v => (v.variantId ?? v.caption) === id))) {
       if (!checks.has(last.path)) checks.set(last.path, read(last.path, true).then(plain));
       scenes[scenes.length - 1] = { path: last.path, body: await checks.get(last.path) };
-      early?.({ capability, scenarios: scenes, details: null, detailsBecause: null });
     }
+    early?.({ capability, scenarios: scenes, details: null, detailsBecause: null, complete: true });
     return scenes;
   }
-  const [details, scenarios] = await Promise.all([
-    read(path('details')).then(body => ({ path: path('details'), body }), error => ({ path: path('details'), because: error.message })),
-    scenariosOf()]);
+  const [scenarios, details] = await Promise.all([
+    scenariosOf(),
+    read(path('details')).then(body => ({ path: path('details'), body }), error => ({ path: path('details'), because: error.code || error.message || String(error) })),
+  ]);
   return { capability, scenarios, details: 'body' in details ? { path: details.path, body: details.body } : null,
     ...('because' in details ? { detailsBecause: details.because } : {}) };
 }

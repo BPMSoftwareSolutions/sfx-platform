@@ -39,6 +39,26 @@ function hosted({ streams, documents = [], output = { status: 'PUBLISHED' } }) {
 
 const quick = async () => {};
 
+test('a completed stream waits for the retained answer without another admission', async () => {
+  const h = hosted({ streams: [{ frames: [event('run.exited', 1, { state: 'completed' })] }] });
+  let waiting = true;
+  const r = await started(async (path, init) => {
+    if (path === AT + '/output' && waiting) {
+      waiting = false;
+      return { status: 200, body: { status: 'READ', runId: RUN, output: null } };
+    }
+    return h.call(path, init);
+  }, h.stream, {}, () => {}, quick);
+  assert.deepEqual(r, { runId: RUN, output: { status: 'PUBLISHED' } });
+  assert.equal(h.read.filter(path => path === '/workspace/runs').length, 1);
+});
+
+test('an output that stays empty cannot confirm a command', async () => {
+  const h = hosted({ streams: [{ frames: [event('run.exited', 1, { state: 'completed' })] }], output: null });
+  assert.deepEqual(await started(h.call, h.stream, {}, () => {}, quick), { runId: RUN, code: 'RUN_UNFINISHED' });
+  assert.equal(h.read.filter(path => path === AT + '/output').length, 5);
+});
+
 test('a stream that closes before the run exits is followed again after the last cursor it carried', async () => {
   const h = hosted({ streams: [
     { frames: [event('run.admitted', 1), event('run.started', 2), event('delivery-phase', 3)] },

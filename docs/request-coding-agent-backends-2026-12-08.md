@@ -21,6 +21,13 @@ What exists today does not shape this request. The owner, 2026-12-08: "don't mak
 limitations you see today or based on what you see today. It is up to the back end team. It is up to the back end
 to support the front end. So there are no limits on what we can do."
 
+## Staging update, 2026-12-10
+
+See the [activation and operational checks](coding-agent/README.md#staging-evidence-2026-12-10).
+Generation 46 added catalogue search and Run Analysis claim recording, findings and detail reads.
+Project creation and membership use retained identity records. The earlier table proposals below
+are historical. Repository holdings, source conversion and turn control have separate acceptance checks.
+
 ## Status, 2026-12-09
 
 The owner chose that the platform session build this in sfx-api. Generation 24 supplied eight of the nine commands on

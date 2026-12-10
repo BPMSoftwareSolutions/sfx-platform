@@ -32,7 +32,7 @@ function patch(a, b) {
   const field = (ea instanceof HTMLInputElement || ea instanceof HTMLTextAreaElement || ea instanceof HTMLSelectElement) && eb.constructor === ea.constructor;
   const value = field ? /** @type {HTMLInputElement} */ (eb).value : null;
   patchAttrs(ea, eb);
-  patchChildren(ea, eb);
+  if (!eb.hasAttribute('data-preserve-children')) patchChildren(ea, eb);
   if (!field) return;
   if (/** @type {HTMLInputElement} */ (ea).value !== value) /** @type {HTMLInputElement} */ (ea).value = /** @type {string} */ (value);
   if (ea instanceof HTMLInputElement && ea.checked !== /** @type {HTMLInputElement} */ (eb).checked) ea.checked = /** @type {HTMLInputElement} */ (eb).checked;
@@ -67,4 +67,14 @@ export function morph(target, html) {
   const t = document.createElement('template');
   t.innerHTML = html;
   patchChildren(target, t.content);
+}
+
+// A preserved subtree is owned by its caller. Remember the source on the actual element so
+// replacing a parent or reopening a closed drawing always paints the new element.
+const painted = new WeakMap();
+/** @param {Element} box @param {string} source @param {(s:string)=>string} format */
+export function paintOnce(box, source, format) {
+  if (painted.get(box) === source) return;
+  box.innerHTML = format(source);
+  painted.set(box, source);
 }

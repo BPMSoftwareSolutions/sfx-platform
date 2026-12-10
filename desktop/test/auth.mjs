@@ -128,7 +128,7 @@ try {
     { authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true, sessionApi: 'declared' });
   assert.equal((await (await workspaceRead('circuits/catalog-fixture/details?namespaceId=fixture')).json()).status, 'READ');
   const scene = await (await workspaceRead('circuits/catalog-fixture/scenario')).json();
-  assert.match(scene.slides[0].imageUrl, /^data:image\/svg\+xml;base64,/);
+  assert.equal(scene.slides[0].imageUrl, undefined);
   assert.equal((await workspaceRead('runs/fixture-run/events/stream?after=1')).status, 501);
   assert.equal((await (await workspaceRead('runs/fixture-run')).json()).state, 'completed');
   assert.deepEqual(await (await workspaceRead('runs/fixture-run/output')).json(), { greeting: 'hello' });

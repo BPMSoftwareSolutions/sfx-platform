@@ -23,6 +23,7 @@ import { runRead, circuitRead } from './reads.js';
 import { capabilitiesOf, recordsOf, timelineOf } from '../../experience-timeline.js';
 import { inlineGraph, graphsRead } from '../../observe-panel.js';
 import { circuitOf } from './circuit-of.js';
+import { ranScenarios } from '../../experience-derive.js';
 import { runOf, resultOf } from './run-of.js';
 import { drawEstate } from './estate.js';
 
@@ -37,7 +38,9 @@ const unreadOf = (id, namespace) => ({
 });
 
 /** What one run's drawings share: each circuit read (a promise, then the circuit), each graph read. */
-export const circuitCache = () => ({ asked: /** @type {Map<string, Promise<void>>} */ (new Map()), circuits: /** @type {Record<string, any>} */ ({}),
+export const circuitCache = () => ({
+  refresh: () => {}, timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), pending: new Set(), refused: new Map(), selections: new Map(), bodies: new Map(),
+  asked: /** @type {Map<string, Promise<void>>} */ (new Map()), circuits: /** @type {Record<string, any>} */ ({}),
   unread: /** @type {string[]} */ ([]), graphs: /** @type {Map<string, any>} */ (new Map()), graphAsked: /** @type {Set<string>} */ (new Set()) });
 
 /**
@@ -60,14 +63,19 @@ async function liveRead(read, runId, events, cache, working) {
 
 /**
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any} W
- * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, wait?: boolean }} [o]
+ * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean }} [o]
  */
-export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), wait = true } = {}) {
+export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, wait = true } = {}) {
   const r = events ? await liveRead(read, runId, events, cache, working) : await runRead(read, runId);
   const built = /** @type {any} */ (r.built);
   if (!built || built.refused) {
     if (events) return null;
     throw Object.assign(new Error(`run ${runId.slice(0, 8)} could not be built from its records`), { status: 422 });
+  }
+  const digests = new Map();
+  for (const event of events ?? ('records' in r ? r.records.map((/** @type {any} */ record) => record.apiEvent) : [])) {
+    const p = event?.payload;
+    if (p?.canonicalGraphDigest) digests.set(p.rootExecutionId, p.canonicalGraphDigest);
   }
   const T = built.timeline, seen = new Set();
   const reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
@@ -80,20 +88,72 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
     const D = { ...W, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
     const d = drawEstate({ E: { circuits, roles: [] }, history: { estate: result } }, D);
     const out = { svg: d.svg, w: d.w, h: d.h, short: run.short, reached: reached.map((/** @type {any} */ c) => c.capability),
+      pending: [...cache.pending].filter(id => seen.has(id)), refused: Object.fromEntries([...cache.refused].filter(([id]) => seen.has(id))),
       unread: cache.unread.filter((id) => seen.has(id)), reading: reached.filter((c) => !cache.circuits[c.capability]).length };
     drawn(out);
     return out;
   };
+  // Only the latest timeline may repaint. A stream can reach more scenarios while its
+  // earlier reads are in flight. Reassemble from the individual reads when that set grows.
+  // Cached answers often land together. Build one drawing for that batch.
+  if (cache.timer !== null) clearTimeout(cache.timer);
+  cache.timer = null;
+  const refresh = () => {
+    cache.timer ??= setTimeout(() => { cache.timer = null; draw(); }, 0);
+  };
+  cache.refresh = refresh;
   const first = draw();
-  // The run's circuits not asked for yet, in the run's order, each read once however often the run is drawn: the page's read paces them.
   const asks = reached.map((c) => {
-    if (!cache.asked.has(c.capability)) cache.asked.set(c.capability, circuitRead(read, c, built.run).catch(() => null).then((doc) => {
-      if (doc) cache.circuits[c.capability] = circuitOf(doc, { catalogue, emblems, checks: W['review-checks'] });
-      else { cache.circuits[c.capability] = unreadOf(c.capability, c.namespace ?? ''); cache.unread.push(c.capability); }
-    }));
-    return /** @type {Promise<void>} */ (cache.asked.get(c.capability)).then(() => { if (wait) draw(); });
+    const id = c.capability;
+    const versions = new Set(c.roots.map((/** @type {string} */ root) => digests.get(root)).filter(Boolean));
+    const digest = versions.size === 1 ? [...versions][0] ?? '' : '';
+    const previous = cache.selections.get(id);
+    const signature = (/** @type {any} */ entry) => JSON.stringify([c.namespace, c.scenario, digest,
+      entry ? ranScenarios(built.run, id, c.roots, entry) : c.roots]);
+    if (previous && previous.key === signature(previous.entry)) return cache.asked.get(id);
+    const selection = { key: signature(null), entry: null };
+    cache.selections.set(id, selection);
+    const current = () => cache.selections.get(id) === selection;
+    /** @param {string} path @param {typeof read} ask */
+    const load = (path, ask) => {
+      const key = JSON.stringify([digest, path]);
+      if (!cache.bodies.has(key)) {
+        const answer = shared ? shared.get(path, digest, ask) : ask(path);
+        cache.bodies.set(key, answer);
+        answer.catch(() => cache.bodies.delete(key));
+      }
+      return cache.bodies.get(key);
+    };
+    const get = Object.assign(async (/** @type {string} */ path) => {
+      const body = await load(path, read);
+      if (!selection.entry && path.includes('/scenario')) {
+        selection.entry = body;
+        selection.key = signature(body);
+      }
+      return body;
+    }, { executed: (/** @type {string} */ path) => load(path, /** @type {any} */ (read).executed ?? read) });
+    const update = (/** @type {any} */ doc, /** @type {any} */ state) => {
+      if (!current()) return;
+      cache.circuits[id] = circuitOf(doc, { catalogue, emblems, checks: W['review-checks'] });
+      cache.unread = cache.unread.filter(x => x !== id);
+      if (state.finished) cache.pending.delete(id); else cache.pending.add(id);
+      if (state.detailsBecause) cache.refused.set(id, state.detailsBecause); else cache.refused.delete(id);
+      cache.refresh();
+    };
+    const task = circuitRead(get, c, built.run, update).then(() => {}, error => {
+      if (!current()) return;
+      cache.pending.delete(id);
+      if (!cache.circuits[id]) { cache.circuits[id] = unreadOf(id, c.namespace ?? ''); if (!cache.unread.includes(id)) cache.unread.push(id); }
+      cache.refused.set(id, error.message);
+      cache.refresh();
+    });
+    cache.asked.set(id, task);
+    return task;
   });
   if (!wait) return first;
   await Promise.all(asks);
+  if (cache.refresh !== refresh) return first;
+  if (cache.timer !== null) clearTimeout(cache.timer);
+  cache.timer = null;
   return draw();
 }

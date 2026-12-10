@@ -5,6 +5,7 @@
 --   turn          a turn of the open conversation (@input.conversationId) as its read draws it, its lines sent as lines
 --   line          each of that turn's lines, with the seconds it worked and its run, as the read merges them
 --   conversation  each conversation an occurrence changed: its title, as the list names it, and whether it works
+--   project       a project the caller created, identified by its retained creation run
 -- then `live`, whose ID is the cursor the stream resumes after. An event's ID is <microseconds since 2026-01-01 UTC at
 -- which its occurrence was kept>.<run>.<n>. The cursor trails the present by 5 s, so an occurrence whose completion is
 -- written after the instant it names is still sent; one sent twice changes nothing (the stream's contract).
@@ -39,7 +40,7 @@ DECLARE @kept TABLE(
     admitted_at datetimeoffset(7) NOT NULL,
     t bigint NOT NULL,
     seconds decimal(19, 3) NOT NULL,
-    conversation_id nvarchar(80) NOT NULL,
+    conversation_id nvarchar(80) NULL,
     output_json nvarchar(max) NOT NULL);
 INSERT @kept(run_id, capability_id, admitted_at, t, seconds, conversation_id, output_json)
 SELECT r.run_id, r.capability_id, r.admitted_at,
@@ -55,12 +56,19 @@ CROSS APPLY OPENJSON(c.output_json) WITH (
     conversation_id nvarchar(80) '$.conversationId') AS o
 WHERE r.principal_id = @principal
   AND r.capability_id IN (N'send-agent-message', N'arrange-agent-conversation', N'withdraw-agent-message',
-                          N'stop-agent-turn', N'resume-agent-turn')
-  AND o.contract_id = N'agent-occurrence.v1' AND o.status = N'KEPT' AND o.conversation_id IS NOT NULL
+                          N'stop-agent-turn', N'resume-agent-turn', N'read-code-into-circuit')
+  AND o.contract_id = N'agent-occurrence.v1' AND o.status = N'KEPT'
+  AND (o.conversation_id IS NOT NULL OR (r.capability_id=N'arrange-agent-conversation'
+       AND JSON_VALUE(c.output_json,'$.project.name') IS NOT NULL))
   AND c.completed_at >= TODATETIMEOFFSET(DATEADD(second, CAST(@at / 1000000 AS int) - 1, @epoch), '+00:00');
 DELETE @kept WHERE NOT (t > @at OR (t = @at AND run_id >= @ar));
 
 DECLARE @events TABLE(t bigint NOT NULL, r varchar(128) NOT NULL, n int NOT NULL, event nvarchar(20) NOT NULL, data nvarchar(max) NOT NULL);
+INSERT @events(t, r, n, event, data)
+SELECT k.t, k.run_id, 0, N'project',
+       (SELECT k.run_id AS projectId, JSON_VALUE(k.output_json,'$.project.name') AS name,
+               JSON_VALUE(k.output_json,'$.project.color') AS color FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+FROM @kept k WHERE k.conversation_id IS NULL;
 -- The open conversation's turns, as read-agent-conversation draws each, without their lines.
 INSERT @events(t, r, n, event, data)
 SELECT k.t, k.run_id, 0, N'turn',
@@ -105,25 +113,33 @@ CROSS APPLY OPENJSON(c.output_json) WITH (
     status nvarchar(32) '$.status',
     conversation_id nvarchar(80) '$.conversationId') AS o
 WHERE r.principal_id = @principal
-  AND r.capability_id IN (N'send-agent-message', N'arrange-agent-conversation')
+  AND r.capability_id IN (N'send-agent-message', N'arrange-agent-conversation', N'read-code-into-circuit')
   AND o.contract_id = N'agent-occurrence.v1' AND o.status = N'KEPT'
   AND o.conversation_id IN (SELECT conversation_id FROM @kept);
 INSERT @events(t, r, n, event, data)
 SELECT k.t, k.run_id, 100000, N'conversation',
-       (SELECT k.conversation_id AS conversationId, COALESCE(named.title, opened.title) AS title, CAST(0 AS bit) AS working
+       (SELECT k.conversation_id AS conversationId, COALESCE(named.title, opened.title) AS title, CAST(0 AS bit) AS working,
+               CASE WHEN placed.moved=1 THEN placed.project ELSE opened.project END AS project
         FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES)
 FROM @kept AS k
-OUTER APPLY (SELECT TOP (1) CASE WHEN LEN(x.text) > 80 THEN LEFT(x.text, 79) + N'…' ELSE x.text END AS title
+OUTER APPLY (SELECT TOP (1) CASE WHEN LEN(x.text) > 80 THEN LEFT(x.text, 79) + N'…' ELSE x.text END AS title,
+                    JSON_VALUE(s.output_json,'$.project') AS project
              FROM @named AS s
              CROSS APPLY OPENJSON(s.output_json) WITH (text nvarchar(max) '$.text') AS x
-             WHERE s.conversation_id = k.conversation_id AND s.capability_id = N'send-agent-message'
+             WHERE s.conversation_id = k.conversation_id AND s.capability_id IN (N'send-agent-message',N'read-code-into-circuit')
              ORDER BY s.admitted_at, s.run_id) AS opened
+OUTER APPLY (SELECT TOP (1) 1 AS moved, JSON_VALUE(s.output_json,'$.changes.project') AS project
+             FROM @named AS s
+             WHERE s.conversation_id=k.conversation_id AND s.capability_id=N'arrange-agent-conversation'
+               AND EXISTS (SELECT 1 FROM OPENJSON(s.output_json,'$.changes') WHERE [key]=N'project')
+             ORDER BY s.admitted_at DESC,s.run_id DESC) AS placed
 OUTER APPLY (SELECT TOP (1) JSON_VALUE(s.output_json, '$.changes.title') AS title
              FROM @named AS s
              WHERE s.conversation_id = k.conversation_id AND s.capability_id = N'arrange-agent-conversation'
                AND EXISTS (SELECT 1 FROM OPENJSON(s.output_json, '$.changes') WHERE [key] = N'title')
              ORDER BY s.admitted_at DESC, s.run_id DESC) AS named
-WHERE EXISTS (SELECT 1 FROM @named AS s WHERE s.conversation_id = k.conversation_id AND s.capability_id = N'send-agent-message');
+WHERE EXISTS (SELECT 1 FROM @named AS s WHERE s.conversation_id = k.conversation_id
+              AND s.capability_id IN (N'send-agent-message',N'read-code-into-circuit'));
 
 -- 2 s while one of the caller's turns works (a message admitted in the last 30 minutes and not yet kept), else 8 s.
 DECLARE @retry int = CASE WHEN EXISTS (

@@ -1,0 +1,19 @@
+{
+  "capability": "read-dsl-authoring-fingerprint",
+  "namespaceId": "sidefx:capabilities",
+  "at": "2026-12-10T15:34:48.259Z",
+  "scenario": {
+    "sameIdentity": true,
+    "missing": [],
+    "changed": [
+      "scenario.readAt"
+    ]
+  },
+  "details": {
+    "sameIdentity": true,
+    "missing": [],
+    "changed": [
+      "details.readAt"
+    ]
+  }
+}

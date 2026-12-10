@@ -564,7 +564,7 @@
            },
            "statement": {
             "op": "literal",
-            "value": "SET NOCOUNT ON;\nDECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1);\nIF @model IS NULL THROW 50001, 'CATALOGUE_MODEL_UNAVAILABLE', 1;\nDECLARE @text nvarchar(4000) = LOWER(LTRIM(RTRIM(JSON_VALUE(@input, '$.text'))));\nDECLARE @kinds nvarchar(max) = COALESCE(JSON_QUERY(@input, '$.kinds'), JSON_VALUE(@input, '$.kinds'));\nDECLARE @offset int = TRY_CONVERT(int, COALESCE(JSON_VALUE(@input, '$.offset'), '0'));\nDECLARE @allowed TABLE (kind varchar(32) PRIMARY KEY, family varchar(32));\nINSERT @allowed VALUES ('CAPABILITY','capability'),('PROVIDER','provider'),('PROVIDER_CONNECTION','provider'),\n ('PORT','port'),('MECHANIC','mechanic'),('EXECUTION_AUTHORITY','mechanic'),('CONTRACT','contract');\nDECLARE @requested TABLE (family nvarchar(4000));\nIF LEFT(LTRIM(@kinds),1) = '[' AND ISJSON(@kinds) = 1\n INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM OPENJSON(@kinds);\nELSE IF NULLIF(@kinds,'') IS NOT NULL\n INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM STRING_SPLIT(@kinds, ',');\nDECLARE @terms TABLE (term nvarchar(200) PRIMARY KEY);\nINSERT @terms SELECT DISTINCT LEFT(value,200) FROM STRING_SPLIT(LEFT(@text,200),' ') WHERE value <> '';\nIF NOT EXISTS (SELECT 1 FROM @terms) OR LEN(@text)>200 OR @offset IS NULL OR @offset<0\n OR EXISTS (SELECT 1 FROM @requested r WHERE NOT EXISTS (SELECT 1 FROM @allowed a WHERE a.family=r.family))\nBEGIN\n SELECT N'{\"status\":\"INVALID\"}' AS value;\n RETURN;\nEND;\n;WITH selected AS (\n SELECT c.semantic_object_pk AS object_pk, ec.semantic_object_definition_pk AS definition_pk\n FROM model.estate_capability ec JOIN model.capability c ON c.capability_pk=ec.capability_pk\n WHERE ec.estate_model_pk=@model\n UNION ALL\n SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk)\n FROM model.estate_definition ed JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk\n JOIN model.semantic_object so ON so.semantic_object_pk=d.semantic_object_pk\n WHERE ed.estate_model_pk=@model AND so.object_kind<>'CAPABILITY'\n GROUP BY d.semantic_object_pk\n), hits AS (\n SELECT a.family, so.object_kind AS kind, n.namespace_id AS namespace, so.declared_id AS id,\n  'sha256:'+LOWER(CONVERT(varchar(64),d.definition_digest,2)) AS digest,\n  CASE WHEN LOWER(so.declared_id)=@text THEN 1 ELSE 0 END AS exactMatch,\n  score.matched\n FROM selected s JOIN model.semantic_object so ON so.semantic_object_pk=s.object_pk\n JOIN @allowed a ON a.kind=so.object_kind COLLATE DATABASE_DEFAULT\n JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk\n JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=s.definition_pk\n CROSS APPLY (SELECT COUNT(*) AS matched FROM @terms t\n  WHERE CHARINDEX(t.term,LOWER(so.declared_id) COLLATE DATABASE_DEFAULT)>0) score\n WHERE score.matched>0 AND (NOT EXISTS (SELECT 1 FROM @requested) OR EXISTS (SELECT 1 FROM @requested r WHERE r.family=a.family))\n)\nSELECT (SELECT N'OK' AS status, @model AS model, @offset AS [offset],\n JSON_QUERY((SELECT family,kind,namespace,id,digest,matched,exactMatch FROM hits\n ORDER BY exactMatch DESC,matched DESC,namespace,kind,id,digest\n OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY FOR JSON PATH)) AS matches\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;"
+            "value": "SET NOCOUNT ON;\nDECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1);\nIF @model IS NULL THROW 50001, 'CATALOGUE_MODEL_UNAVAILABLE', 1;\nDECLARE @text nvarchar(4000) = LOWER(LTRIM(RTRIM(JSON_VALUE(@input, '$.text'))));\nDECLARE @kinds nvarchar(max) = COALESCE(JSON_QUERY(@input, '$.kinds'), JSON_VALUE(@input, '$.kinds'));\nDECLARE @offset int = TRY_CONVERT(int, COALESCE(JSON_VALUE(@input, '$.offset'), '0'));\nDECLARE @allowed TABLE (kind varchar(32) PRIMARY KEY, family varchar(32));\nINSERT @allowed VALUES ('CAPABILITY','capability'),('PROVIDER','provider'),('PROVIDER_CONNECTION','provider'),\n ('PORT','port'),('MECHANIC','mechanic'),('EXECUTION_AUTHORITY','mechanic'),('CONTRACT','contract');\nDECLARE @requested TABLE (family nvarchar(4000));\nIF LEFT(LTRIM(@kinds),1) = '[' AND ISJSON(@kinds) = 1\n INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM OPENJSON(@kinds);\nELSE IF NULLIF(@kinds,'') IS NOT NULL\n INSERT @requested SELECT LOWER(LTRIM(RTRIM(value))) FROM STRING_SPLIT(@kinds, ',');\nDECLARE @terms TABLE (term nvarchar(200) PRIMARY KEY);\nINSERT @terms SELECT DISTINCT LEFT(value,200)\n FROM STRING_SPLIT(TRANSLATE(LEFT(@text,200),N'-_./',N'    '),' ')\n WHERE value <> '';\n-- Keep a literal one-word lookup possible, but do not rank every identifier containing \"a\" for a sentence.\nIF EXISTS (SELECT 1 FROM @terms WHERE term NOT IN ('a','an','and','for','of','the','to'))\n DELETE FROM @terms WHERE term IN ('a','an','and','for','of','the','to');\nIF NOT EXISTS (SELECT 1 FROM @terms) OR LEN(@text)>200 OR @offset IS NULL OR @offset<0\n OR EXISTS (SELECT 1 FROM @requested r WHERE NOT EXISTS (SELECT 1 FROM @allowed a WHERE a.family=r.family))\nBEGIN\n SELECT N'{\"status\":\"INVALID\"}' AS value;\n RETURN;\nEND;\n;WITH selected AS (\n SELECT c.semantic_object_pk AS object_pk, ec.semantic_object_definition_pk AS definition_pk\n FROM model.estate_capability ec JOIN model.capability c ON c.capability_pk=ec.capability_pk\n WHERE ec.estate_model_pk=@model\n UNION ALL\n SELECT d.semantic_object_pk, MAX(d.semantic_object_definition_pk)\n FROM model.estate_definition ed JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ed.semantic_object_definition_pk\n JOIN model.semantic_object so ON so.semantic_object_pk=d.semantic_object_pk\n WHERE ed.estate_model_pk=@model AND so.object_kind<>'CAPABILITY'\n GROUP BY d.semantic_object_pk\n), hits AS (\n SELECT a.family, so.object_kind AS kind, n.namespace_id AS namespace, so.declared_id AS id,\n  'sha256:'+LOWER(CONVERT(varchar(64),d.definition_digest,2)) AS digest,\n  CASE WHEN LOWER(so.declared_id)=@text THEN 1 ELSE 0 END AS exactMatch,\n  score.matched\n FROM selected s JOIN model.semantic_object so ON so.semantic_object_pk=s.object_pk\n JOIN @allowed a ON a.kind=so.object_kind COLLATE DATABASE_DEFAULT\n JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk\n JOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=s.definition_pk\n CROSS APPLY (SELECT COUNT(*) AS matched FROM @terms t\n  WHERE CHARINDEX(t.term,LOWER(so.declared_id) COLLATE DATABASE_DEFAULT)>0) score\n WHERE (score.matched>0 OR LOWER(so.declared_id)=@text)\n AND (NOT EXISTS (SELECT 1 FROM @requested) OR EXISTS (SELECT 1 FROM @requested r WHERE r.family=a.family))\n)\nSELECT (SELECT N'OK' AS status, @model AS model, @offset AS [offset],\n JSON_QUERY(COALESCE((SELECT family,kind,namespace,id,digest,matched,exactMatch FROM hits\n ORDER BY exactMatch DESC,matched DESC,namespace,kind,id,digest\n OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY FOR JSON PATH),N'[]')) AS matches\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;"
            },
            "resultColumn": {
             "op": "literal",
@@ -1623,147 +1623,80 @@
   },
   {
    "id": "conversation-store",
-   "kind": "sql",
+   "kind": "foundation",
+   "commands": [
+    "read-agent-conversation",
+    "list-agent-conversations",
+    "follow-agent-conversations",
+    "send-agent-message",
+    "keep-agent-attachment",
+    "withdraw-agent-message"
+   ],
    "meets": [
     "conversation-store"
    ],
-   "db": "identity",
-   "title": "conversation-store.sql",
+   "contract": "turn",
+   "word": "Conversations kept with the person",
    "about": "Each person's conversations kept in the identity database: their arrangement, every turn's lines as references to the run evidence they came from, the messages waiting on a turn, and the attachments by digest.",
-   "objects": [
-    "agent.conversation",
-    "agent.turn_line",
-    "agent.waiting_message",
-    "agent.attachment",
-    "agent.list_conversations",
-    "agent.read_conversation"
-   ],
-   "lines": [
-    "-- Conversations kept with the person: how each is arranged, what waits on its turn, and its attachments by digest.",
-    "-- Each line of a turn names the run evidence it came from (evidence.run) by its run and event, never a copy of it.",
-    "CREATE SCHEMA agent AUTHORIZATION dbo;",
-    "GO",
-    "CREATE TABLE agent.conversation (",
-    "  conversation_id uniqueidentifier NOT NULL,",
-    "  principal_id nvarchar(200) NOT NULL,",
-    "  title nvarchar(200) NOT NULL,",
-    "  project_id uniqueidentifier NULL,",
-    "  pinned bit NOT NULL CONSTRAINT df_agent_conversation_pinned DEFAULT (0),",
-    "  archived bit NOT NULL CONSTRAINT df_agent_conversation_archived DEFAULT (0),",
-    "  updated_at datetime2(3) NOT NULL,",
-    "  CONSTRAINT pk_agent_conversation PRIMARY KEY (conversation_id)",
-    ");",
-    "GO",
-    "CREATE TABLE agent.turn_line (",
-    "  conversation_id uniqueidentifier NOT NULL,",
-    "  turn int NOT NULL,",
-    "  line int NOT NULL,",
-    "  run_id uniqueidentifier NOT NULL,",
-    "  event_seq bigint NOT NULL,",
-    "  pins_id nvarchar(200) NULL,",
-    "  pins_revision int NULL,",
-    "  pins_digest char(71) NULL,",
-    "  CONSTRAINT pk_agent_turn_line PRIMARY KEY (conversation_id, turn, line)",
-    ");",
-    "GO",
-    "CREATE TABLE agent.waiting_message (",
-    "  conversation_id uniqueidentifier NOT NULL,",
-    "  position int NOT NULL,",
-    "  kind nvarchar(10) NOT NULL CONSTRAINT ck_agent_waiting_message_kind CHECK (kind IN (N'steer', N'stop', N'queue')),",
-    "  body nvarchar(max) NULL,",
-    "  attachments nvarchar(max) NULL,",
-    "  sent_at datetime2(3) NOT NULL,",
-    "  CONSTRAINT pk_agent_waiting_message PRIMARY KEY (conversation_id, position)",
-    ");",
-    "GO",
-    "CREATE TABLE agent.attachment (",
-    "  sha256 char(64) NOT NULL,",
-    "  principal_id nvarchar(200) NOT NULL,",
-    "  name nvarchar(260) NOT NULL,",
-    "  media_type nvarchar(100) NOT NULL,",
-    "  bytes bigint NOT NULL,",
-    "  kept_at datetime2(3) NOT NULL,",
-    "  CONSTRAINT pk_agent_attachment PRIMARY KEY (sha256, principal_id)",
-    ");",
-    "GO",
-    "CREATE PROCEDURE agent.list_conversations",
-    "  @principal_id nvarchar(200)",
-    "AS",
-    "BEGIN",
-    "  SET NOCOUNT ON;",
-    "  SELECT c.conversation_id, c.title, c.project_id, c.pinned, c.archived, c.updated_at,",
-    "    CASE WHEN EXISTS (SELECT 1 FROM agent.turn_line l JOIN evidence.run r ON r.run_id = l.run_id",
-    "      WHERE l.conversation_id = c.conversation_id",
-    "        AND NOT EXISTS (SELECT 1 FROM evidence.run_completion x WHERE x.run_id = r.run_id)) THEN 1 ELSE 0 END AS working",
-    "  FROM agent.conversation c",
-    "  WHERE c.principal_id = @principal_id",
-    "  ORDER BY c.pinned DESC, c.updated_at DESC;",
-    "END;",
-    "GO",
-    "CREATE PROCEDURE agent.read_conversation",
-    "  @principal_id nvarchar(200),",
-    "  @conversation_id uniqueidentifier",
-    "AS",
-    "BEGIN",
-    "  SET NOCOUNT ON;",
-    "  SELECT c.conversation_id, c.title, c.project_id, c.pinned, c.archived FROM agent.conversation c",
-    "  WHERE c.conversation_id = @conversation_id AND c.principal_id = @principal_id;",
-    "  SELECT l.turn, l.line, l.run_id, l.event_seq, l.pins_id, l.pins_revision, l.pins_digest FROM agent.turn_line l",
-    "  WHERE l.conversation_id = @conversation_id ORDER BY l.turn, l.line;",
-    "  SELECT w.position, w.kind, w.body, w.attachments, w.sent_at FROM agent.waiting_message w",
-    "  WHERE w.conversation_id = @conversation_id ORDER BY w.position;",
-    "END;",
-    "GO",
-    "GRANT EXECUTE ON SCHEMA::agent TO [sfx-api];"
+   "addition": {
+    "identity": "Authenticated caller and conversation ID",
+    "history": "Completed occurrences and their evidence references",
+    "continuation": "Pending messages and attachment digests survive reconnect"
+   },
+   "fixtures": [
+    {
+     "from": "resilience#returned",
+     "input": {
+      "conversationId": "resilience"
+     },
+     "outcome": "RETURNED"
+    },
+    {
+     "from": "resilience#recovered",
+     "input": {
+      "conversationId": "resilience",
+      "after": 41
+     },
+     "outcome": "RETURNED"
+    }
    ]
   },
   {
    "id": "project-store",
-   "kind": "sql",
+   "kind": "foundation",
+   "commands": [
+    "arrange-agent-conversation",
+    "list-agent-conversations",
+    "follow-agent-conversations",
+    "read-repository-into-circuits"
+   ],
    "meets": [
     "project-store"
    ],
-   "db": "identity",
-   "title": "project-store.sql",
+   "contract": "turn",
+   "word": "Projects kept with the person",
    "about": "Each person's projects kept in the identity database: their name and colour, the conversations in each, and what each holds by reference, a source by its digest and a circuit group by its revision.",
-   "objects": [
-    "agent.project",
-    "agent.project_holding",
-    "agent.read_project"
-   ],
-   "lines": [
-    "-- Projects kept with the person: their name and colour, the conversations in each, and what each holds by reference.",
-    "-- A source is held by its digest and a circuit group by its revision, never a copy, so a conversation in it reads them again.",
-    "CREATE TABLE agent.project (",
-    "  project_id uniqueidentifier NOT NULL,",
-    "  principal_id nvarchar(200) NOT NULL,",
-    "  name nvarchar(200) NOT NULL,",
-    "  colour char(7) NOT NULL,",
-    "  created_at datetime2(3) NOT NULL,",
-    "  CONSTRAINT pk_agent_project PRIMARY KEY (project_id)",
-    ");",
-    "GO",
-    "CREATE TABLE agent.project_holding (",
-    "  project_id uniqueidentifier NOT NULL,",
-    "  kind nvarchar(20) NOT NULL CONSTRAINT ck_agent_project_holding_kind CHECK (kind IN (N'source', N'circuit-group')),",
-    "  ref nvarchar(200) NOT NULL,",
-    "  digest char(71) NULL,",
-    "  revision int NULL,",
-    "  CONSTRAINT pk_agent_project_holding PRIMARY KEY (project_id, kind, ref)",
-    ");",
-    "GO",
-    "CREATE PROCEDURE agent.read_project",
-    "  @principal_id nvarchar(200),",
-    "  @project_id uniqueidentifier",
-    "AS",
-    "BEGIN",
-    "  SET NOCOUNT ON;",
-    "  SELECT p.project_id, p.name, p.colour FROM agent.project p",
-    "  WHERE p.project_id = @project_id AND p.principal_id = @principal_id;",
-    "  SELECT c.conversation_id, c.title, c.updated_at FROM agent.conversation c",
-    "  WHERE c.project_id = @project_id ORDER BY c.updated_at DESC;",
-    "  SELECT h.kind, h.ref, h.digest, h.revision FROM agent.project_holding h WHERE h.project_id = @project_id;",
-    "END;"
+   "addition": {
+    "identity": "Creation run ID",
+    "membership": "Latest explicit move, including removal, or opening project",
+    "holdings": "Source digest and circuit group revision available to later conversations"
+   },
+   "fixtures": [
+    {
+     "from": "project#moved",
+     "input": {
+      "conversationId": "warehouse",
+      "project": "Warehouse service"
+     },
+     "outcome": "RETURNED"
+    },
+    {
+     "from": "project#kept",
+     "input": {
+      "project": "Warehouse service"
+     },
+     "outcome": "HELD"
+    }
    ]
   },
   {
@@ -2377,7 +2310,7 @@
   {
    "id": "conversation-store",
    "word": "Conversations kept with the person",
-   "what": "The identity database keeps each person's conversations: their arrangement, every turn and its finish, the messages waiting on a turn, the attachments by digest, and for each line a reference to the run evidence it came from, never a copy. Every device and every app draws the same conversation from it. How it is kept is the backend team's.",
+   "what": "The identity database keeps each person's conversations: their arrangement, every turn and its finish, the messages waiting on a turn, the attachments by digest, and for each line a reference to the run evidence it came from, never a copy. Every device and every app draws the same conversation from it.",
    "where": "identity",
    "via": null,
    "shares": null,

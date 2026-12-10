@@ -1,5 +1,8 @@
 # Why the run's circuit draws late, and the plan to fix it
 
+For the shared client changes, replay measurements and remaining catalogue work, see the
+[December 10 verification](verification-2026-12-10.md). The account below describes the original baseline.
+
 Research and implementation strategy, 2026-12-09. The research is a dated record of what was measured that day. The
 strategy is a proposal: none of it is current behavior until it is implemented and verified. The targets in
 [Targets](#targets-proposed) are proposed, not governing; only `docs/sla/` governs.

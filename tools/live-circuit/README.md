@@ -7,6 +7,12 @@ The platform release and signed-in smoke are described in [frontend release](../
 `verify-downloads-public.mjs` verifies the independently promoted catalogue and installer custody.
 Client fixtures qualify rendering and interactions locally. They do not serve or deploy the API.
 
+The [run circuit verification](../../docs/run-circuit-performance/verification-2026-12-10.md)
+covers four read-only tools. `replay-run-circuits.mjs` times cold and repeat drawings from retained
+files or API reads. `compare-circuit-reads.mjs` compares fresh answers under their source identities.
+`circuit-fields.mjs` checks smaller projections against retained documents.
+`check-circuit-redraw.mjs` checks unchanged and changed drawings in Chromium.
+
 `parity-record.mjs web [origin]|desktop` is the parity check's one observation helper. It opens Explorer, a run's
 experience, Maintenance's Ontology review, the API catalogue, the coding agent and Run analysis in each app. The web app is the deployed one, or
 this checkout's web image served by its own gateway at a local origin (`https://localhost:<port>`, under the

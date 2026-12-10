@@ -183,6 +183,10 @@ test('browser cookie boundary and live relay through the published routes', { ti
   // The host's hosted-execution profile passes through as the host answers it; nothing of the client's query leaves.
   const profile = await fetch(base + '/hosted-execution/profile?ignored=1', { headers: { cookie } });
   assert.equal(profile.status, 200);
+  assert.equal(profile.headers.get('content-encoding'), 'gzip');
+  assert.equal(profile.headers.get('vary'), 'Accept-Encoding');
+  const plain = await fetch(base + '/hosted-execution/profile', { headers: { cookie, 'accept-encoding': 'gzip;q=0, *;q=1' } });
+  assert.equal(plain.headers.get('content-encoding'), null);
   assert.equal((await profile.json()).contractId, 'hosted-execution-profile-reading.v1');
   // The estate topology read the screens used before their backends were published no longer leaves the gateway.
   assert.equal((await fetch(base + '/estate-execution/topology', { headers: { cookie } })).status, 501);
@@ -190,6 +194,7 @@ test('browser cookie boundary and live relay through the published routes', { ti
   const run = await post('/runs', { ...write, cookie, 'idempotency-key': key, authorization: 'Bearer do-not-forward' }, { subject: 'say-hello-world' });
   assert.equal((await run.json()).runId, runId);
   const stream = await fetch(base + '/runs/' + runId + '/events/stream?after=1', { headers: { cookie, 'last-event-id': '1' } });
+  assert.equal(stream.headers.get('content-encoding'), 'gzip');
   assert.equal(stream.headers.get('content-type'), 'text/event-stream');
   assert.equal(stream.headers.get('x-accel-buffering'), 'no');
   const reader = stream.body.getReader();
@@ -211,4 +216,21 @@ test('browser cookie boundary and live relay through the published routes', { ti
   assert.equal((await logout.json()).disposition, 'REVOKED');
   assert.equal((await fetch(base + '/runs/' + runId, { headers: { cookie } })).status, 401);
   assert.equal(admissions, 1);
+});
+
+test('static modules revalidate by content and answer matching validators without a body', async t => {
+  const { fileURLToPath } = await import('node:url');
+  const server = gateway({ origin: 'https://staging.example', assets: fileURLToPath(new URL('../../live-circuit/circuit/', import.meta.url)) });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const url = 'http://127.0.0.1:' + server.address().port + '/circuit/shell.js';
+  const first = await fetch(url);
+  assert.equal(first.status, 200);
+  const tag = first.headers.get('etag');
+  assert.ok(tag);
+  const same = await fetch(url, { headers: { 'if-none-match': 'W/' + tag } });
+  assert.equal(same.status, 304);
+  assert.equal(await same.text(), '');
+  assert.equal((await fetch(url, { headers: { 'if-none-match': '"old"' } })).status, 200);
 });

@@ -63,8 +63,7 @@ async function scenario(params, get) {
     throw new CircuitReadError('CIRCUIT_SELECTION_MISMATCH');
   if (!Array.isArray(data.slides) || ![...data.slides, ...(data.detailSlides ?? [])].every(slide => typeof slide?.svg === 'string'))
     throw new CircuitReadError('CIRCUIT_READER_CONTRACT_MISMATCH');
-  const scene = slide => ({ ...slide, svgDigest: createHash('sha256').update(slide.svg).digest('hex'),
-    imageUrl: 'data:image/svg+xml;base64,' + Buffer.from(slide.svg).toString('base64') });
+  const scene = ({ imageUrl, ...slide }) => ({ ...slide, svgDigest: createHash('sha256').update(slide.svg).digest('hex') });
   return { ...data, source: 'database', slides: data.slides.map(scene), detailSlides: (data.detailSlides ?? []).map(scene) };
 }
 
@@ -301,6 +300,17 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     // as it is written, leaves in its place.
     const declaration = /^\/workspace\/declarations\/(sha256:[0-9a-f]{64})$/.exec(path);
     if (declaration) return forward('/sfx/v1/declarations/' + declaration[1]);
+    if (path === '/workspace/catalogue/search') {
+      const given = new URLSearchParams(url.search);
+      const text = given.get('text')?.trim(), offset = given.get('offset') ?? '0';
+      const kinds = given.getAll('kinds').flatMap(value => value.split(',')).map(value => value.trim());
+      if (!text || text.length > 200 || given.getAll('text').length !== 1 || given.getAll('offset').length > 1
+          || !/^\d{1,10}$/.test(offset) || Number(offset) > 2147483647
+          || kinds.some(kind => !['capability', 'provider', 'port', 'mechanic', 'contract'].includes(kind)))
+        return Response.json({ error: 'CATALOGUE_SEARCH_INVALID' }, { status: 400 });
+      const query = new URLSearchParams({ text, kinds: [...new Set(kinds)].join(','), offset });
+      return forward('/sfx/v1/catalogue/search?' + query);
+    }
     // The engineering the API catalogue's areas draw, as the catalogue's commands answer it by their routes (its
     // data/commands.json). Only a database, an object's name, a digest and the record's cursor leave in their place.
     const engineering = engineeringRoute(path, url.search);

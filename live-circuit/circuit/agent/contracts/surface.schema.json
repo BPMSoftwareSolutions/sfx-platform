@@ -429,6 +429,8 @@
    "required": [
     "open",
     "reading",
+    "pending",
+    "missing",
     "filling",
     "refused",
     "maintain",
@@ -443,6 +445,8 @@
     "reading": {
      "$ref": "#/$defs/words"
     },
+    "pending": { "$ref": "#/$defs/words" },
+    "missing": { "$ref": "#/$defs/words" },
     "filling": {
      "$ref": "#/$defs/words"
     },

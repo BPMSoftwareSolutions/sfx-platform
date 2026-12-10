@@ -1,0 +1,154 @@
+{
+  "run": "1ff23d6a-8c80-7abf-a16a-e3cfb409da11",
+  "source": "API",
+  "reached": {
+    "request-capability-from-objective-v3": "2026-12-09T13:28:48.464Z",
+    "ask-system-one": "2026-12-09T13:28:50.291Z",
+    "http-exchange": "2026-12-09T13:28:51.727Z",
+    "ask-model": "2026-12-09T13:28:53.150Z",
+    "resolve-equity-market-price-evidence-v2": "2026-12-09T13:29:09.243Z",
+    "skip-provider-exchange": "2026-12-09T13:29:11.124Z",
+    "apply-declared-change": "2026-12-09T13:29:12.851Z",
+    "read-dsl-authoring-fingerprint": "2026-12-09T13:29:15.803Z"
+  },
+  "cold": {
+    "reads": 18,
+    "elapsedMs": 204723,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 67020,
+        "wordsMs": 113751
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 30398,
+        "wordsMs": 110129
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 33586,
+        "wordsMs": 146628
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 47289,
+        "wordsMs": 141563
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 48176,
+        "wordsMs": 170794
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 55799,
+        "wordsMs": 167013
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 57660,
+        "wordsMs": 204723
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 60846,
+        "wordsMs": 204000
+      }
+    ],
+    "refused": {}
+  },
+  "warm": {
+    "reads": 0,
+    "elapsedMs": 27211,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 27211,
+        "wordsMs": 27211
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 27211,
+        "wordsMs": 27211
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 27211,
+        "wordsMs": 27211
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 27211,
+        "wordsMs": 27211
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 27211,
+        "wordsMs": 27211
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 27211,
+        "wordsMs": 27211
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 27211,
+        "wordsMs": 27211
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 27211,
+        "wordsMs": 27211
+      }
+    ],
+    "refused": {}
+  },
+  "balancer": {
+    "app": "desktop",
+    "availability": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layout": "13:29:37.008",
+        "words": "13:29:43.456"
+      },
+      {
+        "name": "ask-system-one",
+        "layout": "13:29:03.510",
+        "words": "13:29:57.359"
+      },
+      {
+        "name": "http-exchange",
+        "layout": "13:29:06.061",
+        "words": "13:30:07.571"
+      },
+      {
+        "name": "ask-model",
+        "layout": "13:29:09.361",
+        "words": "13:30:26.722"
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layout": "13:30:19.681",
+        "words": "13:30:51.853"
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layout": "13:30:27.966",
+        "words": "13:30:50.127"
+      },
+      {
+        "name": "apply-declared-change",
+        "layout": "13:30:30.137",
+        "words": "13:31:04.567"
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layout": "13:30:31.168",
+        "words": "13:31:06.633"
+      }
+    ]
+  },
+  "reachSource": "December 9 retained event analysis, using the first visible graph for the outer chip"
+}

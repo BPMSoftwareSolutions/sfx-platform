@@ -861,7 +861,7 @@
       "across": "trend"
     },
     "autoTitle": "What the rows show, before anyone decides",
-    "recordedRow": "Recorded as analysis.claim",
+    "recordedRow": "Kept with the claim’s recording run",
     "evidence": "Evidence",
     "correction": "Correction",
     "noteHint": "Why: what you read, and where",

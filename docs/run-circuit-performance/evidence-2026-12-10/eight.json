@@ -1,0 +1,108 @@
+{
+  "run": "ebf2933f-8545-4190-b881-f1e77325709c",
+  "source": "retained files",
+  "reached": {
+    "request-capability-from-objective-v3": "2026-12-04T00:19:33.061Z",
+    "ask-system-one": "2026-12-04T00:19:33.943Z",
+    "http-exchange": "2026-12-04T00:19:35.662Z",
+    "ask-model": "2026-12-04T00:19:37.034Z",
+    "resolve-equity-market-price-evidence-v2": "2026-12-04T00:19:39.297Z",
+    "skip-provider-exchange": "2026-12-04T00:19:40.397Z",
+    "apply-declared-change": "2026-12-04T00:19:41.183Z",
+    "read-dsl-authoring-fingerprint": "2026-12-04T00:19:42.242Z"
+  },
+  "cold": {
+    "reads": 18,
+    "elapsedMs": 443,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 293,
+        "wordsMs": 357
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 147,
+        "wordsMs": 312
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 195,
+        "wordsMs": 383
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 173,
+        "wordsMs": 357
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 241,
+        "wordsMs": 429
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 214,
+        "wordsMs": 383
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 265,
+        "wordsMs": 429
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 265,
+        "wordsMs": 443
+      }
+    ],
+    "refused": {}
+  },
+  "warm": {
+    "reads": 0,
+    "elapsedMs": 70,
+    "chips": [
+      {
+        "name": "request-capability-from-objective-v3",
+        "layoutMs": 70,
+        "wordsMs": 70
+      },
+      {
+        "name": "ask-system-one",
+        "layoutMs": 70,
+        "wordsMs": 70
+      },
+      {
+        "name": "http-exchange",
+        "layoutMs": 70,
+        "wordsMs": 70
+      },
+      {
+        "name": "ask-model",
+        "layoutMs": 70,
+        "wordsMs": 70
+      },
+      {
+        "name": "resolve-equity-market-price-evidence-v2",
+        "layoutMs": 70,
+        "wordsMs": 70
+      },
+      {
+        "name": "skip-provider-exchange",
+        "layoutMs": 70,
+        "wordsMs": 70
+      },
+      {
+        "name": "apply-declared-change",
+        "layoutMs": 70,
+        "wordsMs": 70
+      },
+      {
+        "name": "read-dsl-authoring-fingerprint",
+        "layoutMs": 70,
+        "wordsMs": 70
+      }
+    ],
+    "refused": {}
+  }
+}

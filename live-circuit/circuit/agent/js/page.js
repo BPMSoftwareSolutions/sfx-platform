@@ -25,7 +25,7 @@
  */
 import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
-import { morph } from '../../workbench/js/morph.js';
+import { morph, paintOnce } from '../../workbench/js/morph.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
@@ -105,8 +105,13 @@ function draw() {
   const anchor = !S.screen.follow && S.screen.anchor ? `[data-t="d:${CSS.escape(S.screen.anchor)}"]` : null;
   const anchorEl = anchor ? root.querySelector(anchor) : null;
   const before = anchorEl?.getBoundingClientRect().top ?? null;
-  const drawn = render(S, cm ? { ...W, cm } : W);
+  const drawn = render(S, cm ? { ...W, cm } : W, true);
   morph(root, drawn.html);
+  for (const box of root.querySelectorAll('.ca-circuit[data-preserve-children]')) {
+    const run = box.getAttribute('data-t')?.slice('circuit:'.length);
+    const svg = run && S.circuits[run]?.svg;
+    if (svg) paintOnce(box, svg, markup => markup.replace(/ data-cmd="[^"]*"/g, ''));
+  }
   root.removeAttribute('aria-busy');
   const v = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
   if (v) {
@@ -136,7 +141,15 @@ function draw() {
   themed();
   ticking();
   // A run's circuits the person opened, read once each, after this drawing.
-  const wanted = circuitsWanted(S);
+  visible = signedOut ? [] : circuitsWanted(S, true);
+  for (const run of circuitAsks.keys()) if (!visible.includes(run)) {
+    circuitAsks.delete(run);
+    caches.delete(run);
+    const circuits = { ...S.circuits };
+    delete circuits[run];
+    S = { ...S, circuits };
+  }
+  const wanted = signedOut ? [] : circuitsWanted(S).reverse();
   if (wanted.length) queueMicrotask(() => { for (const run of wanted) void readCircuits(run); });
   // The outputs a line opened or shows, or the project's page holds, each read once, two at a time.
   if (drawn.wanted.length) queueMicrotask(() => { for (const w of drawn.wanted) wantOutput(w.as, w.run); });
@@ -215,6 +228,9 @@ async function readOutput(as, run) {
 
 /** Maintenance's engine and words, loaded once the person first opens a run's circuits. @type {Promise<any> | null} */
 let engine = null;
+let signedOut = false;
+/** @type {string[]} */
+let visible = [];
 /** The read the person last asked for of each run: an older one's drawings are not drawn. @type {Map<string, number>} */
 const circuitAsks = new Map();
 let asks = 0;
@@ -238,39 +254,42 @@ const keptStream = (/** @type {string} */ path, /** @type {(kind: string, event:
  * and read whole once it answered. A read only: it admits nothing. @param {string} run
  */
 async function readCircuits(run) {
+  if (!visible.includes(run)) return;
   if (S.circuits[run] && !S.circuits[run].again) return;
   const mine = ++asks;
   circuitAsks.set(run, mine);
   S = circuitReading(S, run); draw();
   engine ??= Promise.all([import('../../workbench/js/run-circuits.js'), import('../../workbench/js/reads.js'), import('../../workbench/js/data.js'), emblemsRead()])
-    .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), W: data.W, emblems }));
+    .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), shared: reads.declarationReads(), W: data.W, emblems }));
   try {
     const e = await engine;
+    if (circuitAsks.get(run) !== mine) return;
     if (!caches.has(run)) caches.set(run, e.circuitCache());
     const cache = caches.get(run), current = () => circuitAsks.get(run) === mine && !!S.circuits[run];
+    const read = e.read.forTurn(() => caches.get(run) === cache ? visible.indexOf(run) : -1);
     const drawn = (/** @type {any} */ d) => {
       if (!current()) return;
       S = circuitDrawn(S, run, d); draw();
     };
-    // While the run works: drawn from its live events, again whenever more have arrived or another circuit was read. Its answer asks for
+    // While the run works: drawn from its live events, again whenever more have arrived. Its answer asks for
     // it once more (app.js `sent`).
     const L = liveRuns.get(run);
     if (L && !L.ended) {
       for (let shown = ''; !L.ended && current(); await new Promise((r) => setTimeout(r, LOOK.circuit.live))) {
-        const now = `${L.events.length}|${Object.keys(cache.circuits).length}`;
+        const now = String(L.events.length);
         if (now === shown) continue;
         shown = now;
-        await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, events: L.events.slice(), cache, wait: false });
+        await e.runCircuits(read, run, e.W, { shared: e.shared, emblems: e.emblems, drawn, events: L.events.slice(), cache, wait: false });
       }
       return;
     }
     // A run whose stream was followed to its exit is whole as the stream sent it: drawn from those events, every circuit read once.
-    if (L?.whole) { await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, events: L.events, working: false, cache }); return; }
+    if (L?.whole) { await e.runCircuits(read, run, e.W, { shared: e.shared, emblems: e.emblems, drawn, events: L.events, working: false, cache }); return; }
     // A read that did not finish (the host answered nothing, or the app's server could not reach it) is read once more before it is said.
-    await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, cache }).catch(async (/** @type {any} */ x) => {
+    await e.runCircuits(read, run, e.W, { shared: e.shared, emblems: e.emblems, drawn, cache }).catch(async (/** @type {any} */ x) => {
       if (x?.status !== 502 && x?.status !== 0) throw x;
       await new Promise((r) => setTimeout(r, LOOK.stream.retry * 3));
-      if (current()) await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, cache });
+      if (current()) await e.runCircuits(read, run, e.W, { shared: e.shared, emblems: e.emblems, drawn, cache });
     });
   } catch (x) {
     if (circuitAsks.get(run) !== mine || !S.circuits[run]) return;
@@ -506,7 +525,17 @@ document.addEventListener('click', (e) => {
 // What the person does in the shell's list: a conversation's menu, a move, a new project and its name, each the list's command for the one step.
 document.addEventListener('pp-list-do', (e) => { const cmd = /** @type {CustomEvent} */ (e).detail; if (cmd && typeof cmd === 'object') act(cmd); });
 // A sign-in under the same principal keeps the draft: the page takes it, and reads again.
-document.addEventListener('pp-signed-in', (e) => { e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); void follow(true); });
+function resetCircuits() {
+  // Drop the entire queue and store together. Outstanding callbacks belong to the old engine.
+  engine = null;
+  visible = [];
+  circuitAsks.clear();
+  caches.clear();
+  liveRuns.clear();
+  S = { ...S, circuits: {} };
+}
+document.addEventListener('pp-signed-out', () => { signedOut = true; resetCircuits(); draw(); });
+document.addEventListener('pp-signed-in', (e) => { signedOut = false; resetCircuits(); e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); void follow(true); });
 
 function exportConversation() {
   const blob = new Blob([transcriptOf(S, W)], { type: 'text/markdown' });

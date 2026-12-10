@@ -13,7 +13,7 @@ function verifyScenes(scenes,deck) {
   const items=new Set(deck.navigation.items.map(n=>n.id));
   for(const scene of scenes) {
     assert(scene.svg.startsWith('<svg '));assert(scene.svg.endsWith('</svg>'));
-    assert(scene.svgDigest && scene.imageUrl.startsWith('data:image/svg+xml;base64,'));
+    assert(scene.svgDigest && scene.imageUrl === undefined);
     const ids=(scene.blueprint.glyphs??[]).map(g=>g.nodeId);assert.equal(ids.length,new Set(ids).size,'Duplicate glyph identity');
     for(const node of [...(scene.blueprint.glyphs??[]),...scene.blueprint.navigation]) {
       const {x,y,w,h}=node.bounds;assert([x,y,w,h].every(Number.isFinite));
