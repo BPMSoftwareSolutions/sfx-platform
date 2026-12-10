@@ -84,7 +84,7 @@ schema is the architecture boundary"):
   next time it starts.
 - A provider whose dependency is not realized fails with a disposition that names the dependency.
 
-**The API host is a stable surface. Every change from now on applies through the catalogue**
+**The API host and the SDA runtime kernel are stable surfaces. Every change from now on applies through the catalogue**
 (owner's rule, 2026-12-10):
 - The API host serves the API capability catalogue. Each of these is declared, then published and
   activated from the API catalogue page (`/circuit/api-catalogue`): a new or changed command, read,
@@ -95,8 +95,14 @@ schema is the architecture boundary"):
 - A need that today's declarations can't meet is met by more declarations, in the catalogue or in
   the estate. It is never an API host change or an image release, and never a request to sfx-api
   for host work.
-- A measured API host defect is reported with its evidence. It is never a prerequisite of a
-  declaration.
+- The same rule applies to the SDA runtime kernel. Use its existing admitted mechanics and declared
+  profiles. No product need requires changing its source, image or delivery. Declare dependencies
+  in the estate and let the kernel load them at startup.
+- A foundation names behavior that declarations provide. Establish it from the relevant declarations,
+  fixtures and observed results. Absence of a separate foundation entry in a manifest establishes
+  nothing about that behavior. The identity database keeps identity, runs and evidence.
+- Report a measured defect in either stable surface separately with its evidence. It is never a
+  prerequisite of a declaration.
 
 Vocabulary:
 - Use the five component names. *Runtime* means the runtime kernel. *Host* means the API host.

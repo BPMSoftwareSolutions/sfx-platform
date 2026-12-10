@@ -20,12 +20,13 @@ No other repository, library or workspace is a component or owns anything. Never
 or "execution runtime". The
 [product contract](docs/sla/product-contract.md#architecture-components-and-vocabulary) defines them.
 
-The API host is a stable surface. Every change from now on applies through the catalogue: declare it, then publish
+The API host and SDA runtime kernel are stable surfaces. Every change from now on applies through the catalogue: declare it, then publish
 and activate it from the API catalogue page (`/circuit/api-catalogue`). This covers a command, a read, a route, a
 fixture, revised steps and a performance fix. Never change the API host, its image or the capabilities the image keeps
 to meet a need, the publisher `publish-host-capabilities` among them. Never plan an image release for a need, and never
 ask sfx-api for host work. A need today's declarations can't meet takes more declarations, in the catalogue or the
-estate.
+estate. Never change the SDA kernel, its image or its delivery to meet a product need. Verify a foundation
+through the declarations that provide it and their results. Never require a separate manifest entry for it.
 
 - The browser and desktop consume published API reads and event streams. Fail explicitly when an operation is unavailable.
 - The frontend release builds the gateway image, deploys it to sidefx-web-staging, and rolls back a failed deployment.
