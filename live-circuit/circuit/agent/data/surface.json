@@ -88,7 +88,14 @@
   "openRun": "Open run {run} in Explorer",
   "declaration": "The declaration at r{n}",
   "members": "{n} of them",
-  "nothing": "This line names nothing to open."
+  "nothing": "This line names nothing to open.",
+  "reading": "Reading what it names…",
+  "refused": "What it names could not be read: {code}",
+  "openCircuit": "Open it in Circuit Maintenance",
+  "circuitNote": "Circuit Maintenance opens at this point of the authoring. Back to the conversation returns here, as you left it.",
+  "analysis": "Open the claim in Run Analysis",
+  "analysisNote": "Run Analysis opens on this claim, its propositions and the rows each one rests on. The conversation keeps its place.",
+  "notYet": "{place} is not a place of this app yet, so this opens nowhere. The line keeps what it names here."
  },
  "circuit": {
   "open": "The run’s circuit",
@@ -141,7 +148,11 @@
    "state": "In the estate",
    "declared": "Declared",
    "declare": "Not declared yet: this reading names it",
-   "callee": "As the code calls it"
+   "callee": "As the code calls it",
+   "group": "Another circuit of this group, bound by reference",
+   "pin": "Pinned at r{n}",
+   "when": "Runs once its request is composed ({when})",
+   "table": "Reads {table}"
   },
   "how": {
    "read": "Read",
@@ -173,7 +184,11 @@
    "edits": "Laid out by {n} edits",
    "edit": "{where}: {n} edits",
    "request": "Its request contract",
-   "result": "Its result contract"
+   "result": "Its result contract",
+   "entry": "Entered by",
+   "takes": "Takes",
+   "hands": "Hands on",
+   "hand": "{param} as {as}"
   },
   "parity": {
    "against": "Run on each example in {runtime}, and on the circuit at revision {n}.",
@@ -428,7 +443,7 @@
   "tests": {
    "lede": "The codebase's own tests ({file}, {runtime}): {code} on the code as it is, {replaced} with the capabilities standing in.",
    "of": "{ok} of {n}",
-   "stale": "A file changed since these ran: run them again (node designs/coding-agent/scripts/code-run.mjs).",
+   "stale": "A file changed since these ran: what they say is of an earlier file.",
    "test": "Test",
    "onCode": "On the code",
    "onReplaced": "With the capabilities",

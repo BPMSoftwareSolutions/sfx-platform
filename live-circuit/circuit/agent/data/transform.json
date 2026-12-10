@@ -441,14 +441,16 @@
    "glyph": "clock",
    "stays": "code",
    "carries": true,
-   "says": "A capability is handed the time, never reads it. The clock is never made a capability."
+   "says": "A capability is handed the time, never reads it. The clock is never made a capability.",
+   "never": true
   },
   "timer": {
    "word": "Waits or repeats",
    "glyph": "stopwatch",
    "stays": "code",
    "carries": true,
-   "says": "A timer is the page's. It is never made a capability."
+   "says": "A timer is the page's. It is never made a capability.",
+   "never": true
   },
   "chance": {
    "word": "Draws a random number",

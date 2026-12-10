@@ -1,0 +1,153 @@
+[
+ {
+  "at": "1.3 s",
+  "what": "desktop from this checkout at 6505b72698379595617c252d161ccdb79880b7ae (uncommitted)",
+  "v": "http://127.0.0.1:51553"
+ },
+ {
+  "at": "75.9 s",
+  "what": "address",
+  "v": "/circuit/api-catalogue?consumer=coding-agent"
+ },
+ {
+  "at": "75.9 s",
+  "what": "title",
+  "v": "API capability catalogue · API catalogue · SideFX"
+ },
+ {
+  "at": "75.9 s",
+  "what": "the consumer view: needs by status, use cases, ready, the trail, the lens",
+  "v": {
+   "needs": {
+    "st-served": 10,
+    "st-open": 26,
+    "st-own": 2
+   },
+   "cases": 13,
+   "ready": 0,
+   "crumbs": "CatalogueThe coding agent",
+   "lens": "The coding agent0 of 13 use cases ready · 12 of 38 needs servedUse cases ready0 of 13each one of its scenes, ready when eve…Use cases ready2 to make · Ask a question, get an answer 9 to make · Build a pickup check, and look back while it works 5 to make · Correct a requirement mid-turn 2 to make · Ask why an invocation was blocked 5 to make · The dividend authoring, as one conversation 7 to make ·"
+  }
+ },
+ {
+  "at": "76.8 s",
+  "what": "selected case:question: needs lit",
+  "v": 6
+ },
+ {
+  "at": "77.5 s",
+  "what": "need:author-capability (command): Make it",
+  "v": {
+   "enabled": true
+  }
+ },
+ {
+  "at": "77.7 s",
+  "what": "need:author-capability: its editor (code blocks, a token's colour against its block's, OK enabled, any alert)",
+  "v": {
+   "editor": "new",
+   "code": 6,
+   "coloured": {
+    "role": "wb-ls-syn-punctuation",
+    "color": "rgb(138, 143, 152)",
+    "base": "rgb(232, 238, 255)"
+   },
+   "ok": false,
+   "alert": null
+  }
+ },
+ {
+  "at": "78.0 s",
+  "what": "need:author-capability: the expected answers it asks for, and OK before any is given",
+  "v": {
+   "fields": [
+    "expected:0",
+    "expected:1"
+   ],
+   "ok": false
+  }
+ },
+ {
+  "at": "78.6 s",
+  "what": "need:author-capability: OK once each is given",
+  "v": {
+   "ok": true,
+   "kept": [
+    "{\"walked\":\"expected:0\"}",
+    "{\"walked\":\"expected:1\"}"
+   ]
+  }
+ },
+ {
+  "at": "79.2 s",
+  "what": "need:author-capability: cancelled",
+  "v": {
+   "editor": "closed"
+  }
+ },
+ {
+  "at": "79.9 s",
+  "what": "need:conditional-step (foundation): Make it",
+  "v": {
+   "enabled": true
+  }
+ },
+ {
+  "at": "80.1 s",
+  "what": "need:conditional-step: its editor (code blocks, a token's colour against its block's, OK enabled, any alert)",
+  "v": {
+   "editor": "foundation",
+   "code": 6,
+   "coloured": {
+    "role": "wb-ls-syn-punctuation",
+    "color": "rgb(138, 143, 152)",
+    "base": "rgb(232, 238, 255)"
+   },
+   "ok": true,
+   "alert": null
+  }
+ },
+ {
+  "at": "80.9 s",
+  "what": "need:conditional-step: cancelled",
+  "v": {
+   "editor": "closed"
+  }
+ },
+ {
+  "at": "81.4 s",
+  "what": "need:list-conversations (served): Make it drawn",
+  "v": false
+ },
+ {
+  "at": "81.9 s",
+  "what": "need:sql-database-writer (authored): Author it",
+  "v": {
+   "enabled": false
+  }
+ },
+ {
+  "at": "82.0 s",
+  "what": "Open in the coding agent links to",
+  "v": "/circuit/agent"
+ },
+ {
+  "at": "151.9 s",
+  "what": "the estimate",
+  "v": "m outZoom inFit and followExpandEstimateread-gcp-platform is not published yetNot available yetread-gcp-platform answered OPERATION_NOT_DECLARED. Google Cloud is drawn once it answers.EstimateWhat Google Cloud would cost a month, beside wha"
+ },
+ {
+  "at": "153.2 s",
+  "what": "requests that are not a GET",
+  "v": []
+ },
+ {
+  "at": "153.2 s",
+  "what": "errors",
+  "v": [
+   "404 /workspace/engineering/gcp/platform",
+   "console Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "404 /workspace/engineering/infrastructure/configuration"
+  ]
+ }
+]

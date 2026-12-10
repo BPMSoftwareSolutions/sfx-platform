@@ -12,7 +12,9 @@
  *
  *   PROGRAM_KINDS                   the kinds of object this module answers for
  *   engineOf(MW, m)                 Maintenance's documents (workbench/js/data.js W) and its layout, drawing and lights, as ctx.cm
- *   programNode(o, ctx)             { body, more } for a line's object; ctx: { P, L, W, cm, turn }
+ *   programNode(o, ctx)             { body, more } for a line's object; ctx: { P, L, W, cm, turn, read(as, run), wait(run) }
+ *   withProgram(ctx, P)             the context a program's parts are drawn in: the program, and the run whose output is what its code
+ *                                   returned (observed names it), read through ctx.read
  *   liveAt(ctx, n, example)         how far the live run has gone, as the turn has said it: { lights, ended, current, done, said }
  */
 import { codeOf, inlineOf, sourceOf, languageOf, valuesOf, specificationOf } from './syntax.js';
@@ -49,12 +51,13 @@ const howOf = (H, v) => (!v ? [] : /** @type {[string, string][]} */ ([
 ]));
 
 /**
- * Maintenance's documents and engine, as a program's circuit is drawn with them: its kinds, its circuit words, its layout and art, and no
- * model providers of its own (a model role is drawn by the provider its selection names). emblems: the console's art by subject ID
- * (console/registry.json emblems), as Maintenance resolves a provider's emblem (workbench/js/circuit-of.js).
- * @param {any} MW workbench/js/data.js W @param {{ layoutCircuit: Function, drawCircuit: Function, routeOf: Function, lightsOf: Function, emblems?: Record<string, string> }} m
+ * Maintenance's documents and engine, as a program's circuit is drawn with them: its kinds, its circuit words, its layout, its art and its
+ * estate look (a circuit group is drawn as its estate view draws a run, js/group.js), and no model providers of its own (a model role is
+ * drawn by the provider its selection names). emblems: the console's art by subject ID (console/registry.json emblems), as Maintenance
+ * resolves a provider's emblem (workbench/js/circuit-of.js); glyph and cut: draw.js's, a glyph of the sprite and a name cut to its width.
+ * @param {any} MW workbench/js/data.js W @param {{ layoutCircuit: Function, drawCircuit: Function, routeOf: Function, lightsOf: Function, glyph?: Function, cut?: Function, emblems?: Record<string, string> }} m
  */
-export const engineOf = (MW, m) => ({ D: { kinds: MW.kinds, surface: { circuit: MW.surface.circuit }, look: { layout: MW.look.layout, art: MW.look.art }, models: { providers: [] } }, emblems: {}, ...m });
+export const engineOf = (MW, m) => ({ D: { kinds: MW.kinds, surface: { circuit: MW.surface.circuit }, look: { layout: MW.look.layout, art: MW.look.art, estate: MW.look.estate }, models: { providers: [] } }, emblems: {}, ...m });
 
 /**
  * A program's circuit with each emblem resolved as Maintenance resolves one: the console's art for its ID, else none, so its kind's glyph is
@@ -74,11 +77,33 @@ const builtAt = (P, n) => P.built.revisions[String(n)] ?? P.built.revisions[Obje
 /** @param {any} P @param {string | undefined} id */
 const exampleOf = (P, id) => P.examples.find((/** @type {any} */ x) => x.id === id) ?? P.examples.find((/** @type {any} */ x) => x.id === P.run) ?? P.examples[0];
 /** The file's lines, counted from 1. @param {any} P */
-const linesOf = (P) => { const l = String(P.code).split('\n'); if (l[l.length - 1] === '') l.pop(); return l; };
+const linesOf = (P) => { const l = String(P.code ?? '').split('\n'); if (l[l.length - 1] === '') l.pop(); return l; };
 /** A span of lines as words. @param {number[]} l */
 const spanOf = (l) => (l[0] === l[1] ? `${l[0]}` : `${l[0]}–${l[1]}`);
 /** Whether what the code returned was observed of the file as the program holds it. @param {any} P */
 const currentOf = (P) => !!P.observed && P.observed.digest === P.file.digest;
+/** The context a program's parts are drawn in: the program, and what its code returned, read from the run observed names. @param {any} ctx @param {any} P */
+export const withProgram = (ctx, P) => ({ ...ctx, P, ran: P.observed?.run && ctx.read ? ctx.read('code-run', P.observed.run) : null });
+/**
+ * What the code returned on each example, and where it ran: the code run's answer for this program (contracts/code-run.schema.json), or what
+ * a program kept before observed named a run. Null until the code has run, or while its run is read.
+ * @param {any} ctx @param {any} P @returns {{ runtime: string, results: Record<string, any> } | null}
+ */
+function observedOf(ctx, P) {
+  const o = P.observed;
+  if (!o) return null;
+  if (o.results) return { runtime: o.runtime ?? '', results: o.results };
+  const ran = ctx.ran ?? (o.run && ctx.read ? ctx.read('code-run', o.run) : null), mine = ran?.programs?.[P.programId];
+  return mine ? { runtime: ran.runtime, results: mine.results } : null;
+}
+/** The way a program is entered, in words: its trigger's, and where (a route, a schedule) or the member it enters. @param {any} ctx @param {any} e */
+const entryOf = (ctx, e) => {
+  const t = ctx.W.transform?.triggers?.[e.trigger];
+  const where = e.verb ? `${e.verb} ${e.path}` : e.cron ? `${e.cron}${e.zone ? ` · ${e.zone}` : ''}` : e.class ? `${String(e.class).split(/[./]/).pop()}.${e.member}` : e.name ?? '';
+  return t ? `${t.word} · ${where}` : where;
+};
+/** The program's file path: its path inside a repository, else its name. @param {any} P */
+const pathOf = (P) => P.file.path ?? P.file.name;
 
 /** Every node of an SEJ expression, through lets, objects and lists too, each with its pointer. @param {any} x @param {string} [at] @returns {{ ptr: string, node: any }[]} */
 function sejNodes(x, at = '') {
@@ -159,12 +184,19 @@ export function liveAt(ctx, n, ex) {
 
 // ------------------------------------------------------------------ the nodes
 
-/** The code in its language, numbered, the lines the agent read marked. @param {any} ctx @param {any} P @param {number[]} [only] a span to show alone */
-function codeView(ctx, P, only) {
+/**
+ * A file of the program in its language, numbered, the lines the agent read marked: the program's own file, or, for a program read from a
+ * repository, any file of the repository a construct is on, read from the repository's reading (object.repo), said while it is read.
+ * @param {any} ctx @param {any} P @param {number[]} [only] a span to show alone @param {string} [file]
+ */
+function codeView(ctx, P, only, file = pathOf(P)) {
   /** @type {Map<number, string>} */
   const marked = new Map();
-  for (const c of P.constructs) for (let i = c.lines[0]; i <= c.lines[1]; i += 1) if (!marked.has(i)) marked.set(i, c.says);
-  return sourceOf(ctx.L, P.file.name, P.code, { span: only, marked });
+  for (const c of P.constructs.filter((/** @type {any} */ x) => (x.file ?? pathOf(P)) === file)) for (let i = c.lines[0]; i <= c.lines[1]; i += 1) if (!marked.has(i)) marked.set(i, c.says ?? c.text ?? '');
+  if (typeof P.code === 'string' && file === pathOf(P)) return sourceOf(ctx.L, P.file.name, P.code, { span: only, marked });
+  const R = P.repo && ctx.read ? ctx.read('repository', P.repo) : null;
+  if (!R) return P.repo && ctx.wait ? ctx.wait(P.repo).body : '';
+  return sourceOf(ctx.L, file, R.files.find((/** @type {any} */ f) => f.path === file)?.text ?? '', { span: only, marked });
 }
 
 /** Each construct of a step beside the SEJ it became at a revision. @param {any} ctx @param {any} P @param {string} step @param {number} n */
@@ -172,7 +204,7 @@ function besideView(ctx, P, step, n) {
   const W = ctx.W.surface.program.sej, x = revOf(P, n).sej[step];
   const rows = P.constructs.filter((/** @type {any} */ c) => c.becomes.step === step).map((/** @type {any} */ c) => {
     const node = c.becomes.ptr ? pointer(x, c.becomes.ptr) : undefined;
-    return `<tr><td>${codeView(ctx, P, c.lines)}</td><td>${node === undefined ? `<span class="ca-quiet">${esc(W.missing)}</span>` : codeOf(ctx.L, node)}<small class="ca-quiet"><code>${esc(c.becomes.ptr ?? '')}</code></small></td></tr>`;
+    return `<tr><td>${codeView(ctx, P, c.lines, c.file)}</td><td>${node === undefined ? `<span class="ca-quiet">${esc(W.missing)}</span>` : codeOf(ctx.L, node)}<small class="ca-quiet"><code>${esc(c.becomes.ptr ?? '')}</code></small></td></tr>`;
   });
   return `<table class="ca-table ca-beside"><thead><tr><th>${esc(W.code)}</th><th>${esc(fill(W.sej, { n }))}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
@@ -196,7 +228,7 @@ const stepsFor = (c, member) => (member === 'status' ? [...new Set((c.then?.vari
 
 /** One example, the code beside the circuit, member by member. @param {any} ctx @param {any} P @param {number} n @param {any} ex */
 function exampleNode(ctx, P, n, ex) {
-  const W = ctx.W.surface.program.parity, R = builtAt(P, n), run = R.runs[ex.id], par = run.parity, runtime = P.observed?.runtime ?? '';
+  const W = ctx.W.surface.program.parity, R = builtAt(P, n), run = R.runs[ex.id], par = run.parity, obs = observedOf(ctx, P), runtime = obs?.runtime ?? '';
   const rows = par.raised ? [[par.raised, W.raises, par.rows[0]?.circuitValue === 'admission' ? W.admission : shown(par.rows[0]?.circuitValue), par.same]] : par.rows.map((/** @type {any} */ r) => [`${r.code} ${shown(r.codeValue)}`, r.circuit, shown(r.circuitValue), r.same]);
   const steps = [...new Set(par.rows.filter((/** @type {any} */ r) => !r.same && !par.raised).flatMap((/** @type {any} */ r) => stepsFor(R.circuit, r.circuit)))].filter((s) => revOf(P, n).sej[s]);
   return {
@@ -204,7 +236,7 @@ function exampleNode(ctx, P, n, ex) {
     more: [
       ...steps.map((s) => rel(`sej-${s}`, fill(W.where, { step: s, n }), () => ({ body: besideView(ctx, P, s, n), more: [] }))),
       rel('steps', W.steps, () => ({ body: run.admitted ? ul(run.steps.map((/** @type {any} */ s) => `<b>${esc(s.op)}</b> <span class="ca-quiet">${esc(s.state)}</span>${s.op in run.values ? ` ${inlineOf(ctx.L, run.values[s.op])}` : s.op in run.answers ? ` <span class="ca-quiet">${esc(W.answered)}</span>` : ''}`), 'ca-trace') + codeOf(ctx.L, run.result) : p(run.refused.join(' · '), 'ca-warn'), more: [] })),
-      ...(P.observed ? [rel('observed', fill(W.observed, { runtime }), () => ({ body: codeOf(ctx.L, P.observed.results?.[ex.id] ?? null), more: [] }))] : []),
+      ...(obs ? [rel('observed', fill(W.observed, { runtime }), () => ({ body: codeOf(ctx.L, obs.results?.[ex.id] ?? null), more: [] }))] : []),
     ],
   };
 }
@@ -225,22 +257,24 @@ function resultCard(P, run, ex) {
  * @returns {{ body: string, more: { id: string, word: string, node: () => any }[] } | null}
  */
 export function programNode(o, ctx) {
-  const P = ctx.P, L = ctx.L, W = ctx.W.surface.program, n = revisionOf(P, o), runtime = P.observed?.runtime ?? '';
+  const P = ctx.P, L = ctx.L, W = ctx.W.surface.program, n = revisionOf(P, o), obs = observedOf(ctx, P), runtime = obs?.runtime ?? '';
+  const T = ctx.W.transform ?? { kinds: {} };
   const last = P.revisions[P.revisions.length - 1].n;
   switch (o.kind) {
     case 'code':
       return {
-        body: `${kv([[W.code.file, P.file.name], [W.code.language, W.languages[P.language] ?? P.language], [W.code.function, P.entry.name], [W.code.lines, String(linesOf(P).length)], [W.code.digest, P.file.digest.slice(0, 19)],
+        body: `${kv([[W.code.file, P.file.name], [W.code.language, W.languages[P.language] ?? P.language], [W.code.function, P.entry.name ?? P.entry.member ?? ''], [W.code.lines, String(linesOf(P).length)], [W.code.digest, P.file.digest.slice(0, 19)],
+          ...(P.entry.trigger ? /** @type {[string, string][]} */ ([[W.built.entry, entryOf(ctx, P.entry)]]) : []),
           ...(P.provenance ? /** @type {[string, string][]} */ ([[W.how.read, fill(W.how.reading, P.provenance.derived)], [W.how.words, P.provenance.inferred ? fill(W.how.wordsBy, P.provenance.inferred) : W.how.wordsDerived]]) : [])])}${P.observed && !currentOf(P) ? p(W.code.stale, 'ca-warn') : ''}${codeView(ctx, P)}`,
         more: [
-          rel('constructs', fill(W.code.constructs, { n: P.constructs.length }), () => ({ body: ul(P.constructs.map((/** @type {any} */ c) => `<code>${esc(spanOf(c.lines))}</code> <span class="ca-quiet">${esc(c.kind)}</span> ${esc(c.says)} <span class="ca-quiet">→ ${esc(c.becomes.part)}</span>`)), more: [] })),
-          ...(P.observed ? [rel('ran', fill(W.code.ran, { runtime, n: P.examples.length }), () => ({ body: `<table class="ca-table"><thead><tr><th>${esc(W.code.example)}</th><th>${esc(W.code.returned)}</th></tr></thead><tbody>${P.examples.map((/** @type {any} */ x) => { const r = P.observed.results?.[x.id]; return `<tr><td>${esc(x.label)}</td><td>${!r ? '' : 'raised' in r ? esc(fill(W.code.raised, r)) : inlineOf(L, r.returned)}</td></tr>`; }).join('')}</tbody></table>`, more: [] }))] : []),
+          rel('constructs', fill(W.code.constructs, { n: P.constructs.length }), () => ({ body: ul(P.constructs.map((/** @type {any} */ c) => `<code>${esc(spanOf(c.lines))}</code> <span class="ca-quiet ca-kind" title="${esc(T.kinds[c.kind]?.says ?? '')}">${esc(c.kind)}</span> ${esc(c.says)} <span class="ca-quiet">→ ${esc(c.becomes.part)}</span>`)), more: [] })),
+          ...(obs ? [rel('ran', fill(W.code.ran, { runtime, n: P.examples.length }), () => ({ body: `<table class="ca-table"><thead><tr><th>${esc(W.code.example)}</th><th>${esc(W.code.returned)}</th></tr></thead><tbody>${P.examples.map((/** @type {any} */ x) => { const r = obs.results?.[x.id]; return `<tr><td>${esc(x.label)}</td><td>${!r ? '' : 'raised' in r ? esc(fill(W.code.raised, r)) : inlineOf(L, r.returned)}</td></tr>`; }).join('')}</tbody></table>`, more: [] }))] : []),
         ],
       };
     case 'construct': {
       const c = P.constructs.find((/** @type {any} */ x) => x.id === o.construct) ?? P.constructs[0];
       return {
-        body: `${codeView(ctx, P, c.lines)}${p(c.says)}${kv([[W.construct.becomes, c.becomes.part], ...(c.becomes.step ? /** @type {[string, string][]} */ ([[W.construct.step, c.becomes.step]]) : []), ...howOf(W.how, c.provenance)])}`,
+        body: `${codeView(ctx, P, c.lines, c.file)}${p(c.says ?? T.kinds[c.kind]?.says ?? '')}${kv([[W.construct.becomes, c.becomes.part], ...(c.becomes.step ? /** @type {[string, string][]} */ ([[W.construct.step, c.becomes.step]]) : []), ...howOf(W.how, c.provenance)])}`,
         more: [
           rel('part', W.construct.part, () => ({ body: circuitSvg(ctx, P, last, { sel: c.becomes.part }), more: [] })),
           ...(c.becomes.ptr ? [rel('sej', fill(W.construct.sej, { n: last }), () => ({ body: codeOf(L, pointer(revOf(P, last).sej[c.becomes.step], c.becomes.ptr) ?? null), more: [] }))] : []),
@@ -252,10 +286,13 @@ export function programNode(o, ctx) {
       if (!c) return null;
       const run = ex ? builtAt(P, last).runs[ex.id] : undefined;
       // A call the derivation bound says the dependency and whether the estate declares it yet; one the catalogue was searched for says its candidates.
+      const pin = P.revisions[P.revisions.length - 1].pins?.[c.capability];
+      const group = c.binds ? kv([[W.call.bound, c.capability], [W.call.state, pin != null ? `${W.call.group} · ${fill(W.call.pin, { n: pin })}` : W.call.group]]) : '';
+      const how = [...(c.when ? [p(fill(W.call.when, { when: c.when }), 'ca-quiet')] : []), ...(c.table ? [p(fill(W.call.table, { table: c.table }), 'ca-quiet')] : [])].join('');
       const bound = c.binding ? kv([[W.call.bound, c.binding.dependency], [W.call.state, c.binding.status === 'DECLARE' ? W.call.declare : W.call.declared], ...(c.binding.callee ? /** @type {[string, string][]} */ ([[W.call.callee, c.binding.callee]]) : []), ...howOf(W.how, c.provenance)])
         : `${p(fill(W.call.searched, { words: c.words.join(', ') }))}${ul(c.candidates.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> <span class="ca-quiet">${esc(fill(W.call.match, { n: x.match }))}</span>${x.capability === c.capability ? ` ${icon('check')}` : ''}<br><span>${esc(x.gives)}</span>${x.capability === c.capability || !x.lacks ? '' : `<br><span class="ca-quiet">${esc(x.lacks)}</span>`}`), 'ca-cands')}`;
       return {
-        body: `${codeOf(L, c.code, languageOf(L, P.file.name) ?? valuesOf(L))}${bound}`,
+        body: `${codeOf(L, c.code, languageOf(L, P.file.name) ?? valuesOf(L))}${group}${bound}${how}`,
         more: [
           rel('reads', W.call.reads, () => ({ body: kv([[W.call.gives, c.gives ?? W.call.whole], [W.call.raisesWord, c.raises ? fill(W.call.raises, { path: c.raises.path, unless: c.raises.unless.join(', ') }) : W.call.never]]), more: [] })),
           rel('part', W.call.part, () => ({ body: circuitSvg(ctx, P, last, { sel: `operation:${c.step}` }), more: [] })),
@@ -293,7 +330,10 @@ export function programNode(o, ctx) {
     case 'built': {
       const R = builtAt(P, n), B = W.built, c = R.circuit;
       return {
-        body: `${circuitSvg(ctx, P, n)}${kv([[B.fields, (c.given?.fields ?? []).map((/** @type {any} */ x) => x.name).join(', ') || '—'], [B.steps, c.operations.map((/** @type {any} */ x) => x.name).join(' → ')], [B.providers, (c.providers ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—'], [B.models, R.roles.map((/** @type {any} */ x) => `${x.id} · ${x.selection}`).join(', ') || '—'], [B.outcomes, (c.then?.variants ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—']])}`,
+        body: `${circuitSvg(ctx, P, n)}${kv([...(P.entry.trigger ? /** @type {[string, string][]} */ ([[B.entry, entryOf(ctx, P.entry)]]) : []),
+          ...(P.entry.params?.length ? /** @type {[string, string][]} */ ([[B.takes, P.entry.params.join(', ')]]) : []),
+          ...(P.entry.hands ? /** @type {[string, string][]} */ ([[B.hands, Object.entries(P.entry.hands).map(([k, v]) => fill(B.hand, { param: k, as: v })).join(', ')]]) : []),
+          [B.fields, (c.given?.fields ?? []).map((/** @type {any} */ x) => x.name).join(', ') || '—'], [B.steps, c.operations.map((/** @type {any} */ x) => x.name).join(' → ')], [B.providers, (c.providers ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—'], [B.models, R.roles.map((/** @type {any} */ x) => `${x.id} · ${x.selection}`).join(', ') || '—'], [B.outcomes, (c.then?.variants ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—']])}`,
         more: [
           rel('edits', fill(B.edits, { n: P.built.layout.reduce((/** @type {number} */ a, /** @type {any} */ g) => a + g.edits, 0) }), () => ({ body: ul(P.built.layout.filter((/** @type {any} */ g) => g.edits).map((/** @type {any} */ g) => esc(fill(B.edit, { where: g.where, n: g.edits })))), more: [] })),
           rel('request', B.request, () => ({ body: codeOf(L, P.built.request), more: [] })),
@@ -328,7 +368,7 @@ export function programNode(o, ctx) {
       return {
         body: `${kv([[Lw.run, id || '—'], [Lw.input, { html: inlineOf(L, ex.given) }], [Lw.revision, `r${n}`], [Lw.state, at.ended ? run.outcome?.id ?? '' : at.current ? fill(Lw.at, { step: at.current }) : at.said ? Lw.returning : Lw.running]])}${circuitSvg(ctx, P, n, { lights: at.lights, observed })}${at.ended ? resultCard(P, run, ex) : ''}`,
         more: at.ended
-          ? [rel('result', Lw.result, () => ({ body: codeOf(L, run.result), more: [] })), ...(P.observed ? [rel('code', fill(Lw.code, { runtime }), () => exampleNode(ctx, P, n, ex))] : [])]
+          ? [rel('result', Lw.result, () => ({ body: codeOf(L, run.result), more: [] })), ...(obs ? [rel('code', fill(Lw.code, { runtime }), () => exampleNode(ctx, P, n, ex))] : [])]
           : [],
       };
     }

@@ -224,6 +224,10 @@
        "pattern": "^[a-z][a-z0-9-]*$"
       },
       "description": "sej: the declared operators (operators) that say it."
+     },
+     "never": {
+      "const": true,
+      "description": "The page reads it, and no capability is ever made of it: the clock, a timer (the extract rules)."
      }
     },
     "if": {

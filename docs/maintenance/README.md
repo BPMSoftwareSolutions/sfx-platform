@@ -790,7 +790,8 @@ integration plan, sfx-website commit `f0ba1357`, governs them. They add:
   - A need whose read has not answered is *not read yet*, and counts as not served.
 
   Make it opens the need's editor:
-  - the New command editor, filled from the data with its fixtures;
+  - the New command editor, filled from the data with its fixtures. On the live catalogue each fixture also asks for
+    its expected answer beneath it, and OK waits until every one is a JSON object;
   - the foundation editor;
   - SQL with the store's whole script, which F5 runs as any query.
 
@@ -827,13 +828,16 @@ integration plan, sfx-website commit `f0ba1357`, governs them. They add:
 | A foundation published and activated in the page | Published once the publisher carries foundations | The publisher's contract decides what it takes |
 | An authored capability stored by the simulation | `author-capability` admitted, its answer folded in, and the estate's catalogue read again | Ship nothing synthetic |
 | A command from the `author-declaration` template composed by the page | On the live catalogue, declared through the step form, filled from the template's own steps; the person can change any of it | The publisher takes a command by its steps, or by a target's request and answer |
+| A made command's fixture is its input and the outcome it ends at | On the live catalogue each fixture also takes its expected answer, beneath it, and the command stages only once every one is given | The publisher holds every fixture to the whole answer it declares, as it holds every command's; the answer is the person's word, as Add fixture takes it |
 
-### Open
+### A made command's fixtures
 
-- **A consumer command's fixtures carry no expected answer.** The consumer document gives each fixture its input and
-  the outcome it ends at. The live publisher takes each fixture with its expected answer whole. A consumer command
-  therefore stages, and Publish refuses it with `HOST_CATALOG_FIXTURE_INVALID`. The expected answers are the
-  consumer's, at the beats its fixtures come from; the design does not carry them.
+The design's plan stages a made command with its fixtures, then publishes and activates it as every command is. The
+live publisher holds every fixture to the whole answer it declares. Generation 38's receipt (run `641706ee`) shows
+each fixture's answer and `passed` beside it. A fixture that declares no answer is refused with
+`HOST_CATALOG_FIXTURE_INVALID`. The consumer document gives each fixture its input and the beat it comes from, so the
+answer is the person's word, as Add fixture takes it on the live catalogue. Before `6505b72` a made command staged
+without its answers and Publish refused it.
 
 ### Tests
 
@@ -848,7 +852,9 @@ integration plan, sfx-website commit `f0ba1357`, governs them. They add:
     (`sql/sql-text.js`); an authored capability comes after makes the consumer has;
   - every command the consumer's place sends is one of its command makes;
   - the statuses: with nothing read, on generation 25's catalogue, staged, and as staging answered
-    (`evidence/2026-12-10/api-catalogue-consumers/reads.json.gz`).
+    (`evidence/2026-12-10/api-catalogue-consumers/reads.json.gz`);
+  - on the live catalogue, a command made asks for each fixture's expected answer and stages nothing until each is
+    given; once given, Publish's payload carries each fixture whole, its input and its answer.
 - `api-catalogue/engineering.test.mjs` adds:
   - `read-gcp-sku-prices`'s route, request and answer held to their contracts, with its parameters drawn from the
     bill's prices, and held to the retained route (`evidence/2026-12-10/api-catalogue-estimate/routes.json`,
@@ -886,4 +892,14 @@ request other than a GET. The steps are `evidence/2026-12-10/api-catalogue-consu
 | Errors | only the unpublished reads' 404s | the same |
 
 The frontend deploy of `6d23f30` passed the publication check, then stopped at shell parity on the run-analysis
-recordings. Staging serves `9aa6327` until a deploy passes.
+recordings. The deploy of `4892092` passed, and staging serves it.
+
+At `6505b72` both clients were walked again the same way: `answers-web.json` and `answers-desktop.json`, beside the
+first walk. Uncommitted agent page files from other work were in the tree, so each record marks its commit as
+uncommitted; the catalogue's files were as committed. Nothing was admitted or staged, and neither client sent a request other than a GET.
+
+| What | Web (this checkout's image, `6505b72`) | Desktop (this checkout, `6505b72`) |
+| --- | --- | --- |
+| `author-capability`'s Make it | an expected answer field for each of its 2 fixtures, beneath it; OK disabled | the same |
+| Each answer given as a JSON object | OK enabled, each answer kept as typed; Cancel closes it | the same |
+| Everything else in the first walk | as before | the same |

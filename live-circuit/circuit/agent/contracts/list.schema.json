@@ -114,8 +114,12 @@
        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
       },
       "revision": {
-       "type": "integer",
-       "minimum": 1
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 1,
+       "description": "The revision of the circuit group a line last showed; null while the repository is read and no group has been shown yet."
       }
      }
     }

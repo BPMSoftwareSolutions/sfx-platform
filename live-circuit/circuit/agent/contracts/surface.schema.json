@@ -309,7 +309,14 @@
     "openRun",
     "declaration",
     "members",
-    "nothing"
+    "nothing",
+    "reading",
+    "refused",
+    "openCircuit",
+    "circuitNote",
+    "analysis",
+    "analysisNote",
+    "notYet"
    ],
    "properties": {
     "object": {
@@ -340,6 +347,27 @@
      "$ref": "#/$defs/words"
     },
     "nothing": {
+     "$ref": "#/$defs/words"
+    },
+    "reading": {
+     "$ref": "#/$defs/words"
+    },
+    "refused": {
+     "$ref": "#/$defs/words"
+    },
+    "openCircuit": {
+     "$ref": "#/$defs/words"
+    },
+    "circuitNote": {
+     "$ref": "#/$defs/words"
+    },
+    "analysis": {
+     "$ref": "#/$defs/words"
+    },
+    "analysisNote": {
+     "$ref": "#/$defs/words"
+    },
+    "notYet": {
      "$ref": "#/$defs/words"
     }
    }
@@ -521,7 +549,11 @@
       "state",
       "declared",
       "declare",
-      "callee"
+      "callee",
+      "group",
+      "pin",
+      "when",
+      "table"
      ],
      "properties": {
       "searched": {
@@ -567,6 +599,18 @@
        "$ref": "#/$defs/words"
       },
       "callee": {
+       "$ref": "#/$defs/words"
+      },
+      "group": {
+       "$ref": "#/$defs/words"
+      },
+      "pin": {
+       "$ref": "#/$defs/words"
+      },
+      "when": {
+       "$ref": "#/$defs/words"
+      },
+      "table": {
        "$ref": "#/$defs/words"
       }
      }
@@ -624,7 +668,11 @@
       "edits",
       "edit",
       "request",
-      "result"
+      "result",
+      "entry",
+      "takes",
+      "hands",
+      "hand"
      ],
      "properties": {
       "aria": {
@@ -655,6 +703,18 @@
        "$ref": "#/$defs/words"
       },
       "result": {
+       "$ref": "#/$defs/words"
+      },
+      "entry": {
+       "$ref": "#/$defs/words"
+      },
+      "takes": {
+       "$ref": "#/$defs/words"
+      },
+      "hands": {
+       "$ref": "#/$defs/words"
+      },
+      "hand": {
        "$ref": "#/$defs/words"
       }
      }
