@@ -858,3 +858,32 @@ integration plan, sfx-website commit `f0ba1357`, governs them. They add:
   - every price kept as declared while the price read is not published;
   - `author-capability`'s request held to its template's, and its four answers folded in;
   - a publication with staged foundations, on an active manifest with and without `foundations`.
+- The tests build each generation from the publisher's receipts, as the page does. A receipt does not carry a
+  generation's commands. Read as a list, they threw in `statusOf`, and on staging the catalogue drew nothing. That
+  was found walking the web image, and repaired in `6d23f30`.
+
+### Verification
+
+Both clients ran from this checkout at `6d23f30` against api-staging, signed in with the saved `sfx login` session:
+
+- the web image, on its own gateway at a local origin;
+- the desktop app.
+
+Staging answered generation 38 (50 commands, no `foundations` member). Nothing was admitted, and neither client sent a
+request other than a GET. The steps are `evidence/2026-12-10/api-catalogue-consumers/consumers-web.json` and
+`consumers-desktop.json`.
+
+| What | Web (this checkout's image, `6d23f30`) | Desktop (this checkout, `6d23f30`) |
+| --- | --- | --- |
+| `?consumer=coding-agent` | 13 use cases, none ready; 12 of 38 needs served (10 commands, 2 its own), 26 open | the same |
+| A use case selected | the needs it relies on lit (6 for the first) | the same |
+| An open command need's Make it (`author-capability`) | the New command editor from its template's own steps, its code in colour, OK enabled; Cancel closes it | the same |
+| An open foundation's Make it | the foundation editor, its addition in colour; Cancel closes it | the same |
+| A served need | no Make it | the same |
+| The authored capability | Author it disabled until the makes it comes after are served | the same |
+| Open in the coding agent | `/circuit/agent` | the same |
+| The estimate (`?area=estimate`) | *read-gcp-platform answered OPERATION_NOT_DECLARED. Google Cloud is drawn once it answers.* | the same |
+| Errors | only the unpublished reads' 404s | the same |
+
+The frontend deploy of `6d23f30` passed the publication check, then stopped at shell parity on the run-analysis
+recordings. Staging serves `9aa6327` until a deploy passes.

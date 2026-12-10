@@ -1,59 +1,131 @@
 [
  {
-  "at": "2.2 s",
-  "what": "this checkout's web image at b7d92dca6a6b0567c63150f06725cfe609a789e7 (uncommitted) on its gateway at https://localhost:53760, against https://api-staging.sidefx.io"
+  "at": "2.4 s",
+  "what": "this checkout's web image at 6d23f308649d09c99432f8209b63d7a6948c55d6 (uncommitted) on its gateway at https://localhost:60362, against https://api-staging.sidefx.io"
  },
  {
-  "at": "138.1 s",
+  "at": "68.5 s",
   "what": "address",
   "v": "/circuit/api-catalogue?consumer=coding-agent"
  },
  {
-  "at": "138.1 s",
+  "at": "68.5 s",
   "what": "title",
   "v": "API capability catalogue · API catalogue · SideFX"
  },
  {
-  "at": "138.1 s",
+  "at": "68.5 s",
   "what": "the consumer view: needs by status, use cases, ready, the trail, the lens",
   "v": {
-   "needs": {},
-   "cases": 0,
+   "needs": {
+    "st-served": 10,
+    "st-open": 26,
+    "st-own": 2
+   },
+   "cases": 13,
    "ready": 0,
-   "crumbs": null,
-   "lens": null
+   "crumbs": "CatalogueThe coding agent",
+   "lens": "The coding agent0 of 13 use cases ready · 12 of 38 needs servedUse cases ready0 of 13each one of its scenes, ready when eve…Use cases ready2 to make · Ask a question, get an answer 9 to make · Build a pickup check, and look back while it works 5 to make · Correct a requirement mid-turn 2 to make · Ask why an invocation was blocked 5 to make · The dividend authoring, as one conversation 7 to make ·"
   }
  },
  {
-  "at": "138.2 s",
-  "what": "no open command need drawn"
+  "at": "69.3 s",
+  "what": "selected case:question: needs lit",
+  "v": 6
  },
  {
-  "at": "138.2 s",
-  "what": "no open foundation need drawn"
+  "at": "69.8 s",
+  "what": "need:author-capability (command): Make it",
+  "v": {
+   "enabled": true
+  }
  },
  {
-  "at": "138.2 s",
+  "at": "69.9 s",
+  "what": "need:author-capability: its editor (code blocks, a token's colour against its block's, OK enabled, any alert)",
+  "v": {
+   "editor": "new",
+   "code": 6,
+   "coloured": {
+    "role": "wb-ls-syn-punctuation",
+    "color": "rgb(86, 97, 118)",
+    "base": "rgb(13, 23, 48)"
+   },
+   "ok": true,
+   "alert": null
+  }
+ },
+ {
+  "at": "70.4 s",
+  "what": "need:author-capability: cancelled",
+  "v": {
+   "editor": "closed"
+  }
+ },
+ {
+  "at": "70.9 s",
+  "what": "need:conditional-step (foundation): Make it",
+  "v": {
+   "enabled": true
+  }
+ },
+ {
+  "at": "71.0 s",
+  "what": "need:conditional-step: its editor (code blocks, a token's colour against its block's, OK enabled, any alert)",
+  "v": {
+   "editor": "foundation",
+   "code": 6,
+   "coloured": {
+    "role": "wb-ls-syn-punctuation",
+    "color": "rgb(86, 97, 118)",
+    "base": "rgb(13, 23, 48)"
+   },
+   "ok": true,
+   "alert": null
+  }
+ },
+ {
+  "at": "71.5 s",
+  "what": "need:conditional-step: cancelled",
+  "v": {
+   "editor": "closed"
+  }
+ },
+ {
+  "at": "71.9 s",
+  "what": "need:list-conversations (served): Make it drawn",
+  "v": false
+ },
+ {
+  "at": "72.4 s",
+  "what": "need:sql-database-writer (authored): Author it",
+  "v": {
+   "enabled": false
+  }
+ },
+ {
+  "at": "72.4 s",
   "what": "Open in the coding agent links to",
-  "v": null
+  "v": "/circuit/agent"
  },
  {
-  "at": "192.8 s",
+  "at": "131.9 s",
   "what": "the estimate",
   "v": "m outZoom inFit and followExpandEstimateread-gcp-platform is not published yetNot available yetread-gcp-platform answered OPERATION_NOT_DECLARED. Google Cloud is drawn once it answers.EstimateWhat Google Cloud would cost a month, beside wha"
  },
  {
-  "at": "193.7 s",
+  "at": "132.4 s",
   "what": "requests that are not a GET",
   "v": []
  },
  {
-  "at": "193.7 s",
+  "at": "132.4 s",
   "what": "errors",
   "v": [
-   "console TypeError: Cannot read properties of null (reading 'includes')\n    at https://localhost:53760/circuit/api-catalogue/js/consumer.js:79:58\n    at Array.some (<anonymous>)\n    at statusOf (https://localh",
    "404 /workspace/engineering/gcp/platform",
-   "console Failed to load resource: the server responded with a status of 404 (Not Found)"
+   "console Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "404 /workspace/engineering/infrastructure/configuration",
+   "404 /workspace/engineering/credentials"
   ]
  }
 ]
