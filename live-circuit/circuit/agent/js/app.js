@@ -23,7 +23,8 @@
  *   viewOf(S, W)                    what the screen draws, as data (contracts/view.schema.json)
  *   render(S, W) → { html, wanted } the screen, as markup, and the outputs it needs and the page has not asked for: { as, run }, each a
  *                                   run whose output is a program, a repository reading, a code run or a proposal a line opened or shown
- *                                   names (as: program | repository | code-run | proposal)
+ *                                   names (as: program | repository | code-run | proposal), or the digest of a declaration a line pins,
+ *                                   opened (as: declaration, read with read-declaration)
  *   view(S, W)                      the screen, as markup
  *   listOf(S, W)                    what the shell's list holds: the conversations, the projects with theirs, a conversation's menu and
  *                                   the form that names a new project, each action with the command it sends
@@ -36,12 +37,13 @@
  * Code is drawn in colour (js/syntax.js): a fenced block in a line's words, and everything a line about an attached code file or repository
  * opens onto (js/program.js, js/repo.js, js/group.js, js/reuse.js), which W.cm, Maintenance's engine, draws once the page has loaded it.
  */
-import { wordsOf } from './syntax.js';
+import { wordsOf, codeOf, textOf, valuesOf } from './syntax.js';
 import { esc, icon, fill, guide, said as saidHtml } from './parts.js';
 import { PROGRAM_KINDS, programNode, withProgram } from './program.js';
 import { REPO_KINDS, repoNode, programsAt, programsWait } from './repo.js';
 import { REUSE_KINDS, reuseNode } from './reuse.js';
 import { groupSvg, revisionAt } from './group.js';
+import { inspectionNode } from './inspection.js';
 
 export { esc, icon, fill };
 
@@ -108,7 +110,7 @@ export const programFailed = (S, run, code) => outputFailed(S, run, 'program', c
  */
 export function programOf(body) {
   const out = body && typeof body === 'object' && 'output' in body ? body.output : body;
-  if (out && typeof out === 'object' && out.contractId === 'agent-occurrence.v1') return out.program ?? out.repository ?? out.proposal ?? null;
+  if (out && typeof out === 'object' && out.contractId === 'agent-occurrence.v1') return out.program ?? out.repository ?? out.proposal ?? out.inspection ?? null;
   return out ?? null;
 }
 
@@ -660,9 +662,31 @@ function objectNode(ctx, o) {
 }
 
 /**
+ * The declaration at the revision a line pins, read by its digest with read-declaration once it is opened, and asked for once (in `wanted`):
+ * its revision among its object's, whether the estate's current model selects it, the revision before it, its size, and its document in
+ * colour. Until it is read it says so; the estate holding no generation with that digest says that; a read the catalogue does not publish is
+ * not available yet; any other refusal is said with its code and the way to read it again.
+ * @param {any} S @param {any} W @param {string} digest @param {string} key @param {Wanted[]} wanted
+ */
+function declarationHtml(S, W, digest, key, wanted) {
+  const I = W.surface.inspect, o = S.outputs[digest];
+  if (!o) { if (!wanted.some((x) => x.run === digest)) wanted.push({ as: 'declaration', run: digest }); return saidHtml(I.reading); }
+  if (o.state === 'reading') return saidHtml(I.reading);
+  if (o.state === 'refused') {
+    if (o.code === 'DECLARATION_NOT_FOUND') return `<p class="ca-p ca-quiet">${esc(I.declarationMissing)}</p>`;
+    if (W.commands.absent.includes(o.code)) return `<p class="ca-p ca-quiet">${esc(refusalOf(W, { command: 'read-declaration', state: 'absent', code: o.code }))}</p>`;
+    return `${saidHtml(fill(I.refused, { code: o.code ?? '' }))}<p class="ca-circuit-to">${btn(`reread:${key}`, { reread: digest }, `${icon('refresh', 'wb-i-xs')}<span>${esc(W.surface.circuit.again)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</p>`;
+  }
+  const d = o.doc, L = W.languages.languages;
+  const rows = [[I.kind, d.kind], [I.revision, fill(I.revisionOf, { n: d.revision, of: d.revisions })], [I.selected, d.current ? I.selectedYes : I.selectedNo],
+    [I.before, d.follows ?? I.first], [I.size, fill(I.bytes, { n: d.bytes.toLocaleString('en-US') })]];
+  return `${kv(rows.map(([k, v]) => [String(k), String(v)]))}${d.declaration != null ? codeOf(L, d.declaration) : textOf(L, valuesOf(L), String(d.text ?? ''))}`;
+}
+
+/**
  * What a line opens onto, one level at a time: the object it names by identity, revision and digest, and the run whose evidence it rests
- * on, which opens in Explorer. The declaration at that revision is read by its digest with read-declaration, which the catalogue does not
- * publish yet, and says so when it is opened. A part of an attached code file or a repository opens onto what its runs answered instead.
+ * on, which opens in Explorer. The declaration at that revision is read by its digest with read-declaration, only once it is opened. A part
+ * of an attached code file or a repository opens onto what its runs answered instead.
  * @param {any} S @param {any} W @param {any} t @param {any} e @param {string} key @param {Set<string>} open @param {Wanted[]} wanted
  */
 function insideOf(S, W, t, e, key, open, wanted) {
@@ -670,10 +694,14 @@ function insideOf(S, W, t, e, key, open, wanted) {
   if (node) return drawNode(node, key, open);
   const I = W.surface.inspect, T = W.surface.thread, o = e.object, parts = [];
   if (o) {
+    if (o.inspection) {
+      const detail = inspectionNode(ctxOf(S, W, t, key, wanted), e, conversationHref(S.conv.conversationId));
+      parts.push(drawNode(detail, key, open));
+    }
     parts.push(kv([[I.kind, o.kind], [I.id, o.id], ...(o.revision != null ? [[I.revision, fill(T.revision, { n: o.revision })]] : []), ...(o.digest ? [[I.digest, o.digest]] : [])].map(([k, v]) => [String(k), String(v)])));
     if (o.digest) {
-      const k = `${key}/declaration`, word = o.revision != null ? fill(I.declaration, { n: o.revision }) : I.object;
-      parts.push(disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(word)}</span>`, `<p class="ca-p ca-quiet">${esc(fill(W.surface.page.absent, { command: 'read-declaration', why: '' }).trim())}</p>`, open.has(k), 'ca-rel'));
+      const k = `${key}/declaration`, word = o.revision != null ? fill(I.declaration, { n: o.revision }) : I.object, on = open.has(k);
+      parts.push(disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(word)}</span>`, on ? declarationHtml(S, W, o.digest, k, wanted) : '', on, 'ca-rel'));
     }
   }
   if (e.run) parts.push(runLink(W, e.run));

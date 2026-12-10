@@ -18,6 +18,8 @@
  * and a reload land on it; the one change set is kept in the tab's session storage (sfx.maintenance.changes) until the estate commits it.
  */
 import { mountShell, theme } from '../../shell.js';
+import { navigation } from '../../shell-data.js';
+import { conversationSteps } from '../../agent/js/links.js';
 import { readEventStream } from '../../observe-panel.js';
 import { capabilitiesOf } from '../../experience-timeline.js';
 import { W } from './data.js';
@@ -47,7 +49,8 @@ const P = W.surface.page;
 
 // ------------------------------------------------------------------ the shell, then the page's frame, before any read
 
-const shell = mountShell({ place: 'maintenance', view: VIEWS[location.pathname] ?? 'estate', subject: null, reload: () => location.reload() });
+const returnSteps = conversationSteps(new URLSearchParams(location.search).get('back'), navigation);
+const shell = mountShell({ place: 'maintenance', steps: returnSteps, view: VIEWS[location.pathname] ?? 'estate', subject: null, reload: () => location.reload() });
 const surface = document.createElement('div');
 surface.className = 'wb-surface';
 surface.innerHTML = '<div class="app" aria-busy="true"></div><div class="pop-float" role="tooltip" hidden></div>';
@@ -151,6 +154,7 @@ function addressOf(S) {
   const way = ofCap ? (S.from === 'review' || S.from === 'mcp' ? S.from : 'estate') : S.view;
   const q = new URLSearchParams();
   if (q0.get('run')) q.set('run', /** @type {string} */ (q0.get('run')));
+  if (returnSteps.length) q.set('back', returnSteps[0].href);
   if (ofCap) q.set('open', S.cap);
   if (S.sel && (ofCap || S.view === 'mcp')) q.set('sel', S.sel);
   if (S.view === 'review' && S.check) q.set('check', S.check);

@@ -93,7 +93,9 @@ const answer = let_(
       refusal(400, 'RUN_GRAIN_QUERY_INVALID'),
       when(eq(page('status'), lit('UNHELD')),
         refusal(404, 'RUN_GRAIN_NOT_HELD', { need: page('need') }),
-        obj({ code: lit('RUN_GRAINS_UNAVAILABLE'), message: lit('RUN_GRAINS_UNAVAILABLE') })))),
+        when(eq(page('status'), lit('FAILED')),
+          refusal(422, 'RUN_GRAIN_QUERY_FAILED', { number: page('number'), message: page('message') }),
+          obj({ code: lit('RUN_GRAINS_UNAVAILABLE'), message: lit('RUN_GRAINS_UNAVAILABLE') }))))),
   { page: when(isKind(value, 'string'), lookup({ op: 'try-parse-json', value, stripBom: true }, lit('value')), value) });
 
 const ports = [

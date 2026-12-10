@@ -36,6 +36,7 @@ const OUTPUTS = /** @type {Record<string, { docs: Record<string, any>, contract:
   repository: { docs: evidence.repositories, contract: 'contracts/repository.schema.json' },
   'code-run': { docs: evidence.codeRuns, contract: 'contracts/code-run.schema.json' },
   proposal: { docs: evidence.proposals, contract: 'contracts/proposal.schema.json' },
+  inspection: { docs: evidence.inspections, contract: 'contracts/inspection.schema.json' },
 });
 const bad = /undefined|NaN|\[object /;
 /** The screen's own words, its code blocks left out: a block says what its source says (a program's own `return NaN`). @param {string} html */

@@ -81,7 +81,8 @@ test('the four reads go to their routes on the API host, and nothing else of the
   // A declaration by the digest a line pins: only a SHA-256 digest, as it is written.
   const hex = '0123456789abcdef'.repeat(4);
   assert.equal((await forwarded(`/workspace/declarations/sha256:${hex}`)).to, `/sfx/v1/declarations/sha256:${hex}`);
-  for (const bad of [`sha256:${hex.toUpperCase()}`, hex, `sha256:${hex}0`, `sha256:${hex}?x=1`, 'sha256:..%2F..']) {
+  assert.equal((await forwarded(`/workspace/declarations/sha256:${hex}?x=1`)).to, `/sfx/v1/declarations/sha256:${hex}`, 'nothing else of the query leaves');
+  for (const bad of [`sha256:${hex.toUpperCase()}`, hex, `sha256:${hex}0`, 'sha256:..%2F..']) {
     assert.equal((await forwarded(`/workspace/declarations/${bad}`)).to, null, bad);
   }
 });

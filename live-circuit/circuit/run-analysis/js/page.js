@@ -15,6 +15,8 @@
  * before the shell's; Ctrl+K stays the shell's palette.
  */
 import { mountShell, theme } from '../../shell.js';
+import { navigation } from '../../shell-data.js';
+import { conversationSteps } from '../../agent/js/links.js';
 import { morph } from '../../workbench/js/morph.js';
 import { paced } from '../../workbench/js/reads.js';
 import { problems } from '../../contract-check.js';
@@ -34,7 +36,7 @@ function startOf(q) {
   const doc = q.get('doc');
   if (doc) { try { const t = JSON.parse(doc); if (t && typeof t.kind === 'string') return { tabs: [t] }; } catch { /* an unreadable document opens all history */ } }
   const run = q.get('run'), claim = q.get('claim');
-  if (run && claim) return { tabs: [{ kind: 'run', run }, { kind: 'claim', claim, run }], active: 0 };
+  if (run && claim) return { tabs: [{ kind: 'run', run }, { kind: 'claim', claim, run }], active: conversationSteps(q.get('back'), navigation).length ? 1 : 0 };
   if (run) return { tabs: [{ kind: 'run', run }] };
   if (claim) return { tabs: [{ kind: 'claim', claim }] };
   const pkg = q.get('package');
@@ -62,7 +64,7 @@ const back = here.searchParams.get('back');
 
 // ------------------------------------------------------------------ the shell, then the page's frame, before any read
 
-const shell = mountShell({ place: PLACE, subject: null, reload: () => location.reload() });
+const shell = mountShell({ place: PLACE, steps: conversationSteps(back, navigation), subject: null, reload: () => location.reload() });
 const surface = document.createElement('div');
 surface.className = 'wb-surface ra-surface';
 surface.innerHTML = '<div class="ra-root" aria-busy="true"></div>';

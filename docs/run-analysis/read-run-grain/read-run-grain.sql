@@ -13,6 +13,7 @@
 --   {status: INVALID, code}    a query it cannot read
 --   {status: UNHELD, need}     a grain, or a time field, filter, sort or grouping of it, whose store the identity database does not
 --                              hold yet, and the need that makes it
+--   {status: FAILED, number, message}  the database refused the statement it made (a value its column cannot hold, say), as it said
 SET NOCOUNT ON;
 DECLARE @g nvarchar(max) = N'@@DATA@@';
 DECLARE @nl nchar(1) = NCHAR(10), @nlAnd nvarchar(16) = NCHAR(10) + N'  AND ', @nlOr nvarchar(16) = NCHAR(10) + N'    OR ';
@@ -215,7 +216,7 @@ SELECT path, parent, ord, depth,
 IF EXISTS (SELECT 1 FROM @nodes WHERE kind = N'bad') SET @bad = N'RUN_GRAIN_QUERY_INVALID';
 DECLARE @fn int = 0, @path nvarchar(400), @lv nvarchar(max), @field nvarchar(4000), @op nvarchar(4000), @val nvarchar(max), @vt int,
         @fx nvarchar(max), @fk nvarchar(16), @txt nvarchar(max), @typ nvarchar(32), @lit nvarchar(max), @nulls bit, @k int, @list nvarchar(max);
-DECLARE @vals TABLE(i int PRIMARY KEY, v nvarchar(max), t int);
+DECLARE @vals TABLE(i int PRIMARY KEY, v nvarchar(max), t int, typ nvarchar(32), lit nvarchar(max));
 DECLARE leaf CURSOR LOCAL FAST_FORWARD FOR SELECT path, v FROM @nodes WHERE kind = N'leaf' ORDER BY path;
 OPEN leaf;
 FETCH NEXT FROM leaf INTO @path, @lv;
@@ -232,8 +233,17 @@ BEGIN
   DELETE @vals;
   IF @vt = 4 INSERT @vals(i, v, t) SELECT CONVERT(int, [key]), value, type FROM OPENJSON(@val);
   ELSE IF @vt IS NOT NULL INSERT @vals(i, v, t) VALUES (0, @val, @vt);
-  IF EXISTS (SELECT 1 FROM @vals WHERE t > 3) OR (@fk = N'time' AND EXISTS (SELECT 1 FROM @vals WHERE t NOT IN (0, 1) OR (t = 1 AND TRY_CONVERT(datetimeoffset(7), v, 127) IS NULL)))
-  BEGIN SET @bad = N'RUN_GRAIN_QUERY_INVALID'; BREAK; END;
+  -- Each value is bound as its column's kind holds it: an instant for a time, a number for a number or a span, true or false for a
+  -- bool, and text for the rest (an id compared as text), so no value is one its column cannot hold.
+  UPDATE @vals SET typ = CASE
+      WHEN t = 0 THEN N''
+      WHEN @fk = N'time' THEN CASE WHEN t = 1 AND TRY_CONVERT(datetimeoffset(7), v, 127) IS NOT NULL THEN N'datetimeoffset(7)' END
+      WHEN @fk IN (N'number', N'span') THEN CASE WHEN t = 2 THEN CASE WHEN v LIKE N'%[.eE]%' THEN N'float' ELSE N'bigint' END END
+      WHEN @fk = N'bool' THEN CASE WHEN t = 3 OR (t = 2 AND v IN (N'0', N'1')) THEN N'bit' END
+      WHEN t IN (1, 2) THEN N'nvarchar(max)' END;
+  UPDATE @vals SET lit = CASE WHEN typ IN (N'nvarchar(max)', N'datetimeoffset(7)') THEN N'"' + STRING_ESCAPE(v, 'json') + N'"' ELSE v END;
+  IF @fk = N'id' SET @fx = N'CONVERT(nvarchar(400), ' + @fx + N')';
+  IF @op NOT IN (N'has', N'starts', N'like') AND EXISTS (SELECT 1 FROM @vals WHERE typ IS NULL) BEGIN SET @bad = N'RUN_GRAIN_QUERY_INVALID'; BREAK; END;
   IF @op IN (N'null', N'present') SET @txt = @fx + CASE WHEN @op = N'null' THEN N' IS NULL' ELSE N' IS NOT NULL' END
   ELSE IF @op IN (N'has', N'starts', N'like', N'gte', N'lt')
   BEGIN
@@ -249,20 +259,15 @@ BEGIN
     END
     ELSE
     BEGIN
-      SET @typ = CASE WHEN @fk = N'time' THEN N'datetimeoffset(7)' WHEN @vt = 1 THEN N'nvarchar(max)' WHEN @vt = 3 THEN N'bit'
-                      WHEN @val LIKE N'%[.eE]%' THEN N'float' ELSE N'bigint' END;
-      INSERT @p(name, typ, v) VALUES (N'@f' + CONVERT(nvarchar(12), @fn), @typ, CASE WHEN @vt = 1 THEN N'"' + STRING_ESCAPE(@val, 'json') + N'"' ELSE @val END);
+      IF @vt NOT IN (1, 2) OR @fk = N'bool' BEGIN SET @bad = N'RUN_GRAIN_QUERY_INVALID'; BREAK; END;
+      INSERT @p(name, typ, v) SELECT N'@f' + CONVERT(nvarchar(12), @fn), typ, lit FROM @vals;
       SET @txt = @fx + CASE @op WHEN N'gte' THEN N' >= @f' ELSE N' < @f' END + CONVERT(nvarchar(12), @fn);
     END;
   END
   ELSE IF @op = N'between'
   BEGIN
-    IF @vt <> 4 OR (SELECT COUNT(*) FROM @vals) <> 2 OR EXISTS (SELECT 1 FROM @vals WHERE t NOT IN (1, 2)) BEGIN SET @bad = N'RUN_GRAIN_QUERY_INVALID'; BREAK; END;
-    INSERT @p(name, typ, v)
-    SELECT N'@f' + CONVERT(nvarchar(12), @fn + 1 + i),
-           CASE WHEN @fk = N'time' THEN N'datetimeoffset(7)' WHEN t = 1 THEN N'nvarchar(max)' WHEN v LIKE N'%[.eE]%' THEN N'float' ELSE N'bigint' END,
-           CASE WHEN t = 1 THEN N'"' + STRING_ESCAPE(v, 'json') + N'"' ELSE v END
-      FROM @vals;
+    IF @vt <> 4 OR (SELECT COUNT(*) FROM @vals) <> 2 OR EXISTS (SELECT 1 FROM @vals WHERE t NOT IN (1, 2)) OR @fk = N'bool' BEGIN SET @bad = N'RUN_GRAIN_QUERY_INVALID'; BREAK; END;
+    INSERT @p(name, typ, v) SELECT N'@f' + CONVERT(nvarchar(12), @fn + 1 + i), typ, lit FROM @vals;
     SET @txt = @fx + N' >= @f' + CONVERT(nvarchar(12), @fn + 1) + N' AND ' + @fx + N' < @f' + CONVERT(nvarchar(12), @fn + 2);
     SET @fn += 2;
   END
@@ -271,11 +276,7 @@ BEGIN
     IF @vt IS NULL BEGIN SET @bad = N'RUN_GRAIN_QUERY_INVALID'; BREAK; END;
     SET @nulls = CASE WHEN EXISTS (SELECT 1 FROM @vals WHERE t = 0) THEN 1 ELSE 0 END;
     SELECT @k = COUNT(*) FROM @vals WHERE t <> 0;
-    INSERT @p(name, typ, v)
-    SELECT N'@f' + CONVERT(nvarchar(12), @fn + ROW_NUMBER() OVER (ORDER BY i)),
-           CASE WHEN @fk = N'time' THEN N'datetimeoffset(7)' WHEN t = 1 THEN N'nvarchar(max)' WHEN t = 3 THEN N'bit' WHEN v LIKE N'%[.eE]%' THEN N'float' ELSE N'bigint' END,
-           CASE WHEN t = 1 THEN N'"' + STRING_ESCAPE(v, 'json') + N'"' ELSE v END
-      FROM @vals WHERE t <> 0;
+    INSERT @p(name, typ, v) SELECT N'@f' + CONVERT(nvarchar(12), @fn + ROW_NUMBER() OVER (ORDER BY i)), typ, lit FROM @vals WHERE t <> 0;
     SET @list = (SELECT STRING_AGG(CAST(N'@f' + CONVERT(nvarchar(12), @fn + i) AS nvarchar(max)), N', ') WITHIN GROUP (ORDER BY i)
                                      FROM (SELECT ROW_NUMBER() OVER (ORDER BY i) AS i FROM @vals WHERE t <> 0) AS z);
     SET @fn += @k;
@@ -304,7 +305,7 @@ BEGIN
    WHERE x.depth = @depth AND x.kind IN (N'any', N'all', N'none');
   SET @depth -= 1;
 END;
-INSERT @w(txt) SELECT txt FROM @nodes WHERE depth = 0 ORDER BY ord;
+IF @bad IS NULL AND @unheld IS NULL INSERT @w(txt) SELECT txt FROM @nodes WHERE depth = 0 ORDER BY ord;
 
 -- The order: the query's sort, or the newest first, and the unique key after it in the first key's direction.
 DECLARE @k2 TABLE(n int PRIMARY KEY, field nvarchar(64), dir nvarchar(4), expr nvarchar(max), kind nvarchar(16), nullable bit);
@@ -337,15 +338,18 @@ BEGIN
     FROM @k2 AS k LEFT JOIN OPENJSON(@after) AS a ON a.[key] = k.field COLLATE Latin1_General_BIN2;
   IF EXISTS (SELECT 1 FROM @k2 AS k WHERE NOT EXISTS (SELECT 1 FROM OPENJSON(@after) AS a WHERE a.[key] = k.field COLLATE Latin1_General_BIN2 AND a.type IN (0, 1, 2, 3)))
      OR EXISTS (SELECT 1 FROM @k2 AS k JOIN OPENJSON(@after) AS a ON a.[key] = k.field COLLATE Latin1_General_BIN2
-                 WHERE k.kind = N'time' AND a.type = 1 AND TRY_CONVERT(datetimeoffset(7), a.value, 127) IS NULL)
+                 WHERE a.type <> 0 AND NOT (CASE WHEN k.kind = N'time' THEN CASE WHEN a.type = 1 AND TRY_CONVERT(datetimeoffset(7), a.value, 127) IS NOT NULL THEN 1 END
+                                                 WHEN k.kind IN (N'number', N'span') THEN CASE WHEN a.type = 2 THEN 1 END
+                                                 WHEN k.kind = N'bool' THEN CASE WHEN a.type = 3 OR (a.type = 2 AND a.value IN (N'0', N'1')) THEN 1 END
+                                                 WHEN a.type IN (1, 2) THEN 1 END = 1))
     SET @bad = N'RUN_GRAIN_QUERY_INVALID'
   ELSE
   BEGIN
     INSERT @p(name, typ, v)
     SELECT x.pname,
-           CASE WHEN k.kind = N'time' THEN N'datetimeoffset(7)' WHEN a.type = 1 THEN N'nvarchar(max)' WHEN a.type = 3 THEN N'bit'
-                WHEN a.value LIKE N'%[.eE]%' THEN N'float' ELSE N'bigint' END,
-           CASE WHEN a.type = 1 THEN N'"' + STRING_ESCAPE(a.value, 'json') + N'"' ELSE a.value END
+           CASE WHEN k.kind = N'time' THEN N'datetimeoffset(7)' WHEN k.kind = N'bool' THEN N'bit'
+                WHEN k.kind IN (N'number', N'span') THEN CASE WHEN a.value LIKE N'%[.eE]%' THEN N'float' ELSE N'bigint' END ELSE N'nvarchar(max)' END,
+           CASE WHEN k.kind IN (N'number', N'span', N'bool') THEN a.value ELSE N'"' + STRING_ESCAPE(a.value, 'json') + N'"' END
       FROM @ak AS x JOIN @k2 AS k ON k.n = x.n JOIN OPENJSON(@after) AS a ON a.[key] = k.field COLLATE Latin1_General_BIN2
      WHERE a.type <> 0;
     SET @afterX = (SELECT N'(' + STRING_AGG(CAST(N'(' + d.txt + N')' AS nvarchar(max)), @nlOr) WITHIN GROUP (ORDER BY d.n) + N')'
@@ -447,6 +451,7 @@ DECLARE @rows nvarchar(max), @cont nvarchar(max), @loaded bigint, @matched bigin
 DECLARE @d1 date = CAST(@at AT TIME ZONE @tz AS date);
 DECLARE @d0 date = CASE WHEN @chart IS NULL THEN @d1 ELSE DATEADD(DAY, 1 - @chart, @d1) END;
 DECLARE @smaxI int = COALESCE(TRY_CONVERT(int, @sMax), 0);
+BEGIN TRY
 EXEC sys.sp_executesql @x,
   N'@x_pj nvarchar(max), @x_zone nvarchar(128), @x_d0 date, @x_d1 date, @x_s1 nvarchar(max), @x_s2 nvarchar(max), @x_smax int,
     @x_rows nvarchar(max) OUTPUT, @x_cont nvarchar(max) OUTPUT, @x_loaded bigint OUTPUT, @x_matched bigint OUTPUT, @x_after bigint OUTPUT,
@@ -456,6 +461,11 @@ EXEC sys.sp_executesql @x,
   @x_rows = @rows OUTPUT, @x_cont = @cont OUTPUT, @x_loaded = @loaded OUTPUT, @x_matched = @matched OUTPUT, @x_after = @afterN OUTPUT,
   @x_distinct = @distinct OUTPUT, @x_groups = @groups OUTPUT, @x_days = @days OUTPUT, @x_sv = @sv OUTPUT,
   @x_sstarts = @sstarts OUTPUT, @x_shas = @shas OUTPUT, @x_smore = @smore OUTPUT;
+END TRY
+BEGIN CATCH
+  SELECT CONCAT(N'{"status":"FAILED","number":', ERROR_NUMBER(), N',"message":"', STRING_ESCAPE(ERROR_MESSAGE(), 'json'), N'"}') AS value;
+  RETURN;
+END CATCH;
 
 -- The answer: where the page starts in the population, and a continuation only where rows remain after it.
 DECLARE @start bigint = @matched - @afterN;

@@ -168,7 +168,10 @@ let cm = null;
 /** @type {Promise<any> | null} */
 let programEngine = null;
 /** The contract each output is held to, by what it is. @type {Record<string, string>} */
-const OUTPUT = { program: 'contracts/program.schema.json', repository: 'contracts/repository.schema.json', 'code-run': 'contracts/code-run.schema.json', proposal: 'contracts/proposal.schema.json' };
+const OUTPUT = { program: 'contracts/program.schema.json', repository: 'contracts/repository.schema.json', 'code-run': 'contracts/code-run.schema.json', proposal: 'contracts/proposal.schema.json',
+  inspection: 'contracts/inspection.schema.json', declaration: 'contracts/declaration.schema.json' };
+/** Where each output is read: a run's output by the run, a declaration by the digest a line pins (read-declaration), as it is written. */
+const OUTPUT_PATH = (/** @type {string} */ as, /** @type {string} */ key) => (as === 'declaration' ? `/workspace/declarations/${key}` : `/workspace/runs/${encodeURIComponent(key)}/output`);
 /** The outputs waiting to be read, in the order they were wanted, and how many are being read: two at a time, as Maintenance reads circuits. */
 const outputQueue = /** @type {{ as: string, run: string }[]} */ ([]);
 let reading = 0;
@@ -187,8 +190,8 @@ function nextOutput() {
   }
 }
 /**
- * An output, read from the run a line's object names and held to the contract of what it is; Maintenance's engine is loaded beside the first
- * program. A read only: it admits nothing. @param {string} as @param {string} run
+ * An output, read from the run a line's object names, or a declaration by the digest a line pins, and held to the contract of what it is;
+ * Maintenance's engine is loaded beside the first program. A read only: it admits nothing. @param {string} as @param {string} run
  */
 async function readOutput(as, run) {
   if (as === 'program') {
@@ -197,12 +200,12 @@ async function readOutput(as, run) {
       .then(([p, l, d, li, data, emblems]) => p.engineOf(data.W, { layoutCircuit: l.layoutCircuit, drawCircuit: d.drawCircuit, glyph: d.glyph, cut: d.cut, routeOf: li.routeOf, lightsOf: li.lightsOf, emblems }));
   }
   const [engineLoaded, r] = await Promise.all([as === 'program' ? /** @type {Promise<any>} */ (programEngine).catch(() => null) : Promise.resolve(cm),
-    call(`/workspace/runs/${encodeURIComponent(run)}/output`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }))]);
+    call(OUTPUT_PATH(as, run)).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }))]);
   if (S.outputs[run]?.state !== 'reading') return;
   if (as === 'program' && !engineLoaded) { programEngine = null; S = outputFailed(S, run, as, 'ENGINE_UNAVAILABLE'); return draw(); }
   if (engineLoaded) cm = engineLoaded;
   if (r.status !== 200) { S = outputFailed(S, run, as, failureOf(r).code); return draw(); }
-  const doc = programOf(r.body);
+  const doc = as === 'declaration' ? r.body : programOf(r.body);
   const h = held(OUTPUT[as], doc);
   S = h.ok ? outputRead(S, run, as, doc) : outputFailed(S, run, as, h.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT');
   draw();

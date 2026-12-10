@@ -308,6 +308,15 @@
     "run",
     "openRun",
     "declaration",
+    "revisionOf",
+    "selected",
+    "selectedYes",
+    "selectedNo",
+    "before",
+    "first",
+    "size",
+    "bytes",
+    "declarationMissing",
     "missingRevision",
     "missingPin",
     "members",
@@ -317,6 +326,9 @@
     "openCircuit",
     "circuitNote",
     "analysis",
+    "analysisPlace",
+    "maintenancePlace",
+    "mismatch",
     "analysisNote",
     "notYet"
    ],
@@ -347,6 +359,35 @@
     "declaration": {
      "$ref": "#/$defs/words"
     },
+    "revisionOf": {
+     "$ref": "#/$defs/words",
+     "description": "A declaration's revision among its object's, as read-declaration answers it: {n} and {of}."
+    },
+    "selected": {
+     "$ref": "#/$defs/words"
+    },
+    "selectedYes": {
+     "$ref": "#/$defs/words"
+    },
+    "selectedNo": {
+     "$ref": "#/$defs/words"
+    },
+    "before": {
+     "$ref": "#/$defs/words"
+    },
+    "first": {
+     "$ref": "#/$defs/words"
+    },
+    "size": {
+     "$ref": "#/$defs/words"
+    },
+    "bytes": {
+     "$ref": "#/$defs/words"
+    },
+    "declarationMissing": {
+     "$ref": "#/$defs/words",
+     "description": "read-declaration answered that the estate holds no generation with the digest the line pins (DECLARATION_NOT_FOUND)."
+    },
     "members": {
      "$ref": "#/$defs/words"
     },
@@ -368,6 +409,9 @@
     "analysis": {
      "$ref": "#/$defs/words"
     },
+    "analysisPlace": { "$ref": "#/$defs/words" },
+    "maintenancePlace": { "$ref": "#/$defs/words" },
+    "mismatch": { "$ref": "#/$defs/words" },
     "analysisNote": {
      "$ref": "#/$defs/words"
     },

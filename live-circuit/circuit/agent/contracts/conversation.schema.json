@@ -97,6 +97,11 @@
      "pattern": "^[a-z][a-z-]*$",
      "maxLength": 60
     },
+    "inspection": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_.:-]{1,160}$",
+     "description": "The entry in this line's run output (agent-inspection.v1). The entry must match this object's kind, identity, revision and digest."
+    },
     "program": {
      "$ref": "#/$defs/run",
      "description": "For a part of a program: the run whose output is the program (contracts/program.schema.json)."
