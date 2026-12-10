@@ -264,8 +264,10 @@ As each one is served, this request records it, and its scene's live check is ru
 - It was published as generation 43@93a7a5d4 (activated in run 8bafbb20).
 - It was revised as 45@0a85582a (run a7f03bd5) to read the page on its keys first. Before that, reading every run met
   the reader's 30 s limit.
+- It was revised as 50@737fb977 (run 653d6e8e) to ask the database for little memory. Under load, a statement waited
+  for its memory before it ran. Calls now answer in 3–4 s, of which their statement is about 0.3 s.
 - Run analysis's Explorer on staging lists the identity database's runs in both apps: 78,050 runs, the first 50 rows
-  after 16–18 s while another publication was running.
+  after 16–18 s while another publication was running. Its calls view lists 64,636 calls in both apps.
 - Requests, attempts, claims and events are answered as not held yet: N-01, N-02, N-06 and N-07, and `trace-events`.
 
 The other needs are not served yet.

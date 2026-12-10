@@ -109,19 +109,25 @@ Its route is `GET /sfx/v1/run-grains/{grain}?query=<query>`, given the caller, t
 
 - It was published as generation 43@93a7a5d4 (activated in run 8bafbb20).
 - It was revised as 45@0a85582a (run a7f03bd5) to read the page on its keys first.
+- It was revised as 50@737fb977 (run 653d6e8e) to ask for little memory. Generation 48 had carried most of that revision
+  already: another session published it from this checkout while it was being written.
 - Explorer lists the identity database's runs in the web app (release 60023fb) and in the desktop from the same commit:
-  78,050 runs, the first 50 rows after 16–18 s.
-- Reads on 45, the first 50 rows each, while other sessions were publishing:
+  78,050 runs, the first 50 rows after 16–18 s. On 50, its calls view lists 64,636 calls in both apps (web release
+  b3e4af1).
+- **Where a read's time goes.** The answer's `at` is the database's clock when the statement starts. Read against the
+  caller's clock, it splits a read into the wait before the statement (the API host's queue) and the statement itself.
+  The database's clock ran about 1.6 s ahead. The 30 s limit is the statement's alone: a 29.4 s read answered.
+- Reads of the first 50 rows each, while other sessions were publishing and replaying runs:
 
-  | Read | Matched | Time |
-  |---|---|---|
-  | Every run, with the chart's days | 78,048 | 6.3–8.3 s |
-  | Mine | 77,451 | 12.6 s |
-  | Calls | 62,282 | 8.6–23.1 s |
-  | Sessions | 909 | 9.0–21.6 s |
+  | Read | Matched | On 45 | On 48 | On 50 | In its statement on 50 |
+  |---|---|---|---|---|---|
+  | Calls | 64,636 | 8.6–23.1 s | 6.5–29.4 s | 3.1–3.6 s | about 0.3 s |
+  | Every run, with the chart's days | 78,157 | 6.3–8.3 s | 4.4–12.7 s | 8.5 s | about 5 s, the first read |
+  | Sessions | 915 | 9.0–21.6 s | 5.8–13.9 s | 3.0–4.6 s | about 0.1 s |
 
-  Sessions took 2.2 s on 43 when the host was quiet, so most of the spread is load. Calls come close to the 30 s limit
-  under load: they are the next to measure.
+  On 48, calls spent 0.3–10 s in their statement and the rest in the queue. The first calls read on 50 took 21.7 s,
+  about 17 s of it in the statement: the new statement compiled, and the calls were read cold. Every read after it took
+  under 4 s.
 
 - **Its source** is [`read-run-grain/read-run-grain.sql`](read-run-grain/read-run-grain.sql) and
   [`read-run-grain/form.mjs`](read-run-grain/form.mjs), which writes the New command form.
@@ -199,4 +205,17 @@ Injected text stayed a value. The packed statement, as declared, gave the same a
 | Sorted by evidence | 4.5 s | 5.4 s |
 
 The last two still read the chunks of every run, because each run's state or evidence is read before it is kept.
+
+**Memory**, measured the same way with 62,000 calls over 8,860 runs added. Each figure is a statement's requested
+memory grant, from its actual plan:
+
+| Statement | On 45 | On 50 |
+|---|---|---|
+| The grain's columns, parsed on every read | 14,816 KB | under 2 MB |
+| Calls: the page's keys | 24,576 KB | under 2 MB |
+| Runs: the page's keys | 16,120 KB | 8,456 KB |
+| The chart's days | 7,736 KB | under 2 MB |
+
+Two remain. The runs page's keys are kept by a sort that the database sizes by every run it reads. A filter on state
+counts by hash-joining each run's completion (29,528 KB). On LocalDB that grant once waited 215 s before it ran.
 
