@@ -1,5 +1,6 @@
 // GET only. Times from a replay and historical event timestamps have different origins.
 // node tools/live-circuit/replay-run-circuits.mjs RUN [--kept] [--log isolated.tsv web|desktop]
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
@@ -30,16 +31,20 @@ if (args.includes('--kept')) {
   };
 }
 const shared = declarationReads(), recorded = new Map(), paths = new Set();
-async function pass(warm) {
+async function pass(warm, project = args.includes('--project')) {
   const cache = circuitCache(), start = performance.now(), chips = new Map();
-  let reads = 0;
+  let reads = 0, bytes = 0;
+  const routes = {};
   const read = paced(async path => {
+    const kind = path.split('?')[0].split('/').at(-1);
+    routes[kind] = (routes[kind] ?? 0) + 1;
     const body = await get(path);
+    if (path.startsWith('/workspace/circuit')) bytes += Buffer.byteLength(JSON.stringify(body));
     if (!warm && path.startsWith('/workspace/runs/')) recorded.set(path, body);
     if (path.startsWith('/workspace/circuits/')) { reads++; paths.add(path.slice('/workspace'.length)); }
     return body;
   });
-  const result = await runCircuits(read, run, W, { shared, cache, drawn(d) {
+  const result = await runCircuits(read, run, W, { shared: project || !args.includes('--project') ? shared : null, cache, project, drawn(d) {
     const ms = Math.round(performance.now() - start);
     for (const name of d.reached) {
       if (!chips.has(name)) chips.set(name, { name, layoutMs: null, wordsMs: null });
@@ -50,7 +55,7 @@ async function pass(warm) {
     }
   } });
   if (result.unread.length || Object.keys(result.refused).length) process.exitCode = 1;
-  return { reads, elapsedMs: Math.round(performance.now() - start), chips: [...chips.values()], refused: result.refused };
+  return { reads, routes, bytes, svgDigest: createHash('sha256').update(result.svg).digest('hex'), elapsedMs: Math.round(performance.now() - start), chips: [...chips.values()], refused: result.refused };
 }
 const cold = await pass(false), warm = await pass(true);
 // Match the actual execution roots. A wrapper graph may precede the first visible capability.
@@ -62,6 +67,11 @@ const reached = Object.fromEntries(capabilitiesOf(built).map(({ capability, root
   return [capability, event?.at ?? null];
 }));
 const report = { run, source: args.includes('--kept') ? 'retained files' : 'API', reached, cold, warm };
+if (args.includes('--compare')) {
+  report.original = await pass(true, false);
+  report.sameDrawing = report.original.svgDigest === cold.svgDigest && cold.svgDigest === warm.svgDigest;
+  if (!report.sameDrawing || !cold.routes.drawing || cold.routes.scenario || cold.routes.details) process.exitCode = 1;
+}
 if (log >= 0) {
   // Never attribute a shared window to a run automatically. Require one successful answer per expected path.
   const [header, ...rows] = (await readFile(args[log + 1], 'utf8')).trim().split(/\r?\n/);

@@ -23,9 +23,46 @@ import { runRead, circuitRead } from './reads.js';
 import { capabilitiesOf, recordsOf, timelineOf } from '../../experience-timeline.js';
 import { inlineGraph, graphsRead } from '../../observe-panel.js';
 import { circuitOf } from './circuit-of.js';
+import { executionGraph } from '../../nested-execution.js';
 import { ranScenarios } from '../../experience-derive.js';
 import { runOf, resultOf } from './run-of.js';
 import { drawEstate } from './estate.js';
+
+/** @param {(path:string)=>Promise<any>} read @param {any} selection @param {any} run @param {string} stamp */
+function projectionReader(read, selection, run, stamp) {
+  const { capability, namespace, scenario, roots } = selection;
+  const addresses = [...new Set(roots.flatMap((/** @type {string} */ root) =>
+    (executionGraph(run, capability, root)?.cells ?? []).filter((/** @type {any} */ c) => c.altitude === 'scenario')
+      .map((/** @type {any} */ c) => c.semanticAddress).filter(Boolean)))];
+  const base = '/workspace/circuits/' + encodeURIComponent(capability);
+  const query = new URLSearchParams({ ...(namespace && { namespaceId: namespace }), ...(scenario && { scenarioId: scenario }),
+    addresses: JSON.stringify(addresses) });
+  /** @type {Promise<any> | undefined} */
+  let bundle;
+  const checked = (/** @type {any} */ answer) => {
+    if (answer.stamp !== stamp) throw Object.assign(new Error('CIRCUIT_PROJECTION_CHANGED'), { status: 409 });
+    return answer;
+  };
+  return async (/** @type {string} */ path) => {
+    if (query.get('addresses').length > 4000) return read(path);
+    try {
+      if (path.includes('/details')) {
+        const drawing = await bundle;
+        if (drawing?.details) return drawing.details;
+        const ns = drawing?.scenarios[0].namespaceId ?? namespace;
+        return checked(await read(base + '/kept-details' + (ns ? '?' + new URLSearchParams({ namespaceId: ns }) : ''))).details;
+      }
+      const drawing = await (bundle ??= read(base + '/drawing?' + query).then(checked));
+      const id = new URL(path, 'https://workspace.invalid').searchParams.get('scenarioId');
+      const deck = id ? drawing.scenarios.find((/** @type {any} */ d) => d.scenarioId === id) : drawing.scenarios[0];
+      if (!deck) throw new Error('CIRCUIT_SCENARIO_MISSING');
+      return deck;
+    } catch (error) {
+      if ([404, 501].includes(/** @type {any} */ (error).status)) return read(path);
+      throw error;
+    }
+  };
+}
 
 /** The circuit a capability whose reads were refused draws: empty, every check held back (as Maintenance's page draws one). @param {string} id @param {string} namespace */
 const unreadOf = (id, namespace) => ({
@@ -39,7 +76,7 @@ const unreadOf = (id, namespace) => ({
 
 /** What one run's drawings share: each circuit read (a promise, then the circuit), each graph read. */
 export const circuitCache = () => ({
-  refresh: () => {}, timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), pending: new Set(), refused: new Map(), selections: new Map(), bodies: new Map(),
+  version: /** @type {Promise<string | null> | null} */ (null), refresh: () => {}, timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), pending: new Set(), refused: new Map(), selections: new Map(), bodies: new Map(),
   asked: /** @type {Map<string, Promise<void>>} */ (new Map()), circuits: /** @type {Record<string, any>} */ ({}),
   unread: /** @type {string[]} */ ([]), graphs: /** @type {Map<string, any>} */ (new Map()), graphAsked: /** @type {Set<string>} */ (new Set()) });
 
@@ -63,9 +100,9 @@ async function liveRead(read, runId, events, cache, working) {
 
 /**
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any} W
- * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean }} [o]
+ * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean }} [o]
  */
-export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, wait = true } = {}) {
+export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, wait = true } = {}) {
   const r = events ? await liveRead(read, runId, events, cache, working) : await runRead(read, runId);
   const built = /** @type {any} */ (r.built);
   if (!built || built.refused) {
@@ -80,6 +117,9 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   const T = built.timeline, seen = new Set();
   const reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
   if (!reached.length) { if (events) return null; throw Object.assign(new Error(`run ${runId.slice(0, 8)} reached no capability`), { status: 422 }); }
+  // One version check covers every chip in this turn. An older catalogue still serves the original reads.
+  const stamp = project ? await (cache.version ??= read('/workspace/circuit-drawing-version')
+    .then(v => v.stamp, error => { if ([404, 501].includes(error.status)) return null; throw error; })) : null;
   const run = runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') });
   // The run lit by every circuit read so far; a chip whose circuit is still being read says it is not read yet.
   const draw = () => {
@@ -107,6 +147,7 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
     const id = c.capability;
     const versions = new Set(c.roots.map((/** @type {string} */ root) => digests.get(root)).filter(Boolean));
     const digest = versions.size === 1 ? [...versions][0] ?? '' : '';
+    const identity = digest && stamp ? stamp + ':' + digest : digest;
     const previous = cache.selections.get(id);
     const signature = (/** @type {any} */ entry) => JSON.stringify([c.namespace, c.scenario, digest,
       entry ? ranScenarios(built.run, id, c.roots, entry) : c.roots]);
@@ -118,20 +159,23 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
     const load = (path, ask) => {
       const key = JSON.stringify([digest, path]);
       if (!cache.bodies.has(key)) {
-        const answer = shared ? shared.get(path, digest, ask) : ask(path);
+        const answer = shared ? shared.get(path, identity, ask) : ask(path);
         cache.bodies.set(key, answer);
         answer.catch(() => cache.bodies.delete(key));
       }
       return cache.bodies.get(key);
     };
+    // Feed the existing document builder individual selections. This keeps scenario ordering,
+    // layout-before-words and cross-turn reuse identical under either catalogue.
+    const projected = stamp ? projectionReader(read, c, built.run, stamp) : null;
     const get = Object.assign(async (/** @type {string} */ path) => {
-      const body = await load(path, read);
+      const body = await load(path, projected ?? read);
       if (!selection.entry && path.includes('/scenario')) {
         selection.entry = body;
         selection.key = signature(body);
       }
       return body;
-    }, { executed: (/** @type {string} */ path) => load(path, /** @type {any} */ (read).executed ?? read) });
+    }, { executed: (/** @type {string} */ path) => load(path, projected ?? /** @type {any} */ (read).executed ?? read) });
     const update = (/** @type {any} */ doc, /** @type {any} */ state) => {
       if (!current()) return;
       cache.circuits[id] = circuitOf(doc, { catalogue, emblems, checks: W['review-checks'] });

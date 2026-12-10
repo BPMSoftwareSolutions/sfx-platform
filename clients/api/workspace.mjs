@@ -84,6 +84,33 @@ async function details(params, get, at = id => `/circuits/${id}/details`) {
 }
 
 const pageRefusals = { NOT_FOUND: ['PAGE_NOT_FOUND', 404], NOT_DECLARED: ['PAGE_NOT_DECLARED', 404], SNAPSHOT_CHANGED: ['PAGE_SNAPSHOT_CHANGED', 409] };
+async function projection(kind, params, get) {
+  const version = kind === 'version';
+  const { capabilityId, ...query } = selected(params, ['capabilityId','namespaceId','scenarioId','addresses'], { addresses: 4000 });
+  if (!version && !capabilityId) throw new CircuitReadError('CAPABILITY_REQUIRED', 400);
+  const path = version ? '/circuit-drawing-version' : '/circuits/' + encodeURIComponent(capabilityId) + '/' + kind;
+  const body = await declared(path, version ? {} : query, get);
+  const id = version ? 'read-circuit-drawing-version' : kind === 'drawing' ? 'read-circuit-drawing' : 'read-kept-circuit-details';
+  const invalid = () => { throw new CircuitReadError('CIRCUIT_PROJECTION_CONTRACT_MISMATCH'); };
+  if (body.contractId !== id + '-result.v1' || !/^[a-f0-9]{64}$/.test(body.stamp) || body.estateModelPk == null) invalid();
+  if (version) return body;
+  const ns = query.namespaceId ?? body.scenarios?.[0]?.namespaceId ?? body.details?.namespaceId;
+  const matches = part => part?.capabilityId === capabilityId && part.namespaceId === ns;
+  if (kind === 'drawing') {
+    if (!Array.isArray(body.scenarios) || !body.scenarios.length ||
+        query.scenarioId && body.scenarios[0].scenarioId !== query.scenarioId) invalid();
+    for (const deck of body.scenarios) if (!matches(deck) || !deck.scenarioId || !deck.snapshotDigest ||
+      !deck.presentationDigest || !Array.isArray(deck.observationMap?.boundaries) ||
+      !Array.isArray(deck.nodes) || !Array.isArray(deck.slides)) invalid();
+  }
+  const d = body.details;
+  if (kind === 'kept-details' || d != null) {
+    if (!matches(d) || d.status !== 'READ' || d.estateModelPk !== body.estateModelPk ||
+        d.capabilityVersionPk == null || !d.readingDefinitionSha256 || !Array.isArray(d.sets?.capability_summary)) invalid();
+  }
+  return body;
+}
+
 async function page(params, get) {
   const payload = selected(params, ['path', 'expectedPageDigest', 'revision'], {}, key => key === 'path' ? 'PAGE_REQUIRED' : 'INVALID_CIRCUIT_SELECTION');
   if (!payload.path) throw new CircuitReadError('PAGE_REQUIRED', 400);
@@ -119,6 +146,7 @@ const ontologyDeclaration = (params, get) => details(params, get, id => `/ontolo
 
 function workspaceRead(path, params) {
   if (path === '/workspace/circuits') return catalog;
+  if (path === '/workspace/circuit-drawing-version') return (params, get) => projection('version', params, get);
   if (path === '/workspace/ontology/declarations') return ontologyDeclarations;
   const declaration = /^\/workspace\/ontology\/declarations\/([^/]+)$/.exec(path);
   if (declaration) {
@@ -126,9 +154,10 @@ function workspaceRead(path, params) {
     return ontologyDeclaration;
   }
   if (path === '/workspace/pages') return page;
-  const circuit = /^\/workspace\/circuits\/([^/]+)\/(details|scenario)$/.exec(path);
+  const circuit = /^\/workspace\/circuits\/([^/]+)\/(details|scenario|drawing|kept-details)$/.exec(path);
   if (circuit) {
     params.set('capabilityId', decodeURIComponent(circuit[1]));
+    if (['drawing','kept-details'].includes(circuit[2])) return (params, get) => projection(circuit[2], params, get);
     return circuit[2] === 'details' ? details : scenario;
   }
   const selected = /^\/workspace\/crosswalks\/([^/]+)$/.exec(path);

@@ -279,17 +279,17 @@ async function readCircuits(run) {
         const now = String(L.events.length);
         if (now === shown) continue;
         shown = now;
-        await e.runCircuits(read, run, e.W, { shared: e.shared, emblems: e.emblems, drawn, events: L.events.slice(), cache, wait: false });
+        await e.runCircuits(read, run, e.W, { project: true, shared: e.shared, emblems: e.emblems, drawn, events: L.events.slice(), cache, wait: false });
       }
       return;
     }
     // A run whose stream was followed to its exit is whole as the stream sent it: drawn from those events, every circuit read once.
-    if (L?.whole) { await e.runCircuits(read, run, e.W, { shared: e.shared, emblems: e.emblems, drawn, events: L.events, working: false, cache }); return; }
+    if (L?.whole) { await e.runCircuits(read, run, e.W, { project: true, shared: e.shared, emblems: e.emblems, drawn, events: L.events, working: false, cache }); return; }
     // A read that did not finish (the host answered nothing, or the app's server could not reach it) is read once more before it is said.
-    await e.runCircuits(read, run, e.W, { shared: e.shared, emblems: e.emblems, drawn, cache }).catch(async (/** @type {any} */ x) => {
+    await e.runCircuits(read, run, e.W, { project: true, shared: e.shared, emblems: e.emblems, drawn, cache }).catch(async (/** @type {any} */ x) => {
       if (x?.status !== 502 && x?.status !== 0) throw x;
       await new Promise((r) => setTimeout(r, LOOK.stream.retry * 3));
-      if (current()) await e.runCircuits(read, run, e.W, { shared: e.shared, emblems: e.emblems, drawn, cache });
+      if (current()) await e.runCircuits(read, run, e.W, { project: true, shared: e.shared, emblems: e.emblems, drawn, cache });
     });
   } catch (x) {
     if (circuitAsks.get(run) !== mine || !S.circuits[run]) return;

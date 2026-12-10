@@ -246,3 +246,43 @@ test('only the missing executed scenario is fetched on the next turn, and words 
   assert.deepEqual([...n.keys()].filter(p => p.startsWith('/workspace/circuits/')), [omitted]);
   assert.equal(next.svg, complete.svg);
 });
+
+test('the catalogue drawing preserves the retained SVG, rechecks one version per turn and refreshes changed projections', async () => {
+  const { declarationReads } = await import('./js/reads.js');
+  const { declaredWorkspaceResponse } = await import('../../../clients/api/workspace.mjs');
+  const { readCircuit } = await import('../experience-derive.js');
+  const shared = declarationReads(), documents = new Map();
+  for (const selection of capabilitiesOf(built)) documents.set(selection.capability, await readCircuit(kept, selection, built.run));
+  const sample = documents.values().next().value.details.body;
+  let stamp = sample.readingDefinitionSha256;
+  const requests = [];
+  async function read(path) {
+    if (path.startsWith('/workspace/runs/')) return kept(path);
+    const response = await declaredWorkspaceResponse(new URL(path, 'http://client'), 'GET', async route => {
+      const url = new URL(route, 'http://api'), [, , , , id, kind] = url.pathname.split('/');
+      requests.push(url.pathname);
+      const common = { stamp, estateModelPk: sample.estateModelPk };
+      if (url.pathname.endsWith('/circuit-drawing-version')) return Response.json({ ...common, contractId: 'read-circuit-drawing-version-result.v1' });
+      assert.equal(kind, 'drawing');
+      assert(Array.isArray(JSON.parse(url.searchParams.get('addresses'))));
+      const doc = documents.get(decodeURIComponent(id));
+      return Response.json({ ...common, contractId: 'read-circuit-drawing-result.v1',
+        scenarios: doc.scenarios.map(s => s.body), details: doc.details.body });
+    });
+    assert.equal(response.status, 200, path);
+    return response.json();
+  }
+  const expected = await runCircuits(kept, R.id, W, { events, working: false });
+  const draw = () => runCircuits(read, R.id, W, { events, working: false, shared, project: true });
+  const first = await draw();
+  assert.deepEqual(first.refused, {});
+  assert.equal(first.svg, expected.svg);
+  assert.equal(requests.length, reachedAll.length + 1);
+  requests.length = 0;
+  assert.equal((await draw()).svg, expected.svg);
+  assert.deepEqual(requests, ['/sfx/v1/circuit-drawing-version']);
+  stamp = documents.values().next().value.scenarios[0].body.snapshotDigest;
+  requests.length = 0;
+  assert.equal((await draw()).svg, expected.svg);
+  assert.equal(requests.length, reachedAll.length + 1);
+});

@@ -48,7 +48,7 @@ export function paced(read, most = 2) {
       pump();
     });
     return Object.assign((/** @type {string} */ path) => ask(path,
-      path.startsWith('/workspace/runs/') ? 1 : /\/details(?:\?|$)/.test(path) ? 4 : 2), {
+      path.startsWith('/workspace/runs/') ? 1 : /\/(?:kept-)?details(?:\?|$)/.test(path) ? 4 : 2), {
       executed: (/** @type {string} */ path) => ask(path, 3),
       first: (/** @type {string} */ path) => ask(path, 0),
     });
