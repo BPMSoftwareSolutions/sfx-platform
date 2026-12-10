@@ -195,6 +195,85 @@ body.is-splitting .ra-surface .splitter { background: var(--blue); }
 .ra .lbl { display: inline-flex; gap: 5px; align-items: center; color: var(--ink3); font-size: 12px; }
 .ra .range { display: inline-flex; gap: 6px; align-items: center; }
 .ra .range input { width: 190px; font: 12px "JetBrains Mono", Consolas, monospace; }
+.ra .range { position: relative; }
+.ra .ic.flip-h { transform: scaleX(-1); }
+.ra .ic.flip-v { transform: scaleY(-1); }
+
+/* The From and To fields, each with the button that opens the picker on it */
+.ra .when { display: inline-flex; gap: 6px; align-items: center; color: var(--ink3); font-size: 12px; }
+.ra .when-in { display: inline-flex; align-items: center; border: 1px solid var(--line2); border-radius: 7px; background: var(--bg); }
+.ra .when-in:focus-within, .ra .when.on .when-in { border-color: var(--blue); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 22%, transparent); }
+.ra .when-in input { border: 0; background: none; box-shadow: none; }
+.ra .when-b { border: 0; border-left: 1px solid var(--line2); background: none; color: var(--ink2); height: 26px; width: 30px; display: inline-grid; place-items: center; cursor: pointer; border-radius: 0 7px 7px 0; }
+.ra .when-b:hover, .ra .when-b.on { color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--panel)); }
+
+/* The date and time picker: which end, a month of days marked by how many rows each holds, each end's time to the tick */
+.ra .dtp { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; width: 640px; background: var(--panel2); border: 1px solid var(--line2); border-radius: 12px; box-shadow: var(--shadow); color: var(--ink); font-size: 12.5px; }
+.ra .dtp-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); }
+.ra .dtp-side { display: grid; gap: 2px; text-align: left; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg); cursor: pointer; color: var(--ink); }
+.ra .dtp-side .k { font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+.ra .dtp-side code { font-size: 12.5px; }
+.ra .dtp-side.on { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--panel)); }
+.ra .dtp-body { display: grid; grid-template-columns: 300px 1fr; }
+.ra .dtp-cal { padding: 10px; border-right: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.ra .dtp-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ra .dtp-title { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink); cursor: pointer; padding: 3px 8px; border-radius: 6px; font-size: 13.5px; }
+.ra .dtp-title:hover { background: var(--raise); }
+.ra .dtp-days { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
+.ra .dtp-days th { font-size: 10.5px; color: var(--ink3); font-weight: 600; padding: 2px 0; }
+.ra .dtp-days td { padding: 0; }
+.ra .dtp-d { position: relative; width: 100%; height: 34px; display: grid; place-items: start center; padding-top: 5px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+.ra .dtp-d:hover { background: var(--raise); }
+.ra .dtp-d:focus-visible, .ra .dtp-d.focus:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+.ra .dtp-d.out { color: var(--ink3); opacity: 0.55; }
+.ra .dtp-d.today { border-color: var(--line2); font-weight: 700; }
+.ra .dtp-d.in { background: color-mix(in srgb, var(--blue) 14%, transparent); border-radius: 3px; }
+.ra .dtp-d.from, .ra .dtp-d.to { background: var(--blue); color: #fff; font-weight: 700; }
+.ra .dtp-n { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 3px; border-radius: 2px; background: var(--cyan); opacity: calc(0.25 + var(--n) * 0.75); transform-origin: left; transform: scaleX(calc(0.2 + var(--n) * 0.8)); }
+.ra .dtp-d.from .dtp-n, .ra .dtp-d.to .dtp-n { background: #fff; }
+.ra .dtp-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ra .dtp-m { height: 38px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); cursor: pointer; }
+.ra .dtp-m:hover { background: var(--raise); }
+.ra .dtp-m.today { font-weight: 700; }
+.ra .dtp-m.on { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 16%, var(--panel)); }
+.ra .dtp-calfoot { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 11px; }
+.ra .dtp-times { display: grid; align-content: start; }
+.ra .dtp-time { padding: 10px 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+.ra .dtp-time:last-child { border-bottom: 0; }
+.ra .dtp-time h5 { margin: 0; }
+.ra .dtp-time.on h5 { color: var(--blue); }
+.ra .dtp-parts { display: flex; align-items: center; gap: 4px; }
+.ra .dtp-parts > b { color: var(--ink3); font-weight: 400; }
+.ra .dtp-spin { display: inline-grid; justify-items: center; }
+.ra .dtp-step { border: 0; background: none; color: var(--ink3); height: 16px; width: 38px; display: grid; place-items: center; cursor: pointer; border-radius: 4px; padding: 0; }
+.ra .dtp-step:hover { color: var(--ink); background: var(--raise); }
+.ra .dtp-step .ic { width: 12px; height: 12px; }
+.ra .dtp .dtp-part { width: 38px; text-align: center; font: 14px "JetBrains Mono", Consolas, monospace; padding: 4px 0; }
+.ra .dtp .dtp-part.frac { width: 92px; text-align: left; padding-left: 8px; }
+.ra .dtp-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.ra .dtp-at { display: grid; gap: 2px; font-size: 11.5px; color: var(--ink2); }
+.ra .dtp-at code { color: var(--ink3); font-size: 11.5px; }
+.ra .dtp-foot { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--bg2); border-radius: 0 0 12px 12px; }
+.ra .dtp-span { display: inline-flex; gap: 6px; align-items: center; color: var(--ink2); }
+
+/* The search box's suggestions: search ids and words, or filter by the capabilities the text starts or is within */
+.ra .sug-host { position: relative; flex: 1; display: flex; }
+.ra .sug-host input { flex: 1; }
+.ra .sug { position: absolute; top: calc(100% + 4px); right: 0; width: max(100%, 540px); z-index: 40; background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; display: grid; max-height: 420px; overflow: auto; color: var(--ink); }
+.ra .sug-h { font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink3); font-weight: 700; padding: 8px 10px 4px; }
+.ra .sug-i { display: flex; gap: 9px; align-items: center; border: 0; background: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; text-align: left; color: var(--ink); font-size: 12.5px; }
+.ra .sug-i:hover, .ra .sug-i.on { background: var(--raise); }
+.ra .sug-i.on { box-shadow: inset 2px 0 0 var(--blue); }
+.ra .sug-i > span:not(.n) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ra .sug-i .cap-id { font: 12px "JetBrains Mono", Consolas, monospace; }
+.ra .sug-i mark { background: color-mix(in srgb, var(--gold) 30%, transparent); color: inherit; border-radius: 2px; }
+.ra .sug-i .n { font-variant-numeric: tabular-nums; color: var(--ink2); font-size: 11.5px; }
+.ra .sug-i kbd { margin-left: auto; }
+.ra .sug-more { padding: 6px 10px; color: var(--ink3); font-size: 11.5px; }
+.ra .sug-keys { padding: 6px 10px 4px; border-top: 1px solid var(--line); color: var(--ink3); font-size: 11px; }
+
+/* What a read not yet answered leaves in the suggestions and under the calendar: its absence, drawn small */
+.ra .sug-absent .absent, .ra .dtp-absent .absent { padding: 6px 8px; font-size: 11.5px; }
 .ra .amb { display: inline-flex; gap: 6px; align-items: center; color: var(--amber); font-size: 12px; }
 .ra .amb.bad { color: var(--red); }
 .ra .ex-chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 24px; }

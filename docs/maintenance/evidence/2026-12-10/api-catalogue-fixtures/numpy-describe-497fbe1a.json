@@ -1,0 +1,39 @@
+{
+ "subject": "describe-numbers-numpy",
+ "runId": "497fbe1a-4d8e-0a74-d38b-45eff921dff2",
+ "state": "failed",
+ "ms": 58128,
+ "status": 200,
+ "output": {
+  "status": "READ",
+  "runId": "497fbe1a-4d8e-0a74-d38b-45eff921dff2",
+  "output": null
+ },
+ "run": {
+  "status": "READ",
+  "runId": "497fbe1a-4d8e-0a74-d38b-45eff921dff2",
+  "run": {
+   "runId": "497fbe1a-4d8e-0a74-d38b-45eff921dff2",
+   "state": "failed",
+   "capability": {
+    "object": "capability",
+    "operation": "observe",
+    "subject": "describe-numbers-numpy",
+    "namespace": "sidefx:capabilities",
+    "probeInput": null,
+    "inputDigest": "sha256:91952b0e09e57d0e8295ce9a6b2c2ac67510059d782fba59368c5cec162e600d"
+   },
+   "exitCode": 1,
+   "failure": {
+    "code": "CELL_EXECUTION_FAILED",
+    "message": "FILESYSTEM_WRITES_MUST_BE_DISABLED"
+   },
+   "startedAt": "2026-12-10T13:59:10.261Z",
+   "endedAt": "2026-12-10T13:59:27.584Z",
+   "partial": false,
+   "output": {
+    "available": false
+   }
+  }
+ }
+}

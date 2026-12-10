@@ -17,10 +17,15 @@ export const icon = (name, cls = '') => `<svg class="ic ${cls}" aria-hidden="tru
  * @param {{ off?: boolean, title?: string, key?: string, pressed?: boolean, role?: string }} [o]
  */
 export const btn = (t, c, inner, cls = '', o = {}) => `<button type="button" class="${cls}" data-t="${esc(t)}" data-cmd="${cmd(c)}"${o.off ? ' disabled aria-disabled="true"' : ''}${o.title ? ` title="${esc(o.title)}${o.key ? ` (${esc(o.key)})` : ''}"` : ''}${o.pressed != null ? ` aria-pressed="${o.pressed}"` : ''}${o.role ? ` role="${o.role}"` : ''}>${inner}${o.key ? `<kbd>${esc(o.key)}</kbd>` : ''}</button>`;
-/** A text field a scene can type into. @param {any} S @param {string} name @param {{ hint?: string, mono?: boolean, area?: number, label?: string, cls?: string }} [o] */
+/**
+ * A text field a scene can type into. A field whose value is drawn from another (a part of the date picker's time) gives it as value; attrs
+ * are attributes already escaped (its role, its popup, its label).
+ * @param {any} S @param {string} name @param {{ hint?: string, mono?: boolean, area?: number, label?: string, cls?: string, id?: string, attrs?: string, value?: string }} [o]
+ */
 export const field = (S, name, o = {}) => {
-  const v = esc(S.form[name] ?? '');
-  const el = o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="${o.area}" class="${o.mono ? 'mono' : ''} ${o.cls ?? ''}" placeholder="${esc(o.hint ?? '')}" spellcheck="false">${v}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${v}" class="${o.mono ? 'mono' : ''} ${o.cls ?? ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false">`;
+  const v = esc(o.value ?? S.form[name] ?? '');
+  const more = `${o.id ? ` id="${esc(o.id)}"` : ''}${o.attrs ? ` ${o.attrs}` : ''}`;
+  const el = o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="${o.area}" class="${o.mono ? 'mono' : ''} ${o.cls ?? ''}" placeholder="${esc(o.hint ?? '')}" spellcheck="false"${more}>${v}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${v}" class="${o.mono ? 'mono' : ''} ${o.cls ?? ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false"${more}>`;
   return o.label ? `<label class="fld"><span>${esc(o.label)}</span>${el}</label>` : el;
 };
 /** A word from the design's words, filled. @param {any} D @param {string} path @param {Record<string, any>} [v] */

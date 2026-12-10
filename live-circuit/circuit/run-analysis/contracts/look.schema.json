@@ -59,9 +59,11 @@
       }
     },
     "explorer": {
-      "type": "object", "additionalProperties": false, "required": ["page", "pageSizes", "chartsDays", "densities"],
+      "type": "object", "additionalProperties": false, "required": ["page", "pageSizes", "chartsDays", "densities", "pick", "suggest"],
       "properties": {
         "page": { "type": "integer", "minimum": 1 },
+        "pick": { "type": "object", "additionalProperties": false, "required": ["weekStart"], "description": "The date picker: the day a week starts on its calendar, 0 Sunday to 6 Saturday.", "properties": { "weekStart": { "type": "integer", "minimum": 0, "maximum": 6 } } },
+        "suggest": { "type": "object", "additionalProperties": false, "required": ["max", "wait"], "description": "The search box's suggestions: how many values read-run-grain lists before saying how many more match, and how long after the person's last key the page asks for them (milliseconds); the one asked before is abandoned when the next goes.", "properties": { "max": { "type": "integer", "minimum": 1 }, "wait": { "type": "integer", "minimum": 0 } } },
         "pageSizes": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } },
         "chartsDays": { "type": "integer", "minimum": 1 },
         "densities": { "type": "array", "minItems": 1, "items": { "enum": ["compact", "comfortable"] } }

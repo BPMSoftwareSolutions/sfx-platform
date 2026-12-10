@@ -7,7 +7,9 @@
  * and turns the answer's rows into what the views draw (the database's instants as ticks).
  *
  *   queryOf(D, scope)        the query an Explorer opens on: the runs grain, all history or the person's own
- *   readOf(D, q, o)          the read-run-grain request a query is: { key, id, path }, its instants as the database's text
+ *   readOf(D, q, o)          the read-run-grain request a query is: { key, id, path }, its instants as the database's text; with
+ *                            o.suggest, the search box's suggestions for the text typed (the column, the text, how many to list)
+ *   searchOf(text)           what a search names: ids (whole, or eight hex characters on), digests, and words
  *   pageOf(D, answer)        the answer with its rows' instants as ticks, and its continuation as the next query's
  *   intervalOf(t, now)       the interval a time filter names, inclusive from, exclusive to
  *   ROLLING                  the quick ranges, in milliseconds
@@ -37,22 +39,27 @@ export function intervalOf(t, now) {
 /** An instant in a query as the database's text; anything else as it is. @param {any} v */
 const instant = (v) => (typeof v === 'number' && Number.isFinite(v) ? iso7(v) : v);
 
-/** The query as it is sent: every instant as the database's text, nothing the command does not read. @param {any} D @param {any} q @param {{ zone?: string, chart?: boolean }} o */
+/**
+ * The query as it is sent: every instant as the database's text (the time filter's ends, and each time column a continuation continues
+ * after), nothing the command does not read.
+ * @param {any} D @param {any} q @param {{ zone?: string, chart?: boolean, suggest?: { field: string, text: string, max: number } }} o
+ */
 export function wireOf(D, q, o = {}) {
+  const tc = timeCols(D, q.grain);
   const t = q.time ? Object.fromEntries(Object.entries(q.time).filter(([k]) => k !== 'typed').map(([k, v]) => [k, k === 'from' || k === 'to' ? instant(v) : v])) : null;
-  const after = q.page?.after ? Object.fromEntries(Object.entries(q.page.after).map(([k, v]) => [k, k === 'at' ? instant(v) : v])) : null;
+  const after = q.page?.after ? Object.fromEntries(Object.entries(q.page.after).map(([k, v]) => [k, tc.includes(k) ? instant(v) : v])) : null;
   return {
     scope: q.scope, search: q.search ?? '', time: t, where: q.where ?? [], sort: q.sort ?? [],
     page: { size: q.page?.size ?? D.look.explorer.page, pages: q.page?.pages ?? 1, after },
     membership: q.membership ?? 'live', frozenAt: q.membership === 'frozen' ? instant(q.frozenAt) : null, group: q.group ?? null,
-    zone: o.zone ?? 'utc', ...(o.chart ? { chart: { days: D.look.explorer.chartsDays } } : {}),
+    zone: o.zone ?? 'utc', ...(o.chart ? { chart: { days: D.look.explorer.chartsDays } } : {}), ...(o.suggest ? { suggest: o.suggest } : {}),
   };
 }
 
 /** A catalogue read by what the page calls on it for (commands.json catalogue `as`), so no code names the command. @param {any} D @param {string} as */
 export const catalogueRead = (D, as) => D.commands.catalogue.reads.find((/** @type {any} */ r) => r.as === as);
 
-/** The read a query is: its key (the path, so the same query is read once), the command and the workspace route. @param {any} D @param {any} q @param {{ zone?: string, chart?: boolean }} [o] */
+/** The read a query is: its key (the path, so the same query is read once), the command and the workspace route. @param {any} D @param {any} q @param {{ zone?: string, chart?: boolean, suggest?: any }} [o] */
 export function readOf(D, q, o = {}) {
   const r = catalogueRead(D, 'grain');
   const path = `${r.route.replace('{grain}', encodeURIComponent(q.grain))}?query=${encodeURIComponent(JSON.stringify(wireOf(D, q, o)))}`;
@@ -71,6 +78,20 @@ export function pageOf(D, a) {
   const tc = timeCols(D, a.grain);
   const ticks = (/** @type {any} */ v) => (typeof v === 'string' ? ticksOf(v) : v);
   const rows = a.rows.map((/** @type {any} */ r) => ({ ...r, ...Object.fromEntries(tc.filter((k) => r[k] != null).map((k) => [k, ticks(r[k])])) }));
-  const continuation = a.continuation ? Object.fromEntries(Object.entries(a.continuation).map(([k, v]) => [k, k === 'at' ? ticks(v) : v])) : null;
+  const continuation = a.continuation ? Object.fromEntries(Object.entries(a.continuation).map(([k, v]) => [k, tc.includes(k) ? ticks(v) : v])) : null;
   return { ...a, rows, at: ticks(a.at), continuation, counted: typeof a.matched === 'number' };
+}
+
+/**
+ * What a search names: ids (a whole id, or its first eight hex characters and on), digests (SHA-256, bare or prefixed), and the rest as
+ * words. The command parses the search itself; the page reads it only to know when text names ids or a digest, for which the search box
+ * asks for no suggestions.
+ * @param {string} text
+ */
+export function searchOf(text) {
+  const parts = String(text ?? '').split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+  const ids = parts.filter((p) => /^[0-9a-f]{8}(-[0-9a-f]{4}){0,3}(-[0-9a-f]{0,12})?$/i.test(p)).map((p) => p.toLowerCase());
+  const digests = parts.filter((p) => /^(sha256:|0x)?[0-9a-f]{64}$/i.test(p)).map((p) => p.replace(/^(sha256:|0x)/i, '').toLowerCase());
+  const words = parts.filter((p) => !ids.includes(p.toLowerCase()) && !digests.includes(p.replace(/^(sha256:|0x)/i, '').toLowerCase())).map((p) => p.toLowerCase());
+  return { ids, digests, words };
 }

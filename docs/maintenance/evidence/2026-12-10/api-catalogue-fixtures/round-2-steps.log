@@ -1,0 +1,20 @@
+{"at":"0.8 s","what":"desktop","v":"0.2.3 at C:\\lab\\repos\\sfx-platform\\desktop\\node_modules\\electron\\dist\\electron.exe"}
+{"at":"33.9 s","what":"catalogue","v":"The API capability catalogue findings: 9 · the pointer names 39@831be586 · staged: 0"}
+{"at":"38.7 s","what":"revise parse-python-syntax","v":{"alert":null,"ok":true}}
+{"at":"45.2 s","what":"fixture parse-python-syntax #1","v":"Staged. Waiting to be published: 2"}
+{"at":"47.6 s","what":"revise parse-node-syntax","v":{"alert":null,"ok":true}}
+{"at":"51.4 s","what":"fixture parse-node-syntax #1","v":"Staged. Waiting to be published: 4"}
+{"at":"54.9 s","what":"revise read-code-into-circuit","v":{"alert":null,"ok":true}}
+{"at":"59.1 s","what":"revise execute-estate-sql","v":{"alert":null,"ok":true}}
+{"at":"62.8 s","what":"fixture execute-estate-sql #1","v":"Staged. Waiting to be published: 7"}
+{"at":"65.3 s","what":"fixture read-api-estate-scopes #1","v":"Staged. Waiting to be published: 8"}
+{"at":"66.5 s","what":"changes","v":"Changes to the catalogue Staged: 8 · commands: 5 · published together as one candidate Discard catalogue changes Publish parse-python-syntax Change · steps parse parse, answer Change · fixtures — {\"contractId\":\"source-sy… parse-node-syntax Change · steps parse parse, answer Change · fixtures — {\"contractId\":\"source-sy… read-code-into-circuit Change · steps check, measure, parse, p… check, measure, parse, p… execute-estate-sql Change · steps prepare, read, answer prepare, read, answer Change · fixtures — {\"contractId\":\"execute-e… read-api-estate-scopes Change · fixtures — {\"contractId\":\"estate-sc… No refusal found by the page’s checks 45 of 50 commands carry a fixture Published, it is stored as a candidate under its digest: nothing is served from it until it is activated, and the pointer moves only after every command compiles and every fixture ends as it expects."}
+{"at":"109.1 s","what":"quiet before publish","v":{"flying":-10,"waited":"42 s"}}
+{"at":"109.5 s","what":"publish pressed"}
+{"at":"129.1 s","what":"admitted","v":{"status":202,"sent":"publish-host-capabilities  561982 chars","body":"{\"status\":\"ADMITTED\",\"runId\":\"d8dc5ea3-7e1e-a092-99e8-1b7c67a25759\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-10T13:41:47.6826617Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"publish-host-capabilities\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:ee5d6c2b484ee3f72d567e1e39e784fe4ef5e6f262d58a87773135c3a801a137\"},\"replayed\":false}"}}
+{"at":"218.3 s","what":"published","v":{"toast":"Candidate 40@e743bb75 was published. Activate it separately to serve it.","url":"http://127.0.0.1:57221/circuit/api-catalogue?sel=gen%3A40%40e743bb75"}}
+{"at":"275.2 s","what":"quiet before activate","v":{"flying":-12,"waited":"57 s"}}
+{"at":"275.9 s","what":"activate pressed"}
+{"at":"289.2 s","what":"admitted","v":{"status":202,"sent":"publish-host-capabilities  242 chars","body":"{\"status\":\"ADMITTED\",\"runId\":\"3a4eafab-1bac-0162-b956-34482d9d84e8\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-10T13:44:31.2586847Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"publish-host-capabilities\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:7a6a17be5db7cd7417dfe4a59a5735e190979aced457367ffa791a73a9abae86\"},\"replayed\":false}"}}
+{"at":"645.8 s","what":"activated","v":{"toast":"publish-host-capabilities answered ACTIVATED for activate (run 3a4eafab)","url":"http://127.0.0.1:57221/circuit/api-catalogue?sel=gen%3A40%40e743bb75"}}
+{"at":"646.7 s","what":"lens","v":"40@e743bb75 Active · sha256:e743bb75d35384929be63b7ab09e5941bf080758b38e1979bc359186cf0c4b3c STANDS Active HOLDS 50 commands CHANGED Not read yet FOLLOWS 39@831be586 ITS RUNS published, activated SERVED BY Not read yet"}

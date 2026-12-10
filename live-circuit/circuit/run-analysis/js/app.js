@@ -14,9 +14,9 @@
  * fixture and a T-SQL engine over it, and answers every view in the page; the platform's state holds only what the reads answered and what
  * the person typed, and its SQL is the API catalogue's one workspace (live-circuit/circuit/sql/), opened on the identity database.
  */
-import { PER_S } from './time.js';
-import { queryOf, readOf, pageOf, catalogueRead, ROLLING } from './runs.js';
-import { ticksOf, fromWall } from './time.js';
+import { PER_S, ticksOf, fromWall, wall } from './time.js';
+import { queryOf, readOf, pageOf, catalogueRead, searchOf, ROLLING } from './runs.js';
+import { partsOf, textOf, midnight, addDays, addMonths, typedPart, steppedPart } from './when.js';
 import { frame } from './views/frame.js';
 
 /** The read every open tab needs to draw, and the tree's. Each { key, id, path }. @param {any} S @param {any} D */
@@ -35,8 +35,77 @@ export function readsOf(S, D) {
     if (a.state === 'ok' && a.value.rows.length === 0 && t.q.scope === 'mine') add(readOf(D, { ...t.q, scope: 'all', page: { ...t.q.page, size: 1, pages: 1, after: null } }, { zone: S.zone }));
     // An export pages through every continuation.
     if (t.exporting && !t.exporting.done) add(readOf(D, { ...t.q, page: { size: Math.max(...D.look.explorer.pageSizes), pages: 1, after: t.exporting.after } }, { zone: S.zone }));
+    // What the search box suggests for the text typed, asked after the person's pause (its wait), and the calendar's month of days.
+    const sr = suggestRead(S, D, t);
+    if (sr) add(sr);
+    if (t.pick?.view === 'days') add(daysRead(S, D, t));
   }
   return out;
+}
+
+/**
+ * The read of what the search box suggests while the text typed is not yet searched for and the list is not closed for it: the values of
+ * the grain's suggestion column (grains.json suggestField) in the rest of the query, the search left out, that start with the text or
+ * contain it. None for text that names ids or a digest, or holds a space, or for a grain without that column: the box offers only to
+ * search. The page asks for it `wait` milliseconds after the last key and abandons the one before. @param {any} S @param {any} D @param {any} t
+ */
+export function suggestRead(S, D, t) {
+  const typed = S.form[`search:${t.id}`] ?? '';
+  const text = typed.trim();
+  if (!text || typed === t.q.search || (t.sug?.off && t.sug.for === typed)) return null;
+  const field = D.grains.suggestField;
+  const n = searchOf(text);
+  if (!D.grains.grains[t.q.grain].columns.some((/** @type {any} */ c) => c.id === field) || /\s/.test(text) || n.ids.length || n.digests.length) return null;
+  const r = readOf(D, { ...t.q, search: '', group: null, page: { size: 1, pages: 1, after: null } }, { zone: S.zone, suggest: { field, text, max: D.look.explorer.suggest.max } });
+  return { ...r, wait: D.look.explorer.suggest.wait };
+}
+
+/**
+ * What the search box lists for the text typed, or null while it is closed: searching ids and words for it first, then, as read-run-grain
+ * answered, filtering by the values that start with it or contain it, each counted, and the values themselves with the text's place in each;
+ * how many more match, or that none does. While the suggestions are not answered, `answer` says why (reading, absent, refused).
+ * @param {any} S @param {any} D @param {any} t
+ * @returns {{ text: string, items: any[], more: number, none: boolean, read: any, answer: any } | null}
+ */
+export function suggestionsOf(S, D, t) {
+  const typed = S.form[`search:${t.id}`] ?? '';
+  const text = typed.trim();
+  if (!text || typed === t.q.search || (t.sug?.off && t.sug.for === typed)) return null;
+  /** @type {any[]} */
+  const items = [{ op: 'search', value: text }];
+  const read = suggestRead(S, D, t);
+  if (!read) return { text, items, more: 0, none: false, read: null, answer: null };
+  const a = answerOf(S, read.key);
+  const g = a.state === 'ok' ? a.value.suggest : null;
+  if (!g) return { text, items, more: 0, none: false, read, answer: a.state === 'ok' ? { state: 'departs', code: 'ANSWER_DEPARTS_FROM_CONTRACT' } : a };
+  if (!g.values.length) return { text, items, more: 0, none: true, read, answer: a };
+  const low = text.toLowerCase();
+  if (g.starts) items.push({ op: 'starts', value: text, n: g.starts });
+  items.push({ op: 'has', value: text, n: g.has });
+  for (const v of g.values) items.push({ op: 'is', value: v.value, n: v.count, at: v.value.toLowerCase().indexOf(low) });
+  return { text, items, more: g.more, none: false, read, answer: a };
+}
+
+/**
+ * The read the date picker's calendar marks its days from: the query as it stands grouped by day on the zone's clock, its time member the
+ * month shown (from its first midnight to the next month's), at the time field filtered on (the default where the filter is by overlap).
+ * One read per month shown. @param {any} S @param {any} D @param {any} t
+ */
+export function daysRead(S, D, t) {
+  const z = D.look.zones[S.zone];
+  const first = (/** @type {string} */ month) => fromWall(`${month}-01 00:00:00`, z)[0] ?? null;
+  const f = t.q.time?.field;
+  const field = f && D.surface.explorer.fields[f] && f !== 'overlap' ? f : D.grains.timeField;
+  return readOf(D, { ...t.q, time: { field, from: first(t.pick.month), to: first(addMonths(t.pick.month, 1)) }, group: 'day', page: { size: 1, pages: 1, after: null } }, { zone: S.zone });
+}
+/** The calendar's days as read-run-grain counted them, by date, and the answer's state. @param {any} S @param {any} D @param {any} t */
+export function daysOf(S, D, t) {
+  const r = daysRead(S, D, t);
+  const a = answerOf(S, r.key);
+  /** @type {Map<string, number>} */
+  const m = new Map();
+  if (a.state === 'ok') for (const g of a.value.groups ?? []) if (g.key != null) m.set(g.key, g.count);
+  return { counts: m, answer: a, read: r };
 }
 
 /** The identity database's objects, as Object Explorer reads them. @param {any} D */
@@ -97,7 +166,7 @@ export function step(S, c, D) {
   if (c.wait != null) return { ...S, now: S.now + Math.round(c.wait * PER_S) };
   if (c.answered) return answered(S, c.answered, D);
   const t = activeOf(S);
-  if (c.form) return { ...S, form: { ...S.form, ...c.form } };
+  if (c.form) return { ...S, form: partsTyped(S, { ...S.form, ...c.form }, c.form, D) };
   if (c.tab) return { ...S, active: c.tab, palette: null };
   if (c.close) return closeTab(S, c.close);
   if (c.open) { const O = openTab(S, c.open, D); return c.select ? { ...O, sel: c.select } : O; }
@@ -220,16 +289,54 @@ function asSql(S, D, t) {
 }
 
 /* ------------------------------------------------------------------ explorer */
+/**
+ * A part of the date picker's time typed (from-h:<tab>, to-f:<tab>, …): written into its From or To field's text, which stays the one
+ * truth, and kept nowhere else. An empty To takes its date from From, an empty From today's, on the zone's clock.
+ * @param {any} S @param {Record<string, string>} form @param {Record<string, string>} c @param {any} D
+ */
+function partsTyped(S, form, c, D) {
+  let out = form;
+  for (const k of Object.keys(c)) {
+    const m = /^(from|to)-([hmsf]):(.+)$/.exec(k);
+    if (!m) continue;
+    const [, side, part, tab] = m;
+    out = { ...out, [`${side}:${tab}`]: typedPart(editedOf(S, out, side, tab), /** @type {any} */ (part), c[k], dateFor(S, out, side, tab, D)) };
+    delete out[k];
+  }
+  return out;
+}
+/**
+ * The text a part of an end's time is set on. A To picked as a whole day reads as the start of the next day; its time is set on the day
+ * picked, so typing 17 after picking the 11th means the 11th at 17:00. @param {any} S @param {any} form @param {string} side @param {string} tab
+ */
+function editedOf(S, form, side, tab) {
+  const text = form[`${side}:${tab}`] ?? '';
+  const day = side === 'to' ? S.tabs.find((/** @type {any} */ x) => x.id === tab)?.pick?.wholeDay : null;
+  const p = partsOf(text);
+  return day && p && p.date === addDays(day, 1) && !p.h && !p.m && !p.s && !p.f ? textOf({ ...p, date: day }) : text;
+}
+/** The date a side's time is set on while its field holds none. @param {any} S @param {any} form @param {string} side @param {string} tab @param {any} D */
+function dateFor(S, form, side, tab, D) {
+  const today = wall(S.now, D.look.zones[S.zone]).date;
+  return side === 'to' ? partsOf(form[`from:${tab}`])?.date ?? today : today;
+}
+
 /** @param {any} S @param {any} t @param {any} c @param {any} D */
 function explorerStep(S, t, c, D) {
+  // The date picker stays open only while it is what the person works in.
+  const picking = Object.keys(c).some((k) => k.startsWith('pick'));
+  if (t.pick && !picking) { S = withTab(S, t.id, (x) => ({ ...x, pick: null })); t = activeOf(S); }
   const set = (/** @type {any} */ q) => withTab(S, t.id, (x) => ({ ...x, q: { ...x.q, ...q, page: q.page ?? { ...x.q.page, pages: 1, after: null } } }));
   const A = () => { const a = answerOf(S, explorerRead(S, D, t).key); return a.state === 'ok' ? pageOf(D, a.value) : null; };
+  if (picking) return pickStep(S, t, c, D);
+  if (c.sugMove || c.sugOff || c.sugPick || c.searchEnter) return suggestStep(S, t, c, D, set);
   if (c.grain) return set({ grain: c.grain, sort: [], where: [] });
   if (c.scope) return set({ scope: c.scope });
-  if (c.search !== undefined) return set({ search: c.search === true ? S.form[`search:${t.id}`] ?? '' : c.search });
+  // The box holds what is searched for, so a search cleared or set elsewhere leaves nothing typed for the suggestions to answer.
+  if (c.search !== undefined) { const text = c.search === true ? S.form[`search:${t.id}`] ?? '' : c.search; const N = set({ search: text }); return { ...N, form: { ...N.form, [`search:${t.id}`]: text } }; }
   if (c.time !== undefined) return set({ time: timeOf(S, t, c.time, D) });
   if (c.where) return set({ where: c.where.add ? [...t.q.where, c.where.add] : c.where.remove != null ? t.q.where.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== c.where.remove) : c.where.clear ? [] : t.q.where });
-  if (c.clearScope) return set({ scope: 'all', where: [], time: null, search: '' });
+  if (c.clearScope) { const N = set({ scope: 'all', where: [], time: null, search: '' }); return { ...N, form: { ...N.form, [`search:${t.id}`]: '' } }; }
   if (c.sort) {
     const was = t.q.sort.find((/** @type {any} */ k) => k.field === c.sort);
     const k = { field: c.sort, dir: was?.dir === 'desc' ? 'asc' : 'desc' };
@@ -251,6 +358,73 @@ function explorerStep(S, t, c, D) {
   if (c.export) return withTab(S, t.id, (x) => ({ ...x, exporting: { after: null, rows: [], done: false, matched: null } }));
   if (c.saveCohort) { const a = A(); return { ...S, inv: { ...S.inv, cohorts: [...S.inv.cohorts, { name: S.form[`cohort:${t.id}`] || `${D.surface.inv.cohort} ${S.inv.cohorts.length + 1}`, q: t.q, at: a?.at ?? S.now, keys: t.checked.length ? t.checked : (a?.rows ?? []).map((/** @type {any} */ r) => r.key) }] } }; }
   return S;
+}
+
+/**
+ * The date picker: open on a side at the month its date is in, a side chosen, a month or a year moved, a month chosen, a day picked (From at
+ * its time or midnight, then To is next; To at its time, or, with none yet, up to the start of the next day, so the day picked is whole),
+ * the day under the keyboard moved, a part of the time stepped, a preset (the start of the day, now, To the same as From), or both cleared.
+ * Applying is the explorer's own { time: { typed } }, which closes it. @param {any} S @param {any} t @param {any} c @param {any} D
+ */
+function pickStep(S, t, c, D) {
+  const z = D.look.zones[S.zone];
+  const today = wall(S.now, z).date;
+  const key = (/** @type {string} */ side) => `${side}:${t.id}`;
+  const withPick = (/** @type {(p: any) => any} */ f) => withTab(S, t.id, (x) => ({ ...x, pick: x.pick ? f(x.pick) : null }));
+  const write = (/** @type {Record<string, string>} */ f, /** @type {(p: any) => any} */ g = (p) => p) => ({ ...withPick(g), form: { ...S.form, ...f } });
+  if (c.pick !== undefined) {
+    if (!c.pick) return withTab(S, t.id, (x) => ({ ...x, pick: null }));
+    const side = c.pick.side ?? 'from';
+    const date = partsOf(S.form[key(side)])?.date ?? partsOf(S.form[key(side === 'from' ? 'to' : 'from')])?.date ?? today;
+    return withTab(S, t.id, (x) => ({ ...x, pick: { side, view: 'days', month: date.slice(0, 7), year: Number(date.slice(0, 4)), focus: date } }));
+  }
+  if (!t.pick) return S;
+  if (c.pickSide) return withPick((p) => ({ ...p, side: c.pickSide }));
+  if (c.pickShift) return withPick((p) => { const month = addMonths(p.month, c.pickShift); return { ...p, month, focus: `${month}-01` }; });
+  if (c.pickView) return withPick((p) => ({ ...p, view: c.pickView, year: Number(p.month.slice(0, 4)) }));
+  if (c.pickYear) return withPick((p) => ({ ...p, year: p.year + c.pickYear }));
+  if (c.pickMonth) return withPick((p) => ({ ...p, view: 'days', month: c.pickMonth, year: Number(c.pickMonth.slice(0, 4)), focus: `${c.pickMonth}-01` }));
+  if (c.pickFocus) return withPick((p) => { const focus = addDays(p.focus, c.pickFocus); return { ...p, focus, month: focus.slice(0, 7) }; });
+  if (c.pickToday) return withPick((p) => ({ ...p, view: 'days', month: today.slice(0, 7), focus: today }));
+  if (c.pickDay) {
+    const side = t.pick.side;
+    const was = partsOf(S.form[key(side)]);
+    const text = side === 'from' ? textOf({ ...(was ?? midnight(c.pickDay)), date: c.pickDay }) : was ? textOf({ ...was, date: c.pickDay }) : textOf(midnight(addDays(c.pickDay, 1)));
+    return write({ [key(side)]: text }, (p) => ({ ...p, side: side === 'from' ? 'to' : 'from', focus: c.pickDay, wholeDay: side === 'to' && !was ? c.pickDay : side === 'to' ? null : p.wholeDay ?? null }));
+  }
+  if (c.pickTime) return write({ [key(c.pickTime.side)]: steppedPart(editedOf(S, S.form, c.pickTime.side, t.id), c.pickTime.part, c.pickTime.by, dateFor(S, S.form, c.pickTime.side, t.id, D)) });
+  if (c.pickPreset) {
+    const { side, preset } = c.pickPreset;
+    if (preset === 'same') return write({ [key('to')]: S.form[key('from')] ?? '' });
+    const was = partsOf(editedOf(S, S.form, side, t.id)) ?? midnight(dateFor(S, S.form, side, t.id, D));
+    if (preset === 'start') return write({ [key(side)]: textOf({ ...midnight(was.date), suffix: was.suffix }) });
+    const w = wall(S.now, z);
+    const [h, m, sf] = w.time.split(':');
+    const [sec, f] = sf.split('.');
+    return write({ [key(side)]: textOf({ date: w.date, h: Number(h), m: Number(m), s: Number(sec), f, suffix: '' }) });
+  }
+  if (c.pickClear) return write({ [key('from')]: '', [key('to')]: '' }, (p) => ({ ...p, side: 'from' }));
+  return S;
+}
+
+/**
+ * The search box's suggestions: move through them, close them for the text typed, or choose one (Enter chooses the one lit, or searches).
+ * Choosing a value's filter adds it as a chip and empties the box; choosing the search searches.
+ * @param {any} S @param {any} t @param {any} c @param {any} D @param {(q: any) => any} set
+ */
+function suggestStep(S, t, c, D, set) {
+  const typed = S.form[`search:${t.id}`] ?? '';
+  const items = suggestionsOf(S, D, t)?.items ?? [];
+  const lit = t.sug?.for === typed ? t.sug.at : -1;
+  const choose = (/** @type {any} */ it) => {
+    if (!it || it.op === 'search') return set({ search: typed });
+    const N = set({ where: [...t.q.where, { field: D.grains.suggestField, op: it.op, value: it.value }] });
+    return { ...N, form: { ...N.form, [`search:${t.id}`]: '' } };
+  };
+  if (c.sugMove) return withTab(S, t.id, (x) => ({ ...x, sug: { for: typed, at: Math.max(-1, Math.min(items.length - 1, lit + c.sugMove)), off: false } }));
+  if (c.sugOff) return withTab(S, t.id, (x) => ({ ...x, sug: { for: typed, at: -1, off: true } }));
+  if (c.sugPick) return choose(c.sugPick);
+  return choose(items[lit] ?? null);
 }
 
 /** A time filter from a command: a quick range, an exact interval typed in the zone shown, a field, or none. @param {any} S @param {any} t @param {any} c @param {any} D */

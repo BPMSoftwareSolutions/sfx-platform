@@ -7,7 +7,8 @@
  * It mounts the shell and the workspace's frame before any read. Then it reads, through the workspace adapter, what the API capability
  * catalogue's commands answer by their routes (data/commands.json `catalogue`): every read `readsOf` names and the state has not answered,
  * two in flight, each answer held to its contract, a code the catalogue gives for a command it does not publish kept as not available yet,
- * any other refusal kept with its code and a way to read it again. Opening, refreshing or selecting admits nothing.
+ * any other refusal kept with its code and a way to read it again. A read the person's typing names (the search box's suggestions) waits
+ * for their pause, its `wait`, and the one before it is abandoned when the next goes. Opening, refreshing or selecting admits nothing.
  *
  * Its address is the active document (the place alone, ?run=, ?run=&claim=, ?claim=, ?investigation=&version=, ?package= or ?doc=), so a
  * link or a reload reopens it; `back` is kept as the shell draws it. While the page is open its commands' keys (data/commands.json) are read
@@ -75,9 +76,9 @@ if (surface.clientWidth && surface.clientWidth < D.look.layout.narrowBelow) S = 
 
 // ------------------------------------------------------------------ reads
 
-/** @param {string} path */
-async function call(path) {
-  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { accept: 'application/json' } });
+/** @param {string} path @param {AbortSignal} [signal] */
+async function call(path, signal) {
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { accept: 'application/json' }, signal });
   let body = null;
   try { body = await r.json(); } catch { /* a body that is no JSON says nothing more than its status */ }
   return { status: r.status, body, code: body?.code ?? body?.error?.code ?? (typeof body?.error === 'string' ? body.error : null) };
@@ -98,10 +99,41 @@ function answerFrom(r, a) {
   const code = a.code ?? `HTTP_${a.status}`;
   return { key: r.key, state: C.catalogue.absent.includes(code) ? 'absent' : 'refused', code };
 }
+/**
+ * The read the person's typing names, waiting for their pause or asked: one at a time. The next abandons it, and so does the typing moving
+ * on with none named, its answer dropped. @type {{ key: string, timer: any, abort: AbortController | null } | null}
+ */
+let typing = null;
+/** @param {any} r a read with its wait */
+function afterPause(r) {
+  if (typing?.key === r.key) return;
+  abandon();
+  const mine = { key: r.key, timer: /** @type {any} */ (0), abort: /** @type {AbortController | null} */ (null) };
+  typing = mine;
+  mine.timer = setTimeout(() => {
+    if (typing !== mine) return;
+    const abort = new AbortController();
+    mine.abort = abort;
+    flying.add(r.key);
+    void call(r.path, abort.signal)
+      .then((a) => answerFrom(r, a), () => (abort.signal.aborted ? null : { key: r.key, state: 'refused', code: 'API_UNREACHABLE' }))
+      .then((answered) => { flying.delete(r.key); if (typing === mine) typing = null; if (answered && !abort.signal.aborted) act({ answered }); });
+  }, r.wait);
+}
+function abandon() {
+  if (!typing) return;
+  clearTimeout(typing.timer);
+  typing.abort?.abort();
+  flying.delete(typing.key);
+  typing = null;
+}
 /** Make every read the state names and has not answered. */
 function readAll() {
-  for (const r of readsOf(S, D)) {
+  const named = readsOf(S, D);
+  if (typing && !named.some((r) => r.key === typing?.key)) abandon();
+  for (const r of named) {
     if (S.answers[r.key] || flying.has(r.key)) continue;
+    if (r.wait != null) { afterPause(r); continue; }
     flying.add(r.key);
     void read(r.path)
       .then((a) => answerFrom(r, a), () => ({ key: r.key, state: 'refused', code: 'API_UNREACHABLE' }))
@@ -112,6 +144,8 @@ function readAll() {
 // ------------------------------------------------------------------ drawing
 
 let shownSubject = /** @type {string | null} */ (null);
+/** Whether the arrow keys just moved the calendar's day, so the drawing gives that day the focus. */
+let dayKeys = false;
 let shownAddress = '';
 function draw() {
   const a = /** @type {any} */ (document.activeElement);
@@ -122,6 +156,8 @@ function draw() {
     const el = /** @type {HTMLInputElement | null} */ (root.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
     if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch { /* no caret */ } }
   }
+  // The calendar's day under the keyboard keeps the focus as the arrow keys move it.
+  if (dayKeys) { dayKeys = false; /** @type {HTMLElement | null} */ (root.querySelector('.dtp-d.focus'))?.focus({ preventScroll: true }); }
   const t = activeOf(S);
   const subject = t ? titleOf(D, t) : null;
   if (subject !== shownSubject) { shownSubject = subject; shell.update({ subject }); }
@@ -192,8 +228,16 @@ addEventListener('pointerup', (ev) => {
 
 // ------------------------------------------------------------------ the person's hands
 
-root.addEventListener('click', (ev) => {
-  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
+document.addEventListener('click', (ev) => {
+  const at = /** @type {HTMLElement} */ (ev.target);
+  const el = /** @type {HTMLElement | null} */ (at.closest?.('[data-cmd]') ?? null);
+  if (activeOf(S)?.kind === 'explorer') {
+    // The suggestions and the date picker close when the person clicks outside them; a click in a From or To field opens the picker there.
+    if (root.querySelector('.sug') && !at.closest?.('.sug-host')) act({ sugOff: true });
+    const side = root.contains(at) ? at.dataset?.form?.match(/^(from|to):/)?.[1] : null;
+    if (side && activeOf(S)?.pick?.side !== side) { act({ pick: { side } }); return; }
+    if (!el && activeOf(S)?.pick && !at.closest?.('.dtp, .when')) { act({ pick: null }); return; }
+  }
   if (!el || /** @type {any} */ (el).disabled || !root.contains(el)) return;
   if (el.tagName === 'SUMMARY') ev.preventDefault();
   act(JSON.parse(el.dataset.cmd ?? '{}'));
@@ -216,11 +260,35 @@ root.addEventListener('submit', (ev) => {
 const overlaid = () => !!document.querySelector('[data-pp-overlay]:not([hidden]), dialog[open]');
 /** A key as the commands name it: Ctrl+Shift+E, F5, Alt+Break. @param {KeyboardEvent} ev */
 const keyName = (ev) => [ev.ctrlKey || ev.metaKey ? 'Ctrl' : '', ev.altKey ? 'Alt' : '', ev.shiftKey ? 'Shift' : '', ev.key === ' ' ? 'Space' : ev.key === 'Pause' || ev.key === 'Cancel' ? 'Break' : ev.key.length === 1 ? ev.key.toUpperCase() : ev.key].filter(Boolean).join('+');
+/** The calendar's keys: a day, a week, a month. */
+const DAY_KEYS = /** @type {Record<string, any>} */ ({ ArrowLeft: { pickFocus: -1 }, ArrowRight: { pickFocus: 1 }, ArrowUp: { pickFocus: -7 }, ArrowDown: { pickFocus: 7 }, PageUp: { pickShift: -1 }, PageDown: { pickShift: 1 } });
+/** The keys of the explorer's own controls: the suggestions, the From and To fields, the time's parts and the calendar. @param {KeyboardEvent} ev @param {string} k */
+function controlKey(ev, k) {
+  const el = /** @type {HTMLInputElement} */ (ev.target);
+  const form = el.dataset?.form ?? '';
+  const pick = activeOf(S)?.pick;
+  if (k === 'Escape' && pick) { act({ pick: null }); return true; }
+  if (k === 'Escape' && form.startsWith('search:') && root.querySelector('.sug')) { act({ sugOff: true }); return true; }
+  if (form.startsWith('search:') && (k === 'ArrowDown' || k === 'ArrowUp')) { act({ sugMove: k === 'ArrowDown' ? 1 : -1 }); return true; }
+  if (form.startsWith('search:') && k === 'Enter') { act({ searchEnter: true }); return true; }
+  const side = form.match(/^(from|to)(?:-([hmsf]))?:/);
+  if (side && k === 'Enter') { act({ time: { typed: true } }); return true; }
+  if (side && !side[2] && (k === 'ArrowDown' || k === 'Alt+ArrowDown') && !pick) { act({ pick: { side: side[1] } }); return true; }
+  if (side && side[2] && side[2] !== 'f' && (k === 'ArrowDown' || k === 'ArrowUp')) { act({ pickTime: { side: side[1], part: side[2], by: k === 'ArrowUp' ? 1 : -1 } }); return true; }
+  if (pick && el.closest?.('.dtp-days') && k === 'Enter') { dayKeys = true; act({ pickDay: pick.focus }); return true; }
+  if (pick && el.closest?.('.dtp-days')) {
+    const dow = (new Date(`${pick.focus}T00:00:00Z`).getUTCDay() - D.look.explorer.pick.weekStart + 7) % 7;
+    const d = DAY_KEYS[k] ?? (k === 'Home' ? { pickFocus: -dow } : k === 'End' ? { pickFocus: 6 - dow } : null);
+    if (d) { dayKeys = true; if (d.pickFocus === 0) draw(); else act(d); return true; }
+  }
+  return false;
+}
 // The page's keys first, before the shell's (a capture on the window): only for a key pressed in the page, or with nothing focused.
 addEventListener('keydown', (ev) => {
   if (overlaid() || ['Control', 'Shift', 'Alt', 'Meta'].includes(ev.key)) return;
   const el = /** @type {HTMLElement} */ (ev.target);
   if (el !== document.body && !root.contains(el)) return;
+  if (activeOf(S)?.kind === 'explorer' && !ev.ctrlKey && !ev.metaKey && controlKey(ev, ev.altKey && ev.key === 'ArrowDown' ? 'Alt+ArrowDown' : ev.key)) { ev.preventDefault(); ev.stopPropagation(); return; }
   const k = keyName(ev);
   if (k === 'Escape' && S.menu) { act({ menu: null }); return; }
   const kind = activeOf(S)?.kind ?? '';

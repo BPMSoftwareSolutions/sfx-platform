@@ -1,0 +1,560 @@
+{
+ "subject": "read-code-into-circuit",
+ "runId": "9f5925bd-41c7-baa1-4f37-c6056c460dfd",
+ "state": "completed",
+ "ms": 51355,
+ "status": 200,
+ "output": {
+  "contractId": "agent-occurrence.v1",
+  "command": "read-code-into-circuit",
+  "status": "KEPT",
+  "code": null,
+  "conversationId": "48e8eded-72de-44a5-80b4-040b1ee2d6c0",
+  "messageId": "c78e2754-378f-4d2c-819b-b33f0a70a87b",
+  "text": "Read this file into a circuit.",
+  "attach": {
+   "name": "add.mjs",
+   "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d"
+  },
+  "about": null,
+  "turn": {
+   "state": "done",
+   "turnId": "c78e2754-378f-4d2c-819b-b33f0a70a87b",
+   "lines": [
+    {
+     "at": 0,
+     "run": null,
+     "kind": "say",
+     "lineId": "plan",
+     "object": null,
+     "words": "I'll parse add.mjs with its own language's parser, derive what add does from its syntax by the node mappings, bind each call it makes outside itself to the dependency that declares it, and ask only for the words."
+    },
+    {
+     "at": 0,
+     "run": null,
+     "kind": "did",
+     "lineId": "read",
+     "words": "Read add.mjs · 3 lines, 4 constructs in add",
+     "object": {
+      "kind": "code",
+      "revision": null,
+      "program": null,
+      "id": "add",
+      "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d"
+     }
+    },
+    {
+     "at": 0,
+     "run": null,
+     "kind": "group",
+     "lineId": "mapped",
+     "object": null,
+     "words": "Mapped 4 constructs to parts of the circuit",
+     "members": [
+      {
+       "run": null,
+       "words": "Line 1 · Defines the exported function add with parameters a and b.",
+       "object": {
+        "kind": "construct",
+        "revision": null,
+        "program": null,
+        "id": "add",
+        "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d",
+        "construct": "signature-1"
+       }
+      },
+      {
+       "run": null,
+       "words": "Line 1 · The first parameter, a.",
+       "object": {
+        "kind": "construct",
+        "revision": null,
+        "program": null,
+        "id": "add",
+        "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d",
+        "construct": "parameter-1"
+       }
+      },
+      {
+       "run": null,
+       "words": "Line 1 · The second parameter, b.",
+       "object": {
+        "kind": "construct",
+        "revision": null,
+        "program": null,
+        "id": "add",
+        "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d",
+        "construct": "parameter-2"
+       }
+      },
+      {
+       "run": null,
+       "words": "Line 2 · Returns the sum of a and b.",
+       "object": {
+        "kind": "construct",
+        "revision": null,
+        "program": null,
+        "id": "add",
+        "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d",
+        "construct": "return-1"
+       }
+      }
+     ]
+    },
+    {
+     "at": 0,
+     "run": null,
+     "kind": "did",
+     "lineId": "blueprint",
+     "words": "Wrote the blueprint for add · 3 scenarios",
+     "object": {
+      "kind": "blueprint",
+      "revision": null,
+      "program": null,
+      "id": "add",
+      "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d"
+     }
+    },
+    {
+     "at": 0,
+     "run": null,
+     "kind": "did",
+     "lineId": "built",
+     "words": "Laid out add · 2 fields, 0 steps, 1 outcomes",
+     "object": {
+      "kind": "built",
+      "revision": 1,
+      "program": null,
+      "id": "add",
+      "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d"
+     }
+    },
+    {
+     "at": 0,
+     "run": null,
+     "kind": "done",
+     "lineId": "done",
+     "object": null,
+     "words": "Read add.mjs into add. Neither has run on its examples yet.",
+     "finish": {
+      "checked": [],
+      "changed": [
+       "Read add from add.mjs"
+      ],
+      "open": [
+       "Run the code and the circuit on the same examples."
+      ]
+     }
+    }
+   ]
+  },
+  "program": {
+   "contractId": "agent-program.v1",
+   "observed": null,
+   "programId": "add",
+   "title": "Add Two Numbers",
+   "language": "node",
+   "file": {
+    "name": "add.mjs",
+    "digest": "sha256:5b63136552577a64d788dc3cd4552739d0d60f9e1adb63ec4dfb6932d56fc75d"
+   },
+   "code": "export function add(a, b) {\n  return a + b;\n}\n",
+   "entry": {
+    "name": "add"
+   },
+   "constructs": [
+    {
+     "id": "signature-1",
+     "lines": [
+      1,
+      1
+     ],
+     "text": "export function add(a, b) {",
+     "kind": "signature",
+     "says": "Defines the exported function add with parameters a and b.",
+     "becomes": {
+      "part": "capability"
+     },
+     "provenance": {
+      "how": "derived",
+      "node": 1,
+      "construct": "function",
+      "type": "FunctionDeclaration",
+      "span": [
+       1,
+       0,
+       3,
+       1
+      ],
+      "by": {
+       "parser": "typescript@5.9.3",
+       "mappings": "node-syntax-mappings.v1",
+       "version": "1.0.0"
+      },
+      "words": "inferred"
+     }
+    },
+    {
+     "id": "parameter-1",
+     "lines": [
+      1,
+      1
+     ],
+     "text": "export function add(a, b) {",
+     "kind": "parameter",
+     "says": "The first parameter, a.",
+     "becomes": {
+      "part": "field:a"
+     },
+     "provenance": {
+      "how": "derived",
+      "node": 5,
+      "construct": "parameter",
+      "type": "Parameter",
+      "span": [
+       1,
+       20,
+       1,
+       21
+      ],
+      "by": {
+       "parser": "typescript@5.9.3",
+       "mappings": "node-syntax-mappings.v1",
+       "version": "1.0.0"
+      },
+      "words": "inferred"
+     }
+    },
+    {
+     "id": "parameter-2",
+     "lines": [
+      1,
+      1
+     ],
+     "text": "export function add(a, b) {",
+     "kind": "parameter",
+     "says": "The second parameter, b.",
+     "becomes": {
+      "part": "field:b"
+     },
+     "provenance": {
+      "how": "derived",
+      "node": 6,
+      "construct": "parameter",
+      "type": "Parameter",
+      "span": [
+       1,
+       23,
+       1,
+       24
+      ],
+      "by": {
+       "parser": "typescript@5.9.3",
+       "mappings": "node-syntax-mappings.v1",
+       "version": "1.0.0"
+      },
+      "words": "inferred"
+     }
+    },
+    {
+     "id": "return-1",
+     "lines": [
+      2,
+      2
+     ],
+     "text": "return a + b;",
+     "kind": "return",
+     "says": "Returns the sum of a and b.",
+     "becomes": {
+      "part": "variant:ANSWERED"
+     },
+     "provenance": {
+      "how": "derived",
+      "node": 7,
+      "construct": "ReturnStatement",
+      "type": "ReturnStatement",
+      "span": [
+       2,
+       2,
+       2,
+       15
+      ],
+      "by": {
+       "parser": "typescript@5.9.3",
+       "mappings": "node-syntax-mappings.v1",
+       "version": "1.0.0"
+      },
+      "words": "inferred"
+     }
+    }
+   ],
+   "calls": [],
+   "specification": {
+    "capability": {
+     "id": "add",
+     "promise": "The person gets the sum of two numbers."
+    },
+    "feature": {
+     "title": "Add Two Numbers",
+     "narrative": [
+      "As a user,",
+      "I want to add two numbers,",
+      "So that I can get their sum."
+     ],
+     "scenarios": [
+      {
+       "title": "Add two positive numbers",
+       "steps": [
+        "Given the numbers 2 and 3",
+        "When I call add with 2 and 3",
+        "Then I get 5"
+       ]
+      },
+      {
+       "title": "Add a positive and a negative number",
+       "steps": [
+        "Given the numbers -1 and 5",
+        "When I call add with -1 and 5",
+        "Then I get 4"
+       ]
+      },
+      {
+       "title": "Add zero",
+       "steps": [
+        "Given the numbers 0 and 0",
+        "When I call add with 0 and 0",
+        "Then I get 0"
+       ]
+      }
+     ]
+    },
+    "scenarios": [
+     {
+      "id": "answered",
+      "event": {
+       "steps": []
+      },
+      "then": {
+       "outcomes": [
+        "ANSWERED"
+       ]
+      }
+     }
+    ],
+    "providers": [],
+    "experience": {
+     "outcomes": [
+      {
+       "outcome": "ANSWERED",
+       "say": "The person is told the sum of the two numbers."
+      }
+     ]
+    }
+   },
+   "revisions": [
+    {
+     "n": 1,
+     "note": "Read from add.mjs.",
+     "sej": {}
+    }
+   ],
+   "parity": {
+    "returns": [
+     {
+      "code": "status",
+      "circuit": "status"
+     }
+    ],
+    "raises": {}
+   },
+   "examples": [
+    {
+     "id": "add-positive",
+     "label": "Add two positive numbers",
+     "args": {
+      "a": 2,
+      "b": 3
+     },
+     "given": {
+      "a": 2,
+      "b": 3
+     }
+    },
+    {
+     "id": "add-negative",
+     "label": "Add a positive and a negative number",
+     "args": {
+      "a": -1,
+      "b": 5
+     },
+     "given": {
+      "a": -1,
+      "b": 5
+     }
+    },
+    {
+     "id": "add-zero",
+     "label": "Add zero",
+     "args": {
+      "a": 0,
+      "b": 0
+     },
+     "given": {
+      "a": 0,
+      "b": 0
+     }
+    }
+   ],
+   "run": "add-positive",
+   "provenance": {
+    "derived": {
+     "parser": "typescript@5.9.3",
+     "mappings": "node-syntax-mappings.v1",
+     "version": "1.0.0",
+     "digest": "sha256:d1306432667dc1e57f4c92afddcdc8916b9742d4d91d211f35a16d6818b86b9d"
+    },
+    "inferred": {
+     "questions": "source-reading-questions.v1",
+     "version": "1.1.0",
+     "modelRole": "read-code-into-circuit",
+     "modelProvider": "deepseek/deepseek-v4-pro",
+     "requestId": "read-code-c78e2754-378f-4d2c-819b-b33f0a70a87b"
+    },
+    "unanswered": null
+   },
+   "built": {
+    "layout": [],
+    "cap": "add",
+    "request": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "a",
+      "b"
+     ],
+     "properties": {
+      "a": {
+       "description": "The first number to add.",
+       "type": "object"
+      },
+      "b": {
+       "description": "The second number to add.",
+       "type": "object"
+      }
+     }
+    },
+    "result": {
+     "type": "object",
+     "required": [
+      "contractId",
+      "status"
+     ],
+     "properties": {
+      "contractId": {
+       "const": "add-result.v1"
+      },
+      "status": {
+       "enum": [
+        "ANSWERED"
+       ]
+      }
+     }
+    },
+    "revisions": {
+     "1": {
+      "roles": [],
+      "runs": {},
+      "circuit": {
+       "namespace": "sidefx:capabilities",
+       "source": null,
+       "emblem": null,
+       "label": "current",
+       "experience": null,
+       "inquiries": [],
+       "mcp": false,
+       "name": "add",
+       "id": "add",
+       "words": {
+        "actor": null,
+        "columns": "filled",
+        "intent": "It adds the two given numbers and returns their sum.",
+        "outcome": "It ends in ANSWERED.",
+        "promise": "The person gets the sum of two numbers."
+       },
+       "identity": {
+        "siblings": [],
+        "callers": [],
+        "product": true,
+        "domain": null,
+        "proposed": null,
+        "disposition": null,
+        "family": "add"
+       },
+       "given": {
+        "contract": "add-request.v1",
+        "fields": [
+         {
+          "name": "a",
+          "type": "object",
+          "required": true,
+          "schema": {
+           "description": "The first number to add."
+          }
+         },
+         {
+          "name": "b",
+          "type": "object",
+          "required": true,
+          "schema": {
+           "description": "The second number to add."
+          }
+         }
+        ]
+       },
+       "event": {
+        "state": "DRAFT",
+        "id": "add-requested"
+       },
+       "providers": [
+        {
+         "id": "ScenarioKernel.NodePlatform",
+         "name": "ScenarioKernel.NodePlatform",
+         "role": "platform",
+         "declared": true,
+         "fixture": false,
+         "via": null,
+         "emblem": {
+          "id": "sk-node-platform"
+         }
+        }
+       ],
+       "slots": [],
+       "operations": [],
+       "then": {
+        "named": [],
+        "contract": "add-result.v1",
+        "variants": [
+         {
+          "id": "ANSWERED",
+          "classification": "success",
+          "when": {
+           "constructs": [
+            "return-1"
+           ],
+           "lines": [
+            2,
+            2
+           ]
+          }
+         }
+        ],
+        "members": []
+       }
+      }
+     }
+    }
+   }
+  },
+  "as": "turn"
+ }
+}

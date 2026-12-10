@@ -1,0 +1,53 @@
+{"at":"0.9 s","what":"desktop","v":"0.2.3 at C:\\Program Files\\SideFX\\SideFX.exe"}
+{"at":"17.7 s","what":"catalogue","v":"The API capability catalogue findings: 46 · the pointer names 38@4612cda8 · staged: 0"}
+{"at":"21.1 s","what":"fixture read-api-content-sites #1","v":"Staged. Waiting to be published: 1"}
+{"at":"24.2 s","what":"fixture read-api-content-publications #1","v":"Staged. Waiting to be published: 2"}
+{"at":"27.9 s","what":"fixture read-api-content-publication #1","v":"Staged. Waiting to be published: 3"}
+{"at":"31.0 s","what":"fixture read-api-content-publication-history #1","v":"Staged. Waiting to be published: 4"}
+{"at":"33.7 s","what":"fixture read-api-content-publication-request #1","v":"Staged. Waiting to be published: 5"}
+{"at":"36.5 s","what":"fixture read-api-published-content #1","v":"Staged. Waiting to be published: 6"}
+{"at":"39.0 s","what":"fixture resolve-api-published-content-path #1","v":"Staged. Waiting to be published: 7"}
+{"at":"41.7 s","what":"fixture withdraw-api-content-publication #1","v":"Staged. Waiting to be published: 8"}
+{"at":"44.3 s","what":"fixture read-api-content-library #1","v":"Staged. Waiting to be published: 9"}
+{"at":"47.2 s","what":"fixture read-api-content-revision #1","v":"Staged. Waiting to be published: 10"}
+{"at":"50.3 s","what":"fixture read-api-content-body #1","v":"Staged. Waiting to be published: 11"}
+{"at":"53.3 s","what":"fixture read-api-content-asset #1","v":"Staged. Waiting to be published: 12"}
+{"at":"55.9 s","what":"fixture read-api-retained-content-body #1","v":"Staged. Waiting to be published: 13"}
+{"at":"58.3 s","what":"fixture read-api-retained-content-asset #1","v":"Staged. Waiting to be published: 14"}
+{"at":"61.2 s","what":"fixture resolve-api-content-digest #1","v":"Staged. Waiting to be published: 15"}
+{"at":"63.6 s","what":"fixture publish-api-content #1","v":"Staged. Waiting to be published: 16"}
+{"at":"66.1 s","what":"fixture update-api-content-publication #1","v":"Staged. Waiting to be published: 17"}
+{"at":"68.6 s","what":"fixture read-ontology-declaration-set #1","v":"Staged. Waiting to be published: 18"}
+{"at":"70.3 s","what":"fixture read-ontology-declaration-set #2","v":"Staged. Waiting to be published: 18"}
+{"at":"73.3 s","what":"fixture keep-ontology-review #1","v":"Staged. Waiting to be published: 19"}
+{"at":"76.0 s","what":"fixture list-ontology-reviews #1","v":"Staged. Waiting to be published: 20"}
+{"at":"78.6 s","what":"fixture keep-ontology-change-set #1","v":"Staged. Waiting to be published: 21"}
+{"at":"81.6 s","what":"fixture read-ontology-change-set #1","v":"Staged. Waiting to be published: 22"}
+{"at":"84.2 s","what":"fixture list-ontology-change-sets #1","v":"Staged. Waiting to be published: 23"}
+{"at":"86.6 s","what":"fixture submit-ontology-change-set #1","v":"Staged. Waiting to be published: 24"}
+{"at":"88.3 s","what":"fixture submit-ontology-change-set #2","v":"Staged. Waiting to be published: 24"}
+{"at":"91.1 s","what":"fixture list-agent-conversations #1","v":"Staged. Waiting to be published: 25"}
+{"at":"93.5 s","what":"fixture read-agent-conversation #1","v":"Staged. Waiting to be published: 26"}
+{"at":"96.0 s","what":"fixture send-agent-message #1","v":"Staged. Waiting to be published: 27"}
+{"at":"97.8 s","what":"fixture send-agent-message #2","v":"Staged. Waiting to be published: 27"}
+{"at":"100.3 s","what":"fixture keep-agent-attachment #1","v":"Staged. Waiting to be published: 28"}
+{"at":"102.1 s","what":"fixture keep-agent-attachment #2","v":"Staged. Waiting to be published: 28"}
+{"at":"104.4 s","what":"fixture follow-agent-conversations #1","v":"Staged. Waiting to be published: 29"}
+{"at":"106.9 s","what":"fixture read-code-into-circuit #1","v":"Staged. Waiting to be published: 30"}
+{"at":"109.5 s","what":"fixture name-source-reading #1","v":"Staged. Waiting to be published: 31"}
+{"at":"112.2 s","what":"fixture read-engineering-change-record #1","v":"Staged. Waiting to be published: 32"}
+{"at":"114.9 s","what":"fixture read-estate-sql-inventory #1","v":"Staged. Waiting to be published: 33"}
+{"at":"117.5 s","what":"fixture read-estate-sql-object #1","v":"Staged. Waiting to be published: 34"}
+{"at":"120.4 s","what":"fixture read-retained-sql-source #1","v":"Staged. Waiting to be published: 35"}
+{"at":"122.9 s","what":"fixture read-active-host-catalog #1","v":"Staged. Waiting to be published: 36"}
+{"at":"125.5 s","what":"fixture describe-numbers #1","v":"Staged. Waiting to be published: 37"}
+{"at":"126.3 s","what":"changes","v":"Changes to the catalogue Staged: 37 · commands: 37 · published together as one candidate Discard catalogue changes Publish read-api-content-sites Change · fixtures — {\"contractId\":\"api-respo… read-api-content-publications Change · fixtures — {\"contractId\":\"api-respo… read-api-content-publication Change · fixtures — {\"contractId\":\"api-respo… read-api-content-publication-history Change · fixtures — {\"contractId\":\"api-respo… read-api-content-publication-request Change · fixtures — {\"contractId\":\"api-respo… read-api-published-content Change · fixtures — {\"contractId\":\"api-respo… resolve-api-published-content-path Change · fixtures — {\"contractId\":\"api-respo… withdraw-api-content-publication Change · fixtures — {\"contractId\":\"api-respo… read-api-content-library Change · fixtures — {\"contractId\":\"api-respo… read-api-content-revision Change · fixtures — {\"contractId\":\"api-respo… read-api-content-body Change · fixtures — {\"contractId\":\"api-respo… read-api-content-asset Change · fixtures — {\"contractId\":\"api-respo… read-api-retained-content-body Change · fixtures — {\"contractId\":\"api-respo… read-api-retained-content-asset Change · fixtures — {\"contractId\":\"api-respo… resolve-api-content-digest Change · fixtures — {\"contractId\":\"api-respo… publish-api-content Change · fixtures — {\"contractId\":\"api-respo… update-api-content-publication Change · fixtures — {\"contractId\":\"api-respo… read-ontology-declaration-set Change · fixtures — {\"contractId\":\"ontology-… keep-ontology-review Change · f"}
+{"at":"143.6 s","what":"quiet before publish","v":{"flying":-6,"waited":"17 s"}}
+{"at":"144.0 s","what":"publish pressed"}
+{"at":"154.5 s","what":"admitted","v":{"status":202,"sent":"publish-host-capabilities  557585 chars","body":"{\"status\":\"ADMITTED\",\"runId\":\"70af8095-1ced-40aa-0b68-18f9933cc5a1\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-10T13:30:14.4274037Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"publish-host-capabilities\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:3c2e947efc5e7bfea36cfe7b5bbff2d4ce36ae8e7159984498a37a022819477a\"},\"replayed\":false}"}}
+{"at":"198.7 s","what":"published","v":{"toast":"Candidate 39@831be586 was published. Activate it separately to serve it.","url":"http://127.0.0.1:51204/circuit/api-catalogue?sel=gen%3A39%40831be586"}}
+{"at":"206.0 s","what":"quiet before activate","v":{"flying":-6,"waited":"7 s"}}
+{"at":"206.4 s","what":"activate pressed"}
+{"at":"215.3 s","what":"admitted","v":{"status":202,"sent":"publish-host-capabilities  242 chars","body":"{\"status\":\"ADMITTED\",\"runId\":\"0fc277f4-171b-e6d0-d5c1-26145f4892d4\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-10T13:31:18.0255621Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"publish-host-capabilities\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:9eda6818276b9afdfaa80ac7e262306ab30daf22f7c685f54224cbc8125d95de\"},\"replayed\":false}"}}
+{"at":"484.8 s","what":"activated","v":{"toast":"publish-host-capabilities answered ACTIVATED for activate (run 0fc277f4)","url":"http://127.0.0.1:51204/circuit/api-catalogue?sel=gen%3A39%40831be586"}}
+{"at":"486.0 s","what":"lens","v":"39@831be586 Active · sha256:831be5867b02db2e54e7bbd2bd69df5e55756ef87b0be18245505c254ff6da6a STANDS Active HOLDS 50 commands CHANGED Not read yet FOLLOWS 38@4612cda8 ITS RUNS published, activated SERVED BY Not read yet"}

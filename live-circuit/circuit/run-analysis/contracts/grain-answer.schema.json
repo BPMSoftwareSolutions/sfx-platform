@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "What read-run-grain answers: one page of a grain, the whole population's count, and the statement it ran",
- "description": "The answer of the API capability catalogue's read-run-grain (GET /sfx/v1/run-grains/{grain}?query=<query>), which Run analysis's Explorer, Analyze and Compare documents draw. The query is data (grain, scope, search, time, filters, sort, continuation, membership, grouping and the chart's days), parsed by the command and never pasted into SQL. The statement is the grain's SQL from grains.json with every predicate bound as a parameter; it comes back with its answer, and Open as SQL opens it as it is. No hidden limit: a page is a window on the whole matched population, continued after the last row's sort keys and its unique key, and `matched` is the population's exact count, or pending while the database counts it. Instants are the database's datetimeoffset(7) as ISO text; spans are 100 ns ticks.",
+ "description": "The answer of the API capability catalogue's read-run-grain (GET /sfx/v1/run-grains/{grain}?query=<query>), which Run analysis's Explorer, Analyze and Compare documents draw. The query is data (grain, scope, search, time, filters, sort, continuation, membership, grouping, the chart's days and the search box's suggestions), parsed by the command and never pasted into SQL; a filter's operator is one of is, not, null, present, has (contains), starts, like, gte, lt and between, and a has or starts value is bound with its own wildcards bracketed, so it matches as typed. The date picker's calendar reads the query grouped by day, its time member the month shown on the zone's clock. The statement is the grain's SQL from grains.json with every predicate bound as a parameter; it comes back with its answer, and Open as SQL opens it as it is. No hidden limit: a page is a window on the whole matched population, continued after the last row's sort keys and its unique key, and `matched` is the population's exact count, or pending while the database counts it. Instants are the database's datetimeoffset(7) as ISO text; spans are 100 ns ticks.",
  "type": "object",
  "additionalProperties": false,
  "required": ["grain", "at", "rows", "matched", "start", "loaded", "continuation", "statement"],
@@ -53,6 +53,28 @@
      "state": { "type": ["string", "null"] },
      "count": { "type": "integer", "minimum": 0 }
     }
+   }
+  },
+  "suggest": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["field", "text", "values", "starts", "has", "more"],
+   "description": "What the search box lists, present when the query asks for it (its suggest member: the column, the text typed and how many values to list): the values of that column, in the population the rest of the query matches, that start with the text or contain it, case ignored, each with how many rows hold it; those that start with it first, the busiest first, up to the query's max; how many rows the values that start with it hold, and how many those that contain it hold; and how many more values match than are listed.",
+   "properties": {
+    "field": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1 },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "count"],
+      "properties": { "value": { "type": "string", "minLength": 1 }, "count": { "type": "integer", "minimum": 1 } }
+     }
+    },
+    "starts": { "type": "integer", "minimum": 0 },
+    "has": { "type": "integer", "minimum": 0 },
+    "more": { "type": "integer", "minimum": 0 }
    }
   },
   "statement": {

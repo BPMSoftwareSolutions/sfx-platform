@@ -4,11 +4,12 @@
   "description": "The grains the explorer lists (data/grains.json, read by js/runs.js and js/views/explorer.js): runs, requests, attempts, calls, events, sessions and claims. Each has its words, its icon, the columns it can show (with the SQL that yields each), the SQL that lists it, and what it can be grouped by. A grain a database table does not yet back names the need that proposes it.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "order", "timeField", "grains"],
+  "required": ["$schema", "about", "order", "timeField", "suggestField", "grains"],
   "properties": {
     "$schema": { "const": "contracts/grains.schema.json" },
     "about": { "type": "string", "minLength": 1 },
     "order": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+$" }, "description": "The order grains are offered in; each is a key of grains." },
+    "suggestField": { "type": "string", "pattern": "^[A-Za-z]+$", "description": "The column whose values the search box suggests as the person types (read-run-grain's suggest member), filtering by those that start with or contain the text; a grain without that column suggests only searching." },
     "timeField": { "type": "string", "pattern": "^[a-z]+$", "description": "The time a time filter reads until the person chooses another: one of the explorer's fields (surface.json explorer.fields)." },
     "grains": {
       "type": "object", "minProperties": 1,

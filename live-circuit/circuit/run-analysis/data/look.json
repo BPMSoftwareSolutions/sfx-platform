@@ -11,7 +11,7 @@
     "local": { "id": "local", "standard": -300, "daylight": -240, "label": "New York", "rule": "us" }
   },
   "clock": { "step": 0.6, "play": 280, "live": 2.5, "agent": 0.5 },
-  "explorer": { "page": 50, "pageSizes": [25, 50, 100, 500], "chartsDays": 14, "densities": ["compact", "comfortable"] },
+  "explorer": { "page": 50, "pageSizes": [25, 50, 100, 500], "chartsDays": 14, "densities": ["compact", "comfortable"], "pick": { "weekStart": 0 }, "suggest": { "max": 8, "wait": 150 } },
   "waterfall": { "label": 260, "row": 22, "minBar": 2, "ticks": 8 },
   "timeline": { "height": 34, "marks": 12 },
   "analyze": { "buckets": 40, "bar": 24, "gap": 4, "height": 140 },

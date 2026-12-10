@@ -11,6 +11,7 @@
     "claims"
   ],
   "timeField": "admitted",
+  "suggestField": "capability",
   "grains": {
     "runs": {
       "word": "Runs",

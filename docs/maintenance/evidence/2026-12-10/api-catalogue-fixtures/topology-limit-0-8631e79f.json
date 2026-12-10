@@ -1,0 +1,39 @@
+{
+ "subject": "read-estate-execution-topology",
+ "runId": "8631e79f-b177-3e94-4015-2e4416230bf1",
+ "state": "failed",
+ "ms": 23934,
+ "status": 200,
+ "output": {
+  "status": "READ",
+  "runId": "8631e79f-b177-3e94-4015-2e4416230bf1",
+  "output": null
+ },
+ "run": {
+  "status": "READ",
+  "runId": "8631e79f-b177-3e94-4015-2e4416230bf1",
+  "run": {
+   "runId": "8631e79f-b177-3e94-4015-2e4416230bf1",
+   "state": "failed",
+   "capability": {
+    "object": "capability",
+    "operation": "observe",
+    "subject": "read-estate-execution-topology",
+    "namespace": "sidefx:capabilities",
+    "probeInput": null,
+    "inputDigest": "sha256:d87f2246ec33030c1ccbea349af47d3929dba182e75cd219f3e24a7434b30b4a"
+   },
+   "exitCode": 1,
+   "failure": {
+    "code": "CELL_EXECUTION_FAILED",
+    "message": "TOPOLOGY_LIMIT_INVALID"
+   },
+   "startedAt": "2026-12-10T13:57:00.257Z",
+   "endedAt": "2026-12-10T13:57:04.878Z",
+   "partial": false,
+   "output": {
+    "available": false
+   }
+  }
+ }
+}
