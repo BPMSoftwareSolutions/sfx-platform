@@ -990,7 +990,8 @@
     "move",
     "remove",
     "current",
-    "options"
+    "options",
+    "working"
    ],
    "properties": {
     "projects": {
@@ -1033,6 +1034,9 @@
      "$ref": "#/$defs/words"
     },
     "options": {
+     "$ref": "#/$defs/words"
+    },
+    "working": {
      "$ref": "#/$defs/words"
     }
    }

@@ -258,7 +258,8 @@
   "move": "Move to project",
   "remove": "Remove from {project}",
   "current": "This conversation is here",
-  "options": "Options for {title}"
+  "options": "Options for {title}",
+  "working": "Still working"
  },
  "projects": {
   "one": "1 conversation",

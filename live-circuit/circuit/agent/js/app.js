@@ -2,106 +2,120 @@
 /**
  * The coding agent's conversation, as the sfx-website design coding-agent draws it (js/app.js, js/stream.js), the platform's own: the
  * thread at the Workbench's width with the person's message and SideFX's turn beside its emblem, the lines of what the agent did, each
- * opening only when the person opens it onto what it names, the live line, what is queued and the composer. The shell draws the rail
- * and the person's conversations; this draws the rest, in the shell's page.
+ * opening only when the person opens it onto what it names, the live line, what is queued and the composer; and a project's page, which
+ * holds the source a conversation in it read, the circuit group read from it and its conversations, its composer starting a conversation
+ * in it. The shell draws the rail and the person's conversations, with their projects; this hands the shell what that list holds
+ * (`listOf`) and draws the rest, in the shell's page.
  *
  * Nothing here is scripted. A conversation is what read-agent-conversation answered (contracts/conversation.schema.json), kept current
- * by follow-agent-conversations' occurrences (contracts/stream.schema.json, `apply`); the list is what list-agent-conversations
- * answered. The person's commands change only the screen, and name the catalogue command the page admits on their word (`step`'s
- * `send`); what that command did arrives on the stream. Pure: the page and the tests draw with it.
+ * by follow-agent-conversations' occurrences (contracts/stream.schema.json, `apply`); the list, with the projects, is what
+ * list-agent-conversations answered. The person's commands change only the screen, and name the catalogue command the page admits on
+ * their word (`step`'s `send`); what that command did arrives on the stream. Pure: the page and the tests draw with it.
  *
- *   initial(at, screen, now)        the page before any read: the conversation at the address (null: a new one), the screen as this
- *                                   device kept it (which lines are open, the anchor, the draft)
+ *   initial(at, screen, now, project)   the page before any read: the conversation at the address (null: a new one), the screen as this
+ *                                   device kept it (which lines are open, the anchor, the draft), and the project whose page is open
  *   read(S, doc) / failed(S, what, failure)    a read's answer, or why it could not be read ({ state: absent | refused, code })
- *   listed(S, doc)                  the person's conversations
+ *   listed(S, doc)                  the person's conversations and projects
  *   linked(S) / lost(S)             the stream followed, or dropped (the next link counts what it recovers until `live`)
  *   apply(S, event)                 one occurrence of the stream
  *   step(S, cmd, W) → { S, send }   one command, as a click, a keystroke or the clock sends it; `send` lists the commands to admit, in
  *                                   order, each { command, request }
  *   viewOf(S, W)                    what the screen draws, as data (contracts/view.schema.json)
+ *   render(S, W) → { html, wanted } the screen, as markup, and the outputs it needs and the page has not asked for: { as, run }, each a
+ *                                   run whose output is a program, a repository reading, a code run or a proposal a line opened or shown
+ *                                   names (as: program | repository | code-run | proposal)
  *   view(S, W)                      the screen, as markup
+ *   listOf(S, W)                    what the shell's list holds: the conversations, the projects with theirs, a conversation's menu and
+ *                                   the form that names a new project, each action with the command it sends
  *   clockOf(S)                      whether the clock moves: a turn works, a message asked is sent or worked, or the stream is down
  *   whenOf(S) / keyCmd(S, W, key, where)   the states a key binding asks for, and the binding a key sends
  *   observe(html)                   the facts a rendered screen shows, measured on the markup
  *   transcriptOf(S, W)              the open conversation as words, every detail closed: what Export downloads
- *   programsWanted(S)               the runs whose output is a program a line about an attached code file names, opened or shown and not
- *                                   read yet; programReading / programRead / programFailed: each as its read goes
+ *   outputReading / outputRead / outputFailed   each output as its read goes; programReading / programRead / programFailed: a program's
  *
- * Code is drawn in colour (js/syntax.js): a fenced block in a line's words, and everything a line about an attached code file opens onto
- * (js/program.js), which W.cm, Maintenance's engine, draws once the page has loaded it.
+ * Code is drawn in colour (js/syntax.js): a fenced block in a line's words, and everything a line about an attached code file or repository
+ * opens onto (js/program.js, js/repo.js, js/group.js, js/reuse.js), which W.cm, Maintenance's engine, draws once the page has loaded it.
  */
 import { wordsOf } from './syntax.js';
-import { PROGRAM_KINDS, programNode } from './program.js';
+import { esc, icon, fill, guide, said as saidHtml } from './parts.js';
+import { PROGRAM_KINDS, programNode, withProgram } from './program.js';
+import { REPO_KINDS, repoNode, programsAt } from './repo.js';
+import { REUSE_KINDS, reuseNode } from './reuse.js';
+import { groupSvg, revisionAt } from './group.js';
 
-/** @param {any} s */
-export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-/** A glyph of the app's sprite, as the console's renderer draws it. @param {string} n @param {string} [cls] */
-export const icon = (n, cls = 'wb-i-xs') => `<svg class="wb-i${cls ? ` ${cls}` : ''}" aria-hidden="true" focusable="false"><use href="#i-${esc(n)}"/></svg>`;
-/** Fill {name} from values; a slot without a value stays as it is. @param {string} s @param {Record<string, any>} v */
-export const fill = (s, v) => String(s ?? '').replace(/\{([\w.]+)\}/g, (m, k) => (v[k] == null ? m : String(v[k])));
+export { esc, icon, fill };
 
 /** SideFX's emblem beside its turn: it turns faster while the turn works (the Workbench's miniEmblem, its two dots the theme's). @param {boolean} busy */
 const emblem = (busy) => `<svg class="wb-mini-e${busy ? ' wb-busy-e' : ''}" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="wb-m-ring" cx="16" cy="16" r="11"/><g class="wb-m-core"><circle cx="16" cy="16" r="5.6" fill="url(#g-core)"/></g><g class="wb-m-spin"><circle class="wb-m-a" cx="27" cy="16" r="2.3"/><circle class="wb-m-b" cx="5" cy="16" r="1.9"/></g></svg>`;
 
 // ------------------------------------------------------------------ the state
 
-/** @param {string | null} at @param {any} [screen] @param {number} [now] */
-export function initial(at = null, screen = null, now = 0) {
+/** A screen with nothing open and nothing typed. */
+const freshScreen = () => ({ open: /** @type {string[]} */ ([]), anchor: /** @type {string | null} */ (null), follow: true, draft: '', attach: null });
+
+/** @param {string | null} at @param {any} [screen] @param {number} [now] @param {string | null} [project] */
+export function initial(at = null, screen = null, now = 0, project = null) {
   return {
     at,
+    /** The project whose page is open: a new conversation in it is started from its page. */
+    project: at ? null : project,
     conv: null,
     read: { state: at ? 'reading' : 'fresh', code: null },
-    list: { state: 'reading', code: null, items: /** @type {any[]} */ ([]) },
+    list: { state: 'reading', code: null, items: /** @type {any[]} */ ([]), projects: /** @type {any[]} */ ([]) },
     link: { state: 'none', code: null, lost: /** @type {number | null} */ (null) },
     cursor: /** @type {string | null} */ (null),
     recovering: /** @type {Record<string, number> | null} */ (null),
     recovered: /** @type {Record<string, number>} */ ({}),
     seen: /** @type {Record<string, number>} */ ({}),
-    screen: { open: /** @type {string[]} */ ([]), anchor: /** @type {string | null} */ (null), follow: true, draft: '', attach: null, ...(screen ?? {}) },
+    screen: { ...freshScreen(), ...(screen ?? {}) },
+    /** The menu open: the composer's (plus), a conversation's in the list (conv:<id>), or the form that names a new project (project-new). */
     menu: /** @type {string | null} */ (null),
+    /** The name typed for a new project while its form is open. */
+    naming: /** @type {string | null} */ (null),
+    /** A project the person made and the catalogue has not answered for yet: its page opens once it does. */
+    creating: /** @type {{ name: string } | null} */ (null),
     pending: /** @type {any} */ (null),
     /** The person's messages sent as turns of their own that the conversation's read does not hold yet, each drawn at once. */
     asked: /** @type {{ messageId: string, text: string, attach: string | null, at: number, runId: string | null, answered: number | null }[]} */ ([]),
     refused: /** @type {any} */ (null),
     /** Each run's circuits as the page read them, by run, once the person opened a turn's: { state: reading | drawn | refused, svg, reading, code }. */
     circuits: /** @type {Record<string, any>} */ ({}),
-    /** Each program a line about an attached code file names, by the run whose output it is: { state: reading | read | refused, doc, code }. */
-    programs: /** @type {Record<string, any>} */ ({}),
+    /**
+     * The outputs of the runs the lines name, by run, each read once a line about it is opened or shown: a program, a repository reading,
+     * a code run or a proposal ({ as, state: reading | read | refused, doc, code }).
+     */
+    outputs: /** @type {Record<string, any>} */ ({}),
     now,
   };
 }
 
+/** An output asked for. @param {any} S @param {string} run @param {string} as */
+export const outputReading = (S, run, as) => ({ ...S, outputs: { ...S.outputs, [run]: { as, state: 'reading', doc: null, code: null } } });
+/** An output its run answered, held to its contract. @param {any} S @param {string} run @param {string} as @param {any} doc */
+export const outputRead = (S, run, as, doc) => ({ ...S, outputs: { ...S.outputs, [run]: { as, state: 'read', doc, code: null } } });
+/** An output that could not be read, with why. @param {any} S @param {string} run @param {string} as @param {string} code */
+export const outputFailed = (S, run, as, code) => ({ ...S, outputs: { ...S.outputs, [run]: { as, state: 'refused', doc: null, code } } });
+/** A program asked for. @param {any} S @param {string} run */
+export const programReading = (S, run) => outputReading(S, run, 'program');
+/** A program its run's output answered, held to contracts/program.schema.json. @param {any} S @param {string} run @param {any} doc */
+export const programRead = (S, run, doc) => outputRead(S, run, 'program', doc);
+/** A program that could not be read, with why. @param {any} S @param {string} run @param {string} code */
+export const programFailed = (S, run, code) => outputFailed(S, run, 'program', code);
+
 /**
- * The programs the screen needs and has not asked for: each named by a line about an attached code file that is open, or that shows its
- * object without being opened, or by an open member of a group. Asked for once each.
- * @param {any} S
- */
-export function programsWanted(S) {
-  const open = new Set(S.screen.open), runs = [];
-  for (const t of S.conv?.turns ?? []) {
-    for (const l of t.lines) {
-      const key = `${t.turnId}/${l.lineId}`;
-      const named = [[l.object, l.kind === 'show' || open.has(key)], ...(l.members ?? []).map((/** @type {any} */ m, /** @type {number} */ i) => [m.object, open.has(key) && open.has(`${key}/m${i}`)])];
-      for (const [o, on] of named) if (on && o && PROGRAM_KINDS.has(o.kind) && o.program && !S.programs[o.program]) runs.push(o.program);
-    }
-  }
-  return [...new Set(runs)];
-}
-/**
- * The program a run's output answers: a code reading's run answers its turn's occurrence (agent-occurrence.v1), the program in it; a
- * program's own run answers it whole. A refused reading holds none. @param {any} body
+ * The output a run answers, as its line reads it: a code reading's run answers its turn's occurrence (agent-occurrence.v1), the program
+ * or reading in it; any other run answers it whole. A refused reading holds none. @param {any} body
  */
 export function programOf(body) {
   const out = body && typeof body === 'object' && 'output' in body ? body.output : body;
-  if (out && typeof out === 'object' && out.contractId === 'agent-occurrence.v1') return out.program ?? null;
+  if (out && typeof out === 'object' && out.contractId === 'agent-occurrence.v1') return out.program ?? out.repository ?? out.proposal ?? null;
   return out ?? null;
 }
-/** A program asked for. @param {any} S @param {string} run */
-export const programReading = (S, run) => ({ ...S, programs: { ...S.programs, [run]: { state: 'reading', doc: null, code: null } } });
-/** A program its run's output answered, held to contracts/program.schema.json. @param {any} S @param {string} run @param {any} doc */
-export const programRead = (S, run, doc) => ({ ...S, programs: { ...S.programs, [run]: { state: 'read', doc, code: null } } });
-/** A program that could not be read, with why. @param {any} S @param {string} run @param {string} code */
-export const programFailed = (S, run, code) => ({ ...S, programs: { ...S.programs, [run]: { state: 'refused', doc: null, code } } });
+
+/** The outputs the screen needs and has not asked for, each once: what `render` collects as it draws. @param {any} S @param {any} W */
+export const wantedOf = (S, W) => render(S, W).wanted;
+/** The programs among them, by run. @param {any} S @param {any} W */
+export const programsWanted = (S, W) => wantedOf(S, W).filter((x) => x.as === 'program').map((x) => x.run);
 
 /** The run a read turn was worked in, as its lines name it. @param {any} t */
 const runOfTurn = (t) => t.lines.find((/** @type {any} */ l) => typeof l.run === 'string' && l.run)?.run ?? null;
@@ -133,14 +147,23 @@ export const busyOf = (t) => !!t && (t.state === 'running' || t.state === 'stopp
 const elapsedOf = (S, t) => (busyOf(t) ? t.elapsed + Math.max(0, S.now - (S.seen[t.turnId] ?? S.now)) / 1000 : t.elapsed);
 
 /** The conversation as read-agent-conversation answered it: a message it holds is drawn as its turn, and no longer as asked. @param {any} S @param {any} doc */
-export const read = (S, doc) => ({ ...S, at: doc.conversationId, conv: doc, read: { state: 'read', code: null }, asked: unheld(S.asked, doc.turns),
+export const read = (S, doc) => ({ ...S, at: doc.conversationId, project: null, conv: doc, read: { state: 'read', code: null }, asked: unheld(S.asked, doc.turns),
   seen: Object.fromEntries(doc.turns.map((/** @type {any} */ t) => [t.turnId, S.now])) });
 
 /** Whether the clock moves: while some turn works, a message asked is sent or worked, or the stream is down. @param {any} S */
 export const clockOf = (S) => busyOf(lastOf(S)) || S.link.state === 'lost' || S.asked.some((/** @type {any} */ a) => a.answered == null);
 
-/** The person's conversations, as list-agent-conversations answered them. @param {any} S @param {any} doc */
-export const listed = (S, doc) => ({ ...S, list: { state: 'read', code: null, items: doc.conversations.map((/** @type {any} */ c) => ({ id: c.conversationId, title: c.title, working: c.working })) } });
+/** A conversation as the list keeps it. @param {any} c */
+const rowOf = (c) => ({ id: c.conversationId, title: c.title, working: c.working, project: c.project ?? null });
+/**
+ * The person's conversations and projects, as list-agent-conversations answered them. A project the person made, read here before the stream
+ * said so, opens its page. @param {any} S @param {any} doc
+ */
+export function listed(S, doc) {
+  const projects = doc.projects ?? [], next = { ...S, list: { state: 'read', code: null, items: doc.conversations.map(rowOf), projects } };
+  const made = S.creating ? projects.find((/** @type {any} */ p) => p.name === S.creating.name && !S.list.projects.some((/** @type {any} */ x) => x.projectId === p.projectId)) : null;
+  return made ? toProject(next, made.projectId) : next;
+}
 
 /** A read that could not be: the list, the conversation or the stream. @param {any} S @param {'list' | 'read' | 'link'} what @param {{ state: string, code?: string | null }} failure */
 export const failed = (S, what, failure) => ({ ...S, [what]: { ...S[what], state: failure.state, code: failure.code ?? null } });
@@ -151,12 +174,12 @@ export const linked = (S) => ({ ...S, link: { state: 'live', code: null, lost: n
 /**
  * What an admission came to, as `step` takes it (`sent`): a run that answered its occurrence is sent; a run whose occurrence the
  * catalogue refused (status REFUSED, its code and the rule it broke), a command the catalogue does not publish, and a run that did not
- * finish are not, each with its code.
+ * finish are not, each with its code. A conversation the run started, and a project it made, are named.
  * @param {string} command @param {any} r what workbench/js/runs.js started answered @param {string[]} absent the codes that say "not published"
  */
 export function sentOf(command, r, absent) {
   const refused = !!r.output && typeof r.output === 'object' && r.output.status === 'REFUSED';
-  if ('output' in r && !refused) return { command, ok: true, conversationId: r.output?.conversationId ?? null };
+  if ('output' in r && !refused) return { command, ok: true, conversationId: r.output?.conversationId ?? null, projectId: r.output?.projectId ?? null };
   const code = refused ? r.output.detail ?? r.output.code ?? 'REFUSED' : r.code ?? null;
   return { command, ok: false, state: !refused && absent.includes(code) ? 'absent' : 'refused', code };
 }
@@ -177,17 +200,32 @@ export const lost = (S) => (S.link.state === 'live' ? { ...S, link: { state: 'lo
 const withTurn = (S, turnId, f) => ({ ...S, conv: { ...S.conv, turns: S.conv.turns.map((/** @type {any} */ t) => (t.turnId === turnId ? f(t) : t)) } });
 
 /**
+ * A project's page, opened: nothing of a conversation is open, and what the person sends there starts a conversation in it. The list, the
+ * stream and what was read stay. @param {any} S @param {string} id
+ */
+export const toProject = (S, id) => ({ ...S, at: null, project: id, conv: null, read: { state: 'fresh', code: null }, asked: [], pending: null, refused: null,
+  creating: null, menu: null, naming: null, screen: freshScreen() });
+
+/**
  * One occurrence of the stream. A line lands in its turn in order of its second, once (a repeated line changes nothing); a turn starts or
- * changes, keeping the lines it has; the queue stands as sent; a conversation's title and working state go to the list; `live` ends a
- * resumed stream's catching up, and what it recovered is said.
+ * changes, keeping the lines it has; the queue stands as sent; a conversation's title, working state and project go to the list, and a
+ * project made or changed too, its page opening when it is the one the person just made; `live` ends a resumed stream's catching up, and
+ * what it recovered is said.
  * @param {any} S @param {{ event: string, id: string, data: any }} ev
  */
 export function apply(S, ev) {
   const d = ev.data ?? {}, next = { ...S, cursor: ev.id };
   if (ev.event === 'live') return { ...next, recovered: next.recovering ?? next.recovered, recovering: null };
+  if (ev.event === 'project') {
+    const has = S.list.projects.some((/** @type {any} */ p) => p.projectId === d.projectId);
+    const projects = has ? S.list.projects.map((/** @type {any} */ p) => (p.projectId === d.projectId ? d : p)) : [...S.list.projects, d];
+    const made = { ...next, list: { ...S.list, projects } };
+    return !has && S.creating && S.creating.name === d.name ? toProject(made, d.projectId) : made;
+  }
   if (ev.event === 'conversation') {
     const has = S.list.items.some((/** @type {any} */ i) => i.id === d.conversationId);
-    const items = has ? S.list.items.map((/** @type {any} */ i) => (i.id === d.conversationId ? { ...i, title: d.title, working: d.working } : i)) : [{ id: d.conversationId, title: d.title, working: d.working }, ...S.list.items];
+    const row = (/** @type {any} */ i) => ({ ...i, title: d.title, working: d.working, project: 'project' in d ? d.project : i.project ?? null });
+    const items = has ? S.list.items.map((/** @type {any} */ i) => (i.id === d.conversationId ? row(i) : i)) : [row({ id: d.conversationId }), ...S.list.items];
     const conv = S.conv?.conversationId === d.conversationId ? { ...S.conv, title: d.title, working: d.working } : S.conv;
     return { ...next, conv, list: { ...S.list, items } };
   }
@@ -223,8 +261,10 @@ function aboutOf(S) {
   return lineId ? { turnId, lineId } : null;
 }
 
-/** The commands whose run is a turn of the conversation: a message, and a code file read into a circuit. */
-const TURNS = new Set(['send-agent-message', 'read-code-into-circuit']);
+/** The commands whose run is a turn of the conversation: a message, and a file read into circuits (commands.json `reads`). @param {any} W */
+const turnsOf = (W) => new Set(['send-agent-message', ...W.commands.commands.filter((/** @type {any} */ c) => c.reads).map((/** @type {any} */ c) => c.id)]);
+/** The command that arranges conversations and projects. */
+const ARRANGE = 'arrange-agent-conversation';
 
 /**
  * The command a file starts a turn with, by the extensions each command reads (commands.json `reads`), or null: a message.
@@ -236,8 +276,9 @@ const readerOf = (W, name) => {
 };
 
 /**
- * The commands a message sends: its file kept first, then the message; a message that starts a turn with a code file is read into a circuit
- * instead (read-code-into-circuit), the page adding the file's bytes as it admits it.
+ * The commands a message sends: its file kept first, then the message; a message that starts a turn with a code file or a repository is
+ * read into circuits instead (read-code-into-circuit, read-repository-into-circuits), naming the file kept by its digest. One sent from a
+ * project's page starts its conversation in that project.
  * @param {any} S @param {any} W @param {string} messageId @param {string} text @param {string} as
  */
 function messageOf(S, W, messageId, text, as) {
@@ -245,26 +286,41 @@ function messageOf(S, W, messageId, text, as) {
   const send = [];
   if (attach) send.push({ command: 'keep-agent-attachment', request: { name: attach.name, digest: attach.digest, size: attach.size, mediaType: attach.type ?? null } });
   const conversationId = S.conv?.conversationId ?? S.at ?? null;
+  const project = !conversationId && S.project ? { project: S.project } : {};
   const reader = attach && as === 'turn' ? readerOf(W, attach.name) : null;
-  if (reader) send.push({ command: reader, request: { conversationId, messageId, text, file: { name: attach.name, digest: attach.digest } } });
-  else send.push({ command: 'send-agent-message', request: { conversationId, messageId, text, attach: attach ? { name: attach.name, digest: attach.digest } : null, as, about: aboutOf(S) } });
+  if (reader) send.push({ command: reader, request: { conversationId, messageId, text, file: { name: attach.name, digest: attach.digest }, ...project } });
+  else send.push({ command: 'send-agent-message', request: { conversationId, messageId, text, attach: attach ? { name: attach.name, digest: attach.digest } : null, as, about: aboutOf(S), ...project } });
   return send;
 }
 
 /**
  * One command. The person's: typing, sending (a new turn, a steer of the running one, or a follow-up queued behind it), an approval,
- * opening a line, the latest, stop and resume, taking back a queued message, a file and the menu. The page's: an admission's outcome
- * (`admitted`, `sent`) and the clock (`tick`), each stamped with the time it came at (`now`). A command the catalogue must carry out is
- * named in `send`; the screen changes once the stream or a read says it did, except that a message that starts a turn is drawn at once as
- * the person's turn, SideFX working on it, until the conversation's read holds it, and a steer or a follow-up waits under the composer
- * while it is sent. A message not sent comes back to the composer.
+ * opening a line, the latest, stop and resume, taking back a queued message, a file and the menus; a project made, and a conversation
+ * moved into one or out. The page's: an admission's outcome (`admitted`, `sent`) and the clock (`tick`), each stamped with the time it came
+ * at (`now`). A command the catalogue must carry out is named in `send`; the screen changes once the stream or a read says it did, except
+ * that a message that starts a turn is drawn at once as the person's turn, SideFX working on it, until the conversation's read holds it,
+ * and a steer or a follow-up waits under the composer while it is sent. A message not sent comes back to the composer.
  * @param {any} S @param {any} c @param {any} W @returns {{ S: any, send?: { command: string, request: any }[] }}
  */
 export function step(S, c, W) {
   if (c.tick != null) return { S: { ...S, now: Number(c.tick) } };
   // The page stamps the person's word and an admission's news with the time it came at.
   if (c.now != null) S = { ...S, now: Number(c.now) };
+  const TURNS = turnsOf(W);
+  if (c.form && 'project' in c.form) return { S: { ...S, naming: String(c.form.project) } };
   if (c.form) return { S: withScreen(S, (s) => ({ ...s, draft: String(c.form.prompt ?? s.draft) })) };
+  if (c.newProject) return { S: { ...S, menu: 'project-new', naming: '' } };
+  if (c.create === 'project') {
+    const name = String(S.naming ?? '').trim();
+    if (!name || S.pending) return { S };
+    const colors = W.look.projects.colors, color = colors[S.list.projects.length % colors.length];
+    return { S: { ...S, menu: null, naming: null, refused: null, creating: { name }, pending: { command: ARRANGE } }, send: [{ command: ARRANGE, request: { project: { name, color } } }] };
+  }
+  if (c.move) {
+    if (S.pending) return { S: { ...S, menu: null } };
+    const request = { conversationId: String(c.move.conversation), project: c.move.project ?? null };
+    return { S: { ...S, menu: null, refused: null, pending: { command: ARRANGE } }, send: [{ command: ARRANGE, request }] };
+  }
   if (c.send) {
     const s = S.screen, text = s.draft.trim();
     if ((!text && !s.attach) || S.pending) return { S };
@@ -292,7 +348,9 @@ export function step(S, c, W) {
     const r = c.sent, was = S.pending;
     // A stop waits for the stream to say the turn stopped; a file kept before its message waits for the message.
     let next = { ...S, pending: r.ok && (r.command === 'stop-agent-turn' || r.command !== was?.command) ? was : null };
-    if (r.ok && r.conversationId && !S.at) next = { ...next, at: r.conversationId, read: { state: 'reading', code: null } };
+    if (r.ok && r.conversationId && !S.at) next = { ...next, at: r.conversationId, project: null, read: { state: 'reading', code: null } };
+    // A project made opens its page once the catalogue names it, if the stream has not opened it already.
+    if (r.command === ARRANGE && next.creating) next = r.ok && r.projectId ? toProject(next, r.projectId) : r.ok ? next : { ...next, creating: null };
     // Answered, an asked turn waits for the conversation's read, its clock stopped, and its run's circuits are read again for what the run
     // did by its answer; not sent, it is no turn.
     if (TURNS.has(was?.command) && (r.command === was.command || !r.ok)) {
@@ -315,9 +373,9 @@ export function step(S, c, W) {
     }) };
   }
   if (c.latest) return { S: withScreen(S, (s) => ({ ...s, follow: true, anchor: null })) };
-  // A run's circuits, or a program that could not be read, read again on the person's word.
+  // A run's circuits, or an output that could not be read, read again on the person's word.
   if (c.redraw) return { S: { ...S, circuits: Object.fromEntries(Object.entries(S.circuits).filter(([k]) => k !== String(c.redraw))) } };
-  if (c.reread) return { S: { ...S, programs: Object.fromEntries(Object.entries(S.programs).filter(([k]) => k !== String(c.reread))) } };
+  if (c.reread) return { S: { ...S, outputs: Object.fromEntries(Object.entries(S.outputs).filter(([k]) => k !== String(c.reread))) } };
   if (c.follow != null) return { S: withScreen(S, (s) => (s.follow === !!c.follow ? s : { ...s, follow: !!c.follow, anchor: c.follow ? null : s.anchor })) };
   if (c.stop) {
     const t = lastOf(S);
@@ -336,7 +394,10 @@ export function step(S, c, W) {
   }
   if (c.attach) return { S: { ...withScreen(S, (s) => ({ ...s, attach: c.attach })), menu: null } };
   if (c.detach) return { S: withScreen(S, (s) => ({ ...s, attach: null })) };
-  if (c.menu !== undefined) return { S: { ...S, menu: S.menu === c.menu ? null : c.menu } };
+  if (c.menu !== undefined) {
+    const menu = S.menu === c.menu ? null : c.menu;
+    return { S: { ...S, menu, naming: menu === 'project-new' ? S.naming ?? '' : null } };
+  }
   return { S };
 }
 
@@ -389,13 +450,43 @@ function saidOf(S, W) {
   return null;
 }
 
-/** What the shell's list holds: the person's conversations, and what the page says of its read. @param {any} S @param {any} W */
+/** A project of the list, by its ID. @param {any} S @param {string | null} id */
+const projectOf = (S, id) => (id ? S.list.projects.find((/** @type {any} */ p) => p.projectId === id) ?? null : null);
+/** The project a conversation of the list is kept in. @param {any} S @param {string | null} id */
+const keptIn = (S, id) => projectOf(S, S.list.items.find((/** @type {any} */ i) => i.id === id)?.project ?? null);
+/** The project whose page is open: one at the address, before anything is sent from it. @param {any} S */
+const pageProjectOf = (S) => (S.project && !S.at && !S.conv && !S.asked.length ? projectOf(S, S.project) : null);
+/** A conversation as the list and a project's page draw it. @param {any} W @param {any} i */
+const rowView = (W, i) => ({ id: i.id, title: i.title ?? W.surface.fresh, working: !!i.working });
+
+/** What the shell's list holds: the person's conversations in no project, their projects with theirs, and what the page says of its read. @param {any} S @param {any} W */
 export function listOf(S, W) {
-  const P = W.surface.page;
-  const items = S.list.items.map((/** @type {any} */ i) => ({ id: i.id, label: i.title ?? W.surface.fresh, working: !!i.working }));
-  const said = S.list.state === 'reading' ? P.listReading : S.list.state === 'read' ? (items.length ? '' : P.listNone)
+  const P = W.surface.page, Sd = W.surface.side, page = pageProjectOf(S), current = S.conv?.conversationId ?? S.at ?? null;
+  const projects = S.list.projects, has = new Set(projects.map((/** @type {any} */ p) => p.projectId));
+  /** A conversation's row, with its menu: moving it into each project, out of its own, or making a new project. @param {any} i */
+  const row = (i) => {
+    const r = rowView(W, i), project = has.has(i.project) ? i.project : null, key = `conv:${i.id}`;
+    const moves = projects.map((/** @type {any} */ p) => (p.projectId === project ? { label: p.name, color: p.color, here: Sd.current }
+      : { label: p.name, color: p.color, t: `move:${i.id}:${p.projectId}`, do: { move: { conversation: i.id, project: p.projectId } } }));
+    const remove = project ? { label: fill(Sd.remove, { project: projectOf(S, project)?.name ?? '' }), t: `move:${i.id}:none`, do: { move: { conversation: i.id, project: null } } } : null;
+    return { id: r.id, label: r.title, working: r.working,
+      menu: { label: fill(Sd.options, { title: r.title }), t: `menu:${key}`, do: { menu: key }, open: S.menu === key, title: Sd.move, moves, remove,
+        fresh: { label: Sd.newProject, t: 'act:new-project-menu', do: { newProject: true } } } };
+  };
+  const items = S.list.items.filter((/** @type {any} */ i) => !has.has(i.project)).map(row);
+  const groups = projects.map((/** @type {any} */ p) => {
+    const rows = S.list.items.filter((/** @type {any} */ i) => i.project === p.projectId).map(row);
+    const isPage = page?.projectId === p.projectId;
+    return { id: p.projectId, label: p.name, color: p.color, count: rows.length, counted: fill(Sd.count, { n: rows.length }), show: fill(Sd.showProject, { project: p.name }),
+      current: isPage, open: isPage || keptIn(S, current)?.projectId === p.projectId, t: `project:${p.projectId}`, items: rows, empty: Sd.emptyProject };
+  });
+  const name = S.naming ?? '';
+  const naming = S.menu === 'project-new' ? { value: name, label: Sd.newProject, placeholder: Sd.namePlaceholder, t: 'input:project', form: 'project',
+    cancel: { label: Sd.cancel, t: 'act:cancel-project', do: { menu: 'project-new' } }, create: { label: Sd.create, t: 'act:create-project', do: { create: 'project' }, ready: !!name.trim() } } : null;
+  const said = S.list.state === 'reading' ? P.listReading : S.list.state === 'read' ? (items.length || groups.length ? '' : P.listNone)
     : refusalOf(W, { command: 'list-agent-conversations', state: S.list.state, code: S.list.code });
-  return { items, current: S.conv?.conversationId ?? S.at ?? null, said };
+  return { items, groups: { label: Sd.projects, fresh: { label: Sd.newProject, t: 'act:new-project', do: { newProject: true } }, none: Sd.noProjects, items: groups, naming },
+    current: page ? null : current, said };
 }
 
 /**
@@ -426,11 +517,16 @@ function circuitOf(S, W, id, run) {
 export function viewOf(S, W) {
   const turns = S.conv?.turns ?? [], t = turns.at(-1) ?? null, busy = busyOf(t), s = S.screen;
   const asked = unheld(S.asked, turns), n = turns.length + asked.length;
+  const P = pageProjectOf(S), K = P ? null : keptIn(S, S.conv?.conversationId ?? S.at ?? null);
+  const page = P ? { id: P.projectId, name: P.name, color: P.color, conversations: S.list.items.filter((/** @type {any} */ i) => i.project === P.projectId).map((/** @type {any} */ i) => rowView(W, i)),
+    repo: P.repository?.repo ?? null, revision: P.repository?.revision ?? null } : null;
   return {
-    title: S.conv?.title ?? W.surface.fresh,
-    empty: !n,
+    title: page ? page.name : S.conv?.title ?? W.surface.fresh,
+    empty: !n && !page,
     // A new conversation's read is said by the turn the person asked in it.
     said: asked.length && S.read.state === 'reading' ? null : saidOf(S, W),
+    page,
+    crumb: K ? { id: K.projectId, name: K.name, color: K.color } : null,
     turns: [
       ...turns.map((/** @type {any} */ x, /** @type {number} */ i) => ({
         id: x.turnId, text: x.text, attach: x.attach?.name ?? null, entries: entriesView(S, x), live: liveOf(S, x, i === n - 1),
@@ -441,7 +537,7 @@ export function viewOf(S, W) {
     latest: !s.follow && n > 0,
     anchor: s.anchor,
     queue: (S.conv?.queue ?? []).map((/** @type {any} */ q) => ({ text: q.text, unfolded: !!q.unfolded })),
-    composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending, stoppable: t?.state === 'running' && !S.pending, sending: TURNS.has(S.pending?.command) },
+    composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending, stoppable: t?.state === 'running' && !S.pending, sending: turnsOf(W).has(S.pending?.command) },
     link: S.link.state === 'live' ? 'live' : S.link.state === 'lost' ? 'interrupted' : S.link.state === 'none' ? 'connecting' : 'unavailable',
     linkSaid: S.link.state === 'absent' || S.link.state === 'refused' ? refusalOf(W, { command: 'follow-agent-conversations', state: S.link.state, code: S.link.code }) : null,
     refused: S.refused ? refusalOf(W, S.refused) : null,
@@ -513,27 +609,57 @@ function drawNode(node, key, open) {
   return `${node.body}${node.more.map((/** @type {any} */ r) => { const k = `${key}/${r.id}`, on = open.has(k); return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(r.word)}</span>`, on ? drawNode(r.node(), k, open) : '', on, 'ca-rel'); }).join('')}`;
 }
 
+/** @typedef {{ as: string, run: string }} Wanted */
+
 /**
- * What a line about an attached code file opens onto: the part of its program the line names, read from the output of the run the object
- * names, drawn once that is read and Maintenance's engine is loaded (W.cm). @param {any} S @param {any} W @param {any} t the line's turn
- * @param {any} o @param {string} key @param {Set<string>} open
+ * What a drawing reads and says while it reads: each output a run answered, from the state, or null while it is read (asked for once, in
+ * `wanted`); and what a part says meanwhile, or why the output could not be read, with the way to read it again.
+ * @param {any} S @param {any} W @param {any} turn @param {string | null} key @param {Wanted[]} wanted
  */
-function programInside(S, W, t, o, key, open) {
-  const Pw = W.surface.program, pr = S.programs[o.program];
-  if (pr?.state === 'refused') return `<p class="ca-p ca-quiet" role="status">${esc(fill(Pw.refused, { code: pr.code ?? '' }))}</p><p class="ca-circuit-to">${btn(`reread:${key}`, { reread: o.program }, `${icon('refresh', 'wb-i-xs')}<span>${esc(W.surface.circuit.again)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</p>`;
-  if (pr?.state !== 'read' || !W.cm) return `<p class="ca-p ca-quiet" role="status">${esc(Pw.reading)}</p>`;
-  const node = programNode(o, { P: pr.doc, L: W.languages.languages, W, cm: W.cm, turn: t });
-  return node ? drawNode(node, key, open) : `<p class="ca-p ca-quiet">${esc(W.surface.inspect.nothing)}</p>`;
+function ctxOf(S, W, turn, key, wanted) {
+  const I = W.surface.inspect, Pw = W.surface.program;
+  /** @param {string} as @param {string | null | undefined} run */
+  const read = (as, run) => {
+    if (!run) return null;
+    const o = S.outputs[run];
+    if (!o) { if (!wanted.some((x) => x.run === run)) wanted.push({ as, run }); return null; }
+    return o.state === 'read' ? o.doc : null;
+  };
+  /** @param {string} run */
+  const wait = (run) => {
+    const o = S.outputs[run], program = (o?.as ?? wanted.find((x) => x.run === run)?.as) === 'program';
+    if (o?.state === 'refused') return { body: `${saidHtml(fill(program ? Pw.refused : I.refused, { code: o.code ?? '' }))}<p class="ca-circuit-to">${btn(`reread:${key ?? run}`, { reread: run }, `${icon('refresh', 'wb-i-xs')}<span>${esc(W.surface.circuit.again)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</p>`, more: [] };
+    return { body: saidHtml(program ? Pw.reading : I.reading), more: [] };
+  };
+  return { W, L: W.languages.languages, cm: W.cm ?? null, turn, key, read, wait };
+}
+
+/**
+ * What a line about an attached code file or a repository opens onto, read from the outputs of the runs its object names: a part of a
+ * program (js/program.js), a repository's part (js/repo.js) or a codebase's reuse (js/reuse.js). Null for any other object.
+ * @param {any} ctx @param {any} o
+ */
+function objectNode(ctx, o) {
+  if (PROGRAM_KINDS.has(o.kind) && o.program) {
+    const P = ctx.read('program', o.program);
+    if (!P) return ctx.wait(o.program);
+    if (!ctx.cm) return { body: saidHtml(ctx.W.surface.program.reading), more: [] };
+    return programNode(o, withProgram(ctx, P)) ?? { body: `<p class="ca-p ca-quiet">${esc(ctx.W.surface.inspect.nothing)}</p>`, more: [] };
+  }
+  if (REPO_KINDS.has(o.kind) && o.repo) return repoNode(o, ctx) ?? { body: `<p class="ca-p ca-quiet">${esc(ctx.W.surface.inspect.nothing)}</p>`, more: [] };
+  if (REUSE_KINDS.has(o.kind) && o.repo) return reuseNode(o, ctx) ?? { body: `<p class="ca-p ca-quiet">${esc(ctx.W.surface.inspect.nothing)}</p>`, more: [] };
+  return null;
 }
 
 /**
  * What a line opens onto, one level at a time: the object it names by identity, revision and digest, and the run whose evidence it rests
  * on, which opens in Explorer. The declaration at that revision is read by its digest with read-declaration, which the catalogue does not
- * publish yet, and says so when it is opened. A part of an attached code file opens onto its program instead.
- * @param {any} S @param {any} W @param {any} t @param {any} e @param {string} key @param {Set<string>} open
+ * publish yet, and says so when it is opened. A part of an attached code file or a repository opens onto what its runs answered instead.
+ * @param {any} S @param {any} W @param {any} t @param {any} e @param {string} key @param {Set<string>} open @param {Wanted[]} wanted
  */
-function insideOf(S, W, t, e, key, open) {
-  if (e.object && PROGRAM_KINDS.has(e.object.kind) && e.object.program) return programInside(S, W, t, e.object, key, open);
+function insideOf(S, W, t, e, key, open, wanted) {
+  const node = e.object ? objectNode(ctxOf(S, W, t, key, wanted), e.object) : null;
+  if (node) return drawNode(node, key, open);
   const I = W.surface.inspect, T = W.surface.thread, o = e.object, parts = [];
   if (o) {
     parts.push(kv([[I.kind, o.kind], [I.id, o.id], ...(o.revision != null ? [[I.revision, fill(T.revision, { n: o.revision })]] : []), ...(o.digest ? [[I.digest, o.digest]] : [])].map(([k, v]) => [String(k), String(v)])));
@@ -546,14 +672,14 @@ function insideOf(S, W, t, e, key, open) {
   return parts.length ? parts.join('') : `<p class="ca-p ca-quiet">${esc(I.nothing)}</p>`;
 }
 
-/** One shown occurrence of a turn. @param {any} S @param {any} W @param {any} t @param {any} v the occurrence's view @param {boolean} answered */
-function entryHtml(S, W, t, v, answered) {
+/** One shown occurrence of a turn. @param {any} S @param {any} W @param {any} t @param {any} v the occurrence's view @param {boolean} answered @param {Wanted[]} wanted */
+function entryHtml(S, W, t, v, answered, wanted) {
   const T = W.surface.thread, e = occurrencesOf(t).find((x) => x.key === v.id);
   const open = new Set(S.screen.open);
   const rev = v.revision != null ? `<span class="ca-rev" data-rev="${v.revision}">${esc(fill(T.revision, { n: v.revision }))}</span>` : '';
   const before = v.before ? ' data-before="1"' : '';
   const tag = `data-entry="${esc(v.key)}"`;
-  const inner = () => insideOf(S, W, t, e, v.key, open);
+  const inner = () => insideOf(S, W, t, e, v.key, open, wanted);
   switch (v.kind) {
     case 'say':
       // Words with a fenced block draw it in colour, in the profile its fence names.
@@ -564,7 +690,7 @@ function entryHtml(S, W, t, v, answered) {
     case 'group': {
       const members = v.open ? e.members.map((/** @type {any} */ m, /** @type {number} */ i) => {
         const k = `${v.key}/m${i}`;
-        return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(m.words)}</span>`, open.has(k) ? insideOf(S, W, t, m, k, open) : '', open.has(k), 'ca-did');
+        return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(m.words)}</span>`, open.has(k) ? insideOf(S, W, t, m, k, open, wanted) : '', open.has(k), 'ca-did');
       }).join('') : '';
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span><span class="ca-count">${e.members.length}</span>`, members, v.open, 'ca-did ca-group')}</div>`;
     }
@@ -579,7 +705,7 @@ function entryHtml(S, W, t, v, answered) {
     case 'done':
       return `<div class="ca-done" ${tag}>${v.words ? (FENCE.test(v.words) ? wordsOf(W.languages.languages, v.words) : `<p class="ca-say">${esc(v.words)}</p>`) : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
     case 'show':
-      return `<div class="ca-show" ${tag}><p class="ca-say">${esc(v.words)}</p>${inner()}</div>`;
+      return `<div class="ca-show" ${tag}>${v.words ? `<p class="ca-say">${esc(v.words)}</p>` : ''}${inner()}</div>`;
     case 'ack':
       return `<div class="ca-ack" ${tag}><p class="ca-say">${esc(v.words)}</p></div>`;
     case 'steer':
@@ -638,28 +764,71 @@ function dock(W, V) {
   // A message being sent as a turn says so on its turn; a steer or a follow-up says so here.
   const sending = K.sending && !V.turns.some((/** @type {any} */ t) => t.asked) ? `<p class="wb-dock-note" role="status">${esc(W.surface.page.sending)}</p>` : '';
   const refused = V.refused ? `<p class="ca-refused" role="alert">${icon('info', 'wb-i-xs')}<span>${esc(V.refused)}${K.draft ? ` ${esc(W.surface.page.kept)}` : ''}</span></p>` : '';
-  return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(C.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(K.busy ? C.placeholderBusy : C.placeholder)}">${esc(K.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon('arrow-up', 'wb-i-sm'), 'wb-send', K.busy ? C.steer : C.send, !K.canSend)}</div></form>${sending}${refused}<p class="wb-dock-note">${icon('shield', 'wb-i-xs')}<span>${esc(C.note)}</span></p></div>`;
+  const placeholder = K.busy ? C.placeholderBusy : V.page ? fill(C.placeholderProject, { project: V.page.name }) : C.placeholder;
+  return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(C.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(placeholder)}">${esc(K.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon('arrow-up', 'wb-i-sm'), 'wb-send', K.busy ? C.steer : C.send, !K.canSend)}</div></form>${sending}${refused}<p class="wb-dock-note">${icon('shield', 'wb-i-xs')}<span>${esc(C.note)}</span></p></div>`;
+}
+
+/** A conversation's address. @param {string} id */
+const conversationHref = (id) => `/circuit/agent?${new URLSearchParams({ conversation: id })}`;
+/** A project's page's address. @param {string} id */
+const projectHref = (id) => `/circuit/agent?${new URLSearchParams({ project: id })}`;
+/** The mark of a conversation whose work goes on. @param {any} W */
+const workingMark = (W) => `<span class="ca-conv-state is-working" role="img" aria-label="${esc(W.surface.side.working)}"></span>`;
+
+/**
+ * A project's page: what it is, the repository a conversation in it read, the circuit group read from it at its last revision with how much
+ * of it was read by rule and the authorities that read it, and its conversations; its composer starts a conversation in it. The reading and
+ * the group's programs are read once each, from the runs the project names, when the page is open.
+ * @param {any} S @param {any} W @param {any} V @param {Wanted[]} wanted
+ */
+function projectPage(S, W, V, wanted) {
+  const Pw = W.surface.projects, P = V.page, ctx = ctxOf(S, W, null, null, wanted);
+  const R = P.repo ? ctx.read('repository', P.repo) : null;
+  const stack = R ? R.stack.map((/** @type {any} */ x) => `<span class="wb-mchip">${esc(x.word)}</span>`).join('') : '';
+  const source = R
+    ? `<div class="ca-proj-src">${icon('archive', 'wb-i-sm')}<div><b>${esc(R.attachment.name)}</b><small>${esc(fill(Pw.sourceSub, { files: R.files.length, kb: Math.round(R.attachment.bytes / 102.4) / 10, programs: R.programs.length }))}</small></div><span class="wb-grow"></span><span class="ca-proj-stack">${stack}</span></div>`
+    : P.repo ? ctx.wait(P.repo).body
+      : `<div class="wb-empty ca-proj-none">${icon('archive', 'wb-i-sm')}<p><b>${esc(Pw.noSource)}</b><span>${esc(Pw.noSourceText)}</span></p></div>`;
+  let group = '';
+  if (R && P.revision != null) {
+    const r = revisionAt(R, P.revision), Ps = programsAt(ctx, R, P.revision);
+    const profiles = r.authorities.map((/** @type {any} */ a) => guide(a.glyph, fill(Pw.profile, { word: a.word, revision: a.version }), fill(Pw.profileSub, { rules: a.rules }).trim())).join('');
+    const drawn = Ps && ctx.cm ? `<div class="ca-bp ca-group-wrap ca-proj-group wb-surface">${groupSvg(ctx, R, P.revision, Ps)}</div>` : saidHtml(Pw.reading);
+    group = `<div class="wb-section-h"><h2>${esc(Pw.group)}</h2><span class="ca-guides">${profiles}</span><span class="wb-muted">${esc(fill(Pw.groupSub, { n: P.revision, rule: r.byRule, total: r.total, percent: r.percent }))}</span></div>${drawn}`;
+  } else if (P.repo) group = `<div class="wb-section-h"><h2>${esc(Pw.group)}</h2></div>${saidHtml(Pw.reading)}`;
+  const convs = P.conversations.length
+    ? `<div class="wb-conv-list">${P.conversations.map((/** @type {any} */ x) => `<a class="wb-conv-item ca-conv-item" href="${esc(conversationHref(x.id))}" data-t="page-thread:${esc(x.id)}">${icon('chat', 'wb-i-sm')}<span class="ca-conv-item-t">${esc(x.title)}</span>${x.working ? workingMark(W) : ''}${icon('arrow-right', 'wb-i-xs')}</a>`).join('')}</div>`
+    : `<div class="wb-empty ca-proj-none">${icon('folder-move', 'wb-i-sm')}<p><b>${esc(Pw.empty)}</b><span>${esc(Pw.emptyText)}</span></p></div>`;
+  const sub = `${fill(P.conversations.length === 1 ? Pw.one : Pw.many, { n: P.conversations.length })}${R ? ` · ${R.title}` : ''}`;
+  return `<div class="wb-page ca-proj-page" data-t="page:${esc(P.id)}"><div class="wb-page-head"><div class="wb-proj-hero wb-pc-${esc(P.color)}"><span class="wb-pc-ico">${icon('folder', '')}</span><div><h1>${esc(P.name)}</h1><p class="wb-sub">${esc(sub)}</p></div></div></div><div class="wb-section-h"><h2>${esc(Pw.source)}</h2></div>${source}${group}<div class="wb-section-h"><h2>${esc(Pw.conversations)}</h2></div>${convs}</div>`;
+}
+
+/** The screen, as markup, and the outputs it needs and the page has not asked for. @param {any} S @param {any} W @returns {{ html: string, wanted: Wanted[] }} */
+export function render(S, W) {
+  const V = viewOf(S, W), turns = S.conv?.turns ?? [], wanted = /** @type {Wanted[]} */ ([]);
+  const thread = V.turns.map((/** @type {any} */ tv, /** @type {number} */ i) => {
+    const t = turns[i], busy = tv.live.state === 'working' || tv.live.state === 'stopping' || tv.live.state === 'lost';
+    const entries = tv.entries.map((/** @type {any} */ v) => entryHtml(S, W, t, v, tv.answered, wanted)).join('');
+    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${emblem(busy)}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.surface.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(W, tv)}${circuitHtml(S, W, tv)}</div></div></article>`;
+  }).join('');
+  // The project the open conversation is kept in, as a crumb before its title (none on the project's own page).
+  const crumb = V.crumb ? `<a class="wb-crumb ca-crumb wb-pc-${esc(V.crumb.color)}" href="${esc(projectHref(V.crumb.id))}" data-t="crumb:${esc(V.crumb.id)}">${icon('folder', 'wb-i-sm')}<span>${esc(V.crumb.name)}</span></a><span class="wb-crumb-sep" aria-hidden="true">/</span>` : '';
+  const top = `<header class="wb-top"><div class="wb-tb-left">${crumb}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty || V.page ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div></header>`;
+  const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';
+  const body = V.page ? projectPage(S, W, V, wanted) : `<div class="wb-thread" data-t="thread">${thread}</div>`;
+  const html = `<div class="ca-app"><div class="wb-main${V.empty ? ' ca-empty' : ''}${V.page ? ' ca-on-page' : ''}" data-wb-route="${V.page ? 'project' : 'conversation'}" data-link="${V.link}"><div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>${top}<div class="wb-view" id="wb-view" tabindex="-1">${said}${body}</div>${dock(W, V)}</div></div>`;
+  return { html, wanted };
 }
 
 /** The screen. @param {any} S @param {any} W */
-export function view(S, W) {
-  const V = viewOf(S, W), turns = S.conv?.turns ?? [];
-  const thread = V.turns.map((/** @type {any} */ tv, /** @type {number} */ i) => {
-    const t = turns[i], busy = tv.live.state === 'working' || tv.live.state === 'stopping' || tv.live.state === 'lost';
-    const entries = tv.entries.map((/** @type {any} */ v) => entryHtml(S, W, t, v, tv.answered)).join('');
-    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${emblem(busy)}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.surface.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(W, tv)}${circuitHtml(S, W, tv)}</div></div></article>`;
-  }).join('');
-  const top = `<header class="wb-top"><div class="wb-tb-left"><h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div></header>`;
-  const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';
-  return `<div class="ca-app"><div class="wb-main${V.empty ? ' ca-empty' : ''}" data-wb-route="conversation" data-link="${V.link}"><div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>${top}<div class="wb-view" id="wb-view" tabindex="-1">${said}<div class="wb-thread" data-t="thread">${thread}</div></div>${dock(W, V)}</div></div>`;
-}
+export const view = (S, W) => render(S, W).html;
 
 // ------------------------------------------------------------------ what a rendered screen shows
 
 /**
  * The facts a rendered screen shows, measured on its markup, as the design's observation tests measure them: the turns and occurrences
  * drawn, how many disclosures are open, the live line, whether the way back to the latest is offered, what's queued, the draft, the
- * connection and the revisions the open lines show.
+ * connection, the conversations a project's page marks as working, and the revisions the open lines show.
  * @param {string} html
  */
 export function observe(html) {
@@ -675,6 +844,7 @@ export function observe(html) {
     queued: (html.match(/data-t="unqueue:/g) ?? []).length,
     draft: draft ? text(draft[1]) : '',
     link: /data-link="([a-z]+)"/.exec(html)?.[1] ?? '',
+    working: (html.match(/class="ca-conv-state is-working"/g) ?? []).length,
     revisions: [...html.matchAll(/<details class="ca-d[^"]*"[^>]*\sopen><summary[^>]*>(?:(?!<\/summary>)[\s\S])*?<span class="ca-rev" data-rev="(\d+)"/g)].map((m) => Number(m[1])),
   };
 }

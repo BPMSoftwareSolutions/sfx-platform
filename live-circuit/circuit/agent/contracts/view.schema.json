@@ -16,7 +16,9 @@
   "menu",
   "said",
   "refused",
-  "linkSaid"
+  "linkSaid",
+  "page",
+  "crumb"
  ],
  "properties": {
   "title": {
@@ -312,14 +314,21 @@
    ]
   },
   "menu": {
-   "type": [
-    "string",
-    "null"
+   "oneOf": [
+    {
+     "enum": [
+      null,
+      "plus",
+      "project-new"
+     ]
+    },
+    {
+     "type": "string",
+     "pattern": "^conv:[A-Za-z0-9-]{1,80}$",
+     "description": "A conversation's menu, in the shell's list."
+    }
    ],
-   "enum": [
-    "plus",
-    null
-   ]
+   "description": "The menu open: the composer's, the form that names a new project, or a conversation's."
   },
   "said": {
    "type": [
@@ -341,6 +350,116 @@
     "null"
    ],
    "description": "Why the conversation is not followed live: the stream the catalogue does not publish, or refused."
+  },
+  "page": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "name",
+      "color",
+      "conversations",
+      "repo",
+      "revision"
+     ],
+     "description": "A project's page: its conversations, the run whose output is the repository reading a conversation in it read, and the revision of the circuit group read from it so far (list-agent-conversations projects[].repository).",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9-]{1,80}$"
+      },
+      "name": {
+       "$ref": "#/$defs/words"
+      },
+      "color": {
+       "enum": [
+        "gold",
+        "green",
+        "indigo",
+        "orchid"
+       ],
+       "description": "The shell's wb-pc-<colour>."
+      },
+      "conversations": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "title",
+         "working"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{1,80}$"
+         },
+         "title": {
+          "$ref": "#/$defs/words"
+         },
+         "working": {
+          "type": "boolean"
+         }
+        }
+       }
+      },
+      "repo": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "revision": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 1
+      }
+     }
+    }
+   ]
+  },
+  "crumb": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "name",
+      "color"
+     ],
+     "description": "The project the open conversation is kept in, drawn before its title.",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9-]{1,80}$"
+      },
+      "name": {
+       "$ref": "#/$defs/words"
+      },
+      "color": {
+       "enum": [
+        "gold",
+        "green",
+        "indigo",
+        "orchid"
+       ],
+       "description": "The shell's wb-pc-<colour>."
+      }
+     }
+    }
+   ]
   }
  },
  "$defs": {
