@@ -12,7 +12,9 @@ The product has five architecture components, and no others:
 - **Runtime kernel:** the SDA (scenario-driven architecture) kernel, on an Azure image. Its conformant
   languages are Node, Python and C#.
 
-Declaration selects language, up to the profile schema boundary. This repository's only data
+Declaration selects language, up to the profile schema boundary. A library is a dependency the
+estate declares. The declaration admits it, and the runtime kernel loads it when it starts. Never
+add a library through an image change or inside a run. This repository's only data
 dependency is the API host. It holds no database client, connection string or data-access library.
 No other repository, library or workspace is a component or owns anything. Never say "kernel host"
 or "execution runtime". The

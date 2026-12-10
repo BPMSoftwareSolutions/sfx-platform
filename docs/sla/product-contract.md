@@ -69,6 +69,21 @@ schema is the architecture boundary"):
   declaration choice. Its failures belong to that declaration; they are not evidence about the
   runtime kernel's languages.
 
+**A dependency is admitted by its declaration and realized by the runtime kernel when it starts**
+(owner's rule, 2026-12-10):
+- A library a provider profile needs is a dependency declared in the estate database for its
+  language, with its artifacts and their digests (for Python, its wheels). That declaration admits
+  it. No list in the runtime kernel's source or image does.
+- When the runtime kernel starts, before its process-isolation boundary, it loads every admitted
+  dependency of its language from the estate database into memory or a read-only store. It checks
+  each artifact against its declared digest.
+- A dependency is never realized through an image change, and never inside a run. A run neither
+  installs a dependency nor writes one.
+- Adding, upgrading or removing a dependency is an estate variation. It requires no API host or
+  runtime kernel implementation change (boundary independence). A kernel realizes the change the
+  next time it starts.
+- A provider whose dependency is not realized fails with a disposition that names the dependency.
+
 Vocabulary:
 - Use the five component names. *Runtime* means the runtime kernel. *Host* means the API host.
 - No other repository, library, workspace or document collection is a component or owns anything.
@@ -129,6 +144,7 @@ implementation is authorized by this specification.
 | Transition legality | Each lifecycle transition satisfies declared preconditions, authority and evidence | Estate transition capability | Prior/resulting state and revision, transition identity, authority receipt |
 | Fulfillment integrity | Every required criterion has accepted evidence and deliverables are accessible to the intended audience | Estate fulfillment workflow | Criterion-level results and audience-appropriate delivery readback |
 | Boundary independence | Compatible estate variation requires no consumer/host/kernel implementation change | Contract qualification and estate acceptance | Estate revisions exercised against application build identities |
+| Declared dependency realization | Every dependency the estate admits for a language is loadable in each runtime kernel of that language started after the admission, with no image change and no write inside a run | Runtime kernel start, from the estate's dependency declarations | The kernel's start evidence naming each realized dependency, its version and its artifact digests; a provider run that loads it |
 | API-only consumer dependency | The SFX platform reaches estate and identity data only through API projections, with no database client, credential or data-access library | SFX platform build and API host admission | SFX platform dependency manifests and deployed configuration free of database access; API receipts for every read and change |
 | Projection fidelity | The SFX platform shows only API projections and what the user enters. It ships no synthetic, example or fixture data and simulates no execution. Every capability the catalogue returns can be opened and admitted; a failed read leaves its input open for entry instead of withholding the run | SFX platform build | Shipped client sources free of example, fixture and simulation data; acceptance checks driven by API reads or retained API evidence |
 | One observability surface | A run and its nested executions are observed in Explorer's capability console, whose estate look draws every capability the run executed. With no capability selected, and none preselected, the console is the estate home: it follows every run the API host's live channel carries, of any capability, and lists runs across the estate from that channel and from the runs the identity database retains, read through the API host. Any listed run, and any run named by its ID, opens on the capability it executed and can be replayed. No second estate, topology or flight workspace runs beside it | SFX platform build | Hosted and desktop routes serve no run view but the console and the capability experience (`/circuit/experience`); `/circuit/estate` is not served; the console opens with no capability, follows and lists runs of every capability, and replays a run opened from the list or by its ID on that run's own capability |
