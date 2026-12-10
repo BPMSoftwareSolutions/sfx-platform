@@ -28,6 +28,19 @@ import { ranScenarios } from '../../experience-derive.js';
 import { runOf, resultOf } from './run-of.js';
 import { drawEstate } from './estate.js';
 
+// A busy response can otherwise leave an entire live turn empty. Retry only a GET,
+// once, through the same paced reader. A second refusal remains visible.
+/** @param {(path:string)=>Promise<any>} read @param {string} path */
+async function projectionRead(read, path) {
+  try { return await read(path); }
+  catch (error) {
+    const failure = /** @type {any} */ (error);
+    if (failure.status !== 503 || failure.code !== 'REQUEST_KERNEL_BUSY') throw error;
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    return read(path);
+  }
+}
+
 /** @param {(path:string)=>Promise<any>} read @param {any} selection @param {any} run @param {string} stamp */
 function projectionReader(read, selection, run, stamp) {
   const { capability, namespace, scenario, roots } = selection;
@@ -50,9 +63,9 @@ function projectionReader(read, selection, run, stamp) {
         const drawing = await bundle;
         if (drawing?.details) return drawing.details;
         const ns = drawing?.scenarios[0].namespaceId ?? namespace;
-        return checked(await read(base + '/kept-details' + (ns ? '?' + new URLSearchParams({ namespaceId: ns }) : ''))).details;
+        return checked(await projectionRead(read, base + '/kept-details' + (ns ? '?' + new URLSearchParams({ namespaceId: ns }) : ''))).details;
       }
-      const drawing = await (bundle ??= read(base + '/drawing?' + query).then(checked));
+      const drawing = await (bundle ??= projectionRead(read, base + '/drawing?' + query).then(checked));
       const id = new URL(path, 'https://workspace.invalid').searchParams.get('scenarioId');
       const deck = id ? drawing.scenarios.find((/** @type {any} */ d) => d.scenarioId === id) : drawing.scenarios[0];
       if (!deck) throw new Error('CIRCUIT_SCENARIO_MISSING');
@@ -141,7 +154,7 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   cache.refresh = refresh;
   const first = draw();
   // One version check covers every chip in this turn. An older catalogue still serves the original reads.
-  const stamp = project ? await (cache.version ??= read('/workspace/circuit-drawing-version')
+  const stamp = project ? await (cache.version ??= projectionRead(read, '/workspace/circuit-drawing-version')
     .then(v => v.stamp, error => {
       if ([404, 501].includes(error.status) || error.code === 'CIRCUIT_PROJECTION_UNAVAILABLE') return null;
       cache.version = null;

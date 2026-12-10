@@ -288,6 +288,14 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
   requests.length = 0;
   assert.equal((await draw()).svg, expected.svg);
   assert.equal(requests.length, reachedAll.length + 1);
+  let attempts = 0;
+  const busyOnce = async path => {
+    if (path.endsWith('/circuit-drawing-version') && ++attempts === 1)
+      throw Object.assign(new Error('REQUEST_KERNEL_BUSY'), { status: 503, code: 'REQUEST_KERNEL_BUSY' });
+    return read(path);
+  };
+  assert.equal((await runCircuits(busyOnce, R.id, W, { events, working: false, shared, project: true })).svg, expected.svg);
+  assert.equal(attempts, 2);
   changeDuringRead = true;
   stamp = '1'.repeat(64);
   const changed = await draw();
