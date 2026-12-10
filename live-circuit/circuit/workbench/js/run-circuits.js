@@ -5,7 +5,7 @@
  * invocation, each lit by what the run did. The coding agent opens it under a turn, in the conversation. Reads only, through the reads the
  * API host publishes and Maintenance already makes (js/reads.js runRead and circuitRead): it admits nothing and writes nothing.
  *
- *   runCircuits(read, runId, W, { emblems, catalogue, drawn, events, working, cache, wait }) â†’ { svg, w, h, short, reached, unread, reading } | null
+ *   runCircuits(read, runId, W, { emblems, catalogue, drawn, events, working, cache, wait }) → { svg, w, h, short, reached, unread, reading } | null
  *     read       the body a /workspace read answers, or a throw that carries its status (reads.js `paced` paces it)
  *     W          Maintenance's documents (js/data.js W): the engine's kinds, look and words
  *     emblems    the console's emblems by capability (console/registry.json `emblems`)
@@ -142,7 +142,11 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   const first = draw();
   // One version check covers every chip in this turn. An older catalogue still serves the original reads.
   const stamp = project ? await (cache.version ??= read('/workspace/circuit-drawing-version')
-    .then(v => v.stamp, error => { if ([404, 501].includes(error.status)) return null; cache.version = null; throw error; })) : null;
+    .then(v => v.stamp, error => {
+      if ([404, 501].includes(error.status) || error.code === 'CIRCUIT_PROJECTION_UNAVAILABLE') return null;
+      cache.version = null;
+      throw error;
+     })) : null;
   if (cache.refresh !== refresh) return first;
   const asks = reached.map((c) => {
     const id = c.capability;
@@ -168,12 +172,13 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
     };
     // Feed the existing document builder individual selections. This keeps scenario ordering,
     // layout-before-words and cross-turn reuse identical under either catalogue.
-    let changed = false;
+    let rebuild = false;
     const projectRead = stamp ? projectionReader(read, c, built.run, stamp) : null;
     const projected = projectRead && (async (/** @type {string} */ path) => {
       try { return await projectRead(path); }
       catch (error) {
-        if (/** @type {any} */ (error).status === 409) changed = true;
+        const failure = /** @type {any} */ (error);
+        if (failure.status === 409 || failure.code === 'CIRCUIT_PROJECTION_UNAVAILABLE') rebuild = true;
         throw error;
       }
     });
@@ -197,8 +202,8 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
     // the original reads without putting the newer results under the earlier stamp.
     const build = async () => {
       try { await circuitRead(get, c, built.run, update); }
-      catch (error) { if (!changed) throw error; }
-      if (changed && current()) await circuitRead(read, c, built.run, update);
+      catch (error) { if (!rebuild) throw error; }
+      if (rebuild && current()) await circuitRead(read, c, built.run, update);
     };
     const task = build().then(() => {}, error => {
       if (!current()) return;

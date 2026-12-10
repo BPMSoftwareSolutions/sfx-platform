@@ -25,8 +25,12 @@ if (args.includes('--kept')) {
   if (!token) throw Error('No saved sfx login session');
   get = async path => {
     const response = await declaredWorkspaceResponse(new URL(path, 'http://client'), 'GET',
-      route => fetch(endpoint + route, { redirect: 'error', headers: { authorization: 'Bearer ' + token } }));
-    if (response.status !== 200) throw Object.assign(Error('HTTP ' + response.status), { status: response.status });
+      route => fetch(endpoint + route, { redirect: 'error', headers: { authorization: 'Bearer ' + store.read(endpoint).token } }));
+    if (response.status !== 200) {
+      const failure = await response.json().catch(() => null);
+      const code = failure?.error?.code ?? failure?.error;
+      throw Object.assign(Error('HTTP ' + response.status + ' ' + (code ?? '')), { status: response.status, code });
+    }
     return response.json();
   };
 }
@@ -38,7 +42,9 @@ async function pass(warm, project = args.includes('--project')) {
   const read = paced(async path => {
     const kind = path.split('?')[0].split('/').at(-1);
     routes[kind] = (routes[kind] ?? 0) + 1;
-    const body = await get(path);
+    const body = await get(path).finally(() => {
+      if (args.includes('--progress')) console.error(Math.round(performance.now() - start), path.split('?')[0]);
+    });
     if (path.startsWith('/workspace/circuit')) bytes += Buffer.byteLength(JSON.stringify(body));
     if (!warm && path.startsWith('/workspace/runs/')) recorded.set(path, body);
     if (path.startsWith('/workspace/circuits/')) { reads++; paths.add(path.slice('/workspace'.length)); }
@@ -57,7 +63,10 @@ async function pass(warm, project = args.includes('--project')) {
   if (result.unread.length || Object.keys(result.refused).length) process.exitCode = 1;
   return { reads, routes, bytes, svgDigest: createHash('sha256').update(result.svg).digest('hex'), elapsedMs: Math.round(performance.now() - start), chips: [...chips.values()], refused: result.refused };
 }
-const cold = await pass(false), warm = await pass(true);
+const cold = await pass(false);
+if (args.includes('--progress')) console.error(JSON.stringify(cold));
+const warm = await pass(true);
+if (args.includes('--progress')) console.error(JSON.stringify(warm));
 // Match the actual execution roots. A wrapper graph may precede the first visible capability.
 const { built, records } = await runRead(async path => recorded.get(path), run);
 const reached = Object.fromEntries(capabilitiesOf(built).map(({ capability, roots }, index) => {

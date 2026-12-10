@@ -39,21 +39,26 @@ try {
     if (path.startsWith('/workspace/circuit')) report.reads.push({ path, status: r.status(), headersMs: elapsed() });
     if (path === '/workspace/runs' && r.request().method() === 'POST') {
       const body = await r.json().catch(() => null);
-      if (body?.runId) report.runs.push({ id: body.runId, admittedMs: elapsed() });
+      if (body?.runId) {
+        report.runs.push({ id: body.runId, admittedMs: elapsed() });
+        await writeFile(output, JSON.stringify(report, null, 2));
+      }
     }
   });
   await page.locator('#ca-prompt').fill("What's MSFT market price today?", { timeout: 180000 });
   report.started = new Date().toISOString();
   start = Date.now();
   await page.locator('[data-t="act:send"]').click({ timeout: 90000 });
-  await page.locator('.ca-turn-run summary').first().click({ timeout: 360000 });
+  const summary = page.locator('.ca-turn-run summary').first();
+  await summary.waitFor({ timeout: 360000 });
+  if (!await page.locator('.ca-turn-run details[open]').count()) await summary.click();
   let previous = '', stable = 0;
   while (elapsed() < 1200000) {
     const state = await page.evaluate(() => {
       const box = document.querySelector('.ca-turn-run'), drawing = box?.querySelector('.ca-circuit');
       return { run: drawing?.getAttribute('data-t'), chips: [...(drawing?.querySelectorAll('g.chip') ?? [])].map(c =>
         [c.getAttribute('data-t'), c.getAttribute('class'), !!c.querySelector('svg')]),
-        status: box?.querySelector('[role=status]')?.textContent ?? '', busy: !!document.querySelector('.wb-msg-net .busy, .wb-composer [data-t="act:stop"]'),
+        status: box?.querySelector('[role=status]')?.textContent ?? '', busy: !!document.querySelector('.ca-pending, [data-t="act:stop"]'),
         open: !!box?.querySelector('details[open]') };
     });
     if (!state.open && await page.locator('.ca-turn-run summary').first().isVisible())

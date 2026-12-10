@@ -68,6 +68,31 @@ SET @wrapper=REPLACE(REPLACE(@wrapper,'CREATE   PROCEDURE analysis.read_capabili
 EXEC sys.sp_executesql @sql
 EXEC sys.sp_executesql @wrapper
 GO
+-- Reuse selection, source identity, map and field captions up to the rendering boundary.
+-- The integrated renderer binds each declared provider to provider:<id> and call:<operation>.
+-- The digest below identifies only the projected ports. No slide artwork is built on this path.
+DECLARE @source nvarchar(max)=OBJECT_DEFINITION(OBJECT_ID('analysis.read_live_scenario_circuit')),
+ @renderer nvarchar(max)=OBJECT_DEFINITION(OBJECT_ID('analysis.render_integrated_scenario_circuit'))
+IF @source IS NULL OR @renderer IS NULL OR HASHBYTES('SHA2_256',@source)<>0x8f51f1a81a6d96c63df2378ab4498193650e1367b55ff805d640852638eb9862
+ OR HASHBYTES('SHA2_256',@renderer)<>0xcfeae8e51efe65246ef30c300ef071765e2ddbf75391339539fc4fb9bb5ed7fc
+ OR CHARINDEX(' DECLARE @calls TABLE',@source)=0
+ THROW 50001,'DRAWING_SCENARIO_SOURCE_CHANGED',1;
+SET @source=REPLACE(LEFT(@source,CHARINDEX(' DECLARE @calls TABLE',@source)-1),
+ 'CREATE   PROCEDURE analysis.read_live_scenario_circuit','CREATE OR ALTER PROCEDURE analysis.circuit_scenario')
+ +N' DECLARE @portsOnly nvarchar(max)=(SELECT id operationId,N''provider:''+providerId providerId,N''call:''+id portNodeId
+ FROM @ops WHERE providerId IS NOT NULL ORDER BY ordinal FOR JSON PATH)
+ DECLARE @projectedSlides nvarchar(max)=(SELECT JSON_QUERY(@portsOnly) AS [blueprint.providerPorts] FOR JSON PATH)
+ SET @result=(SELECT ''AVAILABLE'' status,@cap capabilityId,@ns namespaceId,@selected scenarioId,
+  @snapshot snapshotDigest,CONVERT(varchar(33),SYSUTCDATETIME(),127)+''Z'' readAt,
+  LOWER(CONVERT(varchar(64),HASHBYTES(''SHA2_256'',CONVERT(varbinary(max),@projectedSlides)),2)) providerPortsDigest,
+  JSON_QUERY(@scenarios) scenarios,JSON_QUERY(@nodes) nodes,JSON_QUERY(@map) observationMap,
+  JSON_QUERY((SELECT ordinal,id nodeId,portId,portVersion,portDigest,platformId,providerId,targetScenarioId
+    FROM @ops ORDER BY ordinal FOR JSON PATH)) operationBindings,
+  JSON_QUERY(@projectedSlides) slides FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)
+ IF @emit=1 SELECT @result AS value
+END'
+EXEC sys.sp_executesql @source
+GO
 CREATE OR ALTER PROCEDURE analysis.circuit_projection_part
  @model bigint,@stamp varchar(64),@cap nvarchar(400),@ns nvarchar(400),@scenario nvarchar(400),
  @details bit,@only_kept bit,@body nvarchar(max) OUTPUT
@@ -118,11 +143,14 @@ BEGIN
  END
  ELSE
  BEGIN
-  EXEC analysis.read_live_scenario_circuit @input=@request,@estate_model_pk=@model,@result=@raw OUTPUT,@emit=0
+  IF HASHBYTES('SHA2_256',OBJECT_DEFINITION(OBJECT_ID('analysis.read_live_scenario_circuit')))=0x8f51f1a81a6d96c63df2378ab4498193650e1367b55ff805d640852638eb9862
+   AND HASHBYTES('SHA2_256',OBJECT_DEFINITION(OBJECT_ID('analysis.render_integrated_scenario_circuit')))=0xcfeae8e51efe65246ef30c300ef071765e2ddbf75391339539fc4fb9bb5ed7fc
+   EXEC analysis.circuit_scenario @input=@request,@estate_model_pk=@model,@result=@raw OUTPUT,@emit=0
+  ELSE EXEC analysis.read_live_scenario_circuit @input=@request,@estate_model_pk=@model,@result=@raw OUTPUT,@emit=0
   IF ISNULL(JSON_VALUE(@raw,'$.status'),'')<>'AVAILABLE' RETURN
   SET @body=(SELECT JSON_VALUE(@raw,'$.capabilityId') capabilityId,JSON_VALUE(@raw,'$.namespaceId') namespaceId,
    JSON_VALUE(@raw,'$.scenarioId') scenarioId,JSON_VALUE(@raw,'$.snapshotDigest') snapshotDigest,
-   JSON_VALUE(@raw,'$.presentationDigest') presentationDigest,JSON_VALUE(@raw,'$.readAt') readAt,
+   JSON_VALUE(@raw,'$.presentationDigest') presentationDigest,JSON_VALUE(@raw,'$.providerPortsDigest') providerPortsDigest,JSON_VALUE(@raw,'$.readAt') readAt,
    JSON_QUERY(@raw,'$.scenarios') scenarios,JSON_QUERY(@raw,'$.nodes') nodes,
    JSON_QUERY(@raw,'$.operationBindings') operationBindings,JSON_QUERY(@raw,'$.observationMap') observationMap,
    JSON_QUERY((SELECT JSON_QUERY(j.value,'$.blueprint.providerPorts') AS [blueprint.providerPorts]

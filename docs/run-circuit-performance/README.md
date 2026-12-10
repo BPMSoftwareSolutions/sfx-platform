@@ -1,5 +1,7 @@
 # Why the run's circuit draws late, and the plan to fix it
 
+For the catalogue changes, database measurements and rollout, see the [phase 2 and 3 record](catalogue/README.md).
+
 For the shared client changes, replay measurements and remaining catalogue work, see the
 [December 10 verification](verification-2026-12-10.md). The account below describes the original baseline.
 

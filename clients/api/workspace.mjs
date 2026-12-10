@@ -100,7 +100,7 @@ async function projection(kind, params, get) {
     if (!Array.isArray(body.scenarios) || !body.scenarios.length ||
         query.scenarioId && body.scenarios[0].scenarioId !== query.scenarioId) invalid();
     for (const deck of body.scenarios) if (!matches(deck) || !deck.scenarioId || !deck.snapshotDigest ||
-      !deck.presentationDigest || !Array.isArray(deck.observationMap?.boundaries) ||
+      !(deck.presentationDigest || deck.providerPortsDigest) || !Array.isArray(deck.observationMap?.boundaries) ||
       !Array.isArray(deck.nodes) || !Array.isArray(deck.slides)) invalid();
   }
   const d = body.details;
