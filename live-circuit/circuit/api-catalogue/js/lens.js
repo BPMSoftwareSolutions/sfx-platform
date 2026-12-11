@@ -12,6 +12,13 @@ import { fill as words } from '../../sql/sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { artWord, picHtml, rowTile } from './art.js';
 import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, genOf, moveBlock, newCommandOf, publishableOf, receiptOf, routeKey, short, stateOf } from './model.js';
+import { valuesOf } from '../../agent/js/syntax.js';
+
+/**
+ * What a field that takes JSON is drawn with: the profile every JSON value is drawn in (kinds.json languages), so it is in colour as it's
+ * typed (input's o.lang). SEJ is written in JSON. @param {any} D
+ */
+export const jsonIn = (D) => ({ lang: valuesOf(D.languages), L: D.languages });
 
 /** A command's steps as the active catalogue declares them, when it is one scenario of ordered steps that can be revised here; else null. @param {any} D @param {string | null} id */
 const declaredSteps = (D, id) => (D.liveCatalogue && id ? stepsOf(D.active?.originals.get(id)?.document) : null);
@@ -292,8 +299,8 @@ export function editorOf(S, D, more = { html: '', off: false }) {
   if (ed.id === 'fixture') {
     const circ = S.E.circuits[ed.key];
     body.push(h(fill(W.fixture.title, { id: ed.key }), 'fixture'), `<p class="ed-note">${esc(fill(W.fixture.note, { fields: (circ?.given?.fields ?? []).map((/** @type {any} */ x) => `${x.name}${x.required ? '*' : ''}`).join(', ') || circ?.given?.contract || '—' }))}</p>`);
-    body.push(input(S, 'input', W.fixture.input, { mono: true, area: true, hint: W.fixture.inputHint }));
-    if (D.liveCatalogue) body.push(input(S, 'expected', W.fixture.expected, { mono: true, area: true, hint: W.fixture.expectedHint }));
+    body.push(input(S, 'input', W.fixture.input, { ...jsonIn(D), area: true, hint: W.fixture.inputHint }));
+    if (D.liveCatalogue) body.push(input(S, 'expected', W.fixture.expected, { ...jsonIn(D), area: true, hint: W.fixture.expectedHint }));
     else body.push(`<div class="fld"><span>${esc(W.fixture.outcome)}</span>${choices(S, 'outcome', (circ?.then?.variants ?? []).map((/** @type {any} */ v) => ({ value: v.id, word: v.id, glyph: D.engine.kinds.outcomes[v.classification] })))}</div>`);
     const need = (circ?.given?.fields ?? []).filter((/** @type {any} */ x) => x.required).map((/** @type {any} */ x) => x.name);
     const o = objectIn(f.input);
@@ -315,8 +322,8 @@ export function editorOf(S, D, more = { html: '', off: false }) {
       steps = null;
       error = fill(W.steps.invalid, { code: e instanceof SyntaxError ? 'JSON_INVALID' : /** @type {Error} */ (e).message });
     }
-    body.push(h(fill(W.steps.title, { id: ed.key }), 'assembly'), `<p class="ed-note">${esc(W.steps.note)}</p>`, input(S, 'ports', W.steps.ports, { mono: true, area: true, hint: W.steps.portsHint }));
-    body.push(input(S, 'invokes', W.steps.invokes, { mono: true, hint: W.steps.invokesHint }));
+    body.push(h(fill(W.steps.title, { id: ed.key }), 'assembly'), `<p class="ed-note">${esc(W.steps.note)}</p>`, input(S, 'ports', W.steps.ports, { ...jsonIn(D), area: true, hint: W.steps.portsHint }));
+    body.push(input(S, 'invokes', W.steps.invokes, { ...jsonIn(D), hint: W.steps.invokesHint }));
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     body.push(foot(D, W.steps.ok, !steps || (JSON.stringify(steps) === JSON.stringify(was) && JSON.stringify(invokes) === JSON.stringify(wasInvokes))));
   } else if (ed.id === 'retire') {
@@ -348,7 +355,7 @@ export function editorOf(S, D, more = { html: '', off: false }) {
     if (D.liveCatalogue) {
       body.push(input(S, 'meaning', W.new.meaning, { hint: W.new.meaningHint }), input(S, 'output', W.new.output, { mono: true, hint: W.new.outputHint }));
       body.push(input(S, 'routeMeaning', W.new.routeMeaning, { hint: W.new.routeMeaningHint }), input(S, 'telemetry', W.new.telemetry, { mono: true, hint: W.new.telemetryHint }));
-      for (const field of named ? ['routeInput', 'request', 'answer'] : ['routeInput', 'ports', 'invokes']) body.push(input(S, field, W.new[field], { mono: true, area: true, hint: W.new[field + 'Hint'] }));
+      for (const field of named ? ['routeInput', 'request', 'answer'] : ['routeInput', 'ports', 'invokes']) body.push(input(S, field, W.new[field], { ...jsonIn(D), area: true, hint: W.new[field + 'Hint'] }));
     }
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];

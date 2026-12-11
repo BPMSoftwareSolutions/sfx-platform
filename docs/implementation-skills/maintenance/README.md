@@ -153,6 +153,10 @@ bar, rail or theme of its own.
    The tests read the design's bundles at the pin (`docs/maintenance/design/`) and retained API evidence
    (`docs/maintenance/evidence/`). Neither client serves either.
 5. **Put no words in code.** Every word is in a page's `data/surface.json` or comes from a read.
+6. **Show JSON in colour, shown or typed.** A block or value of JSON is the coding agent's `codeOf` or `inlineOf`
+   (`agent/js/syntax.js`). A field that takes JSON or SEJ is `input` with `jsonIn(D)` (`api-catalogue/js/lens.js`):
+   `editOf` draws its colours under the field as the person types. `api-catalogue/code-in-colour.test.mjs` holds every
+   field whose words name JSON or SEJ to it.
 
 ## Reads
 

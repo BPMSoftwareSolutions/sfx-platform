@@ -621,17 +621,31 @@ button.sx-g { cursor: pointer; }
 .cn-k { display: inline-flex; width: 20px; height: 20px; }
 .cn-k img, .cn-k svg { width: 20px; height: 20px; }
 a.act { text-decoration: none; }
-/* Code and JSON in colour: the app's editor renderer's markup (live-circuit/circuit/agent/js/syntax.js, which the catalogue imports), on the shared palette.
- * The roles' colours (public/css/workbench-learning.css) read the app's palette, which this design's theme does not carry:
- * its values are the app's own, dark from public/css/site.css :root and light from public/css/workbench-workspace.css. */
-.ca-code, .ca-json { --text: var(--ink); --muted: #8a8f98; --muted-2: #6c7078; --line-2: rgba(255,255,255,0.14); --accent-2: #8b93f0; --accent-3: #9aa0ff; --accent-light: #b9bfff; --accent-dark: #2a2f6b; --gold: #e2b53e; --green: #4ec9a0; --orchid: #d08bf0; --danger: #ff8f8f; }
-:scope[data-theme="light"] .ca-code, :scope[data-theme="light"] .ca-json { --muted: #566176; --muted-2: #6f7889; --line-2: rgba(15,23,42,.2); --accent-2: #4b53c4; --accent-3: #5a62d6; --accent-light: #3a42b0; --accent-dark: #e6e7fa; --gold: #8a6100; --green: #0f7a58; --orchid: #8a3fa8; --danger: #b4312a; }
+/* Code and JSON in colour, in every block, value and field that shows it: the coding agent's one editor renderer's markup (agent/js/syntax.js,
+ * which the catalogue imports) on the editor's palette (wb-ls-syn-<role>). The roles read the app's palette, which this page's look does not
+ * carry, so its values are given here, the app's own in each theme. A block (.ca-code), a value on its line (.ca-json), and a field that takes
+ * JSON (.ca-edit): the field's colours are drawn under it, in its own font, tab stop and wrapping, and its own glyphs are clear, so each
+ * character sits on its colour as it's typed. The field grows with its text and scrolls past its height. Each names its code font, which the
+ * page's look does not define (nor for the outcome a fixture ends at, .cn-out). */
+.ca-code, .ca-json, .ca-edit, .cn-out { --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+.ca-code, .ca-json, .ca-edit-paint { --text: var(--ink); --muted: #8a8f98; --muted-2: #6c7078; --line-2: rgba(255,255,255,0.14); --accent-2: #8b93f0; --accent-3: #9aa0ff; --accent-light: #b9bfff; --accent-dark: #2a2f6b; --gold: #e2b53e; --green: #4ec9a0; --orchid: #d08bf0; --danger: #ff8f8f; }
+:scope[data-theme="light"] :is(.ca-code, .ca-json, .ca-edit-paint) { --muted: #566176; --muted-2: #6f7889; --line-2: rgba(15,23,42,.2); --accent-2: #4b53c4; --accent-3: #5a62d6; --accent-light: #3a42b0; --accent-dark: #e6e7fa; --gold: #8a6100; --green: #0f7a58; --orchid: #8a3fa8; --danger: #b4312a; }
 .ca-code { font: 12.5px/1.7 var(--mono); color: var(--text); overflow: auto; padding: 8px 12px; margin: 6px 0 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; max-height: 340px; scrollbar-width: thin; }
 .ca-code > code { font: inherit; color: inherit; }
 .ca-code .ca-cl, .ca-code .ca-cl > .wb-ls-text { display: block; }
 .ca-code .ca-cl { white-space: pre-wrap; }
 .ca-json { font: 12px/1.6 var(--mono); color: var(--text); overflow-wrap: anywhere; }
-/* The editor's lines and the roles' colours, as the design reads them from sfx-website public/css/workbench-learning.css: the agent page's copy (agent.css). */
+.fld > .ca-edit, .ca-edit { display: grid; grid-template-columns: minmax(0, 1fr); max-height: 420px; overflow: auto; border: 1px solid var(--line2); border-radius: 9px; background: var(--bg); color: var(--ink); font: 400 12.5px/1.6 var(--mono); letter-spacing: 0; text-transform: none; tab-size: var(--wb-ls-tab); scrollbar-width: thin; }
+.ca-edit > .ca-edit-paint, .ca-edit > textarea.ca-edit-ta[data-form] { grid-area: 1 / 1; display: block; width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 9px 11px; border: 0; border-radius: 0; box-sizing: border-box; font: inherit; letter-spacing: 0; text-transform: none; tab-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.ca-edit > .ca-edit-paint { color: var(--text); pointer-events: none; }
+.ca-edit > .ca-edit-paint > code { font: inherit; color: inherit; }
+.ca-edit > textarea.ca-edit-ta[data-form] { height: auto; color: transparent; caret-color: var(--ink); background: transparent; resize: none; overflow: hidden; outline: none; box-shadow: none; }
+.ca-edit > textarea.ca-edit-ta[data-form]:focus { box-shadow: none; }
+.ca-edit > textarea.ca-edit-ta[data-form]::placeholder { color: var(--ink3); opacity: 1; }
+.ca-edit > textarea.ca-edit-ta[data-form]::selection { color: transparent; background: color-mix(in srgb, var(--blue) 34%, transparent); }
+.ca-edit:focus-within, .ca-edit:has(> .is-typing) { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 22%, transparent); }
+.ca-edit:has(> .is-cue) { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* The editor's lines and the roles' colours: the agent page's copy (agent.css). */
 .wb-ls-line{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:12px}
 .wb-ls-num{min-width:3ch;text-align:right;color:var(--muted-2)}
 .wb-ls-text{--wb-ls-in:0ch;--wb-ls-tab:4;tab-size:var(--wb-ls-tab);min-height:1.7em;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--wb-ls-in) + 4ch);text-indent:calc(-1 * (var(--wb-ls-in) + 4ch))}

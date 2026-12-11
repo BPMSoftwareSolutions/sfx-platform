@@ -1048,3 +1048,65 @@ All 96 API catalogue tests pass.
   - the activation receipt.
 
   Also there: the proofs and the probes named above.
+
+## JSON in colour as it's typed, 2026-12-10
+
+The API catalogue adopts decision 8 of the integration plan at sfx-website revision `d582dc9d`, "Code in colour", in
+both clients. The owner, 2026-12-10: "All components that accept JSON needs to ensure the JSON is displayed with the
+right CSS colors."
+
+### What was built
+
+- **The coding agent's module** (`agent/js/syntax.js`) takes the design's `editOf` and `paintOf` as they are. They
+  take the platform's profiles (`L`), where the design passes its bundle.
+  - `editOf` draws a field that takes code. Its text is drawn in the language's colours, with the indentation guides,
+    under the field itself, and the field's own glyphs are clear. The two share one font, one tab stop and one
+    wrapping, so each character sits on its own colour. The caret, the selection and the value stay the field's.
+  - The page draws itself again on each key through its morph, which changes only the colours under the field.
+  - `paintOf` colours a text inside a frame a page draws itself. The catalogue does not use it yet.
+- **Maintenance's `input`** (`workbench/js/lens.js`) takes `lang` and the profiles `L`, as the design's does. Such a
+  field is drawn with `editOf`: 5 rows for an area and 1 for a value, growing with its text. Maintenance's own fields
+  are unchanged.
+- **Every catalogue field that takes JSON** is drawn this way (`api-catalogue/js/lens.js` `jsonIn`):
+  - a fixture's input, and on the live catalogue its expected answer;
+  - in *Revise its steps*, the steps and the commands it invokes;
+  - a new command's route inputs, its request and answer (SEJ, written in JSON), its steps and what it invokes;
+  - a consumer's made command: each fixture's expected answer (`js/consumer.js`).
+- **`api-catalogue.css`** takes the field's `.ca-edit` rules and sets the palette under the field (`.ca-edit-paint`)
+  in both themes. It also names the code font (`--mono`) for `.ca-code`, `.ca-json`, `.ca-edit` and a fixture's
+  outcome (`.cn-out`). The page's look defines no `--mono`, so the catalogue's JSON blocks and values were drawn in
+  the page's sans font.
+
+### Where the platform departs from the design
+
+| The design | The platform | Why |
+| --- | --- | --- |
+| Only a fixture's input takes JSON in colour | Every field the catalogue draws that takes JSON or SEJ | The live catalogue's other JSON fields are the platform's own: the expected answer, the steps, what a command invokes, its route inputs, request and answer. The owner's rule covers each one |
+| `editOf(D, 'json', …)`, with the language named | `jsonIn(D)`: the profile every value is drawn in (`languages.json` `values`) | No language is named in code (`agent/js/syntax.js`) |
+| The code font for `.ca-code`, `.ca-json` and `.ca-edit` | Also for `.cn-out` | The same missing font, on the same row as a fixture's JSON |
+
+### Tests
+
+- `agent/syntax.test.mjs`: a field's colours say its text exactly, half-typed JSON included. They keep the field's
+  attributes, break no line of their own, and a last line with nothing on it keeps its height. `paintOf` does the same
+  in a frame.
+- `api-catalogue/code-in-colour.test.mjs`, on the live catalogue of generation 25's retained publication:
+  - every field the editors draw whose word or example names JSON or SEJ is in colour, and no other is (eight kinds
+    of field, in six editors);
+  - a field's colours follow what is typed;
+  - the stylesheet gives every part such a field draws its rule and a code font, and the palette its colours read
+    in both themes. Run against the stylesheet before this change, these two tests fail.
+
+All 294 tests of the coding agent, the API catalogue and Maintenance pass, with the shell's 241 and the frontend's 23.
+
+### Verification
+
+- **Desktop:** this checkout's desktop, run from source and signed in with the saved `sfx login` session.
+  `read-api-estate-scopes` had *Add fixture* opened and JSON typed into its input.
+  - The colours said the field's text exactly. The field and its colours shared one font (JetBrains Mono,
+    12.5px on 20px lines), padding, tab stop and box (944×138).
+  - The field's own glyphs were clear and its caret was the theme's ink. With those glyphs made red, each sat on its
+    coloured one.
+  - Properties, strings, literals and punctuation each had their own colour, with the light theme's values in light.
+  - In Consumers, a fixture's JSON and its outcome were in the code font.
+  - Nothing was sent but GETs.

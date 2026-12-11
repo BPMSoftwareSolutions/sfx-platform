@@ -11,6 +11,7 @@ import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 import { fieldOf } from './submission.js';
+import { editOf } from '../../agent/js/syntax.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review?.vocabulary.sets ?? []) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -223,8 +224,13 @@ export function lensOf(S, D) {
 
 // -------------------------------------------------------------------- editors
 
-/** A text input the page and the scenes type into. @param {any} S @param {string} name @param {string} word @param {{ area?: boolean, mono?: boolean, hint?: string }} [o] */
-export const input = (S, name, word, o = {}) => `<label class="fld"><span>${esc(word)}</span>${o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="5" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}">${esc(S.form[name] ?? '')}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${esc(S.form[name] ?? '')}" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false">`}</label>`;
+/**
+ * A text input the page and the scenes type into. One that takes code (o.lang: JSON, as a rule, drawn in the profiles o.L) shows it in
+ * colour as it's typed, as the coding agent's one editor renderer draws it (agent/js/syntax.js editOf): o.rows lines, 5 for an area and 1
+ * for a value, growing with its text.
+ * @param {any} S @param {string} name @param {string} word @param {{ area?: boolean, mono?: boolean, hint?: string, lang?: string, L?: any, rows?: number }} [o]
+ */
+export const input = (S, name, word, o = {}) => `<label class="fld"><span>${esc(word)}</span>${o.lang ? editOf(o.L, o.lang, S.form[name] ?? '', `data-t="input:${esc(name)}" data-form="${esc(name)}" rows="${o.rows ?? (o.area ? 5 : 1)}" placeholder="${esc(o.hint ?? '')}"`) : o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="5" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}">${esc(S.form[name] ?? '')}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${esc(S.form[name] ?? '')}" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false">`}</label>`;
 /** A row of choices. @param {any} S @param {string} name @param {{ value: string, word: string, glyph?: string, off?: string }[]} opts */
 export const choices = (S, name, opts) => `<div class="opts" role="radiogroup">${opts.map((o) => btn(`opt:${name}:${o.value}`, { opt: { name, value: o.value } }, `${o.glyph ? icon(o.glyph) : ''}<span>${esc(o.word)}</span>${o.off ? `<small>${esc(o.off)}</small>` : ''}`, `opt${S.form[name] === o.value ? ' on' : ''}`, !!o.off)).join('')}</div>`;
 /** The editor's foot. @param {any} D @param {string} word @param {boolean} [off] @param {boolean} [danger] */

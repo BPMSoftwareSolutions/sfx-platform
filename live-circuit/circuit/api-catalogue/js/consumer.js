@@ -20,7 +20,7 @@ import { btn, icon, input } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { navigation } from '../../shell-data.js';
 import { activeOf, addCommand, short, tryOf } from './model.js';
-import { changesOf, commitOf, editorOf, formOf, namesTarget, objectIn, partOf, tile } from './lens.js';
+import { changesOf, commitOf, editorOf, formOf, jsonIn, namesTarget, objectIn, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from '../../sql/sql.js';
@@ -312,7 +312,7 @@ function needIcon(S, D, C, n) {
  */
 function fixturesOf(D, C, m, S) {
   const W = D.surface.consumer.editor, F = D.surface.editors.fixture, asks = !!S && D.liveCatalogue;
-  return `<div class="fld cn-fx"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${esc(f.outcome)}</span></b>${asks ? input(S, `expected:${i}`, F.expected, { mono: true, area: true, hint: F.expectedHint }) : ''}</li>`).join('')}</ol></div>`;
+  return `<div class="fld cn-fx"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `<li><span class="cn-from" data-t="from:${esc(f.from)}">${icon('chat')}<span>${esc(fill(W.from, { at: f.from }))}</span></span>${inlineOf(D.languages, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${esc(f.outcome)}</span></b>${asks ? input(S, `expected:${i}`, F.expected, { ...jsonIn(D), area: true, hint: F.expectedHint }) : ''}</li>`).join('')}</ol></div>`;
 }
 
 /**
