@@ -2,7 +2,7 @@
  "$schema": "contracts/workspace.schema.json",
  "id": "alignment",
  "title": "@head/title",
- "about": "A capability's UI/UX contract beside its scenario circuit: every operation the circuit declares (and every one the open run executed that it does not) wired to the beat it stands as, every outcome variant to its end, and what the alignment check notes; then the vocabulary every contract is written in, each beat acting out what it means.",
+ "about": "A capability's UI/UX contract beside its scenario circuit: every operation the circuit declares (and every one the open run executed that it does not) wired to the beat it stands as, every outcome variant to its end, and what the alignment check notes; then the vocabulary every contract is written in, each beat acting out what it means. The repair agent's dock on the capability shown stands in the shell's dock, and Repair across the estate in the page.",
  "source": {
   "description": "The alignment as live-circuit/circuit/experience-stage.js lays it out from the capability's UI/UX contract (data/experiences, or derived by experience-derive.js), its document (console-documents.js capabilityDocument over its published scenario and details reads) and the alignment check (experience-align.js) against the open run's timeline; the vocabulary from data/kinds.json. The words from data/words.json and data/kinds.json.",
   "from": "live-circuit/circuit/experience/contracts/stage.schema.json"
@@ -13,6 +13,12 @@
   },
   "kinds": {
    "file": "live-circuit/circuit/experience/data/kinds.json"
+  },
+  "walk": {
+   "file": "live-circuit/circuit/experience/data/repair/walk.json"
+  },
+  "repair-words": {
+   "file": "live-circuit/circuit/workbench/data/surface.json"
   }
  },
  "top": [
@@ -31,6 +37,14 @@
    "kicker": "@head/kicker",
    "title": "@head/title",
    "lede": "@head/lede"
+  },
+  {
+   "block": "dock-estate",
+   "when": "@agent/view/across?",
+   "dock": "@agent/view",
+   "codes": "@agent/codes",
+   "base": "@agent/base",
+   "walk": "@agent/walk"
   },
   {
    "block": "note",
@@ -71,6 +85,14 @@
      "drawing": "@vocabulary"
     }
    ]
+  },
+  {
+   "block": "repair-dock",
+   "when": "@agent/view?",
+   "dock": "@agent/view",
+   "codes": "@agent/codes",
+   "base": "@agent/base",
+   "note": "@words/page/notes/unread"
   }
  ]
 }

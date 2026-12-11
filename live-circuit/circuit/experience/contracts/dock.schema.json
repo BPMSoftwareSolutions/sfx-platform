@@ -350,11 +350,8 @@
      "$ref": "#/$defs/across"
     },
     "unread": {
-     "type": "array",
-     "items": {
-      "$ref": "#/$defs/words"
-     },
-     "description": "Why the dock's world lacks a capability the page read: the reason each feature spec could not be read (words.json dock.specFailed), and each repair the estate did not store (dock.notStored). Drawn as the page's warn note in the dock's head."
+     "$ref": "#/$defs/words",
+     "description": "Why the dock's world lacks capabilities the page read: for each, the reason its feature spec could not be read (words.json dock.specFailed), and for each repair the estate did not store, why (dock.notStored), the sentences joined as the page's circuits note joins its failures. Drawn as the page's warn note in the dock's head."
     }
    }
   },

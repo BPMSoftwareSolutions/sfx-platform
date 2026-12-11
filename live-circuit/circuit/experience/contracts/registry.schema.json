@@ -38,9 +38,11 @@
        "tie-out",
        "page",
        "block",
-       "experience"
+       "experience",
+       "walk",
+       "panels"
       ],
-      "description": "kinds: the vocabulary; words: the pages' words; tie-out: the export's rules; page: a page under the console's workspace contract; block: a block type under the console's block contract; experience: an authored UI/UX contract."
+      "description": "kinds: the vocabulary; words: the pages' words; tie-out: the export's rules; page: a page under the console's workspace contract; block: a block type under the console's block contract; experience: an authored UI/UX contract. walk: the repair agent's walk; panels: the pages' resizable panels."
      }
     }
    }

@@ -17,7 +17,8 @@
     "player",
     "review",
     "mcp",
-    "xp"
+    "xp",
+    "agent"
   ],
   "properties": {
     "$schema": {
@@ -297,6 +298,21 @@
         }
       },
       "description": "The UI/UX contract's preview: a beat's disc (its box, its radius) and its glyph, drawn in the capability experience's classes."
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checks"
+      ],
+      "description": "The repair agent's dock (sej/js/dock.js).",
+      "properties": {
+        "checks": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many of the checks it answers are listed before the rest are counted; a pattern card across the estate lists twice as many capabilities as chips."
+        }
+      }
     }
   }
 }

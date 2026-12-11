@@ -491,6 +491,20 @@
             }
           },
           "description": "The test holds on another part of the same circuit, one of a kind it has one of (its UI/UX contract, its event): false where the circuit has none."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spec"
+          ],
+          "description": "Where the capability's feature spec and its SEJ disagree (js/feature.js featureFindingsOf), by the rule it names (data/sej.json feature.rules): raised on the part the disagreement sits on.",
+          "properties": {
+            "spec": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*$"
+            }
+          }
         }
       ]
     }

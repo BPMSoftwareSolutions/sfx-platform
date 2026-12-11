@@ -585,6 +585,7 @@
   "componentsHead": "Components, and how an invoked capability is presented",
   "vocabularyLabel": "The vocabulary every UI/UX contract is written in",
   "notRead": "Not read",
-  "noValue": "Not in the output"
+  "noValue": "Not in the output",
+  "panelHandle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back"
  }
 }

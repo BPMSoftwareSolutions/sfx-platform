@@ -24,6 +24,9 @@ export const RUNS = Object.freeze({
   namespace: 'sidefx:capabilities',
   declarations: Object.freeze({ capability: 'read-ontology-declaration-set', page: 8 }),
   review: Object.freeze({ capability: 'keep-ontology-review' }),
+  // The catalogue's authoring command (author-capability), and the statuses that say it did what it was asked: an approved repair is authored
+  // through it on the person's word, and the estate only stores what it composes.
+  author: Object.freeze({ capability: 'author-capability', done: Object.freeze(['AUTHORED', 'UNCHANGED']) }),
 });
 
 /** The result sets of a declaration the review reads: a declaration-set run is asked for these alone. */

@@ -13,6 +13,7 @@ import { btn, catalogueOf, changesOf, cleanupOf, icon, lensOf, partOf, roleOfSel
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewAbsentOf, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
+import { authoredHtmlOf, countOf, repairStep, repairsPanelOf } from './repairs.js';
 
 /** The views of a capability, each drawn from its circuit. */
 const OF_CAP = ['circuit', 'around', 'versions'];
@@ -166,6 +167,8 @@ const keepOf = (S) => (S.form?.objective ? { objective: S.form.objective } : {})
  */
 export function step(S, c, D) {
   const T = { ...S, toast: null, n: S.n + 1 };
+  // The repair agent's dock (js/repairs.js): what the person or the agent does with a repair.
+  if (c.repair) return repairStep(S, T, D, c.repair, step);
   if (c.go === 'estate') return { ...T, view: 'estate', sel: null, editor: null, panel: null, trail: [], form: {}, from: 'estate' };
   if (c.go === 'review') return { ...T, view: 'review', check: c.check !== undefined ? c.check : S.check, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'review' };
   if (c.go === 'mcp' || c.mcp !== undefined) {
@@ -339,6 +342,7 @@ export function view(S, D, cache = {}) {
   const T = D.surface.top, V = D.surface.viewbar, K = D.kinds.kinds;
   const ofCap = OF_CAP.includes(S.view) && !!S.cap;
   const found = ofCap ? findingsOf(S.E, S.cap, D).length : 0;
+  const agent = ofCap ? countOf(S, D) : 0, staged = S.changes.length + Object.keys(S.repair?.sources ?? {}).length;
   // The trail: where it was opened from (the run, or the review and its check), each circuit opened from the one before, then the open part or panel.
   const fromReview = S.view === 'review' || (ofCap && S.from === 'review');
   const fromMcp = S.view === 'mcp' || (ofCap && S.from === 'mcp');
@@ -348,12 +352,12 @@ export function view(S, D, cache = {}) {
   if (ofCap) S.trail.forEach((/** @type {string} */ cap, /** @type {number} */ i) => crumbs.push(btn(`crumb:${i}`, { crumb: i }, `${icon(K.capability.glyph)}<span>${esc(cap)}</span>`, `crumb${i === S.trail.length - 1 && !S.sel && !S.panel && S.view === 'circuit' ? ' here' : ''}`)));
   if (ofCap && S.view !== 'circuit') crumbs.push(`<span class="crumb here">${esc(V[S.view])}</span>`);
   if (ofCap && (S.sel || S.panel)) { const { kind, key } = partOf(S.sel); const word = S.panel ? D.surface.panels[S.panel]?.crumb : `${(K[kind ?? ''] ?? K[kind === 'named' || kind === 'unmatched' ? 'then' : 'capability']).label}${key ? ` · ${key}` : ''}`; crumbs.push(`<span class="crumb here">${esc(word)}</span>`); }
-  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:catalogue', { act: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, 'tb')}${btn('top:cleanup', { act: 'cleanup' }, `${icon('wand')}<span>${esc(T.cleanup)}</span>${found ? `<i class="count warn">${found}</i>` : ''}`, `tb${S.panel === 'cleanup' ? ' on' : ''}`, !ofCap)}${btn('top:changes', { act: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length ? `<i class="count">${S.changes.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:run', { act: 'run' }, `${icon('play')}<span>${esc(T.run_it)}</span>`, `tb primary${S.panel === 'run' ? ' on' : ''}`, !ofCap)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:catalogue', { act: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, 'tb')}${btn('top:cleanup', { act: 'cleanup' }, `${icon('wand')}<span>${esc(T.cleanup)}</span>${found ? `<i class="count warn">${found}</i>` : ''}`, `tb${S.panel === 'cleanup' ? ' on' : ''}`, !ofCap)}${btn('top:changes', { act: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${staged ? `<i class="count">${staged}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:run', { act: 'run' }, `${icon('play')}<span>${esc(T.run_it)}</span>`, `tb primary${S.panel === 'run' ? ' on' : ''}`, !ofCap)}${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle')}<span>${esc(D.surface.agent.repair.open)}</span>${agent ? `<i class="count warn">${agent}</i>` : ''}`, `tb${S.repair?.open ? ' on' : ''}`)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = S.cap ?? S.trail[0] ?? D.run.root;
   // Framed, the holding page's shell draws the switch between the three ways in (the estate, the review, the MCP catalogue); the workbench keeps a circuit's own views.
   const segs = [...(S.framed ? [] : [['estate', { go: 'estate' }, 'network'], ['review', { go: 'review' }, 'finding'], ['mcp', { go: 'mcp' }, 'plug']]), ['circuit', S.cap ? { go: 'circuit' } : { open: cap }, 'route'], ['around', { go: 'around' }, 'connect'], ['versions', { go: 'versions' }, 'layers']];
   const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id)])}</span>`, `seg-b${S.view === id ? ' on' : ''}`, (id === 'around' || id === 'versions') && !S.cap)).join('')}</div><p class="hint">${esc(V.hints[S.view])}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
-  const over = S.panel === 'changes' ? changesOf(S, D) : S.panel === 'catalogue' ? catalogueOf(S, D) + (S.editor ? `<section class="lens">${editorWrap(S, D)}</section>` : '') : '';
+  const over = S.panel === 'changes' ? changesOf(S, D) + authoredHtmlOf(S, D) : S.panel === 'catalogue' ? catalogueOf(S, D) + (S.editor ? `<section class="lens">${editorWrap(S, D)}</section>` : '') : '';
   let canvas = '', below = '';
   if (ofCap) {
     canvas = S.view === 'circuit' ? circuitOf(S, D).svg : S.view === 'around' ? drawAround(S, D).svg : drawVersions(S, D).svg;
@@ -361,10 +365,10 @@ export function view(S, D, cache = {}) {
   } else if (S.view === 'review' && !D.review) {
     const absent = reviewAbsentOf(S, D);
     canvas = absent.svg;
-    below = over || absent.lens;
+    below = over || (S.panel === 'repairs' ? repairsPanelOf(S, D) : absent.lens);
   } else if (S.view === 'review') {
     canvas = drawReview(S, D).svg;
-    below = over || reviewLensOf(S, D);
+    below = over || (S.panel === 'repairs' ? repairsPanelOf(S, D) : reviewLensOf(S, D));
   } else if (S.view === 'mcp') {
     canvas = drawMcp(S, D).svg;
     below = over || mcpLensOf(S, D);

@@ -11,18 +11,24 @@ const freshJSON = async url => {
   if (!response.ok) throw new Error(url.pathname + ' (HTTP ' + response.status + ')');
   return response.json();
 };
+// The shared engine's panels contract (sej/contracts), every page's panels are held to.
+const PANELS = 'contracts/panels.schema.json';
 async function readData(read) {
   const json = (file, folder = 'experience') => read(new URL('./' + folder + '/' + file, import.meta.url));
   const registry = await json('registry.json');
-  const [own, shared, loaded] = await Promise.all([
+  const [own, shared, loaded, panels] = await Promise.all([
     Promise.all(registry.contracts.map(async file => [file, await json(file)])),
     Promise.all(registry.console.map(async file => [file, await json(file, 'console')])),
     Promise.all(registry.documents.map(async d => [d.as, await json(d.file), d.file])),
+    // Each page's panels are held to the shared engine's own panels contract, not a copy of it.
+    json(PANELS, 'sej'),
   ]);
   const contracts = new Map([...shared, ...own]);
   const departures = [['registry.json', registry], ...loaded.map(([, doc, file]) => [file, doc])].flatMap(([file, doc]) =>
     !contracts.get(doc.$schema) ? [file + ': names no registered contract (' + doc.$schema + ')']
     : problems(contracts.get(doc.$schema), doc).map(p => file + ' ' + p));
+  for (const [as, doc, file] of loaded) if (as === 'panels')
+    for (const [page, list] of Object.entries(doc.pages)) departures.push(...problems(panels, list).map(p => file + ' /pages/' + page + ' ' + p));
   if (departures.length) throw new Error('The experience data departs from its contracts:\n' + departures.join('\n'));
   return { registry, contracts, loaded };
 }
@@ -36,6 +42,8 @@ const { registry, contracts, loaded } = await readData(moduleJSON).catch(error =
 const all = as => loaded.filter(([kind]) => kind === as).map(([, doc]) => doc);
 export const [K] = all('kinds'), [W] = all('words'), [T] = all('tie-out');
 export const [streamBindings] = all('stream-bindings');
+// The repair agent's walk (data/repair/walk.json), and every page's resizable panels by its id (data/panels.json).
+export const [walk] = all('walk'), [panels] = all('panels');
 export const blocks = Object.fromEntries(all('block').map(b => [b.id, b]));
 export const pages = Object.fromEntries(all('page').map(p => [p.id, p]));
 // Every authored UI/UX contract, by its capability.

@@ -187,8 +187,9 @@ export function circuitDocOfSej(source, o = {}) {
           providers.push({ id: p, name: p, role: p === V.invoke?.provider && V.invoke?.role ? V.invoke.role : 'capability', declared: true, fixture: false, via: null, emblem: null });
     } else if (s.statement) {
       // A statement the estate keeps, run by its provider: its binding is its opening, as estate circuits are read; its digest is over the whole text.
-      const text = s.statement.text, P = V.ports.statement ?? TRANSFORM;
-      operations.push({ name: s.name, kind: 'statement', slot: slotId(V.slots.value, { cap: id, step: s.name }), provider: P, calls: null, dispatch: false, language: s.statement.language, binding: text.length > 420 ? text.slice(0, 419) + '…' : text, digest: digest(text) });
+      // One whose text no read carried is drawn as its absence: no binding and no digest, never an empty statement.
+      const text = s.statement.text ?? null, P = V.ports.statement ?? TRANSFORM;
+      operations.push({ name: s.name, kind: 'statement', slot: slotId(V.slots.value, { cap: id, step: s.name }), provider: P, calls: null, dispatch: false, language: s.statement.language, binding: text === null ? null : text.length > 420 ? text.slice(0, 419) + '…' : text, digest: text === null ? null : digest(text) });
       slots.push({ id: slotId(V.slots.value, { cap: id, step: s.name }), platform: P });
       if (!providers.some((x) => x.id === P)) providers.push({ id: P, name: P, role: 'statement', declared: true, fixture: false, via: null, emblem: null });
     } else {

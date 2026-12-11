@@ -2118,6 +2118,22 @@
           "glyph": "alert",
           "word": "exceptions left for you"
         }
+      },
+      "specUnread": "Not read yet: the feature spec of {cap}. {why}",
+      "specsUnread": "Not read yet: the feature specs of {n} capabilities. {why}",
+      "unserved": "No published read serves a capability's feature spec yet, so no finding against its spec can be drawn here.",
+      "unreadWhole": "Not sent: {cap} wasn't read whole, so a declaration composed from it would lose what wasn't read.",
+      "authored": "Approved repairs",
+      "authoredSub": "{n} capabilities, each declared whole as author-capability takes it. Nothing is sent until you say Author them, and the estate only stores what it composes.",
+      "specNotSent": "author-capability takes no feature spec yet, so what was approved in the spec of {cap} isn't in its declaration.",
+      "author": "Author them",
+      "authoring": "Authoring {cap} through author-capability",
+      "authoringRun": "Authoring {cap}: run {run}",
+      "missing": "It still needs: {missing}.",
+      "answers": {
+        "AUTHORED": "{cap} is authored. The estate stores it as {digest}.",
+        "UNCHANGED": "{cap} is unchanged: the estate already holds this declaration.",
+        "other": "{cap} wasn't authored: {code}."
       }
     }
   }

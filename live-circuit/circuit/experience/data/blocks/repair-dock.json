@@ -2,7 +2,7 @@
  "$schema": "contracts/block.schema.json",
  "id": "repair-dock",
  "label": "Repair dock",
- "meaning": "The repair agent's panel on both of the experience's pages, drawn in the shell's dock as experience-dock.js lays out the shared engine's dock (sej/js/dock.js): each repair with its SEJ edits in colour, its proof and what holds it for a person, what is approved as one, what the agent wrote before and after, and the way across the estate; with the page's warn note for each capability its world lacks, and why. Hidden while closed. Every action is a link to the state it leads to.",
+ "meaning": "The repair agent's panel on both pages, drawn in the shell's dock from experience-dock.js's view data: each repair with its SEJ edits in colour, its proof and what holds it for a person, what is approved as one, what the agent wrote before and after, the way across the estate, and why its world lacks a capability. Every action is a link to its state.",
  "slots": {
   "dock": {
    "kind": "data",
@@ -22,7 +22,7 @@
   "note": {
    "kind": "data",
    "required": true,
-   "about": "The page's warn note's tone and glyph (words.json page.notes.unread), for each reason the dock's world lacks a capability (its unread)."
+   "about": "The page's warn note's tone and glyph (words.json page.notes.unread), for why the dock's world lacks capabilities the page read (its unread)."
   }
  },
  "parts": [
@@ -74,8 +74,6 @@
      ]
     },
     {
-     "each": "@dock/unread",
-     "as": "why",
      "tag": "p",
      "class": [
       "wb-note",
@@ -91,9 +89,10 @@
       },
       {
        "tag": "span",
-       "text": "@why"
+       "text": "@dock/unread"
       }
-     ]
+     ],
+     "when": "@dock/unread?"
     },
     {
      "tag": "p",

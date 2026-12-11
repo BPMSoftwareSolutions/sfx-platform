@@ -5,6 +5,9 @@
  * the design's data: the pages and scripts/check.mjs run the same code. Nothing here names a capability; every kind, path, rule and word is data.
  */
 import { get, live, fill } from '../../sej/js/model.js';
+import { sourceOfCircuit } from '../../sej/js/dock.js';
+import { featureFindingsOf } from '../../sej/js/feature.js';
+import { fixtureRunOf } from '../../sej/js/from-sej.js';
 
 /** @param {any} v */
 export const clone = (v) => (v === undefined || v === null ? v : JSON.parse(JSON.stringify(v)));
@@ -218,11 +221,34 @@ export function findingsOf(E, cap, D) {
   for (const r of D.checks.rules) {
     const k = D.kinds.kinds[r.kind];
     if (outside(k) && !k.scope) continue;
+    // Where its feature spec and its SEJ disagree: each such finding on the part it sits on, or on the capability when that part is gone.
+    if (r.test.spec) {
+      for (const f of specFindingsOf(E, D, cap).filter((/** @type {any} */ x) => x.rule === r.test.spec)) { const [kind, ...key] = f.part.split(':'), rule = { ...r, about: fill(r.about, f.vars) }; out.push(kind === r.kind ? { rule, kind, key: key.length ? key.join(':') : null, t: f.part, vars: f.vars } : { rule, kind: r.kind, key: null, t: r.kind, vars: f.vars }); }
+      continue;
+    }
     const items = k.many ? itemsOf(E, cap, r.kind, D).filter(live) : [itemOf(E, cap, r.kind, null, D)].filter((i) => i && live(i));
     const reads = fieldsOf(r.test);
     for (const item of items) if (!reads.some((f) => unreadIn(E, cap, r.kind, item, f, D)) && holds(r.test, item, E, cap, D)) out.push({ rule: r, kind: r.kind, key: k.many ? item[k.key] : null, t: targetOf(r.kind, k.many ? item[k.key] : null) });
   }
   return out;
+}
+
+/** @type {WeakMap<any, any[]>} */
+const specFound = new WeakMap();
+/**
+ * Where a circuit's feature spec and its SEJ disagree (sej/js/feature.js featureFindingsOf), for findingsOf to raise through the spec rules of
+ * data/checks.json: its fixtures run with every provider mocked. Only a spec the circuit holds is read. One no read carried raises nothing, as an
+ * unread member is not an empty one, and no provider's own spec is asked for, so one not read is never said to be missing. Once for each
+ * circuit as it stands. @param {any} E @param {any} D @param {string} cap
+ */
+export function specFindingsOf(E, D, cap) {
+  const c = E.circuits[cap];
+  if (!c?.feature) return [];
+  if (!specFound.has(c)) {
+    const src = sourceOfCircuit(E, D, cap), runs = Object.fromEntries((src.examples ?? []).map((/** @type {any} */ x) => [x.label, fixtureRunOf(src, x)]));
+    specFound.set(c, featureFindingsOf(src.feature, src, { runs }));
+  }
+  return /** @type {any[]} */ (specFound.get(c));
 }
 
 /** Every finding the checks make on the parts the estate keeps outside any capability (the MCP catalogue's servers, tools and entries), each on its part. @param {any} E @param {any} D */

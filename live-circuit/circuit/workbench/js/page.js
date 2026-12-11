@@ -39,7 +39,8 @@ import { runOf, resultOf } from './run-of.js';
 import { mcpOf, REGISTRY_CAPABILITY } from './mcp-of.js';
 import { modelsOf, MODELS_CAPABILITY } from './models-of.js';
 import { reviewOf } from './review-of.js';
-import { RUNS, admissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
+import { RUNS, admissionOf, hostAdmissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
+import { authorRequestOf, authoredAnswerOf, dockHtmlOf } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 
 const VIEWS = /** @type {Record<string, string>} */ ({ '/circuit/maintenance': 'estate', '/circuit/ontology': 'review', '/circuit/mcp': 'mcp' });
@@ -51,12 +52,17 @@ const P = W.surface.page;
 // ------------------------------------------------------------------ the shell, then the page's frame, before any read
 
 const returnSteps = conversationSteps(new URLSearchParams(location.search).get('back'), navigation);
-const shell = mountShell({ place: 'maintenance', steps: returnSteps, view: VIEWS[location.pathname] ?? 'estate', subject: null, reload: () => location.reload() });
+// The repair agent's dock is the shell's panel `agent`: the body it hands the page as it opens is drawn once the page stands (js/repairs.js).
+let dockBody = /** @type {HTMLElement | null} */ (null);
+let docked = () => {};
+const shell = mountShell({ place: 'maintenance', steps: returnSteps, view: VIEWS[location.pathname] ?? 'estate', subject: null, reload: () => location.reload(), dock: (/** @type {HTMLElement | null} */ body) => { dockBody = body; docked(); } });
 const surface = document.createElement('div');
 surface.className = 'wb-surface';
 surface.innerHTML = '<div class="app" aria-busy="true"></div><div class="pop-float" role="tooltip" hidden></div>';
 shell.page.append(surface);
-theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; });
+const dockSurface = document.createElement('div');
+dockSurface.className = 'wb-surface wb-dock';
+theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; dockSurface.dataset.theme = t; });
 const app = /** @type {HTMLElement} */ (surface.querySelector('.app'));
 const popEl = /** @type {HTMLElement} */ (surface.querySelector('.pop-float'));
 const said = (/** @type {string} */ words) => { app.innerHTML = `<p class="wb-said" role="status">${words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`; };
@@ -105,6 +111,7 @@ try {
   built = r.built;
   if (!built || built.refused) throw new Error(fill(P.runUnread, { run: runId.slice(0, 8) }));
   held.catalogue = catalogue;
+  held.digests = Object.fromEntries((catalogue ?? []).map((/** @type {any} */ c) => [c.capabilityId ?? c.id, c.definitionDigest ?? null]).filter(([, d]) => d));
   held.catalogueIds = catalogue ? catalogue.map((/** @type {any} */ c) => c.capabilityId ?? c.id).filter(Boolean) : null;
   held.run = runId;
   T = built.timeline;
@@ -116,6 +123,7 @@ try {
     models: { $schema: 'contracts/models.schema.json', about: P.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } },
     run: runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') }),
     circuits: {},
+    catalogue: { entries: catalogue ? catalogue.length : null, digests: held.digests },
     vocab: await fetch(`/circuit/${W.experience.vocabulary}`).then((x) => x.json()),
     reuse: await Promise.all((W.experience.preview?.reuse ?? []).map(async (/** @type {any} */ x) => ({ at: x.at, experience: await fetch(`/circuit/${x.experience}`).then((y) => y.json()) }))),
     evidence: { read: null, because: fill(W.surface.xp.evidence, { label: W.experience.preview?.label ?? '' }), values: {}, calls: [], kept: [] },
@@ -186,6 +194,7 @@ function kept(S) {
 
 /** @type {any} */
 let S = at(kept(initial(D, { framed: true })), addressed());
+if (dockBody) S = { ...S, repair: { open: true } };
 /** @type {{ E: any, v: any }} */
 let est = { E: null, v: null };
 const CAM = D.look.camera, RUN = D.look.run;
@@ -232,10 +241,20 @@ function render(o = {}) {
   const ed = app.querySelector('.editor');
   if (ed && !editorWas) ed.scrollIntoView({ block: 'nearest' });
   if (S.panel && !ed && below && scroll == null) below.scrollTop = 0;
+  drawDock();
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', surface.classList.contains('is-expanded'));
 }
+
+/** The dock, drawn in place into the body the shell handed the page, with the workbench's look. */
+function drawDock() {
+  if (!dockBody) return;
+  if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
+  morph(dockSurface, dockHtmlOf(S, D));
+}
+// The dock opened or closed in the shell (its Agent, Ctrl J, its close): the state follows it, and the toolbar's Agent with it.
+docked = () => { const open = !!dockBody; if (!!S.repair?.open !== open) S = { ...S, repair: { ...S.repair, open } }; render({ glide: false }); };
 
 // ------------------------------------------------------------------ camera
 
@@ -331,6 +350,7 @@ function become(next, push = true) {
   unpop();
   runTok += 1;
   render();
+  if (!!S.repair?.open !== shell.docked()) shell.command('agent');
   if ((S.view === 'estate' || S.view === 'review' || S.view === 'mcp' || S.view === 'versions' || S.view === 'around') && was.view !== S.view) intro();
   stand(push && addressOf(was) !== addressOf(S));
 }
@@ -391,6 +411,7 @@ async function dispatch(c) {
   }
   if (c.run) return runIt();
   if (c.submit) return submitIt();
+  if (c.repair?.author) return authorIt();
   if (c.checks === 'run') return runChecks();
   become(step(S, c, D));
   if (S.view === 'mcp') mcpCircuits();
@@ -458,6 +479,27 @@ async function submitIt() {
   const settledNow = done.length ? { E: settled(S.E, done, D), changes: rest, serial: S.serial + 1, keep: rest.length ? S.keep : {} } : {};
   S = { ...S, ...settledNow, panel: 'changes', submitted: { ...a, id: changeSet.id, run: r.runId ?? null, sent, kept: left, n }, toast: word };
   keep(S);
+  render({ glide: false });
+}
+
+/**
+ * Author them: each capability's approved repairs, one author-capability admission per capability on the person's word, with the definition digest
+ * the catalogue read as its expected digest, followed to its end and its answer drawn under its declaration. One the page did not read whole is
+ * never sent.
+ */
+async function authorIt() {
+  const R = W.surface.agent.repair, caps = Object.keys(S.repair?.sources ?? {}).filter((cap) => !S.repair?.answers?.[cap]?.ok);
+  S = { ...S, panel: 'changes', editor: null, repair: { ...S.repair, authoring: true } };
+  for (const cap of caps) {
+    const q = authorRequestOf(S, D, cap);
+    if ('why' in q) continue;
+    toast(fill(R.authoring, { cap }));
+    const r = await started(call, stream, hostAdmissionOf(q.command, RUNS.namespace, q.request), (id) => toast(fill(R.authoringRun, { cap, run: id.slice(0, 8) })));
+    const a = authoredAnswerOf(r);
+    S = { ...S, repair: { ...S.repair, answers: { ...S.repair.answers, [cap]: a } } };
+    toast(fill(R.answers[a.ok ? /** @type {string} */ (a.status) : 'other'] ?? R.answers.other, { cap, digest: a.digest ?? '', code: a.code ?? '' }));
+  }
+  S = { ...S, repair: { ...S.repair, authoring: false } };
   render({ glide: false });
 }
 
@@ -690,6 +732,15 @@ app.addEventListener('click', (ev) => {
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
   if (!el || /** @type {any} */ (el).disabled) return;
   dispatch(JSON.parse(el.dataset.cmd ?? '{}'));
+});
+dockSurface.addEventListener('click', (ev) => {
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
+  if (!el || /** @type {any} */ (el).disabled) return;
+  dispatch(JSON.parse(el.dataset.cmd ?? '{}'));
+});
+dockSurface.addEventListener('input', (ev) => {
+  const el = /** @type {HTMLInputElement} */ (ev.target);
+  if (el.dataset.form) type(el.dataset.form, el.value);
 });
 app.addEventListener('keydown', (ev) => {
   const el = /** @type {HTMLElement} */ (ev.target);

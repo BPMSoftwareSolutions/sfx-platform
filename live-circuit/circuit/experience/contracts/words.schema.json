@@ -18,7 +18,8 @@
   "align",
   "derive",
   "through",
-  "sweep"
+  "sweep",
+  "dock"
  ],
  "$defs": {
   "text": {
@@ -92,6 +93,10 @@
   "sweep": {
    "description": "What experience-sweep.mjs says of the catalogue it sweeps.",
    "$ref": "#/$defs/set"
+  },
+  "dock": {
+   "$ref": "#/$defs/set",
+   "description": "The repair agent's dock on both pages (decision 12 of the integration): the address member that carries the walk's state (param), the block drawn in the shell's dock (block), the addresses its links fill up to the state they lead to (run, cap: a [segment] is said only where its names have values), and why the dock's world lacks a capability or a repair (specFailed: a spec read that failed; notStored: a repair the estate did not store). Every other word the dock says is the shared engine's surface (workbench/data/surface.json agent.repair) or the walk's (data/repair/walk.json)."
   }
  }
 }

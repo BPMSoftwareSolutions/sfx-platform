@@ -897,6 +897,294 @@
     "word": "Choose its tools",
     "editor": "mcp-tools"
    }
+  },
+  {
+   "id": "spec-outcome-unwritten",
+   "kind": "then",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Spec outcome not in SEJ",
+   "short": "Spec outcome not in SEJ",
+   "about": "The spec names {outcome}, and the SEJ has no such outcome.",
+   "test": {
+    "spec": "outcome-unwritten"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-outcome-by-status",
+   "kind": "variant",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Outcome picked by status",
+   "short": "Outcome picked by status",
+   "about": "The estate picks {outcome} from the status its last step answers, and no expression in the SEJ selects it yet.",
+   "test": {
+    "spec": "outcome-by-status"
+   },
+   "repair": {
+    "word": "Write its expression",
+    "editor": "sej"
+   }
+  },
+  {
+   "id": "spec-outcome-undecided",
+   "kind": "variant",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Outcome not decided",
+   "short": "Outcome not decided",
+   "about": "The spec names {outcome}, and nothing in the SEJ selects it yet.",
+   "test": {
+    "spec": "outcome-undecided"
+   },
+   "repair": {
+    "word": "Write its expression",
+    "editor": "sej"
+   }
+  },
+  {
+   "id": "spec-outcome-unsaid",
+   "kind": "variant",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Outcome unsaid in spec",
+   "short": "Outcome unsaid in spec",
+   "about": "The SEJ selects {outcome}, and the spec doesn't say what it means.",
+   "test": {
+    "spec": "outcome-unsaid"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-outcome-decided-elsewhere",
+   "kind": "variant",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Decided by another step",
+   "short": "Decided by another step",
+   "about": "The spec says {step} decides {outcome}, and its selection reads something else.",
+   "test": {
+    "spec": "outcome-decided-elsewhere"
+   },
+   "repair": {
+    "word": "Write its expression",
+    "editor": "sej"
+   }
+  },
+  {
+   "id": "spec-field-unread",
+   "kind": "field",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Spec input not in SEJ",
+   "short": "Spec input not in SEJ",
+   "about": "The spec takes {field}, and the SEJ has no such input.",
+   "test": {
+    "spec": "field-unread"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-field-unsaid",
+   "kind": "field",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Input unsaid in spec",
+   "short": "Input unsaid in spec",
+   "about": "The spec doesn't say what {field} is.",
+   "test": {
+    "spec": "field-unsaid"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-provider-uncalled",
+   "kind": "capability",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Spec provider not called",
+   "short": "Spec provider not called",
+   "about": "The spec says {step} calls {provider}, and the SEJ has no such step.",
+   "test": {
+    "spec": "provider-uncalled"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-provider-unsaid",
+   "kind": "operation",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Call unsaid in spec",
+   "short": "Call unsaid in spec",
+   "about": "{step} calls {provider}, and the spec doesn't say what it's asked for.",
+   "test": {
+    "spec": "provider-unsaid"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-provider-unspecced",
+   "kind": "provider",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Provider has no spec",
+   "short": "Provider has no spec",
+   "about": "{provider} has no feature spec of its own.",
+   "test": {
+    "spec": "provider-unspecced"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-provider-spec-missing",
+   "kind": "provider",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Provider spec not kept",
+   "short": "Provider spec not kept",
+   "about": "The spec names {spec} as {provider}'s own spec, and no such spec is kept.",
+   "test": {
+    "spec": "provider-spec-missing"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-classified-to-model",
+   "kind": "operation",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Personal data to a model",
+   "short": "Personal data to a model",
+   "about": "{step} sends {field}, a {class} value, to a model unredacted.",
+   "test": {
+    "spec": "classified-to-model"
+   },
+   "repair": {
+    "word": "Redact it",
+    "editor": "sej"
+   }
+  },
+  {
+   "id": "spec-provider-takes-unsent",
+   "kind": "operation",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Request misses a field",
+   "short": "Request misses a field",
+   "about": "The spec says {step} passes {fields}, and its request doesn't.",
+   "test": {
+    "spec": "provider-takes-unsent"
+   },
+   "repair": {
+    "word": "Write its expression",
+    "editor": "sej"
+   }
+  },
+  {
+   "id": "spec-provider-takes-unknown",
+   "kind": "operation",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Provider takes no such field",
+   "short": "Provider takes no such field",
+   "about": "{provider}'s own spec takes no {fields}.",
+   "test": {
+    "spec": "provider-takes-unknown"
+   },
+   "repair": {
+    "word": "Write its expression",
+    "editor": "sej"
+   }
+  },
+  {
+   "id": "spec-level-signal-gone",
+   "kind": "capability",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Service level unread",
+   "short": "Service level unread",
+   "about": "The {level} service level reads {signal}, which the circuit no longer emits.",
+   "test": {
+    "spec": "level-signal-gone"
+   },
+   "repair": {
+    "word": "Write its expression",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-scenario-unproved",
+   "kind": "event",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Scenario unproved",
+   "short": "Scenario unproved",
+   "about": "No fixture proves the scenario {scenario}.",
+   "test": {
+    "spec": "scenario-unproved"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-scenario-fixture-gone",
+   "kind": "event",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Scenario fixture gone",
+   "short": "Scenario fixture gone",
+   "about": "The scenario {scenario} names the fixture {fixture}, which the SEJ no longer keeps.",
+   "test": {
+    "spec": "scenario-fixture-gone"
+   },
+   "repair": {
+    "word": "Say it in the spec",
+    "editor": "feature"
+   }
+  },
+  {
+   "id": "spec-scenario-ends-elsewhere",
+   "kind": "capability",
+   "level": "scenario",
+   "severity": "danger",
+   "title": "Scenario ends elsewhere",
+   "short": "Scenario ends elsewhere",
+   "about": "The scenario {scenario} ends at {expected}, and its fixture {fixture} ends at {outcome}.",
+   "test": {
+    "spec": "scenario-ends-elsewhere"
+   },
+   "repair": {
+    "word": "Write its expression",
+    "editor": "feature"
+   }
   }
  ],
  "run": {

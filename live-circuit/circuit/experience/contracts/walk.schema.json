@@ -5,37 +5,119 @@
  "description": "Which rule the agent repairs, where the shared words are kept (Maintenance's surface, agent.repair), and each state of the walk in order: who acts in it (the agent, by: repair, or the person) and what is said, held to the production policy's speech rules. experience-dock.js lays out every state for the capability the page shows; the page's address carries the state (words.json dock.param), and leaves it out for the first, closed.",
  "type": "object",
  "additionalProperties": false,
- "required": ["$schema", "about", "rule", "from", "states", "words"],
+ "required": [
+  "$schema",
+  "about",
+  "rule",
+  "from",
+  "states",
+  "words"
+ ],
  "properties": {
-  "$schema": { "type": "string" },
-  "about": { "type": "string", "minLength": 1 },
-  "rule": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The spec rule whose repairs the agent writes and the person approves as one pattern (sej/data/repairs.json recipes)." },
-  "from": { "type": "string", "pattern": "^live-circuit/circuit/.+\\.json$", "description": "The surface whose agent.repair words the dock says." },
+  "$schema": {
+   "const": "contracts/walk.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "rule": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The spec rule whose repairs the agent writes and the person approves as one pattern (sej/data/repairs.json recipes)."
+  },
+  "from": {
+   "type": "string",
+   "pattern": "^live-circuit/circuit/.+\\.json$",
+   "description": "The surface whose agent.repair words the dock says."
+  },
   "states": {
    "type": "array",
    "minItems": 2,
-   "prefixItems": [{ "type": "object", "properties": { "id": { "const": "closed" } } }],
+   "prefixItems": [
+    {
+     "type": "object",
+     "properties": {
+      "id": {
+       "const": "closed"
+      }
+     }
+    }
+   ],
    "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "label"],
+    "required": [
+     "id",
+     "label"
+    ],
     "properties": {
-     "id": { "enum": ["closed", "open", "written", "approved", "estate", "done"] },
-     "label": { "type": "string", "minLength": 1, "maxLength": 40 },
-     "by": { "enum": ["repair", "person"], "description": "repair: the agent acts in this state (its own colour); person: the person does." },
-     "say": { "type": "string", "minLength": 1, "maxLength": 400, "description": "What is said as the state is reached, written to be heard." }
+     "id": {
+      "enum": [
+       "closed",
+       "open",
+       "written",
+       "approved",
+       "estate",
+       "done"
+      ]
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "by": {
+      "enum": [
+       "repair",
+       "person"
+      ],
+      "description": "repair: the agent acts in this state (its own colour); person: the person does."
+     },
+     "say": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "What is said as the state is reached, written to be heard."
+     }
     }
    }
   },
   "words": {
    "type": "object",
    "additionalProperties": false,
-   "required": ["by", "strip", "before", "after"],
+   "required": [
+    "by",
+    "strip",
+    "before",
+    "after"
+   ],
    "properties": {
-    "by": { "type": "object", "additionalProperties": false, "required": ["repair", "person"], "properties": { "repair": { "type": "string" }, "person": { "type": "string" } } },
-    "strip": { "type": "string" },
-    "before": { "type": "string" },
-    "after": { "type": "string" }
+    "by": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "repair",
+      "person"
+     ],
+     "properties": {
+      "repair": {
+       "type": "string"
+      },
+      "person": {
+       "type": "string"
+      }
+     }
+    },
+    "strip": {
+     "type": "string"
+    },
+    "before": {
+     "type": "string"
+    },
+    "after": {
+     "type": "string"
+    }
    }
   }
  }

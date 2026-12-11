@@ -18,6 +18,14 @@
    "as": "tie-out"
   },
   {
+   "file": "data/repair/walk.json",
+   "as": "walk"
+  },
+  {
+   "file": "data/panels.json",
+   "as": "panels"
+  },
+  {
    "file": "data/pages/run.json",
    "as": "page"
   },
@@ -54,6 +62,14 @@
    "as": "block"
   },
   {
+   "file": "data/blocks/repair-dock.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/dock-estate.json",
+   "as": "block"
+  },
+  {
    "file": "data/experiences/request-capability-from-objective-v3.json",
    "as": "experience"
   },
@@ -72,7 +88,10 @@
   "contracts/stage.schema.json",
   "contracts/tie-out.schema.json",
   "contracts/timeline.schema.json",
-  "contracts/words.schema.json"
+  "contracts/words.schema.json",
+  "contracts/walk.schema.json",
+  "contracts/dock.schema.json",
+  "contracts/panels.schema.json"
  ],
  "console": [
   "contracts/block.schema.json",

@@ -14,7 +14,8 @@
  *   estateHtmlOf(view, h)                the "Repair across the estate" panel
  *   patternOf, stableOf, draftOf, varsOf, wordsOf, rid   the pieces a design's own steps use
  *
- *   o: { recipes, specs, learned, stable, state: { items, pilot, done, digest, at, auto }, drafts, noStep, blocked?(key), circuit?: [{ rule, title, key }] }
+ *   o: { recipes, specs, learned, stable, state: { items, pilot, done, digest, at, auto }, drafts, noStep, blocked?(key), circuit?: [{ rule, title, key }],
+ *        unread?(key): why a capability's spec isn't read, or null; the dock says so in place of what it can't check (W.specUnread, W.specsUnread) }
  *   h: { D, W (surface agent.repair), paint(language, text), icon(glyph), btn(t, cmd, inner, cls), form? }
  */
 import { configurationOf, selectsOf } from './declaration.js';
@@ -114,7 +115,7 @@ export function dockViewOf(world, key, o) {
   });
   // Repairs of one rule the agent has made here are approved as one.
   const groups = [...new Set(items.filter((x) => x.state === 'proved').map((x) => x.finding.rule))].map((rule) => ({ rule, n: items.filter((x) => x.state === 'proved' && x.finding.rule === rule).length })).filter((g) => g.n > 1);
-  return { key, items, groups, circuit: o.circuit ?? [] };
+  return { key, items, groups, circuit: o.circuit ?? [], unread: o.unread?.(key) ?? null };
 }
 
 /** One repair as the panel draws it. @param {any} it @param {any} h */
@@ -131,8 +132,10 @@ export function dockHtmlOf(v, h) {
   const { W, icon, btn } = h;
   const fixes = (v?.circuit ?? []).map((/** @type {any} */ f) => `<li class="rp-item" data-t="rp:${esc(v.key)}:${esc(f.rule)}"><b>${esc(f.title)}</b><span class="opts">${btn(`rp-fix:${f.rule}`, { fix: { rule: f.rule, key: f.key ?? null } }, `${icon('wand')}<span>${esc(W.fix)}</span>`, 'act primary')}</span></li>`).join('');
   const groups = (v?.groups ?? []).map((/** @type {any} */ g) => btn(`rp-approve-rule:${g.rule}`, { repair: { approveRule: g.rule } }, `${icon('check')}<span>${esc(fill(W.approveRule, { n: g.n }))}</span>`, 'act primary')).join('');
-  const list = v && (v.items.length || fixes) ? `<ol class="rp-list">${v.items.map((/** @type {any} */ it) => rowHtmlOf(it, h)).join('')}${fixes ? `<li class="rp-head">${esc(W.structural)}</li>${fixes}` : ''}</ol>` : v ? `<p class="ag-clean">${icon('check-circle')}<span>${esc(W.none)}</span></p>` : '';
-  return `<aside class="ag-dock rp-dock" aria-label="${esc(W.panel)}"><header>${icon('sparkle')}<div><b>${esc(v ? fill(W.title, { cap: v.key }) : W.panel)}</b><small>${esc(W.ask)}</small></div>${btn('rp-close', { repair: { open: false } }, icon('x'), 'tb icon-only')}</header>${groups ? `<span class="opts">${groups}</span>` : ''}${list}${btn('rp-estate', { repair: { estate: true } }, `${icon('network')}<span>${esc(W.estate)}</span>`, 'act')}</aside>`;
+  // A spec no read carried is said to be unread, never clean: nothing was checked against it.
+  const unread = v?.unread ? `<p class="ed-note rp-unread" data-t="rp-unread">${icon('alert')}${esc(fill(W.specUnread, { cap: v.key, why: v.unread }))}</p>` : '';
+  const list = v && (v.items.length || fixes) ? `<ol class="rp-list">${v.items.map((/** @type {any} */ it) => rowHtmlOf(it, h)).join('')}${fixes ? `<li class="rp-head">${esc(W.structural)}</li>${fixes}` : ''}</ol>` : v && !v.unread ? `<p class="ag-clean">${icon('check-circle')}<span>${esc(W.none)}</span></p>` : '';
+  return `<aside class="ag-dock rp-dock" aria-label="${esc(W.panel)}"><header>${icon('sparkle')}<div><b>${esc(v ? fill(W.title, { cap: v.key }) : W.panel)}</b><small>${esc(W.ask)}</small></div>${btn('rp-close', { repair: { open: false } }, icon('x'), 'tb icon-only')}</header>${groups ? `<span class="opts">${groups}</span>` : ''}${unread}${list}${btn('rp-estate', { repair: { estate: true } }, `${icon('network')}<span>${esc(W.estate)}</span>`, 'act')}</aside>`;
 }
 
 // ------------------------------------------------------------------ the estate: pattern cards, the digest, the held queue
@@ -147,7 +150,7 @@ export function estateViewOf(world, o) {
     return { rule, b, its, proved: its.filter((x) => x.holds).length, auto: its.filter((x) => x.auto && x.holds).length, caps: [...new Set(its.map((x) => x.key))], sample: { key: one.key, before: world[one.key], after }, words: one.edits.find((/** @type {any} */ e) => String(e.change ?? '').endsWith('/says'))?.to, stable: stableOf(plan, rule, o), pilot: !!R.pilot?.[rule] };
   }).filter(Boolean);
   const queue = plan.items.filter((/** @type {any} */ it) => !it.auto && !R.items?.[rid(it.key, it.finding)]).filter((/** @type {any} */ it, /** @type {number} */ i, /** @type {any[]} */ l) => l.findIndex((x) => x.finding.rule === it.finding.rule) === i).map((/** @type {any} */ it) => ({ ...it, id: rid(it.key, it.finding), state: null, draft: [].concat(it.repair.recipe?.kind).includes('say') ? draftOf(world, it, o) : null }));
-  return { plan, cards, queue, digest: R.digest ?? [], done: R.done ?? {}, at: R.at ?? null, learned: o.learned, blocked: Object.keys(world).filter((k) => o.blocked?.(k)), auto: Object.keys(R.auto ?? {}), keys: Object.keys(world) };
+  return { plan, cards, queue, digest: R.digest ?? [], done: R.done ?? {}, at: R.at ?? null, learned: o.learned, blocked: Object.keys(world).filter((k) => o.blocked?.(k)), unread: Object.keys(world).map((k) => ({ key: k, why: o.unread?.(k) ?? null })).filter((u) => u.why), auto: Object.keys(R.auto ?? {}), keys: Object.keys(world) };
 }
 
 /** @param {any} v estateViewOf's answer @param {any} h h.rules: { [rule]: { short, glyph } }, h.entries: how many entries the catalogue's review read, h.chips: chips a card shows */
@@ -167,5 +170,5 @@ export function estateHtmlOf(v, h) {
   const chips = v.keys.map((/** @type {string} */ k) => btn(`rp-cap:${k}`, { repair: { visit: k } }, `${icon('route')}<span>${esc(k)}</span><i class="count">${v.plan.items.filter((/** @type {any} */ x) => x.key === k).length}</i>`, `chip${v.at === k ? ' on' : ''}`)).join('');
   const total = Object.values(v.done).reduce((/** @type {number} */ a, b) => a + Number(b), 0);
   const promoted = v.auto.map((/** @type {string} */ r) => `<pre class="sej-out" data-t="rp-promoted:${esc(r)}">${paint('json', JSON.stringify({ rule: r, auto: true }, null, 2))}</pre>`).join('');
-  return `<section class="lens panel rp-estate" data-t="repairs"><header class="lens-head tone-violet"><span class="medal">${icon('sparkle')}</span><div class="lens-title"><h2>${esc(W.estate)}</h2><p>${esc(fill(W.counts, { caps: v.keys.length, entries: h.entries, done: total, held: v.plan.items.length }))}</p></div></header><p class="ed-note">${esc(W.submitNote)}</p><table class="lk-table"><thead><tr>${W.rows.map((/** @type {string} */ x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows}${kept}</tbody></table><ol class="rp-list rp-cards">${cards}</ol>${digest ? `<h3>${esc(W.digest)}</h3><ol class="rp-list" data-t="rp-digest">${digest}</ol>` : ''}<div class="chips rp-caps">${chips}</div>${v.blocked.length ? `<p class="ed-note" data-t="rp-blocked">${icon('alert')}${esc(fill(W.blocked, { n: v.blocked.length, caps: v.blocked.join(', ') }))}</p>` : ''}<h3>${esc(W.queue)}</h3><ol class="rp-list">${v.queue.map((/** @type {any} */ it) => rowHtmlOf(it, h)).join('')}</ol>${v.learned.length ? `<h3>${esc(W.learned)}</h3><pre class="sej-out" data-t="rp-learned">${paint('json', JSON.stringify(v.learned, null, 2))}</pre>` : ''}${promoted}</section>`;
+  return `<section class="lens panel rp-estate" data-t="repairs"><header class="lens-head tone-violet"><span class="medal">${icon('sparkle')}</span><div class="lens-title"><h2>${esc(W.estate)}</h2><p>${esc(fill(W.counts, { caps: v.keys.length, entries: h.entries, done: total, held: v.plan.items.length }))}</p></div></header><p class="ed-note">${esc(W.submitNote)}</p><table class="lk-table"><thead><tr>${W.rows.map((/** @type {string} */ x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows}${kept}</tbody></table><ol class="rp-list rp-cards">${cards}</ol>${digest ? `<h3>${esc(W.digest)}</h3><ol class="rp-list" data-t="rp-digest">${digest}</ol>` : ''}<div class="chips rp-caps">${chips}</div>${v.blocked.length ? `<p class="ed-note" data-t="rp-blocked">${icon('alert')}${esc(fill(W.blocked, { n: v.blocked.length, caps: v.blocked.join(', ') }))}</p>` : ''}${v.unread.length ? `<p class="ed-note rp-unread" data-t="rp-unread">${icon('alert')}${esc(fill(W.specsUnread, { n: v.unread.length, why: [...new Set(v.unread.map((/** @type {any} */ u) => u.why))].join(' ') }))}</p>` : ''}<h3>${esc(W.queue)}</h3><ol class="rp-list">${v.queue.map((/** @type {any} */ it) => rowHtmlOf(it, h)).join('')}</ol>${v.learned.length ? `<h3>${esc(W.learned)}</h3><pre class="sej-out" data-t="rp-learned">${paint('json', JSON.stringify(v.learned, null, 2))}</pre>` : ''}${promoted}</section>`;
 }

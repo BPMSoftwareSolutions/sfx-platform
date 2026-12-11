@@ -248,5 +248,13 @@
   "clean": "Every capability derives, and every contract aligns with its capability's current document.",
   "found": "{refused} refused, {problems} alignment problems, {unread} capabilities not read.",
   "failed": "The sweep could not read the catalogue: {why}"
+ },
+ "dock": {
+  "param": "agent",
+  "block": "repair-dock",
+  "run": "/circuit/experience?run={run}&agent=",
+  "cap": "/circuit/experience?cap={capability}[&run={run}]&agent=",
+  "specFailed": "The feature spec of {capability} could not be read: {why}",
+  "notStored": "The estate did not store this repair: {why}"
  }
 }

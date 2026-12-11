@@ -1,0 +1,38 @@
+{
+ "$schema": "contracts/panels.schema.json",
+ "about": "The panels of the experience's two pages, with the design's values: each stage frame (cx-<stage kind>) takes its width from its variable, and the drawing fills it; the handle drags its right edge. The agent's dock is the shell's panel agent.",
+ "key": "capability-experience-panels",
+ "pages": {
+  "run": [
+   {
+    "id": "run",
+    "selector": ".cx-run",
+    "edge": "right",
+    "variable": "--cx-run-w",
+    "min": 960,
+    "max": 2600,
+    "size": 1200
+   }
+  ],
+  "alignment": [
+   {
+    "id": "alignment",
+    "selector": ".cx-alignment",
+    "edge": "right",
+    "variable": "--cx-alignment-w",
+    "min": 900,
+    "max": 2600,
+    "size": 1200
+   },
+   {
+    "id": "vocabulary",
+    "selector": ".cx-vocabulary",
+    "edge": "right",
+    "variable": "--cx-vocabulary-w",
+    "min": 900,
+    "max": 2600,
+    "size": 1200
+   }
+  ]
+ }
+}
