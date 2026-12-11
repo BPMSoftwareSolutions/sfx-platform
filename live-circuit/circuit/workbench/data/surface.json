@@ -911,6 +911,7 @@
       "go": "Run",
       "again": "Run again",
       "noInput": "It takes no input.",
+      "typeUnread": "type not read yet",
       "simulated": "The design simulates the run by the circuit's own rules. The build admits it as a trial run through the existing admission and reads its evidence.",
       "through": "through its own UI/UX contract"
     },
