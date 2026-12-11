@@ -51,13 +51,18 @@ The design gave four steps. Each is done in both apps.
 
 ## The recordings
 
-Agent in the bar and the dock (2026-12-11) add twelve cells an app. Both recordings below predate them: each app is
-recorded again once the shell change runs in it.
+Agent in the bar and the dock (2026-12-11) added twelve cells an app. Both apps were recorded again with the change,
+from this checkout at `f22a8a5`. The web app was recorded on its own gateway against api-staging: its deploy to
+sidefx-web-staging is the frontend build this check holds, so it could not be recorded there first. The observed
+contract (`shell/contracts/observed.schema.json`) names the dock's fact, `dock`, from the same day.
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | sidefx-web-staging release `770a30c`, with the coding agent's projects in the list, 2026-12-10 13:40Z, signed in with the saved `sfx login` session, palette open, and signed out | 198 hold, 0 do not |
-| Desktop | desktop 0.2.3 from this checkout at `22027dc` (another session's API catalogue test uncommitted), 2026-12-10 13:50Z, the same session, palette open, and signed out | 198 hold, 0 do not |
+| Web | this checkout's web image at `f22a8a5` on its own gateway, against api-staging (another session's Maintenance surface data uncommitted, not in the image), 2026-12-11 16:50Z, signed in with the saved `sfx login` session, palette open, and signed out | 210 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `f22a8a5` (the same uncommitted surface data, no shell mark among it), 2026-12-11 16:51Z, the same session, palette open, and signed out | 210 hold, 0 do not |
+
+Before Agent and the dock, sidefx-web-staging release `770a30c`, with the coding agent's projects in the list
+(2026-12-10 13:40Z), and the desktop at `22027dc` (13:50Z) were recorded: 198 of 198 cells held in each.
 
 A first desktop recording at 13:48Z found twelve cells not holding: the signed-out window drew all six pages signed
 in, with no sign-in sheet, while another session's desktop app ran beside it. Made again at 13:50Z, every cell held.
