@@ -19,7 +19,8 @@
   "derive",
   "through",
   "sweep",
-  "dock"
+  "dock",
+  "panels"
  ],
  "$defs": {
   "text": {
@@ -96,7 +97,11 @@
   },
   "dock": {
    "$ref": "#/$defs/set",
-   "description": "The repair agent's dock on both pages (decision 12 of the integration): the address member that carries the walk's state (param), the block drawn in the shell's dock (block), the addresses its links fill up to the state they lead to (run, cap: a [segment] is said only where its names have values), and why the dock's world lacks a capability or a repair (specFailed: a spec read that failed; notStored: a repair the estate did not store). Every other word the dock says is the shared engine's surface (workbench/data/surface.json agent.repair) or the walk's (data/repair/walk.json)."
+   "description": "The repair agent's dock on both pages (decision 12 of the integration): the address member that carries the walk's state (param), the block drawn in the shell's dock (block), the addresses its links fill up to the state they lead to (run, cap: a [segment] is said only where its names have values), why the dock's world lacks a capability or a repair (specFailed: a spec read that failed; notStored: a repair the estate did not store), and the design's look of its actions (start: the agent writes a repair; approve: the person approves; each its glyph and its classes), of a rule with no glyph of its own (ruleGlyph), of a pattern card's tiles (tiles: found, proved, auto, held, each its glyph) and of the Agent button while the dock is open (on). Every other word the dock says is the shared engine's surface (workbench/data/surface.json agent.repair) or the walk's (data/repair/walk.json)."
+  },
+  "panels": {
+   "$ref": "#/$defs/set",
+   "description": "The words of the panels each page declares (data/panels.json), which the shared splitter (sej/js/splitter.js) puts on each panel's handle: its title (handle), {panel} the panel's id."
   }
  }
 }

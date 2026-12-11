@@ -255,6 +255,33 @@
   "run": "/circuit/experience?run={run}&agent=",
   "cap": "/circuit/experience?cap={capability}[&run={run}]&agent=",
   "specFailed": "The feature spec of {capability} could not be read: {why}",
-  "notStored": "The estate did not store this repair: {why}"
+  "notStored": "The estate did not store this repair: {why}",
+  "start": {
+   "glyph": "route",
+   "kind": "act"
+  },
+  "approve": {
+   "glyph": "check",
+   "kind": "act primary"
+  },
+  "ruleGlyph": "wand",
+  "tiles": {
+   "found": {
+    "glyph": "finding"
+   },
+   "proved": {
+    "glyph": "check-circle"
+   },
+   "auto": {
+    "glyph": "sparkle"
+   },
+   "held": {
+    "glyph": "alert"
+   }
+  },
+  "on": "on"
+ },
+ "panels": {
+  "handle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back"
  }
 }

@@ -15,7 +15,8 @@
  * run's order, and drawn as it arrives. Opening, switching or reloading admits nothing. Only the person's word admits a run (js/runs.js): Run it,
  * Run checks, and Submit (the estate's governed change, submit-ontology-change-set: js/submission.js). A trial with staged changes has no
  * published operation yet, and says so. Every level the crumbs show is in the address (open, sel, check, view), so Back, Forward, Copy link
- * and a reload land on it; the one change set is kept in the tab's session storage (sfx.maintenance.changes) until the estate commits it.
+ * and a reload land on it; the one change set, with the repairs approved in the dock, is kept in the tab's session storage
+ * (sfx.maintenance.changes) until the estate commits it.
  */
 import { mountShell, theme } from '../../shell.js';
 import { navigation } from '../../shell-data.js';
@@ -40,7 +41,7 @@ import { mcpOf, REGISTRY_CAPABILITY } from './mcp-of.js';
 import { modelsOf, MODELS_CAPABILITY } from './models-of.js';
 import { reviewOf } from './review-of.js';
 import { RUNS, admissionOf, hostAdmissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
-import { authorRequestOf, authoredAnswerOf, dockHtmlOf } from './repairs.js';
+import { authorRequestOf, authoredAnswerOf, dockHtmlOf, keptRepairOf } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
 
 const VIEWS = /** @type {Record<string, string>} */ ({ '/circuit/maintenance': 'estate', '/circuit/ontology': 'review', '/circuit/mcp': 'mcp' });
@@ -174,27 +175,35 @@ function addressOf(S) {
   return `${ADDRESS[way] ?? ADDRESS.estate}${s ? `?${s}` : ''}`;
 }
 
-/** The change set and the edits under it, kept in the tab's session: the circuits they touched, and the estate's own collections. @param {any} S */
+/**
+ * The change set and the edits under it, kept in the tab's session: the circuits they touched, the estate's own collections, and the repairs the
+ * person approved in the dock (js/repairs.js keptRepairOf). @param {any} S
+ */
 function keep(S) {
   try {
-    if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
+    const repair = keptRepairOf(S.repair);
+    if (!S.changes.length && !repair) { sessionStorage.removeItem(KEPT); return; }
     const caps = [...new Set(S.changes.map((/** @type {any} */ c) => c.cap).filter((/** @type {any} */ c) => c && S.E.circuits[c]))];
-    sessionStorage.setItem(KEPT, JSON.stringify({ run: D.run.id, changes: S.changes, circuits: Object.fromEntries(caps.map((c) => [c, S.E.circuits[c]])), roles: S.E.roles, mcp: S.E.mcp }));
+    sessionStorage.setItem(KEPT, JSON.stringify({ run: D.run.id, changes: S.changes, circuits: Object.fromEntries(caps.map((c) => [c, S.E.circuits[c]])), roles: S.E.roles, mcp: S.E.mcp, ...(repair ? { repair } : {}) }));
   } catch { /* a session that keeps nothing loses the change set at a reload, never sooner */ }
 }
-/** @param {any} S */
+/** What the tab kept, restored: the change set and its circuits, and the repairs approved in the dock. @param {any} S */
 function kept(S) {
   try {
     const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
-    if (!k?.changes?.length) return S;
-    for (const [id, c] of Object.entries(k.circuits ?? {})) if (!D.circuits[id]) D.circuits[id] = c;
-    return { ...S, changes: k.changes, E: { ...S.E, circuits: { ...S.E.circuits, ...k.circuits }, ...(k.roles ? { roles: k.roles } : {}), ...(k.mcp ? { mcp: k.mcp } : {}) } };
+    let T = S;
+    if (k?.changes?.length) {
+      for (const [id, c] of Object.entries(k.circuits ?? {})) if (!D.circuits[id]) D.circuits[id] = c;
+      T = { ...S, changes: k.changes, E: { ...S.E, circuits: { ...S.E.circuits, ...k.circuits }, ...(k.roles ? { roles: k.roles } : {}), ...(k.mcp ? { mcp: k.mcp } : {}) } };
+    }
+    const repair = keptRepairOf(k?.repair);
+    return repair ? { ...T, repair } : T;
   } catch { return S; }
 }
 
 /** @type {any} */
 let S = at(kept(initial(D, { framed: true })), addressed());
-if (dockBody) S = { ...S, repair: { open: true } };
+if (dockBody) S = { ...S, repair: { ...S.repair, open: true } };
 /** @type {{ E: any, v: any }} */
 let est = { E: null, v: null };
 const CAM = D.look.camera, RUN = D.look.run;
@@ -496,7 +505,8 @@ async function authorIt() {
     toast(fill(R.authoring, { cap }));
     const r = await started(call, stream, hostAdmissionOf(q.command, RUNS.namespace, q.request), (id) => toast(fill(R.authoringRun, { cap, run: id.slice(0, 8) })));
     const a = authoredAnswerOf(r);
-    S = { ...S, repair: { ...S.repair, answers: { ...S.repair.answers, [cap]: a } } };
+    // Authored, the estate holds the definition it answered: a repair approved on it later is checked against that one.
+    S = { ...S, repair: { ...S.repair, answers: { ...S.repair.answers, [cap]: a }, ...(a.ok && a.digest ? { digests: { ...S.repair.digests, [cap]: a.digest } } : {}) } };
     toast(fill(R.answers[a.ok ? /** @type {string} */ (a.status) : 'other'] ?? R.answers.other, { cap, digest: a.digest ?? '', code: a.code ?? '' }));
   }
   S = { ...S, repair: { ...S.repair, authoring: false } };

@@ -15,16 +15,19 @@ export function readEndedRun(id, read, update) {
 
 // The switch between the two is the shell's: its trail's views (a[data-pp-view]), Live circuit and Experience. The
 // experience gives its steps and subject to trail(steps, subject), for the shell's trail and the window's title.
-export function createLiveWatch({ runtime, maintenance, declaration, read, requestedRun, render, trail = () => {} }) {
+// The shell's dock (dock: { docked, redock, open, close }) is the experience's while it shows: the experience draws the repair
+// agent's dock in its body, and its state is the address's agent=<state> (words.json dock.param), left out while it is closed.
+// catalogue() is the catalogue Explorer read, or null while unread.
+export function createLiveWatch({ runtime, maintenance, declaration, read, requestedRun, render, trail = () => {}, dock = null, catalogue = () => null }) {
   const surface = document.getElementById('region-console');
   const strip = surface.querySelector('[data-slot="run-strip"]');
   const body = document.getElementById('experience-body');
   strip.after(body);
-  const hosts = { top: body.querySelector('[data-slot=top]'), page: body.querySelector('[data-slot=page]') };
+  const hosts = { top: body.querySelector('[data-slot=top]'), page: body.querySelector('[data-slot=page]'), surface: body };
   const consoleSlots = ['console-bar', 'circuit', 'lens'].map(name => surface.querySelector(`[data-slot="${name}"]`));
   const theme = () => surface.dataset.theme;
   let circuit = new URL(W.switch.console, location.origin), active = false, cap, requested, controller, selection, failure;
-  let factory, loading, external;
+  let factory, loading, external, agent = null, dockBody = null;
   const path = url => url.pathname + url.search;
   const circuitHref = () => path(circuit);
   // The experience's address for a run, else a capability's UI/UX contract, else the experience alone.
@@ -33,15 +36,26 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
     const url = new URL(W.switch.home, location.origin);
     if (cap) url.searchParams.set('cap', cap);
     if (run) url.searchParams.set('run', run);
+    if (agent) url.searchParams.set(W.dock.param, agent);
     return url;
   };
+  // An address that differs from the page's only in the walk's state: the dock moves, and nothing else is opened.
+  const walkOnly = url => {
+    const [a, b] = [new URL(url), new URL(location.href)];
+    for (const u of [a, b]) u.searchParams.delete(W.dock.param);
+    return a.pathname === b.pathname && a.search === b.search;
+  };
+  // The experience says where the walk is: the address carries it, as the page's own entry or a new one.
+  const dockMoves = { open: () => dock?.open(), close: () => dock?.close(),
+    walked(state, push = false) { agent = state; if (active) address(experienceUrl(requested), push); } };
   function address(url, push = false) {
     history[push ? 'pushState' : 'replaceState']({ circuit: circuitHref() }, '', url);
   }
   function show(url, update = true) {
+    const was = active;
     active = url.pathname === W.switch.home;
     if (active) {
-      cap = url.searchParams.get('cap'); requested = url.searchParams.get('run');
+      cap = url.searchParams.get('cap'); requested = url.searchParams.get('run'); agent = url.searchParams.get(W.dock.param);
       if (history.state?.circuit) circuit = new URL(history.state.circuit, location.origin);
       else {
         circuit = new URL(W.switch.console, location.origin);
@@ -65,6 +79,11 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
       controller?.draw();
       if (update) frame();
     }
+    // The view changed: the shell hands its dock to the view that shows (the experience draws in it, the console hands it nothing).
+    // Then the dock takes the state the address names, which handing it over does not change.
+    const wanted = agent;
+    if (was !== active) dock?.redock();
+    if (active) controller?.walk(wanted);
   }
   function switchTo(url) {
     address(url, true);
@@ -81,7 +100,10 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
     if (url.origin !== location.origin || url.hash) return;
     if (url.pathname === W.switch.home && (active || a.closest('[data-pp-view]'))) {
       event.preventDefault();
-      if (url.href !== location.href) switchTo(url);
+      if (url.href === location.href) return;
+      // A link of the dock's walk moves the dock in place: the address keeps the step, and the focus stays where it was.
+      if (active && walkOnly(url)) { address(url, true); show(url, false); return; }
+      switchTo(url);
     } else if (active && url.pathname === W.switch.console && a.closest('[data-pp-view]')) {
       event.preventDefault(); switchTo(circuit);
     }
@@ -107,7 +129,12 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
     if (key !== selection) {
       controller?.dispose();
       selection = key;
-      controller = factory({ hosts, runId: id, cap, read: declaration, trail });
+      controller = factory({ hosts, runId: id, cap, read: declaration, trail, dock: dockMoves, agent, catalogue });
+      // The shell's dock, open already, is handed to the new page; then the state the address names is the dock's: one it asks for is
+      // opened, and closed closes it.
+      if (dockBody) { if (controller.dock(dockBody) === false) { dockBody = null; dock?.redock(); } }
+      else if (dock?.docked()) dock.redock();
+      controller.asked();
     }
     if (body.dataset.theme !== theme()) {
       body.dataset.theme = theme();
@@ -129,6 +156,15 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
   }
   return {
     get active() { return active; }, show, frame, circuitUrl: () => new URL(circuit),
+    // The shell's dock adapter: its body as it opens and null as it closes. False while the console shows, or where the experience has
+    // no capability to repair: the shell then says the dock has nothing here.
+    dock(body) {
+      if (!active) { dockBody = null; controller?.dock(null); return body ? false : undefined; }
+      dockBody = body;
+      const answer = controller?.dock(body);
+      if (answer === false) dockBody = null;
+      return answer;
+    },
     experienceHref: (run, capability) => active ? location.pathname + location.search : experienceHref(run, capability),
     failed(message) { failure = fill(W.reasons.runFailed, { why: message }); frame(); },
     writeCircuit(url, push) {

@@ -913,7 +913,10 @@
       "noInput": "It takes no input.",
       "typeUnread": "type not read yet",
       "simulated": "The design simulates the run by the circuit's own rules. The build admits it as a trial run through the existing admission and reads its evidence.",
-      "through": "through its own UI/UX contract"
+      "through": "through its own UI/UX contract",
+      "fixtures": "Its fixtures",
+      "noFixtures": "No fixtures yet. A fixture gives the inputs and what each provider would answer, so the circuit is tested with every provider mocked.",
+      "runFixtures": "Run the fixtures"
     },
     "catalogue": {
       "title": "Capabilities",
@@ -1095,6 +1098,11 @@
         "model": "A model role holds its instructions and its schema, which are data, not an expression.",
         "field": "A field is its type and its contract, which is data, not an expression.",
         "other": "This part is data, not an expression."
+      },
+      "unreadTitle": "Not read yet: what {part} holds",
+      "unread": {
+        "operation": "No published read carries a step's binding yet, so the SEJ it holds can't be shown here.",
+        "variant": "What selects an outcome isn't in what this page reads yet, so the SEJ that selects it can't be shown here."
       }
     }
   },
@@ -2123,6 +2131,7 @@
       "specsUnread": "Not read yet: the feature specs of {n} capabilities. {why}",
       "unserved": "No published read serves a capability's feature spec yet, so no finding against its spec can be drawn here.",
       "unreadWhole": "Not sent: {cap} wasn't read whole, so a declaration composed from it would lose what wasn't read.",
+      "undigested": "Not sent yet: the catalogue hasn't said which definition of {cap} the estate holds, so a change made to it since couldn't be caught.",
       "authored": "Approved repairs",
       "authoredSub": "{n} capabilities, each declared whole as author-capability takes it. Nothing is sent until you say Author them, and the estate only stores what it composes.",
       "specNotSent": "author-capability takes no feature spec yet, so what was approved in the spec of {cap} isn't in its declaration.",

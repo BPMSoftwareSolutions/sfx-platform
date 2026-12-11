@@ -9,9 +9,18 @@
 // clips its label or its value. The page stands at its address in the window, under the one shell both apps draw, with
 // the desktop's session answered as a verified one (session-fixture.mjs). The theme is the shell bar's and carries
 // across the trail's views both ways: chosen on the experience it is the console's, and chosen on the console it is
-// the experience's. What it expects comes from the kept export, the experience's own data and the shell's navigation,
-// never typed here.
+// the experience's. It walks the repair dock on each kept run's run page and on the alignment page of each capability
+// the run executed, through every state of the walk (experience/data/repair/walk.json) by the dock's own links: the
+// shell bar's Agent button opens it, its links lead to the states they name, and a state no link leads to is reached
+// by its address. What the page shows in each state is held to experience-dock.js's view data for the state, laid out
+// over the kept run's documents and drawn by console-blocks.js as the page draws it: the dock hidden only while closed,
+// the Agent button on each, Repair across the estate only where the state has across. The person's two approvals
+// are never pressed: an address naming one draws the dock open, and nothing is admitted. Each panel each page declares
+// (experience/data/panels.json) is dragged by its handle and by the arrow keys, hidden and brought back by Enter and
+// by a double click, and holds its size across a reload. What it expects comes from the kept export, the experience's
+// own data and the shell's navigation, never typed here.
 import assert from 'node:assert/strict';
+import {isDeepStrictEqual} from 'node:util';
 import {mkdtemp,rm,readFile,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -19,7 +28,9 @@ import {_electron as electron} from 'playwright';
 import {desktopRoot} from '../src/paths.mjs';
 import {RUNS,keptReads,maybe} from '../../live-circuit/circuit/experience-kept.mjs';
 import {observeExperience,schedulesOf,due,textOf} from '../../live-circuit/circuit/experience-observe.mjs';
-import {K,W,fill} from '../../live-circuit/circuit/experience-data.js';
+import {K,W,fill,walk,panels,pages,blocks,sizes} from '../../live-circuit/circuit/experience-data.js';
+import {worldOf,dockFor} from '../../live-circuit/circuit/experience-dock.js';
+import {withBlocks,workspaceBlock} from '../../live-circuit/circuit/console-blocks.js';
 import {verifyExport} from '../../live-circuit/circuit/experience-export.js';
 import {said} from '../../live-circuit/circuit/experience-values.js';
 import {capturedTimestamp} from '../../live-circuit/circuit/deck-trace.js';
@@ -32,6 +43,39 @@ const views=Object.fromEntries(nav.places.find(p=>p.views?.items.some(v=>v.id===
 const kept=await Promise.all(RUNS.map(async R=>({R,read:await keptReads(R),exported:await maybe(new URL('export.json',R.kept))})));
 for(const {R,exported} of kept) assert(exported,'Run '+R.id+' keeps its export');
 const absent=v=>v==null || v==='' || v===false;
+const [CLOSED,OPEN,,APPROVED,,DONE]=walk.states.map(s=>s.id);
+
+// The dock's part of a page as console-blocks.js draws it, drawn here from experience-dock.js's view data: elements with
+// their attributes, children and text, as far as the blocks draw them.
+class Element {
+  constructor(tag) { this.tag=tag; this.attrs=new Map(); this.kids=[]; }
+  setAttribute(k,v) { this.attrs.set(k,String(v)); }
+  getAttribute(k) { return this.attrs.get(k) ?? null; }
+  hasAttribute(k) { return this.attrs.has(k); }
+  set className(v) { this.attrs.set('class',String(v)); }
+  get className() { return this.attrs.get('class') ?? ''; }
+  append(...xs) { this.kids.push(...xs); }
+  set textContent(v) { this.kids=[String(v)]; }
+  get textContent() { return this.kids.map(k=>typeof k==='string' ? k : k.textContent).join(''); }
+  *all() { yield this; for(const k of this.kids) if(typeof k!=='string') yield* k.all(); }
+}
+// Each block of the page that draws the agent's part of its scope (the dock, and Repair across the estate), by the hook
+// its root carries: what a person sees of it, its words and the addresses of its links, or nothing where it is not
+// drawn or hidden.
+const agentBlocks=kind=>pages[kind].blocks.filter(b=>JSON.stringify(b).includes('"@agent/'));
+function expected(kind,agent) {
+  const saved=globalThis.document;
+  globalThis.document={createElement:tag=>new Element(tag),createElementNS:(ns,tag)=>new Element(tag)};
+  try {
+    return agentBlocks(kind).map(b=>{
+      const hook=blocks[b.block].parts[0].attrs['data-t'],host=new Element('div');
+      withBlocks({blocks,sizes},()=>workspaceBlock(host,b,{words:W,kinds:K,notes:{},agent}));
+      const el=[...host.all()].find(e=>e.getAttribute('data-t')===hook);
+      const seen=el && !el.hasAttribute('hidden') ? [{text:el.textContent,links:[...el.all()].filter(e=>e.tag==='a' && e.hasAttribute('href')).map(e=>e.getAttribute('href'))}] : [];
+      return {hook,seen};
+    });
+  } finally { if(saved===undefined) delete globalThis.document; else globalThis.document=saved; }
+}
 const key=s=>s.values+'\n'+s.keyTimes;
 const count=list=>list.reduce((m,s)=>m.set(key(s),(m.get(key(s)) ?? 0)+1),new Map());
 
@@ -165,6 +209,117 @@ try {
     }
   }
   assert.deepEqual(errors,[]);
+  // The repair dock, walked on each kept run's run page and on the alignment page of each capability it executed.
+  const agentButton=page.locator(`[data-pp-where=bar][data-pp-command="${nav.dock.panel}"]`);
+  const settled=()=>page.locator('[data-slot=page][aria-busy=false] svg.cx-svg').first().waitFor();
+  const visit=async address=>{ await page.goto(new URL(address,origin).href); await settled(); };
+  // What the page shows of each of the agent's blocks: every one a person sees, its words and its links' addresses.
+  const shown=hook=>page.evaluate(hook=>[...document.querySelectorAll(`[data-t="${hook}"]`)].filter(e=>e.checkVisibility())
+    .map(e=>({text:e.textContent,links:[...e.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))})),hook);
+  let walked=0;
+  for(const {R,read,exported} of kept) {
+    reading=read;
+    const documents=exported.layers.circuits.map(c=>c.document);
+    const {world,unread}=worldOf(documents,{});
+    // The catalogue's entries as Explorer reads them, or none where the kept reads do not answer it.
+    const entries=await read('/workspace/circuits').then(c=>Array.isArray(c?.capabilities) ? c.capabilities.length : null,()=>null);
+    const executed=[...new Set(exported.layers.evidence.executions.map(x=>x.capability))];
+    const subjects=Object.keys(pages).flatMap(kind=>(kind==='run' ? [exported.run.capability] : executed).map(cap=>({kind,cap})));
+    for(const {kind,cap} of subjects) {
+      const d=dockFor(world,cap,{unread,entries});
+      const base=fill(kind==='run' ? W.dock.run : W.dock.cap,{run:R.id,capability:cap});
+      const holds=async (state,label)=>{
+        const want=expected(kind,{view:d.state(state),codes:d.codes,walk:walk.words,base});
+        let got;
+        for(let i=0;i<300;i++) { got=await Promise.all(want.map(w=>shown(w.hook))); if(isDeepStrictEqual(got,want.map(w=>w.seen))) break; await page.waitForTimeout(100); }
+        assert.deepEqual(got,want.map(w=>w.seen),`${label}: the page shows the dock experience-dock.js lays out for ${state}`);
+        assert.equal(new URL(page.url()).searchParams.get(W.dock.param),state===CLOSED ? null : state,`${label}: the address carries the dock's state`);
+        assert(await agentButton.isVisible(),`${label}: the shell bar's Agent button stands`);
+      };
+      // A state the dock links to is reached by its link; one it does not is reached by its address. The person's
+      // approvals are never pressed: an address naming one draws the dock open.
+      const go=async state=>{
+        const link=page.locator(`a[href="${base+state}"]`).filter({visible:true});
+        if(state!==APPROVED && state!==DONE && await link.count()) await link.first().click();
+        else await visit(base+state);
+      };
+      const label=`Run ${R.id.slice(0,8)} ${kind} ${cap}`;
+      await visit(base+CLOSED);
+      await holds(CLOSED,label+' '+CLOSED);
+      await agentButton.click();
+      await holds(OPEN,label+' '+OPEN+' by the Agent button');
+      for(const {id} of walk.states.filter(s=>s.id!==CLOSED && s.id!==OPEN)) { await go(id); await holds(id===APPROVED || id===DONE ? OPEN : id,`${label} ${id}`); }
+      await go(CLOSED);
+      await holds(CLOSED,label+' '+CLOSED+' by its link');
+      walked+=1;
+    }
+  }
+  assert.deepEqual(errors,[]); assert.deepEqual(writes,[],'Walking the dock admits nothing');
+  console.log(`PASS the repair dock walked through ${walk.states.length} states on ${walked} pages, held to experience-dock.js's view data, admitting nothing`);
+  // Every panel each page declares: dragged by its handle and by the arrow keys, hidden and brought back, and kept.
+  {
+    const {R,exported}=kept[0],cap=exported.layers.evidence.executions[0].capability;
+    for(const kind of Object.keys(pages)) {
+      const address=kind==='run' ? fill(W.runPage,{run:R.id}) : fill(W.opens,{run:R.id,capability:cap});
+      reading=kept[0].read; await visit(address);
+      for(const p of panels.pages[kind] ?? []) {
+        const el=page.locator(p.selector).first(),handle=el.locator(`:scope > [role=separator][data-panel="${p.id}"]`);
+        const at=`The ${kind} page's ${p.id} panel`;
+        const size=()=>el.evaluate((e,v)=>parseFloat(getComputedStyle(e).getPropertyValue(v)),p.variable);
+        const width=()=>el.evaluate(e=>e.getBoundingClientRect().width);
+        const clamp=v=>Math.max(p.min,Math.min(p.max,Math.round(v)));
+        // While the page's reads land, a redraw can draw a new frame in the old one's place (console-blocks.js patches by
+        // position): the panel is worked once its frame has stood as the same element, with its handle, for a moment.
+        const steady=()=>page.waitForFunction(([sel,id])=>{
+          const e=document.querySelector(sel);
+          if(!e?.querySelector(`:scope > [role=separator][data-panel="${id}"]`)) return false;
+          if(window.__frame?.e!==e) { window.__frame={e,t:performance.now()}; return false; }
+          return performance.now()-window.__frame.t>1500;
+        },[p.selector,p.id],{polling:100,timeout:30000});
+        // The frame drawn at its variable's size, once the page has laid it out.
+        const drawnAt=async (px,label)=>{
+          let w;
+          for(let i=0;i<50;i++) { w=await width(); if(Math.abs(w-px)<=1) return; await page.waitForTimeout(100); }
+          assert.fail(`${label}: drawn ${w} px wide for ${px}`);
+        };
+        await steady();
+        await drawnAt(await size(),at+' takes its size from its variable');
+        // By the arrow keys: one step out, one back.
+        await handle.focus();
+        const k0=await size();
+        await page.keyboard.press('ArrowRight');
+        const k1=await size();
+        assert(k1>k0 || k0===p.max,at+' grows by the arrow key');
+        assert.equal(Number(await handle.getAttribute('aria-valuenow')),k1,at+'\'s handle says its size');
+        await page.keyboard.press('ArrowLeft');
+        assert((await size())<k1 || k1===p.min,at+' shrinks by the arrow key');
+        // By its handle: taken where a person can reach it (in the window, on top) and dragged half way toward its least size.
+        await handle.scrollIntoViewIfNeeded();
+        const grip=await handle.evaluate(h=>{
+          const r=h.getBoundingClientRect(),x=r.left+r.width/2;
+          for(let y=Math.max(r.top,0)+1;y<Math.min(r.bottom,innerHeight);y+=8) if(h.contains(document.elementFromPoint(x,y))) return {x,y};
+          return null;
+        });
+        assert(grip,at+'\'s handle can be reached in the window');
+        const from=await width(),dx=-Math.round((from-p.min)/2),{x,y}=grip;
+        await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x+dx,y,{steps:5}); await page.mouse.up();
+        const dragged=await size();
+        assert(Math.abs(dragged-clamp(from+dx))<=1,`${at} follows its handle: ${dragged} for ${clamp(from+dx)}`);
+        // Hidden and brought back, by Enter and by a double click, to the size it had.
+        await handle.focus();
+        await page.keyboard.press('Enter'); assert.equal(await size(),0,at+' hides by Enter');
+        await page.keyboard.press('Enter'); assert.equal(await size(),dragged,at+' comes back by Enter');
+        await handle.dblclick(); assert.equal(await size(),0,at+' hides by a double click');
+        await handle.dblclick(); assert.equal(await size(),dragged,at+' comes back by a double click');
+        // Kept across a reload.
+        await page.reload(); await settled(); await steady();
+        assert.equal(await size(),dragged,at+' keeps its size across a reload');
+        await drawnAt(dragged,at+' is drawn at the size it kept');
+      }
+    }
+  }
+  assert.deepEqual(errors,[]); assert.deepEqual(writes,[]);
+  console.log('PASS every panel of both pages resized by its handle and its keys, hidden and brought back, and kept across a reload');
   // Exercise the actual switch in both directions, using the same DOM controls as a signed-in user.
   const {R,read,exported}=kept[0];
   const reads=()=>heard.filter(h=>h.path.startsWith('/workspace/runs/')).length;

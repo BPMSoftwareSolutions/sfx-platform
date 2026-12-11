@@ -140,7 +140,12 @@ test('web and native packaging serve every module and stylesheet the Explorer pa
     assert.equal(CIRCUIT_FILES.get('/circuit/' + file)?.[0], file, file + ' is served');
     if (!/\.m?js$/.test(file)) continue;
     const source = await readFile(new URL(file, import.meta.url), 'utf8');
-    for (const [, to] of source.matchAll(/(?:from|import\()\s*'\.\/([^']+)'/g)) queue.push(to);
+    // Each import resolved from the module that makes it: the experience reaches the shared engine's modules (sej/, workbench/, agent/).
+    const at = new URL(file, import.meta.url), root = new URL('./', import.meta.url).href;
+    for (const [, to] of source.matchAll(/(?:from|import\()\s*'(\.{1,2}\/[^']+)'/g)) {
+      const url = new URL(to, at).href;
+      if (url.startsWith(root)) queue.push(url.slice(root.length));
+    }
   }
   assert(seen.has('console-data.js') && seen.has('contract-check.js') && seen.has('console/registry.json'));
 });

@@ -302,6 +302,11 @@ button.tile:hover { transform: translateY(-1px); }
 .cs-checks li { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; }
 .cs-checks .ok .ic { color: var(--green); } .cs-checks .no .ic { color: var(--amber); } .cs-checks .note { color: var(--ink2); }
 .run-body { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 16px; align-items: start; }
+.run-body > .fx-panel { grid-column: 1 / -1; }
+.fx-panel > h3 { margin: 0 0 6px; font-size: 14px; display: flex; align-items: center; gap: 7px; color: var(--ink); }
+.fx-panel > h3 .ic { width: 16px; height: 16px; flex: none; }
+/* A part's SEJ, and a declaration whole, as the engine paints them. */
+pre.sej-out { margin: 0; max-height: 200px; overflow: auto; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--green); background: var(--bg2); font: 12px/1.5 var(--mono, ui-monospace, monospace); color: var(--ink); }
 .ins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
 /* Where the words above one input wrap, the inputs of its row still line up, each at its own height. */
 .ins .fld { align-content: end; }

@@ -5,6 +5,9 @@
 //   No experience module holds, as a string literal, a capability id, an operation name, a port's platform id, an input
 //   field's name, a pointer into an output, a region's id or a stage's id that the data or the kept exports name, nor
 //   any literal that holds a word of two or more words they name.
+//   No experience module holds the walk's rule or a state of the walk (experience/data/repair/walk.json), or a panel's selector or variable
+//   (data/panels.json), as a string literal: the walk and the panels are data. Nor does one hold a word of the shared dock's surface
+//   (workbench/data/surface.json agent.repair), which the repair dock says.
 //   Every glyph they name is one of the console's sprite.
 //   Every rule of the tie-out (data/tie-out.json) has its check in the export (experience-export.js), and every check a rule.
 //   Every chart the kept playbacks lay out, laid out again from figures made up for it (example, below) so that it draws
@@ -16,7 +19,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { K, W, T, registry, documents, localName, blocks } from './experience-data.js';
+import { K, W, T, registry, documents, localName, blocks, walk, panels } from './experience-data.js';
+import { W as Maintenance } from './workbench/js/data.js';
 import { valueBox } from './experience-stage.js';
 import { iconNames } from './console-data.js';
 import { CHECKED } from './experience-export.js';
@@ -96,6 +100,11 @@ const wordy = s => s.split(/\s+/).filter(t => /^[A-Za-z][A-Za-z']*[.,:;!?]?$/.te
 const phrases = new Set();
 for (const doc of [K, W, ...registry.documents.map(d => documents.get(d.file)), ...exports.map(x => x.doc)])
   for (const [, v] of strings(doc)) if (wordy(v)) phrases.add(v.trim());
+// The shared dock's words, as the repair dock says them.
+for (const [, v] of strings(Maintenance.surface.agent.repair)) if (wordy(v)) phrases.add(v.trim());
+// The walk's rule and states, and each panel's selector and variable.
+const walked = new Map([[walk.rule, "the walk's rule"], ...walk.states.map(x => [x.id, 'a state of the walk']),
+  ...Object.values(panels.pages).flat().flatMap(p => [[p.selector, "a panel's selector"], [p.variable, "a panel's variable"]])]);
 
 /**
  * The string literals of a module's source, each the text it says: a quoted string, and each part of a template outside
@@ -158,6 +167,11 @@ for (const file of modules) test(`${file} holds no name or word the data names`,
     if (wordy(l)) for (const p of phrases) if (l.includes(p)) found.push(`a word the data names, ${JSON.stringify(p)}, in ${JSON.stringify(l)}`);
   }
   assert.deepEqual(found, []);
+});
+
+for (const file of modules) test(`${file} holds neither the walk nor a panel`, async () => {
+  assert(walked.size > 2, 'the data names the walk and the panels');
+  assert.deepEqual(literalsOf(await text(file)).filter(l => walked.has(l)).map(l => `${walked.get(l)} ${JSON.stringify(l)}`), []);
 });
 
 // A glyph: a member the data calls a glyph, a block part's icon, or a drawn glyph's name. A block's slot fields name

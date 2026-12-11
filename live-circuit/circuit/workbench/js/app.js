@@ -13,7 +13,7 @@ import { btn, catalogueOf, changesOf, cleanupOf, icon, lensOf, partOf, roleOfSel
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewAbsentOf, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
-import { authoredHtmlOf, countOf, repairStep, repairsPanelOf } from './repairs.js';
+import { authoredHtmlOf, countOf, fixturesHtmlOf, fixturesStep, repairStep, repairsPanelOf, revealOf } from './repairs.js';
 
 /** The views of a capability, each drawn from its circuit. */
 const OF_CAP = ['circuit', 'around', 'versions'];
@@ -169,6 +169,8 @@ export function step(S, c, D) {
   const T = { ...S, toast: null, n: S.n + 1 };
   // The repair agent's dock (js/repairs.js): what the person or the agent does with a repair.
   if (c.repair) return repairStep(S, T, D, c.repair, step);
+  // Its fixtures, run in the page with every provider mocked (js/repairs.js, over sej/js/from-sej.js fixtureRunOf): no run is admitted.
+  if (c.fixtures !== undefined) return fixturesStep(S, T, D, c.fixtures);
   if (c.go === 'estate') return { ...T, view: 'estate', sel: null, editor: null, panel: null, trail: [], form: {}, from: 'estate' };
   if (c.go === 'review') return { ...T, view: 'review', check: c.check !== undefined ? c.check : S.check, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'review' };
   if (c.go === 'mcp' || c.mcp !== undefined) {
@@ -361,7 +363,7 @@ export function view(S, D, cache = {}) {
   let canvas = '', below = '';
   if (ofCap) {
     canvas = S.view === 'circuit' ? circuitOf(S, D).svg : S.view === 'around' ? drawAround(S, D).svg : drawVersions(S, D).svg;
-    below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'run' ? runPanelOf(S, D) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D));
+    below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'run' ? runPanelOf(S, D, { fixtures: fixturesHtmlOf(S, D) }) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D, { reveal: revealOf(S, D) }));
   } else if (S.view === 'review' && !D.review) {
     const absent = reviewAbsentOf(S, D);
     canvas = absent.svg;

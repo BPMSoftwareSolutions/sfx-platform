@@ -211,8 +211,12 @@ function headOf(S, D, kind, key) {
   return `<header class="lens-head tone-${k.tone}"><span class="medal">${medal}</span><div class="lens-title"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><div class="chips">${chips.join('')}</div></header>`;
 }
 
-/** The lens of the open part (or the circuit's own when nothing is open). @param {any} S @param {any} D */
-export function lensOf(S, D) {
+/**
+ * The lens of the open part (or the circuit's own when nothing is open). o.reveal: the part's SEJ beside its spec (js/repairs.js revealOf), drawn
+ * under its actions while no editor is open.
+ * @param {any} S @param {any} D @param {{ reveal?: string }} [o]
+ */
+export function lensOf(S, D, o = {}) {
   const { kind, key } = partOf(S.sel ?? 'capability');
   const k = ['named', 'unmatched'].includes(kind ?? '') ? 'then' : /** @type {string} */ (kind);
   if (!D.kinds.kinds[k] || (D.kinds.kinds[k].many && !itemOf(S.E, S.cap, k, key, D))) return lensOf({ ...S, sel: null }, D);
@@ -221,7 +225,7 @@ export function lensOf(S, D) {
   // The UI/UX contract's lens leads with the page it composes; a part's lens shows the page below its tiles, its own view lit.
   const page = S.editor ? '' : xpLensPreviewOf(S, D, k, D.kinds.kinds[k].many ? key : null);
   const first = k === 'experience' ? page : '';
-  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? '' : o.reveal ?? ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
 }
 
 // -------------------------------------------------------------------- editors
@@ -460,8 +464,11 @@ export function changesOf(S, D) {
   return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: String(S.serial).padStart(4, '0') }))}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, caps: caps.length }) : W.empty)}</p></div><div class="chips">${btn('changes:submit', { submit: true }, `${icon('publish')}<span>${esc(W.submit)}</span>`, 'act primary', !S.changes.length || blocking.length > 0)}</div></header><div class="cs"><ul class="cs-list">${answer}${groups.join('')}${keep}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}${S.changes.some((/** @type {any} */ ch) => surfaceOf(ch) === 'api') ? '' : `<li class="note">${icon('info')}<span>${esc(W.how)}</span></li>`}</ul></div></section>`;
 }
 
-/** Run it: the input, then each step as the run went. @param {any} S @param {any} D */
-export function runPanelOf(S, D) {
+/**
+ * Run it: the input, then each step as the run went, then its fixtures (o.fixtures: js/repairs.js fixturesHtmlOf).
+ * @param {any} S @param {any} D @param {{ fixtures?: string }} [o]
+ */
+export function runPanelOf(S, D, o = {}) {
   const W = D.surface.panels.run, c = S.E.circuits[S.cap], K = D.kinds;
   const fields = (c.given?.fields ?? []).filter(live);
   const missing = fields.filter((/** @type {any} */ f) => f.required && !String(S.form[`in-${f.name}`] ?? '').trim());
@@ -469,9 +476,9 @@ export function runPanelOf(S, D) {
   // An input's type no read carried (null: the live details read publishes none) is said as not read yet.
   const ins = fields.map((/** @type {any} */ f) => input(S, `in-${f.name}`, `${f.name}${f.required ? ' *' : ''} · ${f.type ?? W.typeUnread}`, K.types[f.type]?.control === 'json' ? { ...jsonIn(D), rows: 3 } : { mono: true })).join('') || `<p class="ed-note">${esc(W.noInput)}</p>`;
   // A capability with a composed UI/UX contract is run through its own microfrontend: its form takes the input, its card and outcome views show the run.
-  if (composed(c.experience)) return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)} · ${esc(W.through)}</p></div></header>${previewOf(S, D, S.cap, { mode: 'run' })}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></section>`;
+  if (composed(c.experience)) return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)} · ${esc(W.through)}</p></div></header>${previewOf(S, D, S.cap, { mode: 'run' })}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p>${o.fixtures ?? ''}</section>`;
   const strip = r ? `<ol class="strip">${r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `<li class="rs-${s.result}">${btn(`ran:${s.op}`, { sel: `operation:${s.op}` }, `<i>${i + 1}</i><b>${esc(s.op)}</b><small>${esc(s.result === 'fail' ? s.code ?? '' : s.ms != null ? fill(D.surface.lens.values.ms, { s: (s.ms / 1000).toFixed(1) }) : s.result === 'skip' ? D.surface.lens.values.ran.skip : '')}</small>`, 'rs')}</li>`).join('')}<li class="rs-end ${r.outcome.classification}">${icon(r.outcome.classification === 'success' ? K.outcomes.success : r.outcome.classification === 'failure' ? K.outcomes.failure : K.outcomes.unmatched)}<b>${esc(r.outcome.id)}</b></li></ol>` : '';
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}</div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}${o.fixtures ?? ''}</div></section>`;
 }
 
 /** The catalogue: every circuit the design holds, to open one. @param {any} S @param {any} D */

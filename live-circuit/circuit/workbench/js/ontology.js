@@ -20,8 +20,8 @@ const ORDER = ['danger', 'warn', 'info'];
 
 /** The review rule a finding is. @param {any} D @param {string} id */
 export const ruleOf = (D, id) => D.review.checks.rules.find((/** @type {any} */ r) => r.id === id);
-/** The review's finding of a check. @param {any} D @param {string} id */
-export const reviewFinding = (D, id) => D.review.review.findings.find((/** @type {any} */ f) => f.id === id);
+/** The review's finding of a check; none while the review isn't read (a slot's lens asks before it is). @param {any} D @param {string} id */
+export const reviewFinding = (D, id) => D.review?.review.findings.find((/** @type {any} */ f) => f.id === id);
 
 /**
  * Where a check is repaired on a circuit: the part its repair lands on, by the review's own `lands` (a slot on the mechanic, the provider it

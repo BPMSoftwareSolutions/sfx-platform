@@ -109,7 +109,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published, 
   const light = (/** @type {string} */ base, /** @type {number | null} */ a, /** @type {number | null} */ b, /** @type {boolean} */ failed) =>
     a == null ? { values: `${base} is-wait`, keyTimes: '0' }
     : b == null ? { values: `${base} is-wait;${base} is-doing`, keyTimes: `0;${kt(a)}` }
-    : { values: `${base} is-wait;${base} is-doing;${base} is-${failed ? 'failed' : 'done'}`, keyTimes: `0;${kt(a)};${kt(b)}` };
+    : { values: `${base} is-wait;${base} is-doing;${base} ${failed ? 'is-failed' : 'is-done'}`, keyTimes: `0;${kt(a)};${kt(b)}` };
   /** @type {any} */
   const D = empty();
   /** @type {Record<string, any>} */

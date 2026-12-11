@@ -1184,8 +1184,9 @@ and no page raised a script error. The only failed reads were Run analysis's gra
 ## The shared SEJ engine, 2026-12-11
 
 Adopted from sfx-website `7d555c59` (`docs/sej-engine-integration.md`, with the engine in
-`designs/circuit-maintenance/`, unchanged there since `25a3f2ef`). Work in progress: steps 1 to 3 of the plan's order of
-work are done, and step 4 is done for the shell. What is still to do is listed at the end.
+`designs/circuit-maintenance/`, unchanged there since `25a3f2ef`). Work in progress: steps 1 to 4 of the plan's order of
+work are done (step 4: the shell, then Maintenance's adapter on its capability and catalogue pages: the dock, a part's
+SEJ beside its spec, the fixtures, and approvals kept across a reload). What is still to do is listed at the end.
 
 ### What was built
 
@@ -1215,6 +1216,51 @@ work are done, and step 4 is done for the shell. What is still to do is listed a
     `shell/contracts/panels.schema.json`, which bundles the engine's panels contract. `resizable` runs after every render.
 - **The parity check** gains the dock's row: the dock's name, its panel and the bar's Agent. The recorder opens the dock
   with its keys. That makes 210 cells an app, six pages each.
+- **The shell's dock, for pages with more than one view.** A page's `dock(body)` may answer `false`, meaning this view
+  hands the dock nothing, and the dock then says `dock.none` as on a page without an adapter. `shell.redock()` tells the
+  page `null` and asks it again with a new body, for a page whose view changed while the dock was open (Explorer's two
+  views).
+- **Maintenance's dock adapter**, `workbench/js/repairs.js`, wired in `app.js` and `page.js`. The page keeps only its
+  world, its handler and its words; the dock is the engine's.
+  - **Its world** is every circuit Maintenance has read whole, each as its SEJ source (`sourceOfCircuit`), with each
+    repair the person approved applied in order (`applySejEdits`).
+  - **Where it is.** Agent in the toolbar, with how many findings the dock lists, toggles the shell's dock (the same
+    dock Ctrl J opens, and the state follows it). On a capability's page the dock lists its repairs, then its circuit
+    checks that carry a repair of their own (`fix`, the page's own edit path). On the catalogue page it opens on
+    *Repair across the estate*. The dock's own button opens that in the ontology review too, as panel `repairs`.
+  - **Its handler** takes the dock's commands: open, estate, visit, inspect, start, approve, approveRule, auto, pilot
+    and pause.
+  - **Authoring.** An approved repair is held as the source it leaves. The change set lists each such capability with
+    its declaration whole, as `author-capability` takes it. *Author them* admits one `author-capability` per capability,
+    on the person's word alone. The catalogue read's `definitionDigest` is its expected digest, so a declaration changed
+    since the read is refused rather than overwritten.
+  - **Its words** are `agent.repair` in `workbench/data/surface.json`, with the strip's, the spec's, the fixture's and
+    the reveal's (`panels.strip`, `feature`, `fixture`, `reveal`). The design's 18 spec rules are in `checks.json`
+    under the design's `spec` test: `findingsOf` raises them from a spec the circuit holds, and from none it doesn't.
+    `look.agent.checks` sets the chips on a pattern card.
+  - **A clicked part's SEJ beside its spec** (`revealOf`). Under a part's actions the lens shows the SEJ the part holds
+    in its source: a step's expression or an outcome's selection, in colour, with each approved repair in place. It is
+    previewed on each fixture the source keeps. Beside it is the piece of the spec it comes from, linked
+    (`linkedRevealHtmlOf` of `specOfPart`). Where no read carried the SEJ, the reveal says *Not read yet*, and why
+    (`panels.reveal.unreadTitle`, `unread`). Where no read carried the spec, it says that too, in the spec's place.
+  - **Fixtures in Run it** (`fixturesHtmlOf`, `fixturesStep`). Each fixture the source keeps is a chip, and *Run the
+    fixtures* runs them in the page (`fixtureRunOf`, every provider mocked, through a kernel). Each run is drawn by
+    `fixtureHtmlOf`. Nothing is admitted. A capability that keeps none says so (`panels.run.noFixtures`), and the
+    action is off.
+  - **Approvals survive a reload.** The tab keeps them with the change set (`keptRepairOf`, in
+    `sfx.maintenance.changes`): what was approved, the digests it stands on, what was learned and done, and what the
+    estate answered. An approved source stands in the world once its capability's circuit is read, and waits, kept,
+    until then.
+  - **The digest at approval.** Each approval records the `definitionDigest` the catalogue read for its capability as
+    it was approved. That is the expected digest *Author them* sends, so a declaration changed since, a reload
+    included, is refused rather than overwritten. A capability whose digest the catalogue hasn't given is not sent
+    (`undigested`). Once authored, the digest the estate answered takes its place, and a capability approved again
+    is authored again.
+  - **A slot's lens before the review is read.** It asked the ontology review for its mechanic finding and failed
+    while the review was unread. `reviewFinding` now answers nothing until the review is read.
+- **The engine.** The dock takes `o.unread(key)`, why a capability's spec isn't read, and says so in place of what it
+  can't check. `circuitDocOfSej` draws a statement whose text no read carried as its absence (no binding, no digest),
+  where it used to fail.
 
 ### Where the platform departs from the design
 
@@ -1225,6 +1271,38 @@ work are done, and step 4 is done for the shell. What is still to do is listed a
   `contract-check.js` takes only a reference within the same contract. The shell's panels contract is bundled the same way.
 - **The navigation's `dock.close` and `dock.none`** are the platform's own words. The dock says `dock.none` on a page that
   hands it nothing.
+- **No published read serves a capability's feature spec.** This was checked live on 2026-12-11, signed in to staging:
+  - `read-declaration` (`GET /sfx/v1/declarations/{digest}`) answers an estate capability's declaration with `text: null`. The
+    declaration is `sidefx-semantic-definition.v1`, and it names its spec only as a `contributions` fragment
+    (`role: feature`). `read-declaration` refuses that fragment's digest (`DECLARATION_NOT_FOUND`).
+  - The details read carries `feature_id` and `selected_feature_version_pk`. Its `semantic_definitions` name no FEATURE kind.
+  - None of the active catalogue's 268 operations serves one.
+
+  So every spec in Maintenance is *Not read yet*, and the dock says why (`agent.repair.specUnread`, `specsUnread`,
+  `unserved`). It never says "Nothing here needs repair." of a capability nothing was checked against. The plans read
+  `read-declaration` as the spec's read; it isn't one yet.
+- **`author-capability` stores no spec.** Its live declaration composes from the declaration's `id`, `intent`, `outcome`,
+  `given.fields`, `then.variants`, `steps` (`name`, `platform`, `configuration`), `port` and `words`. It reads the
+  whole declaration only to check that it is an object. So a repair approved in the spec alone isn't in what it
+  stores, and the change set says so (`specNotSent`).
+- **A capability not read whole is never sent to `author-capability`.** That covers:
+  - an unread mark on its steps, slots, inputs, outcomes or intent;
+  - a step with neither a configuration nor a binding;
+  - an input without a type.
+
+  Its declaration would lose what no read carried. Today's details read publishes no input's type, so Maintenance can't
+  yet author any capability whole.
+- **Agent in Maintenance's toolbar has a count**, as the plan's table asks; the design's has none. The design's
+  `look.agent.calls` belongs to its authoring agent, which the platform doesn't have, and isn't taken.
+- **The reveal reads the part's SEJ from its source**, the world the dock reasons over, not from `revealOfDoc`.
+  Maintenance's parts are the estate's own steps and outcomes. `circuitDocOfSej` would draw a call as a derived
+  request step and its invocation, and Maintenance's own circuits carry no expression for `revealOfDoc` to read.
+- **No read carries a step's binding, an outcome's selection or a fixture.** The details read publishes no binding.
+  Its `SCENARIO_INPUT` and `SCENARIO_OUTCOME` definitions name contracts, not values. Maintenance's circuits never
+  carry an outcome's selection. So today every step and outcome reveals *Not read yet*, and every capability keeps
+  no fixtures.
+- **The design's *Write a fixture* is not offered.** `author-capability` takes no fixtures, so one written here would
+  have nowhere to go.
 
 ### Tests
 
@@ -1238,15 +1316,44 @@ work are done, and step 4 is done for the shell. What is still to do is listed a
   The observed contract now names the dock's fact. The desktop at `f22a8a5` and sidefx-web-staging release `615b7d6`
   were recorded: 210 of 210 cells hold in each ([the recordings](../app-parity/README.md#the-recordings)). Circuit
   tests: 573 of 574 pass.
+- **Maintenance's adapter** (amended later on 2026-12-11). `workbench/repairs.test.mjs` holds it to the kept evidence
+  of run `321bffd5`, read as Maintenance reads it, with 11 tests:
+  - the world, the strip and the dock;
+  - an unread spec said, never clean;
+  - the circuit checks' fixes and the toolbar's count;
+  - the estate's panel, and the dock opening and closing;
+  - authoring: sent whole, or held as not read whole or without a digest;
+  - a clicked part's reveal, for every step, outcome, input, slot and provider;
+  - Run it's fixtures, admitting nothing;
+  - approvals kept and restored across a reload, one waiting for its circuit.
+
+  No read carries a step's expression or a fixture yet, so what the tests can hold today is these absences. Drawing an
+  expression and a fixture run is the engine's. Circuit tests: 618 of 619 pass, with the Consumers replay above still
+  red. The frontend publication tests pass 20 of 20, and the desktop frame tests 8 of 8.
+- **Live, signed in to staging, standing on `?run=321bffd5-2dc3-7ed3-c468-1eaba69bf3b1`.** Checked in the desktop
+  app from this checkout, and in the web app from this checkout's image, served by its own gateway over HTTPS on
+  127.0.0.1. sidefx-web-staging takes it at the next frontend deploy. In both:
+  - Ctrl J opens the dock on *Repair across the estate*, saying the specs aren't read.
+  - A capability's dock says its spec isn't read, never clean.
+  - A step and an outcome each reveal *Not read yet*, with why, and the spec's absence beside it.
+  - Run it says no fixtures, and *Run the fixtures* is off.
+  - The dock's edge drags from 340 to 463 px and keeps it.
+  - The toolbar's Agent closes the dock.
+  - Dark and light follow on the page and in the dock.
+  - No request but reads was sent, and no page error was raised.
 
 ### Still to do
 
-- **Maintenance's dock adapter, for its capability and catalogue pages:**
-  - its world, from the circuits it has read (`circuitOf`, then `worldOfCircuits`);
-  - its handler;
-  - its words, the surface data's `agent.repair`.
-
-  No published read carries a capability's spec yet: `console-documents.js` marks `/words/feature` unpublished. So, as
-  the API catalogue plan says, each spec is drawn *Not read yet*, with `read-declaration`, until that command is served.
+- **A read that serves a capability's feature spec**, the estate's FEATURE definition, and `author-capability` keeping
+  the spec it is given. Both are declarations, made in the API catalogue. Until the read is served, Maintenance draws no
+  finding against a spec and offers no spec repair. Until `author-capability` keeps the spec, an approved spec repair has
+  nowhere to go.
+- **Input types and bindings in the details read.** Until a read carries them, Maintenance can't author a capability
+  whole, and *Author them* stays held. Until a read carries bindings and selections, the reveal has no SEJ to show.
+- **A read that carries a capability's fixtures**, and `author-capability` keeping fixtures. Both are declarations.
+  Until then Run it's fixtures say there are none, and the design's *Write a fixture* stays out.
+- **Maintenance needs `?run=` when the newest retained runs are a host capability's.** In that case it says "No retained
+  run to stand on". On 2026-12-11 the twelve newest were all host capabilities' runs. The page has done this since before
+  the engine.
 - The rest of `sej.test.mjs`, from the plan's Tests list.
 - The owner's first look: Maintenance in both clients.

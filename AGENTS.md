@@ -51,7 +51,9 @@ through the declarations that provide it and their results. Never require a sepa
   (`/circuit/estate`) and its flight screens are retired and are not to be restored.
 - The capability experience (`/circuit/experience`) is the second way to watch a run, beside the
   console in both clients. The trail's two views of Explorer (Live circuit and Experience) move
-  between them. They are not a retired view switch. The experience's contracts, data and artwork are its
+  between them. They are not a retired view switch. Both of its pages carry the repair agent's dock in the
+  shell's dock, worked out in memory by `live-circuit/circuit/sej/` and never stored, and every panel on
+  them resizes. The experience's contracts, data and artwork are its
   own source in `live-circuit/circuit/experience/`, shared by both clients. Read the
   [capability experience skill](docs/implementation-skills/capability-experience/README.md) before working on it.
 - Maintenance is one page in both clients with three ways in:

@@ -18,7 +18,7 @@
  *       canonical feature spec by id, as an object or its Gherkin, or { why } where its read failed. A capability whose spec was not read stays
  *       out of the world, and unread says why: a failed read in the experience's words (words.json dock.specFailed), one no read serves in the
  *       shared surface's.
- *   dockFor(world, cap, o) → { cap, codes, state(id) → panel, authoring(id) → [{ key, source, ids }] }
+ *   dockFor(world, cap, o) → { cap, codes, state(id) → panel, world(id), authoring(id) → [{ key, source, ids }], learned(ids) → [learned example] }
  *       o: { unread: the sentence the dock's head says of what its world lacks, or null; entries: how many entries the catalogue lists, or
  *       null while unread; person: what the person has approved, once the estate has authored it ({ approved: { ids, learned, refused },
  *       done: { n, refused } }), each refused repair by its id with why }. Without person, approved and done are worked out in memory over
@@ -50,9 +50,11 @@ const R = M.surface.agent.repair;
 /** The app's JSON profile, compiled once. */
 const classify = compileGrammar(M.languages[valuesOf(M.languages)].grammar ?? {});
 /** Each spec rule's short name and its kind's glyph, by the rule (Maintenance's checks, test.spec). */
-const rules = Object.fromEntries(M.checks.rules.filter((/** @type {any} */ r) => r.test?.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: M.kinds.kinds[r.kind]?.glyph ?? 'wand' }]));
+const rules = Object.fromEntries(M.checks.rules.filter((/** @type {any} */ r) => r.test?.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: M.kinds.kinds[r.kind]?.glyph ?? X.dock.ruleGlyph }]));
 /** Each state of the walk, by its id. */
 const byState = Object.fromEntries(walk.states.map((/** @type {any} */ s) => [s.id, s]));
+/** The design's look of the dock's actions, tiles and rules (words.json dock). */
+const L = X.dock;
 /** The walk's states in its order: closed, the agent opened, its repairs written, approved as one, across the estate, and done there. */
 const [CLOSED, OPEN, WRITTEN, APPROVED, ESTATE, DONE] = walk.states.map((/** @type {any} */ s) => s.id);
 // An approved repair stands in the shared engine's dock as the walk's approved state names it (sej/js/dock.js reads an item's state so).
@@ -106,8 +108,8 @@ export function dockFor(world, cap, o = {}) {
     const held = refused[it.id] ? fill(X.dock.notStored, { why: refused[it.id] }) : it.repair.held && J.repairs.held[it.repair.held] ? fill(R.held, { why: J.repairs.held[it.repair.held] }) : null;
     const d = it.draft, done = it.state === APPROVED;
     const acts = done ? [] : [
-      ...(it.repair.edits.length && !it.state ? [{ to: WRITTEN, glyph: 'route', label: R.start, kind: 'act' }] : []),
-      ...(it.repair.edits.length && !it.grouped ? [{ to: APPROVED, glyph: 'check', label: R.approve, kind: 'act primary' }] : []),
+      ...(it.repair.edits.length && !it.state ? [{ to: WRITTEN, glyph: L.start.glyph, label: R.start, kind: L.start.kind }] : []),
+      ...(it.repair.edits.length && !it.grouped ? [{ to: APPROVED, glyph: L.approve.glyph, label: R.approve, kind: L.approve.kind }] : []),
     ];
     return {
       id: it.id, rule: it.finding.rule, does: fill(it.repair.recipe?.does ?? '', it.finding.vars), done, ...(done ? { cls: 'is-done' } : {}),
@@ -138,7 +140,7 @@ export function dockFor(world, cap, o = {}) {
 
   /** The estate in one state. @param {any} w @param {any} S @param {Record<string, string>} [refused] */
   const estateOf = (w, S, refused) => {
-    const v = estateViewOf(w, view(w, S)), rl = (/** @type {string} */ r) => rules[r] ?? { short: r, glyph: 'wand' };
+    const v = estateViewOf(w, view(w, S)), rl = (/** @type {string} */ r) => rules[r] ?? { short: r, glyph: L.ruleGlyph };
     const chips = M.look.agent.checks * 2, total = Object.values(v.done).reduce((/** @type {number} */ a, b) => a + Number(b), 0);
     return {
       title: R.estate, counts: fill(R.counts, { caps: v.keys.length, entries: o.entries ?? X.unread, done: total, held: v.plan.items.length }), note: R.submitNote,
@@ -146,12 +148,12 @@ export function dockFor(world, cap, o = {}) {
       rows: Object.entries(v.plan.byRule).map(([r, b]) => ({ rule: r, counts: `${b.found}:${b.proved}:${b.auto}:${b.held}`, cells: [b.found, b.proved, b.auto, b.held, v.done[r] ?? 0].map(String) })),
       cards: v.cards.map((/** @type {any} */ c) => ({
         rule: c.rule, short: rl(c.rule).short, glyph: rl(c.rule).glyph, card: `${c.its.length}:${c.proved}`, about: fill(R.card, { n: c.its.length, caps: c.caps.length }),
-        tiles: [['finding', R.tiles.found, c.b.found], ['check-circle', R.tiles.proved, c.proved], ['sparkle', R.tiles.auto, c.auto], ['alert', R.tiles.held, c.b.held]].map(([g, word, n]) => ({ glyph: String(g), word: String(word), n: String(n) })),
+        tiles: [['found', c.b.found], ['proved', c.proved], ['auto', c.auto], ['held', c.b.held]].map(([k, n]) => ({ glyph: L.tiles[k].glyph, word: R.tiles[k], n: String(n) })),
         holds: c.proved === c.its.length, totals: fill(R.totals, { holds: c.proved, fails: c.its.length - c.proved }),
         caps: c.caps.slice(0, chips), ...(c.caps.length > chips ? { more: fill(R.more, { n: c.caps.length - chips }) } : {}),
         ...(c.words !== undefined ? { words: c.words } : {}),
         sample: { note: fill(R.sample, { cap: c.sample.key }), changes: stripOf(c.sample.before, c.sample.after) },
-        acts: c.proved && !c.pilot && c.rule === rule && !v.done[rule] ? [{ to: DONE, glyph: 'check', label: fill(R.autoAll, { n: c.proved }), kind: 'act primary' }] : [],
+        acts: c.proved && !c.pilot && c.rule === rule && !v.done[rule] ? [{ to: DONE, glyph: L.approve.glyph, label: fill(R.autoAll, { n: c.proved }), kind: L.approve.kind }] : [],
       })),
       chips: v.keys.map((/** @type {string} */ k) => ({ cap: k, n: String(v.plan.items.filter((/** @type {any} */ x) => x.key === k).length) })),
       queueTitle: R.queue, queue: v.queue.map((/** @type {any} */ it) => rowOf(it, refused)),
@@ -168,7 +170,7 @@ export function dockFor(world, cap, o = {}) {
   /** What the person approves as one: every repair the agent opened, each kept as a learned example. */
   const R2of = (/** @type {string[]} */ ids, /** @type {any[]} */ learned) => ({ items: Object.fromEntries(found.filter((/** @type {any} */ x) => ids.includes(x.id)).map((/** @type {any} */ x) => [x.id, { ...x, state: APPROVED }])), learned });
   const learnedOf = (/** @type {any[]} */ its) => its.map((/** @type {any} */ x, /** @type {number} */ i) => ({ id: `learned-${base.learned.length + i + 1}`, rule, vars: varsOf(world, x, R.noStep), edits: x.repair.edits, by: 'person' }));
-  const A = person.approved, R2 = A ? R2of(A.ids, A.learned) : R2of(found.map((/** @type {any} */ x) => x.id), learnedOf(found));
+  const A = person.approved, R2 = A ? R2of(A.ids, A.learned ?? []) : R2of(found.map((/** @type {any} */ x) => x.id), learnedOf(found));
   /** The world the person's approval stands on: read again after the estate authored it, or worked out in memory. */
   const wA = A ? world : w1;
   /** The pattern across the estate: every repair of the rule whose proof holds, applied (in memory, or as the estate authored it). */
@@ -199,9 +201,13 @@ export function dockFor(world, cap, o = {}) {
     codes,
     /** One state's panel, worked out the first time it is asked for. @param {string} id */
     state(id) {
-      if (!states[id]) states[id] = Object.assign(make[id](), id === CLOSED ? { toggle: OPEN } : { toggle: CLOSED, on: 'on' });
+      if (!states[id]) states[id] = Object.assign(make[id](), id === CLOSED ? { toggle: OPEN } : { toggle: CLOSED, on: L.on });
       return states[id];
     },
+    /** The world one state stands on: as read, with this capability's repairs applied, or with the pattern applied across the estate. @param {string} id */
+    world: (id) => (id === APPROVED || id === ESTATE ? wA : id === DONE ? doneWorld() : world),
+    /** The learned examples the person's approval of these repairs keeps. @param {string[]} ids */
+    learned: (ids) => learnedOf(found.filter((/** @type {any} */ x) => ids.includes(x.id))),
     /**
      * What one of the person's approvals hands author-capability: each capability's source with the repairs it approves applied, and the
      * ids of those repairs. @param {string} id the walk's approved state, or its done state

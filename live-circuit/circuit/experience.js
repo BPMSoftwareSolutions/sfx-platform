@@ -1,7 +1,7 @@
 // A projection of the Explorer session. The owning run supplies records and the playback clock.
 // Only declarations missing from the shared reads are requested while laying out the stage.
 import { block, workspaceBlock, withBlocks, redraw, slotsOf } from './console-blocks.js';
-import { blocks, sizes, pages, W, K, model, authored, fill } from './experience-data.js';
+import { blocks, sizes, pages, W, K, model, authored, fill, walk, panels } from './experience-data.js';
 import { timelineOf, capabilitiesOf } from './experience-timeline.js';
 import { readCircuit, circuitDocument, contractFor } from './experience-derive.js';
 import { align } from './experience-align.js';
@@ -11,8 +11,26 @@ import { shown } from './experience-values.js';
 import { capturedTimestamp } from './deck-trace.js';
 import { ended } from './estate-runs.mjs';
 import { download } from './run-surfaces.js';
+import { resizable } from './sej/js/splitter.js';
+import { readEventStream } from './observe-panel.js';
 
-export function createExperience({ hosts, runId, cap, read, trail = () => {} }) {
+// The walk's states in its order (experience/data/repair/walk.json): closed, open, written, approved, estate, done.
+const [CLOSED, OPEN, , APPROVED, , DONE] = walk.states.map(s => s.id);
+// The experience's look, around what it draws in the shell's dock (experience.css @scope).
+const SURFACE = 'xp-surface';
+
+/** A call of the API host through the gateway, as the shared run follower (workbench/js/runs.js started) takes it. */
+async function call(path, init = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', ...init, headers: { accept: 'application/json', ...init.headers } });
+  let body = null;
+  try { body = await r.json(); } catch { /* a body that is no JSON says nothing more than its status */ }
+  return { status: r.status, body, code: body?.code ?? body?.error?.code ?? (typeof body?.error === 'string' ? body.error : null) };
+}
+const stream = async (path, on, signal) => readEventStream(await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal }), on);
+
+// dock: the shell's dock as the page moves it ({ open, close, walked(state, push) }); agent: the walk's state the address names, or null;
+// catalogue: the catalogue's entries as Explorer read them (its count and each entry's definition digest), or null while unread.
+export function createExperience({ hosts, runId, cap, read, trail = () => {}, dock: shellDock = null, agent = null, catalogue = () => null }) {
   const short = runId?.slice(0, 8), page = cap ? 'alignment' : 'run';
   const S = { records: [], failures: new Map(), running: false, run: null, output: null };
   let disposed = false, relay, playback, source, count = -1;
@@ -20,6 +38,7 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {} }) 
   const landed = new Map();   // capability → its reads, as far as they have landed
   const asked = new Map();    // capability → { key, done }: the reads last asked for, and what they were asked with
   const checks = new Map();   // one fresh scenario read per disputed declaration in this run
+  const renew = new Set();    // capabilities the estate authored on the person's word: read again, fresh
   function accept(id, r, early = false) {
     const old = landed.get(id);
     if (early && old) {
@@ -52,7 +71,8 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {} }) 
       const variants = [...(returned.get(c.capability) ?? [])];
       const key = JSON.stringify([selection, graphCount, variants]), was = asked.get(c.capability);
       if (was?.key === key) return was.done;
-      const done = readCircuit(read, selection, built?.run ?? null, r => {
+      const via = renew.delete(c.capability) ? Object.assign(path => read(path, true), read.executed ? { executed: read.executed } : {}) : read;
+      const done = readCircuit(via, selection, built?.run ?? null, r => {
         if (!disposed && asked.get(c.capability)?.key === key) accept(c.capability, r, true);
       }, { variants, checks }).then(r => {
         if (disposed || asked.get(c.capability)?.key !== key) return;
@@ -166,7 +186,7 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {} }) 
     const M = S.P?.M, root = rootOf();
     const values = S.P?.values ?? null;
     const reading = !S.P && !S.because;
-    const s = { words: W, kinds: K, notes: {}, caps: null, empty: null, stage: null, live: null, vocabulary: null };
+    const s = { words: W, kinds: K, notes: {}, caps: null, empty: null, stage: null, live: null, vocabulary: null, agent: null };
     if (!runId && !cap) {
       const E = W.page.empty;
       return { ...s, head: { glyph: E.glyph, kicker: E.kicker, title: E.title, lede: E.lede },
@@ -176,6 +196,7 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {} }) 
     }
     s.notes.circuits = S.failures.size ? note('unread', [...S.failures.values()].join(' ')) : null;
     s.notes.export = S.exportNote;
+    s.agent = agentScope();
     const runCrumb = root.component ? [{ href: fill(W.runPage, { run: runId }), glyph: root.component.glyph, label: root.title }] : [];
     if (page === 'alignment') {
       const x = M?.experiences.get(cap), c = x?.component;
@@ -231,12 +252,101 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {} }) 
     if (disposed || hosts.page.closest('[hidden]')) return;
     const s = scope();
     crumbs(s);
+    // The repair dock is drawn in the shell's dock (words.json dock.block), every other block in the page.
+    const inDock = b => b.block === W.dock.block;
     withBlocks({ blocks, sizes }, () => {
       redraw(hosts.top, host => headRow(host));
-      redraw(hosts.page, host => { for (const b of pages[page].blocks) workspaceBlock(host, b, s); });
+      redraw(hosts.page, host => { for (const b of pages[page].blocks) if (!inDock(b)) workspaceBlock(host, b, s); });
+      if (A.host) redraw(surfaceIn(A.host), host => {
+        // A dock that could not be worked out says why, as the page says a module it could not load.
+        if (A.failed && !s.agent) { const alert = document.createElement('pre'); alert.setAttribute('role', 'alert'); alert.textContent = A.failed; host.append(alert); return; }
+        for (const b of pages[page].blocks) if (inDock(b)) workspaceBlock(host, b, s);
+      });
     });
+    // Every panel the page declares (experience/data/panels.json) is resized, hidden and brought back by the shared splitter.
+    resizable(hosts.page, panels.pages[page] ?? [], { key: panels.key, words: { handle: W.panels.handle, collapsed: '' } });
     hosts.page.setAttribute('aria-busy', String(!S.P && !S.because && Boolean(runId || cap)));
     clock();
+  }
+
+  // ---- The repair agent's dock ----
+  // The dock is the shell's panel `agent`: the shell's Agent button opens it and hands the page its body (dock(body)), and the page draws the
+  // capability's dock there in the walk's state the address names (agent=<state>). Its view data is experience-dock.js's, worked out in the
+  // page's memory when the dock first opens, over the capability documents the page has read; nothing is stored. Walking it admits nothing:
+  // only the two approvals, each on the person's press, admit author-capability.
+
+  const A = { host: null, state: CLOSED, mod: null, loading: null, failed: null, dock: null, made: null, at: null, renew: false, person: null, authoring: false };
+  // An address that names approved or done without the person's press draws open.
+  const settle = id => (id === APPROVED && !A.person?.approved) || (id === DONE && !A.person?.done) ? OPEN : id;
+  const known = id => walk.states.some(x => x.id === id);
+  if (known(agent)) A.state = settle(agent);
+  const subjectOf = () => page === 'alignment' ? cap : rootOf().id;
+  const walked = (push = false) => shellDock?.walked(A.state === CLOSED ? null : A.state, push);
+  function surfaceIn(host) {
+    let w = host.firstElementChild;
+    if (!w || host.childElementCount !== 1 || !w.classList.contains(SURFACE)) { w = document.createElement('div'); host.replaceChildren(w); }
+    w.className = SURFACE;
+    w.dataset.theme = hosts.surface?.dataset.theme ?? '';
+    return w;
+  }
+  function load() {
+    if (A.mod || A.loading) return;
+    A.loading = import('./experience-dock.js').then(m => { A.mod = m; draw(); }, e => { A.failed = e.message ?? String(e); draw(); });
+  }
+  const entries = () => { const c = catalogue(); return Array.isArray(c) ? c.length : null; };
+  const digests = () => Object.fromEntries((catalogue() ?? []).map(c => [c.capabilityId ?? c.id, c.definitionDigest ?? null]).filter(([, d]) => d));
+  // The dock over what the page has read: worked out when it opens, and again as the page's reads land, unless the run is still running
+  // (its world is what the page had read when the dock opened) or the estate has authored on the person's word.
+  function docked() {
+    const M = S.P?.M ?? null, subject = subjectOf();
+    if (!A.mod || !subject) return null;
+    if (!A.dock || A.dock.cap !== subject || (A.at !== M && (!S.running || !A.at || A.renew))) {
+      A.made = A.mod.worldOf(M ? [...M.capabilities.values()] : [], {});
+      A.dock = A.mod.dockFor(A.made.world, subject, { unread: A.made.unread, entries: entries(), ...(A.person ? { person: A.person } : {}) });
+      A.at = M; A.renew = false;
+    }
+    return A.dock;
+  }
+  function agentScope() {
+    if (!A.host || A.state === CLOSED) return null;
+    try {
+      A.failed = null;
+      const d = docked();
+      if (!d) return null;
+      return { view: d.state(A.state), codes: d.codes, walk: walk.words,
+        base: fill(page === 'alignment' ? W.dock.cap : W.dock.run, { run: runId, capability: cap }) };
+    } catch (e) { A.failed = e.message ?? String(e); return null; }
+  }
+  // One of the person's two approvals: one author-capability per capability (experience-dock.js requestsOf), each followed to its end; then
+  // the capabilities the estate authored are read again, and only those, and the address moves to the state the approval leads to.
+  async function approve(id) {
+    if (A.authoring || !A.dock || !A.made) return;
+    A.authoring = true;
+    try {
+      const [{ RUNS, hostAdmissionOf, started }, { authoredAnswerOf }] = await Promise.all([import('./workbench/js/runs.js'), import('./workbench/js/repairs.js')]);
+      const refused = {}, stored = [], ids = [];
+      for (const q of A.mod.requestsOf(A.dock, id, A.made.circuits, digests())) {
+        if ('why' in q) { for (const i of q.ids) refused[i] = q.why; continue; }
+        const a = authoredAnswerOf(await started(call, stream, hostAdmissionOf(q.command, RUNS.namespace, q.request)));
+        if (disposed) return;
+        if (a.ok) { stored.push(q.key); ids.push(...q.ids); } else for (const i of q.ids) refused[i] = a.code ?? '';
+      }
+      // What the person approved is kept as a learned example (the shared plan's decision 6).
+      A.person = id === APPROVED ? { ...A.person, approved: { ids, learned: A.dock.learned(ids), refused } } : { ...A.person, done: { n: ids.length, refused } };
+      for (const k of stored) { renew.add(k); asked.delete(k); }
+      A.dock = null; A.renew = true; A.state = id;
+      walked(true);
+      if (stored.length) changed();
+      draw();
+    } finally { A.authoring = false; }
+  }
+  function press(event) {
+    const a = event.target.closest('a[href]');
+    if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const to = new URL(a.getAttribute('href'), location.href).searchParams.get(W.dock.param);
+    if (to !== APPROVED && to !== DONE) return;
+    event.preventDefault();
+    void approve(to);
   }
 
   const sinceStart = built => Math.max(0, Date.now() - capturedTimestamp(built.run.startedAt));
@@ -294,6 +404,7 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {} }) 
     if (href === '#' || href === '#pdf') { event.preventDefault(); void exportPlayback(href === '#pdf'); }
   }
   hosts.top.addEventListener('click', action);
+  hosts.page.addEventListener('click', press);
   draw();
   if (cap) changed();
   return {
@@ -316,6 +427,37 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {} }) 
       changed();
     },
     draw,
-    dispose() { disposed = true; clearTimeout(relay); hosts.top.removeEventListener('click', action); }
+    // The shell's dock body as it opens, or null as it closes: the page draws the capability's dock there. False where the page has no
+    // capability to repair, so the shell says the dock has nothing here.
+    dock(body) {
+      if (disposed) return undefined;
+      if (body && !runId && !cap) return false;
+      if (A.host !== body) { A.host?.removeEventListener('click', press); body?.addEventListener('click', press); }
+      A.host = body;
+      if (!body) { A.state = CLOSED; A.dock = null; walked(); draw(); return undefined; }
+      if (A.state === CLOSED) A.state = OPEN;
+      load(); walked(); draw();
+      return undefined;
+    },
+    // The address names a state of the walk (a dock link, the back button): the dock opens, moves or closes. An address without one leaves
+    // the dock as the shell holds it.
+    walk(id) {
+      if (disposed) return;
+      if (!known(id)) { if (A.host) walked(); return; }
+      if (id === CLOSED) { A.state = CLOSED; if (A.host) shellDock?.close(); else walked(); return; }
+      A.state = settle(id);
+      if (!A.host) { shellDock?.open(); return; }
+      walked(); draw();
+    },
+    // Created with an address that names a state: the dock opens on it, and closed closes it, the address then carried as the close link
+    // leaves it (without the state).
+    asked() {
+      if (disposed) return;
+      if (agent === CLOSED) { if (A.host) shellDock?.close(); else walked(); } else if (A.state !== CLOSED && !A.host) shellDock?.open();
+    },
+    dispose() {
+      disposed = true; clearTimeout(relay);
+      hosts.top.removeEventListener('click', action); hosts.page.removeEventListener('click', press); A.host?.removeEventListener('click', press);
+    }
   };
 }

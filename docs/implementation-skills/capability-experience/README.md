@@ -28,8 +28,9 @@ scoped to the experience surface. Both routes use the same authenticated browser
    is the data of its UI/UX contract. `experience-guard.test.mjs` enforces this from the data.
 2. **Put no words in code.** Every word the pages draw is in `experience/data/words.json`, the
    vocabulary (`experience/data/kinds.json` `words`), a UI/UX contract or a capability document.
-3. **Invent no reads.** No new API operation. Opening, switching, refreshing or exporting admits no
-   run, starts no reader job and polls nothing.
+3. **Invent no reads.** No new API operation. Opening, switching, refreshing, exporting or walking
+   the dock admits no run, starts no reader job and polls nothing. The page's only admissions of its
+   own are the dock's two approvals, each on the person's own press, through `author-capability`.
 4. **Ship nothing synthetic.** The kept evidence stays in `docs/`, read by the tests through
    `experience-kept.mjs`. The made-up figures that make a chart draw every mark it has are in
    `experience-guard.test.mjs` alone. Neither client serves or calls either.
@@ -37,6 +38,11 @@ scoped to the experience surface. Both routes use the same authenticated browser
    forms and their layout, and words are the experience's own data and stylesheet, value for value.
 6. **Write no test that restates a schema rule, or types an expected word, value, selector or
    count.** The contracts and the kept evidence drive the tests.
+7. **Keep no dock on disk.** The dock's states are worked out in the page's memory from what it has
+   read. Nothing of them is stored, served or written, in either client.
+8. **Build no second dock, repair engine or splitter.** The dock is the shared engine's
+   (`sej/js/dock.js`, `sej/js/repair.js`), its requests are Maintenance's
+   (`workbench/js/repairs.js`), and every panel's handle is `sej/js/splitter.js`.
 
 ## The page
 
@@ -96,6 +102,117 @@ restores the console's current capability, child, scenario, look and level. A di
 experience URL resolves the run through its published read. The switch and browser
 history navigate inside the mounted document. Modified links can open a separate tab.
 
+## The repair dock
+
+Both pages carry the repair agent's dock on the page's capability: the run's root capability on the
+run page, and the capability in `cap=` on the alignment page. The dock is the shell's panel `agent`
+(`shell/data/panels.json`), beside the page. The shell bar's **Agent** button opens and closes it
+(`shell/data/navigation.json` command `agent`, Ctrl J or ⌘ J). The shell's splitter resizes it.
+The page draws the dock's body: `explorer.js` hands `mountShell` a `dock(body)` adapter,
+`live-watch.js` passes it to the open view, and `experience.js` draws in it. Where the open view
+hands it nothing, the shell says so in its own words (`navigation.json` `dock.none`). That is the
+Live circuit view, and the experience page with no run or capability.
+
+What the dock shows is `experience-dock.js`'s view data (`experience/contracts/dock.schema.json`).
+Two blocks draw it with no code:
+
+- `repair-dock`, in the shell's dock body, inside its own `.xp-surface` that wears the page's theme;
+- `dock-estate`, *Repair across the estate*, in the page, only in the states that have `across`.
+
+Every word is the shared surface's (`workbench/data/surface.json` `agent.repair`), the walk's, or
+the experience's (`words.json` `dock`).
+
+### The walk
+
+`experience/data/repair/walk.json` names the walk's rule and its six states: closed, open, written,
+approved, estate and done. The page's address carries the state (`agent=<state>`, `words.json`
+`dock.param`):
+
+1. The **Agent** button opens the dock: open.
+2. Each of the dock's links names the state it leads to, as the page's address up to the state
+   (`words.json` `dock.run` and `dock.cap`) followed by the state. Following a link that changes only
+   the state moves the address and the dock without a reload. Back and forward walk it back.
+3. Closing the dock drops the state from the address. So does an address that names closed.
+4. Approved and done are each the person's approval. They are reached only by the person's press on
+   a link that names them. An address that names one before the person has pressed draws the dock
+   open, and the address says open.
+
+Each state's view data is worked out the first time it is asked for. That happens when the dock
+first opens, and again as the page's reads land, unless the run is still running: then the dock's
+world is what the page had read when it opened. Nothing is kept on disk.
+
+### The dock's world, and why it is empty today
+
+The world is every capability document the page has read. Each document is made into Maintenance's
+circuit (`workbench/js/circuit-of.js`) and then into its SEJ source (`sej/js/dock.js`
+`worldOfCircuits`), with the capability's canonical feature spec. **No published read serves a
+capability's feature spec.** So every capability stays out of the world. The dock's head says so
+once, in the shared surface's words (`agent.repair` `specUnread` or `specsUnread`, why `unserved`),
+under the page's warn note. Over today's reads, the walk therefore draws no repair:
+
+- open, written and approved show the head and the way across the estate;
+- estate and done show *Repair across the estate* with no rows or cards.
+
+A read that serves specs goes into `worldOf(documents, specs)` by capability id, and a failed spec
+read says why (`words.json` `dock.specFailed`). Test 6 drafts specs from the kept circuits to hold
+every repair, proof and card the walk then draws.
+
+### The person's two approvals
+
+A press on a link that names approved or done is the person's word. `experience.js` handles it and
+admits one `author-capability` per capability the approval repairs:
+
+1. `experience-dock.js` `requestsOf` makes each request with Maintenance's
+   `workbench/js/repairs.js` `authorRequestOf`. It uses the circuit as read and the source with the
+   approved repairs applied. The definition digest the catalogue read (`/workspace/circuits`) is
+   the one the estate must still hold.
+2. A capability that was not read whole, or whose digest the catalogue does not list, is never
+   sent. Its repairs say why.
+3. Each request is admitted through `workbench/js/runs.js` (`hostAdmissionOf`, `started`) and
+   followed to its end. `authoredAnswerOf` reads the answer.
+4. Only the capabilities the estate stored are read again. The dock is then worked out over what
+   the estate holds, and a repair the estate did not store says why (`words.json` `dock.notStored`).
+
+Neither the tests nor the checks press either approval: each one admits `author-capability` into
+the real estate, and that is the owner's to do.
+
+### Panels
+
+No panel is frozen. `experience/data/panels.json` declares each page's panels:
+
+- the run page: the run's stage frame (`.cx-run`);
+- the alignment page: the alignment's frame and the vocabulary's frame.
+
+Each frame takes its width from its variable (`--cx-*-w`), between its least and greatest size.
+After every draw, `experience.js` hands them to `sej/js/splitter.js` `resizable`, which keeps a
+handle on each frame's right edge. A person can drag the handle or use the arrow keys, and Shift
+takes larger steps. A double click or Enter hides the panel and brings it back. Each size is kept in
+the browser under the panels' key, so a redraw or a reload keeps it. The handle's title is
+`words.json` `panels.handle`. The shell's own panels (rail, sections and the dock) are the shell's.
+
+### Where the platform departs from the design
+
+- **The dock is the shell's panel**, not a column of the page. The design's page-level dock column,
+  its top-row button and the margin it leaves are not carried. The shell's Agent button and
+  splitter take their place.
+- **Look values the design writes in code are data:** the actions' glyphs and classes, the rule
+  glyph, the tiles' glyphs and the open button's class (`words.json` `dock`: `start`, `approve`,
+  `ruleGlyph`, `tiles`, `on`).
+- **Put-backs in `experience.css`.** Explorer loads the shell's, the console's and `sej.css`'s rules
+  globally, and some reach the dock. The put-backs restore the design's values for:
+  - the dock's head words;
+  - a card head's small words;
+  - the counts' figures;
+  - the sample's height;
+  - the 34 px glyphs of the dock's and the estate's heads.
+
+  The JSON code palette (`.wb-ls-syn-*`, the design's Maintenance values) and the toolbar's open
+  state (`.tb.on`) are carried too, because the experience does not load Maintenance's stylesheet.
+- **A hidden stage frame keeps the grip's height** (44 px, the design's grip). `sej.css` takes
+  everything but the handle out of a hidden panel. A stage frame then has no height left, and its
+  handle, as tall as the frame, would be gone with it, so a double click could not bring the frame
+  back.
+
 ## The engine
 
 The engine is environment-neutral ES modules (no DOM, no `fetch`, no `fs`), so the page, the Node
@@ -113,7 +230,8 @@ tests and the export's verifier run the same code.
 | `experience-chart.js` | The twelve chart forms laid out from a run's figures |
 | `experience-values.js` | `valuesOf(stage, sources)`: the value at every pointer the stage names, from the output or the kept outcome a panel names. `shown(values)`: each number said as the page says it |
 | `experience-export.js` | The playback export and its tie-out |
-| `explorer.html`, `live-watch.js`, `experience.js` | The page and its controller: mounts, reads, lays out, draws with `console-blocks.js`, follows a live run, switches, sets the theme and exports |
+| `experience-dock.js` | The repair dock's view data, worked out in memory: `worldOf(documents, specs)` gives the dock's world, why it lacks a capability, and each circuit as read. `dockFor(world, cap, o)` gives one capability's dock in each state of the walk, the world each state stands on, and what each approval hands `author-capability`. `requestsOf(dock, id, circuits, digests)` gives one request per capability, or why not. Loaded when the dock first opens |
+| `explorer.html`, `live-watch.js`, `experience.js` | The page and its controller: mounts, reads, lays out, draws with `console-blocks.js`, follows a live run, switches, sets the theme and exports. It draws the repair dock in the shell's dock, walks it by the address, resizes the panels and admits the person's two approvals |
 | `workspace-reads.js` | Shared with the console: `keepReads(keep)` keeps the workspace reads a page receives in this browser for a while, `keptRead(path)` gives a read's copy, `forgetReads()` forgets them all (see [Kept reads](#kept-reads)) |
 | `experience-observe.mjs` | What a browser check reads of the stage shown (its clock, each animation's schedule and what its element shows now, each value panel's text), and what the kept playback says for the same moment |
 | `experience-kept.mjs` | Node, tests only: the kept evidence's reads, answered through the client's workspace adapter, and a run read as the page reads a retained run |
@@ -182,6 +300,17 @@ When OV3's declaration moves: set `aligns` to the current values; give every new
 derive draws it (its beat by the derive rules, its words the operation's name, spoken); keep the
 existing steps' words; and keep `ran: true` on each step whose operation the declaration no longer
 has.
+
+Read without a run, OV3 is its entry scenario alone. This is how the estate sweep and the alignment
+page without `run` read it. The entry scenario holds one operation (`prepare-catalogue`), and its
+outcome contract declares `LOOP`. The contract's other fifteen steps belong to the turn and finish
+scenarios that its runs execute, and so does its `RETURNED` end. The sweep of 2026-12-11 therefore
+found 17 problems with the contract: each of the fifteen operations has no operation of that name,
+`LOOP` has no end, and `RETURNED` is an end that the outcome contract does not declare. Against a
+run's reads it aligns, as the kept exports show. It is not settled which scenarios a capability
+read without a run stands for. The entry read lists all nine of OV3's scenarios. The owner decides:
+either a reading without a run takes the scenarios its entry read lists, or an authored contract
+spanning several scenarios is aligned only against runs.
 
 ### What `capabilityDocument` leaves unread
 
@@ -446,7 +575,10 @@ variants are simply the values its provider reports.
    the `live` contract's chart and draws only classes `experience.css` styles. Every value box a
    kept playback lays out is at least its kind's height and its label's width. `experience.css`
    sets the box's lines to `kinds.json` `stage.value` and each kind's `line`, as the design's
-   `stage.mjs --check` `fits` holds them. The box's classes are read from the stage block.
+   `stage.mjs --check` `fits` holds them. The box's classes are read from the stage block. No
+   `experience*` module holds the walk's rule, a state of the walk, or a panel's selector or variable
+   as a string literal, and the shared surface's dock words (`agent.repair`) count among the words
+   no module may hold.
 4. **`desktop/test/experience-desktop.mjs`** (`npm run verify:experience` in `desktop/`): answers the
    page's reads in Electron with the kept retained reads, as the client's workspace adapter answers
    them, and opens each kept run in each theme the page offers. At the end of its clock and in its
@@ -460,6 +592,21 @@ variants are simply the values its provider reports.
    controls, checks the objective draft and theme across switches, verifies the downloaded file,
    and counts run requests and workspace writes.
 
+   It walks the repair dock on each kept run's run page and on the alignment page of each
+   capability the run executed (16 pages for 321bffd5 and 9 for ebf2933f). It goes through every
+   state of the walk by the dock's own means: the shell bar's Agent button, the dock's links, and
+   the address for a state no link leads to. In each state, what the page shows is held to
+   `experience-dock.js`'s view data for that state, laid out over the kept run's documents and drawn
+   by `console-blocks.js`, word for word and link for link:
+   - the dock is hidden only while closed;
+   - the Agent button stands in each state;
+   - *Repair across the estate* is drawn only where the state has `across`;
+   - the address carries the state.
+
+   It presses neither approval, so it admits nothing. Each panel each page declares is dragged by
+   its handle and by the arrow keys, then hidden and brought back by Enter and by a double click. It
+   must keep its size across a reload.
+
    For live visual qualification, submit **Generate a financial performance report for AVGO**
    through Live experience in the signed-in app. Observe the same run in both views while it is
    active, then replay, pause, step, seek and export it. Inspect the console looks and the report
@@ -471,7 +618,70 @@ variants are simply the values its provider reports.
    capability's current document, prints every capability it could not read, every refusal and
    every alignment problem, and exits 1 when there is any (2 when it cannot read the catalogue).
    Run it whenever `kinds.json` `derive` or an authored contract changes. It never runs in CI or on
-   a schedule.
+   a schedule. It holds the host's request kernels for as long as it runs, so run it when no one is
+   watching a run on the same host. Its measurements are its row of
+   [Historical measurements](#historical-measurements).
+
+   It reads one designation of declared capabilities, the estate's: the capabilities that
+   `/workspace/circuits` lists. The API catalogue is a separate designation
+   (`/workspace/host-catalog/active`). On 2026-12-11 that catalogue's manifest, generation 54,
+   declared 60 capabilities, and only `read-api-estate-scopes` is also in the estate's list. So the
+   sweep says nothing about the API catalogue's capabilities. Every capability below is the
+   estate's: `sidefx:capabilities`, or `sidefx:platform-capabilities` where marked.
+
+   The first sweep, on 2026-12-11, exited 1:
+   - **116 refusals named 65 platforms that no rule named.** Each platform now has a
+     `derive.platforms` rule in `kinds.json`, and a second sweep of those capabilities finds none of
+     them refused. The kept exports were made again: only their vocabulary digest and the time they
+     were made changed.
+   - **514 refusals name no platform.** The operation's binding publishes none, and so no kind
+     (`other`). For 493 of them the binding names a target scenario: the operation runs another
+     scenario of its capability. The other 21 are bound to nothing. A rule names a platform or a
+     kind, and these have neither, so no `kinds.json` entry closes them. They are drawn with the
+     `derive.call` beat, which is what the 493 do. All of them belong to 115 capabilities in
+     `sidefx:capabilities`, none in the API catalogue.
+     - **The 493 are the platform's to close.** The scenario read publishes the target scenario
+       (`operationBindings[].targetScenarioId`), and the capability document
+       (`console-documents.js`, which the console shares) drops it. Closing them means the document
+       carries it as a call and derive gives that the call beat. Nothing is asked of the API host,
+       the runtime kernel or a declaration.
+     - **The 21 are a declaration's to close.** For these (`each` in `probe-for-each-dispatch`,
+       `fly` in `fly-flight-plan`, `exchange` in `call-mcp-tool`, and others), the scenario read
+       publishes only the node and its ordinal: no port, platform, target scenario, edge or label.
+       The details read adds nothing. What the platform cannot read it cannot draw. Closing them
+       takes more declarations: in the estate, to bind them, or in the API catalogue, for a read
+       that publishes what they are.
+   - **17 alignment problems are all OV3's,** read without a run ([OV3](#ov3)).
+   - **112 capabilities could not be read.** The API host answered each: "The selected scenario
+     has no published boundary". All of them are in the estate's list: 106 are
+     `sidefx:platform-capabilities` (the `cpython-*` and `opentofu-*` ports among them) and 6 are
+     `sidefx:capabilities` (`generate-executive-financial-report-v8` to `v10` among them). Ten of
+     the 106 are named by the API catalogue's documents, such as `cpython-wheel-memory-v1-port.v1`.
+6. **`experience-dock.test.mjs`:** the dock and the panels, over the kept evidence of both runs. It
+   checks every capability of each run on its page (the run page's root, and each capability the run
+   read on the alignment page) and every state of the walk. The page's view data holds the dock's
+   contract and is drawn with `console-blocks.js` as the page draws it. Read back, it holds:
+   - the dock is drawn on every page and state, hidden only while closed;
+   - its panel is a declared panel of the shell, opened by the bar's command of the same name;
+   - *Repair across the estate* is drawn only where the state has `across`;
+   - over the kept evidence as it is, every capability is out of the world, said once in the dock's
+     head, and no repair is drawn;
+   - over specs drafted from the kept circuits (test data, never a client's), each repair drawn is
+     `repairOf`'s and each proof `proveRepair`'s, and every approved repair holds;
+   - each rule's counts are `repairPlanOf`'s, and each pattern card's are `patternOf`'s and
+     `proveRepair`'s;
+   - in done, every repair whose proof holds is applied and every other is still found;
+   - each approval's requests are one per capability: `author-capability`'s, or why not;
+   - every glyph drawn is in the sprite, every class drawn is styled by `experience.css`, and
+     every token that draws a value has its colour;
+   - every panel each page declares is drawn on its page and sized by its variable.
+
+   Over the drafted specs, 2026-12-11, it holds the following:
+
+   | Run | Pages × states | Repairs and proofs | Approved | Cards | Rule rows | Applied or found | Requests |
+   |---|---|---|---|---|---|---|---|
+   | 321bffd5 | 16 × 6 | 120 | 72 | 16 | 160 | 344 | 128 |
+   | ebf2933f | 9 × 6 | 55 | 33 | 9 | 90 | 79 | 27 |
 
 ## Kept evidence
 
@@ -532,4 +742,6 @@ The following measurements cover the earlier standalone experience implementatio
 | A second live run, the same objective: abffad4a (output read once) | The exit record arrived with the stream's end, 84.8 s after the run's exit time; the root had returned at 85.7 s of its 87.6 s, so the stage played on past its last event until then. The output, asked for as the exit record arrived, took 4.2 s; every value and the export 92.0 s after the exit time. Opened again: no read asked of the host, laid out in 422 ms. Clock: median 14 ms; frames p95 16.8 ms, 2 long tasks, the longest 111 ms |
 | The stage held at its capability's return, offline: the replay of 321bffd5 with the host's exit record and output held 30 s past the exit, as the host publishes them | Before: held 32.8 s after the root returned, at the host's completion. Now: held 0.8 s after the root returned, its clock at the return; the values and the export at the host's completion. Followed and opened again: 37 reads, then none (38 before, the output read twice) |
 | A third live run, the same objective: 7eeec5ba | The host ended the experience's event stream 18.8 s in with a `session-ended` frame: its stream rechecks the session at a declared interval and ends the stream when the recheck cannot confirm it (sfx-api `host/serve.py` `Session.ended`). The run read just after answered 200, still running; the retained records answered 502, as the host serves none while a run runs. The page said its records could not be read and stopped following. The run completed on the host (1919 records, 99.5 s). The stage held at its capability's return is not yet seen live |
-| The sweep | Not yet run |
+| The repair dock's states, in memory, Node, 2026-12-11 (every state of every capability of a run, `worldOf` and `docksOf`) | Over the kept evidence (no spec served): 321bffd5, 15 capabilities in 32 ms, 68 KB (4–5 KB each); ebf2933f, 8 in 4 ms, 36 KB. Over specs drafted from the circuits: 321bffd5 in 2.6 s, 609 KB (16–92 KB each, OV3 60 KB); ebf2933f in 0.45 s, 278 KB. Nothing on disk |
+| The dock and the panels walked on the web, 2026-12-11. The local gateway over staging, signed in, on run 321bffd5: its run page and its `ask-model` alignment page, in both themes | The Agent button opened the dock and moved the address to open. On both pages, in both themes: the estate link drew *Repair across the estate*; the close link closed the dock and dropped the state; back walked to estate; an address naming closed drew it closed. Every panel stepped by its keys (1200 → 1216 → 1200), followed a drag (to 1080 or 1050), hid and came back by Enter and by double-click, and kept its size through a reload. No request but GET, and no page error. The dock's unread note counted the capabilities the page had read, 1 to 15 |
+| The sweep, staging, 2026-12-11 (`experience-sweep.mjs`, two reads in flight) | 867 capabilities in the catalogue, 2 with an authored contract: 755 read and laid out (753 derived, 2 authored), 112 not read. 1735 reads, 274 MB (280,524 KB), in 6420.9 s (107 min, 3.7 s a read). While it ran, a page's reads on staging waited behind it: a run page's run and catalogue reads were asked and not answered. Found 630 refusals, 17 alignment problems and 112 capabilities not read. After the 65 platform rules, the 76 capabilities with a refusal that names a platform were swept again: 153 reads, 26 MB, 564.9 s, every one read, and none of them has a refusal that names a platform. The 43 left are refusals with no platform |

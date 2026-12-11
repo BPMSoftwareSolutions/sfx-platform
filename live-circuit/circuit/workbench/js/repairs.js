@@ -15,13 +15,20 @@
  *   authoredHtmlOf(S, D)     the approved repairs in the change set, each capability's declaration whole, as author-capability takes it
  *   authorRequestOf(S, D, cap)    { command, request } author-capability takes for one capability's approved source, or null with why not
  *   authoredAnswerOf(ran)    what its run answered: { ok, status, digest, code }
+ *   revealOf(S, D)           the open part's SEJ beside the piece of its capability's spec it comes from, linked; what no read carried, said
+ *   fixturesHtmlOf(S, D)     the open capability's fixtures in its Run lens, each run drawn as the engine runs it, every provider mocked
+ *   fixturesStep(S, T, D, which)   run its fixtures (which: true for all, or one fixture's label to show alone)
+ *   keptRepairOf(R)          what of the dock's state the tab keeps with the change set across a reload, and restores (the approvals), or null
  *
- * Approving a repair keeps the source it leaves in the state (S.repair.sources). Nothing is sent until the person says Author them, and then one
- * author-capability admission goes per capability, with the definition digest the catalogue read as its expected digest. A capability the page
- * did not read whole is never authored: its declaration would lose what was not read.
+ * Approving a repair keeps the source it leaves in the state (S.repair.sources), with the definition digest the catalogue read for its capability
+ * as it was approved (S.repair.digests). Nothing is sent until the person says Author them, and then one author-capability admission goes per
+ * capability, with that digest as its expected digest: a capability without one is not sent. A capability the page did not read whole is never
+ * authored: its declaration would lose what was not read.
  */
 import * as dock from '../../sej/js/dock.js';
-import { applySejEdits } from '../../sej/js/from-sej.js';
+import { applySejEdits, fixtureRunOf } from '../../sej/js/from-sej.js';
+import { answered, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
+import { specOfPart } from '../../sej/js/feature.js';
 import { repairPlanOf } from '../../sej/js/repair.js';
 import { J } from '../../sej/js/data.js';
 import { esc } from '../../sej/js/draw.js';
@@ -44,14 +51,14 @@ const readOf = (S) => Object.keys(S.E.circuits).filter((k) => live(S.E.circuits[
 const bases = new WeakMap();
 /** The world with the approved repairs applied, once per estate and per approval. @type {WeakMap<any, WeakMap<any, Record<string, any>>>} */
 const worlds = new WeakMap();
-/** @param {any} S @param {any} D */
+/** An approved source stands in the world only on a circuit this page read whole; the rest wait, kept, until theirs is read. @param {any} S @param {any} D */
 export function worldOf(S, D) {
   if (!bases.has(S.E)) bases.set(S.E, Object.fromEntries(readOf(S).map((k) => [k, dock.sourceOfCircuit(S.E, engineOf(D), k)])));
   const base = /** @type {Record<string, any>} */ (bases.get(S.E)), held = S.repair?.sources;
   if (!held || !Object.keys(held).length) return base;
   if (!worlds.has(S.E)) worlds.set(S.E, new WeakMap());
   const by = /** @type {WeakMap<any, Record<string, any>>} */ (worlds.get(S.E));
-  if (!by.has(held)) by.set(held, { ...base, ...held });
+  if (!by.has(held)) by.set(held, { ...base, ...Object.fromEntries(Object.entries(held).filter(([k]) => k in base)) });
   return /** @type {Record<string, any>} */ (by.get(held));
 }
 
@@ -110,6 +117,26 @@ const allOf = (S, D) => [...(viewOf(S, D)?.items ?? []), ...planOf(S, D).items.m
 /** A repair's edits applied to the capability as the repairs before it left it: the source it leaves, held for author-capability. @param {any} S @param {any} D @param {any} R @param {string} cap @param {any[]} edits */
 const applied = (S, D, R, cap, edits) => ({ ...R.sources, [cap]: applySejEdits(worldOf({ ...S, repair: R }, D), edits)[cap] });
 
+/**
+ * The approvals, each capability with the definition digest the catalogue read for it as it was first approved: the one author-capability must
+ * still find, so a declaration changed since (a reload included) is refused, never overwritten. A capability approved again is authored again.
+ * @param {any} D @param {any} R the dock's state before @param {any} N after
+ */
+const approvedOf = (D, R, N) => ({ ...N,
+  digests: Object.fromEntries(Object.keys(N.sources).map((k) => [k, N.digests?.[k] ?? digestOf(D, k)])),
+  answers: Object.fromEntries(Object.entries(N.answers ?? {}).filter(([k]) => N.sources[k] === R.sources?.[k])) });
+
+
+/**
+ * What of the dock's state the tab keeps with the change set, so a reload loses no approval: what the person approved, the digests it stands on,
+ * what was learned and done, and what the estate answered; not where the dock stands. Null when nothing is approved. What a tab kept is restored
+ * through it too: an approval stands in the world once its capability's circuit is read (worldOf), and waits, kept, until then. @param {any} R
+ */
+export const keptRepairOf = (R) => (Object.keys(R?.sources ?? {}).length
+  ? { items: R.items ?? {}, learned: R.learned ?? [], auto: R.auto ?? {}, done: R.done ?? {}, sources: R.sources, digests: R.digests ?? {}, answers: R.answers ?? {}, ...(R.pilot ? { pilot: R.pilot } : {}), ...(R.digest ? { digest: R.digest } : {}) }
+  : null);
+
+
 /** A settled repair, kept as a learned example. @param {any} S @param {any} D @param {any} R @param {any} it @param {any[]} edits @param {string | null} words */
 const learnedOf = (S, D, R, it, edits, words) => ({ id: `learned-${R.learned.length + (J.repairs.learned ?? []).length + 1}`, rule: it.finding.rule, vars: dock.varsOf(worldOf(S, D), it, D.surface.agent.repair.noStep), edits, ...(words ? { words } : {}), by: 'person' });
 
@@ -128,7 +155,7 @@ export function repairStep(S, T, D, c, step) {
     // The proved repairs of one rule on this capability, approved as one.
     let N = R;
     for (const it of Object.values(R.items).filter((/** @type {any} */ x) => x.key === S.cap && x.finding.rule === c.approveRule && x.state === 'proved')) N = { ...N, sources: applied(S, D, N, it.key, it.repair.edits), items: { ...N.items, [it.id]: { ...it, state: 'approved' } }, learned: [...N.learned, learnedOf(S, D, N, it, it.repair.edits, null)] };
-    return { ...T, repair: N };
+    return { ...T, repair: approvedOf(D, R, N) };
   }
   if (c.start) {
     const it = allOf(S, D).find((x) => x.id === c.start);
@@ -138,7 +165,7 @@ export function repairStep(S, T, D, c, step) {
     const it = R.items[c.approve] ?? allOf(S, D).find((x) => x.id === c.approve);
     if (!it) return T;
     const d = it.repair.edits.length ? null : String(S.form?.[`rp-${it.id}`] ?? dock.draftOf(worldOf(S, D), it, dockOf(S, D)).words), edits = d ? dock.wordsOf(it, d) : it.repair.edits;
-    return { ...T, repair: { ...R, sources: applied(S, D, R, it.key, edits), items: { ...R.items, [it.id]: { ...it, state: 'approved' } }, learned: [...R.learned, learnedOf(S, D, R, it, edits, d)] } };
+    return { ...T, repair: approvedOf(D, R, { ...R, sources: applied(S, D, R, it.key, edits), items: { ...R.items, [it.id]: { ...it, state: 'approved' } }, learned: [...R.learned, learnedOf(S, D, R, it, edits, d)] }) };
   }
   if (c.auto || c.pilot) {
     // A pattern approved as one, or on autopilot: every repair of the rule whose proof holds, applied with the engine's own edits; one whose proof
@@ -147,7 +174,7 @@ export function repairStep(S, T, D, c, step) {
     if (c.pilot && !pilot) return T;
     let N = R, n = 0, out = 0; /** @type {Record<string, number>} */ const caps = {};
     for (const it of dock.patternOf(worldOf(S, D), planOf(S, D), rule, dockOf(S, D))) { if (!it.holds) { out += 1; continue; } N = { ...N, sources: applied(S, D, N, it.key, it.edits) }; n += 1; caps[it.key] = (caps[it.key] ?? 0) + 1; }
-    return { ...T, repair: { ...N, done: { ...N.done, [rule]: (N.done[rule] ?? 0) + n }, ...(pilot ? { auto: { ...N.auto, [rule]: true }, pilot: { ...N.pilot, [rule]: true }, digest: [...(N.digest ?? []), { rule, repaired: n, exceptions: out, capabilities: caps }] } : {}) } };
+    return { ...T, repair: approvedOf(D, R, { ...N, done: { ...N.done, [rule]: (N.done[rule] ?? 0) + n }, ...(pilot ? { auto: { ...N.auto, [rule]: true }, pilot: { ...N.pilot, [rule]: true }, digest: [...(N.digest ?? []), { rule, repaired: n, exceptions: out, capabilities: caps }] } : {}) }) };
   }
   return T;
 }
@@ -172,13 +199,16 @@ export function authorRequestOf(S, D, cap) {
   const unread = Object.keys(c.unread ?? {}).some((p) => p === '/' || /^\/(operations|slots|given|then|words\/intent)(\/|$)/.test(p));
   const missing = ops.some((/** @type {any} */ o) => !o.configuration && typeof o.binding !== 'string') || src.given.some((/** @type {any} */ f) => !f.type) || !c.words?.intent;
   if (unread || missing) return { why: fill(W.unreadWhole, { cap }) };
+  // Without the digest the estate holds, a declaration changed since could not be caught, so nothing is sent.
+  const expected = S.repair?.digests?.[cap] ?? digestOf(D, cap);
+  if (!expected) return { why: fill(W.undigested, { cap }) };
   const steps = ops.map((/** @type {any} */ o) => {
     const s = src.steps.find((/** @type {any} */ x) => x.name === o.name);
     let configuration; try { configuration = o.configuration ?? JSON.parse(o.binding); } catch { configuration = { statement: o.binding }; }
     return { name: o.name, platform: slots.find((/** @type {any} */ x) => x.id === o.slot)?.platform ?? null, configuration: s?.expression ? { ...configuration, expression: s.expression } : configuration };
   });
   const declaration = { id: cap, intent: c.words?.intent ?? null, outcome: c.words?.outcome ?? null, given: { fields: src.given.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, required: f.required !== false })) }, then: { variants: src.outcomes.map((/** @type {any} */ o) => o.id) }, steps };
-  return { command: RUNS.author.capability, request: { declaration, expectedDigest: digestOf(D, cap) } };
+  return { command: RUNS.author.capability, request: { declaration, expectedDigest: expected } };
 }
 
 /** What an author-capability run answered: authored or unchanged, with the digest the estate stores; else its status or code. @param {{ output?: any, code?: string | null }} ran */
@@ -202,4 +232,97 @@ export function authoredHtmlOf(S, D) {
   }).join('');
   const ready = caps.some((cap) => !('why' in authorRequestOf(S, D, cap)) && !S.repair?.answers?.[cap]?.ok);
   return `<section class="lens panel" data-t="rp-authored" aria-label="${esc(W.authored)}"><header class="lens-head tone-violet"><span class="medal">${icon('sparkle')}</span><div class="lens-title"><h2>${esc(W.authored)}</h2><p>${esc(fill(W.authoredSub, { n: caps.length }))}</p></div><div class="chips">${btn('rp-author', { repair: { author: true } }, `${icon('publish')}<span>${esc(W.author)}</span>`, 'act primary', !ready || !!S.repair?.authoring)}</div></header><ul class="cs-list">${rows}</ul></section>`;
+}
+
+// ------------------------------------------------------------------ a part's SEJ beside its spec, and the fixtures
+
+/** A sel's kind and key. @param {string} sel */
+const kindOf = (sel) => { const i = sel.indexOf(':'); return i < 0 ? { kind: sel, key: '' } : { kind: sel.slice(0, i), key: sel.slice(i + 1) }; };
+
+/**
+ * The SEJ a part holds in its source (worldOf, so with each approved repair in place): a step's expression, what selects an outcome. Unread
+ * where no read carried what would hold it: a step whose binding the circuit marks unread, a statement whose text no read carried, an outcome
+ * whose selection the circuit doesn't carry.
+ * @param {any} c the circuit @param {any} src its source @param {string} kind @param {string} key @returns {{ expression: any, unread: boolean }}
+ */
+function sejOfPart(c, src, kind, key) {
+  if (kind === 'operation') {
+    const i = (c.operations ?? []).findIndex((/** @type {any} */ o) => o.name === key), op = c.operations?.[i];
+    const st = (src.steps ?? []).find((/** @type {any} */ s) => s.name === (op?.for ?? key));
+    const expression = st?.expression ?? null;
+    return { expression, unread: !expression && (st?.statement ? st.statement.text == null : !!(c.unread?.['/operations/binding'] ?? c.unread?.[`/operations/${i}/binding`])) };
+  }
+  if (kind === 'variant') {
+    const expression = (src.outcomes ?? []).find((/** @type {any} */ o) => o.id === key)?.when ?? null, v = (c.then?.variants ?? []).find((/** @type {any} */ x) => x.id === key);
+    return { expression, unread: !expression && !(v && 'when' in v) };
+  }
+  return { expression: null, unread: false };
+}
+
+/** What a fixture run answered at a part: a step's value or the request it composed, or whether the run ended at an outcome. @param {any} run @param {string} kind @param {string} name */
+const answerAt = (run, kind, name) => {
+  if (kind === 'variant') return run.caught ? null : { value: run.outcome === name };
+  const st = run.steps.find((/** @type {any} */ s) => s.name === name);
+  if (!st) return null;
+  if (st.kind === 'statement') return st.unmocked ? null : { value: st.answer };
+  if (st.kind === 'value') return 'refused' in st ? { refused: st.refused } : { value: st.value };
+  if (st.skipped) return { none: true };
+  const bad = st.calls.find((/** @type {any} */ x) => x.refused !== undefined);
+  return bad ? { refused: bad.refused } : { value: st.each ? st.calls.map((/** @type {any} */ x) => x.request) : st.calls[0]?.request ?? null };
+};
+
+/** Each fixture the source keeps, run with every provider mocked and resolved through a kernel (sej/js/from-sej.js fixtureRunOf). @param {any} world @param {any} src */
+const runsOf = (world, src) => (src?.examples ?? []).map((/** @type {any} */ fx) => fixtureRunOf(src, fx, { world, kernels: J.kernels }));
+
+/**
+ * The open part's SEJ beside the piece of its capability's feature spec it comes from, linked (sej-strip.js linkedRevealHtmlOf of feature.js
+ * specOfPart): its expression in colour, previewed on each fixture the source keeps; a part that holds none says so and why; one whose SEJ no
+ * read carried says it is not read yet. Where no read carried the spec, the reveal says that beside the SEJ, in place of the spec.
+ * @param {any} S @param {any} D
+ */
+export function revealOf(S, D) {
+  if (!S.sel || !S.cap) return '';
+  const world = worldOf(S, D), src = world[S.cap], c = S.E.circuits[S.cap];
+  if (!src || !c) return '';
+  const W = D.surface.panels.reveal, { kind, key } = kindOf(S.sel), part = D.kinds.kinds[['named', 'unmatched'].includes(kind) ? 'then' : kind];
+  if (!part) return '';
+  const paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t), word = `${part.label}${key ? ` ${key}` : ''}`;
+  const { expression, unread } = sejOfPart(c, src, kind, key);
+  const head = `<h3>${esc(fill(expression ? W.title : unread ? W.unreadTitle : W.none, { part: word }))}</h3>`;
+  const runs = expression ? runsOf(world, src) : [];
+  const body = !expression
+    ? `<p class="ed-note" data-t="reveal-${unread ? 'unread' : 'none'}">${unread ? icon('alert') : ''}${esc(unread ? W.unread[kind] : W.why[kind] ?? W.why.other)}</p>`
+    : `<pre class="sej-out" data-t="reveal-sej">${paint('json', JSON.stringify(expression, null, 2))}</pre>${runs.length
+      ? `<div class="strip-answers"><small>${esc(W.on)}</small><ul>${runs.map((/** @type {any} */ r) => `<li><span>${esc(r.label)}</span>${answered(paint, answerAt(r, kind, key), D.surface.panels.strip)}</li>`).join('')}</ul></div>`
+      : `<p class="ed-note">${esc(W.noExample)}</p>`}`;
+  const spec = src.feature ?? null, why = spec ? null : unreadOf(S, D)(S.cap);
+  const specNote = why ? `<p class="ed-note" data-t="reveal-spec-unread">${icon('alert')}${esc(fill(D.surface.agent.repair.specUnread, { cap: S.cap, why }))}</p>` : '';
+  const sej = `<section class="lens reveal" data-t="reveal" data-reveal="${esc(S.sel)}">${head}${body}${specNote}</section>`;
+  return linkedRevealHtmlOf(specOfPart(spec, S.sel, { requestSuffix: J.sej.derives.requestSuffix }), sej, { D: engineOf(D), W: D.surface.panels.feature, paint, icon, cmd: (id) => JSON.stringify({ open: id }) });
+}
+
+/**
+ * The open capability's fixtures, in its Run lens: a chip for each one the source keeps (showing its run alone once they have run), one action
+ * to run them all, and each run drawn by sej-strip.js fixtureHtmlOf. A capability that keeps none says so, and nothing runs.
+ * @param {any} S @param {any} D
+ */
+export function fixturesHtmlOf(S, D) {
+  const src = worldOf(S, D)[S.cap];
+  if (!src) return '';
+  const W = D.surface.panels.run, F = D.surface.panels.fixture, G = J.sej.fixture.glyphs, fx = src.examples ?? [], ran = S.fixtures?.cap === S.cap ? S.fixtures : null;
+  const paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t);
+  const chips = fx.map((/** @type {any} */ x, /** @type {number} */ i) => btn(`fx:${i}`, { fixtures: x.label }, `${icon(G.fixture)}<span>${esc(x.label)}</span>`, `chip${ran?.shown === x.label ? ' on' : ''}`, !ran)).join('');
+  const drawn = (ran?.runs ?? []).filter((/** @type {any} */ r) => !ran?.shown || r.label === ran.shown).map((/** @type {any} */ r) => fixtureHtmlOf(r, { D: engineOf(D), W: F, paint, icon, kernels: J.kernels.kernels })).join('');
+  return `<div class="fx-panel" data-t="fixtures"><h3>${icon(G.fixture)}${esc(W.fixtures)}</h3><p class="ed-note">${esc(fx.length ? F.about : W.noFixtures)}</p><div class="chips">${chips}${btn('fx:run', { fixtures: true }, `${icon('play')}<span>${esc(W.runFixtures)}</span>`, 'act primary', !fx.length)}</div>${drawn}</div>`;
+}
+
+/**
+ * Run the open capability's fixtures, in the page, from what it read: no run is admitted. which: true runs them all and shows each; a fixture's
+ * label shows its run alone. A capability that keeps none runs nothing.
+ * @param {any} S @param {any} T @param {any} D @param {true | string} which
+ */
+export function fixturesStep(S, T, D, which) {
+  const world = worldOf(S, D), runs = runsOf(world, world[S.cap]);
+  if (!runs.length) return T;
+  return { ...T, panel: 'run', editor: null, fixtures: { cap: S.cap, runs, shown: typeof which === 'string' ? which : null } };
 }

@@ -58,7 +58,7 @@ export const CIRCUIT_FILES = new Map([
   // The capability experience (/circuit/experience): its page, its engine and its own data.
   ['/circuit/experience', ['explorer.html', 'text/html; charset=utf-8']],
   ['/circuit/experience.css', ['experience.css', 'text/css; charset=utf-8']],
-  ...['experience.js','experience-print.js','experience-pdf.js','experience-fill.js','experience-data.js','experience-derive.js','experience-align.js','experience-timeline.js','experience-stage.js','experience-document.js','experience-chart.js','experience-values.js','experience-export.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
+  ...['experience.js','experience-print.js','experience-pdf.js','experience-fill.js','experience-data.js','experience-derive.js','experience-align.js','experience-timeline.js','experience-stage.js','experience-document.js','experience-chart.js','experience-values.js','experience-export.js','experience-dock.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
   ...experienceFiles.map(file => ['/circuit/experience/' + file, ['experience/' + file, 'application/json; charset=utf-8']]),
   // Maintenance: one page at each of its views' addresses (In the estate, Ontology review, MCP catalogue), its engine and its own data.
   ...navigation.places.find(p => p.id === 'maintenance').views.items.map(v => [v.address, ['workbench.html', 'text/html; charset=utf-8']]),

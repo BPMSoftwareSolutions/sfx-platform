@@ -32,12 +32,16 @@ const readError = result => result.body?.error?.code ?? (typeof result.body?.err
 
 // Mount the landmarks and every control before reading workspace data: the one shell both apps draw (its bar, rail,
 // trail with Explorer's two views, and status bar), then the console and the experience in the shell's page.
+let maintenance, watch, pendingSelection = null, signedIn = true, consoleSteps = [], experienceSteps = [], experienceSubject = null;
+// The live channel as the strip last said it: declared before Maintenance first draws its strip, which says it.
+let channelSaid = '';
 mountSprite();
-const shell = mountShell({ place: 'explorer', view: initialExperience ? 'experience' : 'circuit', reload: () => reload() });
+// The shell's dock (its panel `agent`): the experience draws the repair agent's dock in it; the Live circuit view hands it nothing.
+const shell = mountShell({ place: 'explorer', view: initialExperience ? 'experience' : 'circuit', reload: () => reload(),
+  dock: body => watch ? watch.dock(body) : false });
 mountPane($('region-console'), 'main', consoleSlots());
 shell.page.append($('region-console'), $('experience-body'));
 
-let maintenance, watch, pendingSelection = null, signedIn = true, consoleSteps = [], experienceSteps = [], experienceSubject = null;
 // Declarations requested by either drawing share the same in-flight promise, including a refused read.
 const declarations = new Map(), queued = [];
 let reading = 0, retainedSince = null;
@@ -115,7 +119,10 @@ objective.refresh();
 // A known run can be observed while its declaration is still in flight.
 watch = createLiveWatch({ runtime, maintenance, declaration: (path, refresh) => bodyOf(declaration(path, refresh)),
   read: path => bodyOf(read(path)), requestedRun: () => pendingSelection?.run, render,
-  trail: (steps, subject) => { experienceSteps = steps; experienceSubject = subject; renderShell(); } });
+  trail: (steps, subject) => { experienceSteps = steps; experienceSubject = subject; renderShell(); },
+  dock: { docked: () => shell.docked(), redock: () => shell.redock(),
+    open: () => { if (!shell.docked()) shell.command('agent'); }, close: () => { if (shell.docked()) shell.command('agent'); } },
+  catalogue: () => state.catalogAt ? state.catalog : null });
 watch.show(initialUrl);
 function syncUrl(push = false) {
   const url = watch.circuitUrl(), circuit = pendingSelection ?? runtime.selection();
@@ -285,7 +292,6 @@ shell.root.addEventListener('click', event => {
   if (step) { event.preventDefault(); maintenance.follow(step.route); }
 });
 // The live channel, as the run strip says it, in the shell's status bar.
-let channelSaid = '';
 function channel({ label, tone }) {
   if (label === channelSaid) return;
   channelSaid = label;
