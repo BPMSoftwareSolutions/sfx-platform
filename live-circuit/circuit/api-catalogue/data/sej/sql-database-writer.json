@@ -1,0 +1,141 @@
+{
+  "$schema": "../sej/contracts/sej-source.schema.json",
+  "id": "sql-database-writer",
+  "given": [
+    {
+      "name": "database",
+      "type": "string"
+    },
+    {
+      "name": "statement",
+      "type": "string"
+    },
+    {
+      "name": "parameters",
+      "type": "object"
+    },
+    {
+      "name": "unit",
+      "type": "string"
+    }
+  ],
+  "steps": [
+    {
+      "name": "write",
+      "provider": "sfx-sqlserver-write-provider-port.v1",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "database": {
+            "op": "path",
+            "path": "database"
+          },
+          "statement": {
+            "op": "path",
+            "path": "statement"
+          },
+          "parameters": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "parameters"
+            },
+            "then": {
+              "op": "path",
+              "path": "parameters"
+            },
+            "else": {
+              "op": "object",
+              "fields": {}
+            }
+          },
+          "unit": {
+            "op": "path",
+            "path": "unit"
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "contractId": {
+            "op": "literal",
+            "value": "sql-database-writer-result.v1"
+          },
+          "rowsChanged": {
+            "op": "path",
+            "path": "write.rowsChanged"
+          },
+          "unit": {
+            "op": "path",
+            "path": "unit"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "REFUSED",
+      "classification": "failure",
+      "when": {
+        "op": "path",
+        "path": "write.refused"
+      }
+    },
+    {
+      "id": "ROLLED_BACK",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "write.rolledBack"
+        },
+        "right": {
+          "op": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "WRITTEN",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "write.rolledBack"
+        },
+        "right": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "label": "api-catalogue-maintenance/agent-authoring#authored",
+      "given": {
+        "database": "orders",
+        "statement": "UPDATE stock SET reserved = reserved + @qty WHERE sku = @sku",
+        "parameters": {
+          "qty": 2,
+          "sku": "A-100"
+        },
+        "unit": "order-1042"
+      },
+      "answers": {
+        "write": {
+          "rowsChanged": 1,
+          "rolledBack": false,
+          "refused": null
+        }
+      }
+    }
+  ]
+}

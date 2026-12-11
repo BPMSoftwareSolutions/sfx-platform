@@ -1,0 +1,158 @@
+{
+  "$schema": "../sej/contracts/sej-source.schema.json",
+  "id": "establish-fulfillment",
+  "given": [
+    {
+      "name": "objective",
+      "type": "object",
+      "schema": {
+        "type": "object",
+        "required": [
+          "obligations"
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "met",
+      "expression": {
+        "op": "every",
+        "from": {
+          "op": "path",
+          "path": "objective.obligations"
+        },
+        "as": "o",
+        "where": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "met",
+            "from": "o"
+          },
+          "right": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      }
+    },
+    {
+      "name": "unmet",
+      "expression": {
+        "op": "find",
+        "from": {
+          "op": "path",
+          "path": "objective.obligations"
+        },
+        "as": "o",
+        "where": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "met",
+            "from": "o"
+          },
+          "right": {
+            "op": "literal",
+            "value": false
+          }
+        }
+      }
+    },
+    {
+      "name": "verdict",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "fulfilled": {
+            "op": "path",
+            "path": "met"
+          },
+          "unmet": {
+            "op": "path",
+            "path": "unmet"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "ALL_MET",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "met"
+        },
+        "right": {
+          "op": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "UNMET",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "met"
+        },
+        "right": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "label": "coding-agent/question#ask",
+      "given": {
+        "objective": {
+          "obligations": [
+            {
+              "id": "question-asked",
+              "met": true
+            },
+            {
+              "id": "difference-drawn",
+              "met": false
+            },
+            {
+              "id": "answer-cited",
+              "met": false
+            }
+          ]
+        }
+      },
+      "answers": {}
+    },
+    {
+      "label": "coding-agent/question#answered",
+      "given": {
+        "objective": {
+          "obligations": [
+            {
+              "id": "question-asked",
+              "met": true
+            },
+            {
+              "id": "difference-drawn",
+              "met": true
+            },
+            {
+              "id": "answer-cited",
+              "met": true
+            }
+          ]
+        }
+      },
+      "answers": {}
+    }
+  ]
+}

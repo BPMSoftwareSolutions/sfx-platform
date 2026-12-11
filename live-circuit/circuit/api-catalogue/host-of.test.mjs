@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
-import { A, contracts } from './js/data.js';
+import { A, SEJ, contracts } from './js/data.js';
 import { W, holds } from '../workbench/js/data.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { hostOf } from './js/host-of.js';
@@ -107,7 +107,7 @@ test('with only the profile read, the host stands on it and every other member s
 });
 
 // The page draws it: the host row with what was read, each part's lens with each member read or said as not read yet.
-const D = { ...A, catalogue: C, circuits: {}, estate: [], engine: { ...W, models: { providers: [], roles: [] } }, ...engineeringParts(A) };
+const D = { ...A, catalogue: C, circuits: {}, estate: [], engine: { ...W, models: { providers: [], roles: [] }, ...SEJ }, ...engineeringParts(A) };
 const bad = /undefined|NaN|\[object |>null</;
 
 test('the host row draws each part read, and nothing undefined', () => {

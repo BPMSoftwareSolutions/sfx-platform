@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
-import { A, contracts } from './js/data.js';
+import { A, SEJ, contracts } from './js/data.js';
 import { W } from '../workbench/js/data.js';
 import { problems } from '../contract-check.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
@@ -225,7 +225,7 @@ test('a preflight\'s and a commit\'s answers are folded in as they say: what wou
 });
 
 /** The page's D with these answers: the platform's documents, nothing of the design's engineering. @param {Record<string, any>} answers */
-const pageD = (answers) => ({ ...A, catalogue: { ...design.catalogue }, circuits: {}, estate: [...estateIds], engine: { ...design.engine, kinds: W.kinds, look: W.look, surface: W.surface, checks: W.checks }, needed: [], declarations: estateIds.size, ...engineeringParts(A, answers) });
+const pageD = (answers) => ({ ...A, catalogue: { ...design.catalogue }, circuits: {}, estate: [...estateIds], engine: { ...design.engine, kinds: W.kinds, look: W.look, surface: W.surface, checks: W.checks, ...SEJ }, needed: [], declarations: estateIds.size, ...engineeringParts(A, answers) });
 
 test('nothing read yet: the Engineering row and every area say what they are reading; nothing undefined', () => {
   const D = pageD({});
@@ -553,7 +553,10 @@ test('Author it admits the make\'s authoring command with its declaration whole 
       const v = q.request[f.name], typed = f.type === 'object' ? !!v && typeof v === 'object' && !Array.isArray(v) : typeof v === f.type;
       assert(typed || (!f.required && v === null), `${f.name} is not a ${f.type}`);
     }
-    assert.deepEqual(q.request.declaration, m.declaration, 'the declaration is not sent whole');
+    // Whole as the live command takes it: where the page keeps its SEJ (declaration.sej, a reference to data/sej) is the page's own, never sent.
+    const { sej: _kept, ...whole } = m.declaration;
+    assert.deepEqual(q.request.declaration, whole, 'the declaration is not sent whole');
+    assert(!('sej' in q.request.declaration), 'where the page keeps its SEJ is sent');
     const adm = admissionOf(A, q);
     assert.equal(adm.subject, q.command);
     assert.deepEqual(adm.input, q.request, 'the request is not whole at the input\'s root');

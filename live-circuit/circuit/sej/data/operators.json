@@ -1,0 +1,1055 @@
+{
+  "$schema": "contracts/operators.schema.json",
+  "about": "The operators the runtime kernels' SEJ evaluator takes and the evaluator itself, read from the SDA repository at the commit `read` names (the circuit maintenance design's data/kernel.json sej, at the revision the adoption commit names). An expression is compiled against these; sej/js/sej.js answers as the evaluator does.",
+  "read": {
+    "repository": "scenario-driven-architecture",
+    "commit": "d7727c36",
+    "by": "the circuit maintenance design, adopted at sfx-website 8befee1d"
+  },
+  "sej": {
+    "operators": [
+      {
+        "op": "literal",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "value"
+          ]
+        }
+      },
+      {
+        "op": "bind-path",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "from",
+            "path"
+          ]
+        }
+      },
+      {
+        "op": "path",
+        "pure": true,
+        "shape": {
+          "required": [
+            "path"
+          ],
+          "optional": [
+            "from"
+          ],
+          "strings": [
+            "path",
+            "from"
+          ]
+        },
+        "reads": {
+          "expressions": [],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "from",
+            "path"
+          ]
+        }
+      },
+      {
+        "op": "object",
+        "pure": true,
+        "shape": {
+          "required": [
+            "fields"
+          ],
+          "maps": [
+            "fields"
+          ]
+        },
+        "reads": {
+          "expressions": [],
+          "lists": [],
+          "maps": [
+            "fields"
+          ],
+          "raw": []
+        }
+      },
+      {
+        "op": "array",
+        "pure": true,
+        "shape": {
+          "required": [
+            "items"
+          ],
+          "lists": [
+            "items"
+          ]
+        },
+        "reads": {
+          "expressions": [],
+          "lists": [
+            "items"
+          ],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "object-values",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "merge",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [],
+          "lists": [
+            "values"
+          ],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "map",
+        "pure": true,
+        "shape": {
+          "required": [
+            "from",
+            "as",
+            "value"
+          ],
+          "strings": [
+            "as"
+          ],
+          "expressions": [
+            "from",
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "from",
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "as"
+          ]
+        }
+      },
+      {
+        "op": "flat-map",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "from",
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "as"
+          ]
+        }
+      },
+      {
+        "op": "filter",
+        "pure": true,
+        "shape": {
+          "required": [
+            "from",
+            "as",
+            "where"
+          ],
+          "strings": [
+            "as"
+          ],
+          "expressions": [
+            "from",
+            "where"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "from",
+            "where"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "as"
+          ]
+        }
+      },
+      {
+        "op": "find",
+        "pure": true,
+        "shape": {
+          "required": [
+            "from",
+            "as",
+            "where"
+          ],
+          "strings": [
+            "as"
+          ],
+          "expressions": [
+            "from",
+            "where"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "from",
+            "where"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "as"
+          ]
+        }
+      },
+      {
+        "op": "some",
+        "pure": true,
+        "shape": {
+          "required": [
+            "from",
+            "as",
+            "where"
+          ],
+          "strings": [
+            "as"
+          ],
+          "expressions": [
+            "from",
+            "where"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "from",
+            "where"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "as"
+          ]
+        }
+      },
+      {
+        "op": "every",
+        "pure": true,
+        "shape": {
+          "required": [
+            "from",
+            "as",
+            "where"
+          ],
+          "strings": [
+            "as"
+          ],
+          "expressions": [
+            "from",
+            "where"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "from",
+            "where"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "as"
+          ]
+        }
+      },
+      {
+        "op": "includes",
+        "pure": true,
+        "shape": {
+          "required": [
+            "in",
+            "value"
+          ],
+          "expressions": [
+            "in",
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "in",
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "intersects",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "right",
+            "left"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "equals",
+        "pure": true,
+        "shape": {
+          "required": [
+            "left",
+            "right"
+          ],
+          "expressions": [
+            "left",
+            "right"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "left",
+            "right"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "length",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "greater-than",
+        "pure": true,
+        "shape": {
+          "required": [
+            "left",
+            "right"
+          ],
+          "expressions": [
+            "left",
+            "right"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "left",
+            "right"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "add",
+        "pure": true,
+        "shape": {
+          "required": [
+            "left",
+            "right"
+          ],
+          "expressions": [
+            "left",
+            "right"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "left",
+            "right"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "subtract",
+        "pure": true,
+        "shape": {
+          "required": [
+            "left",
+            "right"
+          ],
+          "expressions": [
+            "left",
+            "right"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "left",
+            "right"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "multiply",
+        "pure": true,
+        "shape": {
+          "required": [
+            "left",
+            "right"
+          ],
+          "expressions": [
+            "left",
+            "right"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "left",
+            "right"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "divide",
+        "pure": true,
+        "shape": {
+          "required": [
+            "left",
+            "right"
+          ],
+          "expressions": [
+            "left",
+            "right"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "left",
+            "right"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "modulo",
+        "pure": true,
+        "shape": {
+          "required": [
+            "left",
+            "right"
+          ],
+          "expressions": [
+            "left",
+            "right"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "left",
+            "right"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "if",
+        "pure": true,
+        "shape": {
+          "required": [
+            "when",
+            "then",
+            "else"
+          ],
+          "expressions": [
+            "when",
+            "then",
+            "else"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "when",
+            "then",
+            "else"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "unique",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "join",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ],
+          "optional": [
+            "separator"
+          ],
+          "strings": [
+            "separator"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "separator"
+          ]
+        }
+      },
+      {
+        "op": "format",
+        "pure": true,
+        "shape": {
+          "required": [
+            "template",
+            "values"
+          ],
+          "strings": [
+            "template"
+          ],
+          "maps": [
+            "values"
+          ]
+        },
+        "reads": {
+          "expressions": [],
+          "lists": [],
+          "maps": [
+            "values"
+          ],
+          "raw": [
+            "template"
+          ]
+        }
+      },
+      {
+        "op": "trim",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "lower-case",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "escape-html",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "sha256",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "base64-decode-utf8",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "json-stringify",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "canonicalize",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "directed-graph-closure",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "parse-json",
+        "pure": false,
+        "shape": null,
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "try-parse-json",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ],
+          "optional": [
+            "stripBom"
+          ],
+          "booleans": [
+            "stripBom"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "stripBom"
+          ]
+        }
+      },
+      {
+        "op": "let",
+        "pure": true,
+        "shape": {
+          "required": [
+            "bindings",
+            "value"
+          ],
+          "maps": [
+            "bindings"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [
+            "bindings"
+          ],
+          "raw": []
+        }
+      },
+      {
+        "op": "structural-equals",
+        "pure": true,
+        "shape": {
+          "required": [
+            "left",
+            "right"
+          ],
+          "expressions": [
+            "left",
+            "right"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "left",
+            "right"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "lookup",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value",
+            "path"
+          ],
+          "expressions": [
+            "value",
+            "path"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value",
+            "path"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "call",
+        "pure": true,
+        "shape": {
+          "required": [
+            "target",
+            "value"
+          ],
+          "strings": [
+            "target"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "target"
+          ]
+        }
+      },
+      {
+        "op": "refuse",
+        "pure": true,
+        "shape": {
+          "required": [
+            "code"
+          ],
+          "strings": [
+            "code"
+          ]
+        },
+        "reads": {
+          "expressions": [],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "code"
+          ]
+        }
+      },
+      {
+        "op": "matches",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value",
+            "pattern"
+          ],
+          "strings": [
+            "pattern"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "pattern"
+          ]
+        }
+      },
+      {
+        "op": "type",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "object-entries",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "object-from-entries",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "json-canonical",
+        "pure": true,
+        "shape": {
+          "required": [
+            "value"
+          ],
+          "expressions": [
+            "value"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "value"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": []
+        }
+      },
+      {
+        "op": "document-select",
+        "pure": true,
+        "shape": {
+          "required": [
+            "document",
+            "selections"
+          ],
+          "optional": [
+            "stripBom"
+          ],
+          "strings": [
+            "document"
+          ],
+          "booleans": [
+            "stripBom"
+          ],
+          "expressions": [
+            "selections"
+          ]
+        },
+        "reads": {
+          "expressions": [
+            "selections"
+          ],
+          "lists": [],
+          "maps": [],
+          "raw": [
+            "document",
+            "stripBom"
+          ]
+        }
+      }
+    ],
+    "members": [
+      "from",
+      "path",
+      "value",
+      "values",
+      "fields",
+      "items",
+      "as",
+      "where",
+      "in",
+      "left",
+      "right",
+      "when",
+      "then",
+      "else",
+      "separator",
+      "template",
+      "bindings",
+      "target",
+      "code",
+      "pattern",
+      "stripBom",
+      "document",
+      "selections"
+    ],
+    "limits": {
+      "steps": 200000,
+      "depth": 64,
+      "nodes": 20000,
+      "stringLength": 262144,
+      "documentBytes": 16777216
+    },
+    "collectionCap": 10000,
+    "evaluator": {
+      "file": "languages/typescript/runtimes/node/semantic-transformation-evaluator.mjs",
+      "digest": "sha256:2c960d0cc70862e818f0185ad7bd1fbbebf21a47b1a24ae1db1b6849a7fd9348"
+    }
+  }
+}

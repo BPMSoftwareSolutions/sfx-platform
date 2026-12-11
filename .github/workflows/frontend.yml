@@ -12,6 +12,7 @@ on:
       - 'live-circuit/circuit/workbench/**'
       - 'live-circuit/circuit/api-catalogue/**'
       - 'live-circuit/circuit/sql/**'
+      - 'live-circuit/circuit/sej/**'
       - 'live-circuit/circuit/agent/**'
       - 'live-circuit/circuit/run-analysis/**'
       - 'live-circuit/circuit/shell/**'

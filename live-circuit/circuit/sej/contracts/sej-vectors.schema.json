@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-vectors.json",
+  "title": "The vectors the platform's SEJ evaluator is held to the kernels' with",
+  "description": "data/sej-vectors.json: one input every vector is evaluated against (as input), and the vectors, each an id and an expression. sej/sej.test.mjs requires sej/js/sej.js and the kernels' evaluator to answer each the same, value or refusal code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "input",
+    "vectors"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/sej-vectors.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "input": {},
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "expression"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "expression": {
+            "type": "object",
+            "required": [
+              "op"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

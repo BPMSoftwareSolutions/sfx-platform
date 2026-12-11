@@ -8,6 +8,7 @@
 // carries the whole SHA-256, so a digest the object is installed at now is given whole, and any other is the sixteen padded with zeros
 // (a digest no object holds, as the design's sixteen are).
 import { neededOf } from './js/model.js';
+import { SEJ } from './js/data.js';
 import { engineeringParts, objectLoaded, pricesOf, pricesPathOf, routeOf, runByOf } from './js/engineering-of.js';
 
 /** @param {any} A the API catalogue's documents @param {any} design the design's bundle */
@@ -77,11 +78,22 @@ export function designD(A, W, design) {
   const { engineering: _e, infra: _i, sources: _s, runBy: _r, workbench: _w, needed: _n, platform: _p, scale: _c, art: _a, ...rest } = design;
   return {
     ...rest, kinds: A.kinds, checks: A.checks, surface: A.surface, look: A.look, commands: A.commands, scale: A.scale, art: A.art,
-    engine: { ...design.engine, kinds: W.kinds, look: W.look, surface: W.surface, checks: W.checks },
+    // The SEJ engine's own documents (sej/data), not the bundle's copy.
+    engine: { ...design.engine, kinds: W.kinds, look: W.look, surface: W.surface, checks: W.checks, ...SEJ },
     ...engineeringParts(A, answers, { sources, runBy }),
     // The platform's own consumers and the profiles code is drawn in; Google's prices as the estimate reads them once it is served.
-    consumers: A.consumers, languages: A.languages,
+    consumers: A.consumers, languages: A.languages, flow: A.flow, operators: A.operators,
     prices: pricesOf(A, answers[pricesPathOf(A, answers[routeOf(A, 'read-gcp-platform')].body)]),
     needed: neededOf(A),
   };
+}
+
+/** The D the design's scenes replay on (scenes.test.mjs, sej.test.mjs): designD with the platform's own documents, but for two historical beats
+ *  that execute proposed table scripts, whose original inputs the replay keeps (live Consumers follows retained command evidence for both
+ *  stores: consumer.test.mjs). @param {any} A @param {any} W @param {any} design */
+export function sceneD(A, W, design) {
+  const agent = A.consumers['coding-agent'];
+  const makes = agent.makes.map((/** @type {any} */ m) => ['conversation-store', 'project-store'].includes(m.id)
+    ? design.consumers['coding-agent'].makes.find((/** @type {any} */ old) => old.id === m.id) : m);
+  return designD({ ...A, consumers: { ...A.consumers, 'coding-agent': { ...agent, makes } } }, W, design);
 }

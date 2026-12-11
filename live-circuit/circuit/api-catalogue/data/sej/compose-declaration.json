@@ -1,0 +1,662 @@
+{
+  "$schema": "../sej/contracts/sej-source.schema.json",
+  "id": "compose-declaration",
+  "given": [
+    {
+      "name": "source",
+      "type": "object",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "given",
+          "steps",
+          "outcomes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "given": {
+            "type": "array"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1
+          },
+          "outcomes": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "compile",
+      "provider": "sda-semantic-execution-graph-compilation-port.v1",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "source": {
+            "op": "path",
+            "path": "source"
+          }
+        }
+      }
+    },
+    {
+      "name": "operators",
+      "expression": {
+        "op": "every",
+        "from": {
+          "op": "path",
+          "path": "compile.operators"
+        },
+        "as": "o",
+        "where": {
+          "op": "includes",
+          "in": {
+            "op": "literal",
+            "value": [
+              "literal",
+              "bind-path",
+              "path",
+              "object",
+              "array",
+              "object-values",
+              "merge",
+              "map",
+              "flat-map",
+              "filter",
+              "find",
+              "some",
+              "every",
+              "includes",
+              "intersects",
+              "equals",
+              "length",
+              "greater-than",
+              "add",
+              "subtract",
+              "multiply",
+              "divide",
+              "modulo",
+              "if",
+              "unique",
+              "join",
+              "format",
+              "trim",
+              "lower-case",
+              "escape-html",
+              "sha256",
+              "base64-decode-utf8",
+              "json-stringify",
+              "canonicalize",
+              "directed-graph-closure",
+              "parse-json",
+              "try-parse-json",
+              "let",
+              "structural-equals",
+              "lookup",
+              "call",
+              "refuse",
+              "matches",
+              "type",
+              "object-entries",
+              "object-from-entries",
+              "json-canonical",
+              "document-select"
+            ]
+          },
+          "value": {
+            "op": "path",
+            "from": "o",
+            "path": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "complete",
+      "expression": {
+        "op": "every",
+        "from": {
+          "op": "path",
+          "path": "source.outcomes"
+        },
+        "as": "o",
+        "where": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "from": "o",
+              "path": "when"
+            }
+          },
+          "right": {
+            "op": "literal",
+            "value": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "compose",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "id": {
+            "op": "path",
+            "path": "source.id"
+          },
+          "revision": {
+            "op": "path",
+            "path": "source.revision"
+          },
+          "given": {
+            "op": "path",
+            "path": "source.given"
+          },
+          "steps": {
+            "op": "path",
+            "path": "source.steps"
+          },
+          "outcomes": {
+            "op": "path",
+            "path": "source.outcomes"
+          },
+          "graph": {
+            "op": "path",
+            "path": "compile.graph"
+          }
+        }
+      }
+    },
+    {
+      "name": "digest",
+      "expression": {
+        "op": "format",
+        "template": "sha256:{d}",
+        "values": {
+          "d": {
+            "op": "sha256",
+            "value": {
+              "op": "json-canonical",
+              "value": {
+                "op": "path",
+                "path": "compose"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "document": {
+            "op": "path",
+            "path": "compose"
+          },
+          "composed": {
+            "op": "literal",
+            "value": true
+          },
+          "digest": {
+            "op": "path",
+            "path": "digest"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "NOT_COMPILED",
+      "classification": "failure",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "operators"
+        },
+        "then": {
+          "op": "literal",
+          "value": false
+        },
+        "else": {
+          "op": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "INCOMPLETE",
+      "classification": "failure",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "operators"
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "complete"
+          },
+          "then": {
+            "op": "literal",
+            "value": false
+          },
+          "else": {
+            "op": "literal",
+            "value": true
+          }
+        },
+        "else": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "COMPOSED",
+      "classification": "success",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "operators"
+        },
+        "then": {
+          "op": "path",
+          "path": "complete"
+        },
+        "else": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "label": "circuit-maintenance/sej#declaration",
+      "given": {
+        "source": {
+          "id": "assess-capital-intensity",
+          "revision": 2,
+          "given": [
+            {
+              "name": "ticker",
+              "schema": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z.]{0,9}$"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "name": "read-statements",
+              "provider": "read-yahoo-financial-statements",
+              "request": {
+                "op": "object",
+                "fields": {
+                  "ticker": {
+                    "op": "path",
+                    "path": "ticker"
+                  }
+                }
+              }
+            },
+            {
+              "name": "work-share",
+              "expression": {
+                "op": "let",
+                "bindings": {
+                  "cfo": {
+                    "op": "path",
+                    "path": "read-statements.cashFlow.operatingCashFlow.0"
+                  },
+                  "capex": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "read-statements.cashFlow.capitalExpenditure.0"
+                    }
+                  }
+                },
+                "value": {
+                  "op": "divide",
+                  "left": {
+                    "op": "multiply",
+                    "left": {
+                      "op": "path",
+                      "from": "capex",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 10000
+                    }
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "cfo",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "CAPITAL_LIGHT",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "literal",
+                  "value": 4000
+                },
+                "right": {
+                  "op": "path",
+                  "path": "work-share"
+                }
+              }
+            },
+            {
+              "id": "CAPITAL_HEAVY",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "path",
+                  "path": "work-share"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 3999
+                }
+              }
+            }
+          ]
+        }
+      },
+      "answers": {
+        "compile": {
+          "operators": [
+            "object",
+            "path",
+            "let",
+            "subtract",
+            "literal",
+            "divide",
+            "multiply",
+            "greater-than"
+          ],
+          "graph": {
+            "steps": 2,
+            "outcomes": 2
+          }
+        }
+      }
+    },
+    {
+      "label": "circuit-maintenance/sej#gap",
+      "given": {
+        "source": {
+          "id": "assess-capital-intensity",
+          "revision": 2,
+          "given": [
+            {
+              "name": "ticker",
+              "schema": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z.]{0,9}$"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "name": "read-statements",
+              "provider": "read-yahoo-financial-statements",
+              "request": {
+                "op": "object",
+                "fields": {
+                  "ticker": {
+                    "op": "path",
+                    "path": "ticker"
+                  }
+                }
+              }
+            },
+            {
+              "name": "work-share",
+              "expression": {
+                "op": "let",
+                "bindings": {
+                  "cfo": {
+                    "op": "path",
+                    "path": "read-statements.cashFlow.operatingCashFlow.0"
+                  },
+                  "capex": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "read-statements.cashFlow.capitalExpenditure.0"
+                    }
+                  }
+                },
+                "value": {
+                  "op": "divide",
+                  "left": {
+                    "op": "multiply",
+                    "left": {
+                      "op": "path",
+                      "from": "capex",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 10000
+                    }
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "cfo",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "CAPITAL_LIGHT",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "literal",
+                  "value": 4000
+                },
+                "right": {
+                  "op": "path",
+                  "path": "work-share"
+                }
+              }
+            },
+            {
+              "id": "CAPITAL_HEAVY"
+            }
+          ]
+        }
+      },
+      "answers": {
+        "compile": {
+          "operators": [
+            "object",
+            "path",
+            "let",
+            "subtract",
+            "literal",
+            "divide",
+            "multiply",
+            "greater-than"
+          ],
+          "graph": {
+            "steps": 2,
+            "outcomes": 2
+          }
+        }
+      }
+    },
+    {
+      "label": "circuit-maintenance/sej#declaration",
+      "given": {
+        "source": {
+          "id": "assess-capital-intensity",
+          "revision": 2,
+          "given": [
+            {
+              "name": "ticker",
+              "schema": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z.]{0,9}$"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "name": "read-statements",
+              "provider": "read-yahoo-financial-statements",
+              "request": {
+                "op": "object",
+                "fields": {
+                  "ticker": {
+                    "op": "path",
+                    "path": "ticker"
+                  }
+                }
+              }
+            },
+            {
+              "name": "work-share",
+              "expression": {
+                "op": "round",
+                "value": {
+                  "op": "let",
+                  "bindings": {
+                    "cfo": {
+                      "op": "path",
+                      "path": "read-statements.cashFlow.operatingCashFlow.0"
+                    },
+                    "capex": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "read-statements.cashFlow.capitalExpenditure.0"
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "divide",
+                    "left": {
+                      "op": "multiply",
+                      "left": {
+                        "op": "path",
+                        "from": "capex",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 10000
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "from": "cfo",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "CAPITAL_LIGHT",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "literal",
+                  "value": 4000
+                },
+                "right": {
+                  "op": "path",
+                  "path": "work-share"
+                }
+              }
+            },
+            {
+              "id": "CAPITAL_HEAVY",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "path",
+                  "path": "work-share"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 3999
+                }
+              }
+            }
+          ]
+        }
+      },
+      "answers": {
+        "compile": {
+          "operators": [
+            "object",
+            "path",
+            "round",
+            "let",
+            "subtract",
+            "literal",
+            "divide",
+            "multiply",
+            "greater-than"
+          ],
+          "graph": {
+            "steps": 2,
+            "outcomes": 2
+          }
+        }
+      }
+    }
+  ]
+}

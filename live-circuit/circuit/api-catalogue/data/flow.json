@@ -1,0 +1,98 @@
+{
+  "$schema": "contracts/flow.schema.json",
+  "about": "The flow of authoring a capability behind a command, as data the editor engine reads: its tabs in the order a person goes through them and the panels each shows, what a person types or pastes for each expression, what Resolve does with it, how a part the last expression created is lit, and what must hold before Stage. The words are surface.json's; the engine in api-catalogue/js/declare.js and declare-draw.js names no tab, panel order or requirement of its own.",
+  "tabs": [
+    {
+      "id": "contract",
+      "panels": [
+        "note-contract",
+        "field-id",
+        "intent",
+        "given",
+        "then",
+        "circuit"
+      ]
+    },
+    {
+      "id": "write",
+      "panels": [
+        "note-write",
+        "providers",
+        "field-expression",
+        "resolve",
+        "said",
+        "resolved",
+        "languages",
+        "fixture-pick",
+        "circuit"
+      ]
+    },
+    {
+      "id": "fixtures",
+      "panels": [
+        "fixtures"
+      ]
+    },
+    {
+      "id": "checks",
+      "panels": [
+        "checks"
+      ]
+    },
+    {
+      "id": "bind",
+      "panels": [
+        "note-bind",
+        "digest",
+        "fractal"
+      ]
+    }
+  ],
+  "writings": [
+    {
+      "from": "steps",
+      "as": "step"
+    },
+    {
+      "from": "outcomes",
+      "as": "outcome"
+    }
+  ],
+  "written": {
+    "step": {
+      "name": "name",
+      "calls": "provider",
+      "expression": "expression"
+    },
+    "outcome": {
+      "outcome": "id",
+      "when": "when"
+    }
+  },
+  "expression": {
+    "field": "expr",
+    "language": "json",
+    "rows": 10,
+    "indent": 1,
+    "match": "canonical"
+  },
+  "builds": [
+    {
+      "type": "input:cap"
+    },
+    {
+      "paste": "input:expr"
+    },
+    {
+      "type": "input:expr"
+    }
+  ],
+  "lit": "lt-current",
+  "stage": [
+    "written",
+    "providers-staged",
+    "seen:checks",
+    "seen:bind",
+    "checks-hold"
+  ]
+}

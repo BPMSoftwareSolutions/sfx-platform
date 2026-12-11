@@ -1,0 +1,25 @@
+{
+  "$schema": "contracts/registry.schema.json",
+  "documents": [
+    {
+      "file": "data/sej.json",
+      "as": "sej"
+    },
+    {
+      "file": "data/operators.json",
+      "as": "operators"
+    },
+    {
+      "file": "data/sej-vectors.json",
+      "as": "vectors"
+    }
+  ],
+  "contracts": [
+    "contracts/operators.schema.json",
+    "contracts/registry.schema.json",
+    "contracts/sej-edit.schema.json",
+    "contracts/sej-source.schema.json",
+    "contracts/sej-vectors.schema.json",
+    "contracts/sej.schema.json"
+  ]
+}

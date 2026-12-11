@@ -18,6 +18,7 @@
     "contracts",
     "shared",
     "capabilities",
+    "declarations",
     "makes",
     "cases",
     "needs"
@@ -192,6 +193,13 @@
             "maxLength": 600
           }
         }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "description": "The capabilities the catalogue declares behind a command, each authored on these screens by the one flow: the declaration whole, its fixtures, the fixture its command is run on, and the edits that pin the command's circuit to it by digest. A command whose target is not declared holds where it calls it; once the declaration is active, it runs to a real outcome.",
+      "items": {
+        "$ref": "#/$defs/declaration"
       }
     },
     "makes": {
@@ -373,11 +381,21 @@
           "description": "Exact activation fixture for a behavior whose command uses a different wire shape from the scene.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["command", "input", "expected"],
+          "required": [
+            "command",
+            "input",
+            "expected"
+          ],
           "properties": {
-            "command": { "$ref": "#/$defs/id" },
-            "input": { "type": "object" },
-            "expected": { "type": "object" }
+            "command": {
+              "$ref": "#/$defs/id"
+            },
+            "input": {
+              "type": "object"
+            },
+            "expected": {
+              "type": "object"
+            }
           }
         },
         "from": {
@@ -422,14 +440,38 @@
               "$ref": "#/$defs/meets"
             },
             "declarationForm": {
-              "type": "object", "additionalProperties": false,
-              "required": ["meaning", "output", "telemetry", "ports"],
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "meaning",
+                "output",
+                "telemetry",
+                "ports"
+              ],
               "description": "A command admitted through POST /runs has no route, so no routeMeaning or routeInput.",
               "properties": {
-                "meaning": { "type": "string" }, "output": { "type": "string" },
-                "routeMeaning": { "type": "string" }, "telemetry": { "type": "string" },
-                "routeInput": { "type": "object" },
-                "ports": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+                "meaning": {
+                  "type": "string"
+                },
+                "output": {
+                  "type": "string"
+                },
+                "routeMeaning": {
+                  "type": "string"
+                },
+                "telemetry": {
+                  "type": "string"
+                },
+                "routeInput": {
+                  "type": "object"
+                },
+                "ports": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object"
+                  }
+                }
               }
             },
             "template": {
@@ -497,7 +539,14 @@
           ],
           "description": "Behavior implemented by the named declarations and checked against observed results.",
           "properties": {
-            "commands": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+            "commands": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
             "id": {
               "$ref": "#/$defs/id"
             },
@@ -634,11 +683,26 @@
             "declaration": {
               "type": "object",
               "required": [
-                "id"
+                "id",
+                "sej"
               ],
               "properties": {
                 "id": {
                   "$ref": "#/$defs/id"
+                },
+                "sej": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source"
+                  ],
+                  "description": "Where the declaration's SEJ is kept, once: its source (data/sej, sej/contracts/sej-source.schema.json), each step's expression with the provider it calls, what selects each outcome and the example it is previewed on. The declaration author-capability is handed is this one with its source in place of the reference.",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "pattern": "^data/sej/[a-z][a-z0-9-]*\\.json$"
+                    }
+                  }
                 }
               }
             }
@@ -672,6 +736,262 @@
           }
         }
       ]
+    },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "command",
+        "word",
+        "about",
+        "returns",
+        "declaration",
+        "fixtures"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "command": {
+          "$ref": "#/$defs/id",
+          "description": "The command (one of its makes) whose circuit calls this capability."
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "providerOf": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "declaration",
+            "step"
+          ],
+          "description": "Present when this capability is not the one the command calls but the provider of a call step of another declaration behind the same command: it is authored first, and that declaration binds it into the step's slot through its port (bindAsProvider). It has no run and no bind of its own.",
+          "properties": {
+            "declaration": {
+              "$ref": "#/$defs/id"
+            },
+            "step": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        "returns": {
+          "$ref": "#/$defs/id",
+          "description": "The step whose value is what the capability answers; the command's call carries it with the outcome the SEJ selected."
+        },
+        "declaration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "intent",
+            "given",
+            "then",
+            "sej"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "intent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "given": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contract"
+              ],
+              "description": "The given contract the capability is declared with; its fields (each name, type and schema) are its source's inputs.",
+              "properties": {
+                "contract": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contract",
+                "variants"
+              ],
+              "properties": {
+                "contract": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$"
+                },
+                "variants": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "classification",
+                      "about"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Z][A-Z_]*$"
+                      },
+                      "classification": {
+                        "enum": [
+                          "success",
+                          "failure"
+                        ]
+                      },
+                      "about": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "sej": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "providers"
+              ],
+              "description": "Where the capability's SEJ is kept: its source (sej/contracts/sej-source.schema.json), one file in data/sej holding its inputs, each step's expression with the provider it calls, what selects each outcome, and the examples every expression is previewed and its fixtures run on. Kept once, there; the declaration names it and says what kind of provider each call step binds.",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "pattern": "^data/sej/[a-z][a-z0-9-]*\\.json$",
+                  "description": "The source, relative to api-catalogue/, a document the registry lists as sej."
+                },
+                "providers": {
+                  "type": "object",
+                  "description": "Each call step, by name, and the kind of provider it binds: installed on the host (platform), an estate capability, or one the catalogue declares.",
+                  "additionalProperties": {
+                    "enum": [
+                      "platform",
+                      "estate",
+                      "catalogue"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fixtures": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The outcome each of its source's examples must end at, in the examples' order: an example is a fixture, its input and each call's answer kept in the source, its label the beat it comes from.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z_]*$"
+              }
+            }
+          }
+        },
+        "run": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "input",
+            "outcome",
+            "use"
+          ],
+          "description": "The fixture the command is run on, before the capability is declared and after: its input, the outcome its circuit ends at, and which of the capability's fixtures gives the call's answer.",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/from"
+            },
+            "input": {
+              "type": "object"
+            },
+            "outcome": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z_]*$"
+            },
+            "use": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "bind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "step",
+            "edits"
+          ],
+          "description": "How the command's circuit is pinned: the step that calls the capability, and the edits that put its digest into the request and the call's binding ({digest} is the declaration's).",
+          "properties": {
+            "step": {
+              "$ref": "#/$defs/id"
+            },
+            "edits": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "key",
+                  "field",
+                  "value"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "operation",
+                      "slot",
+                      "provider"
+                    ]
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$",
+      "maxLength": 120,
+      "description": "A beat of a design's scene: <design>/<scene>#<beat>, read where that design keeps its scenes."
     }
   }
 }

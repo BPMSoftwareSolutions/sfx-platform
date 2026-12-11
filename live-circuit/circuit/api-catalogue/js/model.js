@@ -11,6 +11,8 @@
 import { apply, clone, estateOf, fillAll, get, live, runOf, settle, stage } from '../../workbench/js/model.js';
 import { sha256 } from './sha256.js';
 import { documentOf as declarationOf, domainOf, invokedOf, storedText } from './declaration.js';
+import { circuitDocOfSej } from '../../sej/js/from-sej.js';
+import { commandRun, declOf, declsOf, digestOf, fixtureRun } from './declare.js';
 
 /** A digest's first eight hex characters, as the record names a catalogue. @param {string | null | undefined} d */
 export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);
@@ -24,7 +26,9 @@ export const routeKey = (r) => (r ? `${r.method} ${r.path}` : null);
 /** The state the screens start from: the catalogue as read, its active generation named by the pointer, nothing staged. @param {any} D */
 export function catalogueOf(D) {
   const E = { ...estateOf(D), roles: [] };
-  const gens = D.catalogue.generations.map((/** @type {any} */ g) => ({ ...g, foundations: [], mine: false, served: true, refused: null }));
+  // On the live catalogue a capability is declared once the estate's catalogue lists it; the scene replays start with none declared.
+  const listed = D.liveCatalogue ? declsOf(D).map((d) => d.id).filter((id) => (D.estate ?? []).includes(id)) : [];
+  const gens = D.catalogue.generations.map((/** @type {any} */ g) => ({ ...g, foundations: [], declared: g.state === 'active' ? listed : [], mine: false, served: true, refused: null }));
   const active = gens.find((/** @type {any} */ g) => g.state === 'active');
   return { E, gens, pointer: active?.id ?? null, snaps: {}, receipts: [] };
 }
@@ -85,8 +89,8 @@ export function listsOf(E, D) {
   // A list no published read carries is null: a test on it holds no finding (hits).
   const C = D.catalogue, boot = C.bootstrap;
   // The commands the backend must add (data/commands.json, each not served today), less any the estate already declares.
-  const needed = (D.needed ?? []).filter((/** @type {string} */ id) => !D.estate.includes(id));
-  const known = boot ? new Set([...D.estate, ...needed, ...boot.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]) : null;
+  const needed = (D.needed ?? []).filter((/** @type {string} */ id) => !D.estate.includes(id) && !(E.declared ?? []).includes(id));
+  const known = boot ? new Set([...D.estate, ...needed, ...(E.declared ?? []), ...boot.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]) : null;
   return {
     bootstrap: boot ? boot.map((/** @type {any} */ b) => b.id) : null,
     // The bootstrap's routes are a list only where every one was read (a capability read by its ID alone has them unread).
@@ -146,17 +150,21 @@ export function worstOf(found, id, D) {
 
 // ------------------------------------------------------------------ edits
 
-/** Apply edits (the circuit maintenance design's own) and stage what they change. @param {any} S @param {any[]} edits @param {any} D */
+/** Apply edits (the circuit maintenance design's own) and stage what they change: a command's by the catalogue's kinds, a part of its circuit by the engine's. @param {any} S @param {any[]} edits @param {any} D */
 export function edit(S, edits, D) {
   let E = S.E, changes = S.changes;
-  for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); }
+  for (const e of edits) { const r = apply(E, e, e.kind === 'command' ? D : D.engine); E = r.estate; changes = stage(changes, r.changes); }
   return { ...S, E, changes };
 }
 
 /** A new command from a template: its circuit, named by the digest of what it holds, and its record. @param {any} D @param {any} v the form: id, target, domain, method, path, callers, and the fixtures it comes with */
 export function newCommandOf(D, v) {
   const T = D.kinds.templates.find((/** @type {any} */ t) => t.id === v.template) ?? D.kinds.templates[0];
-  const c = fillAll(clone(T.circuit), { id: v.id, target: v.target });
+  // A template is the command's SEJ source, filled: only its {id} and {target}, an expression's own placeholders (a format's {h}) kept as
+  // written. Off the live catalogue its circuit is what sej/js/from-sej.js circuitDocOfSej resolves that source into; on it, the circuit the
+  // live publication sends (kinds.json templates circuit), which the kernels were proven on.
+  const source = T.source ? JSON.parse(JSON.stringify(T.source).replaceAll('{id}', v.id).replaceAll('{target}', v.target)) : null;
+  const c = v.authored || !source ? fillAll(clone(T.circuit), { id: v.id, target: v.target }) : circuitDocOfSej(source, { derives: D.engine.sej.derives, ...D.kinds.engine.drawn });
   if (v.authored?.ports) {
     const a = v.authored;
     c.authored = { routeInput: a.routeInput };
@@ -186,7 +194,7 @@ export function newCommandOf(D, v) {
     }
     c.operations[2].binding = JSON.stringify(answer);
   }
-  c.source = { ...c.source, definition: `sha256:${sha256(JSON.stringify({ ...c, source: null }))}` };
+  if (v.authored || !source) c.source = { ...c.source, definition: `sha256:${sha256(JSON.stringify({ ...c, source: null }))}` };
   const file = fillAll(D.kinds.document, { id: v.id, domain: v.domain });
   const record = {
     id: v.id, domain: v.domain, route: v.path ? { method: v.method, path: v.path } : null, callers: v.callers, meaning: c.words.intent, telemetry: null, timeout: null,
@@ -206,7 +214,7 @@ export function newCommandOf(D, v) {
     record.cli = true;
     record.timeout = record.route ? 90000 : null;
   }
-  return { circuit: c, record };
+  return { circuit: c, record, source };
 }
 
 /** Add a new command: its circuit into the estate the screens keep, its record into the catalogue, staged. @param {any} S @param {any} D @param {any} v */
@@ -240,16 +248,17 @@ export function publish(S, D) {
   // Only the retained design replay models separate additions.
   const carried = foundationsCarried(D), found = carried ? S.found : [];
   const foundations = [...follows.foundations, ...found.filter((/** @type {string} */ id) => !follows.foundations.includes(id))];
-  const manifest = { contractId: D.kinds.manifest, generation: n, follows: follows.digest, capabilities: commands.map((/** @type {any} */ c) => ({ capabilityId: c.id, documentDigest: c.document.digest })), foundations: foundations.map((id) => ({ id, digest: foundationDigestOf(foundationOf(D, id)) })) };
+  const declared = [...(follows.declared ?? []), ...(S.decl ?? []).filter((/** @type {string} */ id) => !(follows.declared ?? []).includes(id))];
+  const manifest = { contractId: D.kinds.manifest, generation: n, follows: follows.digest, capabilities: [...commands.map((/** @type {any} */ c) => ({ capabilityId: c.id, documentDigest: c.document.digest })), ...declared.map((/** @type {string} */ id) => ({ capabilityId: id, documentDigest: digestOf(/** @type {any} */ (declOf(D, id))) }))], foundations: foundations.map((id) => ({ id, digest: foundationDigestOf(foundationOf(D, id)) })) };
   const digest = `sha256:${sha256(JSON.stringify(manifest))}`;
   const ids = commands.map((/** @type {any} */ c) => c.id);
   const g = {
     id: genId(n, digest), generation: n, digest, follows: follows.digest, publish: null, read: null, activate: null, pointer: null, rolledBack: null, revision: D.catalogue.host?.revision ?? null,
     added: ids.filter((id) => !follows.commands.includes(id)), revised: [...changed].filter((id) => follows.commands.includes(id) && ids.includes(id)), retired: follows.commands.filter((/** @type {string} */ id) => !ids.includes(id)),
-    commands: ids, foundations, founded: foundations.filter((id) => !follows.foundations.includes(id)), change: null, note: null, withdrawn: null, state: 'candidate', mine: true, served: false, refused: null,
+    commands: ids, foundations, declared, declaredNew: declared.filter((/** @type {string} */ id) => !(follows.declared ?? []).includes(id)), founded: foundations.filter((id) => !follows.foundations.includes(id)), change: null, note: null, withdrawn: null, state: 'candidate', mine: true, served: false, refused: null,
   };
   const receipt = { kind: 'publish', gen: g.id, before: S.pointer, after: S.pointer, fixtures: [], code: null };
-  return { ...S, E: { ...E, commands }, changes: [], found: carried ? [] : S.found, gens: [...S.gens, g], snaps: { ...S.snaps, [g.id]: { commands, circuits: E.circuits, foundations } }, receipts: [...S.receipts, receipt], g };
+  return { ...S, E: { ...E, commands }, changes: [], found: carried ? [] : S.found, decl: [], gens: [...S.gens, g], snaps: { ...S.snaps, [g.id]: { commands, circuits: E.circuits, foundations, declared } }, receipts: [...S.receipts, receipt], g };
 }
 
 /**
@@ -261,7 +270,7 @@ export function publish(S, D) {
 export function verifyOf(S, D, id) {
   const g = genOf(S, id), snap = S.snaps[id];
   if (!snap) return { ok: true, kept: true, compiled: g.commands.length, refusals: [], fixtures: [] };
-  const E = { circuits: snap.circuits, commands: snap.commands, roles: [] };
+  const E = { circuits: snap.circuits, commands: snap.commands, roles: [], declared: snap.declared ?? [] };
   const L = listsOf(E, D);
   /** @type {Map<string, Set<string>>} */
   const by = new Map();
@@ -276,6 +285,15 @@ export function verifyOf(S, D, id) {
     const m = foundationOf(D, id), C = m ? Object.values(D.consumers).find((/** @type {any} */ c) => c.makes.includes(m)) : null;
     const kernels = C?.contracts[m.contract]?.kernels ? D.catalogue.host.kernels : [];
     (m?.fixtures ?? []).forEach((/** @type {any} */ f, /** @type {number} */ i) => fixtures.push({ cmd: id, i, expect: f.outcome, got: f.outcome, ok: true, kernels }));
+  }
+  // Each capability it declares is held to its fixtures on the kernels' evaluator, and the command it makes executable is run on its own fixture.
+  for (const did of snap.declared ?? []) {
+    const dec = declOf(D, did);
+    if (!dec) continue;
+    dec.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); fixtures.push({ cmd: did, i, expect: f.outcome, got: r.selected ?? 'none', ok: r.ok }); });
+    if (!dec.run) continue;
+    const run = commandRun(D, snap.circuits[dec.command], dec, true);
+    fixtures.push({ cmd: dec.command, i: snap.commands.find((/** @type {any} */ c) => c.id === dec.command)?.fixtures.length - 1, expect: dec.run.outcome, got: run.selected ?? 'none', ok: run.selected === dec.run.outcome && !run.holds });
   }
   const R = D.checks.lifecycle;
   const failed = fixtures.filter((x) => !x.ok);
@@ -297,11 +315,15 @@ export function activate(S, D, id) {
 /** The last receipt a generation's publication, activation or rollback answered. @param {any} S @param {string} id */
 export const receiptOf = (S, id) => [...S.receipts].reverse().find((/** @type {any} */ r) => r.gen === id) ?? null;
 
+/** Off the live catalogue a capability authored behind a command is staged and published with the generation; the live catalogue's publication
+ *  does not carry a capability's declaration. @param {any} D */
+export const declarationsCarried = (D) => !D.liveCatalogue;
+
 /** Only the retained design replay stages separate additions. Live changes are declarations.
  * @param {any} D */
 export const foundationsCarried = (D) => !D.liveCatalogue;
 /** @param {any} S @param {any} D */
-export const publishableOf = (S, D) => S.changes.length + (D.liveCatalogue ? 0 : S.found.length);
+export const publishableOf = (S, D) => S.changes.length + (D.liveCatalogue ? 0 : S.found.length + (S.decl?.length ?? 0));
 
 /** A foundation's digest, as a manifest names it: the SHA-256 of its addition. @param {any} m */
 export const foundationDigestOf = (m) => `sha256:${sha256(JSON.stringify(m?.addition ?? null))}`;

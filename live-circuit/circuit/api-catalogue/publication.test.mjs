@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
-import { A } from './js/data.js';
+import { A, SEJ } from './js/data.js';
 import { W } from '../workbench/js/data.js';
 import { initial, step, view } from './js/app.js';
 import { act, targetIn } from './js/scene.js';
@@ -27,7 +27,7 @@ function subset(n) {
 function page(n) {
   const active = activeRead(subset(n), null);
   return { ...A, liveCatalogue: true, active, catalogue: withActive(catalogueOf(A.catalogue, []), active),
-    circuits: active.circuits, estate: [], engine: W, ...engineeringParts(A) };
+    circuits: active.circuits, estate: [], engine: { ...W, ...SEJ }, ...engineeringParts(A) };
 }
 function add(S, D, form) {
   S = step(step(S, { edit: 'new' }, D), { form }, D);
@@ -253,7 +253,7 @@ const liveDoc = (/** @type {string} */ id) => live.documents.find((/** @type {an
 const ownDigest = (/** @type {any} */ g) => Buffer.from(sha256(JSON.stringify(g)), 'hex').toString('base64');
 function livePage() {
   const active = activeRead(live, null);
-  return { ...A, liveCatalogue: true, active, catalogue: withActive(catalogueOf(A.catalogue, []), active), circuits: active.circuits, estate: [], engine: W, ...engineeringParts(A) };
+  return { ...A, liveCatalogue: true, active, catalogue: withActive(catalogueOf(A.catalogue, []), active), circuits: active.circuits, estate: [], engine: { ...W, ...SEJ }, ...engineeringParts(A) };
 }
 test('every command of generation 39 is offered to revise, and its steps read back to its stored document exactly', () => {
   const D = livePage();

@@ -38,9 +38,11 @@
               "commands",
               "scale",
               "art",
-              "consumer"
+              "consumer",
+              "flow",
+              "sej"
             ],
-            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size; commands: every command the engineering areas call, read or name, resolved from the design (contracts/engineering.schema.json holds what each sends and answers). scale: Google Cloud's strategy for scale, its tiers, settings, rules, classes, stages and load model; art: every picture the data names, its file served under art/; consumer: one consumer of the catalogue, its use cases and needs and how each is made here (a registry lists one document for each, under data/consumers/)."
+            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size; commands: every command the engineering areas call, read or name, resolved from the design (contracts/engineering.schema.json holds what each sends and answers). scale: Google Cloud's strategy for scale, its tiers, settings, rules, classes, stages and load model; art: every picture the data names, its file served under art/; consumer: one consumer of the catalogue, its use cases and needs and how each is made here (a registry lists one document for each, under data/consumers/). flow: the authoring flow the declare editor reads (data/flow.json); sej: a capability's SEJ source, kept once (data/sej/<id>.json), held by the one SEJ engine's source contract (../sej/contracts/sej-source.schema.json)."
           }
         }
       }
@@ -51,7 +53,8 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^contracts/[a-z][a-z-]*.schema.json$"
+        "pattern": "^(\\.\\./sej/)?contracts/[a-z][a-z-]*.schema.json$",
+        "description": "A contract of the catalogue's own, or one of the one SEJ engine's (../sej/contracts/), which the engine's registry serves."
       }
     }
   }

@@ -61,7 +61,7 @@ import { morph } from '../../workbench/js/morph.js';
 import { paced, catalogueRead, circuitRead, eventsRead as everyEvent } from '../../workbench/js/reads.js';
 import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
-import { A } from './data.js';
+import { A, SEJ } from './data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission } from './catalogue-of.js';
 import { ACTIVE, activeRead, withActive, publicationOf, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
@@ -328,6 +328,8 @@ function kept(S) {
 
 const CAM = A.look.camera;
 const cam = { drawing: '', key: '', /** @type {any} */ box: null, follow: true, glide: 0 };
+/** What the lens last lit on a circuit an expression resolved into, so a part that comes into view does so once. */
+let litWas = '';
 const svgOf = () => /** @type {SVGSVGElement | null} */ (app.querySelector('.canvas > svg'));
 const canvasOf = () => /** @type {HTMLElement | null} */ (app.querySelector('.canvas'));
 
@@ -349,6 +351,11 @@ function render(o = {}) {
   }
   const ed = app.querySelector('.editor:not([data-inline])');
   if (ed && !editorWas) ed.scrollIntoView({ block: 'nearest' });
+  // What an expression just created is lit on the circuit it resolves into: when that changes, the part comes into view, so the person sees
+  // the circuit the expression made, not the emptied field it was pasted into.
+  const lit = [...app.querySelectorAll(`.below .${A.flow.lit}`)], litNow = lit.map((e) => e.getAttribute('data-t')).join(' ');
+  if (lit.length && litNow !== litWas) lit[0].scrollIntoView({ block: 'center' });
+  litWas = litNow;
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', surface.classList.contains('is-expanded'));
@@ -1215,7 +1222,7 @@ try {
   // The newest receipts first, so the pointer stands before the lineage behind it is read.
   receipts = await Promise.all(rows.slice(0, 4).map((/** @type {any} */ r) => receiptRead(r.runId)));
   const models = { $schema: 'contracts/models.schema.json', about: W.surface.page.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } };
-  D = { ...A, ...source, pendingRun: pendingOf(rows), liveCatalogue: true, circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
+  D = { ...A, ...source, pendingRun: pendingOf(rows), liveCatalogue: true, circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models, ...SEJ }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
   D.catalogue = catalogueNow();
   listed = estate ? D.estate : null;
   // The publisher's newest completed run, from the rows already read.

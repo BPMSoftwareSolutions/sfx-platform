@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/operators.json",
+  "title": "The operators the runtime kernels evaluate",
+  "description": "sej/data/operators.json: the SEJ the runtime kernels' evaluator takes (each operator, the members it reads and how, the limits it keeps) and the evaluator itself, by its file and digest, as the circuit maintenance design read them from the SDA repository. An expression may use only these operators; sej/sej/js/sej.js answers as that evaluator does, held by sej/sej.test.mjs on sej/data/sej-vectors.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "read",
+    "sej"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/operators.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "by"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "sej": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operators",
+        "members",
+        "limits",
+        "collectionCap",
+        "evaluator"
+      ],
+      "properties": {
+        "operators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "pure",
+              "shape",
+              "reads"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "pure": {
+                "type": "boolean"
+              },
+              "shape": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reads": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "expressions",
+                      "lists",
+                      "maps",
+                      "raw"
+                    ],
+                    "properties": {
+                      "expressions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "lists": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "maps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "raw": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The operator's members as the kernels' evaluator reads them: evaluated, mapped over, entries of, or read as written. Read from the evaluator's source."
+              }
+            }
+          }
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "collectionCap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evaluator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "digest"
+          ],
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "description": "The kernels' evaluator the design's own (sej/js/sej.js) is held to, by its file and digest."
+        }
+      }
+    }
+  }
+}

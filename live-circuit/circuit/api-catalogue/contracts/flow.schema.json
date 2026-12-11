@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/flow.json",
+  "title": "The authoring flow (api-catalogue/data/flow.json)",
+  "description": "The flow of authoring a capability behind a command, as data the editor engine reads: the tabs, in order, each with the panels it shows; the order a capability's expressions are written in and the form a person types or pastes for each; how Resolve matches it; the light a newly created part gets; and what must hold before Stage. The engine names none of them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "tabs",
+    "writings",
+    "written",
+    "expression",
+    "lit",
+    "stage"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/flow.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700
+    },
+    "tabs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "panels"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "panels": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "note-contract",
+                "field-id",
+                "intent",
+                "given",
+                "then",
+                "circuit",
+                "note-write",
+                "providers",
+                "field-expression",
+                "resolve",
+                "said",
+                "resolved",
+                "languages",
+                "fixture-pick",
+                "fixtures",
+                "checks",
+                "note-bind",
+                "digest",
+                "fractal"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "writings": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The order a capability is written in: the list of its declaration each expression comes from, and what each is called.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "as"
+        ],
+        "properties": {
+          "from": {
+            "enum": [
+              "steps",
+              "outcomes"
+            ]
+          },
+          "as": {
+            "enum": [
+              "step",
+              "outcome"
+            ]
+          }
+        }
+      }
+    },
+    "written": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "outcome"
+      ],
+      "description": "What a person types or pastes for one writing: each key it has, and the path in the declaration it is read from (a key whose path is absent is left out).",
+      "properties": {
+        "step": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "expression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "language",
+        "rows",
+        "indent",
+        "match"
+      ],
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "indent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "match": {
+          "const": "canonical"
+        }
+      }
+    },
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The actions that build or update a circuit by writing its SEJ (naming a capability creates it; each expression typed or pasted writes a step or an outcome): every beat of a scene that does one carries its edits (contracts/scene.schema.json sej), and api-catalogue/sej.test.mjs holds it. An action is its verb and its target.",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "lit": {
+      "type": "string",
+      "pattern": "^lt-[a-z]+$",
+      "description": "The circuit engine's light a part the last expression created gets."
+    },
+    "stage": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "written",
+          "providers-staged",
+          "seen:contract",
+          "seen:write",
+          "seen:fixtures",
+          "seen:checks",
+          "seen:bind",
+          "checks-hold"
+        ]
+      },
+      "description": "What must hold before Stage is enabled."
+    }
+  }
+}

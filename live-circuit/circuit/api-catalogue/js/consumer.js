@@ -11,7 +11,8 @@
  * here. Each need's status is read, never assumed: the active catalogue for a command or a foundation, the database's inventory for a store,
  * the estate's catalogue for an authored capability; where that read has not answered it is not read yet, and counts as not served. Off the
  * live catalogue (the scene replays) the design's simulation stands in for the authoring run. Nothing in this file names a consumer, a need or
- * a command: all of it is data.
+ * a command: all of it is data. A command that calls a capability the catalogue declares behind it (the consumer's declarations) has it
+ * authored here, expression first, by js/declare-draw.js, and drawn where it stands.
  */
 import { esc, cut, glyph } from '../../workbench/js/draw.js';
 import { chipBox } from '../../workbench/js/ontology.js';
@@ -26,6 +27,12 @@ import { objectOf } from './engineering.js';
 import { fill, sqlStep } from '../../sql/sql.js';
 import { sameValue } from './publication.js';
 import { sha256 } from './sha256.js';
+import { stripsOf } from './sej-view.js';
+import { declBehind, declNext, declOf, declStatus, declsBehind } from './declare.js';
+import { declareEditorOf, declareCommit, declareStep, runBlockOf } from './declare-draw.js';
+
+/** An authored make stands authored. @param {any} S @param {any} m */
+const a0 = (S, m) => !!S.authored[m.id];
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -172,6 +179,10 @@ export function consumerStep(T, c, D, S) {
   if (c.show) return { ...T, view: 'catalogue', sel: c.show, editor: null, panel: null, form: {} };
   const C = consumerOf(S, D);
   if (!C) return null;
+  // Authoring a capability behind a command (js/declare-draw.js): its editor's tabs, Resolve, the fixture previewed, Stage, and the run.
+  const dc = declareStep(T, c, D);
+  if (dc) return dc;
+  if (c.commit && S.editor?.declare) return declareCommit(T, D, S, makeOf(C, declOf(D, S.editor.declare)?.command ?? null)?.meets[0] ?? '');
   if (c.make) {
     const m = makeOf(C, c.make);
     if (D.liveCatalogue && m?.kind === 'foundation') return { ...T, sel: 'need:' + m.meets[0], editor: null, panel: null };
@@ -216,7 +227,7 @@ export function consumerStep(T, c, D, S) {
       // On the live catalogue the page admits it (page.js); here, in the scene replays, the authoring command runs its circuit as served and the
       // estate stores the declaration as given, under its digest.
       if (D.liveCatalogue) return T;
-      const r = tryOf(T, D, m.by), digest = `sha256:${sha256(JSON.stringify(m.declaration))}`;
+      const r = tryOf(T, D, m.by), digest = `sha256:${sha256(JSON.stringify(wholeOf(m)))}`;
       const run = sha256(`${m.by}|${digest}|${T.n}`).slice(0, 8);
       return { ...T, authored: { ...S.authored, [m.id]: { digest, outcome: r.outcome.id, by: m.by, run } }, editor: null, form: {}, sel, toast: fill(W.toasts.authored, { id: m.id, by: m.by, outcome: r.outcome.id, digest: short(digest) }) };
     }
@@ -374,7 +385,17 @@ export function consumerLensOf(S, D) {
     }
     if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: T.seen.sub, pop: n.seen.join('\n') }));
     if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
-    if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? (D.liveCatalogue ? W.editor.foundation.behavior : W.editor.foundation.addition) : W.editor.author.declaration)}</span>${codeOf(D.languages, m.kind === 'foundation' ? m.addition : m.declaration)}</div>`;
+    if (m.kind === 'authored' && a0(S, m)) extra += declarationSejOf(D, m);
+    // The capability a command calls that the catalogue declares behind it, and the providers of its steps, each where it stands; and the
+    // command run on its fixture once Run it is pressed (off the live catalogue: on it, nothing is simulated).
+    const dec = m.kind === 'command' ? declBehind(D, m.id) : null;
+    if (dec) {
+      const Wd = W.declare, ds = declStatus(S, dec.id), Sd = Wd.status[ds];
+      for (const p of declsBehind(D, m.id).filter((x) => x.providerOf)) { const Sp = Wd.status[declStatus(S, p.id)]; tiles.push(tile(`need-declared:${p.id}`, { word: Wd.providerTile, glyph: Sp.glyph, value: p.id, sub: Sp.word, tone: Sp.tone, pop: `${p.word}\n\n${Sp.about}` })); }
+      tiles.push(tile('need-declared', { word: Wd.tile, glyph: Sd.glyph, value: dec.id, sub: Sd.word, tone: Sd.tone, pop: `${dec.word}\n\n${Sd.about}` }));
+      if (S.ran?.id === dec.id && !D.liveCatalogue) extra += runBlockOf(S, D, dec);
+    }
+    if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? (D.liveCatalogue ? W.editor.foundation.behavior : W.editor.foundation.addition) : W.editor.author.declaration)}</span>${codeOf(D.languages, m.kind === 'foundation' ? m.addition : wholeOf(m))}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
     if (D.liveCatalogue && m.kind === 'foundation') {
       const F = W.editor.foundation, evidence = foundationEvidence(D, m);
@@ -397,6 +418,11 @@ export function consumerLensOf(S, D) {
     else if (m.kind === 'foundation' && st !== 'staged') { const g = [...S.gens].reverse().find((/** @type {any} */ x) => (x.foundations ?? []).includes(m.id)); if (g) acts.push(act(D, 'gen', { show: `gen:${g.id}` })); }
     else if (m.kind === 'foundation') acts.push(act(D, 'open', { panel: 'changes' }));
     else if (m.kind === 'sql') acts.push(act(D, 'open', { sql: m.db }));
+    if (dec) {
+      if (!D.liveCatalogue) acts.push(act(D, 'run', { run: dec.id }, { primary: declStatus(S, dec.id) === 'served' }));
+      const next = declNext(S, D, m.id);
+      if (next) acts.push(act(D, 'declare', { declare: next.id }, { primary: !!S.ran }));
+    }
     if (n.seen.length || used.length) acts.push(visit(D, C));
   } else {
     const F = consumerFacts(S, D, C), active = activeOf(S) ?? null;
@@ -422,6 +448,7 @@ const foot = (D, word, off) => `<div class="ed-foot">${btn('cancel', { cancel: t
 
 /** The editor open on a consumer's need: the New command editor filled from its make, with its fixtures; a foundation; or an authoring. @param {any} S @param {any} D @param {any} C */
 function consumerEditorOf(S, D, C) {
+  if (S.editor.declare) return declareEditorOf(S, D);
   const W = D.surface.consumer.editor, m = makeOf(C, S.editor.make);
   if (!m) return editorOf(S, D);
   if (m.kind === 'command') return editorOf(S, D, { html: `${fixturesOf(D, C, m, S)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p>`, off: !madeFixtures(D, m, S.form ?? {}) });
@@ -434,8 +461,13 @@ function consumerEditorOf(S, D, C) {
       + `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(F.simulated)}</p>${foot(D, F.ok, false)}</div>`;
   }
   const A = W.author;
-  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D.languages, m.declaration)}</div>${foot(D, A.ok, false)}</div>`;
+  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D.languages, wholeOf(m))}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
 }
+
+/** The declaration an authored make is, whole: its SEJ read from its source (data/sej), where it is kept once. @param {any} m */
+const wholeOf = (m) => ({ ...m.declaration, sej: m.source });
+/** What authoring it whole writes, by the one SEJ engine's strip: every expression, what it puts on the circuit, worked out on its example. @param {any} D @param {any} m */
+const declarationSejOf = (D, m) => `<div class="fld sej" data-sej>${stripsOf(D, {}, { [m.id]: m.source })}</div>`;
 
 // ------------------------------------------------------------------ popups
 
@@ -456,9 +488,10 @@ export function consumerPopupOf(S, D, t) {
 
 /**
  * What the page admits when Author it is pressed: the make's authoring command, with the declaration whole at the input's root and no expected
- * digest, as its template's request takes it. @param {any} m
+ * digest, as its template's request takes it: the live command's own form, without the reference to where its SEJ is kept here (the source
+ * is drawn beside it, never sent). @param {any} m
  */
-export const authorRequestOf = (m) => ({ command: m.by, request: { declaration: m.declaration, expectedDigest: null } });
+export const authorRequestOf = (m) => { const { sej: _kept, ...declaration } = m.declaration; return { command: m.by, request: { declaration, expectedDigest: null } }; };
 
 /**
  * What an authoring run answered, by the template its command was made from: ok on a success variant, with the digest the estate stored; else

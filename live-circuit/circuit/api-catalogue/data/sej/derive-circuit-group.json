@@ -1,0 +1,272 @@
+{
+  "$schema": "../sej/contracts/sej-source.schema.json",
+  "id": "derive-circuit-group",
+  "given": [
+    {
+      "name": "zip",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+\\.zip$"
+      }
+    },
+    {
+      "name": "profiles",
+      "type": "array",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "enum": [
+            "java",
+            "spring",
+            "javascript",
+            "python",
+            "csharp"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "read",
+      "provider": "ask-model",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "archive": {
+            "op": "path",
+            "path": "zip"
+          },
+          "profiles": {
+            "op": "path",
+            "path": "profiles"
+          },
+          "ask": {
+            "op": "literal",
+            "value": "Read every file by these profiles and answer each way in with what it reaches, and how many constructs were read by rule."
+          }
+        }
+      }
+    },
+    {
+      "name": "shared",
+      "expression": {
+        "op": "filter",
+        "from": {
+          "op": "path",
+          "path": "read.programs"
+        },
+        "as": "p",
+        "where": {
+          "op": "greater-than",
+          "left": {
+            "op": "length",
+            "value": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "read.ways"
+              },
+              "as": "w",
+              "where": {
+                "op": "includes",
+                "in": {
+                  "op": "path",
+                  "from": "w",
+                  "path": "reaches"
+                },
+                "value": {
+                  "op": "path",
+                  "from": "p",
+                  "path": ""
+                }
+              }
+            }
+          },
+          "right": {
+            "op": "literal",
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "groups",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "circuits": {
+            "op": "path",
+            "path": "read.programs"
+          },
+          "entries": {
+            "op": "map",
+            "from": {
+              "op": "path",
+              "path": "read.ways"
+            },
+            "as": "w",
+            "value": {
+              "op": "object",
+              "fields": {
+                "circuit": {
+                  "op": "path",
+                  "path": "id",
+                  "from": "w"
+                },
+                "binds": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "shared"
+                  },
+                  "as": "s",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "path",
+                      "path": "reaches",
+                      "from": "w"
+                    },
+                    "value": {
+                      "op": "path",
+                      "path": "",
+                      "from": "s"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "shared": {
+            "op": "path",
+            "path": "shared"
+          },
+          "byRule": {
+            "op": "path",
+            "path": "read.constructs.byRule"
+          },
+          "constructs": {
+            "op": "path",
+            "path": "read.constructs.total"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "GROUPED",
+      "classification": "success",
+      "when": {
+        "op": "greater-than",
+        "left": {
+          "op": "length",
+          "value": {
+            "op": "path",
+            "path": "groups.shared"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "SEPARATE",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "length",
+          "value": {
+            "op": "path",
+            "path": "groups.shared"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": 0
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "label": "coding-agent/repository#read",
+      "given": {
+        "zip": "warehouse-service.zip",
+        "profiles": [
+          "java",
+          "spring"
+        ]
+      },
+      "answers": {
+        "read": {
+          "files": 20,
+          "programs": [
+            "price-order-line",
+            "place-order",
+            "quote-order",
+            "reorder-nightly"
+          ],
+          "ways": [
+            {
+              "id": "place-order",
+              "reaches": [
+                "price-order-line"
+              ]
+            },
+            {
+              "id": "quote-order",
+              "reaches": [
+                "price-order-line"
+              ]
+            },
+            {
+              "id": "reorder-nightly",
+              "reaches": []
+            }
+          ],
+          "constructs": {
+            "total": 89,
+            "byRule": 87
+          }
+        }
+      }
+    },
+    {
+      "label": "coding-agent/repository#read",
+      "given": {
+        "zip": "warehouse-service.zip",
+        "profiles": [
+          "java"
+        ]
+      },
+      "answers": {
+        "read": {
+          "files": 20,
+          "programs": [
+            "price-order-line",
+            "place-order",
+            "quote-order",
+            "reorder-nightly"
+          ],
+          "ways": [
+            {
+              "id": "reorder-nightly",
+              "reaches": []
+            }
+          ],
+          "constructs": {
+            "total": 89,
+            "byRule": 87
+          }
+        }
+      }
+    }
+  ]
+}

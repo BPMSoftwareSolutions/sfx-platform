@@ -12,6 +12,9 @@ import { fill as words } from '../../sql/sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { artWord, picHtml, rowTile } from './art.js';
 import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, genOf, moveBlock, newCommandOf, publishableOf, receiptOf, routeKey, short, stateOf } from './model.js';
+import { programOfCircuit, sejOf, stripsOf, templateOf, trialOfCircuit } from './sej-view.js';
+import { declOf, digestOf } from './declare.js';
+import { componentSejOf } from './declare-draw.js';
 
 /** What a field that takes JSON is drawn with (the workbench's lens jsonIn), for this page's consumer screens too. */
 export { jsonIn };
@@ -100,7 +103,9 @@ export function lensOf(S, D) {
     for (const [k, v] of partRows(S, D, p.kind, p.key)) tiles.push(tile(`part:${k}`, { word: k, glyph: 'info', value: v, pop: v }));
     acts.push(act(D, 'back'));
     if (commandOf(S.E, S.cap)) acts.push(act(D, 'try'));
-    if (S.run?.cap === S.cap) extra = runOf(S, D);
+    // A component of the circuit opens its SEJ, in colour, read from the circuit itself.
+    if (p.kind === 'operation' || p.kind === 'variant') extra = componentSejOf(S, D, p.kind, p.key);
+    if (S.run?.cap === S.cap) extra += runOf(S, D);
   } else if (kind === 'gen' && genOf(S, key)) {
     const g = genOf(S, key), st = stateOf(S, g), w = K.states[st];
     const v = g.verified ?? g.refused ?? null, rc = receiptOf(S, g.id), active = activeOf(S);
@@ -115,6 +120,7 @@ export function lensOf(S, D) {
     tiles.push(tile('g-follows', { ...T.follows, value: prev ? prev.id : short(g.follows), pop: g.follows ?? '', go: prev ? { sel: `gen:${prev.id}` } : undefined }));
     tiles.push(tile('g-runs', g.mine ? { ...T.runs, value: T.runs.mine, pop: T.runs.minePop } : { ...T.runs, pop: fill(T.runs.pop, g) }));
     if (g.foundations?.length) { const Wg = D.surface.consumer.generation; tiles.push(tile('g-found', { word: Wg.word, glyph: Wg.glyph, value: words(Wg.value, { n: g.foundations.length }), sub: (g.founded ?? []).length ? `+ ${g.founded.length}` : undefined, tone: 'ok', pop: g.foundations.map((/** @type {string} */ id) => `${(g.founded ?? []).includes(id) ? '+ ' : ''}${foundationOf(D, id)?.word ?? id}`).join('\n') })); }
+    if (g.declared?.length) { const Wg = D.surface.consumer.declare.generation; tiles.push(tile('g-declared', { word: Wg.word, glyph: Wg.glyph, value: words(Wg.value, { n: g.declared.length }), sub: (g.declaredNew ?? []).length ? `+ ${g.declaredNew.length}` : undefined, tone: 'ok', pop: g.declared.map((/** @type {string} */ id) => `${(g.declaredNew ?? []).includes(id) ? '+ ' : ''}${id}`).join('\n') })); }
     if (g.rolledBack) tiles.push(tile('g-back', { ...T.rolledBack, value: fill(T.rolledBack.value, g.rolledBack), sub: fill(T.rolledBack.sub, g.rolledBack), tone: 'warn', go: { sel: `gen:${g.rolledBack.to}` } }));
     if (g.note) tiles.push(tile('g-note', { ...T.note, value: g.note }));
     if (st === 'withdrawn' && C.incident?.generation === g.digest) tiles.push(tile('g-incident', { ...T.incident, value: fill(T.incident.value, C.incident), sub: fill(T.incident.sub, C.incident), tone: 'danger', pop: `${C.incident.finding}\n${C.incident.provider}.${C.incident.field} = ${C.incident.value}\nrollback ${C.incident.rollback}` }));
@@ -300,6 +306,10 @@ export function editorOf(S, D, more = { html: '', off: false }) {
     else body.push(`<div class="fld"><span>${esc(W.fixture.outcome)}</span>${choices(S, 'outcome', (circ?.then?.variants ?? []).map((/** @type {any} */ v) => ({ value: v.id, word: v.id, glyph: D.engine.kinds.outcomes[v.classification] })))}</div>`);
     const need = (circ?.given?.fields ?? []).filter((/** @type {any} */ x) => x.required).map((/** @type {any} */ x) => x.name);
     const o = objectIn(f.input);
+    // Off the live catalogue the circuit's SEJ is worked out on the fixture typed, its call answered as its template's trial says; the live
+    // catalogue's fixture is held to the answer the person expects, and nothing is simulated.
+    const trial = circ && !D.liveCatalogue ? trialOfCircuit(D, circ) : null;
+    if (trial) body.push(sejOf(D, { program: programOfCircuit(circ), input: o ?? {}, answers: trial.answers, handed: templateOf(D, circ).handed }));
     body.push(foot(D, W.fixture.ok, !o || (D.liveCatalogue ? !objectIn(f.expected) : !f.outcome) || need.some((/** @type {string} */ n) => o[n] === undefined || o[n] === '')));
   } else if (ed.id === 'route') {
     const c = commandOf(S.E, ed.key);
@@ -352,6 +362,13 @@ export function editorOf(S, D, more = { html: '', off: false }) {
       body.push(input(S, 'meaning', W.new.meaning, { hint: W.new.meaningHint }), input(S, 'output', W.new.output, { mono: true, hint: W.new.outputHint }));
       body.push(input(S, 'routeMeaning', W.new.routeMeaning, { hint: W.new.routeMeaningHint }), input(S, 'telemetry', W.new.telemetry, { mono: true, hint: W.new.telemetryHint }));
       for (const field of named ? ['routeInput', 'request', 'answer'] : ['routeInput', 'ports', 'invokes']) body.push(input(S, field, W.new[field], { ...jsonIn(D), area: true, hint: W.new[field + 'Hint'] }));
+    }
+    if (draft?.source) {
+      // A template kept as SEJ: what the last thing typed or chosen did to the new command's source, by the one engine's strip (its source
+      // before it, against now). On the live catalogue no example is worked out: the template's examples are the design's, not the person's.
+      const was = (() => { try { const w = JSON.parse(f['#was'] ?? 'null'); return w && K.templates.some((/** @type {any} */ t) => t.id === w.template) ? newCommandOf(D, { template: w.template, id: String(w.id ?? '').trim(), target: String(w.target ?? '').trim(), domain: f.domain, method: f.method, path: '', callers: [] }).source : null; } catch { return null; } })();
+      const shown = (/** @type {any} */ x) => (D.liveCatalogue ? { ...x, examples: [] } : x);
+      body.push(`<div class="fld sej" data-sej>${stripsOf(D, was ? { [draft.record.id]: shown(was) } : {}, { [draft.record.id]: shown(draft.source) })}</div>`);
     }
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
@@ -407,7 +424,11 @@ export function changesOf(S, D) {
   const Wc = D.surface.consumer.changes;
   const fz = S.found.map((/** @type {string} */ id) => { const C = /** @type {any} */ (Object.values(D.consumers).find((/** @type {any} */ c) => c.makes.some((/** @type {any} */ m) => m.id === id))); const m = C.makes.find((/** @type {any} */ x) => x.id === id); return `<li class="cs-row v-add">${btn(`change:found:${id}`, { consumer: C.id, sel: `need:${m.meets[0]}` }, `${icon(V.add.glyph)}<b>${esc(V.add.word)} · ${esc(m.word)}</b>`, 'cs-at')}<span class="cs-diff"><ins>${esc(fill(Wc.row, { contract: C.contracts[m.contract].word }))}</ins></span></li>`; });
   if (fz.length) groups.push(`<li class="cs-cap"><h4>${icon(Wc.glyph)}${esc(Wc.word)}</h4><ul>${fz.join('')}</ul></li>`);
-  const staged = S.changes.length + S.found.length;
+  // The capabilities staged to be declared, each a link to the command it serves.
+  const Wd = D.surface.consumer.declare;
+  const dz = S.decl.map((/** @type {string} */ id) => { const dec = declOf(D, id); return `<li class="cs-row v-add">${btn(`change:declared:${id}`, { sel: `command:${dec.command}` }, `${icon(V.add.glyph)}<b>${esc(V.add.word)} · ${esc(id)}</b>`, 'cs-at')}<span class="cs-diff"><ins>${esc(fill(Wd.row, { digest: short(digestOf(dec)), command: dec.command }))}</ins></span></li>`; });
+  if (dz.length) groups.push(`<li class="cs-cap"><h4>${icon(Wd.glyph)}${esc(Wd.word)}</h4><ul>${dz.join('')}</ul></li>`);
+  const staged = S.changes.length + S.found.length + S.decl.length;
   const live_ = S.E.commands.filter(live);
   const checks = [
     ...(D.active && S.basis && S.basis !== D.active.catalogDigest ? [{ ok: false, word: D.surface.catalogue.page.stale }] : []),

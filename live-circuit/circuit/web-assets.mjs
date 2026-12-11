@@ -4,6 +4,7 @@ import experienceRegistry from './experience/registry.json' with { type: 'json' 
 import workbenchRegistry from './workbench/registry.json' with { type: 'json' };
 import apiCatalogueRegistry from './api-catalogue/registry.json' with { type: 'json' };
 import apiCatalogueArt from './api-catalogue/data/art.json' with { type: 'json' };
+import sejRegistry from './sej/registry.json' with { type: 'json' };
 import agentRegistry from './agent/registry.json' with { type: 'json' };
 import runAnalysisRegistry from './run-analysis/registry.json' with { type: 'json' };
 import shellRegistry from './shell/registry.json' with { type: 'json' };
@@ -16,11 +17,15 @@ const experienceFiles = ['registry.json', ...experienceRegistry.documents.map(d 
 // Maintenance's own files (the circuit maintenance workbench), exactly as its registry lists them, and the modules its page reaches.
 const workbenchFiles = ['registry.json', ...workbenchRegistry.documents.map(d => d.file), ...workbenchRegistry.contracts];
 const workbenchModules = ['page','data','app','camera','morph','draw','layout','lens','lights','estate','ontology','mcp','experience','panels','model','reads','runs','circuit-of','run-of','run-circuits','mcp-of','review-of','models-of','evidence-of','submission'];
-// The API catalogue's own files, exactly as its registry lists them, and the modules of its own its page reaches (the rest are Maintenance's).
-const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts];
-const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer'];
+// The API catalogue's own files, exactly as its registry lists them (a contract it names in another folder is that folder's, served there),
+// and the modules of its own its page reaches (the rest are Maintenance's).
+const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts.filter(f => !f.startsWith('../'))];
+const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','sej-view','declare','declare-draw'];
 // The one SQL workspace (sql/), shared by the API catalogue's SQL view and Run analysis's SQL Studio.
 const sqlModules = ['sql','sql-text','sql-grid','sql-draw'];
+// The one SEJ engine (sej/), that creates every circuit the API catalogue draws from SEJ: its own files, exactly as its registry lists them, and its modules.
+const sejFiles = ['registry.json', ...sejRegistry.documents.map(d => d.file), ...sejRegistry.contracts];
+const sejModules = ['data','digest','from-sej','sej-strip','sej'];
 // Its pictures, each the file data/art.json names (a logo's tile, an emblem or a crafted tile).
 const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.file);
 const artType = { png: 'image/png', svg: 'image/svg+xml' };
@@ -68,6 +73,9 @@ export const CIRCUIT_FILES = new Map([
   ...apiCatalogueArtFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, artType[file.split('.').pop()]]]),
   // The one SQL workspace, at one address for every page that opens it.
   ...sqlModules.map(name => ['/circuit/sql/' + name + '.js', ['sql/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  // The one SEJ engine, at one address for every page that creates a circuit from SEJ.
+  ...sejModules.map(name => ['/circuit/sej/js/' + name + '.js', ['sej/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...sejFiles.map(file => ['/circuit/sej/' + file, ['sej/' + file, 'application/json; charset=utf-8']]),
   // The coding agent (/circuit/agent): its page, its look and its own data.
   ['/circuit/agent', ['agent.html', 'text/html; charset=utf-8']],
   ['/circuit/agent.css', ['agent.css', 'text/css; charset=utf-8']],
@@ -147,7 +155,7 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'sej', 'estate', 'deck', 'decks', 'deck-slide',
   'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

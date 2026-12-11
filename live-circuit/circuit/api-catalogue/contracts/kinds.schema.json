@@ -100,6 +100,23 @@
               "type": "string"
             }
           }
+        },
+        "drawn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace",
+            "file"
+          ],
+          "description": "What a command written as SEJ is drawn under (sej/js/from-sej.js circuitDocOfSej options): the namespace its circuit stands in and the file it is written in.",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -268,6 +285,9 @@
           "glyph",
           "about",
           "calls",
+          "handed",
+          "source",
+          "trial",
           "circuit"
         ],
         "properties": {
@@ -287,9 +307,55 @@
           "calls": {
             "type": "string"
           },
+          "handed": {
+            "enum": [
+              "command",
+              "author"
+            ],
+            "description": "What the circuit SEJ is handed to (surface.json editors.sej.handed): the catalogue publication, or author-capability."
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "id",
+              "shape",
+              "given",
+              "steps",
+              "outcomes",
+              "examples"
+            ],
+            "description": "What a new command is written as: its SEJ source, its {id} and {target} filled from what is typed; once filled it holds sej/contracts/sej-source.schema.json (in a shape of sej/data/sej.json derives: `command` or `author`), and api-catalogue/sej.test.mjs fills it and holds it. Its circuit is what sej/js/from-sej.js circuitDocOfSej resolves it into with sej/data/sej.json derives, never drawn by this design; creating the command is a `create` edit of it in a scene."
+          },
+          "trial": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "about",
+              "input",
+              "answers"
+            ],
+            "description": "What the template circuit is previewed on when no fixture names an input: an example request, and the answer each invocation step would give, written as SEJ over what the run holds so far ({id} and {target} filled as in the circuit). The preview evaluates them with the kernels evaluator; nothing is called.",
+            "properties": {
+              "about": {
+                "type": "string"
+              },
+              "input": {
+                "type": "object"
+              },
+              "answers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "op"
+                  ]
+                }
+              }
+            }
+          },
           "circuit": {
             "type": "object",
-            "description": "The circuit a new command starts as, its {id}, {name}, {target} and the like filled from what is typed; once filled it holds the circuit maintenance design's circuit contract (scripts/check.mjs fills it and holds it).",
+            "description": "The circuit the live publication sends for a new command from this template, its {id}, {target} and the like filled from what is typed. Its source is what the page draws and previews; this is the document the kernels were proven on (a step after an invocation reads the invocation's envelope at result), held to the workbench's circuit contract once filled (api-catalogue/sej.test.mjs).",
             "required": [
               "id",
               "given",

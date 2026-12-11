@@ -148,6 +148,874 @@
    "id": "run-in-sandbox",
    "word": "Run code, or an application, sandboxed",
    "what": "Runs a file in its own language, or a repository as its own application, in a sandbox: every call outside it answered by the example's answer and never the network, a database stood up and seeded where it has one, and what it returned or raised kept under the file's digest and the runtime that ran it."
+  },
+  {
+   "id": "compose-declaration",
+   "word": "Compose a declaration whole",
+   "what": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection: COMPOSED with its digest, INCOMPLETE or NOT_COMPILED. What author-capability's compose step calls."
+  },
+  {
+   "id": "compare-kernel-evidence",
+   "word": "Compare the kernels’ evidence",
+   "what": "Runs a capability’s scenarios on each kernel through verify-provider-scenario, maps each kernel’s observation into one shape (kernel, input, outcome, value, runtime) in SEJ and selects COMPARABLE when every outcome agrees, DIFFERS when one does not. What verify calls."
+  },
+  {
+   "id": "derive-circuit-group",
+   "word": "Derive the circuit group",
+   "what": "Reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the circuit group they form: GROUPED when more than one way in reaches the same code, which is declared once and bound by each circuit, otherwise SEPARATE. What read-repository-into-circuits calls."
+  },
+  {
+   "id": "verify-application-behavior",
+   "word": "Hold a service against its circuit group",
+   "what": "Runs a repository as its own application through the sandbox and its circuit group on the same examples, sets each example's two answers side by side and compares them by structural equality: same, or differs with where they part. What run-application-on-examples calls."
+  },
+  {
+   "id": "show-behavioral-parity",
+   "word": "Show behavioral parity",
+   "what": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. The pull request capability calls it as the provider of its proof step."
+  },
+  {
+   "id": "open-pull-request",
+   "word": "Open the pull request on the proof of parity",
+   "what": "Calls show-behavioral-parity for the proof, then opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential, as a draft when parity does not hold."
+  },
+  {
+   "id": "establish-fulfillment",
+   "word": "Establish fulfillment",
+   "what": "Checks every obligation of an objective and says whether each is met, with the first one that is not. The selection capability calls it as the provider of its close step, every turn, so the turn stops once the objective is met."
+  },
+  {
+   "id": "select-capability-for-objective",
+   "word": "Pick what meets the objective, and close it when it's met",
+   "what": "Chooses the candidates whose answers meet the objective's first unmet obligation, says why each other was passed over, and checks every obligation every turn so the turn stops once the objective is fulfilled. What send-agent-message's turn calls."
+  }
+ ],
+ "declarations": [
+  {
+   "id": "compose-declaration",
+   "command": "author-capability",
+   "word": "Compose a declaration whole",
+   "about": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection. author-capability's compose step calls it, so the command can author a capability it was handed.",
+   "returns": "answer",
+   "declaration": {
+    "id": "compose-declaration",
+    "intent": "Compile a capability's SEJ against the kernels' operators, compose its declaration whole, mint its digest over the canonical JSON and check every outcome has a selection.",
+    "given": {
+     "contract": "compose-declaration-request.v1"
+    },
+    "then": {
+     "contract": "compose-declaration-result.v1",
+     "variants": [
+      {
+       "id": "COMPOSED",
+       "classification": "success",
+       "about": "It compiled and every outcome has a selection: the declaration is composed whole, with its digest."
+      },
+      {
+       "id": "INCOMPLETE",
+       "classification": "failure",
+       "about": "An outcome has no selection, so nothing could ever select it."
+      },
+      {
+       "id": "NOT_COMPILED",
+       "classification": "failure",
+       "about": "An operator in the SEJ is not one the kernels evaluate."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/compose-declaration.json",
+     "providers": {
+      "compile": "platform"
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "COMPOSED"
+    },
+    {
+     "outcome": "INCOMPLETE"
+    },
+    {
+     "outcome": "NOT_COMPILED"
+    }
+   ],
+   "run": {
+    "from": "circuit-maintenance/sej#declaration",
+    "input": {
+     "declaration": {
+      "id": "assess-capital-intensity",
+      "revision": 2,
+      "given": [
+       {
+        "name": "ticker",
+        "schema": {
+         "type": "string",
+         "pattern": "^[A-Z][A-Z.]{0,9}$"
+        }
+       }
+      ],
+      "steps": [
+       {
+        "name": "read-statements",
+        "provider": "read-yahoo-financial-statements",
+        "request": {
+         "op": "object",
+         "fields": {
+          "ticker": {
+           "op": "path",
+           "path": "ticker"
+          }
+         }
+        }
+       },
+       {
+        "name": "work-share",
+        "expression": {
+         "op": "let",
+         "bindings": {
+          "cfo": {
+           "op": "path",
+           "path": "read-statements.cashFlow.operatingCashFlow.0"
+          },
+          "capex": {
+           "op": "subtract",
+           "left": {
+            "op": "literal",
+            "value": 0
+           },
+           "right": {
+            "op": "path",
+            "path": "read-statements.cashFlow.capitalExpenditure.0"
+           }
+          }
+         },
+         "value": {
+          "op": "divide",
+          "left": {
+           "op": "multiply",
+           "left": {
+            "op": "path",
+            "from": "capex",
+            "path": ""
+           },
+           "right": {
+            "op": "literal",
+            "value": 10000
+           }
+          },
+          "right": {
+           "op": "path",
+           "from": "cfo",
+           "path": ""
+          }
+         }
+        }
+       }
+      ],
+      "outcomes": [
+       {
+        "id": "CAPITAL_LIGHT",
+        "when": {
+         "op": "greater-than",
+         "left": {
+          "op": "literal",
+          "value": 4000
+         },
+         "right": {
+          "op": "path",
+          "path": "work-share"
+         }
+        }
+       },
+       {
+        "id": "CAPITAL_HEAVY",
+        "when": {
+         "op": "greater-than",
+         "left": {
+          "op": "path",
+          "path": "work-share"
+         },
+         "right": {
+          "op": "literal",
+          "value": 3999
+         }
+        }
+       }
+      ]
+     },
+     "expectedDigest": null
+    },
+    "outcome": "AUTHORED",
+    "use": 0
+   },
+   "bind": {
+    "step": "compose",
+    "edits": [
+     {
+      "kind": "operation",
+      "key": "compose",
+      "field": "binding",
+      "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "run-in-sandbox",
+   "command": "run-code-on-examples",
+   "word": "Run a file on its examples, sandboxed",
+   "about": "Runs a file in its own language on each example with no network, every call outside it answered by the example, and keeps what each example returned or raised under the file's digest and the runtime that ran it. Its run step binds the kernels' own language port.",
+   "returns": "kept",
+   "declaration": {
+    "id": "run-in-sandbox",
+    "intent": "Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it.",
+    "given": {
+     "contract": "run-in-sandbox-request.v1"
+    },
+    "then": {
+     "contract": "run-in-sandbox-result.v1",
+     "variants": [
+      {
+       "id": "RAN",
+       "classification": "success",
+       "about": "Every example ended, returned or raised, and what each did is kept."
+      },
+      {
+       "id": "NOT_RUN",
+       "classification": "failure",
+       "about": "An example did not end, so the file is not held to what it did."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/run-in-sandbox.json",
+     "providers": {
+      "run": "platform"
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "RAN"
+    },
+    {
+     "outcome": "NOT_RUN"
+    }
+   ],
+   "run": {
+    "from": "coding-agent/node#differs",
+    "input": {
+     "file": "triage-ticket.mjs",
+     "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+     "language": "node",
+     "export": "triageTicket",
+     "examples": [
+      {
+       "id": "outage",
+       "label": "Checkout is down",
+       "args": {
+        "subject": "Checkout is down for every customer",
+        "body": "Since 09:40 every card payment fails with a 502.",
+        "tier": "standard"
+       },
+       "answers": {
+        "classify-ticket": {
+         "status": "RETURNED",
+         "normalizedResponse": {
+          "structuredValue": {
+           "category": "outage",
+           "urgency": "high",
+           "confidence": 0.94
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "enterprise",
+       "label": "Invoice export fails, enterprise",
+       "args": {
+        "subject": "Invoice export fails for our finance team",
+        "body": "Every export since Monday stops at 40% and our month end is Friday.",
+        "tier": "enterprise"
+       },
+       "answers": {
+        "classify-ticket": {
+         "status": "RETURNED",
+         "normalizedResponse": {
+          "structuredValue": {
+           "category": "bug",
+           "urgency": "high",
+           "confidence": 0.81
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "standard-high",
+       "label": "Invoice export fails, standard",
+       "args": {
+        "subject": "Invoice export fails",
+        "body": "Every export stops at 40%.",
+        "tier": "standard"
+       },
+       "answers": {
+        "classify-ticket": {
+         "status": "RETURNED",
+         "normalizedResponse": {
+          "structuredValue": {
+           "category": "bug",
+           "urgency": "high",
+           "confidence": 0.86
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "billing",
+       "label": "Charged twice",
+       "args": {
+        "subject": "Charged twice for March",
+        "body": "Two identical charges on the 3rd.",
+        "tier": "standard"
+       },
+       "answers": {
+        "classify-ticket": {
+         "status": "RETURNED",
+         "normalizedResponse": {
+          "structuredValue": {
+           "category": "billing",
+           "urgency": "normal",
+           "confidence": 0.9
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "w9",
+       "label": "A W-9, please",
+       "args": {
+        "subject": "Can you send us your W-9?",
+        "body": "Our accounts team needs it on file.",
+        "tier": "standard"
+       },
+       "answers": {
+        "classify-ticket": {
+         "status": "RETURNED",
+         "normalizedResponse": {
+          "structuredValue": {
+           "category": "other",
+           "urgency": "low",
+           "confidence": 0.77
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "unsure",
+       "label": "Something looks off",
+       "args": {
+        "subject": "Something looks off",
+        "body": "Not sure what happened, but the numbers seem wrong.",
+        "tier": "standard"
+       },
+       "answers": {
+        "classify-ticket": {
+         "status": "RETURNED",
+         "normalizedResponse": {
+          "structuredValue": {
+           "category": "bug",
+           "urgency": "normal",
+           "confidence": 0.41
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "model-down",
+       "label": "The model doesn't answer",
+       "args": {
+        "subject": "Password reset email never arrives",
+        "body": "Tried three times today.",
+        "tier": "standard"
+       },
+       "answers": {
+        "classify-ticket": {
+         "status": "PROVIDER_UNAVAILABLE"
+        }
+       }
+      },
+      {
+       "id": "blank",
+       "label": "A blank subject",
+       "args": {
+        "subject": "   ",
+        "body": "Please help",
+        "tier": "standard"
+       },
+       "answers": {}
+      }
+     ]
+    },
+    "outcome": "RETURNED",
+    "use": 0
+   },
+   "bind": {
+    "step": "call",
+    "edits": [
+     {
+      "kind": "operation",
+      "key": "call",
+      "field": "binding",
+      "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "compare-kernel-evidence",
+   "command": "verify",
+   "word": "Compare the kernels’ evidence",
+   "about": "Runs a capability’s scenarios on each kernel through the estate’s provider scenario verifier, maps each kernel’s own observation into one shape with its input, outcome, value and runtime, and says the kernels are comparable when every outcome agrees.",
+   "returns": "compare",
+   "declaration": {
+    "id": "compare-kernel-evidence",
+    "intent": "Run a capability’s scenarios on each kernel, keep each kernel’s observation in one shape with its input, outcome, value and runtime, and select comparable when every kernel’s outcome agrees.",
+    "given": {
+     "contract": "compare-kernel-evidence-request.v1"
+    },
+    "then": {
+     "contract": "compare-kernel-evidence-result.v1",
+     "variants": [
+      {
+       "id": "COMPARABLE",
+       "classification": "success",
+       "about": "Every kernel ended at the same outcome, and each one’s observation is kept in one shape."
+      },
+      {
+       "id": "DIFFERS",
+       "classification": "failure",
+       "about": "A kernel ended at another outcome, so the observations are kept side by side and the kernels do not agree."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/compare-kernel-evidence.json",
+     "providers": {
+      "evidence": "estate"
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "COMPARABLE"
+    },
+    {
+     "outcome": "DIFFERS"
+    }
+   ],
+   "run": {
+    "from": "coding-agent/pickup#finished",
+    "input": {
+     "capabilityId": "assess-pickup-availability",
+     "kernels": [
+      "csharp",
+      "java",
+      "node",
+      "python"
+     ]
+    },
+    "outcome": "RETURNED",
+    "use": 0
+   },
+   "bind": {
+    "step": "call",
+    "edits": [
+     {
+      "kind": "operation",
+      "key": "call",
+      "field": "binding",
+      "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "derive-circuit-group",
+   "command": "read-repository-into-circuits",
+   "word": "Derive the circuit group",
+   "about": "Reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the circuit group they form, a member that more than one way in reaches declared once.",
+   "returns": "groups",
+   "declaration": {
+    "id": "derive-circuit-group",
+    "intent": "Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once.",
+    "given": {
+     "contract": "derive-circuit-group-request.v1"
+    },
+    "then": {
+     "contract": "derive-circuit-group-result.v1",
+     "variants": [
+      {
+       "id": "GROUPED",
+       "classification": "success",
+       "about": "Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it."
+      },
+      {
+       "id": "SEPARATE",
+       "classification": "success",
+       "about": "No code is shared between the ways in, so each circuit stands alone."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/derive-circuit-group.json",
+     "providers": {
+      "read": "estate"
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "GROUPED"
+    },
+    {
+     "outcome": "SEPARATE"
+    }
+   ],
+   "run": {
+    "from": "coding-agent/repository#read",
+    "input": {
+     "zip": "warehouse-service.zip",
+     "profiles": [
+      "java",
+      "spring"
+     ]
+    },
+    "outcome": "RETURNED",
+    "use": 0
+   },
+   "bind": {
+    "step": "call",
+    "edits": [
+     {
+      "kind": "operation",
+      "key": "call",
+      "field": "binding",
+      "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "verify-application-behavior",
+   "command": "run-application-on-examples",
+   "word": "Hold a service against its circuit group",
+   "about": "Runs the repository as its own application through the sandbox, its database seeded and every outside call answered by the example, runs the circuit group on the same examples, sets each example's two answers side by side and compares them by structural equality: same when every example agrees, differs with where they part. Its service step binds the sandbox declared before it.",
+   "returns": "verified",
+   "declaration": {
+    "id": "verify-application-behavior",
+    "intent": "Run a repository as its own application and its circuit group on the same examples, compare each example's two answers by structural equality, and say whether every example agrees, or where they part.",
+    "given": {
+     "contract": "verify-application-behavior-request.v1"
+    },
+    "then": {
+     "contract": "verify-application-behavior-result.v1",
+     "variants": [
+      {
+       "id": "SAME",
+       "classification": "success",
+       "about": "Every example answered alike from the service and from the circuit group."
+      },
+      {
+       "id": "DIFFERS",
+       "classification": "failure",
+       "about": "At least one example parts, and which ones is kept."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/verify-application-behavior.json",
+     "providers": {
+      "service": "catalogue",
+      "group": "estate"
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "SAME"
+    },
+    {
+     "outcome": "DIFFERS"
+    }
+   ],
+   "run": {
+    "from": "coding-agent/repository#differs",
+    "input": {
+     "zip": "warehouse-service.zip",
+     "circuit": "place-order",
+     "examples": 8
+    },
+    "outcome": "RETURNED",
+    "use": 0
+   },
+   "bind": {
+    "step": "call",
+    "edits": [
+     {
+      "kind": "operation",
+      "key": "call",
+      "field": "binding",
+      "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "show-behavioral-parity",
+   "command": "propose-repository-change",
+   "word": "Show behavioral parity",
+   "about": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. The pull request capability calls it as the provider of its proof step.",
+   "returns": "verdict",
+   "providerOf": {
+    "declaration": "open-pull-request",
+    "step": "proof"
+   },
+   "declaration": {
+    "id": "show-behavioral-parity",
+    "intent": "Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.",
+    "given": {
+     "contract": "show-behavioral-parity-request.v1"
+    },
+    "then": {
+     "contract": "show-behavioral-parity-result.v1",
+     "variants": [
+      {
+       "id": "PARITY",
+       "classification": "success",
+       "about": "Every test ends alike on the code as it was and as replaced."
+      },
+      {
+       "id": "DIFFERS",
+       "classification": "success",
+       "about": "A test ends differently on the replaced code."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/show-behavioral-parity.json",
+     "providers": {
+      "was": "catalogue",
+      "replaced": "catalogue"
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "PARITY"
+    },
+    {
+     "outcome": "DIFFERS"
+    }
+   ]
+  },
+  {
+   "id": "open-pull-request",
+   "command": "propose-repository-change",
+   "word": "Open the pull request on the proof of parity",
+   "about": "Calls the show behavioral parity capability for the proof, then opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests, as a draft when parity does not hold.",
+   "returns": "opened",
+   "declaration": {
+    "id": "open-pull-request",
+    "intent": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.",
+    "given": {
+     "contract": "open-pull-request-request.v1"
+    },
+    "then": {
+     "contract": "open-pull-request-result.v1",
+     "variants": [
+      {
+       "id": "OPENED",
+       "classification": "success",
+       "about": "Every test ends alike and the pull request is created ready for review."
+      },
+      {
+       "id": "OPENED_AS_DRAFT",
+       "classification": "success",
+       "about": "The pull request is created as a draft, because a test ends differently."
+      },
+      {
+       "id": "REFUSED",
+       "classification": "failure",
+       "about": "The exchange did not create the pull request."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/open-pull-request.json",
+     "providers": {
+      "proof": "catalogue",
+      "open": "estate"
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "OPENED"
+    },
+    {
+     "outcome": "OPENED_AS_DRAFT"
+    },
+    {
+     "outcome": "REFUSED"
+    }
+   ],
+   "run": {
+    "from": "coding-agent/reuse#proposed",
+    "input": {
+     "repository": "sfx-platform",
+     "path": "live-circuit",
+     "base": "dca3fb7",
+     "credential": "vault:repository-pull-requests"
+    },
+    "outcome": "RETURNED",
+    "use": 0
+   },
+   "bind": {
+    "step": "call",
+    "edits": [
+     {
+      "kind": "operation",
+      "key": "call",
+      "field": "binding",
+      "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+     }
+    ]
+   }
+  },
+  {
+   "id": "establish-fulfillment",
+   "command": "send-agent-message",
+   "word": "Establish fulfillment",
+   "returns": "verdict",
+   "about": "Checks every obligation of an objective and says whether each is met, with the first one that is not. The selection capability calls it as the provider of its close step, every turn, so the turn stops once the objective is met.",
+   "providerOf": {
+    "declaration": "select-capability-for-objective",
+    "step": "close"
+   },
+   "declaration": {
+    "id": "establish-fulfillment",
+    "intent": "Check every obligation of an objective, every turn, and say whether the objective is met and which obligation is the first that is not.",
+    "given": {
+     "contract": "establish-fulfillment-request.v1"
+    },
+    "then": {
+     "contract": "establish-fulfillment-result.v1",
+     "variants": [
+      {
+       "id": "ALL_MET",
+       "classification": "success",
+       "about": "Every obligation is met."
+      },
+      {
+       "id": "UNMET",
+       "classification": "success",
+       "about": "An obligation is not met; the first is named."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/establish-fulfillment.json",
+     "providers": {}
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "UNMET"
+    },
+    {
+     "outcome": "ALL_MET"
+    }
+   ]
+  },
+  {
+   "id": "select-capability-for-objective",
+   "command": "send-agent-message",
+   "word": "Pick what meets the objective, and stop when it's met",
+   "about": "The agent's selection as one capability its turn calls: it keeps the old selection's evidence read, asks establish-fulfillment for whether the objective is met and the first obligation that is not, chooses the candidates whose answers meet it and says why it passed over each other.",
+   "returns": "turn",
+   "declaration": {
+    "id": "select-capability-for-objective",
+    "intent": "Choose the candidates whose answers meet the objective's first unmet obligation, say why each other was passed over, and check every obligation every turn so the turn stops once the objective is fulfilled.",
+    "given": {
+     "contract": "select-capability-for-objective-request.v1"
+    },
+    "then": {
+     "contract": "select-capability-for-objective-result.v1",
+     "variants": [
+      {
+       "id": "SELECTED",
+       "classification": "success",
+       "about": "An obligation is unmet and the chosen candidates answer it."
+      },
+      {
+       "id": "FULFILLED",
+       "classification": "success",
+       "about": "Every obligation is met, so the turn stops."
+      },
+      {
+       "id": "NO_CANDIDATE",
+       "classification": "failure",
+       "about": "An obligation is unmet and no candidate answers it."
+      }
+     ]
+    },
+    "sej": {
+     "source": "data/sej/select-capability-for-objective.json",
+     "providers": {
+      "close": "catalogue"
+     }
+    }
+   },
+   "fixtures": [
+    {
+     "outcome": "SELECTED"
+    },
+    {
+     "outcome": "FULFILLED"
+    },
+    {
+     "outcome": "NO_CANDIDATE"
+    }
+   ],
+   "run": {
+    "from": "coding-agent/question#ask",
+    "input": {
+     "conversationId": "question",
+     "text": "What's the difference between an application lease and a database lock?",
+     "as": "send"
+    },
+    "outcome": "RETURNED",
+    "use": 1
+   },
+   "bind": {
+    "step": "call",
+    "edits": [
+     {
+      "kind": "operation",
+      "key": "call",
+      "field": "binding",
+      "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+     }
+    ]
+   }
   }
  ],
  "makes": [
@@ -242,7 +1110,7 @@
     "send-message"
    ],
    "template": "answer-from-capability",
-   "target": "run-conversation-turn",
+   "target": "select-capability-for-objective",
    "domain": "agent",
    "method": "POST",
    "path": "",
@@ -3443,7 +4311,7 @@
     "kernel-evidence"
    ],
    "template": "answer-from-capability",
-   "target": "verify-provider-scenario",
+   "target": "compare-kernel-evidence",
    "domain": "authoring",
    "method": "POST",
    "path": "",
@@ -3589,7 +4457,7 @@
     "read-repository"
    ],
    "template": "answer-from-capability",
-   "target": "ask-model",
+   "target": "derive-circuit-group",
    "domain": "code",
    "method": "POST",
    "path": "",
@@ -3631,7 +4499,7 @@
     "run-application"
    ],
    "template": "answer-from-capability",
-   "target": "run-in-sandbox",
+   "target": "verify-application-behavior",
    "domain": "code",
    "method": "POST",
    "path": "",
@@ -3670,7 +4538,7 @@
     "source-change"
    ],
    "template": "answer-from-capability",
-   "target": "http-exchange",
+   "target": "open-pull-request",
    "domain": "code",
    "method": "POST",
    "path": "",
@@ -3695,7 +4563,10 @@
   {
    "id": "when-step",
    "kind": "foundation",
-   "commands": ["run-application-on-examples","read-repository-into-circuits"],
+   "commands": [
+    "run-application-on-examples",
+    "read-repository-into-circuits"
+   ],
    "meets": [
     "conditional-step"
    ],
@@ -3734,7 +4605,10 @@
   {
    "id": "step-unit",
    "kind": "foundation",
-   "commands": ["run-application-on-examples","read-repository-into-circuits"],
+   "commands": [
+    "run-application-on-examples",
+    "read-repository-into-circuits"
+   ],
    "meets": [
     "steps-as-one-unit"
    ],
@@ -3782,7 +4656,10 @@
   {
    "id": "schedule",
    "kind": "foundation",
-   "commands": ["run-application-on-examples","read-repository-into-circuits"],
+   "commands": [
+    "run-application-on-examples",
+    "read-repository-into-circuits"
+   ],
    "meets": [
     "schedule-trigger"
    ],
@@ -3827,7 +4704,10 @@
   {
    "id": "no-provider",
    "kind": "foundation",
-   "commands": ["run-application-on-examples","author-capability"],
+   "commands": [
+    "run-application-on-examples",
+    "author-capability"
+   ],
    "meets": [
     "pure-capability"
    ],
@@ -3874,7 +4754,10 @@
   {
    "id": "pinned-group",
    "kind": "foundation",
-   "commands": ["run-application-on-examples","read-repository-into-circuits"],
+   "commands": [
+    "run-application-on-examples",
+    "read-repository-into-circuits"
+   ],
    "meets": [
     "nested-circuit"
    ],
@@ -3923,7 +4806,10 @@
   {
    "id": "decimals",
    "kind": "foundation",
-   "commands": ["run-code-on-examples","read-code-into-circuit"],
+   "commands": [
+    "run-code-on-examples",
+    "read-code-into-circuit"
+   ],
    "meets": [
     "decimal-arithmetic",
     "code-decimals"
@@ -3989,7 +4875,10 @@
   {
    "id": "text-time-order",
    "kind": "foundation",
-   "commands": ["run-application-on-examples","author-capability"],
+   "commands": [
+    "run-application-on-examples",
+    "author-capability"
+   ],
    "meets": [
     "sej-text-time-order"
    ],
@@ -4038,7 +4927,10 @@
   {
    "id": "profiles",
    "kind": "foundation",
-   "commands": ["read-repository-into-circuits","read-code-into-circuit"],
+   "commands": [
+    "read-repository-into-circuits",
+    "read-code-into-circuit"
+   ],
    "meets": [
     "reading-profiles"
    ],
@@ -4091,7 +4983,10 @@
   {
    "id": "in-process",
    "kind": "foundation",
-   "commands": ["run-application-on-examples","propose-repository-change"],
+   "commands": [
+    "run-application-on-examples",
+    "propose-repository-change"
+   ],
    "meets": [
     "in-process-capability"
    ],
@@ -4126,7 +5021,13 @@
   {
    "id": "checkpoints",
    "kind": "foundation",
-   "commands": ["send-agent-message","stop-agent-turn","resume-agent-turn","withdraw-agent-message","follow-agent-conversations"],
+   "commands": [
+    "send-agent-message",
+    "stop-agent-turn",
+    "resume-agent-turn",
+    "withdraw-agent-message",
+    "follow-agent-conversations"
+   ],
    "meets": [
     "agent-turns"
    ],
@@ -4163,7 +5064,11 @@
   {
    "id": "pins",
    "kind": "foundation",
-   "commands": ["read-agent-conversation","send-agent-message","read-declaration"],
+   "commands": [
+    "read-agent-conversation",
+    "send-agent-message",
+    "read-declaration"
+   ],
    "meets": [
     "pinned-lines"
    ],
@@ -4200,7 +5105,10 @@
   {
    "id": "told-as-it-lands",
    "kind": "foundation",
-   "commands": ["follow-agent-conversations","send-agent-message"],
+   "commands": [
+    "follow-agent-conversations",
+    "send-agent-message"
+   ],
    "meets": [
     "live-run"
    ],
@@ -4419,7 +5327,10 @@
       "REFUSED"
      ]
     },
-    "port": "sfx-sqlserver-write-provider-port.v1"
+    "port": "sfx-sqlserver-write-provider-port.v1",
+    "sej": {
+     "source": "data/sej/sql-database-writer.json"
+    }
    }
   },
   {
@@ -4593,6 +5504,9 @@
     "beside",
     "built",
     "drawn",
+    "reveal-step",
+    "reveal-outcome",
+    "reveal-binding",
     "differs",
     "w9",
     "where",
@@ -4632,6 +5546,9 @@
     "beside",
     "built",
     "drawn",
+    "reveal-step",
+    "reveal-outcome",
+    "reveal-binding",
     "differs",
     "msft",
     "where",
@@ -4671,6 +5588,9 @@
     "beside",
     "built",
     "drawn",
+    "reveal-step",
+    "reveal-outcome",
+    "reveal-binding",
     "differs",
     "northwind",
     "where",
@@ -4710,6 +5630,9 @@
     "beside",
     "built",
     "drawn",
+    "reveal-step",
+    "reveal-outcome",
+    "reveal-binding",
     "differs",
     "decaf",
     "where",
@@ -4751,6 +5674,8 @@
     "drawn",
     "group",
     "chip",
+    "reveal-step",
+    "reveal-outcome",
     "differs",
     "test",
     "mended",
@@ -4783,6 +5708,8 @@
     "ask",
     "known",
     "running",
+    "reveal-chip",
+    "reveal-step",
     "sent",
     "ordered",
     "kept"
@@ -4816,6 +5743,9 @@
     "one",
     "written",
     "group",
+    "reveal-chip",
+    "reveal-step",
+    "reveal-outcome",
     "differs",
     "joined",
     "mended",

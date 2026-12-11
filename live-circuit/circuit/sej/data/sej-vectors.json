@@ -1,0 +1,1024 @@
+{
+  "$schema": "contracts/sej-vectors.schema.json",
+  "about": "Vectors the platform's SEJ evaluator (sej/js/sej.js) and the kernels' own (sej/data/operators.json sej.evaluator) must answer the same: at least one for each of the 48 operators, refusals among them. sej/sej.test.mjs runs both on each, in the same scope, without a program (a call and a document select refuse as they do without one).",
+  "input": {
+    "ticker": "MCD",
+    "price": 284,
+    "peers": [
+      {
+        "ticker": "YUM",
+        "grade": "B"
+      },
+      {
+        "ticker": "QSR",
+        "grade": "A"
+      }
+    ],
+    "text": " Hello World ",
+    "json": "{\"a\":1}",
+    "tags": [
+      "a",
+      "b",
+      "a"
+    ],
+    "nested": {
+      "deep": {
+        "value": 7
+      }
+    },
+    "b64": "aGVsbG8=",
+    "graph": {
+      "nodeIds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "edges": [
+        {
+          "edgeId": "ab",
+          "from": "a",
+          "to": "b"
+        },
+        {
+          "edgeId": "bc",
+          "from": "b",
+          "to": "c"
+        },
+        {
+          "edgeId": "ca",
+          "from": "c",
+          "to": "a"
+        }
+      ],
+      "rootNodeIds": [
+        "a"
+      ],
+      "terminalNodeIds": [
+        "c"
+      ]
+    }
+  },
+  "vectors": [
+    {
+      "id": "literal",
+      "expression": {
+        "op": "literal",
+        "value": {
+          "x": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "path",
+      "expression": {
+        "op": "path",
+        "path": "nested.deep.value"
+      }
+    },
+    {
+      "id": "path-missing",
+      "expression": {
+        "op": "path",
+        "path": "nested.nothing.here"
+      }
+    },
+    {
+      "id": "bind-path",
+      "expression": {
+        "op": "bind-path",
+        "path": "request.ticker",
+        "value": {
+          "op": "path",
+          "path": "ticker"
+        }
+      }
+    },
+    {
+      "id": "bind-path-refused",
+      "expression": {
+        "op": "bind-path",
+        "path": "a..b",
+        "value": {
+          "op": "literal",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "object",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "t": {
+            "op": "path",
+            "path": "ticker"
+          },
+          "none": {
+            "op": "path",
+            "path": "missing"
+          }
+        }
+      }
+    },
+    {
+      "id": "array",
+      "expression": {
+        "op": "array",
+        "items": [
+          {
+            "op": "path",
+            "path": "ticker"
+          },
+          {
+            "op": "literal",
+            "value": 2
+          },
+          {
+            "op": "path",
+            "path": "missing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "object-values",
+      "expression": {
+        "op": "object-values",
+        "value": {
+          "op": "literal",
+          "value": {
+            "b": 2,
+            "a": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "merge",
+      "expression": {
+        "op": "merge",
+        "values": [
+          {
+            "op": "literal",
+            "value": {
+              "a": 1
+            }
+          },
+          {
+            "op": "literal",
+            "value": null
+          },
+          {
+            "op": "literal",
+            "value": {
+              "b": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "merge-refused",
+      "expression": {
+        "op": "merge",
+        "values": [
+          {
+            "op": "literal",
+            "value": {
+              "a": 1
+            }
+          },
+          {
+            "op": "literal",
+            "value": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "map",
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "path",
+          "path": "peers"
+        },
+        "as": "peer",
+        "value": {
+          "op": "object",
+          "fields": {
+            "t": {
+              "op": "path",
+              "path": "ticker",
+              "from": "peer"
+            },
+            "i": {
+              "op": "path",
+              "path": "",
+              "from": "peerIndex"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "flat-map",
+      "expression": {
+        "op": "flat-map",
+        "from": {
+          "op": "path",
+          "path": "peers"
+        },
+        "as": "peer",
+        "value": {
+          "op": "array",
+          "items": [
+            {
+              "op": "path",
+              "path": "ticker",
+              "from": "peer"
+            },
+            {
+              "op": "path",
+              "path": "grade",
+              "from": "peer"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "filter",
+      "expression": {
+        "op": "filter",
+        "from": {
+          "op": "path",
+          "path": "peers"
+        },
+        "as": "p",
+        "where": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "grade",
+            "from": "p"
+          },
+          "right": {
+            "op": "literal",
+            "value": "A"
+          }
+        }
+      }
+    },
+    {
+      "id": "find",
+      "expression": {
+        "op": "find",
+        "from": {
+          "op": "path",
+          "path": "peers"
+        },
+        "as": "p",
+        "where": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "ticker",
+            "from": "p"
+          },
+          "right": {
+            "op": "literal",
+            "value": "YUM"
+          }
+        }
+      }
+    },
+    {
+      "id": "find-none",
+      "expression": {
+        "op": "find",
+        "from": {
+          "op": "path",
+          "path": "peers"
+        },
+        "as": "p",
+        "where": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "some",
+      "expression": {
+        "op": "some",
+        "from": {
+          "op": "path",
+          "path": "peers"
+        },
+        "as": "p",
+        "where": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "grade",
+            "from": "p"
+          },
+          "right": {
+            "op": "literal",
+            "value": "A"
+          }
+        }
+      }
+    },
+    {
+      "id": "every",
+      "expression": {
+        "op": "every",
+        "from": {
+          "op": "path",
+          "path": "peers"
+        },
+        "as": "p",
+        "where": {
+          "op": "path",
+          "path": "grade",
+          "from": "p"
+        }
+      }
+    },
+    {
+      "id": "includes",
+      "expression": {
+        "op": "includes",
+        "in": {
+          "op": "path",
+          "path": "tags"
+        },
+        "value": {
+          "op": "literal",
+          "value": "b"
+        }
+      }
+    },
+    {
+      "id": "intersects",
+      "expression": {
+        "op": "intersects",
+        "left": {
+          "op": "path",
+          "path": "tags"
+        },
+        "right": {
+          "op": "literal",
+          "value": [
+            "z",
+            "a"
+          ]
+        }
+      }
+    },
+    {
+      "id": "equals",
+      "expression": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "ticker"
+        },
+        "right": {
+          "op": "literal",
+          "value": "MCD"
+        }
+      }
+    },
+    {
+      "id": "equals-refused",
+      "expression": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "peers"
+        },
+        "right": {
+          "op": "literal",
+          "value": "MCD"
+        }
+      }
+    },
+    {
+      "id": "length",
+      "expression": {
+        "op": "length",
+        "value": {
+          "op": "path",
+          "path": "peers"
+        }
+      }
+    },
+    {
+      "id": "length-refused",
+      "expression": {
+        "op": "length",
+        "value": {
+          "op": "path",
+          "path": "price"
+        }
+      }
+    },
+    {
+      "id": "greater-than",
+      "expression": {
+        "op": "greater-than",
+        "left": {
+          "op": "path",
+          "path": "price"
+        },
+        "right": {
+          "op": "literal",
+          "value": 100
+        }
+      }
+    },
+    {
+      "id": "greater-than-refused",
+      "expression": {
+        "op": "greater-than",
+        "left": {
+          "op": "path",
+          "path": "price"
+        },
+        "right": {
+          "op": "literal",
+          "value": "100"
+        }
+      }
+    },
+    {
+      "id": "add",
+      "expression": {
+        "op": "add",
+        "left": {
+          "op": "path",
+          "path": "price"
+        },
+        "right": {
+          "op": "literal",
+          "value": 16
+        }
+      }
+    },
+    {
+      "id": "subtract",
+      "expression": {
+        "op": "subtract",
+        "left": {
+          "op": "path",
+          "path": "price"
+        },
+        "right": {
+          "op": "literal",
+          "value": 300
+        }
+      }
+    },
+    {
+      "id": "multiply",
+      "expression": {
+        "op": "multiply",
+        "left": {
+          "op": "path",
+          "path": "price"
+        },
+        "right": {
+          "op": "literal",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "divide",
+      "expression": {
+        "op": "divide",
+        "left": {
+          "op": "literal",
+          "value": -7
+        },
+        "right": {
+          "op": "literal",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "divide-refused",
+      "expression": {
+        "op": "divide",
+        "left": {
+          "op": "literal",
+          "value": 1
+        },
+        "right": {
+          "op": "literal",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "modulo",
+      "expression": {
+        "op": "modulo",
+        "left": {
+          "op": "literal",
+          "value": -7
+        },
+        "right": {
+          "op": "literal",
+          "value": 3
+        }
+      }
+    },
+    {
+      "id": "add-refused",
+      "expression": {
+        "op": "add",
+        "left": {
+          "op": "literal",
+          "value": 1.5
+        },
+        "right": {
+          "op": "literal",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "if",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "tags"
+        },
+        "then": {
+          "op": "literal",
+          "value": "has tags"
+        },
+        "else": {
+          "op": "literal",
+          "value": "none"
+        }
+      }
+    },
+    {
+      "id": "if-empty",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "literal",
+          "value": []
+        },
+        "then": {
+          "op": "literal",
+          "value": "has"
+        },
+        "else": {
+          "op": "literal",
+          "value": "empty is false"
+        }
+      }
+    },
+    {
+      "id": "unique",
+      "expression": {
+        "op": "unique",
+        "value": {
+          "op": "path",
+          "path": "tags"
+        }
+      }
+    },
+    {
+      "id": "join",
+      "expression": {
+        "op": "join",
+        "value": {
+          "op": "array",
+          "items": [
+            {
+              "op": "literal",
+              "value": "a"
+            },
+            {
+              "op": "literal",
+              "value": null
+            },
+            {
+              "op": "literal",
+              "value": 3
+            },
+            {
+              "op": "literal",
+              "value": true
+            }
+          ]
+        },
+        "separator": "-"
+      }
+    },
+    {
+      "id": "format",
+      "expression": {
+        "op": "format",
+        "template": "{t} at {p} ({n})",
+        "values": {
+          "t": {
+            "op": "path",
+            "path": "ticker"
+          },
+          "p": {
+            "op": "path",
+            "path": "price"
+          },
+          "n": {
+            "op": "literal",
+            "value": null
+          }
+        }
+      }
+    },
+    {
+      "id": "trim",
+      "expression": {
+        "op": "trim",
+        "value": {
+          "op": "path",
+          "path": "text"
+        }
+      }
+    },
+    {
+      "id": "lower-case",
+      "expression": {
+        "op": "lower-case",
+        "value": {
+          "op": "path",
+          "path": "ticker"
+        }
+      }
+    },
+    {
+      "id": "escape-html",
+      "expression": {
+        "op": "escape-html",
+        "value": {
+          "op": "literal",
+          "value": "<a href=\"x\">'&'</a>"
+        }
+      }
+    },
+    {
+      "id": "sha256",
+      "expression": {
+        "op": "sha256",
+        "value": {
+          "op": "literal",
+          "value": "hello"
+        }
+      }
+    },
+    {
+      "id": "base64-decode-utf8",
+      "expression": {
+        "op": "base64-decode-utf8",
+        "value": {
+          "op": "path",
+          "path": "b64"
+        }
+      }
+    },
+    {
+      "id": "json-stringify",
+      "expression": {
+        "op": "json-stringify",
+        "value": {
+          "op": "literal",
+          "value": {
+            "b": 1,
+            "a": [
+              true
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "canonicalize",
+      "expression": {
+        "op": "canonicalize",
+        "value": {
+          "op": "literal",
+          "value": {
+            "b": 1,
+            "a": {
+              "d": 2,
+              "c": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "directed-graph-closure",
+      "expression": {
+        "op": "directed-graph-closure",
+        "value": {
+          "op": "path",
+          "path": "graph"
+        }
+      }
+    },
+    {
+      "id": "directed-graph-closure-rejected",
+      "expression": {
+        "op": "directed-graph-closure",
+        "value": {
+          "op": "literal",
+          "value": {
+            "nodeIds": [
+              "a",
+              "a"
+            ],
+            "edges": [],
+            "rootNodeIds": [
+              "x"
+            ],
+            "terminalNodeIds": []
+          }
+        }
+      }
+    },
+    {
+      "id": "parse-json",
+      "expression": {
+        "op": "parse-json",
+        "value": {
+          "op": "path",
+          "path": "json"
+        }
+      }
+    },
+    {
+      "id": "parse-json-refused",
+      "expression": {
+        "op": "parse-json",
+        "value": {
+          "op": "literal",
+          "value": "{nope"
+        }
+      }
+    },
+    {
+      "id": "try-parse-json",
+      "expression": {
+        "op": "try-parse-json",
+        "value": {
+          "op": "literal",
+          "value": "﻿[1,2]"
+        },
+        "stripBom": true
+      }
+    },
+    {
+      "id": "try-parse-json-not",
+      "expression": {
+        "op": "try-parse-json",
+        "value": {
+          "op": "literal",
+          "value": "{nope"
+        }
+      }
+    },
+    {
+      "id": "let",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "a": {
+            "op": "path",
+            "path": "price"
+          },
+          "b": {
+            "op": "add",
+            "left": {
+              "op": "path",
+              "path": "",
+              "from": "a"
+            },
+            "right": {
+              "op": "literal",
+              "value": 1
+            }
+          }
+        },
+        "value": {
+          "op": "array",
+          "items": [
+            {
+              "op": "path",
+              "path": "",
+              "from": "a"
+            },
+            {
+              "op": "path",
+              "path": "",
+              "from": "b"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "structural-equals",
+      "expression": {
+        "op": "structural-equals",
+        "left": {
+          "op": "literal",
+          "value": {
+            "a": 1,
+            "b": [
+              2
+            ]
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": {
+            "b": [
+              2
+            ],
+            "a": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "lookup",
+      "expression": {
+        "op": "lookup",
+        "value": {
+          "op": "path",
+          "path": "nested"
+        },
+        "path": {
+          "op": "literal",
+          "value": "deep.value"
+        }
+      }
+    },
+    {
+      "id": "lookup-missing",
+      "expression": {
+        "op": "lookup",
+        "value": {
+          "op": "path",
+          "path": "nested"
+        },
+        "path": {
+          "op": "literal",
+          "value": "deep.nothing"
+        }
+      }
+    },
+    {
+      "id": "call-refused",
+      "expression": {
+        "op": "call",
+        "target": "peer-request",
+        "value": {
+          "op": "path",
+          "path": "peers"
+        }
+      }
+    },
+    {
+      "id": "refuse",
+      "expression": {
+        "op": "refuse",
+        "code": "NO_PEERS"
+      }
+    },
+    {
+      "id": "matches",
+      "expression": {
+        "op": "matches",
+        "value": {
+          "op": "path",
+          "path": "ticker"
+        },
+        "pattern": "[A-Z]{3}"
+      }
+    },
+    {
+      "id": "matches-partial",
+      "expression": {
+        "op": "matches",
+        "value": {
+          "op": "path",
+          "path": "ticker"
+        },
+        "pattern": "[A-Z]{2}"
+      }
+    },
+    {
+      "id": "type",
+      "expression": {
+        "op": "type",
+        "value": {
+          "op": "path",
+          "path": "peers"
+        }
+      }
+    },
+    {
+      "id": "object-entries",
+      "expression": {
+        "op": "object-entries",
+        "value": {
+          "op": "literal",
+          "value": {
+            "b": 2,
+            "a": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "object-from-entries",
+      "expression": {
+        "op": "object-from-entries",
+        "value": {
+          "op": "literal",
+          "value": [
+            {
+              "key": "a",
+              "value": 1
+            },
+            {
+              "key": "b",
+              "value": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "object-from-entries-refused",
+      "expression": {
+        "op": "object-from-entries",
+        "value": {
+          "op": "literal",
+          "value": [
+            {
+              "key": "a",
+              "value": 1
+            },
+            {
+              "key": "a",
+              "value": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "json-canonical",
+      "expression": {
+        "op": "json-canonical",
+        "value": {
+          "op": "literal",
+          "value": {
+            "b": 1,
+            "a": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "document-select",
+      "expression": {
+        "op": "document-select",
+        "document": "pinned",
+        "selections": {
+          "op": "literal",
+          "value": []
+        }
+      }
+    }
+  ]
+}

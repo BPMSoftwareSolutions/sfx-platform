@@ -1,0 +1,474 @@
+{
+  "$schema": "../sej/contracts/sej-source.schema.json",
+  "id": "show-behavioral-parity",
+  "given": [
+    {
+      "name": "repository",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    {
+      "name": "folder",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    {
+      "name": "base",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{7,40}$"
+      }
+    },
+    {
+      "name": "tests",
+      "type": "array",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "id"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "was",
+      "provider": "run-in-sandbox",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "repository": {
+            "op": "path",
+            "path": "repository"
+          },
+          "folder": {
+            "op": "path",
+            "path": "folder"
+          },
+          "commit": {
+            "op": "path",
+            "path": "base"
+          },
+          "language": {
+            "op": "literal",
+            "value": "node"
+          },
+          "network": {
+            "op": "literal",
+            "value": "none"
+          },
+          "code": {
+            "op": "literal",
+            "value": "as it was"
+          },
+          "tests": {
+            "op": "map",
+            "from": {
+              "op": "path",
+              "path": "tests"
+            },
+            "as": "t",
+            "value": {
+              "op": "object",
+              "fields": {
+                "id": {
+                  "op": "path",
+                  "path": "id",
+                  "from": "t"
+                },
+                "args": {
+                  "op": "literal",
+                  "value": {}
+                },
+                "answers": {
+                  "op": "literal",
+                  "value": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "replaced",
+      "provider": "run-in-sandbox",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "repository": {
+            "op": "path",
+            "path": "repository"
+          },
+          "folder": {
+            "op": "path",
+            "path": "folder"
+          },
+          "commit": {
+            "op": "path",
+            "path": "base"
+          },
+          "language": {
+            "op": "literal",
+            "value": "node"
+          },
+          "network": {
+            "op": "literal",
+            "value": "none"
+          },
+          "code": {
+            "op": "literal",
+            "value": "as replaced"
+          },
+          "tests": {
+            "op": "map",
+            "from": {
+              "op": "path",
+              "path": "tests"
+            },
+            "as": "t",
+            "value": {
+              "op": "object",
+              "fields": {
+                "id": {
+                  "op": "path",
+                  "path": "id",
+                  "from": "t"
+                },
+                "args": {
+                  "op": "literal",
+                  "value": {}
+                },
+                "answers": {
+                  "op": "literal",
+                  "value": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "paired",
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "path",
+          "path": "was.results"
+        },
+        "as": "t",
+        "value": {
+          "op": "let",
+          "bindings": {
+            "r": {
+              "op": "find",
+              "from": {
+                "op": "path",
+                "path": "replaced.results"
+              },
+              "as": "x",
+              "where": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "id",
+                  "from": "x"
+                },
+                "right": {
+                  "op": "path",
+                  "path": "id",
+                  "from": "t"
+                }
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "name": {
+                "op": "path",
+                "path": "id",
+                "from": "t"
+              },
+              "code": {
+                "op": "object",
+                "fields": {
+                  "outcome": {
+                    "op": "path",
+                    "path": "outcome",
+                    "from": "t"
+                  }
+                }
+              },
+              "replaced": {
+                "op": "object",
+                "fields": {
+                  "outcome": {
+                    "op": "path",
+                    "path": "outcome",
+                    "from": "r"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "parity",
+      "expression": {
+        "op": "every",
+        "from": {
+          "op": "path",
+          "path": "paired"
+        },
+        "as": "t",
+        "where": {
+          "op": "structural-equals",
+          "left": {
+            "op": "path",
+            "path": "code.outcome",
+            "from": "t"
+          },
+          "right": {
+            "op": "path",
+            "path": "replaced.outcome",
+            "from": "t"
+          }
+        }
+      }
+    },
+    {
+      "name": "verdict",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "parity": {
+            "op": "path",
+            "path": "parity"
+          },
+          "paired": {
+            "op": "path",
+            "path": "paired"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "PARITY",
+      "classification": "success",
+      "when": {
+        "op": "path",
+        "path": "parity"
+      }
+    },
+    {
+      "id": "DIFFERS",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "parity"
+        },
+        "right": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "label": "coding-agent/reuse#proposed",
+      "given": {
+        "repository": "sfx-platform",
+        "folder": "live-circuit",
+        "base": "dca3fb7",
+        "tests": [
+          {
+            "id": "host times keep their UTC instant with seven fractional digits or no zone"
+          },
+          {
+            "id": "a live run is named by the channel record itself, before any graph is captured"
+          },
+          {
+            "id": "a run joined part-way is listed by its own identity and never as held"
+          },
+          {
+            "id": "live and retained rows merge by run, live state first, newest first"
+          },
+          {
+            "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+          },
+          {
+            "id": "a run ID names its capability only through its own retained record"
+          }
+        ]
+      },
+      "answers": {
+        "was": {
+          "runtime": "Node 20.19.0",
+          "results": [
+            {
+              "id": "host times keep their UTC instant with seven fractional digits or no zone",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a live run is named by the channel record itself, before any graph is captured",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run joined part-way is listed by its own identity and never as held",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "live and retained rows merge by run, live state first, newest first",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run ID names its capability only through its own retained record",
+              "outcome": "PASSED"
+            }
+          ]
+        },
+        "replaced": {
+          "runtime": "Node 20.19.0",
+          "results": [
+            {
+              "id": "host times keep their UTC instant with seven fractional digits or no zone",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a live run is named by the channel record itself, before any graph is captured",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run joined part-way is listed by its own identity and never as held",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "live and retained rows merge by run, live state first, newest first",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run ID names its capability only through its own retained record",
+              "outcome": "PASSED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "coding-agent/reuse#tests",
+      "given": {
+        "repository": "sfx-platform",
+        "folder": "live-circuit",
+        "base": "dca3fb7",
+        "tests": [
+          {
+            "id": "host times keep their UTC instant with seven fractional digits or no zone"
+          },
+          {
+            "id": "a live run is named by the channel record itself, before any graph is captured"
+          },
+          {
+            "id": "a run joined part-way is listed by its own identity and never as held"
+          },
+          {
+            "id": "live and retained rows merge by run, live state first, newest first"
+          },
+          {
+            "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+          },
+          {
+            "id": "a run ID names its capability only through its own retained record"
+          }
+        ]
+      },
+      "answers": {
+        "was": {
+          "runtime": "Node 20.19.0",
+          "results": [
+            {
+              "id": "host times keep their UTC instant with seven fractional digits or no zone",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a live run is named by the channel record itself, before any graph is captured",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run joined part-way is listed by its own identity and never as held",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "live and retained rows merge by run, live state first, newest first",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run ID names its capability only through its own retained record",
+              "outcome": "PASSED"
+            }
+          ]
+        },
+        "replaced": {
+          "runtime": "Node 20.19.0",
+          "results": [
+            {
+              "id": "host times keep their UTC instant with seven fractional digits or no zone",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a live run is named by the channel record itself, before any graph is captured",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run joined part-way is listed by its own identity and never as held",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "live and retained rows merge by run, live state first, newest first",
+              "outcome": "FAILED"
+            },
+            {
+              "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run ID names its capability only through its own retained record",
+              "outcome": "PASSED"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

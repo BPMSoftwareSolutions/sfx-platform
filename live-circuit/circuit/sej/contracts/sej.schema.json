@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/sej.json",
+  "title": "How a capability is written as its expressions, as data",
+  "description": "data/sej.json: where an expression's step, call and value land on the circuit it creates (the ports and slots), where each kind of part keeps its expression and what a click on it reveals, how a pointer is said in words, what tells list items apart when two declarations are compared, and the blocks the transformation strip shows with what each line of the circuit it draws says. The engine (sej/js/from-sej.js, js/strip.js, js/app.js) reads it; nothing here is a word shown (those are data/surface.json panels).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "authors",
+    "scaffolds",
+    "identity",
+    "derives",
+    "holders",
+    "reveals",
+    "where",
+    "strip"
+  ],
+  "$defs": {
+    "template": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "contracts/sej.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Scenes whose beats carry sej edits."
+    },
+    "scaffolds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The editors whose save scaffolds expressions."
+    },
+    "identity": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/name"
+      }
+    },
+    "derives": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ports",
+        "slots",
+        "fromTemplate",
+        "requestSuffix",
+        "composes"
+      ],
+      "properties": {
+        "ports": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "transform",
+            "invoke"
+          ],
+          "properties": {
+            "transform": {
+              "type": "string",
+              "minLength": 1
+            },
+            "invoke": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "call",
+            "value"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/template"
+            },
+            "call": {
+              "$ref": "#/$defs/template"
+            },
+            "value": {
+              "$ref": "#/$defs/template"
+            }
+          }
+        },
+        "shapes": {
+          "type": "object",
+          "description": "Named circuit shapes a source may be drawn in (its `shape`), each overriding the default where it differs: the step names (`names.request`, `names.call`, templates over {step}; a request may be named per call), the slots (templates over {cap}, {step} and {request}), the composed request's fields besides the request itself (`compose`, templates over {provider}), the invocation a call goes through (`invoke`: its provider and whether it dispatches) and the call's binding (`binding`). A catalogue command is `command`.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "about": {
+                "type": "string",
+                "maxLength": 600
+              },
+              "names": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "request": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/template"
+                      },
+                      {
+                        "type": "object",
+                        "description": "One request step name per call, with \"*\" a template for the rest.",
+                        "additionalProperties": {
+                          "$ref": "#/$defs/template"
+                        }
+                      }
+                    ]
+                  },
+                  "call": {
+                    "$ref": "#/$defs/template"
+                  }
+                }
+              },
+              "slots": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "request": {
+                    "$ref": "#/$defs/template"
+                  },
+                  "call": {
+                    "$ref": "#/$defs/template"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/template"
+                  }
+                }
+              },
+              "compose": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "op"
+                  ]
+                }
+              },
+              "invoke": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dispatch": {
+                    "type": "boolean"
+                  },
+                  "role": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "binding": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "fromTemplate": {
+          "type": "array",
+          "description": "The ports a step template's slots are first named after, and the slot of an expression each becomes.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "slot"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/template"
+              },
+              "slot": {
+                "enum": [
+                  "request",
+                  "call",
+                  "value"
+                ]
+              }
+            }
+          }
+        },
+        "requestSuffix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "composes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "request",
+            "result"
+          ],
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/name"
+            },
+            "request": {
+              "$ref": "#/$defs/name"
+            },
+            "result": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        }
+      }
+    },
+    "holders": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at"
+        ],
+        "properties": {
+          "list": {
+            "type": "string",
+            "description": "The scenario list the part is found in."
+          },
+          "by": {
+            "type": "string"
+          },
+          "is": {
+            "$ref": "#/$defs/template"
+          },
+          "binding": {
+            "type": "string",
+            "description": "The scenario list of port bindings whose item at the part's index holds the expression."
+          },
+          "last": {
+            "const": true,
+            "description": "The part is the last item of the binding list."
+          },
+          "at": {
+            "type": "string",
+            "description": "The path inside the item to the expression."
+          }
+        }
+      }
+    },
+    "reveals": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "where": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pointer",
+          "list",
+          "by",
+          "word"
+        ],
+        "properties": {
+          "pointer": {
+            "type": "string"
+          },
+          "list": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "strip": {
+            "$ref": "#/$defs/template"
+          },
+          "word": {
+            "$ref": "#/$defs/name"
+          },
+          "whole": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "is",
+              "word"
+            ],
+            "properties": {
+              "is": {
+                "$ref": "#/$defs/template"
+              },
+              "word": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          }
+        }
+      }
+    },
+    "strip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocks",
+        "drawn"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "changes",
+              "drawn",
+              "answers"
+            ]
+          }
+        },
+        "drawn": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "of",
+              "line"
+            ],
+            "properties": {
+              "of": {
+                "enum": [
+                  "inputs",
+                  "steps",
+                  "bindings",
+                  "providers",
+                  "outcomes"
+                ]
+              },
+              "t": {
+                "type": "string"
+              },
+              "line": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "maxProperties": 1,
+                  "properties": {
+                    "w": {
+                      "$ref": "#/$defs/name"
+                    },
+                    "b": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

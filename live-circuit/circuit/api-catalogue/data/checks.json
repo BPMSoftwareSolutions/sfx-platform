@@ -30,7 +30,8 @@
  "lifecycle": {
   "fixture": "HOST_CATALOG_FIXTURE_FAILED",
   "changed": "HOST_CATALOG_CHANGED",
-  "operator": "HOST_CATALOG_OPERATOR_REQUIRED"
+  "operator": "HOST_CATALOG_OPERATOR_REQUIRED",
+  "undeclared": "CAPABILITY_NOT_DECLARED"
  },
  "rules": [
   {

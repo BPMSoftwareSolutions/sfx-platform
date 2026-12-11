@@ -36,15 +36,61 @@
   {
    "file": "data/consumers/coding-agent.json",
    "as": "consumer"
+  },
+  {
+   "file": "data/flow.json",
+   "as": "flow"
+  },
+  {
+   "file": "data/sej/compare-kernel-evidence.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/compose-declaration.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/derive-circuit-group.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/establish-fulfillment.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/open-pull-request.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/run-in-sandbox.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/select-capability-for-objective.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/show-behavioral-parity.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/sql-database-writer.json",
+   "as": "sej"
+  },
+  {
+   "file": "data/sej/verify-application-behavior.json",
+   "as": "sej"
   }
  ],
  "contracts": [
+  "../sej/contracts/sej-source.schema.json",
   "contracts/art.schema.json",
   "contracts/catalogue.schema.json",
   "contracts/checks.schema.json",
   "contracts/commands.schema.json",
   "contracts/consumer.schema.json",
   "contracts/engineering.schema.json",
+  "contracts/flow.schema.json",
   "contracts/kinds.schema.json",
   "contracts/look.schema.json",
   "contracts/registry.schema.json",

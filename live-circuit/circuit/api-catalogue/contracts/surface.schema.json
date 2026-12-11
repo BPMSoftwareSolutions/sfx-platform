@@ -24,7 +24,8 @@
     "engineering",
     "gcp",
     "estimate",
-    "sql"
+    "sql",
+    "strip"
   ],
   "$defs": {
     "words": {
@@ -524,6 +525,10 @@
     "consumer": {
       "$ref": "#/$defs/words",
       "description": "The consumers view: a consumer of the catalogue, its use cases and every need it has, each with how it is made here, its status and its actions; the foundation editor, the popups and the toasts."
+    },
+    "strip": {
+      "$ref": "#/$defs/words",
+      "description": "The transformation strip’s words (sej/js/sej-strip.js reads the same keys): what one step did to the expressions of a circuit or declaration, shown under that step’s work, and the scope words that say whose circuit it is."
     }
   }
 }

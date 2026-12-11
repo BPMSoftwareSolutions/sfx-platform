@@ -6,6 +6,10 @@
   "estate": {
    "circuits": "data/circuits",
    "tools": "data/mcp/catalogue.json"
+  },
+  "drawn": {
+   "namespace": "sidefx:capabilities",
+   "file": "api-catalogue/data/kinds.json"
   }
  },
  "languages": {
@@ -122,6 +126,95 @@
    "glyph": "connect",
    "about": "The shape the catalogue's ontology commands have: the request prepared as a call, the estate capability called through the generic invocation port, its result answered as an API response.",
    "calls": "{target}",
+   "handed": "command",
+   "source": {
+    "id": "{id}",
+    "shape": "command",
+    "intent": "Answer {target} to the caller, as an API response.",
+    "given": [],
+    "steps": [
+     {
+      "name": "call",
+      "provider": "{target}",
+      "expression": {
+       "op": "path",
+       "path": ""
+      }
+     },
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "contractId": {
+         "op": "literal",
+         "value": "api-response.v1"
+        },
+        "status": {
+         "op": "literal",
+         "value": 200
+        },
+        "body": {
+         "op": "path",
+         "path": "call"
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {
+      "id": "RETURNED",
+      "classification": "success",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "answer.status"
+       },
+       "right": {
+        "op": "literal",
+        "value": 200
+       }
+      }
+     }
+    ],
+    "examples": [
+     {
+      "label": "An example request",
+      "given": {
+       "example": "request"
+      },
+      "answers": {
+       "call": {
+        "target": "{target}",
+        "returned": true
+       }
+      }
+     }
+    ]
+   },
+   "trial": {
+    "about": "What the circuit is tried on when no fixture is named: an example request, and the answer the call would give, written as SEJ over what the run holds so far.",
+    "input": {
+     "example": "request"
+    },
+    "answers": {
+     "call": {
+      "op": "object",
+      "fields": {
+       "target": {
+        "op": "literal",
+        "value": "{target}"
+       },
+       "returned": {
+        "op": "literal",
+        "value": true
+       }
+      }
+     }
+    }
+   },
    "circuit": {
     "$schema": "../../contracts/circuit.draft.schema.json",
     "id": "{id}",
@@ -252,6 +345,255 @@
    "glyph": "assembly",
    "about": "The shape the catalogue's authoring capabilities have (author-capability, author-provider): the declaration compiled and composed whole, its digests minted and its completeness checked by the host's own operations, then stored through the estate's one persistence contract against its expected digest and read back by its digest. Nothing in it calls an estate writer.",
    "calls": "store-declaration",
+   "handed": "author",
+   "source": {
+    "id": "{id}",
+    "shape": "author",
+    "intent": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
+    "given": [
+     {
+      "name": "declaration",
+      "type": "object"
+     },
+     {
+      "name": "expectedDigest",
+      "type": "string"
+     }
+    ],
+    "steps": [
+     {
+      "name": "compose",
+      "provider": "compose-declaration",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "source": {
+         "op": "path",
+         "path": "declaration"
+        }
+       }
+      }
+     },
+     {
+      "name": "digest",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "document": {
+         "op": "path",
+         "path": "compose.document"
+        },
+        "digest": {
+         "op": "format",
+         "template": "sha256:{h}",
+         "values": {
+          "h": {
+           "op": "sha256",
+           "value": {
+            "op": "json-canonical",
+            "value": {
+             "op": "path",
+             "path": "compose.document"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "name": "complete",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "document": {
+         "op": "path",
+         "path": "compose.document"
+        },
+        "digest": {
+         "op": "path",
+         "path": "digest.digest"
+        },
+        "complete": {
+         "op": "matches",
+         "value": {
+          "op": "path",
+          "path": "compose.document.id"
+         },
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      }
+     },
+     {
+      "name": "store",
+      "provider": "store-declaration",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "document": {
+         "op": "path",
+         "path": "compose.document"
+        },
+        "digest": {
+         "op": "path",
+         "path": "digest.digest"
+        },
+        "expectedDigest": {
+         "op": "path",
+         "path": "expectedDigest"
+        }
+       }
+      }
+     },
+     {
+      "name": "answer",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "contractId": {
+         "op": "literal",
+         "value": "{id}-result.v1"
+        },
+        "status": {
+         "op": "path",
+         "path": "store.status"
+        },
+        "digest": {
+         "op": "path",
+         "path": "store.digest"
+        }
+       }
+      }
+     }
+    ],
+    "outcomes": [
+     {
+      "id": "AUTHORED",
+      "classification": "success",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "answer.status"
+       },
+       "right": {
+        "op": "literal",
+        "value": "STORED"
+       }
+      }
+     },
+     {
+      "id": "UNCHANGED",
+      "classification": "success",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "answer.status"
+       },
+       "right": {
+        "op": "literal",
+        "value": "UNCHANGED"
+       }
+      }
+     },
+     {
+      "id": "INCOMPLETE",
+      "classification": "failure",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "complete.complete"
+       },
+       "right": {
+        "op": "literal",
+        "value": false
+       }
+      }
+     },
+     {
+      "id": "STALE_DIGEST",
+      "classification": "failure",
+      "when": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "answer.status"
+       },
+       "right": {
+        "op": "literal",
+        "value": "STALE_DIGEST"
+       }
+      }
+     }
+    ],
+    "examples": [
+     {
+      "label": "An example declaration",
+      "given": {
+       "declaration": {
+        "id": "example-capability",
+        "intent": "An example declaration"
+       },
+       "expectedDigest": null
+      },
+      "answers": {
+       "compose": {
+        "document": {
+         "id": "example-capability",
+         "intent": "An example declaration"
+        },
+        "composed": true
+       },
+       "store": {
+        "status": "STORED",
+        "digest": "sha256:65469b6549f4f2e5e174fe402d0ae18fc39f33a62fd64358dc674fa1d97c0bc3"
+       }
+      }
+     }
+    ]
+   },
+   "trial": {
+    "about": "What the circuit is tried on when no fixture is named: a declaration to author, and the answer the estate's store would give, written as SEJ over what the run holds so far.",
+    "input": {
+     "declaration": {
+      "id": "example-capability",
+      "intent": "An example declaration"
+     },
+     "expectedDigest": null
+    },
+    "answers": {
+     "compose": {
+      "op": "object",
+      "fields": {
+       "document": {
+        "op": "path",
+        "path": "declaration"
+       },
+       "composed": {
+        "op": "literal",
+        "value": true
+       }
+      }
+     },
+     "store": {
+      "op": "object",
+      "fields": {
+       "status": {
+        "op": "literal",
+        "value": "STORED"
+       },
+       "digest": {
+        "op": "path",
+        "path": "digest.digest"
+       }
+      }
+     }
+    }
+   },
    "circuit": {
     "$schema": "../../contracts/circuit.draft.schema.json",
     "id": "{id}",

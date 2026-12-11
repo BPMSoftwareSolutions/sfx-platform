@@ -26,16 +26,11 @@ import { credOf, fileOf, objectOf, revisionsOf, sourceOf } from './js/engineerin
 import { scriptOf, tabOf, uiOf } from '../sql/sql.js';
 import { spanOf } from '../sql/sql-grid.js';
 import { findingsAll, stageMet } from './js/gcp.js';
-import { designD } from './design-answers.mjs';
+import { sceneD } from './design-answers.mjs';
+import { commandRun, declsOf, declStatus } from './js/declare.js';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
-// The platform's own documents, over the design's catalogue, circuits and estate; the engine's are Maintenance's.
-// Two historical beats execute proposed table scripts. Keep their original inputs in this replay.
-// Live Consumers follows retained command evidence for both stores (consumer.test.mjs).
-const agent = A.consumers['coding-agent'];
-const makes = agent.makes.map((/** @type {any} */ m) => ['conversation-store', 'project-store'].includes(m.id)
-  ? design.consumers['coding-agent'].makes.find((/** @type {any} */ old) => old.id === m.id) : m);
-const D = designD({ ...A, consumers: { ...A.consumers, 'coding-agent': { ...agent, makes } } }, W, design);
+const D = sceneD(A, W, design);
 
 const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
 
@@ -220,5 +215,42 @@ test("each consumer's scene: every beat plays on a clean screen; everything it m
     assert.equal(S.changes.length + S.found.length, 0, `${sc.id} ends with changes left staged`);
     assert(ready(S) > ready(S0), `${sc.id} ends with ${ready(S)} use cases ready, as it started`);
     if (last) assert.equal(ready(S), C.cases.length, `${sc.id}, the last of its chain, ends with ${ready(S)} of ${C.cases.length} use cases ready`);
+  }
+});
+
+test('every scene: where it adds a command or authors a capability, the SEJ is on the screen it does it from, in colour', () => {
+  for (const id of D.story.scenes) {
+    const scene = D.scenes[id], found = [];
+    let S = startOf(D, scene);
+    for (const [i, b] of beatsOf(scene).entries()) for (const a of b.do) {
+      const html = view(S, D);
+      const adds = S.editor?.id === 'new' || (S.editor?.id === 'fixture' && S.E.circuits[S.editor.key]?._state === 'added') || (S.editor?.make && consumerOf(S, D)?.makes.find((/** @type {any} */ m) => m.id === S.editor.make)?.kind === 'authored');
+      if (a.click === 'ok' && adds && !(html.includes('data-sej') && (/class="ca-json"/.test(html) || /class="strip-item" data-strip=/.test(html)))) found.push(`beat ${i + 1} (${b.id}): ${S.editor.id} is committed with no SEJ on the screen`);
+      S = act(S, a, D, html);
+    }
+    assert.deepEqual(found, [], id);
+  }
+});
+
+test('each declare scene: every beat plays on a clean screen; the command holds before its capability is declared, then the capability is served, its command pinned to its digest and run to its outcome, with nothing left staged', () => {
+  const scenes = D.story.scenes.filter((/** @type {string} */ id) => D.scenes[id].covers.includes('declare'));
+  assert.equal(scenes.length, 7, 'the design has seven declare scenes');
+  for (const id of scenes) {
+    const { found, beats, after } = played(id);
+    assert.deepEqual(found, [], id);
+    const states = beats.map((b) => after[b.id]), last = states.at(-1);
+    const decs = declsOf(D).filter((d) => states.some((s) => declStatus(s, d.id) === 'staged'));
+    assert(decs.length, `${id} declares nothing`);
+    for (const d of decs.filter((x) => x.providerOf)) assert.equal(declStatus(last, d.id), 'served', `${id}: ${d.id}`);
+    for (const d of decs.filter((x) => !x.providerOf)) {
+      const ran = states.filter((s) => s.ran?.id === d.id), first = ran[0];
+      const at = (/** @type {any} */ s) => commandRun(D, s.E.circuits[d.command], d, declStatus(s, d.id) === 'served');
+      const pin = last.E.circuits[d.command].operations.find((/** @type {any} */ o) => o.name === d.bind.step)?.binding ?? '';
+      assert(first && at(first).holds, `${id}: ${d.command} was not run, held, before ${d.id} was declared`);
+      assert.equal(declStatus(last, d.id), 'served', `${id}: ${d.id}`);
+      assert(pin.includes('capabilityDigest'), `${id}: ${d.command}'s ${d.bind.step} is not pinned`);
+      assert(last.ran?.id === d.id && at(last).selected === d.run.outcome, `${id}: ${d.command} was not run again to ${d.run.outcome}`);
+      assert.equal(last.changes.length + last.found.length + last.decl.length, 0, `${id}: changes are left staged`);
+    }
   }
 });

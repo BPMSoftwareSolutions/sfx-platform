@@ -2,7 +2,7 @@
 // answers its read (docs/maintenance/evidence/2026-12-09/api-catalogue), and the estate's capability IDs (2026-12-08/api-catalogue-engineering).
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { A } from './js/data.js';
+import { A, SEJ } from './js/data.js';
 import { W } from '../workbench/js/data.js';
 import { activeRead, withActive } from './js/publication.js';
 import { catalogueOf } from './js/catalogue-of.js';
@@ -44,5 +44,5 @@ export function retainedReceipt() {
 export function liveD(active, estate, answers = {}, receipts = [retainedReceipt()]) {
   const a = active ? activeRead(active, null) : null;
   return { ...A, liveCatalogue: true, active: a, catalogue: withActive(hostOf(catalogueOf(A.catalogue, receipts), {}), a), circuits: a?.circuits ?? {},
-    estate: estate ?? [], declarations: estate ? estate.length : null, engine: W, needed: neededOf(A), ...engineeringParts(A, answers) };
+    estate: estate ?? [], declarations: estate ? estate.length : null, engine: { ...W, ...SEJ }, needed: neededOf(A), ...engineeringParts(A, answers) };
 }

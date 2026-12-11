@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/registry.json",
+  "title": "The SEJ engine's own files (sfx-platform, live-circuit/circuit/sej)",
+  "description": "Every data document the one SEJ engine loads, each held at load to the contract its $schema names, and every contract of its own. Both clients serve exactly these, at /circuit/sej/<file>.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "documents",
+    "contracts"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/registry.schema.json"
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "as"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^data/[a-z0-9-]+.json$"
+          },
+          "as": {
+            "enum": [
+              "sej",
+              "operators",
+              "vectors"
+            ],
+            "description": "sej: how a circuit is drawn from SEJ, where each part holds its SEJ and the strip; operators: what the kernels evaluate; vectors: what the evaluator is held to."
+          }
+        }
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^contracts/[a-z][a-z-]*.schema.json$"
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "$schema": "../sej/contracts/sej-source.schema.json",
+  "id": "select-capability-for-objective",
+  "given": [
+    {
+      "name": "objective",
+      "type": "object",
+      "schema": {
+        "type": "object",
+        "required": [
+          "obligations"
+        ]
+      }
+    },
+    {
+      "name": "candidates",
+      "type": "array",
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "read",
+            "answers"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "held",
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "filter",
+          "from": {
+            "op": "path",
+            "path": "candidates"
+          },
+          "as": "c",
+          "where": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "read",
+              "from": "c"
+            },
+            "right": {
+              "op": "literal",
+              "value": true
+            }
+          }
+        },
+        "as": "c",
+        "value": {
+          "op": "path",
+          "path": "id",
+          "from": "c"
+        }
+      }
+    },
+    {
+      "name": "close",
+      "provider": "establish-fulfillment",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "objective": {
+            "op": "path",
+            "path": "objective"
+          }
+        }
+      }
+    },
+    {
+      "name": "choose",
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "filter",
+          "from": {
+            "op": "path",
+            "path": "candidates"
+          },
+          "as": "c",
+          "where": {
+            "op": "includes",
+            "in": {
+              "op": "path",
+              "path": "answers",
+              "from": "c"
+            },
+            "value": {
+              "op": "path",
+              "path": "close.unmet.id"
+            }
+          }
+        },
+        "as": "c",
+        "value": {
+          "op": "path",
+          "path": "id",
+          "from": "c"
+        }
+      }
+    },
+    {
+      "name": "passed",
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "filter",
+          "from": {
+            "op": "path",
+            "path": "candidates"
+          },
+          "as": "c",
+          "where": {
+            "op": "equals",
+            "left": {
+              "op": "includes",
+              "in": {
+                "op": "path",
+                "path": "choose"
+              },
+              "value": {
+                "op": "path",
+                "path": "id",
+                "from": "c"
+              }
+            },
+            "right": {
+              "op": "literal",
+              "value": false
+            }
+          }
+        },
+        "as": "c",
+        "value": {
+          "op": "object",
+          "fields": {
+            "id": {
+              "op": "path",
+              "path": "id",
+              "from": "c"
+            },
+            "why": {
+              "op": "if",
+              "when": {
+                "op": "includes",
+                "in": {
+                  "op": "path",
+                  "path": "held"
+                },
+                "value": {
+                  "op": "path",
+                  "path": "id",
+                  "from": "c"
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": "already read"
+              },
+              "else": {
+                "op": "literal",
+                "value": "answers no obligation that is unmet"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "turn",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "chosen": {
+            "op": "path",
+            "path": "choose"
+          },
+          "passed": {
+            "op": "path",
+            "path": "passed"
+          },
+          "fulfilled": {
+            "op": "path",
+            "path": "close.fulfilled"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "FULFILLED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "close.fulfilled"
+        },
+        "right": {
+          "op": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "SELECTED",
+      "classification": "success",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "close.fulfilled"
+        },
+        "then": {
+          "op": "literal",
+          "value": false
+        },
+        "else": {
+          "op": "greater-than",
+          "left": {
+            "op": "length",
+            "value": {
+              "op": "path",
+              "path": "choose"
+            }
+          },
+          "right": {
+            "op": "literal",
+            "value": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "NO_CANDIDATE",
+      "classification": "failure",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "close.fulfilled"
+        },
+        "then": {
+          "op": "literal",
+          "value": false
+        },
+        "else": {
+          "op": "equals",
+          "left": {
+            "op": "length",
+            "value": {
+              "op": "path",
+              "path": "choose"
+            }
+          },
+          "right": {
+            "op": "literal",
+            "value": 0
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "label": "coding-agent/question#ask",
+      "given": {
+        "objective": {
+          "obligations": [
+            {
+              "id": "question-asked",
+              "met": true
+            },
+            {
+              "id": "difference-drawn",
+              "met": false
+            },
+            {
+              "id": "answer-cited",
+              "met": false
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "read-run-evidence",
+            "read": true,
+            "answers": []
+          },
+          {
+            "id": "run-analysis-lease",
+            "read": false,
+            "answers": [
+              "difference-drawn",
+              "answer-cited"
+            ]
+          },
+          {
+            "id": "run-analysis-lock",
+            "read": false,
+            "answers": [
+              "difference-drawn",
+              "answer-cited"
+            ]
+          },
+          {
+            "id": "run-analysis-index",
+            "read": false,
+            "answers": []
+          }
+        ]
+      },
+      "answers": {
+        "close": {
+          "fulfilled": false,
+          "unmet": {
+            "id": "difference-drawn",
+            "met": false
+          }
+        }
+      }
+    },
+    {
+      "label": "coding-agent/question#answered",
+      "given": {
+        "objective": {
+          "obligations": [
+            {
+              "id": "question-asked",
+              "met": true
+            },
+            {
+              "id": "difference-drawn",
+              "met": true
+            },
+            {
+              "id": "answer-cited",
+              "met": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "read-run-evidence",
+            "read": true,
+            "answers": []
+          },
+          {
+            "id": "run-analysis-lease",
+            "read": false,
+            "answers": [
+              "difference-drawn",
+              "answer-cited"
+            ]
+          },
+          {
+            "id": "run-analysis-lock",
+            "read": false,
+            "answers": [
+              "difference-drawn",
+              "answer-cited"
+            ]
+          },
+          {
+            "id": "run-analysis-index",
+            "read": false,
+            "answers": []
+          }
+        ]
+      },
+      "answers": {
+        "close": {
+          "fulfilled": true,
+          "unmet": null
+        }
+      }
+    },
+    {
+      "label": "coding-agent/question#why",
+      "given": {
+        "objective": {
+          "obligations": [
+            {
+              "id": "question-asked",
+              "met": true
+            },
+            {
+              "id": "difference-drawn",
+              "met": false
+            },
+            {
+              "id": "answer-cited",
+              "met": false
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "id": "read-run-evidence",
+            "read": true,
+            "answers": []
+          },
+          {
+            "id": "run-analysis-index",
+            "read": false,
+            "answers": []
+          }
+        ]
+      },
+      "answers": {
+        "close": {
+          "fulfilled": false,
+          "unmet": {
+            "id": "difference-drawn",
+            "met": false
+          }
+        }
+      }
+    }
+  ]
+}

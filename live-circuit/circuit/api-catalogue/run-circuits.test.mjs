@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
-import { A } from './js/data.js';
+import { A, SEJ } from './js/data.js';
 import { W, holds, contracts as WC } from '../workbench/js/data.js';
 import { C as CD, registry as CR } from '../console-data.js';
 import { catalogueOf } from './js/catalogue-of.js';
@@ -172,7 +172,7 @@ test('a run that carries none of a circuit draws none', () => {
 });
 
 test('the catalogue draws each of its own circuits, and each opens drawn, nothing undefined', () => {
-  const D = { ...A, catalogue: catalogueOf(A.catalogue, []), circuits: { [ID.publish]: P, [ID.verify]: V, [ID.fixture]: F }, estate: [], engine: { ...W, models: { providers: [], roles: [] } }, ...engineeringParts(A) };
+  const D = { ...A, catalogue: catalogueOf(A.catalogue, []), circuits: { [ID.publish]: P, [ID.verify]: V, [ID.fixture]: F }, estate: [], engine: { ...W, models: { providers: [], roles: [] }, ...SEJ }, ...engineeringParts(A) };
   const S = initial(D, { framed: true });
   const html = view(S, D);
   assert.doesNotMatch(html, /undefined|NaN|\[object /);

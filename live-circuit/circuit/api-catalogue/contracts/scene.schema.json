@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/scene.json",
   "title": "An API catalogue maintenance scene",
-  "description": "A scene (data/scenes/<id>.json) in the circuit maintenance design's scene grammar: chapters of beats, each what is said and what the person does (click a target, type into a field or add to it, hover a target, or wait). A beat acts only through what the screen draws: a click is the clicked part's own command, so a scene does nothing a person could not, and scripts/check.mjs replays every beat against the screen the state before it draws. What it covers is this design's own.",
+  "description": "A scene (data/scenes/<id>.json) in the circuit maintenance design's scene grammar: chapters of beats, each what is said and what the person does (click a target, with Shift or Ctrl held, and wait or not for the query it starts; right-click a target for its menu; type into a field or add to it; hover a target; or wait, which moves a running query on). A beat acts only through what the screen draws: a click is the clicked part's own command, so a scene does nothing a person could not, and scripts/check.mjs replays every beat against the screen the state before it draws. What it covers is this design's own.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -89,7 +89,8 @@
           "scaling",
           "consumer",
           "foundation",
-          "authored"
+          "authored",
+          "declare"
         ]
       }
     },
@@ -188,11 +189,163 @@
                   "items": {
                     "$ref": "#/$defs/action"
                   }
+                },
+                "sej": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "source"
+                    ],
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160,
+                        "description": "The key of the source this edit changes, as the scene's world keys it (a capability's id, or id@revision)."
+                      },
+                      "note": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "description": "What the edit means, in words, for the strip and the narration."
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "required": [
+                          "create"
+                        ],
+                        "properties": {
+                          "create": {
+                            "$ref": "#/$defs/sej-source",
+                            "description": "A new source, whole."
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "scaffold"
+                        ],
+                        "properties": {
+                          "scaffold": {
+                            "type": "object",
+                            "description": "A new source's first body, written by scaffoldSej from this spec: { id, given, calls: [{ name, provider, takes }], outcomes: [{ id, step, path, is, classification? }] }."
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "given"
+                        ],
+                        "properties": {
+                          "given": {
+                            "type": "object",
+                            "required": [
+                              "name"
+                            ],
+                            "description": "An input added (or replaced by name)."
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "step"
+                        ],
+                        "properties": {
+                          "step": {
+                            "type": "object",
+                            "required": [
+                              "name",
+                              "expression"
+                            ],
+                            "description": "A step written (added, or replaced by name): its expression, and its provider when it calls one."
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "outcome"
+                        ],
+                        "properties": {
+                          "outcome": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "when"
+                            ],
+                            "description": "An outcome written (added, or replaced by id): the expression that selects it."
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "change",
+                          "to"
+                        ],
+                        "properties": {
+                          "change": {
+                            "type": "string",
+                            "pattern": "^/(steps|outcomes|given)/[^/]+(/.*)?$",
+                            "description": "A pointer into the source by names: /steps/<name>/expression/…, /outcomes/<id>/when/…, /given/<name>/…"
+                          },
+                          "to": {
+                            "description": "What is there after the edit."
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "remove"
+                        ],
+                        "properties": {
+                          "remove": {
+                            "type": "string",
+                            "pattern": "^/(steps|outcomes|given)/[^/]+$",
+                            "description": "A step, an outcome or an input removed, by its pointer."
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "bind"
+                        ],
+                        "properties": {
+                          "bind": {
+                            "type": "object",
+                            "required": [
+                              "step",
+                              "provider"
+                            ],
+                            "description": "A call step bound to another capability as its provider (its source's key), the fractal: drawn by bindAsProvider through the provider's port into the step's slot."
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "drop"
+                        ],
+                        "properties": {
+                          "drop": {
+                            "const": true,
+                            "description": "The source leaves the screen whole (a command retired, a draft discarded)."
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "description": "What this beat does to the SEJ, as data: every beat that builds or updates a circuit carries its edits (data/flow.json builds names the actions that do), and a beat that changes no expression carries none. Held as sej/contracts/sej-edit.schema.json holds it."
                 }
               }
             }
           }
         }
+      }
+    },
+    "sejWorld": {
+      "type": "object",
+      "description": "The SEJ sources on the screen when the scene starts, by key (sej/contracts/sej-source.schema.json): the world each beat's edits apply to. The world at a beat is this with every earlier beat's edits applied (sej/js/from-sej.js applySejEdits), and what a beat did is the world before it against the world after it, drawn under that beat's work (sej/js/sej-strip.js).",
+      "additionalProperties": {
+        "$ref": "#/$defs/sej-source"
       }
     }
   },
@@ -211,6 +364,18 @@
               "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$",
               "maxLength": 160,
               "description": "A target the screen draws (its data-t): a part (operation:model), a tile (tile:op-model), an action (act:remove), a field (input:schema), a choice (opt:step:model) or a control (top:run, ok)."
+            },
+            "shift": {
+              "type": "boolean",
+              "description": "Shift held: a grid selection extends from its anchor."
+            },
+            "ctrl": {
+              "type": "boolean",
+              "description": "Ctrl held: a grid selection adds a range."
+            },
+            "await": {
+              "type": "boolean",
+              "description": "false: the click does not wait for the query it starts, which runs on (a later wait moves it on), so the scene can cancel it while it runs. Otherwise the query runs to its end first."
             }
           }
         },
@@ -226,6 +391,21 @@
               "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$",
               "maxLength": 160,
               "description": "A target the screen draws (its data-t): a part (operation:model), a tile (tile:op-model), an action (act:remove), a field (input:schema), a choice (opt:step:model) or a control (top:run, ok)."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "menu"
+          ],
+          "properties": {
+            "menu": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$",
+              "maxLength": 160,
+              "description": "A target the screen draws (its data-t) that names a right-click menu (its data-menu): an object in Object Explorer (obj:estate:analysis.x), a tab (tab:q1) or a message (msg:2). The menu opens where it is."
             }
           }
         },
@@ -257,6 +437,27 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
+            "paste",
+            "text"
+          ],
+          "properties": {
+            "paste": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$",
+              "maxLength": 160,
+              "description": "A field the screen draws (its data-t): the text lands whole at once, as a paste does, where a long expression would take too long to type."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
             "wait"
           ],
           "properties": {
@@ -268,6 +469,171 @@
           }
         }
       ]
+    },
+    "sej-source": {
+      "description": "A source, whole, as sej-source.schema.json holds it. A capability as its expressions, the one shape every design keeps a capability's SEJ in, so one engine serves them all (the owner, 2026-12-10: “the better we implement this stuff in a data-driven way instead of having bespoke code files, the better sfx-platform will be able to integrate the design.”). The SEJ creates the circuit: sej/js/from-sej.js circuitDocOfSej resolves a source into its circuit, scaffoldSej writes a new one's first body, bindAsProvider binds one into another's slot through its port; sej/js/sej-strip.js stripOfSources shows what a step did between two versions of a source, and its examples preview every expression as the kernels evaluate it (sej/js/sej.js). A design never draws, derives or diffs SEJ with code of its own: it keeps sources (or references to where one is kept) and calls these.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "given",
+        "steps",
+        "outcomes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 120
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shape": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The circuit shape it's drawn in, one of data/sej.json derives.shapes (a catalogue command is `command`: its request composed by `prepare`, its call through the generic capability invocation); with none, the default."
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "given": {
+          "type": "array",
+          "description": "The capability's inputs, the fields its expressions read from `input`.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "type": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name. A call kept in the estate with no request expression of its own (its request is what its binding composes, as a capability read from the estate may be) names its provider and holds no expression; nothing is invented for it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "expression"
+                ]
+              },
+              {
+                "required": [
+                  "provider"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$",
+                "maxLength": 80
+              },
+              "provider": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9.-]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expression": {
+                "$ref": "#/$defs/sej-expression"
+              }
+            }
+          }
+        },
+        "outcomes": {
+          "type": "array",
+          "description": "Each outcome and the expression that selects it, over the steps' answers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "when"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "classification": {
+                "enum": [
+                  "success",
+                  "failure",
+                  null
+                ]
+              },
+              "when": {
+                "$ref": "#/$defs/sej-expression"
+              }
+            }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "description": "What every expression is previewed on: the given fields and each called step's answer, as the code or provider returned it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "given"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "given": {
+                "type": "object"
+              },
+              "answers": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sej-expression": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "description": "An SEJ node: an operator the kernels evaluate (sej/data/operators.json sej.operators) with its members."
     }
   }
 }

@@ -558,6 +558,35 @@
       "callers": "Who may call it",
       "found": "As it stands it would be refused",
       "ok": "Add the command"
+    },
+    "sej": {
+      "title": "SEJ, as the circuit holds it",
+      "note": "How each step's request is composed, every value worked out, and what selects each outcome are SEJ, evaluated alike by the Node, Python and C# kernels. It is shown as written, and worked out here on an example the way a kernel does.",
+      "on": "Worked out on",
+      "transformation": "Composes",
+      "invocation": "Calls {calls}",
+      "simulated": "The call's answer on the example, as SEJ",
+      "answers": "Answers",
+      "notRun": "Not reached",
+      "refused": "Refused with {code}",
+      "sends": "Sends the provider",
+      "request": "The request on the example",
+      "selects": "What selects the outcome: the first that holds",
+      "holds": "holds",
+      "fails": "does not hold",
+      "selected": "selected",
+      "unselected": "selected by its declaration",
+      "edit": "Changed: before and after, at the pointer that changed",
+      "before": "Before",
+      "after": "After",
+      "onExample": "On the example",
+      "unchanged": "The SEJ is as it was before this edit.",
+      "handed": {
+        "author": "author-capability compiles this SEJ, and the estate stores what it compiles as given, against its digest.",
+        "command": "Adding the command stages this circuit. Publishing stores it under its digest, and activating the generation compiles it and runs every fixture under it.",
+        "bind": "Staging pins the command's circuit to the capability by its digest. Publishing stores the revised document, and activating the generation runs every fixture under it, the command's new one included.",
+        "run": "The run is the command's circuit on its fixture, worked out the way the kernels evaluate it: each step's answer joins the request for the steps after it, and the first outcome that holds is selected."
+      }
     }
   },
   "changes": {
@@ -2166,6 +2195,14 @@
       "gen": {
         "word": "Open its generation",
         "glyph": "timeline"
+      },
+      "run": {
+        "word": "Run it on its fixture",
+        "glyph": "play"
+      },
+      "declare": {
+        "word": "Author the capability",
+        "glyph": "compose"
       }
     },
     "editor": {
@@ -2238,6 +2275,206 @@
       "active": "The active catalogue (GET /sfx/v1/host-catalog/active)",
       "circuits": "The estate’s catalogue (GET /sfx/v1/circuits)",
       "inventory": "{command} on {db}"
+    },
+    "declare": {
+      "component": {
+        "title": "{part} of {command}: the expression it holds",
+        "none": "It holds no expression of its own. What it does is what it is bound with, shown as it is kept."
+      },
+      "glyph": "compose",
+      "word": "Capabilities declared",
+      "row": "Declared behind {command}, pinned by {digest}",
+      "tile": "The capability behind it",
+      "toast": "{id} written and checked, and its command pinned to {digest}. Waiting to be published: {staged}",
+      "ok": "Stage it",
+      "wait": "Stage opens once its id is typed, the checks hold, and the checks and the binding have been seen.",
+      "live": "Not available yet on the live catalogue: the capability is written, resolved into its circuit and checked here, and nothing is staged.",
+      "title": "Author {id}, the capability behind {command}",
+      "status": {
+        "open": {
+          "word": "Not declared: the command holds",
+          "glyph": "gap",
+          "tone": "warn",
+          "about": "The command calls a capability the catalogue does not declare, so its run holds where it calls it."
+        },
+        "staged": {
+          "word": "Staged",
+          "glyph": "proposal",
+          "tone": "plain",
+          "about": "Written, checked and staged with the command's pin: publish the changes and activate them to serve it."
+        },
+        "published": {
+          "word": "Published",
+          "glyph": "publish",
+          "tone": "plain",
+          "about": "Published in a generation the pointer does not name yet: activate it to serve it."
+        },
+        "served": {
+          "word": "Declared and served",
+          "glyph": "check-circle",
+          "tone": "ok",
+          "about": "The active catalogue declares it, and the command's circuit is pinned to its digest."
+        }
+      },
+      "generation": {
+        "word": "Capabilities it declares",
+        "glyph": "compose",
+        "value": "{n} {n|capability|capabilities}"
+      },
+      "tabs": {
+        "contract": {
+          "word": "Its contract",
+          "glyph": "contract"
+        },
+        "write": {
+          "word": "Write the expressions",
+          "glyph": "braces"
+        },
+        "fixtures": {
+          "word": "Its fixtures",
+          "glyph": "fixture"
+        },
+        "checks": {
+          "word": "Checks",
+          "glyph": "verified"
+        },
+        "bind": {
+          "word": "Bind the command",
+          "glyph": "connect"
+        }
+      },
+      "provider": {
+        "platform": "An installed platform capability",
+        "estate": "An estate capability",
+        "catalogue": "A catalogue capability"
+      },
+      "providers": "The provider each step binds",
+      "providerTile": "Its provider",
+      "languages": "The languages it names",
+      "contract": {
+        "note": "The capability is written whole. First its id, which is the target the command names, then what it is given and what it answers.",
+        "id": "Its id",
+        "idHint": "the capability the command calls",
+        "intent": "What it does",
+        "required": "required",
+        "optional": "optional",
+        "given": "What it is given, under {contract}, each field with its schema",
+        "then": "What it answers, under {contract}"
+      },
+      "write": {
+        "note": "The capability is written as its expressions, one at a time, typed or pasted into the editor. Resolve reads the expression and puts what it creates on the circuit the circuit engine draws: the step and its slot, the provider bound there, a wire for each answer it reads, an outcome for each selection.",
+        "field": "The next expression, typed or pasted",
+        "hint": "A step is its name, what it calls and its expression. An outcome is its id and what selects it.",
+        "resolve": "Resolve into the circuit",
+        "done": "Every expression is written",
+        "said": {
+          "json": "That isn't JSON the kernels can read, so nothing was resolved.",
+          "other": "That is not the next expression this capability is written with, so nothing was resolved.",
+          "done": "Every expression is already written."
+        },
+        "request": "{name}: the request it hands to {provider}",
+        "value": "{name}: a value it works out",
+        "selection": "{id}: what selects it",
+        "circuit": "The circuit these expressions resolve into",
+        "empty": "Nothing is on the circuit yet but its input and what it answers: each expression adds its parts as it is resolved.",
+        "previewOn": "The fixture whose languages are shown",
+        "fixture": "Fixture {n} · {outcome}"
+      },
+      "fixtures": {
+        "note": "Each fixture is an input, the answer each call would give as SEJ over what the run holds so far, and the outcome the SEJ must select. A file one reads is held by its SHA-256.",
+        "from": "from {at}",
+        "input": "Input",
+        "answer": "The answer of {step}",
+        "ends": "Ends at {outcome} on the kernels' evaluator",
+        "differs": "Should end at {outcome}, and ends at {got}"
+      },
+      "checks": {
+        "note": "Held before anything is staged.",
+        "id": {
+          "ok": "Its id is the target the command names",
+          "no": "Its id is not yet the target the command names"
+        },
+        "operators": {
+          "ok": "Every operator it uses is one of the kernels' {of}: {n} used",
+          "no": "{unknown} is not an operator the kernels evaluate"
+        },
+        "providers": {
+          "ok": "Every provider it binds exists: {n} bound",
+          "no": "A provider it binds is not installed or declared"
+        },
+        "contracts": {
+          "ok": "Its contracts hold: {fields} given fields each with a schema, {variants} outcomes each named once",
+          "no": "Its contracts do not hold"
+        },
+        "selections": {
+          "ok": "Every outcome has a selection: {n} of {n}",
+          "no": "An outcome has no selection"
+        },
+        "fixtures": {
+          "ok": "Every fixture ends at its outcome: {n} of {of}",
+          "no": "A fixture does not end at its outcome: {n} of {of}"
+        },
+        "digest": {
+          "ok": "Its digest, minted over its canonical JSON, is {digest}",
+          "no": "It has no digest"
+        }
+      },
+      "bind": {
+        "note": "{command} is pinned to {id} by its identity and its digest, so the command runs exactly this declaration. Here is its circuit before and after, at each pointer that changed.",
+        "digest": "The digest it is pinned to",
+        "noteProvider": "{id} is not pinned on the command: {by} binds it as the provider of its step {step}, through its port into that step's slot. Here is its circuit, ready to arrive there.",
+        "arrives": "It arrives in slot {slot} of {platform}, through its port {port}, as the provider {provider}.",
+        "fractal": {
+          "command": "{provider} becomes the provider of {of}'s call step {step}",
+          "inner": "{provider} becomes the provider of {of}'s step {step}",
+          "ready": "{id} is ready to be bound as the provider of {by}'s step {step}"
+        }
+      },
+      "run": {
+        "title": "Run {command} on its fixture",
+        "holds": "It holds at {step}: {id} is not declared, so the call is refused with {code}.",
+        "ends": "It ends at {outcome}: the call to the declared capability answered, and {command} carried its answer.",
+        "sej": "{command}, worked out on its fixture",
+        "simulated": "A design's run: the build admits it through POST /runs and reads its evidence."
+      }
+    }
+  },
+  "strip": {
+    "title": "What this step did to the SEJ",
+    "of": "The SEJ of",
+    "none": "No expression changed in this step: the circuit's SEJ is as it was.",
+    "changed": "What it changed is only its",
+    "noExample": "This circuit keeps no example, so there is nothing to work the change out on.",
+    "on": "What each changed expression answers on",
+    "before": "before",
+    "after": "after",
+    "noAnswer": "no answer",
+    "refused": "refused with",
+    "added": "written",
+    "removed": "taken out",
+    "changedWord": "rewritten",
+    "step": "the expression of step",
+    "selects": "what selects outcome",
+    "result": "what the result carries",
+    "uncalled": "nothing calls it yet, so it answers nothing",
+    "drawn": "What the SEJ put on the circuit",
+    "newStep": "a step",
+    "newOutcome": "an outcome",
+    "reads": "reading",
+    "wire": "a wire from",
+    "newProvider": "a provider",
+    "on2": "in slot",
+    "of2": "on",
+    "binds": "the call is bound to",
+    "through": "through its port",
+    "gone": "It is no longer in the circuit, so every expression it held is taken out.",
+    "newInput": "an input",
+    "scope": {
+      "working": "In the change set",
+      "served": "As the active generation serves it",
+      "candidate": "As the candidate generation holds it",
+      "contract": "The language every circuit is written in",
+      "new": "A capability being written, as its expressions create it"
     }
   }
 }

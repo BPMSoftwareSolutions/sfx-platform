@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.json",
+  "title": "A capability's SEJ source",
+  "description": "A capability as its expressions, the one shape every design keeps a capability's SEJ in, so one engine serves them all (the owner, 2026-12-10: “the better we implement this stuff in a data-driven way instead of having bespoke code files, the better sfx-platform will be able to integrate the design.”). The SEJ creates the circuit: sej/js/from-sej.js circuitDocOfSej resolves a source into its circuit, scaffoldSej writes a new one's first body, bindAsProvider binds one into another's slot through its port; sej/js/sej-strip.js stripOfSources shows what a step did between two versions of a source, and its examples preview every expression as the kernels evaluate it (sej/js/sej.js). A design never draws, derives or diffs SEJ with code of its own: it keeps sources (or references to where one is kept) and calls these.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "given",
+    "steps",
+    "outcomes"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../sej/contracts/sej-source.schema.json",
+      "description": "Present when the source is kept as its own document in a registry folder beside sej/ (as the API catalogue keeps each in data/sej): the contract it is held to, relative to that folder."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "shape": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The circuit shape it's drawn in, one of data/sej.json derives.shapes (a catalogue command is `command`: its request composed by `prepare`, its call through the generic capability invocation); with none, the default."
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "given": {
+      "type": "array",
+      "description": "The capability's inputs, the fields its expressions read from `input`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+          },
+          "type": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name. A call kept in the estate with no request expression of its own (its request is what its binding composes, as a capability read from the estate may be) names its provider and holds no expression; nothing is invented for it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "expression"
+            ]
+          },
+          {
+            "required": [
+              "provider"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 80
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9.-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expression": {
+            "$ref": "#/$defs/sej"
+          }
+        }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "description": "Each outcome and the expression that selects it, over the steps' answers.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "when"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "maxLength": 64
+          },
+          "classification": {
+            "enum": [
+              "success",
+              "failure",
+              null
+            ]
+          },
+          "when": {
+            "$ref": "#/$defs/sej"
+          }
+        }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "description": "What every expression is previewed on: the given fields and each called step's answer, as the code or provider returned it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "given"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "given": {
+            "type": "object"
+          },
+          "answers": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sej": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "description": "An SEJ node: an operator the kernels evaluate (sej/data/operators.json sej.operators) with its members."
+    }
+  },
+  "examples": [
+    {
+      "id": "assess-capital-intensity",
+      "revision": 2,
+      "given": [
+        {
+          "name": "ticker",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z.]{0,9}$"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "name": "read-statements",
+          "provider": "read-yahoo-financial-statements",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "ticker": {
+                "op": "path",
+                "path": "ticker"
+              }
+            }
+          }
+        },
+        {
+          "name": "work-share",
+          "expression": {
+            "op": "let",
+            "bindings": {
+              "cfo": {
+                "op": "path",
+                "path": "read-statements.cashFlow.operatingCashFlow.0"
+              },
+              "capex": {
+                "op": "subtract",
+                "left": {
+                  "op": "literal",
+                  "value": 0
+                },
+                "right": {
+                  "op": "path",
+                  "path": "read-statements.cashFlow.capitalExpenditure.0"
+                }
+              }
+            },
+            "value": {
+              "op": "divide",
+              "left": {
+                "op": "multiply",
+                "left": {
+                  "op": "path",
+                  "from": "capex",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 10000
+                }
+              },
+              "right": {
+                "op": "path",
+                "from": "cfo",
+                "path": ""
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "CAPITAL_LIGHT",
+          "classification": "success",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "op": "literal",
+              "value": 4000
+            },
+            "right": {
+              "op": "path",
+              "path": "work-share"
+            }
+          }
+        },
+        {
+          "id": "CAPITAL_HEAVY",
+          "classification": "success",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "op": "path",
+              "path": "work-share"
+            },
+            "right": {
+              "op": "literal",
+              "value": 3999
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "label": "McDonald's, FY2025",
+          "given": {
+            "ticker": "MCD"
+          },
+          "answers": {
+            "read-statements": {
+              "cashFlow": {
+                "operatingCashFlow": [
+                  10050000000
+                ],
+                "capitalExpenditure": [
+                  -3050000000
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

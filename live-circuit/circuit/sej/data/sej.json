@@ -1,0 +1,278 @@
+{
+  "$schema": "contracts/sej.schema.json",
+  "about": "How a capability is written as its expressions and what each expression creates, as data the engine reads (the owner, 2026-12-10: “the better we implement this stuff in a data-driven way instead of having bespoke code files, the better sfx-platform will be able to integrate the design.”). derives is where an expression's step, call and value land on the circuit: the ports and the slot each is on. holders is where in a declaration each kind of part keeps its expression, and reveals says which holder a part kind reads when it is clicked. where names a pointer in words, identity is what tells the items of a list apart when two declarations are compared, and strip says which blocks the transformation strip shows, in order, and what each line of the circuit it draws says. scaffolds names the editors whose save writes a new capability's first expressions with scaffoldSej (from what a port declares) instead of the person typing them. authors names the scenes whose every beat carries its edits to the SEJ sources (each scene keeps them as data; the replays hold them).",
+  "identity": [
+    "id",
+    "portId",
+    "operationId",
+    "scenarioId"
+  ],
+  "derives": {
+    "ports": {
+      "transform": "sda-authority-transformation-port.v1",
+      "invoke": "generic-capability-invocation.v1"
+    },
+    "slots": {
+      "request": "{cap}-{step}-request",
+      "call": "{cap}-{step}",
+      "value": "{cap}-{step}"
+    },
+    "fromTemplate": [
+      {
+        "id": "{cap}-{step}-request-port",
+        "slot": "request"
+      },
+      {
+        "id": "{cap}-dispatch-port",
+        "slot": "call"
+      },
+      {
+        "id": "{cap}-{step}-port",
+        "slot": "call"
+      }
+    ],
+    "requestSuffix": "-request",
+    "composes": {
+      "target": "executionTarget",
+      "request": "dispatchRequest",
+      "result": "result"
+    },
+    "shapes": {
+      "command": {
+        "about": "A catalogue command, as the API catalogue's templates and the estate's own circuits draw a call: a request composed on the transformation port by a step named prepare, the call sent through the generic capability invocation to its target, and its answer mapped by the steps after it.",
+        "names": {
+          "request": "prepare",
+          "call": "{step}"
+        },
+        "slots": {
+          "request": "{cap}-prepare",
+          "call": "{cap}-{step}",
+          "value": "{cap}-{step}"
+        },
+        "compose": {
+          "executionTarget": {
+            "op": "literal",
+            "value": "{provider}"
+          },
+          "executionNamespace": {
+            "op": "literal",
+            "value": "sidefx:capabilities"
+          },
+          "executionScenario": {
+            "op": "literal",
+            "value": "{provider}"
+          },
+          "inputType": {
+            "op": "literal",
+            "value": "json"
+          }
+        },
+        "invoke": {
+          "provider": "generic-capability-invocation",
+          "dispatch": true,
+          "role": "platform"
+        },
+        "binding": {
+          "providerId": "generic-capability-invocation",
+          "authoritySource": "DATABASE",
+          "capabilityIdPath": "executionTarget",
+          "namespacePath": "executionNamespace",
+          "scenarioPath": "executionScenario",
+          "requestPath": "dispatchRequest",
+          "resultPath": "result",
+          "lineageMode": "retain-nested-execution"
+        }
+      },
+      "author": {
+        "about": "The catalogue's authoring, as its template draws it: each call's request composed by a step named for it (compile for the composer, the rest after their call), on the transformation port, with the target and namespace only; each call through the generic capability invocation.",
+        "names": {
+          "request": {
+            "compose": "compile",
+            "*": "{step}-request"
+          },
+          "call": "{step}"
+        },
+        "slots": {
+          "request": "{cap}-{request}",
+          "call": "{cap}-{step}",
+          "value": "{cap}-{step}"
+        },
+        "compose": {
+          "executionTarget": {
+            "op": "literal",
+            "value": "{provider}"
+          },
+          "executionNamespace": {
+            "op": "literal",
+            "value": "sidefx:capabilities"
+          }
+        },
+        "invoke": {
+          "provider": "generic-capability-invocation",
+          "dispatch": true,
+          "role": "platform"
+        },
+        "binding": {
+          "providerId": "generic-capability-invocation",
+          "authoritySource": "DATABASE",
+          "capabilityIdPath": "executionTarget",
+          "namespacePath": "executionNamespace",
+          "scenarioPath": "executionScenario",
+          "requestPath": "dispatchRequest",
+          "resultPath": "result",
+          "lineageMode": "retain-nested-execution"
+        }
+      }
+    }
+  },
+  "holders": {
+    "step": {
+      "list": "operations",
+      "by": "operationId",
+      "is": "{cap}.{key}",
+      "binding": "portBindings",
+      "at": "configuration/expression"
+    },
+    "outcome": {
+      "list": "variants",
+      "by": "id",
+      "is": "{key}",
+      "at": "when"
+    },
+    "result": {
+      "binding": "portBindings",
+      "last": true,
+      "at": "configuration/expression"
+    }
+  },
+  "reveals": {
+    "operation": "step",
+    "variant": "outcome",
+    "then": "result",
+    "named": "result",
+    "unmatched": "result"
+  },
+  "where": [
+    {
+      "pointer": "/scenarios/0/portBindings/{i}/",
+      "list": "operations",
+      "by": "operationId",
+      "strip": "{cap}.",
+      "word": "step",
+      "whole": {
+        "is": "{cap}.return",
+        "word": "result"
+      }
+    },
+    {
+      "pointer": "/scenarios/0/variants/{i}/",
+      "list": "variants",
+      "by": "id",
+      "word": "selects"
+    }
+  ],
+  "strip": {
+    "blocks": [
+      "changes",
+      "drawn",
+      "answers"
+    ],
+    "drawn": [
+      {
+        "of": "inputs",
+        "line": [
+          {
+            "w": "newInput"
+          },
+          {
+            "b": "."
+          }
+        ]
+      },
+      {
+        "of": "steps",
+        "line": [
+          {
+            "w": "newStep"
+          },
+          {
+            "b": "name"
+          },
+          {
+            "w": "on2"
+          },
+          {
+            "code": "slot"
+          },
+          {
+            "w": "of2"
+          },
+          {
+            "code": "platform"
+          }
+        ]
+      },
+      {
+        "of": "bindings",
+        "t": "strip-binding",
+        "line": [
+          {
+            "w": "binds"
+          },
+          {
+            "b": "provider"
+          },
+          {
+            "w": "through"
+          },
+          {
+            "code": "port"
+          },
+          {
+            "w": "on2"
+          },
+          {
+            "code": "slot"
+          }
+        ]
+      },
+      {
+        "of": "providers",
+        "line": [
+          {
+            "w": "newProvider"
+          },
+          {
+            "b": "."
+          }
+        ]
+      },
+      {
+        "of": "outcomes",
+        "line": [
+          {
+            "w": "newOutcome"
+          },
+          {
+            "b": "."
+          }
+        ]
+      }
+    ]
+  },
+  "scaffolds": [
+    "pv-scaffold",
+    "pv-refusal",
+    "new"
+  ],
+  "authors": [
+    "sej",
+    "compose",
+    "provider-cloud",
+    "provider-library",
+    "provider-scraper",
+    "provider-service",
+    "kernels",
+    "agent"
+  ]
+}

@@ -1,0 +1,725 @@
+{
+  "$schema": "../sej/contracts/sej-source.schema.json",
+  "id": "run-in-sandbox",
+  "given": [
+    {
+      "name": "file",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+$"
+      }
+    },
+    {
+      "name": "sha256",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "schema": {
+        "enum": [
+          "node",
+          "python",
+          "csharp",
+          "java"
+        ]
+      }
+    },
+    {
+      "name": "export",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    {
+      "name": "examples",
+      "type": "array",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "args",
+            "answers"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "run",
+      "provider": "sfx-api-run-language-port.v1",
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "path",
+          "path": "examples"
+        },
+        "as": "example",
+        "value": {
+          "op": "object",
+          "fields": {
+            "language": {
+              "op": "path",
+              "path": "language"
+            },
+            "entry": {
+              "op": "object",
+              "fields": {
+                "module": {
+                  "op": "path",
+                  "path": "file"
+                },
+                "export": {
+                  "op": "path",
+                  "path": "export"
+                }
+              }
+            },
+            "digest": {
+              "op": "path",
+              "path": "sha256"
+            },
+            "arguments": {
+              "op": "path",
+              "from": "example",
+              "path": "args"
+            },
+            "network": {
+              "op": "literal",
+              "value": "none"
+            },
+            "answers": {
+              "op": "path",
+              "from": "example",
+              "path": "answers"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ended",
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "path",
+          "path": "run.results"
+        },
+        "as": "ran",
+        "value": {
+          "op": "object",
+          "fields": {
+            "id": {
+              "op": "path",
+              "from": "ran",
+              "path": "id"
+            },
+            "outcome": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "from": "ran",
+                "path": "timedOut"
+              },
+              "then": {
+                "op": "literal",
+                "value": "TIMED_OUT"
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "from": "ran",
+                      "path": "raised"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "null"
+                  }
+                },
+                "then": {
+                  "op": "literal",
+                  "value": "RETURNED"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": "RAISED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "kept",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "digest": {
+            "op": "format",
+            "template": "sha256:{d}",
+            "values": {
+              "d": {
+                "op": "path",
+                "path": "sha256"
+              }
+            }
+          },
+          "runtime": {
+            "op": "path",
+            "path": "run.runtime"
+          },
+          "results": {
+            "op": "path",
+            "path": "run.results"
+          },
+          "outcomes": {
+            "op": "path",
+            "path": "ended"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "RAN",
+      "classification": "success",
+      "when": {
+        "op": "every",
+        "from": {
+          "op": "path",
+          "path": "ended"
+        },
+        "as": "o",
+        "where": {
+          "op": "includes",
+          "in": {
+            "op": "literal",
+            "value": [
+              "RETURNED",
+              "RAISED"
+            ]
+          },
+          "value": {
+            "op": "path",
+            "from": "o",
+            "path": "outcome"
+          }
+        }
+      }
+    },
+    {
+      "id": "NOT_RUN",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "every",
+          "from": {
+            "op": "path",
+            "path": "ended"
+          },
+          "as": "o",
+          "where": {
+            "op": "includes",
+            "in": {
+              "op": "literal",
+              "value": [
+                "RETURNED",
+                "RAISED"
+              ]
+            },
+            "value": {
+              "op": "path",
+              "from": "o",
+              "path": "outcome"
+            }
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "label": "coding-agent/node#differs",
+      "given": {
+        "file": "triage-ticket.mjs",
+        "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+        "language": "node",
+        "export": "triageTicket",
+        "examples": [
+          {
+            "id": "outage",
+            "label": "Checkout is down",
+            "args": {
+              "subject": "Checkout is down for every customer",
+              "body": "Since 09:40 every card payment fails with a 502.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "outage",
+                    "urgency": "high",
+                    "confidence": 0.94
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "enterprise",
+            "label": "Invoice export fails, enterprise",
+            "args": {
+              "subject": "Invoice export fails for our finance team",
+              "body": "Every export since Monday stops at 40% and our month end is Friday.",
+              "tier": "enterprise"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "bug",
+                    "urgency": "high",
+                    "confidence": 0.81
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "standard-high",
+            "label": "Invoice export fails, standard",
+            "args": {
+              "subject": "Invoice export fails",
+              "body": "Every export stops at 40%.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "bug",
+                    "urgency": "high",
+                    "confidence": 0.86
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "billing",
+            "label": "Charged twice",
+            "args": {
+              "subject": "Charged twice for March",
+              "body": "Two identical charges on the 3rd.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "billing",
+                    "urgency": "normal",
+                    "confidence": 0.9
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "w9",
+            "label": "A W-9, please",
+            "args": {
+              "subject": "Can you send us your W-9?",
+              "body": "Our accounts team needs it on file.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "other",
+                    "urgency": "low",
+                    "confidence": 0.77
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "unsure",
+            "label": "Something looks off",
+            "args": {
+              "subject": "Something looks off",
+              "body": "Not sure what happened, but the numbers seem wrong.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "bug",
+                    "urgency": "normal",
+                    "confidence": 0.41
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "model-down",
+            "label": "The model doesn't answer",
+            "args": {
+              "subject": "Password reset email never arrives",
+              "body": "Tried three times today.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "PROVIDER_UNAVAILABLE"
+              }
+            }
+          },
+          {
+            "id": "blank",
+            "label": "A blank subject",
+            "args": {
+              "subject": "   ",
+              "body": "Please help",
+              "tier": "standard"
+            },
+            "answers": {}
+          }
+        ]
+      },
+      "answers": {
+        "run": {
+          "runtime": "Node 20.19.0",
+          "results": [
+            {
+              "id": "outage",
+              "returned": {
+                "route": "PAGE_ON_CALL",
+                "category": "outage",
+                "urgency": "high"
+              }
+            },
+            {
+              "id": "enterprise",
+              "returned": {
+                "route": "PAGE_ON_CALL",
+                "category": "bug",
+                "urgency": "high"
+              }
+            },
+            {
+              "id": "standard-high",
+              "returned": {
+                "route": "QUEUE",
+                "queue": "ENGINEERING",
+                "category": "bug",
+                "urgency": "high"
+              }
+            },
+            {
+              "id": "billing",
+              "returned": {
+                "route": "QUEUE",
+                "queue": "BILLING",
+                "category": "billing",
+                "urgency": "normal"
+              }
+            },
+            {
+              "id": "w9",
+              "returned": {
+                "route": "QUEUE",
+                "queue": "SUPPORT",
+                "category": "other",
+                "urgency": "low"
+              }
+            },
+            {
+              "id": "unsure",
+              "returned": {
+                "route": "MANUAL",
+                "reason": "unsure",
+                "category": "bug"
+              }
+            },
+            {
+              "id": "model-down",
+              "returned": {
+                "route": "MANUAL",
+                "reason": "model-failed"
+              }
+            },
+            {
+              "id": "blank",
+              "raised": "TypeError",
+              "message": "a ticket needs a subject"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "coding-agent/node#differs",
+      "given": {
+        "file": "triage-ticket.mjs",
+        "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+        "language": "node",
+        "export": "triageTicket",
+        "examples": [
+          {
+            "id": "outage",
+            "label": "Checkout is down",
+            "args": {
+              "subject": "Checkout is down for every customer",
+              "body": "Since 09:40 every card payment fails with a 502.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "outage",
+                    "urgency": "high",
+                    "confidence": 0.94
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "enterprise",
+            "label": "Invoice export fails, enterprise",
+            "args": {
+              "subject": "Invoice export fails for our finance team",
+              "body": "Every export since Monday stops at 40% and our month end is Friday.",
+              "tier": "enterprise"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "bug",
+                    "urgency": "high",
+                    "confidence": 0.81
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "standard-high",
+            "label": "Invoice export fails, standard",
+            "args": {
+              "subject": "Invoice export fails",
+              "body": "Every export stops at 40%.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "bug",
+                    "urgency": "high",
+                    "confidence": 0.86
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "billing",
+            "label": "Charged twice",
+            "args": {
+              "subject": "Charged twice for March",
+              "body": "Two identical charges on the 3rd.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "billing",
+                    "urgency": "normal",
+                    "confidence": 0.9
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "w9",
+            "label": "A W-9, please",
+            "args": {
+              "subject": "Can you send us your W-9?",
+              "body": "Our accounts team needs it on file.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "other",
+                    "urgency": "low",
+                    "confidence": 0.77
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "unsure",
+            "label": "Something looks off",
+            "args": {
+              "subject": "Something looks off",
+              "body": "Not sure what happened, but the numbers seem wrong.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "RETURNED",
+                "normalizedResponse": {
+                  "structuredValue": {
+                    "category": "bug",
+                    "urgency": "normal",
+                    "confidence": 0.41
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "model-down",
+            "label": "The model doesn't answer",
+            "args": {
+              "subject": "Password reset email never arrives",
+              "body": "Tried three times today.",
+              "tier": "standard"
+            },
+            "answers": {
+              "classify-ticket": {
+                "status": "PROVIDER_UNAVAILABLE"
+              }
+            }
+          },
+          {
+            "id": "blank",
+            "label": "A blank subject",
+            "args": {
+              "subject": "   ",
+              "body": "Please help",
+              "tier": "standard"
+            },
+            "answers": {}
+          }
+        ]
+      },
+      "answers": {
+        "run": {
+          "runtime": "Node 20.19.0",
+          "results": [
+            {
+              "id": "outage",
+              "returned": {
+                "route": "PAGE_ON_CALL",
+                "category": "outage",
+                "urgency": "high"
+              }
+            },
+            {
+              "id": "enterprise",
+              "returned": {
+                "route": "PAGE_ON_CALL",
+                "category": "bug",
+                "urgency": "high"
+              }
+            },
+            {
+              "id": "standard-high",
+              "returned": {
+                "route": "QUEUE",
+                "queue": "ENGINEERING",
+                "category": "bug",
+                "urgency": "high"
+              }
+            },
+            {
+              "id": "billing",
+              "returned": {
+                "route": "QUEUE",
+                "queue": "BILLING",
+                "category": "billing",
+                "urgency": "normal"
+              }
+            },
+            {
+              "id": "w9",
+              "returned": {
+                "route": "QUEUE",
+                "queue": "SUPPORT",
+                "category": "other",
+                "urgency": "low"
+              }
+            },
+            {
+              "id": "unsure",
+              "returned": {
+                "route": "MANUAL",
+                "reason": "unsure",
+                "category": "bug"
+              }
+            },
+            {
+              "id": "model-down",
+              "timedOut": true
+            },
+            {
+              "id": "blank",
+              "raised": "TypeError",
+              "message": "a ticket needs a subject"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

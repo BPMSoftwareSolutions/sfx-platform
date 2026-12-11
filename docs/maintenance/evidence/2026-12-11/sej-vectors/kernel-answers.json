@@ -1,0 +1,537 @@
+{
+ "about": "The runtime kernels' own answer to every vector of sej/data/sej-vectors.json, as the SDA Node evaluator gives it, read once from scenario-driven-architecture at the evaluator's recorded digest. sej/sej.test.mjs holds sej/js/sej.js to them.",
+ "read": {
+  "repository": "scenario-driven-architecture",
+  "commit": "d7727c36",
+  "file": "languages/typescript/runtimes/node/semantic-transformation-evaluator.mjs",
+  "digest": "sha256:2c960d0cc70862e818f0185ad7bd1fbbebf21a47b1a24ae1db1b6849a7fd9348",
+  "on": "2026-12-11"
+ },
+ "answers": [
+  {
+   "id": "literal",
+   "value": {
+    "x": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "path",
+   "value": 7
+  },
+  {
+   "id": "path-missing",
+   "value": null
+  },
+  {
+   "id": "bind-path",
+   "value": {
+    "ticker": "MCD",
+    "price": 284,
+    "peers": [
+     {
+      "ticker": "YUM",
+      "grade": "B"
+     },
+     {
+      "ticker": "QSR",
+      "grade": "A"
+     }
+    ],
+    "text": " Hello World ",
+    "json": "{\"a\":1}",
+    "tags": [
+     "a",
+     "b",
+     "a"
+    ],
+    "nested": {
+     "deep": {
+      "value": 7
+     }
+    },
+    "b64": "aGVsbG8=",
+    "graph": {
+     "nodeIds": [
+      "a",
+      "b",
+      "c"
+     ],
+     "edges": [
+      {
+       "edgeId": "ab",
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "edgeId": "bc",
+       "from": "b",
+       "to": "c"
+      },
+      {
+       "edgeId": "ca",
+       "from": "c",
+       "to": "a"
+      }
+     ],
+     "rootNodeIds": [
+      "a"
+     ],
+     "terminalNodeIds": [
+      "c"
+     ]
+    },
+    "request": {
+     "ticker": "MCD"
+    }
+   }
+  },
+  {
+   "id": "bind-path-refused",
+   "refused": "PATH_NOT_DECLARED"
+  },
+  {
+   "id": "object",
+   "value": {
+    "t": "MCD",
+    "none": null
+   }
+  },
+  {
+   "id": "array",
+   "value": [
+    "MCD",
+    2,
+    null
+   ]
+  },
+  {
+   "id": "object-values",
+   "value": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "merge",
+   "value": {
+    "a": 1,
+    "b": 2
+   }
+  },
+  {
+   "id": "merge-refused",
+   "refused": "OPERAND_NOT_OBJECT"
+  },
+  {
+   "id": "map",
+   "value": [
+    {
+     "t": "YUM",
+     "i": 0
+    },
+    {
+     "t": "QSR",
+     "i": 1
+    }
+   ]
+  },
+  {
+   "id": "flat-map",
+   "value": [
+    "YUM",
+    "B",
+    "QSR",
+    "A"
+   ]
+  },
+  {
+   "id": "filter",
+   "value": [
+    {
+     "ticker": "QSR",
+     "grade": "A"
+    }
+   ]
+  },
+  {
+   "id": "find",
+   "value": {
+    "ticker": "YUM",
+    "grade": "B"
+   }
+  },
+  {
+   "id": "find-none",
+   "value": null
+  },
+  {
+   "id": "some",
+   "value": true
+  },
+  {
+   "id": "every",
+   "value": true
+  },
+  {
+   "id": "includes",
+   "value": true
+  },
+  {
+   "id": "intersects",
+   "value": true
+  },
+  {
+   "id": "equals",
+   "value": true
+  },
+  {
+   "id": "equals-refused",
+   "refused": "OPERAND_NOT_PRIMITIVE"
+  },
+  {
+   "id": "length",
+   "value": 2
+  },
+  {
+   "id": "length-refused",
+   "refused": "OPERAND_NOT_MEASURABLE"
+  },
+  {
+   "id": "greater-than",
+   "value": true
+  },
+  {
+   "id": "greater-than-refused",
+   "refused": "OPERAND_NOT_ORDERED"
+  },
+  {
+   "id": "add",
+   "value": 300
+  },
+  {
+   "id": "subtract",
+   "value": -16
+  },
+  {
+   "id": "multiply",
+   "value": 852
+  },
+  {
+   "id": "divide",
+   "value": -3
+  },
+  {
+   "id": "divide-refused",
+   "refused": "DIVISION_BY_ZERO"
+  },
+  {
+   "id": "modulo",
+   "value": -1
+  },
+  {
+   "id": "add-refused",
+   "refused": "OPERAND_NOT_INTEGER"
+  },
+  {
+   "id": "if",
+   "value": "has tags"
+  },
+  {
+   "id": "if-empty",
+   "value": "empty is false"
+  },
+  {
+   "id": "unique",
+   "value": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "id": "join",
+   "value": "a--3-true"
+  },
+  {
+   "id": "format",
+   "value": "MCD at 284 (null)"
+  },
+  {
+   "id": "trim",
+   "value": "Hello World"
+  },
+  {
+   "id": "lower-case",
+   "value": "mcd"
+  },
+  {
+   "id": "escape-html",
+   "value": "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;"
+  },
+  {
+   "id": "sha256",
+   "value": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+  },
+  {
+   "id": "base64-decode-utf8",
+   "value": "hello"
+  },
+  {
+   "id": "json-stringify",
+   "value": "{\"b\":1,\"a\":[true]}"
+  },
+  {
+   "id": "canonicalize",
+   "value": {
+    "a": {
+     "c": 3,
+     "d": 2
+    },
+    "b": 1
+   }
+  },
+  {
+   "id": "directed-graph-closure",
+   "value": {
+    "disposition": "CLOSED",
+    "nodeIds": [
+     "a",
+     "b",
+     "c"
+    ],
+    "edgeIds": [
+     "ab",
+     "bc",
+     "ca"
+    ],
+    "rootNodeIds": [
+     "a"
+    ],
+    "terminalNodeIds": [
+     "c"
+    ],
+    "reachableNodeIds": [
+     "a",
+     "b",
+     "c"
+    ],
+    "unreachableNodeIds": [],
+    "traversalNodeIds": [
+     "a",
+     "b",
+     "c"
+    ],
+    "traversalEdgeIds": [
+     "ab",
+     "bc",
+     "ca"
+    ],
+    "reachablePairs": [
+     {
+      "from": "a",
+      "to": "a"
+     },
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "a",
+      "to": "c"
+     },
+     {
+      "from": "b",
+      "to": "a"
+     },
+     {
+      "from": "b",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "c",
+      "to": "a"
+     },
+     {
+      "from": "c",
+      "to": "b"
+     },
+     {
+      "from": "c",
+      "to": "c"
+     }
+    ],
+    "terminalReachability": [
+     {
+      "nodeId": "a",
+      "terminalNodeIds": [
+       "c"
+      ]
+     },
+     {
+      "nodeId": "b",
+      "terminalNodeIds": [
+       "c"
+      ]
+     },
+     {
+      "nodeId": "c",
+      "terminalNodeIds": [
+       "c"
+      ]
+     }
+    ],
+    "cycleComponents": [
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ],
+    "cycleEdgeIds": [
+     "ab",
+     "bc",
+     "ca"
+    ],
+    "fixedPointPasses": 3,
+    "findings": []
+   }
+  },
+  {
+   "id": "directed-graph-closure-rejected",
+   "value": {
+    "disposition": "REJECTED",
+    "nodeIds": [
+     "a"
+    ],
+    "edgeIds": [],
+    "rootNodeIds": [],
+    "terminalNodeIds": [],
+    "reachableNodeIds": [],
+    "unreachableNodeIds": [
+     "a"
+    ],
+    "traversalNodeIds": [],
+    "traversalEdgeIds": [],
+    "reachablePairs": [],
+    "terminalReachability": [],
+    "cycleComponents": [],
+    "cycleEdgeIds": [],
+    "fixedPointPasses": 0,
+    "findings": [
+     {
+      "code": "GRAPH_NODE_ID_DUPLICATE",
+      "subjectId": "a"
+     },
+     {
+      "code": "GRAPH_ROOT_NODE_UNRESOLVED",
+      "subjectId": "x"
+     }
+    ]
+   }
+  },
+  {
+   "id": "parse-json",
+   "value": {
+    "a": 1
+   }
+  },
+  {
+   "id": "parse-json-refused",
+   "refused": "VALUE_NOT_PARSABLE"
+  },
+  {
+   "id": "try-parse-json",
+   "value": {
+    "disposition": "PARSED",
+    "value": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "try-parse-json-not",
+   "value": {
+    "disposition": "NOT_PARSED",
+    "value": null
+   }
+  },
+  {
+   "id": "let",
+   "value": [
+    284,
+    285
+   ]
+  },
+  {
+   "id": "structural-equals",
+   "value": true
+  },
+  {
+   "id": "lookup",
+   "value": 7
+  },
+  {
+   "id": "lookup-missing",
+   "value": null
+  },
+  {
+   "id": "call-refused",
+   "refused": "SEJ_PROGRAM_REQUIRED"
+  },
+  {
+   "id": "refuse",
+   "refused": "NO_PEERS"
+  },
+  {
+   "id": "matches",
+   "value": true
+  },
+  {
+   "id": "matches-partial",
+   "value": false
+  },
+  {
+   "id": "type",
+   "value": "array"
+  },
+  {
+   "id": "object-entries",
+   "value": [
+    {
+     "key": "a",
+     "value": 1
+    },
+    {
+     "key": "b",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "object-from-entries",
+   "value": {
+    "a": 1,
+    "b": 2
+   }
+  },
+  {
+   "id": "object-from-entries-refused",
+   "refused": "DUPLICATE_OBJECT_KEY"
+  },
+  {
+   "id": "json-canonical",
+   "value": "{\"a\":2,\"b\":1}"
+  },
+  {
+   "id": "document-select",
+   "refused": "SEJ_PROGRAM_REQUIRED"
+  }
+ ]
+}
