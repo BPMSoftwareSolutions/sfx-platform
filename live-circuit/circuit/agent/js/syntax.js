@@ -15,6 +15,9 @@
  *   lineOf(L, language, text)      one line in colour, inline
  *   listOf(L, language, rows)      a block of lines a list draws itself (the decision list), each with its own class
  *   wordsOf(L, words)              words as the conversation says them: each paragraph, and each fenced block in its profile's colours
+ *   paintOf(L, language, text)     a text in colour inside a frame the page draws itself (its own <pre>, its height, its wrapping)
+ *   editOf(L, language, text, attrs)  a field that takes code (JSON, as a rule), in colour as it's typed: the field's own text clear over
+ *                                  its colours, laid out alike, so each character sits on its own colour
  */
 import { compileGrammar } from './source-syntax.js';
 
@@ -25,12 +28,24 @@ const esc = (/** @type {any} */ s) => String(s).replace(/&/g, '&amp;').replace(/
 /** Each set of profiles, compiled once, and what each has classified. @type {WeakMap<object, { classify: Map<string, (text: string) => Token[][]>, seen: Map<string, Token[][]> }>} */
 const compiled = new WeakMap();
 
-/** A text's lines of tokens in a language. @param {any} L @param {string} language @param {string} text @returns {Token[][]} */
-function tokensOf(L, language, text) {
+/** A set of profiles, compiled once. @param {any} L */
+function compiledOf(L) {
   let c = compiled.get(L);
   if (!c) compiled.set(L, (c = { classify: new Map(), seen: new Map() }));
+  return c;
+}
+
+/** A language's classifier, compiled once. @param {any} L @param {string} language @returns {(text: string) => Token[][]} */
+function classifierOf(L, language) {
+  const c = compiledOf(L);
   let classify = c.classify.get(language);
   if (!classify) c.classify.set(language, (classify = compileGrammar(L[language].grammar ?? {})));
+  return classify;
+}
+
+/** A text's lines of tokens in a language. @param {any} L @param {string} language @param {string} text @returns {Token[][]} */
+function tokensOf(L, language, text) {
+  const c = compiledOf(L), classify = classifierOf(L, language);
   const key = `${language}\n${text}`;
   let lines = c.seen.get(key);
   if (!lines) {
@@ -43,16 +58,17 @@ function tokensOf(L, language, text) {
 
 /**
  * The tokens of a line from one offset to another, each in its colour. As the editor does, a long line may break after a dot, an opening
- * bracket or a comma, rather than inside a name. @param {Token[]} tokens @param {number} [from] @param {number} [to]
+ * bracket or a comma, rather than inside a name; under a field, where the field's own text decides where a line breaks, it never does.
+ * @param {Token[]} tokens @param {number} [from] @param {number} [to] @param {boolean} [breaks]
  */
-function spans(tokens, from = 0, to = Infinity) {
+function spans(tokens, from = 0, to = Infinity, breaks = true) {
   let at = 0, out = '';
   for (const { role, text } of tokens) {
     const start = at;
     at += text.length;
     if (at <= from || start >= to) continue;
     const v = esc(text.slice(Math.max(0, from - start), Math.min(text.length, to - start)));
-    out += role ? `<span class="wb-ls-syn-${role}">${v}</span>${role === 'punctuation' && /^[.(,]$/.test(v) ? '<wbr>' : ''}` : v;
+    out += role ? `<span class="wb-ls-syn-${role}">${v}</span>${breaks && role === 'punctuation' && /^[.(,]$/.test(v) ? '<wbr>' : ''}` : v;
   }
   return out;
 }
@@ -114,6 +130,39 @@ export const lineOf = (L, language, text) => spans(tokensOf(L, language, text)[0
  * @param {any} L @param {string} language @param {{ text: string, cls?: string }[]} rows
  */
 export const listOf = (L, language, rows) => block(language, rows.map((r) => line(tokensOf(L, language, r.text)[0] ?? [], L[language].tabWidth, { cls: r.cls })).join(''));
+
+/**
+ * A text's lines in colour, with the editor's indentation guides and no breaks of the editor's own, joined as the text joins them: what a
+ * frame the page draws (its <pre>, or a field) holds. A last line with nothing on it still takes its height, as it does in a field.
+ * @param {Token[][]} all @returns {string}
+ */
+function painted(all) {
+  const lines = all.map((tokens) => {
+    const lead = /^[ \t]*/.exec(tokens.map((t) => t.text).join(''))?.[0] ?? '';
+    return `${lead ? `<span class="wb-ls-indent">${esc(lead)}</span>` : ''}${spans(tokens, lead.length, Infinity, false)}`;
+  });
+  return `${lines.join('\n')}${all.length > 1 && !all[all.length - 1].length ? ' ' : ''}`;
+}
+
+/**
+ * A text in colour inside a frame the page draws itself, which keeps its own height, scrolling and wrapping (a value's <pre>, a declaration's).
+ * @param {any} L @param {string} language @param {string} text
+ */
+export const paintOf = (L, language, text) => `<code class="ca-paint wb-ls-tab-${L[language].tabWidth}" data-language="${esc(language)}">${painted(tokensOf(L, language, String(text ?? '')))}</code>`;
+
+/**
+ * A field that takes code, in colour as it's typed. The text is drawn in its language's colours, with the editor's indentation guides, under
+ * the field itself; the field's own glyphs are clear, and the two share one font, one tab stop and one wrapping, so each character sits on
+ * its own colour while the caret, the selection, the keys and the value stay the field's. The two stack in one cell (.ca-edit), so the field
+ * grows with its text, and the cell scrolls past its height. A page that draws again as the field changes (its morph) changes only the
+ * colours under it. The text is classified each time, never kept: a field's text changes with every key.
+ * @param {any} L @param {string} language @param {string} text @param {string} [attrs] the field's own attributes, already escaped (its
+ *   data-t and data-form, rows, placeholder)
+ */
+export function editOf(L, language, text, attrs = '') {
+  const s = String(text ?? '');
+  return `<span class="ca-edit wb-ls-tab-${L[language].tabWidth}" data-language="${esc(language)}"><span class="ca-edit-paint" aria-hidden="true"><code>${painted(classifierOf(L, language)(s))}</code></span><textarea class="ca-edit-ta" spellcheck="false" autocomplete="off" autocapitalize="off"${attrs ? ` ${attrs}` : ''}>${esc(s)}</textarea></span>`;
+}
 
 /** The profile a fence names, or JSON for an unnamed fence whose text is JSON; null where none does. @param {any} L @param {string} name @param {string} text */
 function fenced(L, name, text) {

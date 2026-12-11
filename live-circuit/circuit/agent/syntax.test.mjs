@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { W, contracts } from './js/data.js';
 import { compileGrammar } from './js/source-syntax.js';
-import { languageOf, sourceOf, codeOf, inlineOf, lineOf, wordsOf } from './js/syntax.js';
+import { languageOf, sourceOf, codeOf, inlineOf, lineOf, wordsOf, paintOf, editOf, valuesOf } from './js/syntax.js';
 import { initial, read, view } from './js/app.js';
 
 const L = W.languages.languages;
@@ -78,6 +78,48 @@ test('a value is drawn as pretty JSON in a block, compact inline, and a line of 
   assert.equal(inline.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"'), JSON.stringify(v));
   assert.match(lineOf(L, 'javascript', 'const x = await ask(1);'), /wb-ls-syn-keyword/);
   assert.deepEqual(blocks(codeOf(L, 'Feature: x\n  Scenario: y', 'gherkin')), ['gherkin']);
+});
+
+/** A markup's text as it reads: its tags dropped and its characters given back. @param {string} html */
+const said = (html) => html.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// A field that takes JSON shows it in colour as it is typed (the owner, 2026-12-10: "All components that accept JSON needs to ensure the
+// JSON is displayed with the right CSS colors."): its colours are drawn under the field, the same text in the same font, tab stop and
+// wrapping, and the field's own glyphs are clear, so each character sits on its own colour while the caret, the selection and the value
+// stay the field's.
+test('a field that takes JSON draws its text in colour under itself, character for character, and keeps its own attributes', () => {
+  const json = valuesOf(L);
+  const text = '{\n  "status": "PAGE_ON_CALL",\n  "urgency": 3,\n  "sure": true,\n  "note": "a < b & c"\n}';
+  const html = editOf(L, json, text, 'data-t="input:input" data-form="input" rows="5" placeholder="a JSON object"');
+  const m = /^<span class="ca-edit wb-ls-tab-(\d+)" data-language="([^"]+)"><span class="ca-edit-paint" aria-hidden="true"><code>([\s\S]*)<\/code><\/span><textarea class="ca-edit-ta"([^>]*)>([\s\S]*)<\/textarea><\/span>$/.exec(html);
+  assert(m, 'one cell holds the colours, hidden from assistive technology, under the field itself');
+  assert.equal(Number(m[1]), L[json].tabWidth, "the field and its colours share the profile's tab stop");
+  assert.equal(m[2], json);
+  assert.equal(said(m[3]), text, "the colours say the field's text exactly");
+  assert.equal(said(m[5]), text, 'the field holds its text');
+  assert.match(m[4], / data-t="input:input" data-form="input" rows="5" placeholder="a JSON object"/, 'the field keeps its own attributes, its part beside its form');
+  assert.match(m[4], /spellcheck="false"/);
+  for (const role of ['property', 'string', 'literal', 'punctuation']) assert(m[3].includes(`wb-ls-syn-${role}`), role);
+  assert(!m[3].includes('<wbr>'), 'the field decides where a line breaks, never its colours');
+  assert.match(m[3], /<span class="wb-ls-indent">  <\/span>/, 'indentation is drawn with its guides');
+});
+
+test("a field's colours follow every key, half-typed JSON included, and a last line with nothing on it keeps its height", () => {
+  const json = valuesOf(L);
+  for (const text of ['', '{', '{"a": ', '{"a": "unterminated', '[1, 2,\n', '{\n  "a": 1\n}\n']) {
+    const paint = /<code>([\s\S]*)<\/code>/.exec(editOf(L, json, text))?.[1] ?? '';
+    assert.equal(said(paint), text.endsWith('\n') ? `${text} ` : text, JSON.stringify(text));
+  }
+  assert.match(editOf(L, json, '{}'), /<textarea class="ca-edit-ta" spellcheck="false" autocomplete="off" autocapitalize="off">\{\}<\/textarea>/, 'a field with no attributes of its own');
+});
+
+test('JSON inside a frame a page draws itself is in colour, its text exactly, with no breaks of its own', () => {
+  const json = valuesOf(L), text = JSON.stringify({ a: [1, 'x'], b: null, c: 'd < e' }, null, 2);
+  const html = paintOf(L, json, text);
+  assert.match(html, new RegExp(`^<code class="ca-paint wb-ls-tab-${L[json].tabWidth}" data-language="${json}">[\\s\\S]*</code>$`));
+  assert.equal(said(html), text);
+  assert(!html.includes('<wbr>'));
+  for (const role of ['property', 'string', 'literal', 'punctuation']) assert(html.includes(`wb-ls-syn-${role}`), role);
 });
 
 test("a fenced block in a line's words is drawn in the profile its fence names; other words stay words", () => {
