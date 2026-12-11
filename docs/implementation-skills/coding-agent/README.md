@@ -210,7 +210,8 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   Under a turn, *The run's circuit* opens the run on its circuits in place, read then and filled in as each circuit
   is read (`workbench/js/run-circuits.js`). While the turn works, it is drawn from the run's live events, each
   capability as the run reaches it, one not returned yet drawn *Working*. *Full size* scrolls it in place, and a chip opens that circuit in
-  Maintenance. Before changing how its circuits are read, read
+  Maintenance. Each chip also links to Explorer at the run and the execution shown. Nested calls carry the recorded
+  child identity, namespace and scenario when available. Opening either destination admits no run. Before changing how its circuits are read, read
   [run-circuit performance](../../run-circuit-performance/README.md): it measures where the time goes and orders the
   fixes.
 

@@ -20,6 +20,7 @@
  *   the run matched it (estate.js).
  */
 import { runRead, circuitRead } from './reads.js';
+import { runExecutions } from '../../nested-execution.js';
 import { capabilitiesOf, recordsOf, timelineOf } from '../../experience-timeline.js';
 import { inlineGraph, graphsRead } from '../../observe-panel.js';
 import { circuitOf } from './circuit-of.js';
@@ -41,8 +42,8 @@ async function projectionRead(read, path) {
   }
 }
 
-/** @param {(path:string)=>Promise<any>} read @param {any} selection @param {any} run @param {string} stamp */
-function projectionReader(read, selection, run, stamp) {
+/** @param {(path:string)=>Promise<any>} read @param {any} selection @param {any} run @param {string} stamp @param {any} [initial] */
+function projectionReader(read, selection, run, stamp, initial) {
   const { capability, namespace, scenario, roots } = selection;
   const addresses = [...new Set(roots.flatMap((/** @type {string} */ root) =>
     (executionGraph(run, capability, root)?.cells ?? []).filter((/** @type {any} */ c) => c.altitude === 'scenario')
@@ -51,9 +52,9 @@ function projectionReader(read, selection, run, stamp) {
   const query = new URLSearchParams({ ...(namespace && { namespaceId: namespace }), ...(scenario && { scenarioId: scenario }),
     addresses: JSON.stringify(addresses) });
   /** @type {Promise<any> | undefined} */
-  let bundle;
+  let bundle = initial ? Promise.resolve(initial) : undefined;
   const checked = (/** @type {any} */ answer) => {
-    if (answer.stamp !== stamp) throw Object.assign(new Error('CIRCUIT_PROJECTION_CHANGED'), { status: 409 });
+    if (answer.stamp !== stamp) throw Object.assign(new Error('CIRCUIT_PROJECTION_CHANGED'), { status: 409, drawing: answer.scenarios && answer.details ? answer : null });
     return answer;
   };
   return async (/** @type {string} */ path) => {
@@ -113,9 +114,9 @@ async function liveRead(read, runId, events, cache, working) {
 
 /**
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any} W
- * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean }} [o]
+ * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, project?: boolean, explore?: string, shared?: ReturnType<typeof import('./reads.js').declarationReads> | null, wait?: boolean }} [o]
  */
-export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, wait = true } = {}) {
+export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), shared = null, project = false, explore = '', wait = true } = {}) {
   const r = events ? await liveRead(read, runId, events, cache, working) : await runRead(read, runId);
   const built = /** @type {any} */ (r.built);
   if (!built || built.refused) {
@@ -131,11 +132,24 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   const reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
   if (!reached.length) { if (events) return null; throw Object.assign(new Error(`run ${runId.slice(0, 8)} reached no capability`), { status: 422 }); }
   const run = runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') });
+  // A chip can represent repeated calls. Link the execution whose outcome the chip displays.
+  const calls = explore ? new Map(runExecutions(built.run).map(x => [x.key, x.invocation])) : null;
+  const explorerLink = (/** @type {any} */ execution) => {
+    const root = built.roots.get(execution.key), child = execution.parent != null;
+    if (child && !root) return null;
+    const fact = calls?.get(root);
+    const namespace = fact?.namespaceId ?? (child ? null : r.run?.capability?.namespace);
+    const query = new URLSearchParams({ run: runId, capability: execution.cap });
+    if (namespace) query.set('namespace', namespace);
+    if (fact?.scenarioId) query.set('scenario', fact.scenarioId);
+    if (child) query.set('child', root);
+    return { href: '/circuit/explorer?' + query, label: explore };
+  };
   // The run lit by every circuit read so far; a chip whose circuit is still being read says it is not read yet.
   const draw = () => {
     const circuits = Object.fromEntries(reached.filter((c) => cache.circuits[c.capability]).map((c) => [c.capability, cache.circuits[c.capability]]));
     const result = resultOf(T, Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working });
-    const D = { ...W, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
+    const D = { ...W, explorerLink: explore ? explorerLink : null, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
     const d = drawEstate({ E: { circuits, roles: [] }, history: { estate: result } }, D);
     const out = { svg: d.svg, w: d.w, h: d.h, short: run.short, reached: reached.map((/** @type {any} */ c) => c.capability),
       pending: [...cache.pending].filter(id => seen.has(id)), refused: Object.fromEntries([...cache.refused].filter(([id]) => seen.has(id))),
@@ -186,23 +200,29 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
     // Feed the existing document builder individual selections. This keeps scenario ordering,
     // layout-before-words and cross-turn reuse identical under either catalogue.
     let rebuild = false;
-    const projectRead = stamp ? projectionReader(read, c, built.run, stamp) : null;
-    const projected = projectRead && (async (/** @type {string} */ path) => {
-      try { return await projectRead(path); }
+    /** @type {any} */
+    let replacement = null;
+    const projected = stamp ? projectionReader(read, c, built.run, stamp) : null;
+    // Observe a rejection at every consumer, including a later live selection sharing the promise.
+    const selected = async (/** @type {string} */ path, /** @type {typeof read} */ ask) => {
+      try { return await load(path, projected ?? ask); }
       catch (error) {
         const failure = /** @type {any} */ (error);
-        if (failure.status === 409 || failure.code === 'CIRCUIT_PROJECTION_UNAVAILABLE') rebuild = true;
+        if (projected && (failure.status === 409 || failure.code === 'CIRCUIT_PROJECTION_UNAVAILABLE')) {
+          rebuild = true;
+          replacement ??= failure.drawing;
+        }
         throw error;
       }
-    });
+    };
     const get = Object.assign(async (/** @type {string} */ path) => {
-      const body = await load(path, projected ?? read);
+      const body = await selected(path, read);
       if (!selection.entry && path.includes('/scenario')) {
         selection.entry = body;
         selection.key = signature(body);
       }
       return body;
-    }, { executed: (/** @type {string} */ path) => load(path, projected ?? /** @type {any} */ (read).executed ?? read) });
+    }, { executed: (/** @type {string} */ path) => selected(path, /** @type {any} */ (read).executed ?? read) });
     const update = (/** @type {any} */ doc, /** @type {any} */ state) => {
       if (!current()) return;
       cache.circuits[id] = circuitOf(doc, { catalogue, emblems, checks: W['review-checks'] });
@@ -211,12 +231,22 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
       if (state.detailsBecause) cache.refused.set(id, state.detailsBecause); else cache.refused.delete(id);
       cache.refresh();
     };
-    // A change can arrive between layout and words. Rebuild the entire chip from
-    // the original reads without putting the newer results under the earlier stamp.
+    // A complete newer drawing is internally consistent. Rebuild outside the old cache.
+    // Fall back to the original reads if the live selection grew beyond that drawing.
     const build = async () => {
-      try { await circuitRead(get, c, built.run, update); }
+      try { await circuitRead(get, c, built.run, (doc, state) => { if (!rebuild) update(doc, state); }); }
       catch (error) { if (!rebuild) throw error; }
-      if (rebuild && current()) await circuitRead(read, c, built.run, update);
+      if (!rebuild || !current()) return;
+      if (replacement) {
+        let complete = false;
+        try {
+          await circuitRead(projectionReader(read, c, built.run, replacement.stamp, replacement), c, built.run, (doc, state) => {
+            if (state.finished && !state.detailsBecause) { complete = true; update(doc, state); }
+          });
+        } catch { /* The newer selection may require another scenario. */ }
+        if (complete || !current()) return;
+      }
+      await circuitRead(read, c, built.run, update);
     };
     const task = build().then(() => {}, error => {
       if (!current()) return;

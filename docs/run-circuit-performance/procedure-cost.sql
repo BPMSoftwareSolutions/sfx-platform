@@ -10,6 +10,12 @@ WHERE database_id = DB_ID()
   AND object_id IN (OBJECT_ID('analysis.read_capability_details_document'),
                     OBJECT_ID('analysis.read_capability_details'),
                     OBJECT_ID('analysis.read_live_scenario_circuit'),
+                    OBJECT_ID('analysis.read_circuit_projection'),
+                    OBJECT_ID('analysis.circuit_projection_stamp'),
+                    OBJECT_ID('analysis.circuit_projection_part'),
+                    OBJECT_ID('analysis.circuit_detail_sets'),
+                    OBJECT_ID('analysis.circuit_detail_document'),
+                    OBJECT_ID('analysis.circuit_scenario'),
                     OBJECT_ID('identity.resolve_api_session'),
                     OBJECT_ID('evidence.stage_run_output'),
                     OBJECT_ID('evidence.complete_staged_run'))

@@ -1,0 +1,37 @@
+{
+  "run": "66236b5c-c62b-60cb-9e4b-7f022b03ed0d",
+  "completedAt": "2026-12-10T17:12:02.3628788Z",
+  "database": "estate",
+  "results": [
+    {
+      "columns": [
+        "ver",
+        "tracked",
+        "oldest_required"
+      ],
+      "rows": [
+        [
+          "7370",
+          50,
+          "7086"
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "columns": [
+        "table_name",
+        "changed_keys",
+        "latest"
+      ],
+      "rows": [
+        [
+          "source.content_object",
+          "66",
+          "7370"
+        ]
+      ],
+      "truncated": false
+    }
+  ]
+}

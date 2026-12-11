@@ -1,0 +1,188 @@
+{
+  "client": "web",
+  "source": "https://sidefx-web-staging.azurewebsites.net",
+  "reads": [
+    {
+      "path": "/workspace/circuit-drawing-version",
+      "status": 200,
+      "headersMs": 49370
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/drawing",
+      "status": 200,
+      "headersMs": 59367
+    },
+    {
+      "path": "/workspace/circuits/request-capability-from-objective-v3/drawing",
+      "status": 200,
+      "headersMs": 61700
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/drawing",
+      "status": 200,
+      "headersMs": 71256
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/drawing",
+      "status": 409,
+      "headersMs": 79917
+    },
+    {
+      "path": "/workspace/circuits/ask-model/drawing",
+      "status": 200,
+      "headersMs": 95384
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 110726
+    },
+    {
+      "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      "status": 200,
+      "headersMs": 115767
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 125332
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/scenario",
+      "status": 200,
+      "headersMs": 135484
+    },
+    {
+      "path": "/workspace/circuits/skip-provider-exchange/drawing",
+      "status": 200,
+      "headersMs": 138985
+    },
+    {
+      "path": "/workspace/circuits/apply-declared-change/drawing",
+      "status": 200,
+      "headersMs": 146535
+    },
+    {
+      "path": "/workspace/circuits/read-dsl-authoring-fingerprint/drawing",
+      "status": 200,
+      "headersMs": 152533
+    },
+    {
+      "path": "/workspace/circuits/http-exchange/details",
+      "status": 200,
+      "headersMs": 195285
+    },
+    {
+      "path": "/workspace/circuits",
+      "status": 200,
+      "headersMs": 229998
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/details",
+      "status": 200,
+      "headersMs": 235955
+    },
+    {
+      "path": "/workspace/circuits/ask-system-one/scenario",
+      "status": 200,
+      "headersMs": 240371
+    }
+  ],
+  "runs": [
+    {
+      "id": "2e8e70dd-dc3e-8fb3-5f12-e248a0bd866e",
+      "admittedMs": 7031
+    }
+  ],
+  "release": "1e92cd30fbb791e372264b46c8f516a62259540d",
+  "sessionChecks": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "started": "2026-12-10T17:36:41.603Z",
+  "mode": "new turn",
+  "admissionStatus": 202,
+  "complete": true,
+  "explorer": {
+    "links": 8,
+    "readsBeforeClick": 14,
+    "requested": {
+      "run": "2e8e70dd-dc3e-8fb3-5f12-e248a0bd866e",
+      "capability": "ask-system-one",
+      "namespace": "sidefx:capabilities",
+      "scenario": "ask-system-one",
+      "child": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1"
+    },
+    "selected": {
+      "run": "2e8e70dd-dc3e-8fb3-5f12-e248a0bd866e",
+      "capability": "ask-system-one",
+      "namespace": "sidefx:capabilities",
+      "scenario": "ask-system-one",
+      "child": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1",
+      "look": "wide",
+      "at": "circuit",
+      "n": "1"
+    },
+    "nodes": 52
+  },
+  "final": {
+    "ms": 196885,
+    "run": "circuit:2e8e70dd-dc3e-8fb3-5f12-e248a0bd866e",
+    "chips": [
+      [
+        "chip:request-capability-from-objective-v3",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:ask-system-one",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:http-exchange",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:ask-model",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:resolve-equity-market-price-evidence-v2",
+        "chip end-success",
+        true
+      ],
+      [
+        "chip:skip-provider-exchange",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:apply-declared-change",
+        "chip end-unmatched",
+        true
+      ],
+      [
+        "chip:read-dsl-authoring-fingerprint",
+        "chip end-success",
+        true
+      ]
+    ],
+    "status": "",
+    "busy": false,
+    "open": true
+  }
+}

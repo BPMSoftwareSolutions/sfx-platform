@@ -1,0 +1,10 @@
+{
+  "runId": "a258cf0e-25bc-05b3-92f8-fd6f3f2142fc",
+  "operation": "activate",
+  "previousCatalogDigest": "sha256:4faaff892a58a4ff414bbe3437008d47d3abecc954bb78416fa72c92c35905b9",
+  "candidateDigest": "sha256:41af74ee5f10c1a35d3cfe43dd456e012bab9c041167d9bba8ec3bc2615e7c22",
+  "generation": 47,
+  "status": "ACTIVATED",
+  "fixtures": 66,
+  "passed": 66
+}

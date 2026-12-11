@@ -1,0 +1,142 @@
+{
+  "chips": [
+    {
+      "id": "chip:request-capability-from-objective-v3",
+      "read": true
+    },
+    {
+      "id": "chip:ask-system-one",
+      "read": true
+    },
+    {
+      "id": "chip:http-exchange",
+      "read": true
+    },
+    {
+      "id": "chip:ask-model",
+      "read": true
+    },
+    {
+      "id": "chip:resolve-equity-market-price-evidence-v2",
+      "read": true
+    },
+    {
+      "id": "chip:skip-provider-exchange",
+      "read": true
+    },
+    {
+      "id": "chip:apply-declared-change",
+      "read": true
+    },
+    {
+      "id": "chip:read-dsl-authoring-fingerprint",
+      "read": true
+    }
+  ],
+  "status": null,
+  "run": "circuit:534ed8d6-d16a-a80a-2478-f758d49ccaa3",
+  "checked": "2026-12-10T16:55:39.971Z",
+  "release": "55ecbc3",
+  "reads": [
+    [
+      "/workspace/circuit-drawing-version",
+      200
+    ],
+    [
+      "/workspace/circuits/ask-system-one/drawing",
+      200
+    ],
+    [
+      "/workspace/circuits/request-capability-from-objective-v3/drawing",
+      200
+    ],
+    [
+      "/workspace/circuits/http-exchange/drawing",
+      200
+    ],
+    [
+      "/workspace/circuits/ask-model/drawing",
+      200
+    ],
+    [
+      "/workspace/circuits/resolve-equity-market-price-evidence-v2/drawing",
+      200
+    ],
+    [
+      "/workspace/circuits/skip-provider-exchange/drawing",
+      200
+    ],
+    [
+      "/workspace/circuits/apply-declared-change/drawing",
+      200
+    ],
+    [
+      "/workspace/circuits/read-dsl-authoring-fingerprint/drawing",
+      200
+    ],
+    [
+      "/workspace/circuits/ask-system-one/kept-details",
+      200
+    ],
+    [
+      "/workspace/circuits/request-capability-from-objective-v3/kept-details",
+      200
+    ],
+    [
+      "/workspace/circuits/http-exchange/kept-details",
+      422
+    ],
+    [
+      "/workspace/circuits/ask-model/kept-details",
+      200
+    ],
+    [
+      "/workspace/circuits/resolve-equity-market-price-evidence-v2/kept-details",
+      200
+    ],
+    [
+      "/workspace/circuits/skip-provider-exchange/kept-details",
+      422
+    ],
+    [
+      "/workspace/circuits/http-exchange/scenario",
+      200
+    ],
+    [
+      "/workspace/circuits/apply-declared-change/kept-details",
+      422
+    ],
+    [
+      "/workspace/circuits/read-dsl-authoring-fingerprint/kept-details",
+      422
+    ],
+    [
+      "/workspace/circuits/skip-provider-exchange/scenario",
+      200
+    ],
+    [
+      "/workspace/circuits/apply-declared-change/scenario",
+      200
+    ],
+    [
+      "/workspace/circuits/read-dsl-authoring-fingerprint/scenario",
+      200
+    ],
+    [
+      "/workspace/circuits/skip-provider-exchange/details",
+      200
+    ],
+    [
+      "/workspace/circuits/http-exchange/details",
+      200
+    ],
+    [
+      "/workspace/circuits/apply-declared-change/details",
+      200
+    ],
+    [
+      "/workspace/circuits/read-dsl-authoring-fingerprint/details",
+      200
+    ]
+  ]
+}

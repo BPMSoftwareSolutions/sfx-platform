@@ -34,6 +34,29 @@ const counted = () => {
 const chipsOf = (/** @type {string} */ svg) => [...svg.matchAll(/<g class="chip end-([a-z]+)"[^>]*data-t="chip:([^"]+)"/g)].map((m) => ({ end: m[1], cap: m[2] }));
 const words = W.surface.estate.ends;
 
+test('Explorer links follow the displayed execution and leave Maintenance actions intact', async () => {
+  const all = [];
+  const out = await runCircuits(kept, R.id, W, { explore: 'Explorer', drawn: d => all.push(d) });
+  for (const frame of [all[0], out]) {
+    const links = [...frame.svg.matchAll(/<a class="chip-explore" href="([^"]+)"/g)]
+      .map(m => new URL(m[1].replaceAll('&amp;', '&'), 'https://workspace.invalid'));
+    assert.deepEqual(links.map(u => u.searchParams.get('capability')), chipsOf(frame.svg).map(c => c.cap));
+    assert.equal(links.length, (frame.svg.match(/data-cmd=/g) ?? []).length);
+    for (const [i, url] of links.entries()) {
+      const q = url.searchParams;
+      assert.equal(url.pathname, '/circuit/explorer');
+      assert.equal(q.get('run'), R.id);
+      if (!i) { assert.equal(q.get('child'), null); continue; }
+      const cap = capabilitiesOf(built).find(c => c.capability === q.get('capability'));
+      assert.ok(cap.roots.includes(q.get('child')));
+      if (cap.roots.length === 1) {
+        assert.equal(q.get('namespace'), cap.namespace);
+        assert.equal(q.get('scenario'), cap.scenario);
+      }
+    }
+  }
+});
+
 test('a run that ended is drawn with every capability it reached, each lit by its circuit', async () => {
   const { read } = counted();
   const all = [];
@@ -255,11 +278,11 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
   for (const selection of capabilitiesOf(built)) documents.set(selection.capability, await readCircuit(kept, selection, built.run));
   const sample = documents.values().next().value.details.body;
   let stamp = sample.readingDefinitionSha256;
-  let changeDuringRead = false;
+  let changeDuringRead = false, layoutOnly = false, originals = 0;
   const requests = [];
   async function read(path) {
     if (path.startsWith('/workspace/runs/')) return kept(path);
-    if (changeDuringRead && /\/(scenario|details)(?:\?|$)/.test(path)) return kept(path);
+    if (changeDuringRead && /\/(scenario|details)(?:\?|$)/.test(path)) { originals++; return kept(path); }
     const response = await declaredWorkspaceResponse(new URL(path, 'http://client'), 'GET', async route => {
       const url = new URL(route, 'http://api'), [, , , , id, kind] = url.pathname.split('/');
       requests.push(url.pathname);
@@ -270,7 +293,7 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
       assert(Array.isArray(JSON.parse(url.searchParams.get('addresses'))));
       const doc = documents.get(decodeURIComponent(id));
       return Response.json({ ...common, contractId: 'read-circuit-drawing-result.v1',
-        scenarios: doc.scenarios.map(s => s.body), details: doc.details.body });
+        scenarios: doc.scenarios.map(s => s.body), details: layoutOnly ? null : doc.details.body });
     });
     assert.equal(response.status, 200, path);
     return response.json();
@@ -301,4 +324,38 @@ test('the catalogue drawing preserves the retained SVG, rechecks one version per
   const changed = await draw();
   assert.deepEqual(changed.refused, {});
   assert.equal(changed.svg, expected.svg);
+  assert.equal(originals, 0, 'a complete newer drawing needs no original reads');
+  const before = requests.length;
+  await draw();
+  assert(requests.length > before + 1, 'newer results were not cached against the older version');
+  // A second invocation arrives while the first selection still owns the pending drawing.
+  const repeated = capabilitiesOf(built).find(c => c.roots.length > 1);
+  const cut = events.findIndex(e => e.payload?.rootExecutionId === repeated.roots[1]);
+  assert(cut > 0);
+  const cache = circuitCache();
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let issued = 0;
+  const delayed = async path => {
+    if (path.includes('/drawing?')) {
+      if (decodeURIComponent(path).includes('/' + repeated.capability + '/')) issued++;
+      await gate;
+    }
+    return read(path);
+  };
+  const options = { project: true, cache, wait: false };
+  await runCircuits(delayed, R.id, W, { ...options, events: events.slice(0, cut) });
+  assert.equal(issued, 1);
+  await runCircuits(delayed, R.id, W, { ...options, events, working: false });
+  release();
+  const recovered = await runCircuits(delayed, R.id, W, { ...options, events, working: false, wait: true });
+  assert.equal(issued, 1, 'both selections shared the pending drawing');
+  assert.deepEqual(recovered.refused, {});
+  assert.equal(recovered.svg, expected.svg);
+  assert.equal(originals, 0);
+  layoutOnly = true;
+  const fallback = await draw();
+  assert.deepEqual(fallback.refused, {});
+  assert.equal(fallback.svg, expected.svg);
+  assert(originals > 0, 'an incomplete changed drawing still rebuilds from the original reads');
 });

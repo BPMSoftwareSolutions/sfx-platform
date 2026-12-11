@@ -63,7 +63,7 @@ export function drawEstate(S, D) {
   const Wd = Math.max(...list.map((c) => c.x + c.w)) + L.pad, Hd = y + rowH + L.pad;
   const at = new Map(list.map((c) => [c.cap, c]));
 
-  const out = [`<svg class="estate" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(W.aria)}">`];
+  const out = [`<svg class="estate" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" xmlns="http://www.w3.org/2000/svg" role="${D.explorerLink ? 'group' : 'img'}" aria-label="${esc(W.aria)}">`];
   const n = flat.length, of = list.length;
   out.push(`<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(fill(W.title, { short: D.run.short, n, of }))}</text>`);
   out.push(`<text class="est-s" x="${L.pad}" y="${L.pad + 36}">${esc(fill(W.sub, { kept: D.run.executions.length }))}</text>`);
@@ -114,6 +114,12 @@ export function drawEstate(S, D) {
     out.push(`<text class="chip-end" x="${ch.x + 14}" y="${ch.y + L.chip.head + L.chip.body + 18}">${esc(fill(words, { id: endId }))}</text>`);
     out.push(`<text class="chip-n" x="${ch.x + 14}" y="${ch.y + L.chip.head + L.chip.body + 33}">${esc(fill(ch.runs.length === 1 ? W.one : W.many, { n: ch.runs.length }))}</text>`);
     out.push('</g>');
+    // A sibling keeps the link out of the Maintenance button and its delegated click handler.
+    const link = D.explorerLink?.(worst);
+    if (link) {
+      const x = ch.x + ch.w - 12, y = ch.y + L.chip.head + L.chip.body + 33;
+      out.push(`<a class="chip-explore" href="${esc(link.href)}" aria-label="${esc(ch.cap + ' ' + link.label)}"><rect x="${x - 84}" y="${y - 16}" width="90" height="24" rx="4" fill="transparent"/><text class="chip-go" x="${x}" y="${y}" text-anchor="end">${esc(link.label)}</text></a>`);
+    }
   });
   out.push('</svg>');
   return { svg: out.join(''), w: Wd, h: Hd, chips: list, flat, result };
