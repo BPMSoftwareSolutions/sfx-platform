@@ -1332,7 +1332,8 @@ SEJ beside its spec, the fixtures, and approvals kept across a reload). What is 
   red. The frontend publication tests pass 20 of 20, and the desktop frame tests 8 of 8.
 - **Live, signed in to staging, standing on `?run=321bffd5-2dc3-7ed3-c468-1eaba69bf3b1`.** Checked in the desktop
   app from this checkout, and in the web app from this checkout's image, served by its own gateway over HTTPS on
-  127.0.0.1. sidefx-web-staging takes it at the next frontend deploy. In both:
+  127.0.0.1. Then checked on sidefx-web-staging release `98174d4`, deployed by frontend run 48878031328, where the
+  circuit tests at that commit also pass 618 of 619, with only the Consumers replay red. In all three:
   - Ctrl J opens the dock on *Repair across the estate*, saying the specs aren't read.
   - A capability's dock says its spec isn't read, never clean.
   - A step and an outcome each reveal *Not read yet*, with why, and the spec's absence beside it.
