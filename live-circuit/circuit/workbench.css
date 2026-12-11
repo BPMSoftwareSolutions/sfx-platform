@@ -303,6 +303,8 @@ button.tile:hover { transform: translateY(-1px); }
 .cs-checks .ok .ic { color: var(--green); } .cs-checks .no .ic { color: var(--amber); } .cs-checks .note { color: var(--ink2); }
 .run-body { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 16px; align-items: start; }
 .ins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+/* Where the words above one input wrap, the inputs of its row still line up, each at its own height. */
+.ins .fld { align-content: end; }
 .ins .fld input { padding: 6px 9px; font-size: 13px; }
 .ins .fld > span { font-size: 10px; }
 .ins .ed-note { grid-column: 1 / -1; font-size: 12px; }
