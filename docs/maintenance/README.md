@@ -1174,6 +1174,9 @@ and no page raised a script error. The only failed reads were Run analysis's gra
   Maintenance says it has no run to stand on. It was checked standing on ask-model's run `95998d41` (2026-12-10).
   ask-model's inputs are drawn plain, because the live circuit does not carry their types. The details read publishes
   no field type (`/given/fields/type` is unread), so no input can be known to take JSON. The tests cover it.
+  - Each input was labelled "· null" there. Since 1fdb521 a type no read carried is said in `surface.json`'s words
+    (`panels.run.typeUnread`, *type not read yet*), held by `workbench/run-it.test.mjs`. Since c4c57be, where the
+    longer words wrap, the inputs of a row still line up.
 - **Maintenance, MCP arguments:** staging's MCP catalogue holds no server or tool, so no verifying scenario can be
   opened. The tests cover it.
 - **The inspector:** the first row of each grain staging answers held no JSON document. The tests cover it.
