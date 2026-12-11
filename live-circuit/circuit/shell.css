@@ -37,15 +37,22 @@ body.pp-body { overflow: hidden; background: var(--pp-bg); color: var(--pp-ink);
   --om-accent: var(--pp-accent); --om-accent-ink: var(--pp-accent-ink); --om-accent-soft: var(--pp-accent-soft);
 }
 .pp-shell-bar, .pp-shell-trail, .pp-shell-status, .pp-shell-tabs { min-width: 0; }
-.pp-shell-body { display: grid; grid-template-columns: 90px auto minmax(0, 1fr); min-height: 0; }
-.pp-shell-rail { min-height: 0; overflow: auto; border-right: 1px solid var(--pp-line); background: var(--pp-panel); }
-.pp-shell-sections { min-height: 0; overflow: auto; border-right: 1px solid var(--pp-line); }
+/* Every column but the page's is a panel the person sizes by its edge (shell/data/panels.json, sej/js/splitter.js): the rail, the
+   sections or list beside it, and the agent's dock on the right while it is open. */
+.pp-shell-body { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; min-height: 0; }
+.pp-shell-rail { position: relative; width: var(--pp-rail-w, 90px); min-height: 0; overflow: auto; border-right: 1px solid var(--pp-line); background: var(--pp-panel); box-sizing: border-box; }
+.pp-shell-sections { position: relative; width: var(--pp-sections-w, auto); min-height: 0; overflow: auto; border-right: 1px solid var(--pp-line); box-sizing: border-box; }
+.pp-shell-sections > .pp-sections { width: auto; }
 .pp-shell-sections:empty { display: none; }
 .pp-shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
 /* Each region keeps its column: a place with no sections leaves theirs empty, and the page still takes the rest. */
 .pp-shell-rail { grid-column: 1; }
 .pp-shell-sections { grid-column: 2; }
 .pp-shell-main { grid-column: 3; }
+.pp-shell-dock { position: relative; grid-column: 4; width: var(--dock-w, 340px); min-width: 0; min-height: 0; overflow: auto; border-left: 1px solid var(--pp-line); background: var(--pp-panel); box-sizing: border-box; }
+.pp-shell-dock:empty { display: none; }
+/* A handle on the shell's own panels is lit in the shell's accent (the splitter's rules are sej/sej.css). */
+.pp-shell-rail > .split-handle, .pp-shell-sections > .split-handle, .pp-shell-dock > .split-handle { --blue: var(--pp-accent); --line2: var(--pp-line); }
 .pp-shell-page { position: relative; min-width: 0; min-height: 0; overflow: auto; container: pp-page / inline-size; }
 .pp-shell-tabs { display: none; }
 .pp-shell-overlay { position: absolute; inset: 0; z-index: 80; pointer-events: none; }
@@ -86,7 +93,7 @@ html[data-theme="dark"] .pp-theme-dark, html[data-theme="light"] .pp-theme-light
 .pp-rail-item[aria-current] { background: var(--pp-accent-soft); color: var(--pp-accent); box-shadow: inset 3px 0 0 var(--pp-accent); }
 .pp-rail-label { line-height: 1.15; }
 .pp-rail-toggle { margin-top: .3rem; }
-.pp-rail-collapsed .pp-shell-body { grid-template-columns: 56px auto minmax(0, 1fr); }
+.pp-rail-collapsed .pp-shell-rail { width: 56px; }
 .pp-rail-collapsed .pp-rail-label { display: none; }
 
 /* the open place's sections, beside the rail */
@@ -275,7 +282,7 @@ html[data-theme="dark"] .pp-pc-orchid { --pp-pc: #d08bf0; } html[data-theme="lig
 
 /* below 1150 px the rail shows its icons alone, each named on hover and keyboard focus */
 @media (max-width: 1150px) {
-  .pp-shell-body { grid-template-columns: 56px auto minmax(0, 1fr); }
+  .pp-shell-rail { width: 56px; }
   .pp-rail-label { display: none; }
 }
 /* below 720 px the rail becomes a tab bar at the foot of the screen, the sections a list under the trail */
@@ -284,6 +291,9 @@ html[data-theme="dark"] .pp-pc-orchid { --pp-pc: #d08bf0; } html[data-theme="lig
   .pp-shell-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .pp-shell-sections { grid-column: 1; grid-row: 1; }
   .pp-shell-main { grid-column: 1; grid-row: 2; }
+  /* On a phone the dock slides over the page from the right. */
+  .pp-shell-dock { position: absolute; inset: 0 0 0 auto; z-index: 20; width: min(var(--dock-w, 340px), 92%); box-shadow: -8px 0 24px rgba(0, 0, 0, .25); }
+  .pp-shell-sections { width: auto; }
   .pp-shell-rail, .pp-shell-status { display: none; }
   .pp-shell-tabs { display: block; }
   .pp-shell-sections { overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--pp-line); }
@@ -318,3 +328,18 @@ html[data-theme="dark"] .pp-pc-orchid { --pp-pc: #d08bf0; } html[data-theme="lig
 .pp-app .wb-i-xs { width: 14px; height: 14px; stroke-width: 1.9; }
 body.pp-body > #console-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 .pp-app :focus-visible { outline: 2px solid var(--pp-accent); outline-offset: 2px; }
+
+/* the agent: its button in the bar, lit while its dock is open, and the dock's frame beside the page (sfx-website parity design) */
+.pp-agent { position: relative; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border: 1px solid var(--pp-line); border-radius: .5rem; color: var(--pp-ink); font-size: .82rem; font-weight: 700; text-decoration: none; }
+.pp-agent.pp-dock-closed:hover, .pp-agent:focus-visible { border-color: var(--pp-accent); }
+.pp-agent.pp-dock-open { border-color: var(--pp-accent); background: var(--pp-accent-soft); color: var(--pp-accent); }
+.pp-dock { display: flex; flex-direction: column; gap: .7rem; min-height: 100%; box-sizing: border-box; font-size: .84rem; }
+.pp-dock-head { display: flex; align-items: center; gap: .6rem; padding: .8rem .9rem 0; }
+.pp-dock-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-dock-close { display: inline-flex; padding: .3rem; border-radius: .4rem; color: var(--pp-muted); }
+.pp-dock-close:hover { color: var(--pp-ink); background: var(--pp-accent-soft); }
+.pp-dock-none { margin: 0; padding: 0 .9rem; color: var(--pp-muted); font-size: .8rem; }
+.pp-dock-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.pp-dock-body:empty { display: none; }
+/* A page's dock (sej/js/dock.js) fills the frame: it is the shell's column, not a column of the page's own grid. */
+.pp-dock-body .ag-dock { grid-column: auto; grid-row: auto; flex: 1; border-left: 0; }

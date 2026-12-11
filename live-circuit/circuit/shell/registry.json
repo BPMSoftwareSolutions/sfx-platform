@@ -6,6 +6,10 @@
    "as": "navigation"
   },
   {
+   "file": "data/panels.json",
+   "as": "panels"
+  },
+  {
    "file": "data/shells/web.json",
    "as": "shell"
   },
@@ -15,6 +19,10 @@
   },
   {
    "file": "data/blocks/pp-bar.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-dock.json",
    "as": "block"
   },
   {
@@ -69,6 +77,7 @@
  "contracts": [
   "contracts/navigation.schema.json",
   "contracts/observed.schema.json",
+  "contracts/panels.schema.json",
   "contracts/registry.schema.json",
   "contracts/shell.schema.json"
  ],

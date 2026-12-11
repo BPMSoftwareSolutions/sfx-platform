@@ -70,6 +70,8 @@ export function expectedOf(nav, page, subject = page.subject) {
   f.trail = `from ${place.label} · ${nav.trail.actions.map(a => cmd(a).label).join(', ')}`;
   f.switch = place.views ? `trail · ${place.views.items.map(v => v.label).join(', ')}` : null;
   f.strip = place.strip ? `${place.strip.label} · ${place.strip.controls.map(c => c.label).join(', ')}` : null;
+  // The agent's dock: open beside the page in its panel, with Agent in the bar.
+  f.dock = `${nav.dock.label} · panel ${nav.dock.panel} · ${cmd('agent').label}`;
   for (const c of nav.commands) f[`command-${c.id}`] = `${c.home} · ${c.keys?.pc ?? 'no key'}`;
   f.theme = `bar · ${nav.theme.options.map(o => o.label).join(', ')}`;
   f.account = `bar · ${nav.commands.filter(c => c.home === 'account').map(c => c.label).join(', ')}`;
@@ -98,6 +100,8 @@ export function observedOf(nav, { on, pal = [], out = [], title = null }) {
   f.switch = views.length ? `${views[0]['data-pp-where']} · ${views.map(a => a['data-pp-view']).join(', ')}` : null;
   const strip = on.find(a => a['data-pp-strip']);
   f.strip = strip ? `${strip['data-pp-strip']} · ${on.filter(a => a['data-pp-control']).map(a => a['data-pp-control']).join(', ')}` : null;
+  const dock = on.find(a => a['data-pp-dock']);
+  f.dock = dock ? `${dock['data-pp-dock']} · panel ${dock['data-pp-panel']} · ${on.find(a => a['data-pp-bar'] === 'agent')?.['data-pp-label'] ?? 'no Agent in the bar'}` : null;
   const reached = [...on, ...pal, ...out].filter(a => a['data-pp-command']);
   for (const c of nav.commands) {
     const all = reached.filter(a => a['data-pp-command'] === c.id);

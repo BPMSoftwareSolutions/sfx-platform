@@ -45,10 +45,14 @@ The design gave four steps. Each is done in both apps.
    [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's six pages (Explorer, a run's
    experience, Maintenance's Ontology review, the API catalogue, the coding agent and Run analysis) under the observed contract into [`observed/`](observed/). The check
    ([`shell-parity.test.mjs`](../../live-circuit/circuit/shell-parity.test.mjs)) holds each recording to what the
-   navigation and the blocks expect: 198 cells per app, 396 in all. The frontend image build and the desktop's
+   navigation and the blocks expect: 210 cells per app, 420 in all, the agent's dock among them (opened by the recorder
+   with its keys, its name, its panel and the bar's Agent). The frontend image build and the desktop's
    offline verify fail when a cell does not hold.
 
 ## The recordings
+
+Agent in the bar and the dock (2026-12-11) add twelve cells an app. Both recordings below predate them: each app is
+recorded again once the shell change runs in it.
 
 | App | Read | Cells |
 | --- | --- | --- |

@@ -1,0 +1,35 @@
+{
+ "$schema": "contracts/panels.schema.json",
+ "about": "The shell's own panels (sfx-website parity design, its shell workspace's panels): the rail, the sections or list beside it, and the agent's dock. sej/js/splitter.js resizable puts a handle on each after every redraw; no panel is frozen.",
+ "key": "sfx.panels",
+ "handle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back",
+ "panels": [
+  {
+   "id": "rail",
+   "selector": ".pp-shell-rail",
+   "edge": "right",
+   "variable": "--pp-rail-w",
+   "min": 64,
+   "max": 220,
+   "size": 90
+  },
+  {
+   "id": "sections",
+   "selector": ".pp-shell-sections:not(:empty)",
+   "edge": "right",
+   "variable": "--pp-sections-w",
+   "min": 150,
+   "max": 440,
+   "size": 216
+  },
+  {
+   "id": "agent",
+   "selector": ".pp-shell-dock:not(:empty)",
+   "edge": "left",
+   "variable": "--dock-w",
+   "min": 240,
+   "max": 900,
+   "size": 340
+  }
+ ]
+}

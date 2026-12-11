@@ -2,7 +2,7 @@
  "$schema": "contracts/block.schema.json",
  "id": "pp-bar",
  "label": "Bar",
- "meaning": "The shell's bar, the same in both apps: the SideFX mark to Explorer, the command box that opens the palette (Ctrl K), the workspace's environment, Dark and Light, and the account menu, or Sign in when no one is. Each slot and command is drawn with its name as data for the parity check.",
+ "meaning": "The shell's bar, the same in both apps: the SideFX mark to Explorer, the command box that opens the palette (Ctrl K), the workspace's environment, Dark and Light, Agent, which opens and closes the agent's dock beside the page (Ctrl J), and the account menu, or Sign in when no one is. Each slot and command is drawn with its name as data for the parity check.",
  "slots": {
   "label": {
    "kind": "text",
@@ -70,6 +70,28 @@
     "id": "value"
    },
    "about": "Each theme's link; the one the page is in is lit by the page's own theme."
+  },
+  "agent": {
+   "kind": "text",
+   "required": true
+  },
+  "agent-href": {
+   "kind": "text",
+   "required": true,
+   "about": "The same page with the dock opened, or closed when it is open."
+  },
+  "agent-keys": {
+   "kind": "text",
+   "required": true
+  },
+  "agent-about": {
+   "kind": "text",
+   "required": true
+  },
+  "dock": {
+   "kind": "value",
+   "required": true,
+   "about": "The dock's step, closed when it is closed: Agent is lit while it is open."
   },
   "account": {
    "kind": "text",
@@ -245,6 +267,41 @@
         "data-pp-theme": "@t/label"
        },
        "text": "@t/label"
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "pp-agent pp-dock-{@dock}",
+     "attrs": {
+      "href": "@agent-href",
+      "data-pp-bar": "agent",
+      "data-pp-label": "@agent",
+      "data-pp-command": "agent",
+      "data-pp-where": "bar",
+      "data-pp-keys": "@agent-keys"
+     },
+     "children": [
+      {
+       "icon": "sparkle",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@agent"
+      },
+      {
+       "tag": "span",
+       "class": "pp-kbd",
+       "text": "@agent-keys"
+      },
+      {
+       "tag": "span",
+       "class": "pp-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@agent-about"
       }
      ]
     },

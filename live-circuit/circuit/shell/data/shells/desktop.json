@@ -103,6 +103,9 @@
      "command": "theme"
     },
     {
+     "command": "agent"
+    },
+    {
      "command": "rail"
     },
     {

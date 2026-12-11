@@ -1,0 +1,88 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-dock",
+ "label": "The agent's dock",
+ "meaning": "The agent's dock beside the page, a panel of the shell on every place: its name and its panel as data for the parity check, and its body, which the page draws with the one engine's dock (sej/js/dock.js) where it hands the agent what it shows. On a page that hands it nothing, the dock says so under its name, with its close.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "panel": {
+   "kind": "value",
+   "required": true,
+   "about": "Its panel's id in the shell's panels."
+  },
+  "glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "close": {
+   "kind": "text",
+   "required": true
+  },
+  "close-href": {
+   "kind": "text",
+   "required": true
+  },
+  "none": {
+   "kind": "text",
+   "about": "What the dock says on a page that hands it nothing; empty where the page draws its body."
+  }
+ },
+ "parts": [
+  {
+   "tag": "section",
+   "class": "pp-dock",
+   "attrs": {
+    "aria-label": "@label",
+    "data-pp-dock": "@label",
+    "data-pp-panel": "@panel"
+   },
+   "children": [
+    {
+     "tag": "header",
+     "class": "pp-dock-head",
+     "when": "@none",
+     "children": [
+      {
+       "icon": "@glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "b",
+       "text": "@label"
+      },
+      {
+       "tag": "a",
+       "class": "pp-dock-close",
+       "attrs": {
+        "href": "@close-href",
+        "aria-label": "@close",
+        "title": "@close",
+        "data-pp-command": "agent",
+        "data-pp-where": "dock"
+       },
+       "children": [
+        {
+         "icon": "x",
+         "size": "sm"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "class": "pp-dock-none",
+     "when": "@none",
+     "text": "@none"
+    },
+    {
+     "tag": "div",
+     "class": "pp-dock-body"
+    }
+   ]
+  }
+ ]
+}

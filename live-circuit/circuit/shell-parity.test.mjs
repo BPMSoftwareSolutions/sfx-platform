@@ -1,7 +1,7 @@
 // The parity check of the web and desktop apps (sfx-website design sfx-platform-web-desktop-application-parity at
 // 566d6a7f): what each app's real pages showed of the one navigation, as the observation helper
 // (tools/live-circuit/parity-record.mjs) recorded it from the deployed web app and the desktop app under the observed
-// contract, held to what the navigation says, cell by cell: 198 cells in each app, 396 in all. A cell that drifts or is
+// contract, held to what the navigation says, cell by cell: 210 cells in each app, 420 in all. A cell that drifts or is
 // missing fails, named with what the navigation says and what the page showed. The recordings are retained evidence
 // (docs/app-parity/observed/<client>.json); recording again after a change is how a change reaches them.
 import test from 'node:test';
@@ -21,7 +21,7 @@ test('the subject a page is titled by comes from its address', () => {
   assert.equal(subjectOf(experience, '/circuit/experience?capability=x&run=cec8b1a5-0000-4000-8000-000000000000'), 'Run cec8b1a5');
 });
 
-for (const client of ['web', 'desktop']) test(`every cell holds in the ${client} app's observed pages, 198 cells`, async () => {
+for (const client of ['web', 'desktop']) test(`every cell holds in the ${client} app's observed pages, 210 cells`, async () => {
   const record = await recorded(client);
   assert.deepEqual(problems(contract, record), []);
   assert.equal(record.client, client);
@@ -32,5 +32,5 @@ for (const client of ['web', 'desktop']) test(`every cell holds in the ${client}
   const failing = cells.filter(c => c.state === 'drifts' || c.state === 'missing')
     .map(c => `${c.page} ${c.fact} ${c.state}: the navigation says ${JSON.stringify(c.expected)}, the page showed ${JSON.stringify(c.value)}`);
   assert.deepEqual(failing, [], `${record.read}\n${failing.join('\n')}`);
-  assert.equal(cells.filter(c => c.state === 'holds').length, 198);
+  assert.equal(cells.filter(c => c.state === 'holds').length, 210);
 });

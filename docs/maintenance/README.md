@@ -1180,3 +1180,72 @@ and no page raised a script error. The only failed reads were Run analysis's gra
 - **Maintenance, MCP arguments:** staging's MCP catalogue holds no server or tool, so no verifying scenario can be
   opened. The tests cover it.
 - **The inspector:** the first row of each grain staging answers held no JSON document. The tests cover it.
+
+## The shared SEJ engine, 2026-12-11
+
+Adopted from sfx-website `7d555c59` (`docs/sej-engine-integration.md`, with the engine in
+`designs/circuit-maintenance/`, unchanged there since `25a3f2ef`). Work in progress: steps 1 to 3 of the plan's order of
+work are done, and step 4 is done for the shell. What is still to do is listed at the end.
+
+### What was built
+
+- **The engine, `live-circuit/circuit/sej/`.**
+  - Contracts: `sej-source`, `sej-edit`, `sej`, `feature-spec`, `repairs`, `kernels`, `panels`, `sej-vectors` and the registry.
+  - Data: `sej.json`, `repairs.json`, `kernels.json`, `operators.json` and `sej-vectors.json`.
+  - Functions: `sej.js`, `from-sej.js`, `feature.js`, `sej-strip.js`, `repair.js`, `dock.js`, `operators.js`, `splitter.js`
+    and `schema.js`. `declaration.js`, `model.js` and `draw.js` hold the five functions `dock.js` uses, and replace `digest.js`.
+  - `sej.css`.
+  - `web-assets.mjs` serves all of it at `/circuit/sej/`, and every page that mounts the shell links `sej.css`.
+- **Maintenance on the engine.** Two sets of copies were deleted, and their 44 importers now import from `sej/js/`:
+  - `esc`, from `workbench/js/draw.js`, `agent/js/parts.js` and `run-analysis/js/ui.js`;
+  - `get`, `live` and `fill`, from `workbench/js/model.js`.
+
+  The coding agent's `fill`, the SQL workspace's `fill` and `experience-fill.js` are different functions, and stay.
+- **The redraw's handle rule.** Neither `workbench/js/morph.js` nor the shell's `redraw` (`console-blocks.js`) removes,
+  reuses or moves a splitter's handle.
+- **The shell.**
+  - **Agent in the bar** (Ctrl J, ⌘ J), between Dark or light and the account. It is also in the palette, in the
+    shortcuts and in the desktop's View menu.
+  - **The dock.** The navigation's `dock` names it. It is the shell's panel `agent` (`.pp-shell-dock`, `--dock-w`, 240
+    to 900 px, first 340) beside the page, and stays open across places on the device (`sfx.dock`). On a phone it
+    slides over the page.
+  - **The dock's frame**, `pp-dock`, carries `data-pp-dock` and `data-pp-panel`. A page hands its dock adapter to
+    `mountShell({ dock })` and draws into the body it is given. On a page that hands it nothing, the dock says so.
+  - **The panels.** `shell/data/panels.json` declares the rail, the sections or list and the dock, under
+    `shell/contracts/panels.schema.json`, which bundles the engine's panels contract. `resizable` runs after every render.
+- **The parity check** gains the dock's row: the dock's name, its panel and the bar's Agent. The recorder opens the dock
+  with its keys. That makes 210 cells an app, six pages each.
+
+### Where the platform departs from the design
+
+- **`kernels.json`** keeps Node, Python and C# only (AGENTS.md), so it has no Java kernel. It also has no `art` member:
+  each kernel's art is an asset id of the page's own art catalogue. Its `profiles` are `{}`, because the design's
+  profiles are example code and stay in the tests.
+- **`sej-edit` and `sej-source` are bundled**, with what they refer to inlined as `$defs`. The reason is that
+  `contract-check.js` takes only a reference within the same contract. The shell's panels contract is bundled the same way.
+- **The navigation's `dock.close` and `dock.none`** are the platform's own words. The dock says `dock.none` on a page that
+  hands it nothing.
+
+### Tests
+
+- **Every suite:** 571 of 574 circuit tests pass, the frontend publication tests 20 of 20, and the desktop frame tests 8
+  of 8. The engine's own tests are `sej/sej.test.mjs` (4) and `api-catalogue/sej.test.mjs` (8).
+- **Three tests are red, and stay red until what they hold is aligned:**
+  - **`agent/scenes.test.mjs`, the Consumers replay.** The coding agent design added three reveal beats at
+    `f2ec7deb`, and the API catalogue's `consumers/coding-agent.json` carries them. The agent's kept evidence is still at
+    `b7a9d7ba`. The coding agent plan aligns them.
+  - **`shell-parity.test.mjs`, both apps' recordings.** Agent and the dock add twelve cells an app. Both apps are
+    recorded again once the shell change runs in each.
+
+### Still to do
+
+- **Maintenance's dock adapter, for its capability and catalogue pages:**
+  - its world, from the circuits it has read (`circuitOf`, then `worldOfCircuits`);
+  - its handler;
+  - its words, the surface data's `agent.repair`.
+
+  No published read carries a capability's spec yet: `console-documents.js` marks `/words/feature` unpublished. So, as
+  the API catalogue plan says, each spec is drawn *Not read yet*, with `read-declaration`, until that command is served.
+- The rest of `sej.test.mjs`, from the plan's Tests list.
+- Record both apps with `tools/live-circuit/parity-record.mjs`.
+- The owner's first look: Maintenance in both clients.

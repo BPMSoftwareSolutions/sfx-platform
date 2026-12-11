@@ -74,10 +74,10 @@ test('the navigation and both shells break none of the rules no schema can say',
   assert.deepEqual(rulesOf(nav, shells), []);
 });
 
-test('the observed pages expect 198 cells in each app: 396, 6 pages × 2 apps', () => {
+test('the observed pages expect 210 cells in each app: 420, 6 pages × 2 apps', () => {
   const counts = OBSERVED.map(p => Object.values(expectedOf(nav, p)).filter(v => v !== null).length);
-  assert.deepEqual(counts, [34, 34, 33, 32, 33, 32]);
-  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 396);
+  assert.deepEqual(counts, [36, 36, 35, 34, 35, 34]);
+  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 420);
 });
 
 test("the bar marks each of its slots with the slot's name, never with what it holds now", () => {

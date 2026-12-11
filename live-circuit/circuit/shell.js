@@ -6,14 +6,17 @@
 // channel says (status). The shell is mounted before any read. A client adds only its frame and its carriers: the web's
 // (the gateway's session, the site's storage, the browser's tabs) or the desktop's (window.sidefx, the window's tabs,
 // the operating system's store), chosen here by whether the desktop's bridge is present.
-//   mountShell({ place, section, view, subject, steps, views, list, reload, signIn, signedIn, changed })
-//     → { page, root, update(state), list(state), status(id, said), command(id), signIn(), session() }
+//   mountShell({ place, section, view, subject, steps, views, list, dock, reload, signIn, signedIn, changed })
+//     → { page, root, update(state), list(state), status(id, said), command(id), signIn(), session(), docked() }
+//   dock(body): the page's dock adapter (sej/js/dock.js), told the dock's body each time the dock opens and null as it closes: the page
+//   draws its dock there, and redraws it as it likes. A page without one leaves the dock saying the navigation's dock.none.
 //   list: a place's own list (the coding agent's conversations), drawn in the sections column from what the page read.
 //   reload(): what Reload does on the page (else the page loads again); signIn: false keeps the sheet closed on mount;
 //   signedIn(): what follows a sign-in (else the page loads again); changed({ session, release }): told after each draw.
-import { navigation as N, shells, blocks, sizes } from './shell-data.js';
+import { navigation as N, shells, blocks, sizes, panels as PANELS } from './shell-data.js';
 import { withBlocks, block, mountSprite, redraw } from './console-blocks.js';
 import { forgetReads } from './workspace-reads.js';
+import { resizable } from './sej/js/splitter.js';
 
 const fill = (t, r) => String(t ?? '').replace(/\{([a-z]+)\}/g, (m, k) => (r[k] === undefined || r[k] === null ? '' : String(r[k])));
 const places = new Map(N.places.map(p => [p.id, p])), commands = new Map(N.commands.map(c => [c.id, c]));
@@ -126,18 +129,20 @@ export function mountShell(initial) {
   const st = { place: initial.place, section: initial.section ?? null, view: initial.view ?? null, subject: initial.subject ?? null,
     steps: initial.steps ?? [], views: initial.views ?? {}, overlay: null, sheet: { error: '', progress: '', workspace: '' },
     session: { state: 'checking', who: '', expires: null, workspace: '', environment: '' }, release: null,
-    said: { channel: null }, collapsed: false, account: false,
+    said: { channel: null }, collapsed: false, account: false, dock: 'closed',
     // A place's own list (navigation `list`): what the page read into it, the one open, and what the page said of its read.
     list: { items: [], current: null, said: '', ...initial.list },
     // The list's groups folded open or shut by hand, by ID: kept as the page hands the list again.
     folds: {} };
   try { st.collapsed = localStorage.getItem('sfx.rail') === 'collapsed'; } catch {}
+  // The dock stays open as the person moves between places, on this device.
+  try { st.dock = localStorage.getItem('sfx.dock') === 'open' ? 'open' : 'closed'; } catch {}
   const place = () => places.get(st.place);
   const root = document.createElement('div');
   root.className = 'pp-app'; root.dataset.ppClient = client;
-  draw(root, 'pp-shell', { layout: 'wide', bar: [], rail: [], sections: [{}], trail: [], page: [], status: [], tabs: [{}], overlay: [{}] });
+  draw(root, 'pp-shell', { layout: 'wide', bar: [], rail: [], sections: [{}], trail: [], page: [], dock: [], status: [], tabs: [{}], overlay: [{}] });
   const shell = root.firstElementChild, region = n => shell.querySelector('.pp-shell-' + n);
-  const hosts = { bar: region('bar'), rail: region('rail'), sections: region('sections'), trail: region('trail'), page: region('page'), status: region('status'), tabs: region('tabs'), overlay: region('overlay') };
+  const hosts = { bar: region('bar'), rail: region('rail'), sections: region('sections'), trail: region('trail'), page: region('page'), dock: region('dock'), status: region('status'), tabs: region('tabs'), overlay: region('overlay') };
   hosts.sections.replaceChildren(); hosts.tabs.replaceChildren(); hosts.overlay.replaceChildren();
   document.body.prepend(root);
   document.body.classList.add('pp-body');
@@ -152,6 +157,7 @@ export function mountShell(initial) {
       environment: s.environment || hostOf(s.workspace) || B.environment.label, 'environment-label': B.environment.label, 'environment-glyph': B.environment.glyph, 'environment-href': addressOf(ws),
       'environment-about': fill(B.environment.about, {}) + (s.workspace ? ' ' + hostOf(s.workspace) : ''),
       theme: B.theme.label, themes: N.theme.options.map(o => ({ id: o.id, label: o.label, href: '#theme-' + o.id })),
+      agent: B.agent.label, 'agent-href': '#agent', 'agent-keys': keysOf(commands.get('agent')), 'agent-about': B.agent.about, dock: st.dock,
       account: B.account.label, open: st.account ? 'open' : '', who: s.who ? fill(N.session.who, { who: s.who }) : N.session.states.find(x => x.id === s.state)?.label ?? '',
       workspace: hostOf(s.workspace) || s.workspace, expires: s.expires ? fill(N.session.expires, { at: new Date(s.expires).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }) : '',
       items: N.commands.filter(c => c.home === 'account').map(c => cmd(c.id)),
@@ -263,6 +269,7 @@ export function mountShell(initial) {
     }
     else hosts.sections.replaceChildren();
     redraw(hosts.trail, n => draw(n, 'pp-trail', trailSlots()));
+    docking();
     redraw(hosts.status, n => draw(n, 'pp-status', statusSlots()));
     redraw(hosts.tabs, n => draw(n, 'pp-tabs', tabsSlots()));
     if (shown !== st.overlay) {
@@ -274,9 +281,24 @@ export function mountShell(initial) {
       opened();
     } else if (st.overlay === 'sheet') redraw(hosts.overlay, n => draw(n, 'pp-sheet', sheetSlots()));
     // The sheet stands over the page: nothing beneath it takes input or focus until it is put away.
-    for (const k of ['bar', 'rail', 'sections', 'trail', 'page', 'status', 'tabs']) hosts[k].inert = st.overlay === 'sheet';
+    for (const k of ['bar', 'rail', 'sections', 'trail', 'page', 'dock', 'status', 'tabs']) hosts[k].inert = st.overlay === 'sheet';
+    // Every panel the shell draws can be resized, hidden and brought back: a handle on each after every redraw (sej/js/splitter.js).
+    resizable(root, PANELS.panels, { key: PANELS.key, words: { handle: PANELS.handle, collapsed: '' } });
     document.title = fill(N.product.title, { subject: st.subject ?? p.views?.items.find(v => v.id === st.view)?.title ?? p.title, place: p.label });
     initial.changed?.({ session: st.session, release: st.release });
+  }
+  // The dock is drawn as it opens and emptied as it closes, never in a redraw: its body is the page's to draw.
+  let docked = false;
+  function docking() {
+    const open = st.dock === 'open';
+    if (open === docked) return;
+    docked = open;
+    hosts.dock.replaceChildren();
+    if (open) {
+      const D = N.dock, page = !!initial.dock;
+      draw(hosts.dock, 'pp-dock', { label: D.label, panel: D.panel, glyph: D.glyph, close: D.close, 'close-href': '#agent', none: page ? '' : D.none });
+      initial.dock?.(hosts.dock.querySelector('.pp-dock-body'));
+    } else initial.dock?.(null);
   }
   function opened() {
     const o = hosts.overlay;
@@ -327,6 +349,7 @@ export function mountShell(initial) {
     if (id === 'new-tab') { st.overlay = null; render(); return carrier.openTab(location.pathname + location.search); }
     if (id === 'rail') { st.collapsed = !st.collapsed; try { localStorage.setItem('sfx.rail', st.collapsed ? 'collapsed' : 'open'); } catch {} return render(); }
     if (id === 'theme') return theme.set(themeNow() === 'dark' ? 'light' : 'dark');
+    if (id === 'agent') { st.dock = st.dock === 'open' ? 'closed' : 'open'; try { localStorage.setItem('sfx.dock', st.dock); } catch {} return render(); }
     if (id === 'shortcuts') { st.overlay = 'keys'; return render(); }
     if (id === 'status') return void location.assign(carrier.status());
     if (id === 'change-workspace' || id === 'sign-in') { st.sheet.error = ''; st.overlay = 'sheet'; return render(); }
@@ -407,6 +430,7 @@ export function mountShell(initial) {
     const mod = mac ? e.metaKey : e.ctrlKey, typing = e.target.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
     if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); return void run('palette'); }
     if (mod && e.key === '\\') { e.preventDefault(); return void run('rail'); }
+    if (mod && e.key.toLowerCase() === 'j' && !e.shiftKey && !e.altKey) { e.preventDefault(); return void run('agent'); }
     if (e.key === '?' && !typing && !mod && !e.altKey) { e.preventDefault(); return void run('shortcuts'); }
     if (e.key === 'Escape' && st.overlay && st.overlay !== 'sheet') { e.preventDefault(); return void run('close'); }
     if (e.key === 'Escape' && st.account) { st.account = false; return render(); }
@@ -461,6 +485,8 @@ export function mountShell(initial) {
     command: run,
     signIn() { st.overlay = 'sheet'; render(); },
     session: () => st.session,
+    // Whether the dock is open: a page draws its dock into the body dock() was handed while it is.
+    docked: () => st.dock === 'open',
   };
 }
 

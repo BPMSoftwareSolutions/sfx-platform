@@ -6,6 +6,7 @@
 //   navigation: the one navigation (shell/data/navigation.json)
 //   shells: each app's shell document by client (web, desktop)
 //   blocks: the shell's block types by id
+//   panels: the shell's own panels under the shared splitter's contract (shell/data/panels.json): the rail, the list, the dock
 import { problems } from './contract-check.js';
 const moduleJSON = url => import(url.href, { with: { type: 'json' } }).then(m => m.default);
 async function readData(read) {
@@ -32,5 +33,6 @@ const all = as => loaded.filter(([kind]) => kind === as).map(([, doc]) => doc);
 export const [navigation] = all('navigation');
 export const shells = Object.fromEntries(all('shell').map(s => [s.client, s]));
 export const blocks = Object.fromEntries(all('block').map(b => [b.id, b]));
+export const [panels] = all('panels');
 export const sizes = registry.icons.sizes;
 export { registry, contracts };

@@ -2,7 +2,7 @@
  "$schema": "contracts/block.schema.json",
  "id": "pp-shell",
  "label": "Shell",
- "meaning": "The one shell both apps draw, inside its frame: the bar across the top, the rail of places and the open place's sections down the left, the trail over the page, the status bar at the foot, the phone's tab bar in place of the rail, and the palette, shortcuts or sign-in sheet over it all.",
+ "meaning": "The one shell both apps draw, inside its frame: the bar across the top, the rail of places and the open place's sections down the left, the trail over the page, the agent's dock beside the page when it is open, the status bar at the foot, the phone's tab bar in place of the rail, and the palette, shortcuts or sign-in sheet over it all.",
  "slots": {
   "layout": {
    "kind": "value",
@@ -27,6 +27,10 @@
   "page": {
    "kind": "content",
    "required": true
+  },
+  "dock": {
+   "kind": "content",
+   "about": "The agent's dock, beside the page; empty while it is closed."
   },
   "status": {
    "kind": "content",
@@ -79,6 +83,11 @@
          "slot": "@page"
         }
        ]
+      },
+      {
+       "tag": "aside",
+       "class": "pp-shell-dock",
+       "slot": "@dock"
       }
      ]
     },

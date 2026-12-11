@@ -34,9 +34,10 @@
       "enum": [
        "navigation",
        "shell",
-       "block"
+       "block",
+       "panels"
       ],
-      "description": "navigation: the one navigation both apps draw; shell: one app's frame and carriers; block: a block type under the console's block contract."
+      "description": "navigation: the one navigation both apps draw; shell: one app's frame and carriers; block: a block type under the console's block contract. panels: the shell's own panels under the shared splitter's contract."
      }
     }
    }

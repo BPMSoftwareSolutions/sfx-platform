@@ -37,18 +37,21 @@ const WHERE = {
   current: 'the rail: the place with aria-current', trail: 'the trail: data-pp-step, and data-pp-command where trail',
   switch: 'the trail: data-pp-view', strip: 'the run strip: data-pp-strip, data-pp-control',
   theme: 'the bar: data-pp-command theme, data-pp-theme', account: 'the bar: data-pp-bar account, data-pp-command where account',
-  status: 'the status bar: data-pp-status', sheet: 'signed out: data-pp-sheet',
+  status: 'the status bar: data-pp-status', sheet: 'signed out: data-pp-sheet', dock: 'the dock, opened with its keys: data-pp-dock, data-pp-panel, and the bar\'s Agent',
 };
 const whereOf = fact => WHERE[fact] ?? (fact.startsWith('place-') ? 'the rail: data-pp-place'
   : fact.startsWith('section-') ? 'the sections: data-pp-section' : 'signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys');
 const settle = { explorer: '[data-pp-strip]', experience: '[data-pp-strip]', ontology: '.wb-surface .app:not([aria-busy])', 'api-catalogue': '.wb-surface .app:not([aria-busy])', agent: '.ca-surface .ca-root:not([aria-busy])', 'run-analysis': '.ra-surface .ra-root:not([aria-busy])' };
 const palette = nav.commands.find(c => c.id === 'palette').keys.pc.replace(/^Ctrl /, 'Control+');
+const agent = nav.commands.find(c => c.id === 'agent').keys.pc.replace(/^Ctrl /, 'Control+');
 
 // One page, signed in: the shell and the page's own marks once drawn, the title, then the palette over it.
 async function signedIn(page, id) {
   await page.waitForSelector('[data-pp-bar]', { timeout: 120000 });
   await page.waitForSelector(settle[id], { timeout: 120000 }).catch(() => null);
   await page.waitForTimeout(1500);
+  // The agent's dock, opened by its keys as a person opens it; it stays open as the next page opens.
+  if (!(await page.$('[data-pp-dock]'))) { await page.keyboard.press(agent); await page.waitForSelector('[data-pp-dock]', { timeout: 10000 }).catch(() => null); }
   const on = await page.evaluate(observe), title = await page.title();
   await page.keyboard.press(palette);
   await page.waitForSelector('[data-pp-where="palette"]', { timeout: 10000 }).catch(() => null);

@@ -1,0 +1,92 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/shell/panels.json",
+ "title": "The shell's own panels",
+ "description": "The panels the one shell draws on every place (the rail, the list beside it, the agent's dock), held to the shared splitter's contract (sej/contracts/panels.schema.json, bundled here as $defs/panels and kept equal to it), with the key their sizes are kept under and the words their handles say.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "key",
+  "handle",
+  "panels"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/panels.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "key": {
+   "type": "string",
+   "pattern": "^[a-z][a-z.-]*$",
+   "description": "Where the browser keeps each panel's size."
+  },
+  "handle": {
+   "type": "string",
+   "minLength": 1,
+   "description": "A handle's title; {panel} is the panel's id."
+  },
+  "panels": {
+   "$ref": "#/$defs/panels"
+  }
+ },
+ "$defs": {
+  "panels": {
+   "title": "The panels a design's view can resize",
+   "description": "Every panel and sidebar a design draws, as data the shared splitter reads (sej/js/splitter.js resizable): which element, which edge is dragged, the CSS variable the layout reads its size from, and its least, greatest and first size in pixels. No panel is frozen. The owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize. Our designs should never suggest such a rigid interface.”",
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "selector",
+     "edge",
+     "variable",
+     "min",
+     "max",
+     "size"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "selector": {
+      "type": "string",
+      "minLength": 1
+     },
+     "edge": {
+      "enum": [
+       "left",
+       "right",
+       "top",
+       "bottom"
+      ]
+     },
+     "variable": {
+      "type": "string",
+      "pattern": "^--[a-z][a-z0-9-]*$"
+     },
+     "min": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "max": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   }
+  }
+ }
+}
