@@ -12,16 +12,22 @@
  * surface's (workbench/data/surface.json agent.repair), the walk's or the experience's (words.json dock); code is classified by the app's JSON
  * profile (wb-ls-syn-<role> spans), each code kept once per capability and named by key.
  *
- *   worldOf(documents, specs) → { world, unread }
+ *   worldOf(documents, specs) → { world, unread, circuits }
  *       documents: the capability documents the page has read (console-documents.js capabilityDocument), each made into Maintenance's circuit
- *       (workbench/js/circuit-of.js) and then its SEJ source (sej/js/dock.js worldOfCircuits); specs: each capability's canonical feature spec
- *       by id, as an object or its Gherkin, or { why } where it was not read. A capability whose spec was not read stays out of the world, and
- *       unread says why, in the shared surface's words.
+ *       (workbench/js/circuit-of.js, kept as circuits) and then its SEJ source (sej/js/dock.js worldOfCircuits); specs: each capability's
+ *       canonical feature spec by id, as an object or its Gherkin, or { why } where its read failed. A capability whose spec was not read stays
+ *       out of the world, and unread says why: a failed read in the experience's words (words.json dock.specFailed), one no read serves in the
+ *       shared surface's.
  *   dockFor(world, cap, o) → { cap, codes, state(id) → panel, authoring(id) → [{ key, source, ids }] }
  *       o: { unread: the sentence the dock's head says of what its world lacks, or null; entries: how many entries the catalogue lists, or
  *       null while unread; person: what the person has approved, once the estate has authored it ({ approved: { ids, learned, refused },
  *       done: { n, refused } }), each refused repair by its id with why }. Without person, approved and done are worked out in memory over
  *       the world with the repairs applied, as the design does; with it, over the world the page read again after the authoring.
+ *   requestsOf(dock, id, circuits, digests) → [{ key, ids, command, request } | { key, ids, why }]
+ *       what one of the person's two approvals (the walk's approved state, or its done state) admits: one author-capability per capability,
+ *       its request made by Maintenance's (workbench/js/repairs.js authorRequestOf) from the circuit as read and the source with the approved
+ *       repairs applied, with the definition digest the catalogue read as the one it must still be; a capability not read whole is never sent,
+ *       and says why
  *   docksOf(world, cap, o) → { cap, codes, states }   every state of the walk, the document dock.schema.json holds (as caps[cap])
  *   example(dock) → the dock whose closed state carries every part the walk draws, still hidden: for the tests only, never a client
  */
@@ -32,6 +38,7 @@ import { fill } from './sej/js/model.js';
 import { J } from './sej/js/data.js';
 import { W as M } from './workbench/js/data.js';
 import { circuitOf } from './workbench/js/circuit-of.js';
+import { authorRequestOf } from './workbench/js/repairs.js';
 import { compileGrammar } from './agent/js/source-syntax.js';
 import { valuesOf } from './agent/js/syntax.js';
 import { walk, W as X } from './experience-data.js';
@@ -59,12 +66,25 @@ const linesOf = (v) => classify(JSON.stringify(v, null, 2)).map((line) => line.m
  */
 export function worldOf(documents, specs) {
   const held = documents.filter((d) => specs[d.id] && !specs[d.id].why);
-  const circuits = Object.fromEntries(held.map((d) => [d.id, circuitOf(d)]));
-  const world = worldOfCircuits(circuits, { features: Object.fromEntries(held.map((d) => [d.id, specs[d.id]])), D });
-  const lacks = documents.filter((d) => !held.includes(d)).map((d) => ({ cap: d.id, why: specs[d.id]?.why ?? R.unserved }));
-  const whys = [...new Set(lacks.map((l) => l.why))].join(' ');
-  const unread = !lacks.length ? null : lacks.length === 1 ? fill(R.specUnread, { cap: lacks[0].cap, why: whys }) : fill(R.specsUnread, { n: lacks.length, why: whys });
-  return { world, unread };
+  const circuits = Object.fromEntries(documents.map((d) => [d.id, circuitOf(d)]));
+  const world = worldOfCircuits(Object.fromEntries(held.map((d) => [d.id, circuits[d.id]])), { features: Object.fromEntries(held.map((d) => [d.id, specs[d.id]])), D });
+  // A read that failed says its reason; a spec no read serves is said once, of every capability it leaves out.
+  const failed = documents.filter((d) => specs[d.id]?.why).map((d) => fill(X.dock.specFailed, { capability: d.id, why: specs[d.id].why }));
+  const unserved = documents.filter((d) => !specs[d.id]);
+  const said = !unserved.length ? [] : [unserved.length === 1 ? fill(R.specUnread, { cap: unserved[0].id, why: R.unserved }) : fill(R.specsUnread, { n: unserved.length, why: R.unserved })];
+  const unread = [...failed, ...said].join(' ') || null;
+  return { world, unread, circuits };
+}
+
+/**
+ * What one of the person's approvals admits, capability by capability. @param {{ authoring(id: string): { key: string, source: any, ids: string[] }[] }} dock
+ * @param {string} id @param {Record<string, any>} circuits @param {Record<string, string>} [digests]
+ */
+export function requestsOf(dock, id, circuits, digests = {}) {
+  return dock.authoring(id).map((x) => {
+    const S = { E: { circuits: { [x.key]: circuits[x.key] } }, repair: { sources: { [x.key]: x.source } } };
+    return { key: x.key, ids: x.ids, ...authorRequestOf(S, { surface: M.surface, catalogue: { digests } }, x.key) };
+  });
 }
 
 /** @param {Record<string, any>} world @param {string} cap @param {{ unread?: string | null, entries?: number | null, person?: any }} [o] */
