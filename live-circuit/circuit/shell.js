@@ -7,9 +7,11 @@
 // (the gateway's session, the site's storage, the browser's tabs) or the desktop's (window.sidefx, the window's tabs,
 // the operating system's store), chosen here by whether the desktop's bridge is present.
 //   mountShell({ place, section, view, subject, steps, views, list, dock, reload, signIn, signedIn, changed })
-//     → { page, root, update(state), list(state), status(id, said), command(id), signIn(), session(), docked() }
+//     → { page, root, update(state), list(state), status(id, said), command(id), signIn(), session(), docked(), redock() }
 //   dock(body): the page's dock adapter (sej/js/dock.js), told the dock's body each time the dock opens and null as it closes: the page
-//   draws its dock there, and redraws it as it likes. A page without one leaves the dock saying the navigation's dock.none.
+//   draws its dock there, and redraws it as it likes. A page without one leaves the dock saying the navigation's dock.none, and so does
+//   an adapter that answers false: its view hands the dock nothing. redock(): the page's view changed while the dock is open, so the
+//   page is told null and asked again with a new body.
 //   list: a place's own list (the coding agent's conversations), drawn in the sections column from what the page read.
 //   reload(): what Reload does on the page (else the page loads again); signIn: false keeps the sheet closed on mount;
 //   signedIn(): what follows a sign-in (else the page loads again); changed({ session, release }): told after each draw.
@@ -294,11 +296,11 @@ export function mountShell(initial) {
     if (open === docked) return;
     docked = open;
     hosts.dock.replaceChildren();
-    if (open) {
-      const D = N.dock, page = !!initial.dock;
-      draw(hosts.dock, 'pp-dock', { label: D.label, panel: D.panel, glyph: D.glyph, close: D.close, 'close-href': '#agent', none: page ? '' : D.none });
-      initial.dock?.(hosts.dock.querySelector('.pp-dock-body'));
-    } else initial.dock?.(null);
+    if (!open) { initial.dock?.(null); return; }
+    const D = N.dock, dock = (/** @type {string} */ none) => draw(hosts.dock, 'pp-dock', { label: D.label, panel: D.panel, glyph: D.glyph, close: D.close, 'close-href': '#agent', none });
+    // A page's adapter draws the body; one that answers false hands this view nothing, and the dock says so as on a page without one.
+    dock(initial.dock ? '' : D.none);
+    if (initial.dock && initial.dock(hosts.dock.querySelector('.pp-dock-body')) === false) { hosts.dock.replaceChildren(); dock(D.none); }
   }
   function opened() {
     const o = hosts.overlay;
@@ -487,6 +489,8 @@ export function mountShell(initial) {
     session: () => st.session,
     // Whether the dock is open: a page draws its dock into the body dock() was handed while it is.
     docked: () => st.dock === 'open',
+    // The page's view changed while the dock is open: the page is told null, then handed a new body, as when the dock opens.
+    redock() { if (!docked) return; initial.dock?.(null); docked = false; docking(); },
   };
 }
 

@@ -1,7 +1,7 @@
 {
  "$schema": "contracts/observed.schema.json",
  "client": "desktop",
- "read": "desktop 0.2.3 from this checkout at 60023fb (uncommitted), 2026-12-10T15:31Z: signed in with the saved sfx login session, palette open, and signed out",
+ "read": "desktop 0.2.3 from this checkout at f22a8a5 (uncommitted), 2026-12-11T16:51Z: signed in with the saved sfx login session, palette open, and signed out",
  "pages": {
   "explorer": {
    "address": "/circuit/explorer?capability=generate-executive-financial-report",
@@ -11,7 +11,7 @@
      "where": "the window title"
     },
     "bar": {
-     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Agent · Account",
      "where": "the shell bar: data-pp-bar"
     },
     "places": {
@@ -102,6 +102,10 @@
      "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
      "where": "the run strip: data-pp-strip, data-pp-control"
     },
+    "dock": {
+     "value": "The agent's dock · panel agent · Agent",
+     "where": "the dock, opened with its keys: data-pp-dock, data-pp-panel, and the bar's Agent"
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
@@ -132,6 +136,10 @@
     },
     "command-theme": {
      "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-agent": {
+     "value": "bar · Ctrl J",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
     },
     "command-shortcuts": {
@@ -180,7 +188,7 @@
      "where": "the window title"
     },
     "bar": {
-     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Agent · Account",
      "where": "the shell bar: data-pp-bar"
     },
     "places": {
@@ -271,6 +279,10 @@
      "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
      "where": "the run strip: data-pp-strip, data-pp-control"
     },
+    "dock": {
+     "value": "The agent's dock · panel agent · Agent",
+     "where": "the dock, opened with its keys: data-pp-dock, data-pp-panel, and the bar's Agent"
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
@@ -301,6 +313,10 @@
     },
     "command-theme": {
      "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-agent": {
+     "value": "bar · Ctrl J",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
     },
     "command-shortcuts": {
@@ -349,7 +365,7 @@
      "where": "the window title"
     },
     "bar": {
-     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Agent · Account",
      "where": "the shell bar: data-pp-bar"
     },
     "places": {
@@ -440,6 +456,10 @@
      "value": null,
      "where": "the run strip: data-pp-strip, data-pp-control"
     },
+    "dock": {
+     "value": "The agent's dock · panel agent · Agent",
+     "where": "the dock, opened with its keys: data-pp-dock, data-pp-panel, and the bar's Agent"
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
@@ -470,6 +490,10 @@
     },
     "command-theme": {
      "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-agent": {
+     "value": "bar · Ctrl J",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
     },
     "command-shortcuts": {
@@ -518,7 +542,7 @@
      "where": "the window title"
     },
     "bar": {
-     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Agent · Account",
      "where": "the shell bar: data-pp-bar"
     },
     "places": {
@@ -609,6 +633,10 @@
      "value": null,
      "where": "the run strip: data-pp-strip, data-pp-control"
     },
+    "dock": {
+     "value": "The agent's dock · panel agent · Agent",
+     "where": "the dock, opened with its keys: data-pp-dock, data-pp-panel, and the bar's Agent"
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
@@ -639,6 +667,10 @@
     },
     "command-theme": {
      "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-agent": {
+     "value": "bar · Ctrl J",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
     },
     "command-shortcuts": {
@@ -687,7 +719,7 @@
      "where": "the window title"
     },
     "bar": {
-     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Agent · Account",
      "where": "the shell bar: data-pp-bar"
     },
     "places": {
@@ -778,6 +810,10 @@
      "value": null,
      "where": "the run strip: data-pp-strip, data-pp-control"
     },
+    "dock": {
+     "value": "The agent's dock · panel agent · Agent",
+     "where": "the dock, opened with its keys: data-pp-dock, data-pp-panel, and the bar's Agent"
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
@@ -808,6 +844,10 @@
     },
     "command-theme": {
      "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-agent": {
+     "value": "bar · Ctrl J",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
     },
     "command-shortcuts": {
@@ -856,7 +896,7 @@
      "where": "the window title"
     },
     "bar": {
-     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Agent · Account",
      "where": "the shell bar: data-pp-bar"
     },
     "places": {
@@ -947,6 +987,10 @@
      "value": null,
      "where": "the run strip: data-pp-strip, data-pp-control"
     },
+    "dock": {
+     "value": "The agent's dock · panel agent · Agent",
+     "where": "the dock, opened with its keys: data-pp-dock, data-pp-panel, and the bar's Agent"
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
@@ -977,6 +1021,10 @@
     },
     "command-theme": {
      "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-agent": {
+     "value": "bar · Ctrl J",
      "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
     },
     "command-shortcuts": {

@@ -1,0 +1,51 @@
+{
+ "$schema": "contracts/walk.schema.json",
+ "about": "The repair agent's walk on any capability the experience shows, as the dock's links step through it (the page's address carries the state, words.json dock.param): the person opens the agent, the agent writes the repairs of one rule, the person approves them as one pattern, then approves that pattern across the estate. Each state is laid out by experience-dock.js with the shared engine's dock (sej/js/dock.js) over the world of the circuits the page has read.",
+ "rule": "outcome-by-status",
+ "from": "live-circuit/circuit/workbench/data/surface.json",
+ "states": [
+  {
+   "id": "closed",
+   "label": "Closed"
+  },
+  {
+   "id": "open",
+   "label": "Open",
+   "by": "person",
+   "say": "We open the agent from the top bar. It reads this capability's feature spec beside its expressions and lists every place the two disagree."
+  },
+  {
+   "id": "written",
+   "label": "Written",
+   "by": "repair",
+   "say": "The agent opens each outcome the estate picks by status and writes its selection. Each proof clears its finding, raises nothing new and leaves the fixtures as they were."
+  },
+  {
+   "id": "approved",
+   "label": "Approved",
+   "by": "person",
+   "say": "Every repair it wrote holds, so we approve them as one pattern. The words only a person can give stay drafted, and they wait for us."
+  },
+  {
+   "id": "estate",
+   "label": "Across the estate",
+   "by": "person",
+   "say": "Now we look across the estate. The same pattern turns up on other capabilities, and its card shows a sample before and after with the proof totals."
+  },
+  {
+   "id": "done",
+   "label": "Done",
+   "by": "repair",
+   "say": "We approve the pattern for the whole estate, and the agent writes every repair whose proof holds. Each one that fails is left for us with its reason, so nothing is open."
+  }
+ ],
+ "words": {
+  "by": {
+   "repair": "The agent",
+   "person": "You"
+  },
+  "strip": "What it wrote, before and after",
+  "before": "Before",
+  "after": "After"
+ }
+}

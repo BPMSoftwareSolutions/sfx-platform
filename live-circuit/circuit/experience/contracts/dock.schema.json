@@ -1,0 +1,616 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/experience/dock.json",
+ "title": "The repair agent's dock on one page: one capability's view data in every state of the walk",
+ "description": "What experience-dock.js works out in the page's memory (never stored, served or written) with the shared engine's dock (sej/js/dock.js) for the capability the page shows, and the repair-dock and dock-estate blocks draw with no code: its code in colour, kept once (codes, each a list of lines of tokens in the JSON profile's roles) and named by key; and for each state of the walk (data/repair/walk.json), the panel: its words, the step said, the repairs (each repairOf's edits, proveRepair's counts as cleared:raised:fixtures changed, the draft and the examples it cites, and why a person holds it), the strip of what the agent wrote, and, across the estate, repairPlanOf's rows and the pattern cards. Every link names the state it leads to. The document holds each capability's dock the page has worked out, by its id; before the dock first opens, it holds none.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "caps"
+ ],
+ "properties": {
+  "caps": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/dock"
+   }
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "state": {
+   "enum": [
+    "closed",
+    "open",
+    "written",
+    "approved",
+    "estate",
+    "done"
+   ]
+  },
+  "code": {
+   "type": "string",
+   "pattern": "^c[0-9]+$",
+   "description": "A key of codes."
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1
+  },
+  "lines": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "t"
+     ],
+     "properties": {
+      "r": {
+       "enum": [
+        "punctuation",
+        "property",
+        "string",
+        "literal",
+        "keyword",
+        "comment",
+        "operator",
+        "type",
+        "function"
+       ]
+      },
+      "t": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "act": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "to",
+    "glyph",
+    "label",
+    "kind"
+   ],
+   "properties": {
+    "to": {
+     "$ref": "#/$defs/state"
+    },
+    "glyph": {
+     "type": "string"
+    },
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "kind": {
+     "enum": [
+      "act",
+      "act primary"
+     ]
+    }
+   }
+  },
+  "change": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at"
+   ],
+   "properties": {
+    "at": {
+     "type": "string"
+    },
+    "before": {
+     "$ref": "#/$defs/code"
+    },
+    "after": {
+     "$ref": "#/$defs/code"
+    }
+   }
+  },
+  "item": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "rule",
+    "does",
+    "done",
+    "acts"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rule": {
+     "$ref": "#/$defs/id"
+    },
+    "does": {
+     "type": "string"
+    },
+    "done": {
+     "type": "boolean"
+    },
+    "cls": {
+     "const": "is-done"
+    },
+    "edits": {
+     "$ref": "#/$defs/code"
+    },
+    "proof": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "counts",
+      "holds",
+      "words"
+     ],
+     "properties": {
+      "counts": {
+       "type": "string",
+       "pattern": "^[0-9]+:[0-9]+:[0-9]+$"
+      },
+      "holds": {
+       "type": "boolean"
+      },
+      "words": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "held": {
+     "$ref": "#/$defs/words"
+    },
+    "draft": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "words",
+      "cites",
+      "note"
+     ],
+     "properties": {
+      "words": {
+       "type": "string"
+      },
+      "cites": {
+       "type": "string"
+      },
+      "note": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "approved": {
+     "$ref": "#/$defs/words"
+    },
+    "acts": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/act"
+     }
+    }
+   }
+  },
+  "panel": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "ask",
+    "panel",
+    "close",
+    "groups",
+    "items",
+    "estate",
+    "toggle"
+   ],
+   "properties": {
+    "title": {
+     "$ref": "#/$defs/words"
+    },
+    "ask": {
+     "$ref": "#/$defs/words"
+    },
+    "panel": {
+     "$ref": "#/$defs/words"
+    },
+    "close": {
+     "const": "closed"
+    },
+    "toggle": {
+     "$ref": "#/$defs/state"
+    },
+    "on": {
+     "const": "on"
+    },
+    "hidden": {
+     "const": true
+    },
+    "step": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "say",
+        "by",
+        "who"
+       ],
+       "properties": {
+        "say": {
+         "$ref": "#/$defs/words"
+        },
+        "by": {
+         "enum": [
+          "repair",
+          "person"
+         ]
+        },
+        "who": {
+         "$ref": "#/$defs/words"
+        },
+        "agent": {
+         "const": true,
+         "description": "The agent acts in this step (by: repair)."
+        }
+       }
+      }
+     ]
+    },
+    "groups": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rule",
+       "label",
+       "to"
+      ],
+      "properties": {
+       "rule": {
+        "$ref": "#/$defs/id"
+       },
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "to": {
+        "$ref": "#/$defs/state"
+       }
+      }
+     }
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/item"
+     }
+    },
+    "none": {
+     "$ref": "#/$defs/words"
+    },
+    "strip": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "before",
+      "after",
+      "changes"
+     ],
+     "properties": {
+      "title": {
+       "$ref": "#/$defs/words"
+      },
+      "before": {
+       "$ref": "#/$defs/words"
+      },
+      "after": {
+       "$ref": "#/$defs/words"
+      },
+      "changes": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/change"
+       }
+      }
+     }
+    },
+    "estate": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "to"
+     ],
+     "properties": {
+      "label": {
+       "$ref": "#/$defs/words"
+      },
+      "to": {
+       "$ref": "#/$defs/state"
+      }
+     }
+    },
+    "across": {
+     "$ref": "#/$defs/across"
+    },
+    "unread": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/words"
+     },
+     "description": "Why the dock's world lacks a capability the page read: the reason each feature spec could not be read (words.json dock.specFailed), and each repair the estate did not store (dock.notStored). Drawn as the page's warn note in the dock's head."
+    }
+   }
+  },
+  "across": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "counts",
+    "note",
+    "head",
+    "rows",
+    "cards",
+    "chips",
+    "queueTitle",
+    "queue"
+   ],
+   "properties": {
+    "title": {
+     "$ref": "#/$defs/words"
+    },
+    "counts": {
+     "$ref": "#/$defs/words"
+    },
+    "note": {
+     "$ref": "#/$defs/words"
+    },
+    "head": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "rows": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rule",
+       "counts",
+       "cells"
+      ],
+      "properties": {
+       "rule": {
+        "$ref": "#/$defs/id"
+       },
+       "counts": {
+        "type": "string",
+        "pattern": "^[0-9]+:[0-9]+:[0-9]+:[0-9]+$"
+       },
+       "cells": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[0-9]+$"
+        }
+       }
+      }
+     }
+    },
+    "cards": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rule",
+       "short",
+       "glyph",
+       "card",
+       "about",
+       "tiles",
+       "holds",
+       "totals",
+       "caps",
+       "sample",
+       "acts"
+      ],
+      "properties": {
+       "rule": {
+        "$ref": "#/$defs/id"
+       },
+       "short": {
+        "$ref": "#/$defs/words"
+       },
+       "glyph": {
+        "type": "string"
+       },
+       "card": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*:[0-9]+$",
+        "description": "How many repairs the card approves at once, and how many of them proveRepair proves: never an empty card."
+       },
+       "about": {
+        "$ref": "#/$defs/words"
+       },
+       "tiles": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "glyph",
+          "word",
+          "n"
+         ],
+         "properties": {
+          "glyph": {
+           "type": "string"
+          },
+          "word": {
+           "$ref": "#/$defs/words"
+          },
+          "n": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "holds": {
+        "type": "boolean"
+       },
+       "totals": {
+        "$ref": "#/$defs/words"
+       },
+       "caps": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/id"
+        }
+       },
+       "more": {
+        "$ref": "#/$defs/words"
+       },
+       "words": {
+        "$ref": "#/$defs/words"
+       },
+       "sample": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "note",
+         "changes"
+        ],
+        "properties": {
+         "note": {
+          "$ref": "#/$defs/words"
+         },
+         "changes": {
+          "type": "array",
+          "items": {
+           "$ref": "#/$defs/change"
+          }
+         }
+        }
+       },
+       "acts": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/act"
+        }
+       }
+      }
+     }
+    },
+    "chips": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "cap",
+       "n"
+      ],
+      "properties": {
+       "cap": {
+        "$ref": "#/$defs/id"
+       },
+       "n": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "queueTitle": {
+     "$ref": "#/$defs/words"
+    },
+    "queue": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/item"
+     }
+    },
+    "learnedTitle": {
+     "$ref": "#/$defs/words"
+    },
+    "learned": {
+     "$ref": "#/$defs/code"
+    }
+   }
+  },
+  "dock": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "cap",
+    "codes",
+    "states"
+   ],
+   "properties": {
+    "cap": {
+     "$ref": "#/$defs/id"
+    },
+    "codes": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^c[0-9]+$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/lines"
+     }
+    },
+    "states": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "closed",
+      "open",
+      "written",
+      "approved",
+      "estate",
+      "done"
+     ],
+     "properties": {
+      "closed": {
+       "$ref": "#/$defs/panel"
+      },
+      "open": {
+       "$ref": "#/$defs/panel"
+      },
+      "written": {
+       "$ref": "#/$defs/panel"
+      },
+      "approved": {
+       "$ref": "#/$defs/panel"
+      },
+      "estate": {
+       "$ref": "#/$defs/panel"
+      },
+      "done": {
+       "$ref": "#/$defs/panel"
+      }
+     }
+    }
+   }
+  }
+ }
+}

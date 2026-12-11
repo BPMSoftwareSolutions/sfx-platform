@@ -1,0 +1,481 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "repair-dock",
+ "label": "Repair dock",
+ "meaning": "The repair agent's panel on both of the experience's pages, drawn in the shell's dock as experience-dock.js lays out the shared engine's dock (sej/js/dock.js): each repair with its SEJ edits in colour, its proof and what holds it for a person, what is approved as one, what the agent wrote before and after, and the way across the estate; with the page's warn note for each capability its world lacks, and why. Hidden while closed. Every action is a link to the state it leads to.",
+ "slots": {
+  "dock": {
+   "kind": "data",
+   "required": true,
+   "about": "One state of the capability's dock, as experience-dock.js lays it out (contracts/dock.schema.json states)."
+  },
+  "codes": {
+   "kind": "data",
+   "required": true,
+   "about": "The capability's code, by key, each a list of lines of tokens (contracts/dock.schema.json codes)."
+  },
+  "base": {
+   "kind": "text",
+   "required": true,
+   "about": "The page's address up to the state a link leads to (its run or its capability carried, words.json dock), so each link names only its state."
+  },
+  "note": {
+   "kind": "data",
+   "required": true,
+   "about": "The page's warn note's tone and glyph (words.json page.notes.unread), for each reason the dock's world lacks a capability (its unread)."
+  }
+ },
+ "parts": [
+  {
+   "tag": "aside",
+   "class": "ag-dock",
+   "attrs": {
+    "aria-label": "@dock/panel",
+    "hidden": "@dock/hidden?",
+    "data-t": "dock"
+   },
+   "children": [
+    {
+     "tag": "header",
+     "children": [
+      {
+       "icon": "sparkle",
+       "size": "md"
+      },
+      {
+       "tag": "div",
+       "children": [
+        {
+         "tag": "b",
+         "text": "@dock/title"
+        },
+        {
+         "tag": "small",
+         "text": "@dock/ask"
+        }
+       ]
+      },
+      {
+       "tag": "a",
+       "class": "tb icon-only",
+       "attrs": {
+        "href": "{@base}{@dock/close}",
+        "aria-label": "@dock/panel",
+        "title": "@dock/panel",
+        "data-t": "rp-close"
+       },
+       "children": [
+        {
+         "icon": "x",
+         "size": "sm"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "each": "@dock/unread",
+     "as": "why",
+     "tag": "p",
+     "class": [
+      "wb-note",
+      "wb-note-{@note/tone}"
+     ],
+     "attrs": {
+      "data-t": "rp-unread"
+     },
+     "children": [
+      {
+       "icon": "@note/glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@why"
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "class": "rp-step",
+     "attrs": {
+      "data-by": "@dock/step/by"
+     },
+     "when": "@dock/step?",
+     "children": [
+      {
+       "icon": "sparkle",
+       "size": "sm",
+       "when": "@dock/step/agent?"
+      },
+      {
+       "icon": "user",
+       "size": "sm",
+       "unless": "@dock/step/agent?"
+      },
+      {
+       "tag": "b",
+       "text": "@dock/step/who"
+      },
+      {
+       "tag": "span",
+       "text": "@dock/step/say"
+      }
+     ]
+    },
+    {
+     "tag": "span",
+     "class": "opts",
+     "when": "@dock/groups/0?",
+     "children": [
+      {
+       "each": "@dock/groups",
+       "as": "g",
+       "tag": "a",
+       "class": "act primary",
+       "attrs": {
+        "href": "{@base}{@g/to}",
+        "data-t": "rp-approve-rule:{@g/rule}"
+       },
+       "children": [
+        {
+         "icon": "check",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@g/label"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "ol",
+     "class": "rp-list",
+     "when": "@dock/items/0?",
+     "children": [
+      {
+       "each": "@dock/items",
+       "as": "it",
+       "tag": "li",
+       "class": [
+        "rp-item",
+        "@it/cls?"
+       ],
+       "attrs": {
+        "data-t": "rp:{@it/id}"
+       },
+       "children": [
+        {
+         "tag": "b",
+         "text": "@it/rule"
+        },
+        {
+         "tag": "small",
+         "text": "@it/does"
+        },
+        {
+         "children": [
+          {
+           "tag": "div",
+           "class": "sej-out cx-code",
+           "attrs": {
+            "tabindex": 0,
+            "data-code": "{@it/edits}",
+            "data-repair": "@it/id"
+           },
+           "children": [
+            {
+             "tag": "code",
+             "children": [
+              {
+               "each": "@codes/{@it/edits}",
+               "as": "ln",
+               "tag": "span",
+               "class": "cx-ln",
+               "children": [
+                {
+                 "each": "@ln",
+                 "as": "tk",
+                 "tag": "span",
+                 "class": "wb-ls-syn-{@tk/r?}",
+                 "text": "@tk/t"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ],
+         "when": "@it/edits?"
+        },
+        {
+         "tag": "p",
+         "class": "rp-proof",
+         "when": "@it/proof?",
+         "attrs": {
+          "data-proof": "@it/proof/counts"
+         },
+         "children": [
+          {
+           "icon": "check-circle",
+           "size": "sm",
+           "when": "@it/proof/holds"
+          },
+          {
+           "icon": "alert",
+           "size": "sm",
+           "unless": "@it/proof/holds"
+          },
+          {
+           "tag": "span",
+           "text": "@it/proof/words"
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "class": "ed-note",
+         "when": "@it/held?",
+         "text": "@it/held"
+        },
+        {
+         "tag": "p",
+         "class": "ed-note",
+         "when": "@it/draft?",
+         "attrs": {
+          "data-cites": "@it/draft/cites"
+         },
+         "children": [
+          {
+           "icon": "sparkle",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@it/draft/note"
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "class": "rp-draft",
+         "when": "@it/draft?",
+         "text": "@it/draft/words"
+        },
+        {
+         "tag": "span",
+         "class": "opts",
+         "children": [
+          {
+           "each": "@it/acts",
+           "as": "a",
+           "tag": "a",
+           "class": "@a/kind",
+           "attrs": {
+            "href": "{@base}{@a/to}",
+            "data-t": "rp-{@a/to}:{@it/id}"
+           },
+           "children": [
+            {
+             "icon": "@a/glyph",
+             "size": "sm"
+            },
+            {
+             "tag": "span",
+             "text": "@a/label"
+            }
+           ]
+          },
+          {
+           "tag": "span",
+           "class": "rp-done",
+           "when": "@it/approved?",
+           "children": [
+            {
+             "icon": "check",
+             "size": "sm"
+            },
+            {
+             "tag": "span",
+             "text": "@it/approved"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "class": "ag-clean",
+     "when": "@dock/none?",
+     "children": [
+      {
+       "icon": "check-circle",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@dock/none"
+      }
+     ]
+    },
+    {
+     "tag": "section",
+     "class": "rp-strip",
+     "when": "@dock/strip?",
+     "attrs": {
+      "data-t": "rp-strip"
+     },
+     "children": [
+      {
+       "tag": "h4",
+       "children": [
+        {
+         "icon": "route",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@dock/strip/title"
+        }
+       ]
+      },
+      {
+       "each": "@dock/strip/changes",
+       "as": "ch",
+       "tag": "div",
+       "class": "rp-change",
+       "children": [
+        {
+         "tag": "code",
+         "class": "rp-at",
+         "text": "@ch/at"
+        },
+        {
+         "tag": "div",
+         "class": "rp-pair",
+         "children": [
+          {
+           "tag": "div",
+           "class": "rp-side is-before",
+           "children": [
+            {
+             "tag": "small",
+             "text": "@dock/strip/before"
+            },
+            {
+             "children": [
+              {
+               "tag": "div",
+               "class": "sej-out cx-code",
+               "attrs": {
+                "tabindex": 0,
+                "data-code": "{@ch/before}"
+               },
+               "children": [
+                {
+                 "tag": "code",
+                 "children": [
+                  {
+                   "each": "@codes/{@ch/before}",
+                   "as": "ln",
+                   "tag": "span",
+                   "class": "cx-ln",
+                   "children": [
+                    {
+                     "each": "@ln",
+                     "as": "tk",
+                     "tag": "span",
+                     "class": "wb-ls-syn-{@tk/r?}",
+                     "text": "@tk/t"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ],
+             "when": "@ch/before?"
+            }
+           ]
+          },
+          {
+           "tag": "div",
+           "class": "rp-side is-after",
+           "children": [
+            {
+             "tag": "small",
+             "text": "@dock/strip/after"
+            },
+            {
+             "children": [
+              {
+               "tag": "div",
+               "class": "sej-out cx-code",
+               "attrs": {
+                "tabindex": 0,
+                "data-code": "{@ch/after}"
+               },
+               "children": [
+                {
+                 "tag": "code",
+                 "children": [
+                  {
+                   "each": "@codes/{@ch/after}",
+                   "as": "ln",
+                   "tag": "span",
+                   "class": "cx-ln",
+                   "children": [
+                    {
+                     "each": "@ln",
+                     "as": "tk",
+                     "tag": "span",
+                     "class": "wb-ls-syn-{@tk/r?}",
+                     "text": "@tk/t"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ],
+             "when": "@ch/after?"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "act",
+     "attrs": {
+      "href": "{@base}{@dock/estate/to}",
+      "data-t": "rp-estate"
+     },
+     "children": [
+      {
+       "icon": "network",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@dock/estate/label"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

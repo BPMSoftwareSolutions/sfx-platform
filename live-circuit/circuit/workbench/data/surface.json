@@ -933,6 +933,169 @@
         "execution": "{o} steps · {s} slots",
         "physical": "{p} providers"
       }
+    },
+    "strip": {
+      "title": "What this step did to the expression",
+      "of": "Changed in",
+      "none": "No expression changed in this step.",
+      "changed": "It changed only its",
+      "noExample": "This capability keeps no example, so there is nothing to preview the change on.",
+      "on": "What it answers on the example of",
+      "before": "before",
+      "after": "after",
+      "noAnswer": "no answer",
+      "refused": "refused with",
+      "added": "new",
+      "removed": "removed",
+      "changedWord": "changed",
+      "step": "The expression of step",
+      "selects": "What selects",
+      "result": "What the result carries",
+      "uncalled": "nothing in the circuit calls it yet, so it answers nothing",
+      "drawn": "The circuit it draws",
+      "newStep": "a step",
+      "newOutcome": "an outcome",
+      "reads": "reading",
+      "wire": "a wire from",
+      "newProvider": "a provider",
+      "on2": "on slot",
+      "of2": "on port",
+      "binds": "the call is bound to",
+      "through": "through its port",
+      "newInput": "an input",
+      "gone": "It left the circuit whole, and every expression it held left with it.",
+      "spec": "The feature spec it changes, upstream",
+      "specNew": "The feature spec it begins from",
+      "telemetry": "The telemetry it changes, downstream",
+      "signalAdded": "emits",
+      "signalRemoved": "no longer emits",
+      "levelBroken": "a service level reads a signal that's gone:",
+      "signalRebound": "now reads from {provider}, was {was}",
+      "provider": "The contracts of provider",
+      "example": "The fixture",
+      "named": "The named expression",
+      "continues": "Where it goes on after",
+      "specSame": "Its feature spec is unchanged: this step touched nothing the spec says.",
+      "telemetrySame": "Its telemetry is unchanged: the same signals, and every service level reads the same one."
+    },
+    "feature": {
+      "title": "Its feature spec",
+      "about": "Where authoring begins. The circuit's topology and its first SEJ are scaffolded from the spec, and the Gherkin, the document and the telemetry are projected from it. A change to the SEJ changes the spec and the telemetry with it.",
+      "gherkin": "The feature file",
+      "document": "The document",
+      "telemetry": "The telemetry it emits",
+      "story": "User story",
+      "input": "Input",
+      "event": "Event",
+      "outcomes": "Outcomes",
+      "providers": "Providers",
+      "scenarios": "Scenarios",
+      "levels": "Service levels",
+      "provedBy": "Proved by the fixtures:",
+      "broken": "no signal",
+      "fieldHead": [
+        "Field",
+        "Type",
+        "What it is"
+      ],
+      "outcomeHead": [
+        "Outcome",
+        "Classification",
+        "What it means"
+      ],
+      "providerHead": [
+        "Step",
+        "Provider",
+        "Kind",
+        "What it's asked for"
+      ],
+      "levelHead": [
+        "Service level",
+        "SLI",
+        "SLO",
+        "Signal it reads"
+      ],
+      "signalHead": [
+        "Signal",
+        "Kind",
+        "Of",
+        "Provider"
+      ],
+      "from": "In its feature spec at",
+      "becomes": "becomes its SEJ",
+      "unsaid": "The spec says nothing of it yet.",
+      "ownSpec": "Its own spec",
+      "levelsRead": "Service levels that read it",
+      "rules": {
+        "no-spec": "{cap} has no feature spec, so nothing says what it's for or how it's measured.",
+        "outcome-unwritten": "The spec names {outcome}, and the SEJ has no such outcome.",
+        "outcome-undecided": "The spec names {outcome}, and nothing in the SEJ selects it yet.",
+        "outcome-unsaid": "The SEJ selects {outcome}, and the spec doesn't say what it means.",
+        "outcome-decided-elsewhere": "The spec says {step} decides {outcome}, and its selection reads something else.",
+        "field-unread": "The spec takes {field}, and the SEJ has no such input.",
+        "field-unsaid": "The spec doesn't say what {field} is.",
+        "provider-uncalled": "The spec says {step} calls {provider}, and the SEJ has no such step.",
+        "provider-unsaid": "{step} calls {provider}, and the spec doesn't say what it's asked for.",
+        "provider-unspecced": "{provider} has no feature spec of its own.",
+        "classified-to-model": "{step} sends {field}, a {class} value, to a model unredacted.",
+        "provider-spec-missing": "The spec names {spec} as {provider}'s own spec, and no such spec is kept.",
+        "provider-takes-unsent": "The spec says {step} passes {fields}, and its request doesn't.",
+        "provider-takes-unknown": "{provider}'s own spec takes no {fields}.",
+        "level-signal-gone": "The {level} service level reads {signal}, which the circuit no longer emits.",
+        "scenario-unproved": "No fixture proves the scenario {scenario}.",
+        "scenario-fixture-gone": "The scenario {scenario} names the fixture {fixture}, which the SEJ no longer keeps.",
+        "scenario-ends-elsewhere": "The scenario {scenario} ends at {expected}, and its fixture {fixture} ends at {outcome}.",
+        "outcome-by-status": "The estate picks {outcome} from the status its last step answers, and no expression in the SEJ selects it yet."
+      }
+    },
+    "fixture": {
+      "title": "Its fixtures, run with every provider mocked",
+      "about": "Each fixture runs the circuit on its inputs, and every call is answered by the fixture instead of its provider. Each request is held to what its provider takes and each mocked answer to what that provider answers, so the contracts and payloads are tested before anything runs for real.",
+      "of": "Fixture",
+      "given": "its inputs",
+      "request": "the request it composes",
+      "takes": "held to what {provider} takes",
+      "noContract": "{provider} declares no contract for what it takes",
+      "holds": "holds",
+      "breaks": "breaks it",
+      "mocked": "mocked answer, in place of {provider}",
+      "answers": "held to what {provider} answers",
+      "noAnswer": "{provider} declares no contract for what it answers",
+      "unmocked": "the fixture gives no answer for this call",
+      "each": "once for each item, at most {limit}",
+      "item": "item",
+      "value": "worked out",
+      "refused": "refused with",
+      "notCalled": "Caught at this request: {provider} is never called.",
+      "kernel": "Resolved through the {kernel} kernel, as a real run is. Only each provider's answer is the fixture's.",
+      "resolves": "The {kernel} kernel resolves {entry}, its code by digest {digest}; the fixture answers in place of the code.",
+      "through": "The {kernel} kernel invokes it through {via}; the fixture answers in place of its run.",
+      "limit": "the list is longer than its limit of {limit}",
+      "ends": "ends at",
+      "none": "no outcome",
+      "expected": "expected",
+      "caughtAt": "caught at {step}",
+      "pass": "as expected",
+      "fail": "not as expected",
+      "statement": "a statement in {language}, which the design can't run: the fixture's answer stands in for it",
+      "skipped": "Not called: its condition doesn't hold, so it answers nothing.",
+      "statementMocked": "its answer, from the fixture"
+    },
+    "reveal": {
+      "title": "The expression {part} holds",
+      "none": "{part} holds no expression",
+      "on": "What it answers on the example of",
+      "noExample": "This capability keeps no example, so there is nothing to preview it on.",
+      "why": {
+        "operation": "This step calls out with a statement or a fixed binding, so there is no expression to read.",
+        "given": "The request holds its fields and their contract, which is data, not an expression.",
+        "event": "The event is named and kept as data, so there is no expression to read.",
+        "provider": "A provider is declared by what it runs and how it signs in, not by an expression.",
+        "slot": "A slot names the platform capability a step calls through, which is data, not an expression.",
+        "model": "A model role holds its instructions and its schema, which are data, not an expression.",
+        "field": "A field is its type and its contract, which is data, not an expression.",
+        "other": "This part is data, not an expression."
+      }
     }
   },
   "toasts": {
@@ -1884,5 +2047,78 @@
     "submitFollowing": "Submitting {id}: run {run} admitted, following it…",
     "submitNone": "Nothing to submit: none of the {n} changes is a field the estate’s change set has. They stay in this tab.",
     "modelsRead": "The model roles of {caps}, as analysis-read-capability-model-invocation-declaration resolved each when its newest kept run read it ({n} runs kept, the newest {day}). A capability with no kept read has no role here."
+  },
+  "agent": {
+    "repair": {
+      "open": "Agent",
+      "panel": "The repair agent",
+      "title": "Repairs on {cap}",
+      "ask": "Ask it to repair what this screen shows, or to author.",
+      "none": "Nothing here needs repair.",
+      "estate": "Repair across the estate",
+      "start": "Open it",
+      "approve": "Approve",
+      "approved": "Approved",
+      "settle": "Approve the words",
+      "proof": "Proof: clears {cleared}, raises {raised}, fixtures {fixtures}",
+      "fixturesSame": "unchanged",
+      "fixturesChanged": "changed",
+      "held": "Held for a person: {why}",
+      "draft": "Drafted from {from}",
+      "fromData": "the data",
+      "fromExamples": "{n} settled examples",
+      "structural": "Circuit checks",
+      "fix": "Repair it",
+      "rows": [
+        "Rule",
+        "Found",
+        "Proved",
+        "Auto",
+        "Held",
+        "Done"
+      ],
+      "autoAll": "Approve the pattern ({n})",
+      "queue": "Held for a person, with why",
+      "learned": "What it learned from you",
+      "counts": "{caps} kept capabilities, read beside the catalogue's {entries} entries. {done} findings repaired here, and {held} still stand, each held for its reason below.",
+      "submitNote": "Every approved repair is a change set the catalogue's author-capability composes; the estate only stores it.",
+      "drafts": {
+        "outcome-unsaid": "Selected when {step} answers {outcome}.",
+        "field-unsaid": "The {field} it takes.",
+        "provider-unsaid": "What {step} asks {provider} for."
+      },
+      "noStep": "its last call",
+      "blocked": "{n} capabilities wait on a block-level circuit check a person has to repair first, so nothing is approved on them yet: {caps}.",
+      "card": "{n} repairs on {caps} capabilities",
+      "totals": "{holds} proved, {fails} failing",
+      "pilot": "Put it on autopilot",
+      "pause": "Pause autopilot",
+      "digest": "What autopilot did",
+      "tiles": {
+        "found": "found",
+        "proved": "proved",
+        "auto": "may go at once",
+        "held": "held"
+      },
+      "more": "and {n} more",
+      "sample": "One of them, on {cap}, before and after:",
+      "approveRule": "Approve these {n} as one",
+      "onPilot": "On autopilot: it repairs this pattern without asking, and only exceptions come back",
+      "digestOn": "Repaired on autopilot, without asking",
+      "digestTiles": {
+        "repaired": {
+          "glyph": "check-circle",
+          "word": "repaired"
+        },
+        "capabilities": {
+          "glyph": "route",
+          "word": "capabilities"
+        },
+        "exceptions": {
+          "glyph": "alert",
+          "word": "exceptions left for you"
+        }
+      }
+    }
   }
 }
