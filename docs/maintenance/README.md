@@ -1235,9 +1235,9 @@ work are done, and step 4 is done for the shell. What is still to do is listed a
     `f2ec7deb`, and the API catalogue's `consumers/coding-agent.json` carries them. The agent's kept evidence is still at
     `b7a9d7ba`. The coding agent plan aligns them.
 - **`shell-parity.test.mjs` holds again** (amended later on 2026-12-11). Agent and the dock added twelve cells an app.
-  The observed contract now names the dock's fact, and both apps were recorded from this checkout at `f22a8a5`, the
-  web app on its own gateway: 210 of 210 cells hold in each ([the recordings](../app-parity/README.md#the-recordings)).
-  Circuit tests: 573 of 574 pass.
+  The observed contract now names the dock's fact. The desktop at `f22a8a5` and sidefx-web-staging release `615b7d6`
+  were recorded: 210 of 210 cells hold in each ([the recordings](../app-parity/README.md#the-recordings)). Circuit
+  tests: 573 of 574 pass.
 
 ### Still to do
 
@@ -1249,5 +1249,4 @@ work are done, and step 4 is done for the shell. What is still to do is listed a
   No published read carries a capability's spec yet: `console-documents.js` marks `/words/feature` unpublished. So, as
   the API catalogue plan says, each spec is drawn *Not read yet*, with `read-declaration`, until that command is served.
 - The rest of `sej.test.mjs`, from the plan's Tests list.
-- Record the web app again on sidefx-web-staging once the shell change is deployed there.
 - The owner's first look: Maintenance in both clients.

@@ -51,15 +51,16 @@ The design gave four steps. Each is done in both apps.
 
 ## The recordings
 
-Agent in the bar and the dock (2026-12-11) added twelve cells an app. Both apps were recorded again with the change,
-from this checkout at `f22a8a5`. The web app was recorded on its own gateway against api-staging: its deploy to
-sidefx-web-staging is the frontend build this check holds, so it could not be recorded there first. The observed
-contract (`shell/contracts/observed.schema.json`) names the dock's fact, `dock`, from the same day.
+Agent in the bar and the dock (2026-12-11) added twelve cells an app. The observed contract
+(`shell/contracts/observed.schema.json`) names the dock's fact, `dock`, from the same day. The web app's deploy to
+sidefx-web-staging is the frontend build this check holds, so it was first recorded from this checkout's web image at
+`f22a8a5`, on its own gateway against api-staging (16:50Z): 210 hold, 0 do not. That let `615b7d6` deploy, and the
+deployed app was recorded.
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | this checkout's web image at `f22a8a5` on its own gateway, against api-staging (another session's Maintenance surface data uncommitted, not in the image), 2026-12-11 16:50Z, signed in with the saved `sfx login` session, palette open, and signed out | 210 hold, 0 do not |
-| Desktop | desktop 0.2.3 from this checkout at `f22a8a5` (the same uncommitted surface data, no shell mark among it), 2026-12-11 16:51Z, the same session, palette open, and signed out | 210 hold, 0 do not |
+| Web | sidefx-web-staging release `615b7d6`, 2026-12-11 16:57Z, signed in with the saved `sfx login` session, palette open, and signed out | 210 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `f22a8a5` (another session's Maintenance surface data uncommitted, no shell mark among it), 2026-12-11 16:51Z, the same session, palette open, and signed out | 210 hold, 0 do not |
 
 Before Agent and the dock, sidefx-web-staging release `770a30c`, with the coding agent's projects in the list
 (2026-12-10 13:40Z), and the desktop at `22027dc` (13:50Z) were recorded: 198 of 198 cells held in each.
