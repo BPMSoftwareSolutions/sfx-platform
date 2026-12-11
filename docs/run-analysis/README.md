@@ -256,3 +256,16 @@ contract:
 - a field that takes JSON is drawn by `editOf`, and `jsonHtml` by `paintOf`.
 
 Run against the code before this change, each fails.
+
+### Verification
+
+Both apps were checked: the desktop run from this checkout, and sidefx-web-staging at release `b5b19b3`. Nothing was
+sent but GETs.
+
+- **A kept claim:** `a93ece49`, *The catalogue publisher published generation 46…*. Both rows its findings cite were
+  painted in their frames, in JetBrains Mono at 12px, with each role in its colour in the dark theme and the light.
+- **The inspector:** the first row of each grain staging answers held no JSON document, so the tests cover it. Staging
+  answers 404 for the events, requests and attempts grains, which are not served yet.
+
+The shared parts, and how the module came to be unserved for a few minutes, are in
+[Maintenance's record](../maintenance/README.md#json-in-colour-in-maintenance-and-run-analysis-2026-12-10).

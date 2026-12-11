@@ -1153,3 +1153,27 @@ in [its own record](../run-analysis/README.md#json-in-colour-2026-12-10).
 - Run against the code before this change, each of these fails.
 
 All 575 tests of the pages, the shell and the frontend deploy pass, with the desktop's frame tests.
+
+### Delivery
+
+- The owner's sweep ba1f5ab pushed the new loader and the catalogue's import of it, but not the line in
+  `web-assets.mjs` that serves it. Staging answered 404 for `/circuit/agent/js/profiles.js`, and the API catalogue did
+  not load.
+- b5b19b3 serves it. The frontend deploy (run 48689227676) succeeded, and staging answers 200 for the module.
+
+### Verification
+
+Both apps were checked: the desktop run from this checkout and sidefx-web-staging at release `b5b19b3`. Each was
+signed in with the saved `sfx login` session. The two apps read the same, value for value. Nothing was sent but GETs,
+and no page raised a script error. The only failed reads were Run analysis's grains that staging does not serve yet.
+
+- **Run analysis, *Check a claim*:** claim `a93ece49`, *The catalogue publisher published generation 46…*. Both of
+  its cited rows were painted, and no frame was left plain. Each was drawn in JetBrains Mono at 12px, with properties,
+  strings, numbers and punctuation in their own colours, the dark theme's values in dark and the light's in light.
+- **Maintenance, *Run it*:** with no run named, staging's 20 newest retained runs are all host capabilities', so
+  Maintenance says it has no run to stand on. It was checked standing on ask-model's run `95998d41` (2026-12-10).
+  ask-model's inputs are drawn plain, because the live circuit does not carry their types. The details read publishes
+  no field type (`/given/fields/type` is unread), so no input can be known to take JSON. The tests cover it.
+- **Maintenance, MCP arguments:** staging's MCP catalogue holds no server or tool, so no verifying scenario can be
+  opened. The tests cover it.
+- **The inspector:** the first row of each grain staging answers held no JSON document. The tests cover it.
