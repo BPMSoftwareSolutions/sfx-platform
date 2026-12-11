@@ -1,13 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "How the run-analysis workspace is laid out and paced",
-  "description": "Pane sizes and their least, the zones times are shown in, the clock's step per command, the explorer's page, the waterfall's and the timeline's sizes, the analysis chart's sizes, how many result rows show, the tones each kind of thing takes, which tree branches start open, and how the scene player is paced (data/look.json).",
+  "description": "Pane sizes and their least, the zones times are shown in, where the profiles code is drawn in are kept, the clock's step per command, the explorer's page, the waterfall's and the timeline's sizes, the analysis chart's sizes, how many result rows show, the tones each kind of thing takes, which tree branches start open, and how the scene player is paced (data/look.json).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "layout", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "results", "tones", "tree", "player"],
+  "required": ["$schema", "about", "languages", "layout", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "results", "tones", "tree", "player"],
   "properties": {
     "$schema": { "const": "contracts/look.schema.json" },
     "about": { "type": "string", "minLength": 1 },
+    "languages": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "uses"],
+      "description": "Where the profiles code is drawn in are kept, relative to live-circuit/circuit (the coding agent's agent/data/languages.json, held to its contract), and the ones the workspace uses: JSON, in colour, as the agent's one editor lexer draws it (agent/js/syntax.js), in every JSON value a document shows and every field that takes JSON.",
+      "properties": {
+        "path": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/data/[a-z0-9-]+\\.json$" },
+        "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } }
+      }
+    },
     "layout": {
       "type": "object", "additionalProperties": false,
       "required": ["start", "min", "narrowBelow"],

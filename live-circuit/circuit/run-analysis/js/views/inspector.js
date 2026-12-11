@@ -11,6 +11,7 @@
 import { esc, icon, btn, word, when, pill, toneOf, dur } from '../ui.js';
 import { activeOf, answerOf, grainOf, explorerRead, inventoryRead } from '../app.js';
 import { iso7 } from '../time.js';
+import { inlineOf } from '../../../agent/js/syntax.js';
 
 /**
  * The cards a document adds for what it selects: kind → (S, D, t, s) → markup, or null when what was selected is not in its answer.
@@ -46,6 +47,12 @@ function bodyOf(S, D, t, s) {
   }
 }
 
+/** The JSON document a text holds: an object or an array, written whole; undefined for any other text. @param {string} text */
+function jsonIn(text) {
+  if (!/^\s*[[{]/.test(text)) return undefined;
+  try { const v = JSON.parse(text); return v !== null && typeof v === 'object' ? v : undefined; } catch { return undefined; }
+}
+
 /**
  * A grid row whole, as the page it was picked in answered it: every column of its grain, shown or not, each value copyable, each id a
  * door, and what can be done with the run it names. @param {any} S @param {any} D @param {any} s
@@ -66,6 +73,9 @@ function rowCard(S, D, s) {
     if (c.kind === 'id') return [c.opens ? btn(`insp:open:${c.id}`, { open: { kind: c.opens, [c.opens]: v } }, `<code class="wrap">${esc(v)}</code>`, 'link') : `<code class="wrap">${esc(v)}</code>`, String(v)];
     if (c.kind === 'state' || c.kind === 'outcome' || c.kind === 'evidence' || c.kind === 'finding') return [pill(D.surface.words[v] ?? v, toneOf(v)), String(v)];
     const text = typeof v === 'string' ? v : JSON.stringify(v);
+    // A JSON document, held as one or as its text, is shown in colour on its line (agent/js/syntax.js inlineOf), and copied as it was held.
+    const doc = typeof v === 'object' ? v : jsonIn(text);
+    if (doc !== undefined) return [inlineOf(D.languages, doc), text];
     return [`<code class="wrap">${esc(text)}</code>`, text];
   };
   const runCol = G.columns.find((/** @type {any} */ c) => c.opens === 'run' && r[c.id] != null);

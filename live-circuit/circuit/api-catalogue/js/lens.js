@@ -7,18 +7,14 @@
 import { authoredOf, invokedOf, invokesIn, invokesOf, operationOf, revisedOf, stepsOf } from './declaration.js';
 import { esc, cut } from '../../workbench/js/draw.js';
 import { fill, live } from '../../workbench/js/model.js';
-import { btn, choices, icon, input } from '../../workbench/js/lens.js';
+import { btn, choices, icon, input, jsonIn } from '../../workbench/js/lens.js';
 import { fill as words } from '../../sql/sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { artWord, picHtml, rowTile } from './art.js';
 import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, genOf, moveBlock, newCommandOf, publishableOf, receiptOf, routeKey, short, stateOf } from './model.js';
-import { valuesOf } from '../../agent/js/syntax.js';
 
-/**
- * What a field that takes JSON is drawn with: the profile every JSON value is drawn in (kinds.json languages), so it is in colour as it's
- * typed (input's o.lang). SEJ is written in JSON. @param {any} D
- */
-export const jsonIn = (D) => ({ lang: valuesOf(D.languages), L: D.languages });
+/** What a field that takes JSON is drawn with (the workbench's lens jsonIn), for this page's consumer screens too. */
+export { jsonIn };
 
 /** A command's steps as the active catalogue declares them, when it is one scenario of ordered steps that can be revised here; else null. @param {any} D @param {string | null} id */
 const declaredSteps = (D, id) => (D.liveCatalogue && id ? stepsOf(D.active?.originals.get(id)?.document) : null);

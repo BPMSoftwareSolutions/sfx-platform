@@ -31,6 +31,14 @@ without leaving SideFX for a database console, and without losing the original e
   The SQL agent writes queries; it never says what a run did.
 - **No words, capabilities, tables or columns in code.** Every word is in `run-analysis/data/surface.json`. A grain's
   columns are `grains.json`. An object is what Object Explorer reads. `guard.test.mjs` holds this.
+- **JSON in colour, shown or typed.** Every JSON value is drawn by the coding agent's module (`agent/js/syntax.js`), in
+  the profile `look.json` `languages` names:
+  - a row a finding cites, in its frame (`ui.js` `jsonHtml`, which is `paintOf`);
+  - a value in the inspector that is a JSON document, on its line (`inlineOf`), copied as it was held;
+  - a field that takes JSON (`ui.js` `field` with `lang`), in colour as it's typed (`editOf`).
+
+  The rules and the palette are `workbench.css`'s (Maintenance's rule 6). `run-analysis/code-in-colour.test.mjs`
+  holds this.
 
 ## The place
 

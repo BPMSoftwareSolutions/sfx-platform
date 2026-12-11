@@ -2,10 +2,12 @@
 // Run analysis's own data, sfx-platform's own source in run-analysis/: every document its registry lists, each held at load to the
 // contract its $schema names, as the coding agent's are (agent/js/data.js). A departure stops the page and is said in full, as the error.
 // Environment-neutral: the page, the desktop and the Node tests load the same.
-//   R: the page's documents by what each is (surface, look, commands, grains, claims)
+//   R: the page's documents by what each is (surface, look, commands, grains, claims), and languages, the profiles code is drawn in where
+//      look.json `languages` says they are kept (agent/js/profiles.js), each by its id
 //   contracts: Map<file, schema>; answers: Map<read id, schema>, the contract each read's answer is held to (commands.json catalogue)
 //   holds(contracts, file, doc) → the departures of one document from the contract its $schema names (none: [])
 import { problems } from '../../contract-check.js';
+import { profilesOf } from '../../agent/js/profiles.js';
 
 /** @param {URL} url */
 const moduleJSON = (url) => import(url.href, { with: { type: 'json' } }).then((m) => m.default);
@@ -48,4 +50,4 @@ let data;
 try { data = await load(new URL('../', import.meta.url), moduleJSON); }
 catch (error) { if (!globalThis.document) throw error; data = await load(new URL('../', import.meta.url), freshJSON); }
 export const { registry, contracts, answers } = data;
-export const R = data.docs;
+export const R = { ...data.docs, languages: await profilesOf(data.docs.look.languages) };

@@ -219,3 +219,40 @@ memory grant, from its actual plan:
 Two remain. The runs page's keys are kept by a sort that the database sizes by every run it reads. A filter on state
 counts by hash-joining each run's completion (29,528 KB). On LocalDB that grant once waited 215 s before it ran.
 
+## JSON in colour, 2026-12-10
+
+The owner, 2026-12-10: "All components that accept JSON needs to ensure the JSON is displayed with the right CSS
+colors." Run analysis takes it as Maintenance and the API catalogue do. The shared parts are in
+[Maintenance's record](../maintenance/README.md#json-in-colour-in-maintenance-and-run-analysis-2026-12-10).
+
+### What was built
+
+- **The profiles.** `look.json` `languages` names where they are kept and the one the page uses (JSON). Its contract
+  holds it, and `R.languages` carries the profile, read through `agent/js/profiles.js`.
+- **A finding's cited rows** in *Check a claim* are drawn in colour in their frame (`ui.js` `jsonHtml`, which is the
+  coding agent's `paintOf`), each row exactly as it was kept.
+- **The inspector.** A row's value that is a JSON document, held as one or as its text, is drawn in colour on its line
+  (`inlineOf`). It is copied as it was held. Any other text stays as it is.
+- **A field that takes JSON** (`ui.js` `field` with `lang`) is drawn in colour as it's typed (`editOf`). No served
+  document has one yet.
+- **The stylesheet.** The old JSON highlighter's rules (`.j-k`, `.j-s`, `.j-n`, `.j-b`) are gone with it. The
+  code-in-colour rules are `workbench.css`'s. `run-analysis.css` adds only that the word above a field never
+  restyles a field that takes JSON.
+
+### Where the platform departs from the design
+
+| The design | The platform | Why |
+| --- | --- | --- |
+| JSON in colour in a run, a comparison, an evidence package and a new run's body | A finding's cited rows and the inspector's values | The platform serves *Explorer* and *Check a claim* so far. These are the JSON they show |
+
+### Tests
+
+`run-analysis/code-in-colour.test.mjs`, on the coding agent design's retained claims and a grain answer held to its
+contract:
+
+- the profile is read where `look.json` says;
+- every row a finding cites is drawn in colour and says the row exactly;
+- the inspector draws a JSON document in colour and copies it, and leaves words as words;
+- a field that takes JSON is drawn by `editOf`, and `jsonHtml` by `paintOf`.
+
+Run against the code before this change, each fails.

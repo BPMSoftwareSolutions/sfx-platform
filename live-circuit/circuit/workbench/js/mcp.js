@@ -11,7 +11,7 @@
  */
 import { esc, cut, glyph } from './draw.js';
 import { estateFindingsOf, fill, findingsOf, itemOf, itemsOf, live } from './model.js';
-import { btn, choices, foot, icon, input, partOf } from './lens.js';
+import { btn, choices, foot, icon, input, jsonIn, partOf } from './lens.js';
 import { chipBox, miniOf } from './ontology.js';
 
 /** @param {any} v */
@@ -491,7 +491,7 @@ export function mcpEditorOf(S, D) {
     const a = argsIn(f.args);
     body.push(head(fill(W['mcp-scenario'].title, { name: t.name }), 'flask'), `<p class="ed-note">${esc(fill(W['mcp-scenario'].note, { fields: t.fields.map((/** @type {any} */ x) => `${x.name}${x.required ? '*' : ''} (${x.type})`).join(', ') || '—' }))}</p>`);
     body.push(input(S, 'title', W['mcp-scenario'].name, { hint: W['mcp-scenario'].nameHint }));
-    body.push(input(S, 'args', W['mcp-scenario'].args, { mono: true, hint: fill(W['mcp-scenario'].argsHint, { example: JSON.stringify(Object.fromEntries(need.map((/** @type {string} */ n) => [n, '…']))) }) }));
+    body.push(input(S, 'args', W['mcp-scenario'].args, { ...jsonIn(D), hint: fill(W['mcp-scenario'].argsHint, { example: JSON.stringify(Object.fromEntries(need.map((/** @type {string} */ n) => [n, '…']))) }) }));
     body.push(input(S, 'then', W['mcp-scenario'].then, { hint: W['mcp-scenario'].thenHint }));
     body.push(foot(D, W['mcp-scenario'].ok, !String(f.title ?? '').trim() || !a || need.some((/** @type {string} */ n) => a[n] === undefined || a[n] === '') || !String(f.then ?? '').trim()));
   } else if (ed.id === 'mcp-examples') {

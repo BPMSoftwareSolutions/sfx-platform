@@ -11,7 +11,7 @@ import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 import { fieldOf } from './submission.js';
-import { editOf } from '../../agent/js/syntax.js';
+import { editOf, valuesOf } from '../../agent/js/syntax.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review?.vocabulary.sets ?? []) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -223,6 +223,12 @@ export function lensOf(S, D) {
 }
 
 // -------------------------------------------------------------------- editors
+
+/**
+ * What a field that takes JSON is drawn with: the profile every JSON value is drawn in (kinds.json languages), so it is in colour as it's
+ * typed (input's o.lang). SEJ is written in JSON. @param {any} D
+ */
+export const jsonIn = (D) => ({ lang: valuesOf(D.languages), L: D.languages });
 
 /**
  * A text input the page and the scenes type into. One that takes code (o.lang: JSON, as a rule, drawn in the profiles o.L) shows it in
@@ -458,7 +464,7 @@ export function runPanelOf(S, D) {
   const fields = (c.given?.fields ?? []).filter(live);
   const missing = fields.filter((/** @type {any} */ f) => f.required && !String(S.form[`in-${f.name}`] ?? '').trim());
   const r = S.run?.result?.cap === S.cap ? S.run.result : null;
-  const ins = fields.map((/** @type {any} */ f) => input(S, `in-${f.name}`, `${f.name}${f.required ? ' *' : ''} · ${f.type}`, { mono: true })).join('') || `<p class="ed-note">${esc(W.noInput)}</p>`;
+  const ins = fields.map((/** @type {any} */ f) => input(S, `in-${f.name}`, `${f.name}${f.required ? ' *' : ''} · ${f.type}`, K.types[f.type]?.control === 'json' ? { ...jsonIn(D), rows: 3 } : { mono: true })).join('') || `<p class="ed-note">${esc(W.noInput)}</p>`;
   // A capability with a composed UI/UX contract is run through its own microfrontend: its form takes the input, its card and outcome views show the run.
   if (composed(c.experience)) return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)} · ${esc(W.through)}</p></div></header>${previewOf(S, D, S.cap, { mode: 'run' })}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></section>`;
   const strip = r ? `<ol class="strip">${r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `<li class="rs-${s.result}">${btn(`ran:${s.op}`, { sel: `operation:${s.op}` }, `<i>${i + 1}</i><b>${esc(s.op)}</b><small>${esc(s.result === 'fail' ? s.code ?? '' : s.ms != null ? fill(D.surface.lens.values.ms, { s: (s.ms / 1000).toFixed(1) }) : s.result === 'skip' ? D.surface.lens.values.ran.skip : '')}</small>`, 'rs')}</li>`).join('')}<li class="rs-end ${r.outcome.classification}">${icon(r.outcome.classification === 'success' ? K.outcomes.success : r.outcome.classification === 'failure' ? K.outcomes.failure : K.outcomes.unmatched)}<b>${esc(r.outcome.id)}</b></li></ol>` : '';

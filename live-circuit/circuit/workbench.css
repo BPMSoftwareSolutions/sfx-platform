@@ -673,4 +673,51 @@ button.tile:hover { transform: translateY(-1px); }
 .xp-run.is-playing .xp-panel-part.is-done .xp-panel { animation: xp-fill 0.9s ease-out; }
 @keyframes xp-fill { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
 .xp-region-h.is-run { cursor: default; } .xp-region-h.is-run:hover { outline: none; }
+/* Code and JSON in colour, in every block, value, frame and field that shows it, on every page that wears this look (Maintenance, the API
+ * catalogue, Run analysis): the coding agent's one editor renderer's markup (agent/js/syntax.js, which each page imports) on the editor's
+ * palette (wb-ls-syn-<role>). The roles read the app's palette, which this look does not carry, so its values are given here, the app's own
+ * in each theme. A block (.ca-code), a value on its line (.ca-json), a value in a frame the page draws itself (.ca-paint, in its <pre>,
+ * which keeps its own height, scrolling and wrapping), and a field that takes JSON (.ca-edit): the field's colours are drawn under it, in
+ * its own font, tab stop and wrapping, and its own glyphs are clear, so each character sits on its colour as it's typed. The field grows
+ * with its text and scrolls past its height, and the word above a field (.fld > span, a run's input's too) never restyles it. Each names
+ * its code font, which this look does not define. */
+.ca-code, .ca-json, .ca-edit, .ca-paint { --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+.ca-code, .ca-json, .ca-edit-paint, .ca-paint { --text: var(--ink); --muted: #8a8f98; --muted-2: #6c7078; --line-2: rgba(255,255,255,0.14); --accent-2: #8b93f0; --accent-3: #9aa0ff; --accent-light: #b9bfff; --accent-dark: #2a2f6b; --gold: #e2b53e; --green: #4ec9a0; --orchid: #d08bf0; --danger: #ff8f8f; }
+:scope[data-theme="light"] :is(.ca-code, .ca-json, .ca-edit-paint, .ca-paint) { --muted: #566176; --muted-2: #6f7889; --line-2: rgba(15,23,42,.2); --accent-2: #4b53c4; --accent-3: #5a62d6; --accent-light: #3a42b0; --accent-dark: #e6e7fa; --gold: #8a6100; --green: #0f7a58; --orchid: #8a3fa8; --danger: #b4312a; }
+.ca-code { font: 12.5px/1.7 var(--mono); color: var(--text); overflow: auto; padding: 8px 12px; margin: 6px 0 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; max-height: 340px; scrollbar-width: thin; }
+.ca-code > code { font: inherit; color: inherit; }
+.ca-code .ca-cl, .ca-code .ca-cl > .wb-ls-text { display: block; }
+.ca-code .ca-cl { white-space: pre-wrap; }
+.ca-json { font: 12px/1.6 var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.ca-paint { display: block; font-family: var(--mono); color: var(--text); tab-size: var(--wb-ls-tab); }
+.ca-edit, .fld > .ca-edit, .ins .fld > .ca-edit { display: grid; grid-template-columns: minmax(0, 1fr); max-height: 420px; overflow: auto; border: 1px solid var(--line2); border-radius: 9px; background: var(--bg); color: var(--ink); font: 400 12.5px/1.6 var(--mono); letter-spacing: 0; text-transform: none; tab-size: var(--wb-ls-tab); scrollbar-width: thin; }
+.ca-edit > .ca-edit-paint, .ca-edit > textarea.ca-edit-ta[data-form] { grid-area: 1 / 1; display: block; width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 9px 11px; border: 0; border-radius: 0; box-sizing: border-box; font: inherit; letter-spacing: 0; text-transform: none; tab-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.ca-edit > .ca-edit-paint { color: var(--text); pointer-events: none; }
+.ca-edit > .ca-edit-paint > code { font: inherit; color: inherit; }
+.ca-edit > textarea.ca-edit-ta[data-form] { height: auto; color: transparent; caret-color: var(--ink); background: transparent; resize: none; overflow: hidden; outline: none; box-shadow: none; }
+.ca-edit > textarea.ca-edit-ta[data-form]:focus { box-shadow: none; }
+.ca-edit > textarea.ca-edit-ta[data-form]::placeholder { color: var(--ink3); opacity: 1; }
+.ca-edit > textarea.ca-edit-ta[data-form]::selection { color: transparent; background: color-mix(in srgb, var(--blue) 34%, transparent); }
+.ca-edit:focus-within, .ca-edit:has(> .is-typing) { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 22%, transparent); }
+.ca-edit:has(> .is-cue) { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* The editor's lines and the roles' colours: the agent page's copy (agent.css). */
+.wb-ls-line{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:12px}
+.wb-ls-num{min-width:3ch;text-align:right;color:var(--muted-2)}
+.wb-ls-text{--wb-ls-in:0ch;--wb-ls-tab:4;tab-size:var(--wb-ls-tab);min-height:1.7em;white-space:pre-wrap;overflow-wrap:break-word;padding-left:calc(var(--wb-ls-in) + 4ch);text-indent:calc(-1 * (var(--wb-ls-in) + 4ch))}
+.wb-ls-tab-2{--wb-ls-tab:2}
+.wb-ls-tab-4{--wb-ls-tab:4}
+.wb-ls-indent{background:repeating-linear-gradient(to right,var(--line-2) 0 1px,transparent 1px calc(var(--wb-ls-tab) * 1ch))}
+.wb-ls-syn-keyword{color:var(--accent-light)}
+.wb-ls-syn-branch{color:var(--orchid)}
+.wb-ls-syn-type{color:var(--green)}
+.wb-ls-syn-function{color:var(--accent-3)}
+.wb-ls-syn-annotation{color:var(--accent-2)}
+.wb-ls-syn-literal{color:var(--danger)}
+.wb-ls-syn-string{color:var(--gold);font-style:normal}
+.wb-ls-syn-comment{color:var(--muted);font-style:italic}
+.wb-ls-syn-property{color:var(--accent-light)}
+.wb-ls-syn-operator,.wb-ls-syn-punctuation{color:var(--muted)}
+.wb-ls-in-0{--wb-ls-in:0ch}.wb-ls-in-2{--wb-ls-in:2ch}.wb-ls-in-4{--wb-ls-in:4ch}.wb-ls-in-6{--wb-ls-in:6ch}.wb-ls-in-8{--wb-ls-in:8ch}
+.wb-ls-in-10{--wb-ls-in:10ch}.wb-ls-in-12{--wb-ls-in:12ch}.wb-ls-in-14{--wb-ls-in:14ch}.wb-ls-in-16{--wb-ls-in:16ch}.wb-ls-in-18{--wb-ls-in:18ch}
+.wb-ls-in-20{--wb-ls-in:20ch}.wb-ls-in-22{--wb-ls-in:22ch}.wb-ls-in-24{--wb-ls-in:24ch}
 }

@@ -8,6 +8,7 @@
   "required": [
     "$schema",
     "about",
+    "languages",
     "kinds",
     "opKinds",
     "types",
@@ -24,6 +25,30 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 1200
+    },
+    "languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "uses"
+      ],
+      "description": "Where the profiles code is drawn in are kept, relative to live-circuit/circuit (the coding agent's agent/data/languages.json, held to its contract), and the ones the workbench uses: JSON, in colour, as the agent's one editor lexer draws it (agent/js/syntax.js), in every field that takes JSON and every JSON value shown.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*/data/[a-z0-9-]+\\.json$"
+        },
+        "uses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      }
     },
     "kinds": {
       "type": "object",

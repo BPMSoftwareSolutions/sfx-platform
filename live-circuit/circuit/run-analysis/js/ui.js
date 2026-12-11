@@ -5,6 +5,7 @@
  * chosen with UTC beside it on demand, an id shown short and copyable whole, and a word read from the page's words (data/surface.json).
  */
 import { iso7, span, wall } from './time.js';
+import { editOf, paintOf, valuesOf } from '../../agent/js/syntax.js';
 
 /** @param {any} s */
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -19,13 +20,15 @@ export const icon = (name, cls = '') => `<svg class="ic ${cls}" aria-hidden="tru
 export const btn = (t, c, inner, cls = '', o = {}) => `<button type="button" class="${cls}" data-t="${esc(t)}" data-cmd="${cmd(c)}"${o.off ? ' disabled aria-disabled="true"' : ''}${o.title ? ` title="${esc(o.title)}${o.key ? ` (${esc(o.key)})` : ''}"` : ''}${o.pressed != null ? ` aria-pressed="${o.pressed}"` : ''}${o.role ? ` role="${o.role}"` : ''}>${inner}${o.key ? `<kbd>${esc(o.key)}</kbd>` : ''}</button>`;
 /**
  * A text field a scene can type into. A field whose value is drawn from another (a part of the date picker's time) gives it as value; attrs
- * are attributes already escaped (its role, its popup, its label).
- * @param {any} S @param {string} name @param {{ hint?: string, mono?: boolean, area?: number, label?: string, cls?: string, id?: string, attrs?: string, value?: string }} [o]
+ * are attributes already escaped (its role, its popup, its label). A field that takes code (o.lang: JSON, as a rule, drawn in the profiles
+ * o.L, look.json languages) shows it in colour as it's typed, as the coding agent's one editor renderer draws it (agent/js/syntax.js
+ * editOf), o.area lines (1 when not an area).
+ * @param {any} S @param {string} name @param {{ hint?: string, mono?: boolean, area?: number, label?: string, cls?: string, id?: string, attrs?: string, value?: string, lang?: string, L?: any }} [o]
  */
 export const field = (S, name, o = {}) => {
   const v = esc(o.value ?? S.form[name] ?? '');
   const more = `${o.id ? ` id="${esc(o.id)}"` : ''}${o.attrs ? ` ${o.attrs}` : ''}`;
-  const el = o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="${o.area}" class="${o.mono ? 'mono' : ''} ${o.cls ?? ''}" placeholder="${esc(o.hint ?? '')}" spellcheck="false"${more}>${v}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${v}" class="${o.mono ? 'mono' : ''} ${o.cls ?? ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false"${more}>`;
+  const el = o.lang ? editOf(o.L, o.lang, o.value ?? S.form[name] ?? '', `data-t="input:${esc(name)}" data-form="${esc(name)}" rows="${o.area ?? 1}" placeholder="${esc(o.hint ?? '')}"${more}`) : o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="${o.area}" class="${o.mono ? 'mono' : ''} ${o.cls ?? ''}" placeholder="${esc(o.hint ?? '')}" spellcheck="false"${more}>${v}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${v}" class="${o.mono ? 'mono' : ''} ${o.cls ?? ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false"${more}>`;
   return o.label ? `<label class="fld"><span>${esc(o.label)}</span>${el}</label>` : el;
 };
 /** A word from the design's words, filled. @param {any} D @param {string} path @param {Record<string, any>} [v] */
@@ -65,8 +68,8 @@ export function toneOf(v) {
 export const pill = (text, tone = 'plain', title = '') => `<span class="pill tone-${tone}"${title ? ` title="${esc(title)}"` : ''}><i></i>${esc(text)}</span>`;
 /** A removable filter chip. @param {string} t @param {string} text @param {any} remove the command that removes it @param {string} [glyph] */
 export const chip = (t, text, remove, glyph = 'funnel') => `<span class="fchip">${icon(glyph)}<span>${esc(text)}</span>${btn(t, remove, icon('x'), 'fchip-x', { title: 'Remove' })}</span>`;
-/** JSON shown as text, its members highlighted. @param {any} v */
-export function jsonHtml(v) {
-  const text = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
-  return esc(text).replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="j-k">$1</span>$2').replace(/:\s(&quot;.*?&quot;)/g, ': <span class="j-s">$1</span>').replace(/:\s(-?\d+(?:\.\d+)?)/g, ': <span class="j-n">$1</span>').replace(/:\s(true|false|null)/g, ': <span class="j-b">$1</span>');
-}
+/**
+ * JSON in a frame the document draws (its <pre>), in colour, as the coding agent's module draws it (agent/js/syntax.js paintOf) in the JSON
+ * profile of L (look.json languages): a value laid out two spaces deep, a text as it was written. @param {any} L @param {any} v
+ */
+export const jsonHtml = (L, v) => paintOf(L, valuesOf(L), typeof v === 'string' ? v : JSON.stringify(v, null, 2));

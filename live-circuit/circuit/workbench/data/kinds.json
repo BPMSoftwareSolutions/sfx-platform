@@ -1,6 +1,12 @@
 {
  "$schema": "contracts/kinds.schema.json",
  "about": "Every kind of part a scenario circuit has, as data: where it lives in a circuit document (or in the model roles), the key that names one, what it references and what goes with it when it is removed, its glyph and tone, and the actions its lens offers. Also the kinds of step, the field types, the outcome glyphs, the blank a new capability starts from, and the step templates, each the shape the estate's own capabilities use (a statement on the embodiment plan port; a call through the dispatch port; a model asked through ask-model in a compose step and a dispatch; System One asked through ask-system-one). A kind lives in a circuit, or in one of the estate's own collections (estate): a model role belongs to the capability it is asked in; the MCP catalogue's servers, the tools each listed and the estate's own MCP tooling belong to the estate, not to any capability. A kind's surface is where its changes are published: the estate unless it says the API catalogue. Nothing here names a capability but ask-model and ask-system-one, the two the estate asks models through.",
+ "languages": {
+  "path": "agent/data/languages.json",
+  "uses": [
+   "json"
+  ]
+ },
  "kinds": {
   "capability": {
    "label": "The capability",

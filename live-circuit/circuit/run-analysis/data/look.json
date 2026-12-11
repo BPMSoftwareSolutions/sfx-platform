@@ -1,6 +1,7 @@
 {
   "$schema": "contracts/look.schema.json",
   "about": "How the workspace is laid out and paced: pane sizes at 1600 × 1000 and their least, the zones times are shown in, the explorer's page, the clock's step per command, the waterfall's and the timeline's sizes, and the tones each kind of thing takes. The tones are circuit maintenance's (workbench.css), named here by what they mean.",
+  "languages": { "path": "agent/data/languages.json", "uses": ["json"] },
   "layout": {
     "start": { "left": 250, "right": 360, "leftOpen": true, "rightOpen": true, "results": 0.52, "max": null, "split": "h", "narrow": false, "pane": "main" },
     "min": { "left": 180, "right": 280 },

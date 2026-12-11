@@ -153,10 +153,16 @@ bar, rail or theme of its own.
    The tests read the design's bundles at the pin (`docs/maintenance/design/`) and retained API evidence
    (`docs/maintenance/evidence/`). Neither client serves either.
 5. **Put no words in code.** Every word is in a page's `data/surface.json` or comes from a read.
-6. **Show JSON in colour, shown or typed.** A block or value of JSON is the coding agent's `codeOf` or `inlineOf`
-   (`agent/js/syntax.js`). A field that takes JSON or SEJ is `input` with `jsonIn(D)` (`api-catalogue/js/lens.js`):
-   `editOf` draws its colours under the field as the person types. `api-catalogue/code-in-colour.test.mjs` holds every
-   field whose words name JSON or SEJ to it.
+6. **Show JSON in colour, shown or typed.** This holds on both pages, and on Run analysis, which wears the same look.
+   - A block or value of JSON is the coding agent's `codeOf` or `inlineOf` (`agent/js/syntax.js`). A value in a frame
+     the page draws itself (its `<pre>`) is `paintOf`.
+   - A field that takes JSON or SEJ is `input` with `jsonIn(D)` (`workbench/js/lens.js`): `editOf` draws its colours
+     under the field as the person types. So is a run's input whose type's control is `json` (`kinds.json` `types`).
+   - The profiles are read where a page's data says they are kept (`kinds.json` `languages`), through
+     `agent/js/profiles.js`. No language is named in code.
+   - The rules and the palette are `workbench.css`'s, for every page that links it.
+   - The tests: `workbench/code-in-colour.test.mjs` and `api-catalogue/code-in-colour.test.mjs` hold every field to it.
+     `code-in-colour.test.mjs` holds each page's stylesheets to every part the module draws, in both themes.
 
 ## Reads
 

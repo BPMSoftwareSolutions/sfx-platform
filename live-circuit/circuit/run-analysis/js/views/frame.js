@@ -9,7 +9,7 @@
  * palette are the one shell's (Ctrl+K lists this place's commands with their keys), so the frame draws none of them; the connection strip
  * names the database as the session answers it, never as words in data; nothing synthetic is marked, because nothing synthetic is shown.
  */
-import { esc, icon, btn, word, when } from '../ui.js';
+import { esc, icon, btn, word, when, jsonHtml } from '../ui.js';
 import { activeOf, titleOf, answerOf, inventoryRead, claimRead } from '../app.js';
 import { explorerView } from './explorer.js';
 import { treeOf } from './tree.js';
@@ -31,7 +31,7 @@ function keptClaim(S, D, t) {
     return result(absence(D, { state: 'refused', id: r.id, key: r.key, code: 'CLAIM_IDENTITY_MISMATCH' }));
   }
   const rows = findings.map((/** @type {any} */ f, /** @type {number} */ i) => {
-    const evidence = f.evidence.map((/** @type {any} */ row) => `<pre>${esc(JSON.stringify(row, null, 2))}</pre>`).join('');
+    const evidence = f.evidence.map((/** @type {any} */ row) => `<pre class="jv">${jsonHtml(D.languages, row)}</pre>`).join('');
     const author = [f.by, f.at].filter(Boolean).map(esc).join(' · ');
     return `<details class="prop" data-t="finding:${i}"><summary class="prop-h"><b>${esc(D.surface.words[f.finding])}</b> ${esc(f.proposition)} <code>${esc(f.run)}</code></summary><div class="cl"><small>${author}</small><p>${esc(f.why)}</p>${evidence}${f.missing ? `<p>${esc(f.missing)}</p>` : ''}</div></details>`;
   }).join('');

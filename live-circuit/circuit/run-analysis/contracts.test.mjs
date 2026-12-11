@@ -32,7 +32,8 @@ test('every file of the page\'s own data and contracts is registered once, and e
 test('every document holds the contract it names', async () => {
   assert.deepEqual(holds(contracts, 'registry.json', registry), []);
   for (const d of registry.documents) assert.deepEqual(holds(contracts, d.file, JSON.parse(await readFile(new URL(d.file, here), 'utf8'))), [], d.file);
-  assert.deepEqual(Object.keys(R).sort(), registry.documents.map((/** @type {any} */ d) => d.as).sort());
+  // R is the registry's documents, and the profiles code is drawn in, read where look.json `languages` says they are kept.
+  assert.deepEqual(Object.keys(R).sort(), [...registry.documents.map((/** @type {any} */ d) => d.as), 'languages'].sort());
 });
 
 test('every file the page reaches is served at its address, and no kept evidence is', async () => {

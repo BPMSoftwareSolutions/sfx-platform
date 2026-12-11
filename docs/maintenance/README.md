@@ -1114,3 +1114,42 @@ All 294 tests of the coding agent, the API catalogue and Maintenance pass, with 
   theme. The results matched the desktop's exactly: the same text, font, box (944×138) and overlay, with the dark and
   light role colours. The frontend deploy (run 48685166797) succeeded. Nothing was sent but GETs, and the page raised
   no error.
+
+## JSON in colour in Maintenance and Run analysis, 2026-12-10
+
+The owner's rule now holds on Maintenance and on Run analysis too, in both clients. Run analysis's part is also recorded
+in [its own record](../run-analysis/README.md#json-in-colour-2026-12-10).
+
+### What was built
+
+- **One loader for the profiles** (`agent/js/profiles.js` `profilesOf`). It reads the profiles where a page's data says
+  they are kept (`{ path, uses }`), holds them to their contract, and keeps the ones the page uses. The API catalogue's
+  own copy of it is gone: the catalogue, Maintenance and Run analysis each call it.
+  - Maintenance: `kinds.json` `languages` (JSON), held by `contracts/kinds.schema.json`. `W.languages` carries them.
+  - Run analysis: `look.json` `languages` (JSON), held by `contracts/look.schema.json`. `R.languages` carries them.
+- **`jsonIn(D)`** moved to Maintenance's lens (`workbench/js/lens.js`). The catalogue's lens passes it on.
+- **Maintenance's fields that take JSON:**
+  - a verifying scenario's arguments, in the MCP catalogue (`workbench/js/mcp.js`, *Arguments (JSON)*);
+  - in *Run it*, each input whose type's control is `json` (`kinds.json` `types`: object, any), 3 rows.
+- **The stylesheet.** The code-in-colour rules and their palette moved from `api-catalogue.css` to `workbench.css`,
+  which all three pages link. `.ca-paint` (a value in a frame the page draws) joined them. The word above a run's
+  input (`.ins .fld > span`) no longer restyles a field that takes JSON. `api-catalogue.css` keeps only the code font
+  for a fixture's outcome (`.cn-out`).
+
+### Where the platform departs from the design
+
+| The design | The platform | Why |
+| --- | --- | --- |
+| Maintenance's JSON fields are in its raw document, SEJ, provider and configuration editors | The platform's MCP arguments and *Run it*'s JSON inputs | The platform serves none of those editors. These are the fields it does serve that take JSON |
+| Each page reads its own profiles | One loader, `agent/js/profiles.js` | The same read, held the same way, on three pages |
+
+### Tests
+
+- `workbench/code-in-colour.test.mjs`: every field on every screen of every scene in the design's bundle is in colour
+  exactly when it takes JSON. A field takes JSON when its word or example names JSON or SEJ, or it is a run's input
+  whose type's control is `json`. *Run it*'s JSON inputs show what is typed.
+- `code-in-colour.test.mjs`: for Maintenance, the API catalogue and Run analysis, the stylesheets each page links give
+  every part the module draws a rule and a code font, and the palette its colours read in both themes.
+- Run against the code before this change, each of these fails.
+
+All 575 tests of the pages, the shell and the frontend deploy pass, with the desktop's frame tests.
