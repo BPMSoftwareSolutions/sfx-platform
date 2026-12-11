@@ -18,7 +18,8 @@ import { routeOf, lightsOf } from '../workbench/js/lights.js';
 import { PROGRAM_KINDS, engineOf, liveAt } from './js/program.js';
 import { initial, read, step, view, viewOf, programsWanted, programReading, programRead, programFailed, programOf } from './js/app.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
-import { esc, fill } from './js/parts.js';
+import { fill } from './js/parts.js';
+import { esc } from '../sej/js/draw.js';
 
 const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
 /** The design's four code scenes: each one's program, the run whose output it is, and its conversation as kept at the scene's end. */

@@ -8,7 +8,7 @@
  * operations and outcomes, a capability's source (data/sej, data/kinds.json templates), the example from the template's `trial`, and its
  * words from `surface.editors.sej` and `surface.strip`. Nothing here names a command or a template. Pure: the same in the browser and in Node.
  */
-import { esc, cut } from '../../workbench/js/draw.js';
+import { cut } from '../../workbench/js/draw.js';
 import { icon } from '../../workbench/js/lens.js';
 import { clone, fillAll } from '../../workbench/js/model.js';
 import { preview } from '../../sej/js/sej.js';
@@ -16,6 +16,7 @@ import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { stripHtmlOf, stripOfWorld } from '../../sej/js/sej-strip.js';
 import { codeOf, inlineOf, paintOf, valuesOf } from '../../agent/js/syntax.js';
 import { fill } from '../../sql/sql.js';
+import { esc } from '../../sej/js/draw.js';
 
 /** @typedef {{ name: string, kind: string, expr: any, calls: string | null, raw: string | null }} Step */
 /** @typedef {{ id: string, classification: string | null, expr: any }} Outcome */

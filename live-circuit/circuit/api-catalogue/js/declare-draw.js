@@ -11,7 +11,7 @@
  * resolves and checks in the page, and stages nothing: the live catalogue's publication does not carry a capability's declaration (surface.json
  * consumer.declare.live), as it carries no foundation (model.js foundationsCarried).
  */
-import { esc, cut, drawCircuit } from '../../workbench/js/draw.js';
+import { cut, drawCircuit } from '../../workbench/js/draw.js';
 import { btn, icon, input } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { layoutCircuit } from '../../workbench/js/layout.js';
@@ -21,6 +21,7 @@ import { sejOf } from './sej-view.js';
 import { revealOfDoc } from '../../sej/js/sej-strip.js';
 import { fill } from '../../sql/sql.js';
 import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, fixtureRun, providersOf } from './declare.js';
+import { esc } from '../../sej/js/draw.js';
 
 /** The tabs of the editor, in the order the person goes through them (data/flow.json). @param {any} D @returns {string[]} */
 export const tabsOf = (D) => D.flow.tabs.map((/** @type {any} */ t) => t.id);

@@ -5,7 +5,7 @@
  * observation band beneath, as the platform draws it. Every size is look.json `layout`, in the drawing's own units. A pure function: the
  * workbench lays a circuit out again after every edit, so an added part takes its place and a removed one stays drawn as a ghost.
  */
-import { live } from './model.js';
+import { live } from '../../sej/js/model.js';
 
 /** @typedef {{ t: string, kind: string, key: string | null, x: number, y: number, w: number, h: number, state?: string | null, item?: any }} Part */
 /** @typedef {{ from: string, to: string, d: string, tone: string, kind: string }} Wire */

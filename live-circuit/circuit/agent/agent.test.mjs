@@ -11,7 +11,8 @@ import { gunzipSync } from 'node:zlib';
 import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf, clockOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, render, outputRead, outputFailed } from './js/app.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
-import { esc, fill } from './js/parts.js';
+import { fill } from './js/parts.js';
+import { esc } from '../sej/js/draw.js';
 
 const contract = (/** @type {string} */ name) => contracts.get(`contracts/${name}.schema.json`);
 const holds = (/** @type {string} */ name, /** @type {any} */ doc) => assert.deepEqual(problems(contract(name), doc), [], name);

@@ -14,8 +14,9 @@
  * Adopted from the API catalogue maintenance design (sfx-website designs/api-catalogue-maintenance/js/art.js, at the revision the adoption
  * commit names). Its departure: a picture is data/art.json's, its URL the file both clients serve.
  */
-import { esc, glyph } from '../../workbench/js/draw.js';
+import { glyph } from '../../workbench/js/draw.js';
 import { btn, icon } from '../../workbench/js/lens.js';
+import { esc } from '../../sej/js/draw.js';
 
 /** @param {any} D @param {string | undefined | null} id @returns {{ kind: string, description: string, url: string, name?: string, plate?: string } | null} */
 export const artOf = (D, id) => { const p = id ? D.art?.pictures?.[id] : null; return p ? { ...p, url: `/circuit/api-catalogue/${p.file}` } : null; };

@@ -9,12 +9,13 @@
  * palette are the one shell's (Ctrl+K lists this place's commands with their keys), so the frame draws none of them; the connection strip
  * names the database as the session answers it, never as words in data; nothing synthetic is marked, because nothing synthetic is shown.
  */
-import { esc, icon, btn, word, when, jsonHtml } from '../ui.js';
+import { icon, btn, word, when, jsonHtml } from '../ui.js';
 import { activeOf, titleOf, answerOf, inventoryRead, claimRead } from '../app.js';
 import { explorerView } from './explorer.js';
 import { treeOf } from './tree.js';
 import { inspectorOf } from './inspector.js';
 import { absence } from './absence.js';
+import { esc } from '../../../sej/js/draw.js';
 
 /** @type {Record<string, Function>} */
 const VIEWS = { explorer: explorerView, claim: keptClaim };

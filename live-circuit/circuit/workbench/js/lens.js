@@ -5,13 +5,15 @@
  * tiles and actions a kind shows, and every word and glyph, are data (kinds.json, surface.json); a tile's value is read from the staged
  * estate. Returns markup strings.
  */
-import { esc, cut } from './draw.js';
-import { fill, findingsOf, impactOf, itemOf, itemsOf, live, outside, roleAt, roleOf, targetOf } from './model.js';
+import { cut } from './draw.js';
+import { findingsOf, impactOf, itemOf, itemsOf, outside, roleAt, roleOf, targetOf } from './model.js';
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 import { fieldOf } from './submission.js';
 import { editOf, valuesOf } from '../../agent/js/syntax.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill, live } from '../../sej/js/model.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review?.vocabulary.sets ?? []) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };

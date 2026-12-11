@@ -5,8 +5,9 @@
  * hover or focus. Every word is surface.json's; the controls are the circuit maintenance design's own (its btn, icon, input, choices).
  */
 import { authoredOf, invokedOf, invokesIn, invokesOf, operationOf, revisedOf, stepsOf } from './declaration.js';
-import { esc, cut } from '../../workbench/js/draw.js';
-import { fill, live } from '../../workbench/js/model.js';
+import { cut } from '../../workbench/js/draw.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill, live } from '../../sej/js/model.js';
 import { btn, choices, icon, input, jsonIn } from '../../workbench/js/lens.js';
 import { fill as words } from '../../sql/sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';

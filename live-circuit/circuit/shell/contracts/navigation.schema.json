@@ -11,6 +11,7 @@
   "product",
   "places",
   "bar",
+  "dock",
   "rail",
   "sections",
   "trail",
@@ -455,6 +456,7 @@
       "search",
       "environment",
       "theme",
+      "agent",
       "account"
      ]
     },
@@ -632,12 +634,48 @@
   },
   "bar": {
    "type": "array",
-   "minItems": 5,
-   "maxItems": 5,
+   "minItems": 6,
+   "maxItems": 6,
    "items": {
     "$ref": "#/$defs/slot"
    },
    "description": "The bar's slots, in order, left to right."
+  },
+  "dock": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "glyph",
+    "panel",
+    "about",
+    "close",
+    "none"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "panel": {
+     "$ref": "#/$defs/name",
+     "description": "The panel's id in the shell's panels (shell/data/panels.json, the shared splitter's contract), which sizes it by its edge."
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "close": {
+     "$ref": "#/$defs/label",
+     "description": "The dock's own close, beside its name."
+    },
+    "none": {
+     "$ref": "#/$defs/words",
+     "description": "What the dock says on a page that hands it nothing to repair: the page draws the dock itself where it has an adapter (sej/js/dock.js), else the shell says this."
+    }
+   },
+   "description": "The agent's dock: a panel of the shell beside the page on every place, opened by the bar's Agent (sfx-platform: close and none are the platform's own)."
   },
   "rail": {
    "type": "object",

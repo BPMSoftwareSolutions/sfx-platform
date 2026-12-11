@@ -8,10 +8,11 @@
  * selection whose answer is no longer here says so. The documents that select parts of a run, cells, sessions and rounds add their own
  * cards beside these as they are built (`cards`).
  */
-import { esc, icon, btn, word, when, pill, toneOf, dur } from '../ui.js';
+import { icon, btn, word, when, pill, toneOf, dur } from '../ui.js';
 import { activeOf, answerOf, grainOf, explorerRead, inventoryRead } from '../app.js';
 import { iso7 } from '../time.js';
 import { inlineOf } from '../../../agent/js/syntax.js';
+import { esc } from '../../../sej/js/draw.js';
 
 /**
  * The cards a document adds for what it selects: kind → (S, D, t, s) → markup, or null when what was selected is not in its answer.

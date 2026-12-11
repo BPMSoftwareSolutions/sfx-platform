@@ -308,12 +308,27 @@
    "about": "The theme of every page, kept for the next visit."
   },
   {
+   "id": "agent",
+   "label": "Agent",
+   "glyph": "sparkle",
+   "command": "agent",
+   "about": "Opens the agent's dock beside the page, on every place: the agent authors and repairs the circuits the screen shows while you watch, each repair proved before you approve it."
+  },
+  {
    "id": "account",
    "label": "Account",
    "glyph": "user",
    "about": "Who is signed in, the workspace, when the session expires, the keyboard shortcuts and Sign out."
   }
  ],
+ "dock": {
+  "label": "The agent's dock",
+  "glyph": "sparkle",
+  "panel": "agent",
+  "about": "A panel of the shell beside the page on every place, resized by its edge and kept open across places. The agent writes each repair the open capability needs as an SEJ edit you watch land, proves it on the fixtures, and asks once per pattern. Across the estate a proved pattern is approved once for every capability.",
+  "close": "Close the agent's dock",
+  "none": "Nothing on this page is open to the agent yet."
+ },
  "rail": {
   "label": "Places",
   "collapse": "Collapse the rail",
@@ -447,6 +462,18 @@
    "group": "view",
    "home": "bar",
    "about": "Switches every page between Dark and Light."
+  },
+  {
+   "id": "agent",
+   "label": "Agent",
+   "glyph": "sparkle",
+   "group": "view",
+   "home": "bar",
+   "keys": {
+    "pc": "Ctrl J",
+    "mac": "⌘ J"
+   },
+   "about": "Opens or closes the agent's dock beside the page."
   },
   {
    "id": "shortcuts",

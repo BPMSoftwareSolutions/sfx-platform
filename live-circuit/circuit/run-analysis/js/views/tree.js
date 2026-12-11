@@ -8,10 +8,11 @@
  * never a catalog kept in the page, and no proposed object is drawn, because none is read; an authoring session opens from its own address
  * or a run that names it, so the tree names none; the engine's sessions are SQL Studio's (the one SQL workspace).
  */
-import { esc, icon, btn, field, word } from '../ui.js';
+import { icon, btn, field, word } from '../ui.js';
 import { titleOf, answerOf, inventoryRead } from '../app.js';
 import { GLYPH } from './frame.js';
 import { absence } from './absence.js';
+import { esc } from '../../../sej/js/draw.js';
 
 /** @param {any} S @param {any} D */
 export function treeOf(S, D) {

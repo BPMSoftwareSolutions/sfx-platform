@@ -8,11 +8,12 @@
  * by its digest; a command is retired by activating a catalogue without it; each answers a receipt. Edits, staging and runs are the circuit
  * maintenance design's own (its js/model.js), so a change here is the same datum as a change there. Pure; nothing here names a command.
  */
-import { apply, clone, estateOf, fillAll, get, live, runOf, settle, stage } from '../../workbench/js/model.js';
+import { apply, clone, estateOf, fillAll, runOf, settle, stage } from '../../workbench/js/model.js';
 import { sha256 } from './sha256.js';
 import { documentOf as declarationOf, domainOf, invokedOf, storedText } from './declaration.js';
 import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { commandRun, declOf, declsOf, digestOf, fixtureRun } from './declare.js';
+import { get, live } from '../../sej/js/model.js';
 
 /** A digest's first eight hex characters, as the record names a catalogue. @param {string | null | undefined} d */
 export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);

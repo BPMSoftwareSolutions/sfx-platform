@@ -11,8 +11,8 @@
  *
  *   await loadEngine(D);   panelOf(D, show, { from })   valueOf(D, show)   reusable(D, step)   gathered(D, cap)
  */
-import { esc } from './draw.js';
-import { fill } from './model.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill } from '../../sej/js/model.js';
 import { icon } from './lens.js';
 
 /** The circuit's root, from this file (workbench/js/): where data/experience.json engine names its paths from (/circuit/). */

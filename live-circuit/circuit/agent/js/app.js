@@ -38,12 +38,13 @@
  * opens onto (js/program.js, js/repo.js, js/group.js, js/reuse.js), which W.cm, Maintenance's engine, draws once the page has loaded it.
  */
 import { wordsOf, codeOf, textOf, valuesOf } from './syntax.js';
-import { esc, icon, fill, guide, said as saidHtml } from './parts.js';
+import { icon, fill, guide, said as saidHtml } from './parts.js';
 import { PROGRAM_KINDS, programNode, withProgram } from './program.js';
 import { REPO_KINDS, repoNode, programsAt, programsWait } from './repo.js';
 import { REUSE_KINDS, reuseNode } from './reuse.js';
 import { groupSvg, revisionAt } from './group.js';
 import { inspectionNode } from './inspection.js';
+import { esc } from '../../sej/js/draw.js';
 
 export { esc, icon, fill };
 

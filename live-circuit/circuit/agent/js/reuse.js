@@ -15,10 +15,11 @@
  *   REUSE_KINDS            the kinds of object this module answers for
  *   reuseNode(o, ctx)      the first answer and its relations; ctx: { W, L, key, read(as, run), wait(run) }
  */
-import { esc, icon, fill, rel, p, kv, ul, guide } from './parts.js';
+import { icon, fill, rel, p, kv, ul, guide } from './parts.js';
 import { codeOf, textOf, languageOf, valuesOf } from './syntax.js';
 import { revisionOf, fileOf, fileView } from './repo.js';
 import { revisionAt, short } from './group.js';
+import { esc } from '../../sej/js/draw.js';
 
 export const REUSE_KINDS = new Set(['graph', 'members', 'replace', 'tests', 'proposal']);
 

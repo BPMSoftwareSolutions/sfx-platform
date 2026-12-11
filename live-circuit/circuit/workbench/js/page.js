@@ -29,7 +29,7 @@ import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
 import { morph } from './morph.js';
 import { loadEngine } from './panels.js';
-import { fill, findingsOf } from './model.js';
+import { findingsOf } from './model.js';
 import { clearedOf } from './ontology.js';
 import { changeSetOf, answerOf, settled, submitAdmission } from './submission.js';
 import { paced, newestRun, newestEstateRun, runsOf, runRead, circuitRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
@@ -40,6 +40,7 @@ import { mcpOf, REGISTRY_CAPABILITY } from './mcp-of.js';
 import { modelsOf, MODELS_CAPABILITY } from './models-of.js';
 import { reviewOf } from './review-of.js';
 import { RUNS, admissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
+import { fill } from '../../sej/js/model.js';
 
 const VIEWS = /** @type {Record<string, string>} */ ({ '/circuit/maintenance': 'estate', '/circuit/ontology': 'review', '/circuit/mcp': 'mcp' });
 const ADDRESS = /** @type {Record<string, string>} */ (Object.fromEntries(Object.entries(VIEWS).map(([a, v]) => [v, a])));

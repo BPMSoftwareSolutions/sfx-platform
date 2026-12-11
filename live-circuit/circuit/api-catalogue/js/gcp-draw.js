@@ -15,9 +15,10 @@
  * as that absence, its command and why, never as an empty platform; and a plan, an apply and a load test fold in the answer of the command the
  * page admitted (`ran`), the design's simulation standing only for the scene replays, and saying so only there.
  */
-import { esc, cut, glyph } from '../../workbench/js/draw.js';
+import { cut, glyph } from '../../workbench/js/draw.js';
 import { chipBox } from '../../workbench/js/ontology.js';
-import { fill as fillWords } from '../../workbench/js/model.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill as fillWords } from '../../sej/js/model.js';
 import { btn, choices, icon } from '../../workbench/js/lens.js';
 import { tile } from './lens.js';
 import { areaFactsOf, areaLensOf, areaPopupOf, capTile, chipOf, drawArea, headOf, stepsOf, unreadOf } from './areas.js';

@@ -55,7 +55,7 @@ import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
 import { retainedRows } from '../../estate-runs.mjs';
 import { W } from '../../workbench/js/data.js';
-import { fill } from '../../workbench/js/model.js';
+import { fill } from '../../sej/js/model.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from '../../workbench/js/camera.js';
 import { morph } from '../../workbench/js/morph.js';
 import { paced, catalogueRead, circuitRead, eventsRead as everyEvent } from '../../workbench/js/reads.js';

@@ -16,7 +16,7 @@
  *   - A result longer than execute-estate-sql's answer carries says so over its grid.
  *   - The status bar says when what was asked is not available yet.
  */
-import { esc } from '../workbench/js/draw.js';
+import { esc } from '../sej/js/draw.js';
 import { picHtml } from '../api-catalogue/js/art.js';
 import { btn, icon } from '../workbench/js/lens.js';
 import { commandOf } from '../api-catalogue/js/engineering-of.js';

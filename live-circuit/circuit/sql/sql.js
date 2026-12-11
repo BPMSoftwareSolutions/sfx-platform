@@ -28,7 +28,7 @@
  *   - Without a run's answer, executing, cancelling and parsing are the design's simulation, which only the scene replays use; the page
  *     never does.
  */
-import { fill as fillWords } from '../workbench/js/model.js';
+import { fill as fillWords } from '../sej/js/model.js';
 import { sha256 } from '../api-catalogue/js/sha256.js';
 import { commandOf } from '../api-catalogue/js/engineering-of.js';
 import { applyChange, changeOf, objectOf, objectsOf, preflightOf, recordOf, schemasOf, sourceOf, stageChange, statementsOf, clockOf, runIdOf } from '../api-catalogue/js/engineering.js';

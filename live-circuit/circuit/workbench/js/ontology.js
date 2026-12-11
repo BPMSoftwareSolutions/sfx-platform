@@ -6,10 +6,12 @@
  * its versions (its family's lineage, gaps marked, any two compared) and what is around it (the capabilities that call it and the ones it
  * calls), and a trace of its five levels. Every word is surface.json's or the review's own (data/review); sizes are look.json `review`.
  */
-import { drawCircuit, esc, cut, glyph } from './draw.js';
+import { drawCircuit, cut, glyph } from './draw.js';
 import { layoutCircuit } from './layout.js';
-import { fill, findingsOf, live, targetOf } from './model.js';
+import { findingsOf, targetOf } from './model.js';
 import { btn, icon, partOf } from './lens.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill, live } from '../../sej/js/model.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));

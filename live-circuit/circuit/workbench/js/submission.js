@@ -20,8 +20,9 @@
  *   answerOf(output, sent, code) → what the estate answered, each change read back to the staged change it was sent as
  *   settled(E, done, D)          → the estate with what the estate committed settled: those parts as read again, the rest still staged
  */
-import { fill, itemOf } from './model.js';
+import { itemOf } from './model.js';
 import { RUNS, hostAdmissionOf } from './runs.js';
+import { fill } from '../../sej/js/model.js';
 
 export const SUBMIT = Object.freeze({ capability: 'submit-ontology-change-set' });
 

@@ -7,9 +7,10 @@
  * the price comes from, and the tier's settings to change the estimate, with Stage this change to plan it for real. Every word is
  * surface.json's estimate; every size look.json's estimate. Nothing names a tier, a line, a price or a stage.
  */
-import { esc, cut, glyph } from '../../workbench/js/draw.js';
+import { cut, glyph } from '../../workbench/js/draw.js';
 import { chipBox } from '../../workbench/js/ontology.js';
-import { fill as fillWords } from '../../workbench/js/model.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill as fillWords } from '../../sej/js/model.js';
 import { btn, icon } from '../../workbench/js/lens.js';
 import { tile } from './lens.js';
 import { areaLensOf, areaPopupOf, drawArea, headOf, unreadOf } from './areas.js';

@@ -1,9 +1,8 @@
 // @ts-check
 /**
  * What the drawings of a line's object share, so js/repo.js, js/group.js and js/reuse.js draw a relation, a list, a table of words and a
- * guide the same way js/program.js does. Pure.
+ * guide the same way js/program.js does. Text is made safe for markup with the engine's esc (sej/js/draw.js). Pure.
  *
- *   esc(s)                         text made safe for markup
  *   icon(glyph, cls)               a glyph of the app's sprite
  *   fill(s, values)                {name} filled from values (a dotted name reaches inside; a list is its items joined with commas)
  *   rel(id, word, node)            a relation: what opens one level more, under its words
@@ -11,9 +10,8 @@
  *   guide(glyph, title, says, inner, cls)   an icon that says what it stands for in a popup on hover and keyboard focus
  *   said(cls, s)                   what a part says while what it names is read, or why it could not be
  */
+import { esc } from '../../sej/js/draw.js';
 
-/** @param {any} s */
-export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** A glyph of the app's sprite. @param {string} n @param {string} [cls] */
 export const icon = (n, cls = 'wb-i-xs') => `<svg class="wb-i${cls ? ` ${cls}` : ''}" aria-hidden="true" focusable="false"><use href="#i-${esc(n)}"/></svg>`;
 /** A value at a dotted path. @param {any} v @param {string} k */

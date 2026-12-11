@@ -8,10 +8,11 @@
  * blueprints are the circuit maintenance design's own drawing (its miniOf). Last, the engineering the platform runs on, an area a chip, each
  * opening one level deeper on its own canvas (js/areas.js). Words are surface.json `catalogue`, sizes look.json.
  */
-import { esc, cut, glyph } from '../../workbench/js/draw.js';
+import { cut, glyph } from '../../workbench/js/draw.js';
 import { picSvg } from './art.js';
 import { chipBox, miniOf } from '../../workbench/js/ontology.js';
-import { fill, live } from '../../workbench/js/model.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill, live } from '../../sej/js/model.js';
 import { areaFactsOf, areasOf } from './areas.js';
 import { activeOf, findingsOf, genOf, routeKey, short, stateOf, worstOf } from './model.js';
 import { consumerFacts } from './consumer.js';

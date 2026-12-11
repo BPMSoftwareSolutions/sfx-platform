@@ -14,9 +14,10 @@
  * a command: all of it is data. A command that calls a capability the catalogue declares behind it (the consumer's declarations) has it
  * authored here, expression first, by js/declare-draw.js, and drawn where it stands.
  */
-import { esc, cut, glyph } from '../../workbench/js/draw.js';
+import { cut, glyph } from '../../workbench/js/draw.js';
 import { chipBox } from '../../workbench/js/ontology.js';
-import { live } from '../../workbench/js/model.js';
+import { esc } from '../../sej/js/draw.js';
+import { live } from '../../sej/js/model.js';
 import { btn, icon, input } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { navigation } from '../../shell-data.js';

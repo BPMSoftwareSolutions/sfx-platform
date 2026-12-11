@@ -9,10 +9,12 @@
  * the panels its steps show and the sources it consulted, drawn by the capability experience's own engines with the kept run's figures
  * (js/panels.js). Pure: returns markup and edits.
  */
-import { esc, cut } from './draw.js';
-import { fill, findingsOf, itemOf, live, roleAt, roleOf } from './model.js';
+import { cut } from './draw.js';
+import { findingsOf, itemOf, roleAt, roleOf } from './model.js';
 import { btn, choices, foot, icon, input, partOf } from './lens.js';
 import { gathered, isPanel, panelOf, readOf, reusable, valueOf } from './panels.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill, live } from '../../sej/js/model.js';
 
 /** A name as the person says it: its first letter upper case, hyphens and underscores as spaces. @param {string} name */
 export const spoken = (name) => { const s = String(name ?? '').replace(/[-_]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };

@@ -15,10 +15,11 @@
  *   repoNode(o, ctx)           the first answer and its relations; ctx: { W, L, cm, turn, key, read(as, run), wait(run) }
  *   programsAt(ctx, R, n)      every program a revision of the reading pins, by ID, or null while any is read
  */
-import { esc, icon, fill, rel, p, kv, ul } from './parts.js';
+import { icon, fill, rel, p, kv, ul } from './parts.js';
 import { codeOf, sourceOf } from './syntax.js';
 import { programNode, liveAt, withProgram } from './program.js';
 import { groupSvg, revisionAt, pinsOf, runsOf, bindingsOf, triggerWords, short } from './group.js';
+import { esc } from '../../sej/js/draw.js';
 
 export const REPO_KINDS = new Set(['repo', 'entries', 'coverage', 'group', 'rule', 'checks']);
 

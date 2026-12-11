@@ -13,12 +13,13 @@
  * calendar's marks its answer grouped by day over the month shown. The head and filters are mounted before any answer; the summary, chart,
  * grid, suggestions and marks draw the answer, or its absence where the answer would stand. A count still being made is said to be pending.
  */
-import { esc, icon, btn, field, word, when, dur, toneOf, pill, chip } from '../ui.js';
+import { icon, btn, field, word, when, dur, toneOf, pill, chip } from '../ui.js';
 import { ROLLING, readOf } from '../runs.js';
 import { grainOf, answerOf, explorerRead, suggestionsOf, daysOf } from '../app.js';
 import { fromWall, wall, ticksOf, PER_DAY, PER_MS, iso7 } from '../time.js';
 import { partsOf, weeksOf, addDays, lengthOf } from '../when.js';
 import { absence } from './absence.js';
+import { esc } from '../../../sej/js/draw.js';
 
 /** A count as words: the number, or the database still counting. @param {any} D @param {any} n */
 const countOf = (D, n) => (typeof n === 'number' ? n.toLocaleString('en-US') : word(D, 'platform.counting'));

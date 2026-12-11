@@ -4,11 +4,10 @@
  * the change set those edits stage, the checks that find what to clean up, and the run the design simulates through a circuit. Pure functions of
  * the design's data: the pages and scripts/check.mjs run the same code. Nothing here names a capability; every kind, path, rule and word is data.
  */
+import { get, live, fill } from '../../sej/js/model.js';
 
 /** @param {any} v */
 export const clone = (v) => (v === undefined || v === null ? v : JSON.parse(JSON.stringify(v)));
-/** @param {any} o @param {string} p */
-export const get = (o, p) => (!p ? o : p.split('.').reduce((a, k) => (a == null ? a : a[k]), o));
 /** @param {any} o @param {string} p @param {any} v */
 export function put(o, p, v) {
   const ks = p.split('.'), last = /** @type {string} */ (ks.pop());
@@ -16,10 +15,6 @@ export function put(o, p, v) {
   for (const k of ks) a = a[k] ?? (a[k] = {});
   a[last] = v;
 }
-/** A part that is still there (a removed part stays drawn until the change set is submitted). @param {any} i */
-export const live = (i) => !!i && i._state !== 'removed';
-/** Fill `{name}` from values. @param {string} s @param {Record<string, any>} v */
-export const fill = (s, v) => String(s).replace(/\{([a-zA-Z][a-zA-Z0-9.]*)\}/g, (_, k) => String(get(v, k) ?? ''));
 /** Fill every string inside a value. @param {any} x @param {Record<string, any>} v @returns {any} */
 export const fillAll = (x, v) => (typeof x === 'string' ? fill(x, v) : Array.isArray(x) ? x.map((y) => fillAll(y, v)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, fillAll(y, v)])) : x);
 

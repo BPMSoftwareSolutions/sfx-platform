@@ -12,10 +12,11 @@
  * that absence, its command and why, never as an empty area; credentials and releases are drawn from their reads; and Declarations opens
  * Maintenance, one place away in the same shell, where the design framed its workbench in the page.
  */
-import { esc, cut, glyph } from '../../workbench/js/draw.js';
+import { cut, glyph } from '../../workbench/js/draw.js';
 import { picHtml } from './art.js';
 import { chipBox } from '../../workbench/js/ontology.js';
-import { fill as fillWords } from '../../workbench/js/model.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill as fillWords } from '../../sej/js/model.js';
 import { btn, choices, icon, input } from '../../workbench/js/lens.js';
 import { tile } from './lens.js';
 import { sha256 } from './sha256.js';

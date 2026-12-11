@@ -135,8 +135,10 @@ export function redraw(host,draw) {
   draw(next);
   patchChildren(host,next);
 }
+// A splitter's handle (sej/js/splitter.js) is the page's, not the drawing's: a redraw never removes, reuses or moves it.
+const isHandle=n=>n.nodeType===1 && n.classList.contains('split-handle');
 function patchChildren(a,b) {
-  const was=[...a.childNodes],now=[...b.childNodes];
+  const was=[...a.childNodes].filter(n=>!isHandle(n)),now=[...b.childNodes];
   now.forEach((y,i)=>{
     const x=was[i];
     if(!x) a.append(y);

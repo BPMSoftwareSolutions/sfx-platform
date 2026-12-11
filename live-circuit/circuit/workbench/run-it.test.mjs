@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { W } from './js/data.js';
 import { initial, step, view } from './js/app.js';
-import { live } from './js/model.js';
+import { live } from '../sej/js/model.js';
 import { loadEngine } from './js/panels.js';
 import { composed } from './js/experience.js';
 

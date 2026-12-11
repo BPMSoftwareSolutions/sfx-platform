@@ -1,14 +1,13 @@
 // @ts-check
 /**
- * The pieces every view draws with: escaping, a glyph from the app's sprite, a button that carries its command (data-t names it for a scene,
+ * The pieces every view draws with (text is made safe for markup with the engine's esc, sej/js/draw.js): a glyph from the app's sprite, a button that carries its command (data-t names it for a scene,
  * data-cmd says what a click does, the same for a person's click and a scene's), fields a scene can type into, an instant shown in the zone
  * chosen with UTC beside it on demand, an id shown short and copyable whole, and a word read from the page's words (data/surface.json).
  */
 import { iso7, span, wall } from './time.js';
 import { editOf, paintOf, valuesOf } from '../../agent/js/syntax.js';
+import { esc } from '../../sej/js/draw.js';
 
-/** @param {any} s */
-export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** @param {any} v */
 export const cmd = (v) => esc(JSON.stringify(v));
 /** A glyph. @param {string} name @param {string} [cls] */

@@ -5,10 +5,9 @@
  * and tones are the design's data. Returns a string, so the pages and scripts/check.mjs draw the same thing.
  */
 import { shortPort } from './layout.js';
-import { fill, live } from './model.js';
+import { fill, live } from '../../sej/js/model.js';
+import { esc } from '../../sej/js/draw.js';
 
-/** @param {any} s */
-export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Cut text to what fits a width at a size. @param {any} s @param {number} w @param {number} size */
 export const cut = (s, w, size) => { const t = String(s ?? ''); const n = Math.max(3, Math.floor(w / (size * 0.56))); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 /** A glyph from the app's sprite. @param {string} name @param {number} x @param {number} y @param {number} s @param {string} [cls] */

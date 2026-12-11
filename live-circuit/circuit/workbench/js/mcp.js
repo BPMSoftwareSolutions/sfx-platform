@@ -9,10 +9,12 @@
  * tools it reaches through the capability that calls them. Its parts are the estate's (kinds.json server, tool, entry; a role's `tools`), so
  * every repair and setting is an edit staged in the change set like any other. Words are surface.json `mcp`, sizes look.json `mcp`.
  */
-import { esc, cut, glyph } from './draw.js';
-import { estateFindingsOf, fill, findingsOf, itemOf, itemsOf, live } from './model.js';
+import { cut, glyph } from './draw.js';
+import { estateFindingsOf, findingsOf, itemOf, itemsOf } from './model.js';
 import { btn, choices, foot, icon, input, jsonIn, partOf } from './lens.js';
 import { chipBox, miniOf } from './ontology.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill, live } from '../../sej/js/model.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));

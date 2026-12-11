@@ -4,11 +4,11 @@
  * data-cmd), and the markup each state draws. Pure: the prototype renders it and animates what changed; the review page draws screens from
  * it; scripts/check.mjs replays every scene through it and holds each beat's target to what the state draws.
  */
-import { drawCircuit, esc, cut } from './draw.js';
+import { drawCircuit, cut } from './draw.js';
 import { drawEstate, estateRunOf } from './estate.js';
 import { layoutCircuit } from './layout.js';
 import { lightsOf } from './lights.js';
-import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
+import { apply, fillAll, findingsOf, flatten, itemOf, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
 import { btn, catalogueOf, changesOf, cleanupOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
@@ -382,3 +382,5 @@ function editorWrap(S, D) {
   return lensEditor(S2, D);
 }
 import { editorOf as lensEditor } from './lens.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill, live } from '../../sej/js/model.js';

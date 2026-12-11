@@ -9,7 +9,7 @@ import { gunzipSync } from 'node:zlib';
 import { W } from './js/data.js';
 import { initial, popupOf } from './js/app.js';
 import { drawEstate } from './js/estate.js';
-import { fill } from './js/model.js';
+import { fill } from '../sej/js/model.js';
 import { loadEngine } from './js/panels.js';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/workbench.json.gz', import.meta.url))).toString('utf8'));

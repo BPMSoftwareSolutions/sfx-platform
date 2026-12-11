@@ -5,7 +5,8 @@
  * not keep what was asked for yet (with the need that makes it); refused, with the code it answered and a way to read it again;
  * or an answer that departs from its contract, with its first departure. Never an empty pane, and never a guess.
  */
-import { esc, icon, btn, word } from '../ui.js';
+import { icon, btn, word } from '../ui.js';
+import { esc } from '../../../sej/js/draw.js';
 
 /** @param {any} D @param {{ state: string, id?: string, code?: string, first?: string, key?: string, need?: string }} a */
 export function absence(D, a) {

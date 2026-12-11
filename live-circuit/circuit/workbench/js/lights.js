@@ -6,7 +6,8 @@
  * at success, red at a declared failure, amber where no declared variant matches). The route is the order the dot visits parts in; the lights
  * at any moment are the route folded up to there. Pure: the pages animate the route, the checks read the end.
  */
-import { live, roleAt } from './model.js';
+import { roleAt } from './model.js';
+import { live } from '../../sej/js/model.js';
 
 /**
  * The dot's route through one circuit for one run.

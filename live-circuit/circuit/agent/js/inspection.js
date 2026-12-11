@@ -1,8 +1,9 @@
 // @ts-check
 // A run may report several observations. Only the one pinned by this line can supply its relations.
-import { esc, icon, p, rel, waiting } from './parts.js';
+import { icon, p, rel, waiting } from './parts.js';
 import { textOf } from './syntax.js';
 import { destination } from './links.js';
+import { esc } from '../../sej/js/draw.js';
 
 /** A recorded decision and its possible outcomes. @param {any} L @param {any} lane */
 function laneOf(L, lane) {

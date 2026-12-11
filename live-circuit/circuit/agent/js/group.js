@@ -14,7 +14,8 @@
  *   triggerWords(W, P, callers)    the way a program is entered, in words
  *   groupSvg(ctx, R, n, Ps, o)     the group at the repository's revision n; o.live: { program, example, lights, current, ended }; o.key: the line
  */
-import { esc, fill } from './parts.js';
+import { fill } from './parts.js';
+import { esc } from '../../sej/js/draw.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));

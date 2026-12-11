@@ -8,10 +8,11 @@
  * Google Cloud, the platform sfx-api runs on, is managed for scale on one canvas of its own (js/gcp-draw.js), a tab of its own.
  * SQL is its own view, one click from anywhere, laid out as SSMS is (js/sql.js). Pure: the page renders it, and the scene replays play every scene through it.
  */
-import { drawCircuit, esc } from '../../workbench/js/draw.js';
+import { drawCircuit } from '../../workbench/js/draw.js';
 import { layoutCircuit } from '../../workbench/js/layout.js';
 import { lightsOf } from '../../workbench/js/lights.js';
-import { fill, live } from '../../workbench/js/model.js';
+import { esc } from '../../sej/js/draw.js';
+import { fill, live } from '../../sej/js/model.js';
 import { btn, icon } from '../../workbench/js/lens.js';
 import { popupOf as enginePopupOf } from '../../workbench/js/app.js';
 import { drawCatalogue } from './canvas.js';

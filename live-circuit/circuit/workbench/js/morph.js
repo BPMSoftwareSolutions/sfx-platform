@@ -38,6 +38,9 @@ function patch(a, b) {
   if (ea instanceof HTMLInputElement && ea.checked !== /** @type {HTMLInputElement} */ (eb).checked) ea.checked = /** @type {HTMLInputElement} */ (eb).checked;
 }
 
+/** A splitter's handle (sej/js/splitter.js) is the page's, not the drawing's: a redraw never removes, reuses or moves it. @param {Node | null} c */
+const isHandle = (c) => c?.nodeType === 1 && /** @type {Element} */ (c).classList.contains('split-handle');
+
 /** Make a node's children another's, keeping every child that stays. @param {Node} from @param {Node} to */
 function patchChildren(from, to) {
   const oldKeys = uniqueKeys(from), newKeys = uniqueKeys(to);
@@ -45,9 +48,11 @@ function patchChildren(from, to) {
   const keyed = new Map();
   for (const c of from.childNodes) { const k = keyOf(c); if (k && oldKeys.has(k) && newKeys.has(k)) keyed.set(k, c); }
   let cur = from.firstChild;
+  const past = () => { while (isHandle(cur)) cur = /** @type {Node} */ (cur).nextSibling; };
   for (const n of [...to.childNodes]) {
+    past();
     // An old child the new drawing names nowhere goes at once, so the next can be matched in its place.
-    while (cur && keyOf(cur) && oldKeys.has(keyOf(cur)) && !newKeys.has(keyOf(cur))) { const gone = cur; cur = cur.nextSibling; from.removeChild(gone); }
+    while (cur && keyOf(cur) && oldKeys.has(keyOf(cur)) && !newKeys.has(keyOf(cur))) { const gone = cur; cur = cur.nextSibling; from.removeChild(gone); past(); }
     const k = keyOf(n);
     let match = /** @type {Node | null} */ (null);
     if (k && keyed.has(k)) { const m = /** @type {Node} */ (keyed.get(k)); if (m.nodeName === n.nodeName) match = m; keyed.delete(k); }
@@ -59,7 +64,7 @@ function patchChildren(from, to) {
       from.insertBefore(n, cur);
     }
   }
-  while (cur) { const gone = cur; cur = cur.nextSibling; from.removeChild(gone); }
+  while (cur) { const gone = cur; cur = cur.nextSibling; if (!isHandle(gone)) from.removeChild(gone); }
 }
 
 /** Draw markup into an element in place. @param {HTMLElement} target @param {string} html */
