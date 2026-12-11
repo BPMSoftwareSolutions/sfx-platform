@@ -1110,3 +1110,7 @@ All 294 tests of the coding agent, the API catalogue and Maintenance pass, with 
   - Properties, strings, literals and punctuation each had their own colour, with the light theme's values in light.
   - In Consumers, a fixture's JSON and its outcome were in the code font.
   - Nothing was sent but GETs.
+- **Web:** sidefx-web-staging at release `6d60f6d`, signed in with the same session, with the same steps in each
+  theme. The results matched the desktop's exactly: the same text, font, box (944×138) and overlay, with the dark and
+  light role colours. The frontend deploy (run 48685166797) succeeded. Nothing was sent but GETs, and the page raised
+  no error.
