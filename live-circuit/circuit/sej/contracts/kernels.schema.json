@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/kernels.json",
+  "title": "The runtime kernels a circuit draws, and each provider's profile",
+  "description": "The kernels the circuit engine draws under the providers that run in one (sej/data/kernels.json): one per language, with its word, the runtime the code ran in, the language's mark (an asset id of the page's own art catalogue) and the language whose entry fields sej/data/operators.json `languages` asks of a profile. And each provider's profile (by the capability's id), which designates its kernel: the entry fields that kernel reads, the code's digest, the host overlay that binds it (host-provider-authority.v1) and the example it ran on with the answer the code itself returned (the estate's provider profile, read from it). The layout wires every provider with a profile to the kernel it names; the run goes out to it and back.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "kernels",
+    "profiles"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/kernels.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "kernels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "language",
+          "runtime",
+          "art",
+          "glyph",
+          "tone"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 40
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 40,
+            "description": "A key of sej/data/operators.json `languages`."
+          },
+          "runtime": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "art": {
+            "type": "string",
+            "pattern": "^mark-[a-z0-9-]+$",
+            "description": "The language's mark: an asset id of the page's own art catalogue (the API catalogue's data/art.json)."
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "tone": {
+            "enum": [
+              "gold",
+              "blue",
+              "violet",
+              "magenta",
+              "green",
+              "red",
+              "amber",
+              "cyan",
+              "plain"
+            ]
+          }
+        }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kernel",
+          "source",
+          "file",
+          "runtime",
+          "entry",
+          "digest",
+          "host",
+          "example",
+          "given",
+          "answer"
+        ],
+        "properties": {
+          "kernel": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 40
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80,
+            "description": "The coding agent program whose code this is."
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "runtime": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "entry": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "host": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mechanicId",
+              "providerProfileId",
+              "providerProfileDigest",
+              "implementationRef"
+            ],
+            "properties": {
+              "mechanicId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "providerProfileId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "providerProfileDigest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "implementationRef": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "example": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "given": {
+            "type": "object"
+          },
+          "answer": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

@@ -528,7 +528,7 @@
     },
     "strip": {
       "$ref": "#/$defs/words",
-      "description": "The transformation strip’s words (sej/js/sej-strip.js reads the same keys): what one step did to the expressions of a circuit or declaration, shown under that step’s work, and the scope words that say whose circuit it is."
+      "description": "The transformation strip’s words (circuit maintenance’s js/sej-strip.js reads the same keys): what one step did to the expressions of a circuit or declaration, shown under that step’s work, and the scope words that say whose circuit it is."
     }
   }
 }

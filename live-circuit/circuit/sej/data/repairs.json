@@ -1,0 +1,141 @@
+{
+  "$schema": "contracts/repairs.schema.json",
+  "about": "How the repair agent repairs each finding where a spec and its SEJ disagree, and which repairs may be approved for many capabilities at once once proved.",
+  "recipes": [
+    {
+      "rule": "outcome-by-status",
+      "kind": "select-by-status",
+      "auto": true,
+      "does": "Writes the selection of {outcome} as the status its last call answers, the way the estate picks it."
+    },
+    {
+      "rule": "outcome-undecided",
+      "kind": [
+        "select-from-spec",
+        "select-by-status"
+      ],
+      "auto": true,
+      "does": "Writes the selection of {outcome} as its spec says decides it, or as the status its last call answers."
+    },
+    {
+      "rule": "outcome-unwritten",
+      "kind": "select-from-spec",
+      "auto": true,
+      "does": "Adds {outcome} to the SEJ, selected as its spec says."
+    },
+    {
+      "rule": "field-unread",
+      "kind": "add-input",
+      "auto": true,
+      "does": "Adds the input {field} the spec takes."
+    },
+    {
+      "rule": "provider-takes-unsent",
+      "kind": "send-field",
+      "auto": true,
+      "does": "Sends {fields} in the request of {step}, as the spec says."
+    },
+    {
+      "rule": "scenario-unproved",
+      "kind": "prove-scenario",
+      "auto": true,
+      "does": "Names the fixtures that end where the scenario {scenario} says."
+    },
+    {
+      "rule": "scenario-fixture-gone",
+      "kind": "prove-scenario",
+      "auto": true,
+      "does": "Names the fixtures the SEJ keeps that prove the scenario {scenario}."
+    },
+    {
+      "rule": "provider-unspecced",
+      "kind": "spec-provider",
+      "auto": false,
+      "does": "Scaffolds {provider}'s own spec from its SEJ; its story is its owner's to write."
+    },
+    {
+      "rule": "provider-spec-missing",
+      "kind": "spec-provider",
+      "auto": false,
+      "does": "Scaffolds the spec {spec} names from {provider}'s SEJ."
+    },
+    {
+      "rule": "outcome-unsaid",
+      "kind": "say",
+      "auto": false,
+      "does": "Drafts what {outcome} means from the data, for a person to approve."
+    },
+    {
+      "rule": "field-unsaid",
+      "kind": "say",
+      "auto": false,
+      "does": "Drafts what {field} is from the data, for a person to approve."
+    },
+    {
+      "rule": "provider-unsaid",
+      "kind": "say",
+      "auto": false,
+      "does": "Drafts what {step} asks {provider} for, for a person to approve."
+    },
+    {
+      "rule": "level-signal-gone",
+      "kind": "decide",
+      "auto": false,
+      "does": "Lays out the signals {level} could read instead; a person chooses."
+    },
+    {
+      "rule": "provider-uncalled",
+      "kind": "decide",
+      "auto": false,
+      "does": "Shows the spec's {step} and the SEJ side by side; a person chooses which is right."
+    },
+    {
+      "rule": "provider-takes-unknown",
+      "kind": "decide",
+      "auto": false,
+      "does": "Shows what {provider} takes beside what the spec says it's sent; a person aligns them."
+    },
+    {
+      "rule": "outcome-decided-elsewhere",
+      "kind": "decide",
+      "auto": false,
+      "does": "Shows what the spec says decides {outcome} beside its selection; a person chooses."
+    },
+    {
+      "rule": "scenario-ends-elsewhere",
+      "kind": "decide",
+      "auto": false,
+      "does": "Shows where {fixture} ends beside what {scenario} says; a person chooses which is right."
+    },
+    {
+      "rule": "classified-to-model",
+      "kind": "redact",
+      "auto": false,
+      "does": "Sends {field} ({class}) to {step} redacted as its schema says: an identifier as its digest, free text with its personal details masked. The model never reads the value."
+    },
+    {
+      "rule": "no-spec",
+      "kind": "decide",
+      "auto": false,
+      "does": "{cap} has no spec yet; the agent scaffolds one from its SEJ for its owner to finish."
+    }
+  ],
+  "held": {
+    "no-call": "Nothing in it calls a provider, so there's no status to select on.",
+    "undecided": "Its spec doesn't say what decides it, so a person writes the selection.",
+    "no-input": "A field it should send isn't one of its inputs.",
+    "no-field": "The spec doesn't declare that field.",
+    "no-fixture": "No fixture ends where the scenario says, so one has to be written.",
+    "no-source": "The provider's SEJ isn't kept here to scaffold from.",
+    "needs-story": "Its user story is its owner's to write.",
+    "needs-words": "Only a person can say what it means.",
+    "needs-decision": "Only a person can say which side is right.",
+    "no-recipe": "No recipe repairs this yet.",
+    "no-kind": "No repair of this kind exists yet."
+  },
+  "learned": [],
+  "stable": {
+    "proved": 10,
+    "agreeing": 2
+  }
+}

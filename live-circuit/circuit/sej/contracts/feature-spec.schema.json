@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/feature-spec.json",
+  "title": "A capability's canonical feature spec",
+  "description": "Where authoring a capability begins: the canonical feature the estate and the API keep for every capability, its providers included, as data. It holds the capability's purpose and user story, its input, event and outcomes, the providers it calls (each a capability with a spec of its own), its scenarios with the fixtures that prove them, and its service levels. Everything else is projected from it (sej/js/feature.js): the circuit's topology and the first SEJ (scaffoldOfFeature, then sej/js/from-sej.js scaffoldSej), the Gherkin feature file (gherkinOf), the professional document (documentOf) and the telemetry it emits (telemetryOf). A change to the SEJ brings the spec back in step (featureOfSource, applied after every SEJ edit), so the spec, the SEJ and the telemetry never drift. Modelled on sfx-api's canonical features (features/*.feature: @capability, @provider and @slo tags, the user story, rules and scenarios) and the estate's FEATURE and SCENARIO definitions (their capability, event, input-contract and outcome-contract tags). The owner, 2026-12-11: “In the estate database and the API, we have canonical feature specs that begin the whole capability authoring process where we can specifify the purpose, user story, input/event/outcome, providers, SLOs, SLIs, etc. This is essentially how the topology of the circuit is generated, and the initial SEJ is scaffolded. In fact, there is no drift.”",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "story",
+    "input",
+    "event",
+    "outcomes",
+    "providers",
+    "scenarios",
+    "levels"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 120,
+      "description": "The capability it specifies (its @capability tag); an estate port capability keeps its version suffix (generic-capability-invocation.v1)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The Feature line: what the capability does, as one sentence."
+    },
+    "status": {
+      "enum": [
+        "proposed-for-review",
+        "approved",
+        "built",
+        "proven"
+      ],
+      "description": "Where the spec stands (sfx-api's status tags)."
+    },
+    "story": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "as",
+        "want",
+        "soThat"
+      ],
+      "properties": {
+        "as": {
+          "type": "string",
+          "minLength": 1
+        },
+        "want": {
+          "type": "string",
+          "minLength": 1
+        },
+        "soThat": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "purpose": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Why it exists, in a paragraph under the story."
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "fields"
+      ],
+      "properties": {
+        "contract": {
+          "type": "string",
+          "description": "The input contract's id (the estate's input-contract tag)."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "object",
+                "description": "The input's JSON Schema. A field that holds personal or health data says so here: `x-classification` (public, internal, pii, phi), and how it is redacted before a model reads it, `x-redact` (digest, the default: an identifier sent as its sha256; mask: free text with `x-redact-classes` masked where they stand). A pii or phi value reaches no model, log or fixture unredacted (the finding classified-to-model).",
+                "properties": {
+                  "x-classification": {
+                    "enum": [
+                      "public",
+                      "internal",
+                      "pii",
+                      "phi"
+                    ]
+                  },
+                  "x-redact": {
+                    "enum": [
+                      "digest",
+                      "mask"
+                    ]
+                  },
+                  "x-redact-classes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "email",
+                        "phone",
+                        "name"
+                      ]
+                    }
+                  }
+                }
+              },
+              "says": {
+                "type": "string",
+                "description": "What the field is, in words."
+              },
+              "required": {
+                "const": false,
+                "description": "An input the capability may be given without (its Gherkin type cell reads \"string (optional)\"). Left out, the input is required."
+              }
+            }
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "responsibility"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "responsibility": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The When: what happens once it is asked."
+        }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "description": "The Then: each way it ends, with what it means.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "classification": {
+            "enum": [
+              "success",
+              "failure",
+              null
+            ]
+          },
+          "says": {
+            "type": "string"
+          },
+          "decidedBy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "path",
+              "is"
+            ],
+            "description": "What decides it, when the spec says: the step's answer at a path equal to a value. The scaffold writes its selection from it; with none, its selection is left for the author.",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "is": {}
+            }
+          }
+        }
+      }
+    },
+    "outcomeContract": {
+      "type": "string",
+      "description": "The outcome contract's id (the estate's outcome-contract tag)."
+    },
+    "providers": {
+      "type": "array",
+      "description": "The providers it calls, each a capability with a spec of its own (its @provider tags), with the step that calls it and the input fields it takes.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "step"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "step": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "description": "The step that calls it, by the name the estate keeps it under (a step may be named 0 or keepEvidence)."
+          },
+          "kind": {
+            "enum": [
+              "capability",
+              "model",
+              "statement",
+              "platform"
+            ]
+          },
+          "says": {
+            "type": "string",
+            "description": "What it is asked for."
+          },
+          "takes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The fields its request carries, from its own spec's input."
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The id of its own feature spec."
+          }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "description": "Its scenarios, Given, When and Then, each proved by the fixtures it names (the SEJ source's examples, by label).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "given",
+          "when",
+          "then"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string"
+          },
+          "given": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "when": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "then": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fixtures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The labels of the fixtures that prove it."
+          }
+        }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "description": "Its service levels (its @slo scenarios): each SLI, what it measures in the telemetry, its SLO target and the baseline it was set from.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sli",
+          "slo",
+          "measures"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "sli": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is measured, where and how."
+          },
+          "slo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The target the SLI must meet."
+          },
+          "baseline": {
+            "type": "string",
+            "description": "The measurement the target was set from, or that it is proposed."
+          },
+          "measures": {
+            "type": "string",
+            "pattern": "^(run|step:[a-z][a-z0-9.-]*|outcome:[A-Za-z][A-Za-z0-9_]*)$",
+            "description": "The signal its SLI reads: the whole run, one step's span or one outcome's count."
+          }
+        }
+      }
+    }
+  }
+}

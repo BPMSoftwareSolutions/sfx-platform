@@ -2475,6 +2475,19 @@
       "candidate": "As the candidate generation holds it",
       "contract": "The language every circuit is written in",
       "new": "A capability being written, as its expressions create it"
-    }
+    },
+    "spec": "The feature spec it changes, upstream",
+    "specNew": "The feature spec it begins from",
+    "specSame": "Its feature spec is unchanged: this step changes nothing the spec says.",
+    "telemetrySame": "Its telemetry is unchanged: every signal it emits stays as it was.",
+    "telemetry": "The telemetry it changes, downstream",
+    "signalAdded": "emits",
+    "signalRemoved": "no longer emits",
+    "levelBroken": "a service level reads a signal that's gone:",
+    "signalRebound": "now reads from {provider}, was {was}",
+    "provider": "The contracts of provider",
+    "example": "The fixture",
+    "named": "The named expression",
+    "continues": "Where it goes on after"
   }
 }

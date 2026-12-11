@@ -25,7 +25,7 @@ const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalo
 const sqlModules = ['sql','sql-text','sql-grid','sql-draw'];
 // The one SEJ engine (sej/), that creates every circuit the API catalogue draws from SEJ: its own files, exactly as its registry lists them, and its modules.
 const sejFiles = ['registry.json', ...sejRegistry.documents.map(d => d.file), ...sejRegistry.contracts];
-const sejModules = ['data','digest','from-sej','sej-strip','sej'];
+const sejModules = ['data','declaration','model','draw','schema','operators','sej','from-sej','feature','sej-strip','repair','dock','splitter'];
 // Its pictures, each the file data/art.json names (a logo's tile, an emblem or a crafted tile).
 const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.file);
 const artType = { png: 'image/png', svg: 'image/svg+xml' };
@@ -76,6 +76,7 @@ export const CIRCUIT_FILES = new Map([
   // The one SEJ engine, at one address for every page that creates a circuit from SEJ.
   ...sejModules.map(name => ['/circuit/sej/js/' + name + '.js', ['sej/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...sejFiles.map(file => ['/circuit/sej/' + file, ['sej/' + file, 'application/json; charset=utf-8']]),
+  ['/circuit/sej/sej.css', ['sej/sej.css', 'text/css; charset=utf-8']],
   // The coding agent (/circuit/agent): its page, its look and its own data.
   ['/circuit/agent', ['agent.html', 'text/html; charset=utf-8']],
   ['/circuit/agent.css', ['agent.css', 'text/css; charset=utf-8']],

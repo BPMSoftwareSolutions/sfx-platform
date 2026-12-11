@@ -1,0 +1,34 @@
+{
+  "$schema": "contracts/kernels.schema.json",
+  "about": "The runtime kernels a fixture run is resolved through, and each provider's profile, the kernel that resolves it. A kernel is one per conformant language (Node, C# on .NET and Python): its word, its runtime, its language's mark (an asset id of the page's own art catalogue) and the language whose entry fields its profile asks for. A profile designates the kernel that runs a provider's code: the language, its entry, the code's digest, the host overlay that binds it, and the example it ran on with the answer the code returned. A provider's profile is the estate's, read from it; none is kept here yet, so every call of a fixture run is invoked through the run's kernel's generic capability invocation.",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node",
+      "language": "node",
+      "runtime": "Node 20.19.0",
+      "art": "mark-nodejs",
+      "glyph": "braces",
+      "tone": "green"
+    },
+    {
+      "id": "csharp",
+      "word": ".NET",
+      "language": "csharp",
+      "runtime": ".NET 10.0.6",
+      "art": "mark-dotnet",
+      "glyph": "braces",
+      "tone": "violet"
+    },
+    {
+      "id": "python",
+      "word": "Python",
+      "language": "python",
+      "runtime": "Python 3.12.10",
+      "art": "mark-python",
+      "glyph": "braces",
+      "tone": "blue"
+    }
+  ],
+  "profiles": {}
+}

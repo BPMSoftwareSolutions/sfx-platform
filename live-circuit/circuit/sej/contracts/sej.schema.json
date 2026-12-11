@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/sej.json",
   "title": "How a capability is written as its expressions, as data",
-  "description": "data/sej.json: where an expression's step, call and value land on the circuit it creates (the ports and slots), where each kind of part keeps its expression and what a click on it reveals, how a pointer is said in words, what tells list items apart when two declarations are compared, and the blocks the transformation strip shows with what each line of the circuit it draws says. The engine (sej/js/from-sej.js, js/strip.js, js/app.js) reads it; nothing here is a word shown (those are data/surface.json panels).",
+  "description": "sej/data/sej.json: where an expression's step, call and value land on the circuit it creates (the ports and slots), where each kind of part keeps its expression and what a click on it reveals, how a pointer is said in words, what tells list items apart when two declarations are compared, and the blocks the transformation strip shows with what each line of the circuit it draws says. The engine (sej/js/from-sej.js, js/strip.js, js/app.js) reads it; nothing here is a word shown (those are data/surface.json panels).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,9 @@
     "holders",
     "reveals",
     "where",
-    "strip"
+    "strip",
+    "fixture",
+    "feature"
   ],
   "$defs": {
     "template": {
@@ -84,6 +86,11 @@
             "invoke": {
               "type": "string",
               "minLength": 1
+            },
+            "statement": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The provider that runs a statement step, its platform the statement's slot is on."
             }
           }
         },
@@ -273,6 +280,64 @@
         }
       }
     },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rules"
+      ],
+      "description": "Where a capability's feature spec and its SEJ disagree (sej/js/feature.js featureFindingsOf): each rule and its level, a block stopping Submit and a warning shown. Their words are data/surface.json panels.feature.rules.",
+      "properties": {
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "level"
+            ],
+            "properties": {
+              "level": {
+                "enum": [
+                  "block",
+                  "warn"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "glyphs"
+      ],
+      "description": "The fixture panel (sej/js/sej-strip.js fixtureHtmlOf): the glyph for each thing it draws, from the app's icon set, so a fixture run is drawn with icons as its guides and no glyph is a literal in code.",
+      "properties": {
+        "glyphs": {
+          "type": "object",
+          "required": [
+            "fixture",
+            "given",
+            "call",
+            "each",
+            "value",
+            "request",
+            "mocked",
+            "holds",
+            "breaks",
+            "outcome",
+            "unmocked"
+          ],
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]*$"
+          }
+        }
+      }
+    },
     "reveals": {
       "type": "object",
       "minProperties": 1,
@@ -341,7 +406,9 @@
           "items": {
             "enum": [
               "changes",
+              "spec",
               "drawn",
+              "telemetry",
               "answers"
             ]
           }

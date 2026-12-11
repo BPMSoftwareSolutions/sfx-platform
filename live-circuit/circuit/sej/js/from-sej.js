@@ -43,9 +43,9 @@ export function circuitOfSej(source) {
   const known = (/** @type {string[]} */ reads) => reads.filter((r) => names.has(r) || given.has(r));
   const steps = (source.steps ?? []).map((s) => ({
     name: s.name,
-    kind: s.provider ? 'invocation' : 'transformation',
+    kind: s.provider ? 'invocation' : s.statement ? 'statement' : 'transformation',
     provider: s.provider ?? null,
-    reads: known(readsOf(s.expression)),
+    reads: known([...readsOf(s.expression), ...readsOf(s.when ?? null)]),
   }));
   const wire = (/** @type {string} */ from, /** @type {string} */ to) => ({ from: given.has(from) ? 'given:' + from : 'operation:' + from, to });
   const wires = steps.flatMap((s) => s.reads.map((r) => wire(r, 'operation:' + s.name)));
@@ -73,14 +73,19 @@ export function circuitOfSej(source) {
  *                                of `step`: the invocation's provider is that capability, its port is that capability's given contract,
  *                                and the provider list holds it as a capability. → { doc, binding: { slot, platform, port, provider } }
  */
-import { canonical, sha256 } from './digest.js';
+import { canonical, sha256 } from './declaration.js';
+import { preview } from './sej.js';
+// The engine's declared operators (redact), so every preview and fixture run meets them.
+import './operators.js';
+import { validate } from './schema.js';
+import { scaffoldOfFeature, undecidedOf, featureOfSource } from './feature.js';
 
 /**
  * Where an expression's step, call and value land: the ports and slots, as data/sej.json derives holds them. Every caller hands the document's
  * (D.sej.derives); the one here is only what a caller that reads no data gets (a script or a test), and sej/sej.test.mjs holds it equal.
  */
 export const DERIVES = {
-  ports: { transform: 'sda-authority-transformation-port.v1', invoke: 'generic-capability-invocation.v1' },
+  ports: { transform: 'sda-authority-transformation-port.v1', invoke: 'generic-capability-invocation.v1', statement: 'sda-declared-read-graph-provider.v1' },
   slots: { request: '{cap}-{step}-request', call: '{cap}-{step}', value: '{cap}-{step}' },
   fromTemplate: [{ id: '{cap}-{step}-request-port', slot: 'request' }, { id: '{cap}-dispatch-port', slot: 'call' }, { id: '{cap}-{step}-port', slot: 'call' }],
   requestSuffix: '-request',
@@ -171,12 +176,21 @@ export function circuitDocOfSej(source, o = {}) {
         language: 'plain',
         binding: JSON.stringify(binding),
         request: requestName(s.name),
-        digest: digest(binding),
+        ...(s.each ? { each: { items: s.each, as: s.as ?? 'item', limit: s.limit } } : {}),
+        ...(s.role ? { role: s.role } : {}),
+        ...(s.when ? { when: s.when } : {}),
+        digest: digest(s.each || s.role || s.when ? { binding, each: s.each ?? null, as: s.as ?? null, limit: s.limit ?? null, role: s.role ?? null, ...(s.when ? { when: s.when } : {}) } : binding),
       });
       slots.push({ id: slotId(V.slots.call, { cap: id, step: s.name }), platform: INVOKE });
       for (const p of [...new Set([through, s.provider])])
         if (!providers.some((x) => x.id === p))
           providers.push({ id: p, name: p, role: p === V.invoke?.provider && V.invoke?.role ? V.invoke.role : 'capability', declared: true, fixture: false, via: null, emblem: null });
+    } else if (s.statement) {
+      // A statement the estate keeps, run by its provider: its binding is its opening, as estate circuits are read; its digest is over the whole text.
+      const text = s.statement.text, P = V.ports.statement ?? TRANSFORM;
+      operations.push({ name: s.name, kind: 'statement', slot: slotId(V.slots.value, { cap: id, step: s.name }), provider: P, calls: null, dispatch: false, language: s.statement.language, binding: text.length > 420 ? text.slice(0, 419) + '…' : text, digest: digest(text) });
+      slots.push({ id: slotId(V.slots.value, { cap: id, step: s.name }), platform: P });
+      if (!providers.some((x) => x.id === P)) providers.push({ id: P, name: P, role: 'statement', declared: true, fixture: false, via: null, emblem: null });
     } else {
       const compute = { expression: s.expression };
       operations.push({
@@ -216,6 +230,7 @@ export function circuitDocOfSej(source, o = {}) {
     slots,
     operations,
     then: { contract: id + '-result.v1', variants, named: [] },
+    ...bundleOf(source, id),
   };
   const definition = digest(body);
   return {
@@ -223,6 +238,33 @@ export function circuitDocOfSej(source, o = {}) {
     source: { file: o.file ?? 'written as its expressions', read: o.read ?? '2026-12-10T00:00:00.000Z', model: 0, definition, authority: { id: id + '.v1', version: 0, digest: definition } },
     ...body,
   };
+}
+
+/**
+ * What a source holds beyond its lane, in the kernels' own shape: its named transformations, and each outcome it continues into a later
+ * scenario as a selection transition, the transitions out of one outcome's group in one edge group. Nothing when it holds neither.
+ * @param {any} source @param {string} id
+ */
+function bundleOf(source, id) {
+  const named = (source.named ?? []).map((/** @type {any} */ t) => ({ id: t.id, expression: t.expression }));
+  const transitions = (source.continues ?? []).map((/** @type {any} */ c) => ({
+    transitionId: c.scenario + '-after-' + c.outcome.toLowerCase().replace(/_/g, '-'),
+    topologyKind: 'selection',
+    edgeGroupId: c.group ?? id + '-continues',
+    from: { scenarioId: id, outcomeId: id + '-outcome', contractId: id + '-result.v1' },
+    to: { scenarioId: c.scenario, inputId: c.scenario + '-request', contractId: c.scenario + '-request.v1' },
+    selectsVariant: c.outcome,
+    semanticProgress: 'preserving',
+  }));
+  const groups = [...new Set(transitions.map((/** @type {any} */ t) => t.edgeGroupId))].map((g) => ({
+    groupId: g,
+    kind: 'selection',
+    edgeIds: transitions.filter((/** @type {any} */ t) => t.edgeGroupId === g).map((/** @type {any} */ t) => 'edge:' + t.transitionId),
+    policy: (source.continues ?? []).find((/** @type {any} */ c) => (c.group ?? id + '-continues') === g)?.policy ?? 'first-match',
+    exhaustive: false,
+  }));
+  if (!named.length && !transitions.length) return {};
+  return { bundle: { ...(named.length ? { semanticTransformations: named } : {}), ...(transitions.length ? { transitions, edgeGroups: groups } : {}) } };
 }
 
 /** @param {any} doc @param {string} step @param {any} provider */
@@ -295,7 +337,7 @@ export function scaffoldSej(spec) {
  *
  *   applySejEdits(world, edits)   world: { [key]: source }; edits: an SEJ edit list → the next world
  */
-const KEY = { steps: 'name', outcomes: 'id', given: 'name' };
+const KEY = { steps: 'name', outcomes: 'id', given: 'name', named: 'id', continues: 'outcome', providers: 'id', examples: 'label' };
 /** @param {any} list @param {string} by @param {any} item */
 const upsert = (list, by, item) => {
   const i = list.findIndex((/** @type {any} */ x) => x[by] === item[by]);
@@ -316,7 +358,11 @@ export function applySejEdits(world, edits = []) {
   for (const e of edits) {
     const k = e.source;
     if (e.create) next[k] = structuredClone(e.create);
-    else if (e.scaffold) {
+    else if (e.feature && !next[k]) {
+      // A capability begins with its feature spec: its first SEJ is scaffolded from it, the outcomes the spec leaves undecided left open.
+      const { open, ...s } = scaffoldSej(scaffoldOfFeature(e.feature, { world: next }));
+      next[k] = { ...undecidedOf(e.feature, s).source, feature: structuredClone(e.feature) };
+    } else if (e.scaffold) {
       const { open, ...s } = scaffoldSej(e.scaffold);
       next[k] = s;
     } else if (e.drop) delete next[k];
@@ -326,6 +372,12 @@ export function applySejEdits(world, edits = []) {
       if (e.given) upsert((s.given ??= []), 'name', e.given);
       else if (e.step) upsert((s.steps ??= []), 'name', e.step);
       else if (e.outcome) upsert((s.outcomes ??= []), 'id', e.outcome);
+      else if (e.named) upsert((s.named ??= []), 'id', e.named);
+      else if (e.continues) upsert((s.continues ??= []), 'outcome', e.continues);
+      else if (e.provider) upsert((s.providers ??= []), 'id', e.provider);
+      else if (e.example) upsert((s.examples ??= []), 'label', e.example);
+      else if (e.answer) s.answer = structuredClone(e.answer);
+      else if (e.feature) s.feature = structuredClone(e.feature);
       else if (e.bind) {
         const st = (s.steps ?? []).find((/** @type {any} */ x) => x.name === e.bind.step);
         if (!st) throw Error('No step ' + e.bind.step + ' in ' + k);
@@ -333,6 +385,12 @@ export function applySejEdits(world, edits = []) {
       } else if (e.remove) {
         const { items, i } = byNames(s, e.remove);
         items.splice(i, 1);
+      } else if (e.change && e.change.startsWith('/feature/')) {
+        // The spec is one document: a pointer into it is a plain JSON pointer.
+        const path = e.change.split('/').slice(2).map((x) => x.replace(/~1/g, '/').replace(/~0/g, '~'));
+        let v = s.feature;
+        for (const part of path.slice(0, -1)) v = v[part];
+        v[/** @type {string} */ (path.at(-1))] = structuredClone(e.to);
       } else if (e.change) {
         const { items, i, rest } = byNames(s, e.change);
         if (!rest.length) items[i] = structuredClone(e.to);
@@ -343,6 +401,125 @@ export function applySejEdits(world, edits = []) {
         }
       } else throw Error('Unknown edit ' + JSON.stringify(e));
     }
+    // A change to the SEJ brings the spec it carries back in step: its inputs, providers, outcomes and the fixtures each scenario names.
+    if (next[k]?.feature) next[k].feature = featureOfSource(next[k].feature, next[k]);
   }
   return next;
+}
+
+/**
+ * A capability tested on one of its fixtures, virtually: the circuit runs on the fixture's inputs with every provider mocked by the answer
+ * the fixture gives for its call, so the data contracts are tested without calling anything. Each request a step composes is held to the
+ * contract of what its provider takes, and the run stops there when it breaks it: the provider is never called. Each mocked answer is held
+ * to the contract of what that provider answers. A call made for each item of a list composes one request per item (no more than its limit)
+ * and takes one mocked answer per call. Then the outcome its selections pick, against the one the fixture expects (or the step and side it
+ * expects to be caught at). The owner, 2026-12-11: "Fixtures are powerful because it enables virtualized testing of the data contracts,
+ * even for mocking external providers to ensure the circuit executes on the write contract and payloads."
+ *
+ *   fixtureRunOf(source, fixture, o)   o: { world?: { [key]: source } } (a provider that is a source on the screen takes its inputs and
+ *                                      answers its `answer`; any other provider's contracts are the source's `providers`)
+ *   → { label, given, steps: [{ name, kind: 'value'|'call', provider?, each?, contracts?: { request, answer }, value?, refused?,
+ *       calls?: [{ item?, request?, refused?, holds: [errors], mocked?: true, answer?, unmocked?: true, answerHolds?: [errors] }] }],
+ *       caught: { step, side: 'request'|'answer'|'refused'|'unmocked'|'limit', errors } | null, outcome, expect, holds }
+ */
+/** What a source on the screen takes, as a JSON Schema: an object of its inputs, each by its schema. @param {any} src */
+const takesOf = (src) => ({
+  type: 'object',
+  required: (src.given ?? []).filter((/** @type {any} */ f) => f.required !== false).map((/** @type {any} */ f) => f.name),
+  properties: Object.fromEntries((src.given ?? []).map((/** @type {any} */ f) => [f.name, f.schema ?? (['string', 'number', 'integer', 'boolean', 'array', 'object'].includes(f.type) ? { type: f.type } : {})])),
+});
+/**
+ * How a call is resolved through a kernel, as a real run resolves it: a provider whose profile names a kernel (data/kernels.json profiles) is
+ * resolved by that kernel, its entry and its code by digest, and only its answer is the fixture's; any other provider is a capability the run's
+ * own kernel invokes through the generic capability invocation. The run is the kernel's, so its integrity is the kernel's.
+ * @param {string} provider @param {{ kernels?: any[], profiles?: Record<string, any> }} k @param {string} run the run's own kernel
+ */
+const resolutionOf = (provider, k, run) => {
+  const p = k.profiles?.[provider];
+  return p ? { kernel: p.kernel, profile: p.host?.providerProfileId ?? null, entry: p.entry ?? null, digest: p.digest ?? null } : { kernel: run, through: 'generic-capability-invocation' };
+};
+/** @param {any} source @param {any} fixture @param {{ world?: Record<string, any>, kernels?: { kernels?: any[], profiles?: Record<string, any> }, kernel?: string }} [o] */
+export function fixtureRunOf(source, fixture, o = {}) {
+  // The run is resolved through a kernel (the one the capability's profile selects, o.kernel, else the first the host keeps), as a real run is.
+  const runKernel = o.kernel ?? o.kernels?.kernels?.[0]?.id ?? null;
+  const named = Object.fromEntries((source.named ?? []).map((/** @type {any} */ t) => [t.id, t]));
+  const contractsOf = (/** @type {string} */ p) => {
+    const own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === p);
+    if (own) return { request: own.request ?? null, answer: own.answer ?? null };
+    const src = o.world?.[p];
+    return src ? { request: takesOf(src), answer: src.answer ?? null } : { request: null, answer: null };
+  };
+  /** @type {Record<string, any>} */
+  const input = { ...(fixture.given ?? {}) };
+  // The run's carrier, as the estate passes it: the input at first, then what a carrier-passing call answers (a step's `carrier`).
+  /** @type {any} */
+  let carrier = structuredClone(fixture.given ?? {});
+  const carried = (/** @type {any} */ v, /** @type {string} */ path) => String(path ?? '').split('.').filter(Boolean).reduce((x, s) => x?.[s], v) ?? null;
+  const carry = (/** @type {any} */ v, /** @type {string} */ path, /** @type {any} */ answer) => {
+    const keys = String(path ?? '').split('.').filter(Boolean);
+    if (!keys.length) return structuredClone(answer);
+    const out = v && typeof v === 'object' && !Array.isArray(v) ? structuredClone(v) : {};
+    keys.reduce((o, k, i) => (i === keys.length - 1 ? (o[k] = structuredClone(answer)) : (o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {})), out);
+    return out;
+  };
+  /** @type {any[]} */
+  const steps = [];
+  /** @type {any} */
+  let caught = null;
+  for (const st of source.steps ?? []) {
+    // A statement can't run in the design: the fixture answers in its place, as it does for a call.
+    if (st.statement) {
+      const answer = fixture.answers?.[st.name];
+      steps.push({ name: st.name, kind: 'statement', language: st.statement.language, ...(answer === undefined ? { unmocked: true } : { mocked: true, answer }) });
+      if (answer === undefined) { caught = { step: st.name, side: 'unmocked', errors: [] }; break; }
+      input[st.name] = answer;
+      continue;
+    }
+    if (!st.provider) {
+      const r = preview(st.expression, { input }, named);
+      steps.push({ name: st.name, kind: 'value', ...('refused' in r ? { refused: r.refused } : { value: r.value }) });
+      if ('refused' in r) { caught = { step: st.name, side: 'refused', errors: [{ at: '', message: String(r.refused) }] }; break; }
+      input[st.name] = r.value;
+      continue;
+    }
+    // A call made only when its condition holds (`when`): when it doesn't, the provider is not called and the step answers nothing.
+    if (st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); input[st.name] = null; continue; }
+    const c = contractsOf(st.provider), mock = fixture.answers?.[st.name];
+    const call = (/** @type {any} */ scope, /** @type {any} */ answer, /** @type {any} */ item) => {
+      const r = st.expression ? preview(st.expression, scope, named) : st.carrier ? { value: carried(carrier, st.carrier.request) } : { value: null };
+      if ('refused' in r) return { ...(item !== undefined ? { item } : {}), refused: r.refused, holds: [] };
+      const holds = c.request ? validate(c.request, r.value) : [];
+      const one = { ...(item !== undefined ? { item } : {}), request: r.value, holds };
+      if (holds.length) return one;
+      if (answer === undefined) return { ...one, unmocked: true };
+      return { ...one, mocked: true, answer, answerHolds: c.answer ? validate(c.answer, answer) : [] };
+    };
+    /** @type {any[]} */
+    let calls = [];
+    if (st.each) {
+      const items = preview(st.each, { input }, named);
+      const list = Array.isArray(items.value) ? items.value : [];
+      if (list.length > st.limit) {
+        steps.push({ name: st.name, kind: 'call', provider: st.provider, each: true, limit: st.limit, contracts: c, calls: [] });
+        caught = { step: st.name, side: 'limit', errors: [{ at: '', message: list.length + ' > ' + st.limit }] };
+        break;
+      }
+      calls = list.map((item, i) => call({ input, [st.as ?? 'item']: item }, Array.isArray(mock) ? mock[i] : undefined, item));
+    } else calls = [call({ input }, mock, undefined)];
+    steps.push({ name: st.name, kind: 'call', provider: st.provider, ...(st.each ? { each: true, limit: st.limit } : {}), contracts: c, calls, ...(runKernel ? { resolution: resolutionOf(st.provider, o.kernels ?? {}, runKernel) } : {}) });
+    const bad = calls.find((x) => x.refused !== undefined || x.holds.length || x.unmocked || x.answerHolds?.length);
+    if (bad) {
+      const side = bad.refused !== undefined ? 'refused' : bad.holds.length ? 'request' : bad.unmocked ? 'unmocked' : 'answer';
+      caught = { step: st.name, side, errors: side === 'request' ? bad.holds : side === 'answer' ? bad.answerHolds : [{ at: '', message: String(bad.refused ?? '') }] };
+      break;
+    }
+    input[st.name] = st.each ? calls.map((x) => x.answer) : calls[0]?.answer;
+    if (st.carrier && !st.each) carrier = carry(carrier, st.carrier.result, calls[0]?.answer ?? null);
+  }
+  const outcome = caught ? null : ((source.outcomes ?? []).find((/** @type {any} */ x) => preview(x.when, { input }, named).value === true)?.id ?? null);
+  const expect = fixture.expect ?? null;
+  const holds = expect?.caught
+    ? !!caught && caught.step === expect.caught.step && (!expect.caught.side || caught.side === expect.caught.side)
+    : !caught && (expect && 'outcome' in expect ? outcome === expect.outcome : true);
+  return { label: fixture.label, given: fixture.given ?? {}, kernel: runKernel, steps, caught, outcome, expect, holds };
 }

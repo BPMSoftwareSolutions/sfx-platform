@@ -1,9 +1,11 @@
 // @ts-check
 /**
- * What the one SEJ engine takes a digest with and reads a selection by: SHA-256 over a text's UTF-8 bytes, JSON in canonical form, and what
- * selects an outcome as the expression it is. The part of the circuit maintenance design's js/declaration.js the engine reads, at the revision
- * the adoption commit names. Pure: the same in the browser and in Node, with no await.
+ * What the one SEJ engine takes a digest with and reads a step and a selection by: SHA-256 over a text's UTF-8 bytes, JSON in canonical form,
+ * a step's configuration as it is declared, and what selects an outcome as the expression it is. The part of the circuit maintenance design's
+ * js/declaration.js the engine and its dock read, at the revision the adoption commit names, and their one home in sfx-platform: anything
+ * else that needs them imports them from here. Pure: the same in the browser and in Node, with no await.
  */
+import { live } from './model.js';
 
 // ------------------------------------------------------------------ digests
 
@@ -53,6 +55,26 @@ export const canonical = (v) => (Array.isArray(v) ? `[${v.map(canonical).join(',
 
 const lit = (/** @type {any} */ value) => ({ op: 'literal', value });
 const at = (/** @type {string} */ from, /** @type {string} */ path) => ({ op: 'path', from, path });
+
+/** The role a composing step composes for, in its circuit. @param {any} E @param {string} cap @param {any} op */
+const roleFor = (E, cap, op) => (E.roles ?? []).find((/** @type {any} */ r) => r.capability === cap && live(r) && r.ops.includes(op.name)) ?? null;
+
+/**
+ * A step's configuration as it is declared: a composing step's expression (its target, and each field of the request it composes, from an input
+ * field, a fixed value or its role's own words), else the step's configuration as it holds it. A step read from the estate holds its opening only.
+ * @param {any} E @param {any} D @param {string} cap @param {any} op @returns {any}
+ */
+export function configurationOf(E, D, cap, op) {
+  if (op.compose) {
+    const role = roleFor(E, cap, op);
+    /** @param {any} v */
+    const value = (v) => ('input' in v ? at('input', v.input) : 'declared' in v ? { op: 'declared', digest: v.declared } : 'value' in v ? lit(v.value) : v.role === 'instructions' ? lit(role?.instructions ?? '') : v.role === 'id' ? lit(role?.id ?? '') : at('input', ''));
+    const t = op.compose.target;
+    return { expression: { op: 'object', fields: { executionTarget: lit(t), executionNamespace: lit(D.authoring.namespace), executionScenario: lit(t), inputType: lit('json'), dispatchRequest: { op: 'object', fields: Object.fromEntries(Object.entries(op.compose.fields ?? {}).map(([k, v]) => [k, value(v)])) } } } };
+  }
+  if (op.configuration) return op.configuration;
+  try { return JSON.parse(op.binding); } catch { return { statement: op.binding }; }
+}
 
 /** What selects an outcome, as an expression: one the author wrote, else the step's answer compared with the value. @param {any} w */
 export function selectsOf(w) {

@@ -10,7 +10,8 @@
   "derives": {
     "ports": {
       "transform": "sda-authority-transformation-port.v1",
-      "invoke": "generic-capability-invocation.v1"
+      "invoke": "generic-capability-invocation.v1",
+      "statement": "sda-declared-read-graph-provider.v1"
     },
     "slots": {
       "request": "{cap}-{step}-request",
@@ -174,7 +175,9 @@
   "strip": {
     "blocks": [
       "changes",
+      "spec",
       "drawn",
+      "telemetry",
       "answers"
     ],
     "drawn": [
@@ -273,6 +276,87 @@
     "provider-scraper",
     "provider-service",
     "kernels",
-    "agent"
-  ]
+    "agent",
+    "provider-model",
+    "source",
+    "repair"
+  ],
+  "feature": {
+    "rules": {
+      "no-spec": {
+        "level": "block"
+      },
+      "outcome-unwritten": {
+        "level": "block"
+      },
+      "outcome-by-status": {
+        "level": "warn"
+      },
+      "outcome-undecided": {
+        "level": "block"
+      },
+      "outcome-unsaid": {
+        "level": "warn"
+      },
+      "outcome-decided-elsewhere": {
+        "level": "warn"
+      },
+      "field-unread": {
+        "level": "block"
+      },
+      "field-unsaid": {
+        "level": "warn"
+      },
+      "provider-uncalled": {
+        "level": "block"
+      },
+      "provider-unsaid": {
+        "level": "warn"
+      },
+      "provider-unspecced": {
+        "level": "warn"
+      },
+      "provider-spec-missing": {
+        "level": "warn"
+      },
+      "classified-to-model": {
+        "level": "block"
+      },
+      "provider-takes-unsent": {
+        "level": "block"
+      },
+      "provider-takes-unknown": {
+        "level": "block"
+      },
+      "level-signal-gone": {
+        "level": "block"
+      },
+      "scenario-unproved": {
+        "level": "warn"
+      },
+      "scenario-fixture-gone": {
+        "level": "block"
+      },
+      "scenario-ends-elsewhere": {
+        "level": "block"
+      }
+    }
+  },
+  "fixture": {
+    "glyphs": {
+      "kernel": "cube",
+      "fixture": "fixture",
+      "given": "input-mark",
+      "call": "plug",
+      "each": "loop",
+      "value": "calc",
+      "request": "contract",
+      "mocked": "flask",
+      "holds": "check-circle",
+      "breaks": "refused",
+      "outcome": "target",
+      "unmocked": "question",
+      "statement": "database"
+    }
+  }
 }

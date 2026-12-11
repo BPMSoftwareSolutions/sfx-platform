@@ -7,7 +7,7 @@
  *   import { stripViewOf, stripHtmlOf } from '../../sej/js/sej-strip.js';
  *
  *   stripViewOf(before, after, o)   before: a declaration (the shape js/declaration.js declarationOf gives, or null when the capability is new),
- *       after: the declaration after the step; o: { D, cap, example? } where D holds the engine's data: `kernel.sej.operators` (data/kernel.json,
+ *       after: the declaration after the step; o: { D, cap, example? } where D holds the engine's data: `kernel.sej.operators` (sej/data/operators.json,
  *       the operators an expression may use) and `sej` (data/sej.json: identity, where), and example is { label, runs: [{ given, answers }] }
  *       the capability keeps, or null.
  *       → { cap, changes: [{ at, via, before, after, root, has: {before, after}, where: {word, id}|null }], roots: [{ at, runs: [{ given, before, after }] }],
@@ -19,10 +19,11 @@
  *       in colour (agent/js/syntax.js paintOf, with the page's profiles). → the strip's HTML for the capability: the blocks
  *       data/sej.json strip.blocks names, in that order.
  */
-import { selectsOf } from './digest.js';
+import { selectsOf } from './declaration.js';
 import { preview } from './sej.js';
 import { circuitDocOfSej } from './from-sej.js';
-import { fill } from '../../workbench/js/model.js';
+import { fill } from './model.js';
+import { gherkinOf, telemetryOf } from './feature.js';
 
 /** @param {any} s */
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -234,8 +235,13 @@ export function stripHtmlOf(item, o) {
   const drawn = d && (d.steps.length || d.providers.length || d.outcomes.length || d.inputs?.length || d.bindings?.length) ? `<div class="strip-drawn" data-t="strip-drawn"><small>${esc(W.drawn)}</small><ul>${D.sej.strip.drawn.map((/** @type {any} */ g) => (d[g.of] ?? []).map((/** @type {any} */ x) => `<li${g.t ? ` data-t="${g.t}"` : ''}>${line(g.line, x)}</li>`).join('')).join('')}</ul></div>` : '';
   // A source that left the screen whole (a command retired, a draft discarded) says so, whatever expressions it held.
   const gone = item.removed ? `<p class="ed-note" data-t="strip-gone">${esc(W.gone)}</p>` : '';
-  if (!item.changes.length) return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${gone || none}${drawn}</section>`;
-  const blocks = { changes: `<ul class="strip-list" data-t="strip-changes">${rows}</ul>`, drawn, answers };
+  // Upstream, the feature spec's lines the step took away and wrote; downstream, the telemetry signals it added or took away, and any
+  // service level left reading a signal that is gone. Gherkin in colour, the app's own profile.
+  const sp = item.spec, tm = item.telemetry;
+  const spec = sp ? `<div class="strip-spec" data-t="strip-spec"><small>${esc(sp.isNew ? W.specNew : W.spec)}</small><ul>${sp.removed.map((/** @type {string} */ l) => `<li class="spec-del"><code>${paint('gherkin', l.trim())}</code></li>`).join('')}${sp.added.map((/** @type {string} */ l) => `<li class="spec-add"><code>${paint('gherkin', l.trim())}</code></li>`).join('')}</ul></div>` : '';
+  const telemetry = tm ? `<div class="strip-tel" data-t="strip-telemetry"><small>${esc(W.telemetry)}</small><ul>${tm.added.map((/** @type {string} */ n) => `<li class="spec-add"><span>${esc(W.signalAdded)}</span> <code>${esc(n)}</code></li>`).join('')}${tm.removed.map((/** @type {string} */ n) => `<li class="spec-del"><span>${esc(W.signalRemoved)}</span> <code>${esc(n)}</code></li>`).join('')}${(tm.rebound ?? []).map((/** @type {any} */ r) => `<li class="spec-add"><code>${esc(r.name)}</code> <span>${esc(fill(W.signalRebound, { provider: r.provider, was: r.was }))}</span></li>`).join('')}${tm.broken.map((/** @type {string} */ n) => `<li class="spec-del"><span>${esc(W.levelBroken)}</span> <code>${esc(n)}</code></li>`).join('')}</ul></div>` : '';
+  if (!item.changes.length) return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${gone || none}${drawn}${spec}${telemetry}</section>`;
+  const blocks = { changes: `<ul class="strip-list" data-t="strip-changes">${rows}</ul>`, drawn, answers, spec, telemetry };
   return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${gone}${D.sej.strip.blocks.map((/** @type {string} */ k) => /** @type {any} */ (blocks)[k]).join('')}</section>`;
 }
 
@@ -279,6 +285,8 @@ export function workedOf(src, ex) {
   return { input };
 }
 
+/** The source's lists beside its steps and outcomes, each by the member that tells its items apart, and the strip's word for one. */
+const MEMBERS = [['providers', 'id', 'provider'], ['examples', 'label', 'example'], ['named', 'id', 'named'], ['continues', 'outcome', 'continues']];
 /** @param {any} b @param {any} a @param {{ D?: any }} [o] */
 export function stripOfSources(b, a, o = {}) {
   const s = a ?? b,
@@ -296,6 +304,16 @@ export function stripOfSources(b, a, o = {}) {
       before: b?.outcomes?.find((/** @type {any} */ x) => x.id === n)?.when,
       after: a?.outcomes?.find((/** @type {any} */ x) => x.id === n)?.when,
     })),
+    // The source's other members (contracts/sej-source): each provider's contracts, each fixture, each named expression, each continuation.
+    ...MEMBERS.flatMap(([m, by, word]) =>
+      [...new Set([...(b?.[m] ?? []), ...(a?.[m] ?? [])].map((/** @type {any} */ x) => x[by]))].map((n) => ({
+        root: '/' + m + '/' + String(n).replace(/~/g, '~0').replace(/\//g, '~1'),
+        where: { word, id: n },
+        data: m !== 'named',
+        before: b?.[m]?.find((/** @type {any} */ x) => x[by] === n),
+        after: a?.[m]?.find((/** @type {any} */ x) => x[by] === n),
+      })),
+    ),
   ];
   const changed = pairs.filter((p) => JSON.stringify(p.before) !== JSON.stringify(p.after));
   const changes = changed.flatMap((p) =>
@@ -309,7 +327,7 @@ export function stripOfSources(b, a, o = {}) {
       where: p.where,
     })),
   );
-  const roots = changed.map((p) => ({
+  const roots = changed.filter((p) => !p.data).map((p) => ({
     at: p.root,
     runs: examples.map((/** @type {any} */ ex) => ({
       given: ex.given ?? {},
@@ -338,10 +356,25 @@ export function stripOfSources(b, a, o = {}) {
         inputs: (a?.given ?? []).filter((/** @type {any} */ f) => !(b?.given ?? []).some((/** @type {any} */ g) => g.name === f.name)).map((/** @type {any} */ f) => f.name),
       }
     : null;
+  // What the step did upstream, to the feature spec the source carries (its Gherkin lines), and downstream, to the telemetry it emits.
+  const lines = (/** @type {any} */ x) => (x?.feature ? gherkinOf(x.feature).split('\n').filter(Boolean) : []);
+  const [l0, l1] = [lines(b), lines(a)];
+  const spec = JSON.stringify(b?.feature ?? null) === JSON.stringify(a?.feature ?? null) ? null : { removed: l0.filter((l) => !l1.includes(l)), added: l1.filter((l) => !l0.includes(l)), isNew: !b?.feature };
+  const sig = (/** @type {any} */ x) => (x?.feature ? telemetryOf(x.feature, x) : { signals: [], levels: [] });
+  const [t0, t1] = [sig(b), sig(a)];
+  const names = (/** @type {any} */ t) => t.signals.map((/** @type {any} */ x) => x.name + (x.labels ? '{' + Object.entries(x.labels).map(([k, v]) => k + '=' + v).join(',') + '}' : ''));
+  // A span whose step now calls another provider (a rebind) is the same signal, read from somewhere else.
+  const via = (/** @type {any} */ t) => new Map(t.signals.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => [x.name, x.provider]));
+  const [n0, n1] = [names(t0), names(t1)];
+  const [v0, v1] = [via(t0), via(t1)];
+  const rebound = [...v1].filter(([n, p]) => v0.has(n) && v0.get(n) !== p).map(([n, p]) => ({ name: n, provider: p, was: v0.get(n) }));
+  const telemetry = n0.join() === n1.join() && !rebound.length && JSON.stringify(t0.levels) === JSON.stringify(t1.levels) ? null : { added: n1.filter((n) => !n0.includes(n)), removed: n0.filter((n) => !n1.includes(n)), rebound, broken: t1.levels.filter((/** @type {any} */ l) => l.broken).map((/** @type {any} */ l) => l.id) };
   return {
     cap: s?.id ?? '',
     changes,
     roots,
+    spec,
+    telemetry,
     example: examples.length ? examples.map((/** @type {any} */ x) => x.label).join(' · ') : null,
     others,
     isNew: !b,
@@ -415,4 +448,77 @@ export function revealOfDoc(doc, part) {
   }
   const expression = op?.configuration?.expression ?? (binding && node(binding.expression) ? binding.expression : null);
   return { kind: 'operation', id, expression: expression ?? null, binding };
+}
+
+/**
+ * One fixture run drawn (js/from-sej.js fixtureRunOf): the fixture's inputs, then each step in order, a call with the request it composed
+ * held to what its provider takes, the mocked answer that stood in for the provider held to what it answers, a value with what it worked
+ * out, and the outcome the run ends at against the one expected. Where a contract breaks, the run stops there and says the provider is never
+ * called. Every value is in colour; every glyph is data/sej.json `fixture.glyphs`, every word `W` (data/surface.json panels.fixture).
+ *
+ *   fixtureHtmlOf(run, o)   o: { D (D.sej), W, paint: (language, text) => html, icon: (glyph) => html, kernels?: the kernels (data/kernels.json kernels), for their words } → html
+ */
+/** @param {any} run @param {{ D: any, W: any, paint: (language: string, text: string) => string, icon: (glyph: string) => string, kernels?: any[] }} o */
+export function fixtureHtmlOf(run, o) {
+  const { D, W, paint, icon } = o, G = D.sej.fixture.glyphs;
+  const fill = (/** @type {string} */ t, /** @type {Record<string, any>} */ v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+  const json = (/** @type {any} */ v) => `<code class="fx-json">${paint('json', JSON.stringify(v))}</code>`;
+  const verdict = (/** @type {any[]} */ errors, /** @type {boolean} */ has, /** @type {string} */ none) => (!has
+    ? `<span class="fx-check fx-none">${esc(none)}</span>`
+    : !errors.length ? `<span class="fx-check fx-ok">${icon(G.holds)}${esc(W.holds)}</span>`
+      : `<span class="fx-check fx-bad">${icon(G.breaks)}${esc(W.breaks)}: ${errors.slice(0, 3).map((e) => `<code>${esc(e.at || '/')}</code> ${esc(e.message)}`).join('; ')}</span>`);
+  const callOf = (/** @type {any} */ st, /** @type {any} */ c) => {
+    const p = { provider: st.provider };
+    const item = c.item !== undefined ? `<div class="fx-item"><small>${esc(W.item)}</small>${json(c.item)}</div>` : '';
+    if (c.refused !== undefined) return `<div class="fx-call">${item}<span class="fx-check fx-bad">${icon(G.breaks)}${esc(W.refused)} ${esc(c.refused)}</span></div>`;
+    const req = `<div class="fx-req"><small>${icon(G.request)}${esc(W.request)} · ${esc(fill(W.takes, p))}</small>${json(c.request)}${verdict(c.holds, !!st.contracts?.request, fill(W.noContract, p))}</div>`;
+    const ans = c.holds.length ? `<p class="fx-stop">${esc(fill(W.notCalled, p))}</p>`
+      : c.unmocked ? `<p class="fx-stop">${icon(G.unmocked)}${esc(W.unmocked)}</p>`
+        : `<div class="fx-ans"><small>${icon(G.mocked)}${esc(fill(W.mocked, p))} · ${esc(fill(W.answers, p))}</small>${json(c.answer)}${verdict(c.answerHolds ?? [], !!st.contracts?.answer, fill(W.noAnswer, p))}</div>`;
+    return `<div class="fx-call">${item}${req}${ans}</div>`;
+  };
+  const stepOf = (/** @type {any} */ st) => {
+    // The kernel that resolved the call: its profile, entry and code digest, and the fixture answering in place of the code.
+    const K = (/** @type {string} */ id) => (o.kernels ?? []).find((/** @type {any} */ k) => k.id === id)?.word ?? id;
+    const res = st.resolution ? `<p class="fx-kernel" data-kernel="${esc(st.resolution.kernel)}">${icon(G.kernel)}${esc(st.resolution.through ? fill(W.through, { kernel: K(st.resolution.kernel), via: st.resolution.through }) : fill(W.resolves, { kernel: K(st.resolution.kernel), entry: [st.resolution.entry?.module, st.resolution.entry?.export].filter(Boolean).join(' · ') || st.provider, digest: String(st.resolution.digest ?? '').slice(0, 15) }))}</p>` : '';
+    const head = `<div class="fx-head">${icon(st.kind === 'value' ? G.value : st.kind === 'statement' ? G.statement : st.each ? G.each : G.call)}<b>${esc(st.name)}</b>${st.provider ? `<span class="fx-to">${esc(st.provider)}</span>` : ''}${st.each ? `<span class="fx-tag">${esc(fill(W.each, { limit: st.limit }))}</span>` : ''}</div>`;
+    if (st.kind === 'statement') return `<li class="fx-step" data-step="${esc(st.name)}">${head}<p class="fx-stop">${icon(G.statement)}${esc(fill(W.statement, { language: st.language }))}</p>${st.unmocked ? `<p class="fx-stop">${icon(G.unmocked)}${esc(W.unmocked)}</p>` : `<div class="fx-ans"><small>${icon(G.mocked)}${esc(W.statementMocked)}</small>${json(st.answer)}</div>`}</li>`;
+    if (st.skipped) return `<li class="fx-step" data-step="${esc(st.name)}">${head}<p class="fx-skip">${icon(G.unmocked)}${esc(W.skipped)}</p></li>`;
+    if (st.kind === 'value') return `<li class="fx-step" data-step="${esc(st.name)}">${head}${st.refused !== undefined ? `<span class="fx-check fx-bad">${icon(G.breaks)}${esc(W.refused)} ${esc(st.refused)}</span>` : `<div class="fx-val"><small>${esc(W.value)}</small>${json(st.value)}</div>`}</li>`;
+    const limit = run.caught?.side === 'limit' && run.caught.step === st.name ? `<p class="fx-stop">${icon(G.breaks)}${esc(fill(W.limit, { limit: st.limit }))}</p>` : '';
+    return `<li class="fx-step" data-step="${esc(st.name)}">${head}${res}${st.calls.map((/** @type {any} */ c) => callOf(st, c)).join('')}${limit}</li>`;
+  };
+  const ex = run.expect;
+  const want = ex?.caught ? fill(W.caughtAt, { step: ex.caught.step }) : ex && 'outcome' in ex ? (ex.outcome ?? W.none) : null;
+  const got = run.caught ? fill(W.caughtAt, { step: run.caught.step }) : (run.outcome ?? W.none);
+  const end = `<p class="fx-end">${icon(G.outcome)}${esc(W.ends)} <b>${esc(got)}</b>${want !== null ? ` · ${esc(W.expected)} <b>${esc(want)}</b> <span class="fx-check ${run.holds ? 'fx-ok' : 'fx-bad'}">${icon(run.holds ? G.holds : G.breaks)}${esc(run.holds ? W.pass : W.fail)}</span>` : ''}</p>`;
+  const by = run.kernel ? `<p class="fx-kernel fx-run-kernel" data-kernel="${esc(run.kernel)}">${icon(G.kernel)}${esc(fill(W.kernel, { kernel: (o.kernels ?? []).find((/** @type {any} */ k) => k.id === run.kernel)?.word ?? run.kernel }))}</p>` : '';
+  return `<section class="fx-run" data-t="fixture" data-fixture="${esc(run.label)}" data-holds="${run.holds}"><h3>${icon(G.fixture)}${esc(W.of)} <b>${esc(run.label)}</b></h3>${by}<div class="fx-given"><small>${icon(G.given)}${esc(W.given)}</small>${json(run.given)}</div><ol class="fx-steps">${run.steps.map(stepOf).join('')}</ol>${end}</section>`;
+}
+
+/**
+ * A part's spec revealed beside its SEJ, linked: on the left the piece of the feature spec it comes from (js/feature.js specOfPart: its
+ * pointer, what it says, its Gherkin lines in colour, the scenarios and service levels that read it, a provider's own spec), on the right
+ * the SEJ it became (the design's own reveal, as html), and between them the link. The owner, 2026-12-11: “when I click on any component
+ * in the circuit, that component's specification should be revealed along with it's SEJ. There should be a clear linkage.”
+ *
+ *   linkedRevealHtmlOf(spec, sejHtml, o)   spec: specOfPart's answer (null: the source carries no spec); o: { D, W (panels.feature's
+ *                                          reveal words), paint, icon } → html
+ */
+/** @param {any} spec @param {string} sejHtml @param {{ D: any, W: any, paint: (language: string, text: string) => string, icon: (glyph: string) => string, cmd?: (id: string) => string }} o o.cmd: the command a design's own-spec button carries, when its pages act on data-cmd */
+export function linkedRevealHtmlOf(spec, sejHtml, o) {
+  const { D, W, paint, icon } = o, G = D.sej.fixture.glyphs;
+  if (!spec) return sejHtml;
+  // The spec's lines as Gherkin, its table rows drawn as a table (the head row, then the part's own row), so a row never wraps into noise.
+  const cellsOf = (/** @type {string} */ l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+  /** @type {string[][][]} */ const groups = [];
+  for (const l of spec.lines) { if (l.trim().startsWith('|')) { const last = groups.at(-1); if (Array.isArray(last?.[0])) last.push(cellsOf(l)); else groups.push([cellsOf(l)]); } else groups.push(/** @type {any} */ (l)); }
+  const block = (/** @type {any} */ g) => (typeof g === 'string' ? `<pre class="lk-gherkin">${paint('gherkin', g)}</pre>` : `<table class="lk-table"><thead><tr>${g[0].map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${g.slice(1).map((/** @type {string[]} */ r) => `<tr>${r.map((c) => `<td>${paint('gherkin', c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+  const lines = spec.lines.length ? groups.map(block).join('') : `<p class="ed-note">${esc(W.unsaid)}</p>`;
+  const says = spec.says ? `<p class="lk-says">${esc(spec.says)}</p>` : '';
+  const levels = spec.levels.length ? `<ul class="lk-list">${spec.levels.map((/** @type {any} */ l) => `<li>${icon(G.outcome)}<b>${esc(l.id)}</b> ${esc(l.sli)} · ${esc(l.slo)}</li>`).join('')}</ul>` : '';
+  const scenarios = spec.scenarios.length ? `<ul class="lk-list">${spec.scenarios.map((/** @type {string} */ s) => `<li>${icon(G.fixture)}${esc(s)}</li>`).join('')}</ul>` : '';
+  const own = spec.spec ? `<button type="button" class="lk-own" data-t="spec:${esc(spec.spec)}"${o.cmd ? ` data-cmd="${esc(o.cmd(spec.spec))}"` : ''}>${icon(G.given)}${esc(W.ownSpec)} <code>${esc(spec.spec)}</code></button>` : '';
+  const left = `<div class="lk-spec" data-t="reveal-spec" data-at="${esc(spec.at ?? '')}"><small>${icon(G.request)}${esc(W.from)} <code>${esc(spec.at ?? '')}</code></small>${says}${lines}${levels ? `<small>${esc(W.levels)}</small>${levels}` : ''}${scenarios ? `<small>${esc(W.scenarios)}</small>${scenarios}` : ''}${own}</div>`;
+  return `<section class="lk-reveal" data-t="reveal-linked" data-part="${esc(spec.part)}">${left}<div class="lk-arrow" aria-hidden="true">${icon('arrow-right')}<small>${esc(W.becomes)}</small></div><div class="lk-sej">${sejHtml}</div></section>`;
 }

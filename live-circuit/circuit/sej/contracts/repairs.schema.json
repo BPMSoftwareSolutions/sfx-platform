@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/repairs.json",
+  "title": "How the repair agent repairs each finding",
+  "description": "A recipe for each rule a finding can raise (sej/js/feature.js featureFindingsOf, and the circuit checks of data/checks.json): the kind of repair it makes (sej/js/repair.js), whether a proved repair of it may be approved for every capability at once, and what it says it did. The repairs are SEJ and spec edits, the same edits a person's screens make, so the agent repairs a circuit the way a person would, on the same screens, and the person watches it. The owner, 2026-12-11: “the agent can make repairs in a way that can look like RPA (robotic process automation) that the user can observe and approve (and auto-approve mass changes).”",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "recipes",
+    "held"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/repairs.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "kind",
+          "auto",
+          "does"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]*$",
+            "description": "The rule it repairs (sej/data/sej.json feature.rules, or a circuit check's id)."
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/kind"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/kind"
+                }
+              }
+            ],
+            "description": "The kind of repair (sej/js/repair.js KINDS), or kinds tried in order until one makes its edits."
+          },
+          "auto": {
+            "type": "boolean",
+            "description": "Whether a proved repair of this rule may be approved for every capability at once. A repair that needs a person's words or choice never is."
+          },
+          "does": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the repair does, in words, filled from the finding's values."
+          }
+        }
+      }
+    },
+    "held": {
+      "type": "object",
+      "description": "Why a repair waits for a person, by reason (sej/js/repair.js), in words.",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "learned": {
+      "type": "array",
+      "description": "Repairs a person approved, edited or settled, kept as examples: the next held repair of the same rule is drafted from them and cites them. The owner, 2026-12-11: “this process helps the agent in the app master the SEJ authoring and canonical feature spec process”.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "rule",
+          "vars",
+          "edits",
+          "by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "vars": {
+            "type": "object"
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "words": {
+            "type": "string"
+          },
+          "by": {
+            "enum": [
+              "person",
+              "auto"
+            ]
+          }
+        }
+      }
+    },
+    "stable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proved",
+        "agreeing"
+      ],
+      "properties": {
+        "proved": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "agreeing": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "When a pattern is stable enough to go on autopilot: so many of its repairs proved with none failing, or so many of the person's settlements of it agreeing. The owner, 2026-12-11: “The user should be able to put the agent on auto-pilot once a stable repair pattern is established.”"
+    }
+  },
+  "$defs": {
+    "kind": {
+      "enum": [
+        "select-by-status",
+        "select-from-spec",
+        "send-field",
+        "add-input",
+        "prove-scenario",
+        "spec-provider",
+        "redact",
+        "say",
+        "decide"
+      ]
+    }
+  }
+}

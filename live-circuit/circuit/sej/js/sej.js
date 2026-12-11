@@ -1,14 +1,14 @@
 // @ts-check
 /**
  * SEJ evaluated the way the kernels evaluate it, so the guided expression editor previews what a run would answer. A port of the kernels' own
- * evaluator (data/kernel.json `sej.evaluator`, scenario-driven-architecture's semantic-transformation-evaluator.mjs, named there by its digest):
+ * evaluator (sej/data/operators.json `sej.evaluator`, scenario-driven-architecture's semantic-transformation-evaluator.mjs, named there by its digest):
  * absence is one value (null), empty collections are false, equality and order hold only for primitives, integer arithmetic is exact in the safe
  * integer range, and a refusal is a result carrying its code. sej/sej.test.mjs runs every vector in sej/data/sej-vectors.json through
  * the kernels' evaluator and this one and requires the same answer, so the two cannot drift. A `call` evaluates a named transformation of the
  * source; `document-select` needs a program's documents, which only a trial run has, so here it refuses as the kernels do without one.
  * Pure: the same in the browser and in Node.
  */
-import { sha256 } from './digest.js';
+import { sha256 } from './declaration.js';
 
 /** A refusal: an error carrying the neutral code every kernel surfaces. @param {string} code @returns {never} */
 function refused(code) {

@@ -33,9 +33,11 @@
             "enum": [
               "sej",
               "operators",
+              "kernels",
+              "repairs",
               "vectors"
             ],
-            "description": "sej: how a circuit is drawn from SEJ, where each part holds its SEJ and the strip; operators: what the kernels evaluate; vectors: what the evaluator is held to."
+            "description": "sej: how a circuit is drawn from SEJ, where each part holds its SEJ, the strip, the fixture panel's glyphs and the spec rules' levels; operators: what the kernels evaluate; kernels: the runtime kernels a fixture run is resolved through and each provider's profile; repairs: a recipe per finding, the stability threshold, the learned examples and the held reasons; vectors: what the evaluator is held to."
           }
         }
       }
