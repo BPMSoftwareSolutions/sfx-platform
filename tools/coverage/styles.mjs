@@ -136,6 +136,9 @@ const SHELL = [
   { selector: /^#lc\s*>\s*\.ag-dock|^#lc:has\(>\s*\.ag-dock\)/, why: "the dock is the shell's panel" },
   // The capability experience design's dock drags by a handle of its own; the shell's panel `agent` has its own handle (shell.js).
   { selector: /^\.ag-dock\s*>\s*\[data-panel\]/, why: "the dock's handle is the shell's panel's" },
+  // The run analysis design sets its workspace beside the dock in a stage of its own (.ra-stage, with the dock's width); the dock is the shell's
+  // panel `agent` and its width the shell's --dock-w, so the page draws no such stage.
+  { selector: /^\.ra-stage\b/, why: "the stage that sets the dock beside the workspace: the dock is the shell's panel" },
   // The capability foundation design's Lifecycle draws a bar of its own over the catalogue: its trail and Agent. A page never draws a bar of
   // its own (AGENTS.md, one shell): the Lifecycle's trail is the page's crumbs and Agent the shell's dock.
   { selector: /^#lc \.bar\b/, why: "the bar is the one shell's and the trail the page's crumbs" },
@@ -166,10 +169,11 @@ const PLACED = [
  */
 const TOOLING = [
   { selector: /^\.player\b|^\.pl-|^\.ghost\b|\.is-cue\b|^body\.has-player\b/, why: "the design's scene player (js/player.js)" },
-  { selector: /^\.rv\b/, why: "the design's review page (js/review.js)" },
+  { selector: /^\.rv\b|^body\.review\b/, why: "the design's review page (js/review.js)" },
+  { selector: /^\.ra \.is-(press|hover)\b/, why: "the design's scene player (the press and the hover it marks as it plays)" },
   { selector: /^\.(cards?|how|parts|real)\b/, why: "the design's index of scenes (index.html)" },
 ];
-const TOOLING_WHOLE = /^@keyframes (ca-)?(cue|ripple)\b/;
+const TOOLING_WHOLE = /^@keyframes (ca-|ra-)?(cue|ripple)\b/;
 /**
  * A font face is the document's, and the document is the shell's (one shell, docs/app-parity): the shell serves no font file (no /fonts/ is
  * among the web's assets), so a face a design declares for its own document would only fail its request. The page's type falls back as the
