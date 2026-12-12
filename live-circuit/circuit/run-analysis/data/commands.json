@@ -457,6 +457,7 @@
         "id": "read-evidence-package",
         "as": "package",
         "route": "/workspace/evidence-packages/{digest}",
+        "answers": "contracts/evidence-package.schema.json",
         "need": "N-10"
       }
     ],

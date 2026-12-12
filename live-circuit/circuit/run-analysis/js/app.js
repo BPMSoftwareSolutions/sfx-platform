@@ -23,6 +23,7 @@ import { repairStep, authoredStep } from './dock.js';
 import { compareReadsOf } from './views/compare.js';
 import { analyzeReadsOf } from './views/analyze.js';
 import { newrunReadsOf, newrunStep, admittedStep, ranStep, guidedOf } from './views/newrun.js';
+import { saveStep, packageStep, packedStep, packingReadsOf, reopenStep, packageReadsOf, packageTabStep } from './investigation.js';
 import { claimReadsOf, claimStep, findingsOf, predicateOf } from './claims.js';
 
 /** The read every open tab needs to draw, and the tree's. Each { key, id, path }. @param {any} S @param {any} D */
@@ -32,6 +33,8 @@ export function readsOf(S, D) {
   const add = (/** @type {any} */ r) => { if (r && !out.some((x) => x.key === r.key)) out.push(r); };
   // The object tree: the identity database's objects, as Object Explorer reads them.
   add(inventoryRead(D));
+  // Package evidence: each cited run's rows, read for the package where no document has read them yet.
+  for (const r of packingReadsOf(S, D)) add(r);
   const t = activeOf(S);
   // Check a claim: the kept claim, or the claims to pick from; each proposition's run, its lease, waits and capture; its capability's runs
   // near it; the blocking view's lease and the capture's days; the claims grain grouped for Across claims.
@@ -41,6 +44,8 @@ export function readsOf(S, D) {
   // A comparison: each pinned run's reads, as a Run document makes them. Analyze: its population, every page, then the brushed windows' testimonies.
   if (t?.kind === 'compare') for (const r of compareReadsOf(S, D, t)) add(r);
   if (t?.kind === 'analyze') for (const r of analyzeReadsOf(S, D, t)) add(r);
+  // An evidence package: read back by its digest, and once its rows are checked, each read they came from, asked again.
+  if (t?.kind === 'package') for (const r of packageReadsOf(S, D, t)) add(r);
   // New run: the circuit catalogue, the source run's reads, the chosen capability's circuit, the models a binding names, a recovery's request.
   if (t?.kind === 'newrun') for (const r of newrunReadsOf(S, D, t)) add(r);
   if (t?.kind === 'explorer') {
@@ -259,6 +264,10 @@ export function step(S, c, D) {
   // What POST /runs answered for a New run submission, and what any other run the page admitted answered.
   if (c.admitted) return admittedStep(S, D, c.admitted);
   if (c.ran) return ranStep(S, c.ran);
+  // The investigation (js/investigation.js): saved as a version, packaged as evidence, each kept on the person's word; opened again fresh.
+  if (c.saveInvestigation) return saveStep(S, D);
+  if (c.package === true) return packageStep(S, D);
+  if (c.reopen) return reopenStep(S, D, c.reopen);
   if (!t) return S;
   const N = kindStep(S, t, c, D);
   return c.select ? { ...N, sel: c.select } : N;
@@ -268,6 +277,8 @@ export function step(S, c, D) {
 function answered(S, a, D) {
   let N = { ...S, answers: { ...S.answers, [a.key]: { state: a.state, value: a.value, code: a.code, first: a.first, ...(a.need ? { need: a.need } : {}) } } };
   if (a.key.startsWith('follow:')) N = arrived(N, a);
+  // A package being made is packed once every row it reads has answered.
+  if (N.packing) N = packedStep(N, D);
   return S.tabs.filter((/** @type {any} */ x) => x.exporting && !x.exporting.done).reduce((/** @type {any} */ s, /** @type {any} */ x) => exportAnswered(s, x, a, D), N);
 }
 
@@ -297,6 +308,7 @@ function kindStep(S, t, c, D) {
     case 'run': return runStep(S, t, c, D);
     case 'newrun': return newrunStep(S, D, t, c);
     case 'claim': return claimStep(S, D, t, c);
+    case 'package': return packageTabStep(S, D, t, c);
     default: return withTab(S, t.id, (x) => ({ ...x, ...(c.set ?? {}) }));
   }
 }
@@ -315,7 +327,7 @@ function layoutOf(L, c, D) {
 
 /** Open a tab, or bring forward the one already open on the same thing. @param {any} S @param {any} o @param {any} D */
 export function openTab(S, o, D) {
-  const same = S.tabs.find((/** @type {any} */ x) => (o.kind === 'run' && x.kind === 'run' && x.run === o.run) || (o.kind === 'session' && x.kind === 'session' && x.session === o.session) || (o.kind === 'object' && x.kind === 'object' && x.object === o.object));
+  const same = S.tabs.find((/** @type {any} */ x) => (o.kind === 'run' && x.kind === 'run' && x.run === o.run) || (o.kind === 'session' && x.kind === 'session' && x.session === o.session) || (o.kind === 'object' && x.kind === 'object' && x.object === o.object) || (o.kind === 'package' && x.kind === 'package' && x.package === o.package));
   if (same) return { ...S, active: same.id, palette: null, ...(o.sel ? { sel: o.sel } : {}) };
   const id = tabId(S);
   /** @type {any} */
@@ -342,7 +354,7 @@ export function openTab(S, o, D) {
   } else if (o.kind === 'object') {
     tab = { id, kind: 'object', object: o.object, view: 'columns' };
   } else if (o.kind === 'package') {
-    tab = { id, kind: 'package', package: o.package, row: null, verified: null, reproduced: null, reruns: {} };
+    tab = { id, kind: 'package', package: o.package, digest: o.digest ?? null, row: null, verified: null, again: null, reruns: {} };
   } else return S;
   return { ...S, tabs: [...S.tabs, tab], active: id, palette: null, ...(o.sel ? { sel: o.sel } : {}) };
 }

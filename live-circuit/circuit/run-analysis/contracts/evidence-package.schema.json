@@ -1,0 +1,12 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Proposed read-evidence-package answer (N-10): one evidence package as keep-evidence-package kept it, read back by its digest. `body` is the package's own text, exactly as it was kept, so its digest is checked over its own bytes when it is opened: the investigation's name, when it was packed, the database, every cited row with its source, key and the read it came from (or the finding that cites it), every query with what it returned, the findings and the stretches capture missed.",
+ "type": "object", "required": ["contractId", "n", "at", "digest", "body"],
+ "properties": {
+  "contractId": { "const": "evidence-package.v1" },
+  "n": { "type": "integer", "minimum": 1 },
+  "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$" },
+  "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+  "body": { "type": "string", "minLength": 2 }
+ }
+}

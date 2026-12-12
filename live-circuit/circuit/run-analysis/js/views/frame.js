@@ -17,13 +17,14 @@ import { compareView } from './compare.js';
 import { analyzeView } from './analyze.js';
 import { newrunView } from './newrun.js';
 import { claimView } from './claim.js';
+import { packageView } from './package.js';
 import { treeOf } from './tree.js';
 import { inspectorOf } from './inspector.js';
 import { absence } from './absence.js';
 import { esc } from '../../../sej/js/draw.js';
 
 /** @type {Record<string, Function>} */
-const VIEWS = { explorer: explorerView, run: runView, claim: claimView, compare: compareView, analyze: analyzeView, newrun: newrunView };
+const VIEWS = { explorer: explorerView, run: runView, claim: claimView, compare: compareView, analyze: analyzeView, newrun: newrunView, package: packageView };
 
 /** @type {Record<string, string>} */
 export const GLYPH = { explorer: 'history', run: 'route', sql: 'database', claim: 'explanation', compare: 'comparison', analyze: 'trend', newrun: 'play', session: 'chat', object: 'blocks', package: 'receipt' };
@@ -126,7 +127,7 @@ function status(S, D, t, V) {
 /** What a toast says after an action. @param {any} S @param {any} D */
 function toast(S, D) {
   const x = S.toast;
-  const text = x.kind === 'export' ? word(D, 'platform.exported', { rows: x.rows, matched: x.matched ?? '', format: x.format }) : x.kind === 'export-failed' ? word(D, 'platform.exportFailed', { command: x.command, code: x.code }) : x.kind === 'copied' ? word(D, 'toast.copied', { text: String(x.text).length > 48 ? `${String(x.text).slice(0, 48)}…` : x.text }) : '';
+  const text = x.kind === 'export' ? word(D, 'platform.exported', { rows: x.rows, matched: x.matched ?? '', format: x.format }) : x.kind === 'export-failed' ? word(D, 'platform.exportFailed', { command: x.command, code: x.code }) : x.kind === 'copied' ? word(D, 'toast.copied', { text: String(x.text).length > 48 ? `${String(x.text).slice(0, 48)}…` : x.text }) : x.kind === 'saved' ? word(D, 'toast.saved', { n: x.n, digest: String(x.digest).slice(0, 27) }) : x.kind === 'package' ? word(D, 'toast.package', { n: x.n, rows: x.rows, digest: String(x.digest).slice(0, 27) }) : '';
   const ok = x.kind !== 'export-failed' && (x.kind !== 'export' || x.rows === x.matched);
   return `<div class="toast tone-${ok ? 'green' : 'red'}" role="status" data-t="toast">${icon(ok ? 'check-circle' : 'alert')}<span>${esc(text)}</span></div>`;
 }

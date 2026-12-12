@@ -23,8 +23,26 @@ import { initial, read, listed, linked, lost, apply, step, render, observe, keyC
 import assert from 'node:assert/strict';
 
 export const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
-// The design's estate stands in for the person's in a replay only: the repair dock reads its programs across the estate (js/repairs.js W.estate).
-export const WX = { ...W, cm: engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf, glyph, cut, J }), estate: evidence.programs };
+/** Every act of every kept scene, open and closed. */
+const acts = Object.values(evidence.scenes).flatMap((/** @type {any} */ sc) => [...sc.beats, ...sc.closed.beats].flatMap((/** @type {any} */ b) => b.do));
+/** Each once, by its key, in the order the scenes first offer it. @param {any[]} xs @param {(x: any) => string} key */
+const once = (xs, key) => [...new Map(xs.map((x) => [key(x), x])).values()];
+/** A kept file as the composer attaches it. @param {any} f */
+const fileOf = (f) => ({ name: f.name, digest: f.digest, size: f.bytes, type: null });
+/** The design's own files the composer's menu offers, each by its name. */
+const files = once(acts.flatMap((x) => [x.attach, x.example?.attach]).filter(Boolean), (f) => f.digest).map((f) => ({ id: f.name, ...fileOf(f) }));
+/** The design's own examples, the first the one its empty composer offers. */
+const examples = once(acts.map((x) => x.example).filter(Boolean), (e) => `${e.text}\n${e.attach?.digest ?? ''}`).map((e, i) => ({ id: String(i + 1), text: e.text, attach: e.attach ? fileOf(e.attach) : null }));
+/** The example a kept act types, and the file a kept act attaches. @param {any} e */
+const exampleOf = (e) => examples.find((x) => x.text === e.text && (x.attach?.digest ?? null) === (e.attach?.digest ?? null));
+/** @param {any} f */
+const keptFileOf = (f) => files.find((x) => x.digest === f.digest);
+// The design's estate, files and examples stand in for the person's in a replay only: the repair dock reads its programs across the estate
+// (js/repairs.js W.estate), and the composer's menu and its empty hint offer its files and examples (js/app.js W.files, W.examples). The live
+// page is handed none of them.
+export const WX = { ...W, cm: engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf, glyph, cut, J }), estate: evidence.programs, files, examples };
+/** The agent's place in the shell, whose list opens a new conversation (navigation.json list.fresh). */
+const PLACE = navigation.places.find((/** @type {any} */ p) => p.list);
 /** Each output a run answers in the evidence, with the contract it is held to. */
 export const OUTPUTS = /** @type {Record<string, { docs: Record<string, any>, contract: string }>} */ ({
   program: { docs: evidence.programs, contract: 'contracts/program.schema.json' },
@@ -61,6 +79,14 @@ function listActions(L) {
   if (N) out.push({ t: N.t, field: N.form }, { t: N.cancel.t, do: N.cancel.do }, { t: N.create.t, do: N.create.do, disabled: !N.create.ready });
   return out;
 }
+/**
+ * Every link the shell's list draws (shell.js listSlots), with its target and the address it opens: each conversation (thread:<id>) and each
+ * project's page (its group's target), at the place's address with the list's key. @param {any} L
+ */
+const listLinks = (L) => [
+  ...[...L.items, ...L.groups.items.flatMap((/** @type {any} */ g) => g.items)].map((/** @type {any} */ r) => ({ t: `thread:${r.id}`, href: `${PLACE.address}?${new URLSearchParams({ [PLACE.list.key]: r.id })}` })),
+  ...L.groups.items.map((/** @type {any} */ g) => ({ t: g.t, href: `${PLACE.address}?${new URLSearchParams({ [PLACE.list.groups.key]: g.id })}` })),
+];
 /** How many of the list's conversations it marks as working. @param {any} L */
 const workingIn = (L) => [...L.items, ...L.groups.items.flatMap((/** @type {any} */ g) => g.items)].filter((/** @type {any} */ r) => r.working).length;
 

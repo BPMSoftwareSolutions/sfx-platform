@@ -198,7 +198,10 @@
     "package": "Package evidence",
     "version": "Version {n}",
     "packageN": "Package {n}",
-    "cohort": "Cohort"
+    "cohort": "Cohort",
+    "keeping": "Keeping…",
+    "kept": "Kept as run {run}",
+    "notKept": "Not kept: {code}"
   },
   "tree": {
     "aria": "Objects",
@@ -1506,7 +1509,13 @@
       "same": "Same"
     },
     "statusRows": "Cited rows {n} · queries {q}",
-    "nowIs": "In the database now"
+    "nowIs": "In the database now",
+    "checking": "Reading again…",
+    "noRead": "Not read again",
+    "noReadTitle": "A line of inquiry read this row; no read serves it again by its key.",
+    "unread": "{n} cited rows were read by a line of inquiry, which no read serves again by key, so they are not checked.",
+    "rerunning": "Running again…",
+    "rerunFailed": "Not run again: {code}"
   },
   "inspector": {
     "aria": "Evidence inspector",
