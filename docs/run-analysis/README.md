@@ -18,7 +18,7 @@ What the backend must add is [the request](../request-run-analysis-backends-2026
 | --- | --- | --- |
 | 1 | The governing documents: the product contract's rows *One shell* and *Run analysis*, `AGENTS.md`, the skill, the SQL section of `docs/maintenance/README.md`, the request and this record | Done, 2026-12-10; revised 2026-12-11 |
 | 2 | The place and the page's data: the place in the shell, the page mounted with its layout, contracts and data; SQL's modules moved to `live-circuit/circuit/sql/`; `scenes.json.gz` made from the design. Tests 1, 4 and 5 | Done, 2026-12-10 |
-| 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock and the panels. Tests 2, 3, 7 and 9 | In progress: Run, Compare, Analyze, New run and the dock; test 2 passes for `invisible` and `regression` |
+| 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock and the panels. Tests 2, 3, 7 and 9 | In progress: Run, Compare, Analyze, New run and the dock; test 2 passes for `invisible`, `regression` and `recover` |
 | 4 | The needs, each made in order and its scene checked live | In progress: `read-run-grain` served (generation 45) |
 | 5 | The links: *Analyze* from Explorer, *Watch live in Explorer*, the coding agent's claim lines with `back` | |
 | 6 | The owner's local proof, then one push on the owner's word | |
@@ -177,13 +177,17 @@ The scenes now count 114 steps.
   holds. It draws the records as they arrive, and drops and counts any it already holds. *Drop the connection* lets the
   stream go, and *Reconnect* reads it again from the last cursor. *Freeze here* draws the run as it stood while records
   keep arriving. The stream's pacing is `look.json` `follow`.
-- **The kept evidence** answers New run as the design's admission answered. Each submission is kept by its key. A run's
+- **The kept evidence**, remade: 7 scenes, 119 beats and 100 answers, 217,294 bytes gzipped. It answers the circuit
+  catalogue, the `models` grain and New run as the design's admission answered. Each submission is kept by its key. A run's
   stream is kept with the act it arrived at, and the replay folds it no sooner. Find-run-request is answered with the
   design's request row.
-- **Test 2.** `invisible` and `regression` pass whole: the regression's New run binds `operation.3` to `deepseek-flash`, the
-  strip draws the edit, its fixture run holds through the Node kernel, and its submission is compared with the other two.
-  New run's part of `recover` passes. `blocker`, `agent`, `ssms` and `portable` wait on Check a claim, SQL Studio with the
-  agent, the Agent session and the Evidence package.
+- **Test 2.** `invisible`, `regression` and `recover` pass whole.
+  - The regression's New run binds `operation.3` to `deepseek-flash`. The strip draws the edit, its fixture run holds through
+    the Node kernel, and its submission is compared with the other two.
+  - The recover scene's submission loses its response and is found by its correlation. Its run is followed through a
+    dropped connection, and its nested execution opens once its records arrive.
+  - `blocker`, `agent`, `ssms` and `portable` wait on Check a claim, SQL Studio with the agent, the Agent session and
+    the Evidence package. `node --test run-analysis/`: 47 pass, 8 fail, all of them those four scenes.
 
 **Departures from the design, recorded:**
 
