@@ -18,7 +18,7 @@ What the backend must add is [the request](../request-run-analysis-backends-2026
 | --- | --- | --- |
 | 1 | The governing documents: the product contract's rows *One shell* and *Run analysis*, `AGENTS.md`, the skill, the SQL section of `docs/maintenance/README.md`, the request and this record | Done, 2026-12-10; revised 2026-12-11 |
 | 2 | The place and the page's data: the place in the shell, the page mounted with its layout, contracts and data; SQL's modules moved to `live-circuit/circuit/sql/`; `scenes.json.gz` made from the design. Tests 1, 4 and 5 | Done, 2026-12-10 |
-| 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock and the panels. Tests 2, 3, 7 and 9 | |
+| 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock and the panels. Tests 2, 3, 7 and 9 | In progress: the Run document, test 2 (the `invisible` scene) |
 | 4 | The needs, each made in order and its scene checked live | In progress: `read-run-grain` served (generation 45) |
 | 5 | The links: *Analyze* from Explorer, *Watch live in Explorer*, the coding agent's claim lines with `back` | |
 | 6 | The owner's local proof, then one push on the owner's word | |
@@ -131,6 +131,40 @@ The scenes now count 114 steps.
   grouped by day for the month shown. The page lists and counts nothing itself.
 - A suggestions read goes `look.json` `explorer.suggest.wait` after the last key, outside the two-reads-at-a-time pace, one
   at a time: the next abandons it, and its answer is dropped.
+
+## Step 3, as it stands on 2026-12-12
+
+**In the working tree:**
+
+- **The kept evidence, remade at `72ec4e04`.** `docs/run-analysis/design/scenes.json.gz` replays the design's revised
+  scenes: 7 scenes, 119 beats and 54 answers, 108,577 bytes gzipped. A run is answered as the console's reads answer it
+  (`/workspace/runs/{id}`, its events and its graphs), and a circuit as Maintenance's circuit read does, with the design's
+  feature spec in the contract's `feature` member. A claim is answered as `read-run-claim` does (`run-claim.v1`). Each
+  refusal the design keeps is kept, and each beat keeps who acted (`by`) and what it did to the SEJ (`sej`).
+- **The Run document.** `js/inspect.js` is the platform's run model. It reads the run, its events and graphs as the console
+  does, and its executions come from the console's timeline (`experience-timeline.js`). Each operation's state is its
+  testimony; an execution that returned with no testimony for it reads *Skipped*, or *Unknown* where cursors are missing.
+  `js/views/run.js` draws its head, the six milestones each with the read and key it came from, the timeline and
+  transport, and the six views. The circuit is Maintenance's: its layout, drawing, lights and camera. The side panel holds
+  the shared engine's spec findings. The panel beneath a clicked part holds what the declaration obliges, the part's spec
+  beside its SEJ (`linkedRevealHtmlOf`), what was observed, its testimony and the page of events it came from.
+- **Test 2.** `run-analysis/scenes.test.mjs` replays each kept scene through the page's own steps and folds each read
+  from its kept answer: a read with none is a finding. The `invisible` scene passes whole. Its Run document opens on its
+  run, and a click on `operation:read` and on `slot:sql-database-reader-read` reveals the SEJ beside the spec. The other
+  six stay red until their documents are built.
+
+**Departures from the design, recorded:**
+
+- **A chunk's stored digest is drawn as not read.** The design reads `evidence.run_trace_chunk` and compares each chunk's
+  kept digest with the one recomputed. No published read serves a chunk or its digest. The `events` grain decodes the
+  chunks and keeps neither. So the page shows events by the pages they were read in, 40 to a page, recomputes each page's
+  digest, and draws the stored digest as *—*, with words saying no read serves it.
+- **A capability's spec is the circuit read's `feature`.** No published read on staging serves a feature spec beside its
+  circuit. The page takes the spec from the circuit contract's `feature` member, as Maintenance does. Where a circuit
+  carries none, the side panel says so in Maintenance's words and draws no findings.
+- **The head and the state are the `runs` grain's row.** The run's capability version, on whose behalf, origin, attempt
+  and state are its `runs` row from `read-run-grain`. The run read supplies only what that row lacks.
+- **The reveal paints Gherkin.** The page's look loads the `gherkin` language profile beside `json`.
 
 ## Step 4, as it stands on 2026-12-10
 
