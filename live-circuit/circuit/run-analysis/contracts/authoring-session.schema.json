@@ -1,0 +1,59 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Proposed read-authoring-session answer (N-11): one authoring session as the identity database keeps it, linked to its runs. Its request and record; its stations in order, each with what it was offered, its rounds (each an ask-model run, with its response by digest, its model, tokens and length, when it ended, and the findings that turned it back) and what it held; the approval into the workbench where one is kept (null where none is); and the runs execution began, apart from authoring, each with whether it executed, whether its record names it only by the start of its id, and why.",
+ "type": "object", "additionalProperties": false, "required": ["contractId", "id", "request", "recorded", "stations", "approval", "runs"],
+ "properties": {
+  "contractId": { "const": "authoring-session.v1" },
+  "id": { "type": "string", "minLength": 1 },
+  "request": { "type": "string" },
+  "recorded": { "$ref": "#/$defs/instant" },
+  "estate": { "type": ["string", "null"] },
+  "description": { "type": ["object", "null"], "properties": { "digest": { "$ref": "#/$defs/digest" } } },
+  "source": { "type": ["object", "null"], "properties": { "commit": { "type": "string" }, "file": { "type": "string" }, "sha256": { "type": "string" } } },
+  "stations": { "type": "array", "items": { "$ref": "#/$defs/station" } },
+  "approval": { "type": ["object", "null"], "properties": { "at": { "$ref": "#/$defs/instant" }, "by": { "type": "string" }, "run": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] } } },
+  "runs": { "type": "array", "items": { "$ref": "#/$defs/run" } }
+ },
+ "$defs": {
+  "instant": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$" },
+  "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+  "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+  "station": {
+   "type": "object", "required": ["station", "offered", "rounds", "held"],
+   "properties": {
+    "station": { "type": "string", "minLength": 1 },
+    "offered": { "type": "integer", "minimum": 0 },
+    "rounds": { "type": "array", "items": { "$ref": "#/$defs/round" } },
+    "held": {
+     "type": "object",
+     "properties": {
+      "capability": { "type": "string" }, "phrases": { "type": "integer", "minimum": 0 },
+      "providers": { "type": "array", "items": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" }, "use": { "type": "string" } } } },
+      "scenarios": { "type": "array", "items": { "type": "object", "required": ["id", "fields", "steps", "outcomes"], "properties": {
+       "id": { "type": "string" }, "fields": { "type": "array", "items": { "type": "string" } },
+       "steps": { "type": "array", "items": { "type": "object", "required": ["name", "kind"], "properties": { "name": { "type": "string" }, "kind": { "type": "string" }, "provider": { "type": "string" } } } },
+       "outcomes": { "type": "array", "items": { "type": "string" } } } } }
+     }
+    },
+    "stop": { "type": "string" }
+   }
+  },
+  "round": {
+   "type": "object", "required": ["run", "digest", "model", "seconds", "ended", "tokens", "findings"],
+   "properties": {
+    "run": { "$ref": "#/$defs/id" }, "digest": { "$ref": "#/$defs/digest" }, "state": { "type": ["string", "null"] }, "disposition": { "type": ["string", "null"] },
+    "model": { "type": "string" }, "provider": { "type": ["string", "null"] }, "seconds": { "type": "number", "minimum": 0 },
+    "ended": { "anyOf": [{ "$ref": "#/$defs/instant" }, { "type": "null" }] },
+    "tokens": { "type": "object", "required": ["input", "output"], "properties": { "input": { "type": "integer", "minimum": 0 }, "output": { "type": "integer", "minimum": 0 } } },
+    "findings": { "type": "array", "items": { "type": "string" } }
+   }
+  },
+  "run": {
+   "type": "object", "required": ["run", "capability", "admitted", "state", "executed", "byPrefix", "note"],
+   "properties": {
+    "run": { "$ref": "#/$defs/id" }, "capability": { "type": "string", "minLength": 1 }, "admitted": { "$ref": "#/$defs/instant" },
+    "state": { "type": "string", "minLength": 1 }, "executed": { "type": "boolean" }, "byPrefix": { "type": "boolean" }, "note": { "type": ["string", "null"] }
+   }
+  }
+ }
+}

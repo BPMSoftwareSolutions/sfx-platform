@@ -18,13 +18,14 @@ import { analyzeView } from './analyze.js';
 import { newrunView } from './newrun.js';
 import { claimView } from './claim.js';
 import { packageView } from './package.js';
+import { sessionView } from './session.js';
 import { treeOf } from './tree.js';
 import { inspectorOf } from './inspector.js';
 import { absence } from './absence.js';
 import { esc } from '../../../sej/js/draw.js';
 
 /** @type {Record<string, Function>} */
-const VIEWS = { explorer: explorerView, run: runView, claim: claimView, compare: compareView, analyze: analyzeView, newrun: newrunView, package: packageView };
+const VIEWS = { explorer: explorerView, run: runView, claim: claimView, compare: compareView, analyze: analyzeView, newrun: newrunView, package: packageView, session: sessionView };
 
 /** @type {Record<string, string>} */
 export const GLYPH = { explorer: 'history', run: 'route', sql: 'database', claim: 'explanation', compare: 'comparison', analyze: 'trend', newrun: 'play', session: 'chat', object: 'blocks', package: 'receipt' };

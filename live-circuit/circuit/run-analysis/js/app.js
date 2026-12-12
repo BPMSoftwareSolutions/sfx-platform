@@ -23,6 +23,7 @@ import { repairStep, authoredStep } from './dock.js';
 import { compareReadsOf } from './views/compare.js';
 import { analyzeReadsOf } from './views/analyze.js';
 import { newrunReadsOf, newrunStep, admittedStep, ranStep, guidedOf } from './views/newrun.js';
+import { sessionRead } from './views/session.js';
 import { saveStep, packageStep, packedStep, packingReadsOf, reopenStep, packageReadsOf, packageTabStep } from './investigation.js';
 import { claimReadsOf, claimStep, findingsOf, predicateOf } from './claims.js';
 
@@ -46,6 +47,8 @@ export function readsOf(S, D) {
   if (t?.kind === 'analyze') for (const r of analyzeReadsOf(S, D, t)) add(r);
   // An evidence package: read back by its digest, and once its rows are checked, each read they came from, asked again.
   if (t?.kind === 'package') for (const r of packageReadsOf(S, D, t)) add(r);
+  // An agent session: the authoring session, as read-authoring-session answers it.
+  if (t?.kind === 'session') add(sessionRead(D, t.session));
   // New run: the circuit catalogue, the source run's reads, the chosen capability's circuit, the models a binding names, a recovery's request.
   if (t?.kind === 'newrun') for (const r of newrunReadsOf(S, D, t)) add(r);
   if (t?.kind === 'explorer') {

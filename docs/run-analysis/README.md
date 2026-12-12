@@ -191,7 +191,7 @@ The scenes now count 114 steps.
 
 **Added later on 2026-12-12** (the owner's commit `4eda71f` holds the first of it):
 
-- **The kept evidence, remade at `5172b181`:** 7 scenes, 119 beats and 141 answers, 262,571 bytes gzipped. It also answers
+- **The kept evidence, remade at `5172b181`:** 7 scenes, 119 beats and 142 answers, 264,247 bytes gzipped. It also answers
   `read-run-diagnostics` (lease, waits and capture over an interval, from the design's `evidence.lease_observation` and
   `diagnostics.*` rows at its clock), the claims grain, and `read-evidence-package`. A package is answered as
   `keep-evidence-package` kept it: the text the page sent, numbered as the design numbered its packages.
@@ -204,9 +204,14 @@ The scenes now count 114 steps.
   packed query runs again through `execute-estate-sql`.
 - **The scene contract** (`contracts/scene.schema.json`). It is the design's scene grammar as the kept evidence holds each
   scene. The scenes test holds every kept scene to it.
-- **Test 2.** `blocker` passes whole. `portable` holds 7 of 9 beats and stops at *rerun* (`pkg:rerun:1`). Its package
-  holds no query, because SQL Studio does not run in this page yet. `agent` waits on the Agent session, and `ssms` on SQL
-  Studio, the object document and the SQL agent.
+- **The Agent session** (`js/views/session.js`). It reads `read-authoring-session`
+  (`contracts/authoring-session.schema.json`, N-11). It draws the stations, the rounds and the round opened, the blueprint
+  held, and the approval. Where the session keeps no approval, it says the approval is not recorded. Kept apart from
+  authoring, it draws the runs execution began. The kept evidence answers the read from the design's captured session
+  and its runs.
+- **Test 2.** `blocker` and `agent` pass whole. `portable` holds 7 of 9 beats and stops at *rerun* (`pkg:rerun:1`). Its
+  package holds no query, because SQL Studio does not run in this page yet. `ssms` waits on SQL Studio, the object
+  document and the SQL agent.
 
 **Departures in the investigation:**
 

@@ -14,6 +14,7 @@
   "contracts/run-diagnostics.schema.json",
   "contracts/scene.schema.json",
   "contracts/evidence-package.schema.json",
+  "contracts/authoring-session.schema.json",
   "contracts/commands.schema.json",
   "contracts/forks.schema.json",
   "contracts/grain-answer.schema.json",

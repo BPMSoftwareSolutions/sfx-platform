@@ -445,6 +445,7 @@
         "id": "read-authoring-session",
         "as": "session",
         "route": "/workspace/authoring-sessions/{id}",
+        "answers": "contracts/authoring-session.schema.json",
         "need": "N-11"
       },
       {
