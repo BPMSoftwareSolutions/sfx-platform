@@ -28,6 +28,7 @@ import { stripOfSources } from '../../sej/js/sej-strip.js';
 import { applySejEdits, circuitDocOfSej, scaffoldSej, slotId } from '../../sej/js/from-sej.js';
 import { featureOfGherkin, formatGherkin } from '../../sej/js/feature.js';
 import { sourceOfCircuit } from '../../sej/js/dock.js';
+import { trialRunOf } from './trial.js';
 /** The views of a capability, each drawn from its circuit. */
 const OF_CAP = ['circuit', 'around', 'versions'];
 
@@ -624,10 +625,13 @@ function stepOf(S, c, D) {
     const next = edit(T, list.map((f) => ({ cap: S.cap, ...fillAll(f.rule.repair.edit, { key: f.key, cap: S.cap }) })), D);
     return { ...next, toast: fill(D.surface.toasts.fixed, { n: list.length }), panel: c.fix === 'all' ? 'cleanup' : S.panel };
   }
+  // Run it in a replay: the run the estate keeps for it, and where the estate keeps a trial of it for the input typed, that trial worked out by
+  // the circuit's own expressions (js/trial.js). The live page never reaches here: it admits the run through the API (js/page.js runIt).
   if (c.run) {
     const key = D.run.executions.find((/** @type {any} */ x) => x.capability === S.cap)?.key ?? null;
-    const result = runOf(S.E, D, S.cap, key);
-    return { ...T, panel: 'run', run: { cap: S.cap, result, own: null, worked: null, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
+    const trial = trialRunOf(S, D, S.cap);
+    const result = runOf(S.E, D, S.cap, key, trial?.outcome ? { returns: trial.outcome } : {});
+    return { ...T, panel: 'run', run: { cap: S.cap, result, own: trial?.result ?? null, worked: trial?.worked ?? null, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
   }
   // Its fixtures, run in the page from what it read with every provider mocked (js/repairs.js fixtureRunsOf, over sej/js/from-sej.js
   // fixtureRunOf): no run is admitted. The circuit lights along the one shown.
