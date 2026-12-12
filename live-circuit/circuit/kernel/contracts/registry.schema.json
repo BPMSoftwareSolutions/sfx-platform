@@ -34,13 +34,14 @@
               "kernel",
               "inventory",
               "uses",
+              "vectors",
               "module",
               "source",
               "parity",
               "fixtures",
               "manifest"
             ],
-            "description": "kernel: the kernel, its loop, its hosts and their contracts, what code becomes and its operators; inventory: the owner's listing of the console's files; uses: the ten use cases; module: a converted file's module data; source: one SEJ source a converted file became (sej-source); parity: parity as the headless browser kept it; fixtures: a module's fixtures; manifest: every source the kernel runs, by digest."
+            "description": "kernel: the kernel, its loop, its hosts and their contracts, what code becomes and its operators; inventory: the owner's listing of the console's files; uses: the ten use cases; vectors: what its operators are held to; module: a converted file's module data; source: one SEJ source a converted file became (sej-source); parity: parity as the headless browser kept it; fixtures: a module's fixtures; manifest: every source the kernel runs, by digest."
           }
         }
       }

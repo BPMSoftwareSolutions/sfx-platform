@@ -1,0 +1,28 @@
+{
+  "$schema": "../contracts/vectors.schema.json",
+  "about": "What the frontend kernel's operators are held to (docs/request-frontend-kernel-backends-2026-12-12.md): each an SEJ expression sej/js/sej.js evaluates with the frontend operators and the coding agent's declared operators registered, and the JavaScript that does the same work, whose own answer it must equal. A vector that must be refused names the code. kernel/kernel.test.mjs evaluates every one.",
+  "vectors": [
+    { "id": "entries-in-the-order-written", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": { "b": 1, "a": 2 } } }, "javascript": "Object.entries({ b: 1, a: 2 }).map(([key, value]) => ({ key, value }))" },
+    { "id": "entries-of-a-list", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": ["x", "y"] } }, "javascript": "Object.entries(['x', 'y']).map(([key, value]) => ({ key, value }))" },
+    { "id": "entries-of-nothing", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": {} } }, "javascript": "Object.entries({}).map(([key, value]) => ({ key, value }))" },
+    { "id": "entries-of-text", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": "text" } }, "refused": "OPERAND_NOT_OBJECT" },
+    { "id": "entries-of-null", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": null } }, "refused": "OPERAND_NOT_OBJECT" },
+    { "id": "entries-of-a-number", "need": "frontend-operators", "expression": { "op": "entries", "value": { "op": "literal", "value": 3 } }, "refused": "OPERAND_NOT_OBJECT" },
+    { "id": "json-text-at-two", "need": "frontend-operators", "expression": { "op": "json-text", "value": { "op": "literal", "value": { "a": [1, 2] } }, "indent": { "op": "literal", "value": 2 } }, "javascript": "JSON.stringify({ a: [1, 2] }, null, 2)" },
+    { "id": "json-text-at-none", "need": "frontend-operators", "expression": { "op": "json-text", "value": { "op": "literal", "value": { "a": 1 } }, "indent": { "op": "literal", "value": 0 } }, "javascript": "JSON.stringify({ a: 1 }, null, 0)" },
+    { "id": "json-text-below-none", "need": "frontend-operators", "expression": { "op": "json-text", "value": { "op": "literal", "value": { "a": 1 } }, "indent": { "op": "literal", "value": -1 } }, "refused": "OPERAND_NOT_INDENT" },
+    { "id": "json-text-at-a-fraction", "need": "frontend-operators", "expression": { "op": "json-text", "value": { "op": "literal", "value": { "a": 1 } }, "indent": { "op": "literal", "value": 1.5 } }, "refused": "OPERAND_NOT_INDENT" },
+    { "id": "json-text-past-ten", "need": "frontend-operators", "expression": { "op": "json-text", "value": { "op": "literal", "value": { "a": 1 } }, "indent": { "op": "literal", "value": 11 } }, "refused": "OPERAND_NOT_INDENT" },
+    { "id": "fraction-add-keeps-every-digit", "need": "sej-fraction", "expression": { "op": "fraction-add", "left": { "op": "literal", "value": 0.1 }, "right": { "op": "literal", "value": 0.2 } }, "javascript": "0.1 + 0.2" },
+    { "id": "fraction-subtract", "need": "sej-fraction", "expression": { "op": "fraction-subtract", "left": { "op": "literal", "value": 1000.5 }, "right": { "op": "literal", "value": 16.666 } }, "javascript": "1000.5 - 16.666" },
+    { "id": "fraction-multiply", "need": "sej-fraction", "expression": { "op": "fraction-multiply", "left": { "op": "literal", "value": 16.666 }, "right": { "op": "literal", "value": 1.5 } }, "javascript": "16.666 * 1.5" },
+    { "id": "fraction-divide", "need": "sej-fraction", "expression": { "op": "fraction-divide", "left": { "op": "literal", "value": 1 }, "right": { "op": "literal", "value": 3 } }, "javascript": "1 / 3" },
+    { "id": "fraction-divide-by-zero", "need": "sej-fraction", "expression": { "op": "fraction-divide", "left": { "op": "literal", "value": 1 }, "right": { "op": "literal", "value": 0 } }, "refused": "DIVISION_BY_ZERO" },
+    { "id": "fraction-add-of-text", "need": "sej-fraction", "expression": { "op": "fraction-add", "left": { "op": "literal", "value": "1" }, "right": { "op": "literal", "value": 2 } }, "refused": "OPERAND_NOT_NUMBER" },
+    { "id": "max", "need": "sej-fraction", "expression": { "op": "max", "left": { "op": "literal", "value": 2.5 }, "right": { "op": "literal", "value": 2.25 } }, "javascript": "Math.max(2.5, 2.25)" },
+    { "id": "slice-of-a-list", "need": "sej-fraction", "expression": { "op": "slice", "value": { "op": "literal", "value": [1, 2, 3, 4] }, "from": { "op": "literal", "value": 1 }, "to": { "op": "literal", "value": 3 } }, "javascript": "[1, 2, 3, 4].slice(1, 3)" },
+    { "id": "slice-of-text", "need": "sej-fraction", "expression": { "op": "slice", "value": { "op": "literal", "value": "frame" }, "from": { "op": "literal", "value": 2 } }, "javascript": "'frame'.slice(2)" },
+    { "id": "slice-of-a-number", "need": "sej-fraction", "expression": { "op": "slice", "value": { "op": "literal", "value": 3 }, "from": { "op": "literal", "value": 0 } }, "refused": "OPERAND_NOT_MEASURABLE" },
+    { "id": "iterate-while-below", "need": "sej-fraction", "expression": { "op": "iterate", "initial": { "op": "literal", "value": 0 }, "as": "n", "while": { "op": "greater-than", "left": { "op": "literal", "value": 3 }, "right": { "op": "path", "from": "n", "path": "" } }, "value": { "op": "add", "left": { "op": "path", "from": "n", "path": "" }, "right": { "op": "literal", "value": 1 } } }, "javascript": "(() => { let n = 0; while (3 > n) n = n + 1; return n; })()" }
+  ]
+}

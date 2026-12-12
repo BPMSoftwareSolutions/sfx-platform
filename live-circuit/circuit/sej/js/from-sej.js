@@ -460,7 +460,8 @@ const takesOf = (src) => ({
  */
 const resolutionOf = (provider, k, run) => {
   const p = k.profiles?.[provider];
-  return p ? { kernel: p.kernel, profile: p.host?.providerProfileId ?? null, entry: p.entry ?? null, digest: p.digest ?? null } : { kernel: run, through: 'generic-capability-invocation' };
+  // A host provider of the frontend kernel names its profile (node-page/<host>); the estate's names its provider profile.
+  return p ? { kernel: p.kernel, profile: typeof p.profile === 'string' ? p.profile : p.host?.providerProfileId ?? null, entry: p.entry ?? null, digest: p.digest ?? null } : { kernel: run, through: 'generic-capability-invocation' };
 };
 /** @param {any} source @param {any} fixture @param {{ world?: Record<string, any>, kernels?: { kernels?: any[], profiles?: Record<string, any> }, kernel?: string }} [o] */
 export function fixtureRunOf(source, fixture, o = {}) {

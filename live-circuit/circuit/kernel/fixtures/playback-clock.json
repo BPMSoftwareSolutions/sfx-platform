@@ -1,0 +1,481 @@
+{
+  "$schema": "../contracts/fixtures.schema.json",
+  "module": "playback-clock",
+  "revision": {
+    "n": 2,
+    "digest": "sha256:284ab4c153b35c81d301abe4ecc0343387e1e4b32d70f991a48b84f818ab5e65"
+  },
+  "fixtures": [
+    {
+      "source": "playback-clock-load",
+      "label": "A run is loaded",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:load",
+      "given": {
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        },
+        "frameMilliseconds": 100
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "LOADED"
+      }
+    },
+    {
+      "source": "playback-clock-resume",
+      "label": "Play from the start",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:resume",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 0,
+          "position": 0,
+          "rate": 1,
+          "paused": true,
+          "done": false,
+          "wallElapsed": 0,
+          "timer": null
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        }
+      },
+      "answers": {
+        "start": {
+          "now": 1000.5
+        },
+        "ticked": {
+          "answers": {
+            "read": {
+              "now": 1000.75
+            },
+            "armed": {
+              "id": 1
+            }
+          },
+          "expect": {
+            "outcome": "TICKED"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "RESUMED"
+      }
+    },
+    {
+      "source": "playback-clock-tick",
+      "label": "A playing clock ticks",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:tick",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 1,
+          "position": 0.25,
+          "rate": 1,
+          "paused": false,
+          "done": false,
+          "wallElapsed": 0.25,
+          "timer": 1,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        }
+      },
+      "answers": {
+        "read": {
+          "now": 1062.25
+        },
+        "cleared": {
+          "cleared": 1
+        },
+        "armed": {
+          "id": 2
+        }
+      },
+      "expect": {
+        "outcome": "TICKED"
+      }
+    },
+    {
+      "source": "playback-clock-speed",
+      "label": "Four times faster",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:speed",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 2,
+          "position": 180,
+          "rate": 1,
+          "paused": false,
+          "done": false,
+          "wallElapsed": 180,
+          "timer": 3,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0
+        },
+        "rate": 4
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "CHANGING"
+      }
+    },
+    {
+      "source": "playback-clock-pause",
+      "label": "Pause while playing",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:pause",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 2,
+          "position": 180,
+          "rate": 1,
+          "paused": false,
+          "done": false,
+          "wallElapsed": 180,
+          "timer": 3,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        }
+      },
+      "answers": {
+        "ticked": {
+          "answers": {
+            "read": {
+              "now": 1250.125
+            },
+            "cleared": {
+              "cleared": 3
+            },
+            "armed": {
+              "id": 4
+            }
+          },
+          "expect": {
+            "outcome": "TICKED"
+          }
+        },
+        "cleared": {
+          "cleared": 4
+        }
+      },
+      "expect": {
+        "outcome": "PAUSED"
+      }
+    },
+    {
+      "source": "playback-clock-rate",
+      "label": "The rate set while playing",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:set-rate",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 2,
+          "position": 249.625,
+          "rate": 1,
+          "paused": true,
+          "done": false,
+          "wallElapsed": 249.625,
+          "timer": null,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0
+        },
+        "rate": 4,
+        "playing": true
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "RATE_SET"
+      }
+    },
+    {
+      "source": "playback-clock-tick",
+      "label": "A paused clock ticks",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:tick",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 2,
+          "position": 249.625,
+          "rate": 4,
+          "paused": true,
+          "done": false,
+          "wallElapsed": 249.625,
+          "timer": null,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        }
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "IDLE"
+      }
+    },
+    {
+      "source": "playback-clock-speed",
+      "label": "A rate of zero",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:speed",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 2,
+          "position": 249.625,
+          "rate": 4,
+          "paused": true,
+          "done": false,
+          "wallElapsed": 249.625,
+          "timer": null,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0
+        },
+        "rate": 0
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "INVALID_RATE"
+      }
+    },
+    {
+      "source": "playback-clock-next",
+      "label": "A frame on",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:next",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 2,
+          "position": 249.625,
+          "rate": 4,
+          "paused": true,
+          "done": false,
+          "wallElapsed": 249.625,
+          "timer": null,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        }
+      },
+      "answers": {
+        "paused": {
+          "answers": {
+            "ticked": {
+              "answers": {},
+              "expect": {
+                "outcome": "IDLE"
+              }
+            }
+          },
+          "expect": {
+            "outcome": "PAUSED"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "STEPPED"
+      }
+    },
+    {
+      "source": "playback-clock-gap",
+      "label": "The gap is measured",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:gap",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 3,
+          "position": 21211,
+          "rate": 4,
+          "paused": true,
+          "done": false,
+          "wallElapsed": 249.625,
+          "timer": null,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0,
+          "stepped": true
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        }
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "MEASURED"
+      }
+    },
+    {
+      "source": "playback-clock-seek",
+      "label": "Jump into analysis",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:seek",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 3,
+          "position": 21211,
+          "rate": 4,
+          "paused": true,
+          "done": false,
+          "wallElapsed": 249.625,
+          "timer": null,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0,
+          "stepped": true
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        },
+        "position": 21300.5
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "SOUGHT"
+      }
+    },
+    {
+      "source": "playback-clock-seek",
+      "label": "Jump to nowhere",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:seek",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 4,
+          "position": 21300.5,
+          "rate": 4,
+          "paused": true,
+          "done": false,
+          "wallElapsed": 0,
+          "timer": null,
+          "base": 0,
+          "wallBase": 1000.5,
+          "wallAccumulated": 0,
+          "stepped": true
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        },
+        "position": "end"
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "INVALID_POSITION"
+      }
+    },
+    {
+      "source": "playback-clock-resume",
+      "label": "Play at the end",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:resume",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 19,
+          "position": 47683,
+          "rate": 4,
+          "paused": false,
+          "done": true,
+          "wallElapsed": 12000.25,
+          "timer": null,
+          "base": 21300.5,
+          "wallBase": 7000.5,
+          "wallAccumulated": 0,
+          "stepped": true
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        }
+      },
+      "answers": {
+        "ticked": {
+          "answers": {},
+          "expect": {
+            "outcome": "IDLE"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "ENDED"
+      }
+    },
+    {
+      "source": "playback-clock-next",
+      "label": "Step at the end",
+      "from": "A run replayed at the normal rate, then four times faster, to its end · port:next",
+      "given": {
+        "clock": {
+          "frameMilliseconds": 100,
+          "index": 19,
+          "position": 47683,
+          "rate": 4,
+          "paused": true,
+          "done": true,
+          "wallElapsed": 12000.25,
+          "timer": null,
+          "base": 21300.5,
+          "wallBase": 7000.5,
+          "wallAccumulated": 0,
+          "stepped": true
+        },
+        "timeline": {
+          "$example": 0,
+          "at": "timeline"
+        }
+      },
+      "answers": {
+        "paused": {
+          "answers": {
+            "ticked": {
+              "answers": {},
+              "expect": {
+                "outcome": "IDLE"
+              }
+            }
+          },
+          "expect": {
+            "outcome": "PAUSED"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "AT_END"
+      }
+    },
+    {
+      "source": "playback-clock-load",
+      "label": "Nothing to load",
+      "from": "case, from A run is loaded",
+      "given": {
+        "timeline": null,
+        "frameMilliseconds": 100
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "NO_TIMELINE"
+      }
+    }
+  ]
+}

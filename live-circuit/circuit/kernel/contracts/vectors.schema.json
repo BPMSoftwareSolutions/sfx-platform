@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/kernel/vectors.json",
+  "title": "What the frontend kernel's operators are held to",
+  "description": "kernel/data/vectors.json: each vector an SEJ expression the shared engine's evaluator answers with the frontend operators and the coding agent's declared operators registered, the need it holds, and either the JavaScript that does the same work (its own answer is the one expected) or the refusal code the evaluator must answer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "vectors"],
+  "properties": {
+    "$schema": { "const": "../contracts/vectors.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 1200 },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "need", "expression"],
+        "oneOf": [{ "required": ["javascript"] }, { "required": ["refused"] }],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "need": { "enum": ["frontend-operators", "sej-fraction"] },
+          "expression": { "type": "object", "required": ["op"] },
+          "javascript": { "type": "string", "minLength": 1, "maxLength": 400, "description": "A JavaScript expression doing the same work; its value is the answer expected." },
+          "refused": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$", "description": "The code the evaluator must refuse with." }
+        }
+      }
+    }
+  }
+}

@@ -1,28 +1,98 @@
 {
   "$schema": "contracts/registry.schema.json",
   "documents": [
-    { "file": "data/kernel.json", "as": "kernel" },
-    { "file": "data/inventory.json", "as": "inventory" },
-    { "file": "data/uses.json", "as": "uses" },
-    { "file": "modules/navigation.json", "as": "module" },
-    { "file": "modules/playback-clock.json", "as": "module" },
-    { "file": "sources/navigation-detail.json", "as": "source" },
-    { "file": "sources/navigation-open.json", "as": "source" },
-    { "file": "sources/navigation-tree-toggle.json", "as": "source" },
-    { "file": "sources/navigation-tree-more.json", "as": "source" },
-    { "file": "sources/playback-clock-load.json", "as": "source" },
-    { "file": "sources/playback-clock-tick.json", "as": "source" },
-    { "file": "sources/playback-clock-resume.json", "as": "source" },
-    { "file": "sources/playback-clock-pause.json", "as": "source" },
-    { "file": "sources/playback-clock-speed.json", "as": "source" },
-    { "file": "sources/playback-clock-rate.json", "as": "source" },
-    { "file": "sources/playback-clock-next.json", "as": "source" },
-    { "file": "sources/playback-clock-seek.json", "as": "source" },
-    { "file": "sources/playback-clock-gap.json", "as": "source" },
-    { "file": "parity/navigation.json", "as": "parity" },
-    { "file": "parity/playback-clock.json", "as": "parity" },
-    { "file": "fixtures/navigation.json", "as": "fixtures" },
-    { "file": "fixtures/playback-clock.json", "as": "fixtures" }
+    {
+      "file": "data/kernel.json",
+      "as": "kernel"
+    },
+    {
+      "file": "data/inventory.json",
+      "as": "inventory"
+    },
+    {
+      "file": "data/uses.json",
+      "as": "uses"
+    },
+    {
+      "file": "data/vectors.json",
+      "as": "vectors"
+    },
+    {
+      "file": "modules/navigation.json",
+      "as": "module"
+    },
+    {
+      "file": "modules/playback-clock.json",
+      "as": "module"
+    },
+    {
+      "file": "sources/navigation-detail.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/navigation-open.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/navigation-tree-toggle.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/navigation-tree-more.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-load.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-tick.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-resume.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-pause.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-speed.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-rate.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-next.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-seek.json",
+      "as": "source"
+    },
+    {
+      "file": "sources/playback-clock-gap.json",
+      "as": "source"
+    },
+    {
+      "file": "parity/navigation.json",
+      "as": "parity"
+    },
+    {
+      "file": "parity/playback-clock.json",
+      "as": "parity"
+    },
+    {
+      "file": "fixtures/navigation.json",
+      "as": "fixtures"
+    },
+    {
+      "file": "fixtures/playback-clock.json",
+      "as": "fixtures"
+    }
   ],
   "contracts": [
     "contracts/fixtures.schema.json",
@@ -32,6 +102,7 @@
     "contracts/parity.schema.json",
     "contracts/registry.schema.json",
     "contracts/uses.schema.json",
+    "contracts/vectors.schema.json",
     "contracts/view.schema.json"
   ]
 }
