@@ -7,3 +7,5 @@ clients/api/login-input/obj/
 .env.*
 outputs/
 .tmp/
+# Coverage evidence: screenshots, console logs and each tool's piece of a plan's ledger (docs/coverage); the ledger itself is committed.
+.coverage/
