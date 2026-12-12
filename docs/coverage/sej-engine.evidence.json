@@ -1,0 +1,454 @@
+{
+ "$schema": "evidence.schema.json",
+ "plan": "sej-engine",
+ "map": "sha256:2d0343b5f22b441f7e3d2f080af228aa44229a5dad03a96c06349de846edabe8",
+ "platform": {
+  "commit": "2ba01624cdf8",
+  "at": "2026-12-12T17:01:42.169Z"
+ },
+ "runs": [
+  {
+   "id": "maintenance-scenes",
+   "tool": "live-circuit/circuit/workbench/scenes.test.mjs",
+   "client": "node",
+   "started": "2026-12-12T16:59:35.344Z",
+   "ended": "2026-12-12T16:59:37.595Z",
+   "log": {
+    "path": ".coverage/sej-engine/maintenance-scenes.log",
+    "sha256": "a12393c8ea464653d06f2c6b2185def5925700f046a247d7c5c4c054ecedb113"
+   },
+   "passed": false
+  }
+ ],
+ "beats": {
+  "circuit-maintenance/agent/ask/ask": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "view:agent": "missing",
+    "input:agent-say": "missing",
+    "agent:send": "missing"
+   }
+  },
+  "circuit-maintenance/compose/start/new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:new": "found"
+   },
+   "view": "sha256:ee97568cbe4c5d5e1ab08e2e347a217d299e4a061a85951577dc9f953665b027"
+  },
+  "circuit-maintenance/compose/start/paste": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "input:feature": "missing"
+   }
+  },
+  "circuit-maintenance/kernels/start/new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:new": "found"
+   },
+   "view": "sha256:ee97568cbe4c5d5e1ab08e2e347a217d299e4a061a85951577dc9f953665b027"
+  },
+  "circuit-maintenance/kernels/start/paste": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "input:feature": "missing"
+   }
+  },
+  "circuit-maintenance/mcp/catalogue/open-mcp": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "view:mcp": "found"
+   },
+   "view": "sha256:e4baeca1234ba90bca1c50b4551e2ad2409cc3999dde7a40175a31625f00d74d"
+  },
+  "circuit-maintenance/mcp/catalogue/overview": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:ov-found": "found"
+   },
+   "view": "sha256:e4baeca1234ba90bca1c50b4551e2ad2409cc3999dde7a40175a31625f00d74d"
+  },
+  "circuit-maintenance/mcp/catalogue/connected": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "stage:connections": "found"
+   },
+   "view": "sha256:3c2ec371392f289345c62d39e4e02c935172733406d289c295f8db07743ec864"
+  },
+  "circuit-maintenance/mcp/server/nws": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "server:mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0": "found"
+   },
+   "view": "sha256:47f0445e945e4f9bb95f4f4b54e4c627c2aebf780865e07a565afe73b1e5e274"
+  },
+  "circuit-maintenance/mcp/server/reread": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:mcp-reread": "found"
+   },
+   "view": "sha256:c87112ca0029a87de78bfafe5e31da8eecbeef2a4cab8324b4a52995b6dafff9"
+  },
+  "circuit-maintenance/mcp/server/reread-done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:d40a9c387a4deb3276042ee56ac140beb0127d3026816359de9044ab17e0d23f"
+  },
+  "circuit-maintenance/mcp/verify/geocode": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#geocode": "found"
+   },
+   "view": "sha256:af5645f315783d0aa94e1eaadaa2e0ca095c181793c6bb484849c50ba7609fd0"
+  },
+  "circuit-maintenance/mcp/verify/scenario": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:mcp-scenario": "found",
+    "input:title": "found",
+    "input:args": "found",
+    "input:then": "found"
+   },
+   "view": "sha256:7e667ff95da318a9973604dd3ea0b8438056d0ffacd803e7880a8d621ae8f093"
+  },
+  "circuit-maintenance/mcp/verify/declared": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:643967a8e0b19b1a3020f0a3ad21dfef1ab2e64e0fa378d84abbc5c56f89cb9f"
+  },
+  "circuit-maintenance/mcp/choose/role": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "model:objective-selection": "found"
+   },
+   "view": "sha256:31693a8aa501266830bfcf704d5da49bad790fdd0855334e09d20d1b3f2482fa"
+  },
+  "circuit-maintenance/mcp/choose/try": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:objective": "found"
+   },
+   "view": "sha256:a5a924cf3e87424ebadaa0312af6c56d150cd9a94064742c810ab4bbbcf93ab4"
+  },
+  "circuit-maintenance/mcp/choose/call-tool": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:try-call": "found"
+   },
+   "view": "sha256:c767b5525210cd25eab9e3754e7e7810719208d18bbe088753a67440f90f6cb2"
+  },
+  "circuit-maintenance/mcp/choose/keywords": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:mcp-keywords": "found",
+    "input:keywords": "found",
+    "ok": "found"
+   },
+   "view": "sha256:980c014394c82212e0ca8f24ade25759679ee9e6d1ba1e0c049a40dcb61baeef"
+  },
+  "circuit-maintenance/mcp/choose/ranked": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:en-offer:objective-selection": "found"
+   },
+   "view": "sha256:e5b3b4229eeca3b1c0fe12583e210446c256c48515ec89a2d5bb1ad05686c2c3"
+  },
+  "circuit-maintenance/mcp/choose/servers": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:mcp-tools": "found",
+    "opt:srv:us-weather-forecast-alerts:yes": "found",
+    "opt:srv:nws-weather-mcp-server:yes": "found"
+   },
+   "view": "sha256:c1adb221e3b08548aefcc5ba10f918e632f6520a4060eabfb05a834214bce264"
+  },
+  "circuit-maintenance/mcp/choose/named": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:be6d6c6c098d7608e11dccb0e42fbfa07c5358c1de586553410213962af3f3ea"
+  },
+  "circuit-maintenance/mcp/call/forecast": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_forecast": "found"
+   },
+   "view": "sha256:9dbd6b0360514e5f07bceec9a8e6ea540cc2e6e1b0bec86162fc5e6d3a29c026"
+  },
+  "circuit-maintenance/mcp/call/go": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:mcp-call": "found"
+   },
+   "view": "sha256:f4f6d01e715472f525b12d05ecb5fdfb434da8db5d94492288a8da2794af054a"
+  },
+  "circuit-maintenance/mcp/call/reveal-lift": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "operation:lift": "found",
+    "reveal-spec": "missing"
+   }
+  },
+  "circuit-maintenance/ontology/review/open-review": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "view:review": "found"
+   },
+   "view": "sha256:124ab74c3da8bbb5a2d0f4105dc8393782bf308f5657e439ba6cbd7f63255c89"
+  },
+  "circuit-maintenance/ontology/review/overview": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:rv-found": "found",
+    "tile:rv-trend": "found"
+   },
+   "view": "sha256:f6433bf75e207996d630504357cd53313dc334c9ad08125272025ae85c5d903d"
+  },
+  "circuit-maintenance/ontology/review/spec": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "spec-check:spec-outcome-unsaid": "missing",
+    "spec-check:spec-field-unsaid": "missing"
+   }
+  },
+  "circuit-maintenance/provider-cloud/create/open": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "view:providers": "missing"
+   }
+  },
+  "circuit-maintenance/provider-library/create/open": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "view:providers": "missing"
+   }
+  },
+  "circuit-maintenance/provider-model/create/open": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "view:providers": "missing"
+   }
+  },
+  "circuit-maintenance/provider-scraper/create/open": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "view:providers": "missing"
+   }
+  },
+  "circuit-maintenance/provider-service/create/open": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "view:providers": "missing"
+   }
+  },
+  "circuit-maintenance/repair-estate/plan/review": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "view:review": "found",
+    "rv:repair-estate": "missing"
+   }
+  },
+  "circuit-maintenance/repair/ask/open": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "chip:fetch-finance15-module": "found"
+   },
+   "view": "sha256:5e1fc3bd9eb81307368bf7a470cf62b5ea888f436499590eedd378c16c816031"
+  },
+  "circuit-maintenance/repair/ask/agent": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "top:agent": "found",
+    "rp:fetch-finance15-module:outcome-by-status:.outcomes.0": "missing"
+   }
+  },
+  "circuit-maintenance/sej/start/new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:new": "found"
+   },
+   "view": "sha256:ee97568cbe4c5d5e1ab08e2e347a217d299e4a061a85951577dc9f953665b027"
+  },
+  "circuit-maintenance/sej/start/paste": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "input:feature": "missing"
+   }
+  },
+  "circuit-maintenance/source/open/open": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "chip:analyze-financial-position": "found"
+   },
+   "view": "sha256:acdc0c7857f14f0bfa77f0f435b8abe11ab9aa78d0ec901e79bd6f91472e0e49"
+  },
+  "circuit-maintenance/source/open/source": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "capability": "found",
+    "act:source": "missing"
+   }
+  },
+  "circuit-maintenance/sweep/both/review": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "view:review": "found",
+    "rv:repair-estate": "missing"
+   }
+  },
+  "circuit-maintenance/troubleshoot/find/estate": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "chip:request-capability-from-objective-v3": "found"
+   },
+   "view": "sha256:d08f5c6a2cd33d3141009b066bae52b4c631394cdce5b0f511badc76b5900dc6"
+  },
+  "circuit-maintenance/troubleshoot/find/ask-model": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "chip:ask-model": "found"
+   },
+   "view": "sha256:d08f5c6a2cd33d3141009b066bae52b4c631394cdce5b0f511badc76b5900dc6"
+  },
+  "circuit-maintenance/troubleshoot/find/open-report": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "chip:generate-executive-financial-report": "found"
+   },
+   "view": "sha256:d689b8d1f5844f06f304398299a53529e3e8be90673eb144cab5e8d43e505bac"
+  },
+  "circuit-maintenance/troubleshoot/diagnose/step": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:model": "found"
+   },
+   "view": "sha256:b8344a91af4e2bde9b4836471e33791a030804ea8fa09991cc456873216cdeab"
+  },
+  "circuit-maintenance/troubleshoot/diagnose/model": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:op-model": "found"
+   },
+   "view": "sha256:a1e5effcf9fc7b3f7e69d41ee10f7e6dbda47d34afbb3678e533e9ac137244eb"
+  },
+  "circuit-maintenance/troubleshoot/diagnose/schema": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:model-schema": "found"
+   },
+   "view": "sha256:a1e5effcf9fc7b3f7e69d41ee10f7e6dbda47d34afbb3678e533e9ac137244eb"
+  },
+  "circuit-maintenance/troubleshoot/repair/instructions": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:instructions": "found"
+   },
+   "view": "sha256:8fcc52df0f2ca3015827de91214ae59020d47b42b3044936110819f454c4ef69"
+  },
+  "circuit-maintenance/troubleshoot/repair/say-json": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:instructions": "found"
+   },
+   "view": "sha256:ee9587d41a9f3d2b4443c8cadf336faad670dba528f6977f7ebd59206051d42e"
+  },
+  "circuit-maintenance/troubleshoot/repair/name-schema": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:schema": "found",
+    "ok": "found"
+   },
+   "view": "sha256:89514ed848014fe307c89ce00eace8955bc457747685f53381a024167567eb5c"
+  },
+  "circuit-maintenance/troubleshoot/repair/to-ask-model": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:ask-model": "found",
+    "tile:prov-circuit": "found"
+   },
+   "view": "sha256:36f98be44c9234401f5304cbafcef948e2b90aab431e22a16dde9501bba55c7d"
+  },
+  "circuit-maintenance/troubleshoot/repair/then": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "then": "found"
+   },
+   "view": "sha256:efb9a3938b6b2830e95db51bd722bf86d20902b748abe40ff51e6c1aefd0ea55"
+  },
+  "circuit-maintenance/troubleshoot/repair/declare": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "capability": "found",
+    "act:write-outcome": "missing",
+    "input:outcomeId": "missing",
+    "opt:classification:success": "missing",
+    "input:sej": "missing",
+    "input:sejInput": "missing",
+    "ok": "missing",
+    "opt:classification:failure": "missing"
+   }
+  }
+ },
+ "captures": {},
+ "panels": {},
+ "contracts": {},
+ "styles": {}
+}

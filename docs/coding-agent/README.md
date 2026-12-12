@@ -1127,3 +1127,16 @@ inspection browser only, from a conversation built to the contract. This covered
 - 390 px wide.
 
 Nothing was admitted.
+
+## Scene coverage and the runtime kernel, 2026-12-12
+
+At sfx-website `5172b181`, the coding agent's decision 25 stands the runtime kernel over every provider in every circuit the page
+draws: the program's circuit and each group's chips, under the rule `sej/js/kernels.js` keeps (`943eeb2`).
+
+The replay writes its beats to the plan's coverage ledger under `SFX_COVERAGE=coding-agent`, with each act's control as the page
+drew it. A test holds each kept beat's targets to the hooks the [plan's map](../coverage/coding-agent.json) names. The gate at `2ba0162` reads
+`coding-agent: 258/281 beats held, 0/69 screens captured`.
+- The repair scene stops at `rp-auto:scenario-unproved`.
+- 21 beats press an example, an attachment, the way back or the list. The replay answers these without a drawn control.
+
+The rest is in [Maintenance's record](../maintenance/README.md#scene-and-screen-coverage-and-the-runtime-kernel-on-every-page-2026-12-12).

@@ -1,0 +1,2141 @@
+{
+ "$schema": "evidence.schema.json",
+ "plan": "coding-agent",
+ "map": "sha256:9621400342f9eaac729b6d03ce94185dd9a1af4a23a2e2c4b983c427d19dfdff",
+ "platform": {
+  "commit": "2ba01624cdf8",
+  "at": "2026-12-12T17:01:43.083Z"
+ },
+ "runs": [
+  {
+   "id": "agent-scenes",
+   "tool": "live-circuit/circuit/agent/scenes.test.mjs",
+   "client": "node",
+   "started": "2026-12-12T17:01:04.856Z",
+   "ended": "2026-12-12T17:01:37.988Z",
+   "log": {
+    "path": ".coverage/coding-agent/agent-scenes.log",
+    "sha256": "36cb1f6271a06699f409631a0f9dcd8bef5c9c95728942d62389f4c2a3e8a695"
+   },
+   "passed": false
+  }
+ ],
+ "beats": {
+  "coding-agent/blocked/ask/ask": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:94199ec218835943a5f31e7cca10d7461f5590f5e5699a32577591fefea71a74"
+  },
+  "coding-agent/blocked/ask/answered": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:9ae5f823b54c368fb43a0a5ef52d42fb1d3c00fcfce0ff1a5494bb42c7228008"
+  },
+  "coding-agent/blocked/evidence/claim": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/claim": "found"
+   },
+   "view": "sha256:7d3436c16903b65e9caf9beb79290709065e34ed8760d4a1c965940ded654527"
+  },
+  "coding-agent/blocked/evidence/contradicted": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/claim/f0": "found"
+   },
+   "view": "sha256:83d50162117e89ab7654f87ecf472036e9785a4b55d38274b034a580fb8d1f06"
+  },
+  "coding-agent/blocked/evidence/missing": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/claim/f4": "found"
+   },
+   "view": "sha256:0c746c272f391c79b78b12c3bd5045e49bbf5b3eb96993820dcdeedd18003589"
+  },
+  "coding-agent/blocked/away/draft": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "open:c1.1/claim/analysis": "found"
+   },
+   "view": "sha256:f5c3c2a755e6c1338bd0a0e1bb007366e981a6c5cf9b563c733f198d8ee283ed"
+  },
+  "coding-agent/blocked/away/away": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "go:c1.1/claim": "found"
+   },
+   "view": "sha256:f5c3c2a755e6c1338bd0a0e1bb007366e981a6c5cf9b563c733f198d8ee283ed"
+  },
+  "coding-agent/blocked/away/back": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:back": "missing"
+   },
+   "view": "sha256:f5c3c2a755e6c1338bd0a0e1bb007366e981a6c5cf9b563c733f198d8ee283ed"
+  },
+  "coding-agent/correction/ask/ask": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "example:pickup#build": "missing",
+    "act:send": "found"
+   },
+   "view": "sha256:0eac373966e58ed3bb28154c0082886ce5372696281cfdf180064a55e840b597"
+  },
+  "coding-agent/correction/steer/steer": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:0da5755f07eff175b30223d7eb14c1bee29068d3b3d3774838329d30c9a82ffc"
+  },
+  "coding-agent/correction/steer/taken": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:637032cdd654a2eac5aa645bf110a8c5de95187180ca6b41da4850cc2eedd9a3"
+  },
+  "coding-agent/correction/steer/branch": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:930ffb9127023d2eed8db6564bf1f14e509698954d21896a6df4a00be24a9ffc"
+  },
+  "coding-agent/correction/compare/edit": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/shelf.edited": "found"
+   },
+   "view": "sha256:e5d7c1e52b6549bd9399fb3684b8a4bc7db326bbab48b8a2f9e016cfce1a091f"
+  },
+  "coding-agent/correction/compare/revisions": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/shelf.edited/revisions": "found"
+   },
+   "view": "sha256:489f7a1518867e367fa17f4672a12776494a83e2aaa895289cce607644e31de0"
+  },
+  "coding-agent/correction/compare/compare": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/shelf.edited/revisions/r1": "found"
+   },
+   "view": "sha256:05fb359bab5022a0bf1131c23f534c086492a276ce02d5fa9c515e92c351aacb"
+  },
+  "coding-agent/correction/compare/why": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:0d082235e75ca4d5512b22af0b39bb8f4f174942b60c8f574c23b988b99048ed"
+  },
+  "coding-agent/correction/compare/run": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:42832b0c44953cf9cd0124c926208eb38fc8d718915b1dcbd05030fefc1bc26c"
+  },
+  "coding-agent/correction/compare/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/shelf.checked": "found",
+    "open:c1.1/shelf.checked/fixtures": "found"
+   },
+   "view": "sha256:f20ec65671e83d476759ce1b686835646ff1c4f716bb71b285cc8897a7e0efe8"
+  },
+  "coding-agent/csharp/attach/attach": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "attach:fee-file": "missing",
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:a487055f0d40ce058b78ce76e1629cf97a3464701a762ff1789aeabf603f9f49"
+  },
+  "coding-agent/csharp/attach/plan": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:bbb8a4800751b5a0212d0fb36f9a8c9a7b7d3daebb62c102a2c85bc7f7ea0003"
+  },
+  "coding-agent/csharp/read/read": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:c4133095851026b41854db631865a7d055fc440bb7e852ee7c571b043374d1ef"
+  },
+  "coding-agent/csharp/read/code": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/read": "found"
+   },
+   "view": "sha256:f32f58d635a9a8154991d29aeb9eba79e4582bf625843845d175ef860be45069"
+  },
+  "coding-agent/csharp/read/spec": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/read/spec": "found"
+   },
+   "view": "sha256:32d38ac31923a0000381e71b27c124a9038367b876c98c9215c1d668e0f1f608"
+  },
+  "coding-agent/csharp/read/mapped": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped": "found"
+   },
+   "view": "sha256:ff2eb54d7159a6a88f3a8c6a7ea829de83fd83fccb662a5575d97a45ae7b2fc7"
+  },
+  "coding-agent/csharp/read/guard": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped/m5": "found"
+   },
+   "view": "sha256:44cd1b469e0609513d3c7e8b28e6d1c29d9a1f5bfe216a731a29c2485ba2145f"
+  },
+  "coding-agent/csharp/read/part": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped/m5/part": "found"
+   },
+   "view": "sha256:d2ae4e1a24274f279055bdc6a8e64eef666ae29af59ef5fb800e7305fb429790"
+  },
+  "coding-agent/csharp/read/bound": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:8cac605b7aac5b8ae4ed9fb022fa6ccbada06ffa33965812d50ff011564d31c9"
+  },
+  "coding-agent/csharp/read/call": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/call": "found"
+   },
+   "view": "sha256:ca5476b40df2e0d93e987648815d801c6fb00f9a438ee860f23e340d2880e61f"
+  },
+  "coding-agent/csharp/sej/sej": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej-request": "found"
+   },
+   "view": "sha256:cc533b7742fdf870d2f2a3b1d376064791575fda0745c6be3c709410cee58387"
+  },
+  "coding-agent/csharp/sej/beside": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej-fee": "found"
+   },
+   "view": "sha256:66a4dd3494e3c7df743f3166aada47c9859307260f8692312325cb07d402f17c"
+  },
+  "coding-agent/csharp/circuit/built": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:7c3559e2f45b47669fb27965077a51fd8a7065318a3d88107b96c1a4ae39635e"
+  },
+  "coding-agent/csharp/circuit/drawn": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/built": "found"
+   },
+   "view": "sha256:3dfcb0030e4bc17dec19474a13385182bcacc06a5fb894fdbbd89041f510ec37"
+  },
+  "coding-agent/csharp/circuit/reveal-step": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "operation:work-fee": "found"
+   },
+   "view": "sha256:3dfcb0030e4bc17dec19474a13385182bcacc06a5fb894fdbbd89041f510ec37"
+  },
+  "coding-agent/csharp/circuit/reveal-outcome": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "variant:FEE_DUE": "found"
+   },
+   "view": "sha256:3dfcb0030e4bc17dec19474a13385182bcacc06a5fb894fdbbd89041f510ec37"
+  },
+  "coding-agent/csharp/circuit/reveal-binding": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "provider:http-exchange": "found"
+   },
+   "view": "sha256:3dfcb0030e4bc17dec19474a13385182bcacc06a5fb894fdbbd89041f510ec37"
+  },
+  "coding-agent/csharp/check/differs": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:7112b3d4f7dcc97219cebc3ed90228a5e71083b8758544e444c535c24ce9bd5a"
+  },
+  "coding-agent/csharp/check/northwind": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty": "found"
+   },
+   "view": "sha256:2bcc597166a65447a906f01f468e8c4dae7ecd52a408b1a6a0534233c43b8c08"
+  },
+  "coding-agent/csharp/check/where": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty/sej-work-fee": "found"
+   },
+   "view": "sha256:8e7348384a0f6941c0926abe7913b59eb66e05f0af20946d5970405c8d748a69"
+  },
+  "coding-agent/csharp/check/edited": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej2": "found"
+   },
+   "view": "sha256:484d1013d20e7ff7261942aabeebec9d29d395e8f2983eeda0a9bd223dd5622b"
+  },
+  "coding-agent/csharp/check/same": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:f97b1a77a2a4facd69ce2992f9d32378ae8c941f8bd523e4451f1cfb9e7cf30b"
+  },
+  "coding-agent/csharp/check/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/parity2": "found",
+    "open:c1.1/parity2/fixtures": "found"
+   },
+   "view": "sha256:4446b42ac82e207e0e1d8f78d019ef1a8cfc9b6b6916b1c70b70d4ff9cb0239d"
+  },
+  "coding-agent/csharp/live/approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "approve:c1.1/ready": "found"
+   },
+   "view": "sha256:eac14bf248cb0a47c37af491cd866c032216b591a3fbae173b6e05eb0244270b"
+  },
+  "coding-agent/csharp/live/admitted": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:1ce73198119fbea91505ca07c39ffb7e9e5f8d16996a3ff1e1f378b3f366da75"
+  },
+  "coding-agent/csharp/live/read-back": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:7de7ad23b2ed388c9acc12947a990d30fc14abf1b99c6de8a85bc27b95325300"
+  },
+  "coding-agent/csharp/live/ended": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:f23d651a12d48b57e3ca8dbc90bbac887bbda92af3a66f7583070663efd8ae52"
+  },
+  "coding-agent/csharp/live/authored": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:22b118d5cfd52524831ec55f5bf668a0143efcc231a7e6630ffb43b217f1efd5"
+  },
+  "coding-agent/csharp/live/finished": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:11dd733848925e95c70e831a8e4e6cda61f7899cddd4c0f26f08e7aea8b05256"
+  },
+  "coding-agent/dividend/ask/ask": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "example:dividend#ask": "missing",
+    "act:send": "found"
+   },
+   "view": "sha256:34c22107de88f93cd384a0babd890daf1ae56c24dff09522dd85f9870518e8b9"
+  },
+  "coding-agent/dividend/ask/searched": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:1720581990cc4422753ca3bb491e307d0c0c87b62c3bf555a76092c249f9e8db"
+  },
+  "coding-agent/dividend/describe/describe": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "attach:dividend-description": "missing",
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:e06e8c429cd8341e9bcaf1a2faa83daa76326e37cc332f5cf58fe38afee4da9a"
+  },
+  "coding-agent/dividend/describe/read": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:a1da562d22e329b2ace861df84abd7197b7610b9ac9e0a11189ff385d208e291"
+  },
+  "coding-agent/dividend/describe/bindings": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.2/bindings": "found",
+    "open:c1.2/bindings/m1": "found",
+    "open:c1.2/bindings/m2": "found"
+   },
+   "view": "sha256:70458733ef21865c9aba36ec42f8175b5ea40b6fe5ff83f048273de8cda0361b"
+  },
+  "coding-agent/dividend/describe/blueprint": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:ef30e796bacd967e63009c2e9e43c3cdebbc6cab246639de446b52faadb16ea3"
+  },
+  "coding-agent/dividend/describe/spec": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.2/blueprint": "found",
+    "open:c1.2/blueprint/spec": "found"
+   },
+   "view": "sha256:07d2b5fb91b250f85d07213a2b4f121818899bd6533911fc472354d332082754"
+  },
+  "coding-agent/dividend/build/approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "approve:c1.2/approve": "found"
+   },
+   "view": "sha256:dbe3da74ae55edb457c839f5a25dd6bc28436cc54ee82997ffdfefd12ca7dbd1"
+  },
+  "coding-agent/dividend/build/laid-out": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.3/steps": "found",
+    "open:c1.3/steps/m1": "found"
+   },
+   "view": "sha256:b89a48e1f4cc1774e4d2117fdfc71216ee9bd11aebf1e861084379ece6c9432d"
+  },
+  "coding-agent/dividend/build/caught": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:4681e7b4e9f96abc2214fdf9b15103cf946b4b6ae1339dcab45cf0892ae2ee12"
+  },
+  "coding-agent/dividend/build/mended": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:a52189956058e349312a21848232022bd1cdfaf6bd69d4555e8b1af2b89b498f"
+  },
+  "coding-agent/dividend/build/mended-open": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.3/ratios2": "found",
+    "open:c1.3/ratios2/changed": "found"
+   },
+   "view": "sha256:bcc114621dc313ec718c8f864ac8bdabe94b6b96717292e1e0e04086acec400a"
+  },
+  "coding-agent/dividend/build/mended-closed": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.3/ratios2": "found"
+   },
+   "view": "sha256:a52189956058e349312a21848232022bd1cdfaf6bd69d4555e8b1af2b89b498f"
+  },
+  "coding-agent/dividend/build/xp-ready": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:9d49726f544abb2f78e4e606c3c54768f038230a00166bd390e1ca04f435a1da"
+  },
+  "coding-agent/dividend/change/gauge": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "example:dividend#gauge": "missing",
+    "act:send": "found"
+   },
+   "view": "sha256:fe1b398311e4b51dcf6758accc881207999f03f5ae5dab16bebeba5785b81b29"
+  },
+  "coding-agent/dividend/change/component": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.4/placed": "found",
+    "open:c1.4/placed/carries": "found"
+   },
+   "view": "sha256:78aa2a4d827160f525e3307f9ad15419d86b752cf3afe900459fd5c2a1db012e"
+  },
+  "coding-agent/dividend/change/xp-approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "approve:c1.4/approve": "found"
+   },
+   "view": "sha256:227bcbcef8e8292d951339223d27ce6168a00e773897fbef66ae6596ba5c1f40"
+  },
+  "coding-agent/dividend/finish/source": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.5/source0": "found"
+   },
+   "view": "sha256:bce2873169e91cc212d9073f5468d2ce26474e5bdbc18622f157fc3489836ac1"
+  },
+  "coding-agent/dividend/finish/built": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.5/authored": "found"
+   },
+   "view": "sha256:f60aa5fa1fc5108960aa403fef45c27dad908c07383d45b4acbbe9c9651d98fe"
+  },
+  "coding-agent/dividend/use/msft": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:3af31e3b67a3a6723cba84ae7de11c00a603eb3811c4a07766ea58b673bdbb5a"
+  },
+  "coding-agent/dividend/use/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.6/ran": "found",
+    "open:c1.6/ran/fixtures": "found"
+   },
+   "view": "sha256:bf3a22f20d0eb126dba5b44c02ca2035d3e6f2aa73b1e300e88fcc53f7c923cd"
+  },
+  "coding-agent/dividend/use/circuit": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:23b1382b82b9bb2c73756690c9baa0b1ebfecf0cef95a450d16bcf4b1430b9cc"
+  },
+  "coding-agent/dividend/use/open-circuit": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "go:c1.7/shown": "found"
+   },
+   "view": "sha256:23b1382b82b9bb2c73756690c9baa0b1ebfecf0cef95a450d16bcf4b1430b9cc"
+  },
+  "coding-agent/dividend/use/return": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:back": "missing"
+   },
+   "view": "sha256:23b1382b82b9bb2c73756690c9baa0b1ebfecf0cef95a450d16bcf4b1430b9cc"
+  },
+  "coding-agent/java/attach/attach": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "attach:reorder-file": "missing",
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:774f5a5a3458db9071230c90726a156f9f47a03c22236f88a468cdd5c849c7a8"
+  },
+  "coding-agent/java/attach/plan": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:a02d08368e97e6dea3ae240d297f13f66fc834a902b73a801907af8b4122a940"
+  },
+  "coding-agent/java/read/read": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:1e8c95756974bb00bb4ffbe4c243f41e99eb027589280dd8531634c1f0fa22c1"
+  },
+  "coding-agent/java/read/code": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/read": "found"
+   },
+   "view": "sha256:4a1f539bedd321e7879ab29dfd6ab795a4fb19e37c74c759c8e982cec2d3bbaa"
+  },
+  "coding-agent/java/read/spec": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/read/spec": "found"
+   },
+   "view": "sha256:52523e023fd0e2b5f782c4609c2496461fee400adaa04a4dab9b9a90d849727a"
+  },
+  "coding-agent/java/read/mapped": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped": "found"
+   },
+   "view": "sha256:51f0767071b17a5be5c015b70efee305fd8d44fa943349026ffd37ad64b7d445"
+  },
+  "coding-agent/java/read/guard": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped/m4": "found"
+   },
+   "view": "sha256:86c47cf1eca77f83918bd6bf5bd65a0d5f9d699c96333fdb5fd3a67b689e7e1f"
+  },
+  "coding-agent/java/read/part": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped/m4/part": "found"
+   },
+   "view": "sha256:409bcb3688bfe6c042b63be7afc141bc9e721b9a3b89fec231a54de2fcc5cbc0"
+  },
+  "coding-agent/java/read/bound": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:0b82f6c050b270cff4ecd7cafc78282222315e9843c079310b784d6e6bc209af"
+  },
+  "coding-agent/java/read/call": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/call": "found"
+   },
+   "view": "sha256:8ab6ec664e6c8738c362bcff6c5d1c1e4ec65c21ca49a39264327dcc9743b23f"
+  },
+  "coding-agent/java/sej/sej": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej-query": "found"
+   },
+   "view": "sha256:12008d56a2592ebee1f0ea9842f23e488eaa3bb6c5be79892be94beaee7dd99a"
+  },
+  "coding-agent/java/sej/beside": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej-rules": "found"
+   },
+   "view": "sha256:c477899f3a272d4dfe90cd78f805d501529f29a281716747336f4052bf219fcd"
+  },
+  "coding-agent/java/circuit/built": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:27cdc9ebe2b8a4a9516d867ff1115fbd80704a297bb77f1fd873251b6fb44d21"
+  },
+  "coding-agent/java/circuit/drawn": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/built": "found"
+   },
+   "view": "sha256:964de402fef37372d49611bad443d46daac86594d4383fc88189c31adb9a2e48"
+  },
+  "coding-agent/java/circuit/reveal-step": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "operation:work-reorder": "found"
+   },
+   "view": "sha256:964de402fef37372d49611bad443d46daac86594d4383fc88189c31adb9a2e48"
+  },
+  "coding-agent/java/circuit/reveal-outcome": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "variant:REORDER": "found"
+   },
+   "view": "sha256:964de402fef37372d49611bad443d46daac86594d4383fc88189c31adb9a2e48"
+  },
+  "coding-agent/java/circuit/reveal-binding": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "provider:sql-database-reader": "found"
+   },
+   "view": "sha256:964de402fef37372d49611bad443d46daac86594d4383fc88189c31adb9a2e48"
+  },
+  "coding-agent/java/check/differs": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:1889289625c86e05e12611c79a116c4bc53526abb7222125b3a9687d49563db2"
+  },
+  "coding-agent/java/check/decaf": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty": "found"
+   },
+   "view": "sha256:ba22f88627df0ce1c7a7b8367ab8052dae526389c025f3437c67bccf1fe423ac"
+  },
+  "coding-agent/java/check/where": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty/sej-work-reorder": "found"
+   },
+   "view": "sha256:092a52336f5e8e2710662a73877001ca7c0e7e3d0ee16db02855377c6f6d2d1d"
+  },
+  "coding-agent/java/check/edited": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej2": "found"
+   },
+   "view": "sha256:fe8a6b20eccecbec2eca5e0de4484f85628f70886a141def698efbb10b380fab"
+  },
+  "coding-agent/java/check/same": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:c0fc8a803601620e188eb4cfbfbf13f4c307ceccdd313de4232ee44a6085a325"
+  },
+  "coding-agent/java/check/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/parity2": "found",
+    "open:c1.1/parity2/fixtures": "found"
+   },
+   "view": "sha256:530758728cc0ce3a0b137482156a725f74ed2f5306cfc00799ba5a3a26809a66"
+  },
+  "coding-agent/java/live/approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "approve:c1.1/ready": "found"
+   },
+   "view": "sha256:29a5be3b7cf98dd679383da171b7005078b6500126f8ed5bf5a5d3c44d5b10d7"
+  },
+  "coding-agent/java/live/admitted": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:22e071ef062783099271a1cb5782f95b4c05b24cae16015e6586afd41e1eb972"
+  },
+  "coding-agent/java/live/read-back": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:521d01087fdcce425c7d466ff193bd447d3da41ef0855799092a181b21c60512"
+  },
+  "coding-agent/java/live/ended": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:c06bff9a3a254de08bbb89fb551aac8f1173d7b2a39a497afe96c67c27007687"
+  },
+  "coding-agent/java/live/authored": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:f5a8c4031add7e6efcc652480f0e196cf8c397732a3939896a762be511b14ce6"
+  },
+  "coding-agent/java/live/finished": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:13cc3ba77782a0f200ffe1feb24b27e4011248c349f77808dd60cdd0417f3bd6"
+  },
+  "coding-agent/node/attach/attach": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "attach:triage-file": "missing",
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:160a9c83b33dfa751938f3b2365494b70a3dadcd603ffb4c9992d3f52520213a"
+  },
+  "coding-agent/node/attach/plan": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:6e883c77f2f7455d3743fc615c50b1a2201db08f51ce3920104519d28f21ecff"
+  },
+  "coding-agent/node/read/read": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:ae4a382b793d773d15ca63fd250086fea1304e1c6061b38d28e9ebb9ac5c1c37"
+  },
+  "coding-agent/node/read/code": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/read": "found"
+   },
+   "view": "sha256:039d8399b39381aea4b1fbe9e6e7dfe0f8a9efc62cb466bd15436ef0f4c6928a"
+  },
+  "coding-agent/node/read/spec": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/read/spec": "found"
+   },
+   "view": "sha256:0687a742bd31f50b08df31f9ea73dd554e371c225bfc13b3809868237aac906e"
+  },
+  "coding-agent/node/read/mapped": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped": "found"
+   },
+   "view": "sha256:6736ad107b4aae6e2fb656cff3c8f264d5c42a6987c9d20657c744022652d062"
+  },
+  "coding-agent/node/read/guard": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped/m10": "found"
+   },
+   "view": "sha256:e0e8ae8eaa6d2f9b57180a5ef99beffb78fe139269f041025f62775578729fb5"
+  },
+  "coding-agent/node/read/part": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped/m10/part": "found"
+   },
+   "view": "sha256:5a77a3be1ce770b2747f51fdeec53b8e5b2b1dda53f070ccfc09cf84399314d9"
+  },
+  "coding-agent/node/read/bound": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:f5f4a700f111deed136c05a6e1bc6c2bafabdc05761bb3bbc3ffa7bfc8175653"
+  },
+  "coding-agent/node/read/call": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/call": "found"
+   },
+   "view": "sha256:557ca057f2f7af523974ab2a53fc138cd23dd8677816a659cb556f1dbefb3ecc"
+  },
+  "coding-agent/node/sej/sej": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej1": "found"
+   },
+   "view": "sha256:92ef93a1582ffb704e430e2039e3c99124bc1cdfe008b17d38143b9f2e64e8f6"
+  },
+  "coding-agent/node/sej/beside": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej1/whole": "found"
+   },
+   "view": "sha256:a4070d011ca6bb1ea28d726922cda9009de1e0779d2a059254d923ca407362d4"
+  },
+  "coding-agent/node/circuit/built": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:327ab16632dca7811d37424392bb3d0861e3d259dac28e3c9ba0424aedb41753"
+  },
+  "coding-agent/node/circuit/drawn": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/built": "found"
+   },
+   "view": "sha256:0cb8b40eed6838f84db42c9e51a0952909809394bc351685bb79743aa1e61b76"
+  },
+  "coding-agent/node/circuit/reveal-step": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "operation:route-ticket": "found"
+   },
+   "view": "sha256:0cb8b40eed6838f84db42c9e51a0952909809394bc351685bb79743aa1e61b76"
+  },
+  "coding-agent/node/circuit/reveal-outcome": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "variant:PAGE_ON_CALL": "found"
+   },
+   "view": "sha256:0cb8b40eed6838f84db42c9e51a0952909809394bc351685bb79743aa1e61b76"
+  },
+  "coding-agent/node/circuit/reveal-binding": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "provider:ask-model": "found"
+   },
+   "view": "sha256:0cb8b40eed6838f84db42c9e51a0952909809394bc351685bb79743aa1e61b76"
+  },
+  "coding-agent/node/check/differs": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:b34ef68ee244de9ae21bd866b1c87f6b0c4c23e57913e8152e1d1e3caa2c3616"
+  },
+  "coding-agent/node/check/w9": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty": "found"
+   },
+   "view": "sha256:157c14aac512b33ca714cd972ac66f55003bfe2137ea52278d5082bfdc8f0496"
+  },
+  "coding-agent/node/check/where": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty/sej-route-ticket": "found"
+   },
+   "view": "sha256:fa3d74f2fcacd5ecab9d44316f6f2c12c7bbfb771d4caf627aa2c7f8cf9745b1"
+  },
+  "coding-agent/node/check/edited": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej2": "found"
+   },
+   "view": "sha256:d0651386ade19b0aa937e284555d4a7e4bfadbbe10ce8c5c1a73b63fc729272d"
+  },
+  "coding-agent/node/check/same": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:8e5b74a829b40b0537e4b656fe16f59d674849ef652c3406030909bc579ea8dc"
+  },
+  "coding-agent/node/check/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/parity2": "found",
+    "open:c1.1/parity2/fixtures": "found"
+   },
+   "view": "sha256:3072897228fe89156293d4257409e75b5b14002b7021df4faa173df7a5f38d0f"
+  },
+  "coding-agent/node/live/approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "approve:c1.1/ready": "found"
+   },
+   "view": "sha256:c3d1e3fff4234e98e6da1118595e5b9626b46923ce14303acfb5d7a86f35792e"
+  },
+  "coding-agent/node/live/admitted": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:454f409ac6b7de95006debdc089a02a6e866cb9a3f5319c0d1d1d8ae00888dd0"
+  },
+  "coding-agent/node/live/classified": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:928a9b507883af807152c232e2fb720f88831ce3cea4401f14d8baf948730d83"
+  },
+  "coding-agent/node/live/ended": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:24a02755160a6d8c2c86687c4b618781e51c42bf20394bd3633568348a5334e9"
+  },
+  "coding-agent/node/live/authored": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:813d5940b7bbb2cc3913c7b433c1147387336e9b3eba461b483569295e425419"
+  },
+  "coding-agent/node/live/finished": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:cfa5cc2c712f0d8e39b692d241d9282005f649d22e16de74bc22ca63d161f296"
+  },
+  "coding-agent/pickup/ask/ask": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "example:pickup#build": "missing",
+    "act:send": "found"
+   },
+   "view": "sha256:3426c9a0be7e00f44ed2ccb56a54a1e6ea29465dc5edd2ef3bae1efb4739d760"
+  },
+  "coding-agent/pickup/ask/plan": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:81d1d161b73d9434cc6c1b564881d3bde58d73240a5b504e427e11ea8bbb4f30"
+  },
+  "coding-agent/pickup/ask/found": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:79dd0c4bc5b1d2b583697457c9f0a83b2d7b44657033e04c13651d842de238b5"
+  },
+  "coding-agent/pickup/ask/pending": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:cc994495942793968dce856002f2f28488f3c5d14c59065f621194c98461ab98"
+  },
+  "coding-agent/pickup/ask/bound": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:34aa1f038a4d89c0c75fa0e616a5a36b2a98bf73b705ba6ed939057e2407b77d"
+  },
+  "coding-agent/pickup/fails/created": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:cb16cc2b71cc708df83734970143f3f8e0b882d9bcbf05bbe7c2c71aef7ec29b"
+  },
+  "coding-agent/pickup/fails/spec": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/created": "found",
+    "open:c1.1/created/feature": "found"
+   },
+   "view": "sha256:7de7970c70f5e4282077d51b521086015a870f7218be83e2655f3c65f0dd0381"
+  },
+  "coding-agent/pickup/fails/failed": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:48f03b800a2b5ce5727adeccec42790415c0c236aa8d9d9fc073e02912603b12"
+  },
+  "coding-agent/pickup/fails/edited": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:99fcbdb9b4b7ef4aef8d595d83a7ec90b3e9fb298f7133135a6635429bba8f2e"
+  },
+  "coding-agent/pickup/inspect/edit-open": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/edited": "found"
+   },
+   "view": "sha256:0d7aa5e2ac432c4c5e905cbe45bb251e052f5fd11cb156dbf3d3e16d7788a140"
+  },
+  "coding-agent/pickup/inspect/pointer": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/edited/pointer": "found"
+   },
+   "view": "sha256:f92e4dd6bdce9894eeb5ce9bd24e1bd251d6627f8f021c31f854a665bb2464de"
+  },
+  "coding-agent/pickup/inspect/later": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:b056966dfce590df0a65f2112d1dedf4efa7a11331657e60c085a9682722b292"
+  },
+  "coding-agent/pickup/inspect/latest": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:latest": "found"
+   },
+   "view": "sha256:2d9c0323b5ff3110fc352054983c9121962dcfe3caf9634d3b9474bcb3c5ca61"
+  },
+  "coding-agent/pickup/inspect/finished": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:07a37a2b5524b8cd30464127b141bec84aa46a258d15079f95e8ba9b2251dd97"
+  },
+  "coding-agent/pickup/inspect/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/checked2": "found",
+    "open:c1.1/checked2/fixtures": "found"
+   },
+   "view": "sha256:b61c67190fdcc9dc2a4287c26082266a275d790e46b35fa867af1ef1f25849b3"
+  },
+  "coding-agent/pickup/preview/draft": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found"
+   },
+   "view": "sha256:f6e65960f48df6c4daba6ace727b07f7d577a919cce4d4cfd79fa62c50ae5bfb"
+  },
+  "coding-agent/pickup/preview/preview": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/message": "found"
+   },
+   "view": "sha256:b79e20b032552a1aaada08c7be55122e297d21d39a551fc9b3d523efddf145a7"
+  },
+  "coding-agent/pickup/preview/value": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "value:c1.1/message/headline": "found"
+   },
+   "view": "sha256:143845b3d83b0ac993e5e1a5ee4e725c5c4707bfe6e6fe441ea6e10e43396212"
+  },
+  "coding-agent/pickup/preview/source": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/message/headline/source": "found"
+   },
+   "view": "sha256:1f35205c84428c04b418e731bb0de8c1e3058db4f6ddfa427355c593afa040c0"
+  },
+  "coding-agent/pickup/preview/close": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/message": "found"
+   },
+   "view": "sha256:f6e65960f48df6c4daba6ace727b07f7d577a919cce4d4cfd79fa62c50ae5bfb"
+  },
+  "coding-agent/pickup/preview/typing": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:2c3f46182cfbceb5af37f653a3d94f1a7af0c34a0541be4e3892592bdc7cbd2c"
+  },
+  "coding-agent/pickup/preview/ran": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:288f19913356fe4ef07e0aa588c2a2901484a074ab859ca92bd795cae085c53a"
+  },
+  "coding-agent/project/move/menu": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "menu:conv:c1": "found"
+   },
+   "view": "sha256:0c3a5e7d298d96e4d744b32a8f8cd3db4b16651f3f65e290c2228f5023249794"
+  },
+  "coding-agent/project/move/moved": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "move:c1:p1": "found"
+   },
+   "view": "sha256:0c3a5e7d298d96e4d744b32a8f8cd3db4b16651f3f65e290c2228f5023249794"
+  },
+  "coding-agent/project/page/page": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "project:p1": "missing"
+   },
+   "view": "sha256:2e5265bd5a66e8caa8e575279bba134f168a2b47d3ea6675d2d3a0b3580fe926"
+  },
+  "coding-agent/project/ask/ask": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:5848924f4dce498a697b4c51ed926ea2b73893a0ee7a2609c805c1240b3f8789"
+  },
+  "coding-agent/project/ask/known": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:7a6ea76edae13cc9f6bda3a7067c0eadb036205a0f4faae9cb9a39705da68dd3"
+  },
+  "coding-agent/project/ask/running": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:df64b34d233852b7182ad3ecbbe2fb9ead2c596531a9072a86bc26c5f7e4a172"
+  },
+  "coding-agent/project/ask/reveal-chip": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "chip:c3.1/live/c-reorder-nightly": "found"
+   },
+   "view": "sha256:f4bbb7b0a122be14c3848a5012daaef7fd83149c6b54dc397b4a2bc424a53b5c"
+  },
+  "coding-agent/project/ask/reveal-step": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "operation:work-lines": "found"
+   },
+   "view": "sha256:8c2729a0f046a2554a318e983fc90e8d97ae75425f1e32b5b4480fd484e4233e"
+  },
+  "coding-agent/project/ask/sent": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:71f179b5465c9f2a176378046438bc05f3ef79102e70a31ea7579e77eaef3a97"
+  },
+  "coding-agent/project/ask/ordered": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:afd8e5c964ab81fb4bf7358cbb79404a1fbd8cecb34bf5c52f6c73237129a826"
+  },
+  "coding-agent/project/kept/kept": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:p1": "missing"
+   },
+   "view": "sha256:3212a7e09785c5ad47842d32f2f8b7841716e0c7b45a255ecbf7105e557d585c"
+  },
+  "coding-agent/python/attach/attach": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "attach:earnings-file": "missing",
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:8279706b7aadb7b618d52ac24e46fbce5e3a20c7c5fb364239287543a8866e58"
+  },
+  "coding-agent/python/attach/plan": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:0833cbf8337a1de6e4b203db18cd9cf6ef49c7a9523fa1dd25b4dfd395f0f2c1"
+  },
+  "coding-agent/python/read/read": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:283400de9ea4ff43696dc1b8d8f1301070d14f4acaba0d42662751b48b72eb1b"
+  },
+  "coding-agent/python/read/code": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/read": "found"
+   },
+   "view": "sha256:1817eabb4fa1324c4b4f39a11b80104eaf80dd82e6e7d9f0b6653a1354a8216b"
+  },
+  "coding-agent/python/read/spec": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/read/spec": "found"
+   },
+   "view": "sha256:bce11c5180efd6a66c602e490a25c3a485a1f9fbbc7a11a93a13bc12a28efa0c"
+  },
+  "coding-agent/python/read/mapped": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped": "found"
+   },
+   "view": "sha256:cd44ae5d9ae648a3881138f45015fa062aa075d733c44bcd6d2702f79ef291ce"
+  },
+  "coding-agent/python/read/guard": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped/m8": "found"
+   },
+   "view": "sha256:5c4e3bc89647be6f8a4bdda25293a22ed0fa1f65430a326be3cdc2a61e68c405"
+  },
+  "coding-agent/python/read/part": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/mapped/m8/part": "found"
+   },
+   "view": "sha256:4cec8c23aa03c264afd0e1bc8fccf10fc6abac187c9197cecf041bfba64a4df8"
+  },
+  "coding-agent/python/read/bound": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:30d36693124ebd6327a55dadd29e8be6e8fa6d5dea8c12e38cad44b93bd75c29"
+  },
+  "coding-agent/python/read/call": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/call": "found"
+   },
+   "view": "sha256:bcf6ddd6e532f2c30e5a0c183cce7eab00599cb3c4bdd7da0a6f14cd8cea1f49"
+  },
+  "coding-agent/python/sej/sej": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej-grade": "found"
+   },
+   "view": "sha256:5fe5505dda134f432ca61567b044e1f6b2fdda66a4f1085868494128762894a1"
+  },
+  "coding-agent/python/sej/beside": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej-work": "found"
+   },
+   "view": "sha256:8300f1b5cc3d88093b036ecf74c0e91721f147d9bbb989010aba97f2b3e733f2"
+  },
+  "coding-agent/python/circuit/built": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:668f224c0ac12b9c3294c7553f402b5f9d993f1b6ebbf3d2f6a5894865ae18b8"
+  },
+  "coding-agent/python/circuit/drawn": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/built": "found"
+   },
+   "view": "sha256:da70a508537d2234e4e9a0f99746116da0fc93135638304084ad8dc1aea8d140"
+  },
+  "coding-agent/python/circuit/reveal-step": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "operation:grade-earnings": "found"
+   },
+   "view": "sha256:da70a508537d2234e4e9a0f99746116da0fc93135638304084ad8dc1aea8d140"
+  },
+  "coding-agent/python/circuit/reveal-outcome": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "variant:STRONG": "found"
+   },
+   "view": "sha256:da70a508537d2234e4e9a0f99746116da0fc93135638304084ad8dc1aea8d140"
+  },
+  "coding-agent/python/circuit/reveal-binding": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "provider:read-yahoo-financial-statements": "found"
+   },
+   "view": "sha256:da70a508537d2234e4e9a0f99746116da0fc93135638304084ad8dc1aea8d140"
+  },
+  "coding-agent/python/check/differs": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:89f205505be38602b4fc89bd388150699a1286a0dc4a028e06c622418c936133"
+  },
+  "coding-agent/python/check/msft": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty": "found"
+   },
+   "view": "sha256:1169029cf5ef74f10cfc33114691bc5b8c088cbfcbd716e3d53792d880e757b0"
+  },
+  "coding-agent/python/check/where": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty/sej-work-conversion": "found"
+   },
+   "view": "sha256:a631baf99c894c65ec09ccf53d74ba31799a76d977b5bc71fde0d816b4a99e63"
+  },
+  "coding-agent/python/check/edited": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej2": "found"
+   },
+   "view": "sha256:8014f894c6b6146f0977950feaae5c616dc06ec8f7ba16f83935560d48031e51"
+  },
+  "coding-agent/python/check/same": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:69e8f3c2465e73ab1feb1b9c2006f1f6c0a686c991b344900f8079bf3f365cd0"
+  },
+  "coding-agent/python/check/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/parity2": "found",
+    "open:c1.1/parity2/fixtures": "found"
+   },
+   "view": "sha256:92a905477d8fb41d47552c103684a94a8f5db814b63cb7eb1b93484524fbc67e"
+  },
+  "coding-agent/python/live/approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "approve:c1.1/ready": "found"
+   },
+   "view": "sha256:14edaa72729516d8026ce54531862d7926956b1586bca7e85e5da96addc2e5d1"
+  },
+  "coding-agent/python/live/admitted": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:b8c016d8626c46dd24604f3f8eb656bcee89c9a33e082bcf5bb32969a70151a2"
+  },
+  "coding-agent/python/live/read-back": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:0f4078cfc0e4be3ae67123738fb15788aa5591b8c5683e7f593c6da6c0236ed5"
+  },
+  "coding-agent/python/live/ended": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:7f5b854c42201a5369a2f1a868535c91403a4658ebbeced919d125a04916fa00"
+  },
+  "coding-agent/python/live/authored": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:2e34185078ea933911c794250fbae6907b17e86ed4dfacff5c7882d78e757516"
+  },
+  "coding-agent/python/live/finished": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:a9a658a6a7082276a411bc7f79a260f3f0730ea4ad0fb23865b574d0935dda9c"
+  },
+  "coding-agent/question/ask/ask": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:0077cc7c9a929981fcae78f65a672b1c2327c1b3edcc4a2f1969069fb3239614"
+  },
+  "coding-agent/question/ask/answered": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:68c1933b26d38073d45cfb405eccf3216b2ad810d8ca8133688cf9e22e9f34c3"
+  },
+  "coding-agent/question/source/source": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/lease": "found"
+   },
+   "view": "sha256:6e94fcd1c5c4fa8754788467353b20f31592ca89db5624a0e57c11c292b29f39"
+  },
+  "coding-agent/question/source/evidence": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/lease/evidence": "found"
+   },
+   "view": "sha256:d5eaa7480a4699acbed7446c10a537b51cb3bb8f693eac6300a62dd29c6d316d"
+  },
+  "coding-agent/question/source/why": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:bc70ee58b1157d6233706b642c3276bb42695114d059a7e129a494a5f1a4e5ab"
+  },
+  "coding-agent/repair/open/conversation": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "thread:c1": "missing"
+   },
+   "view": "sha256:1ab40f1ae560778c5cc041f678ded8c61ad77f3043e0a69f4108f0dd6e6ff716"
+  },
+  "coding-agent/repair/open/dock": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "top:agent": "found"
+   },
+   "view": "sha256:fb76b4655677d71d64f470573c4cf97ee45e9c57dac00b6014e6a401eacfe067"
+  },
+  "coding-agent/repair/repair/first": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "rp-open:triage-support-ticket:scenario-unproved:.scenarios.0": "found"
+   },
+   "view": "sha256:4c5023f39f04899225c524c68eb20bbe66ace32af6e48ee8601fe6810ee2dd88"
+  },
+  "coding-agent/repair/repair/second": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "rp-open:triage-support-ticket:scenario-unproved:.scenarios.1": "found"
+   },
+   "view": "sha256:7f97af81af6e06aafbac516da589c357a7a717033e8b4fbce4e1f89767cf863a"
+  },
+  "coding-agent/repair/repair/approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "rp-approve-rule:scenario-unproved": "found"
+   },
+   "view": "sha256:f8f28201851d11f1ac8f06fd738ab07241b4bf8e945cd8dfe8a9d25a69a24e8a"
+  },
+  "coding-agent/repair/estate/plan": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "rp-estate": "found"
+   },
+   "view": "sha256:66421dcb683f44f657544fe8ae4a41a82f9bfb299678ca9c55c7c6a0cf7210e9"
+  },
+  "coding-agent/repair/estate/auto": {
+   "run": "agent-scenes",
+   "held": false,
+   "hooks": {
+    "rp-auto:scenario-unproved": "missing"
+   }
+  },
+  "coding-agent/repository/project/new": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:new-project": "found",
+    "input:project": "found",
+    "act:create-project": "found"
+   },
+   "view": "sha256:0c3a5e7d298d96e4d744b32a8f8cd3db4b16651f3f65e290c2228f5023249794"
+  },
+  "coding-agent/repository/project/page": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:0c3a5e7d298d96e4d744b32a8f8cd3db4b16651f3f65e290c2228f5023249794"
+  },
+  "coding-agent/repository/attach/attach": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "attach:warehouse-zip": "missing",
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:fcd14b3169e0c3202c4dd22771812988c852f8418f4dc40527979fb1f92920c8"
+  },
+  "coding-agent/repository/attach/plan": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:e9413249f1542fbd0a0dfeb815ff495e5e4ae774add5b424eabd06e867173cf7"
+  },
+  "coding-agent/repository/read/read": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:1770d53b3475522acafe4791bb4cf2870e64ef26c488f694304b8a41ff19f06e"
+  },
+  "coding-agent/repository/read/files": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/repo": "found"
+   },
+   "view": "sha256:37552d5c6db9cb8376e16ea6b62ad5caa7ed2e59e26308b0dd183baa8e4f9576"
+  },
+  "coding-agent/repository/read/entries": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/entries": "found"
+   },
+   "view": "sha256:7ba437c752c674417f2f5255ffa1290bad7955b68a588b7abf2b04ac478b38c0"
+  },
+  "coding-agent/repository/read/coverage": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:9c1035bf8bb7f169a4a21caaeb1c5b2d1853a7b75ac561487e3b30f2a82ccd43"
+  },
+  "coding-agent/repository/read/left": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/coverage1": "found",
+    "open:c1.1/coverage1/m-price-order-line-discount": "found"
+   },
+   "view": "sha256:80cdc6607e8d34c81b770881836ed9b89066d219fdbc354bd39de01656aa8e59"
+  },
+  "coding-agent/repository/lay-out/bound": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:6a919e2bed16799c108c0c3221e2ed1e1c066b7b0718f2ba0968c7922df6139b"
+  },
+  "coding-agent/repository/lay-out/writer": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/record": "found"
+   },
+   "view": "sha256:bad00446649e6d01c2bda58b9ac706b8327052045dec40dbab1f1336a6490414"
+  },
+  "coding-agent/repository/lay-out/drawn": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej1": "found"
+   },
+   "view": "sha256:fdfd6cd857d045e0dd6b7bd104bd1b796238992bc639e94c7afe8517117792e7"
+  },
+  "coding-agent/repository/lay-out/group": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/group1": "found"
+   },
+   "view": "sha256:6412b04949ef7857633493b24b543d4811282681d38143252304811138cf35b9"
+  },
+  "coding-agent/repository/lay-out/chip": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "chip:c1.1/group1/c-price-order-line": "found"
+   },
+   "view": "sha256:f1a93d4c9cb0f804f38aa933cdced67f79dc7275d1fe435e14875a80995dd1d3"
+  },
+  "coding-agent/repository/lay-out/spec": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "chip:c1.1/group1/c-place-order": "found",
+    "open:c1.1/group1/c-place-order/spec": "found"
+   },
+   "view": "sha256:2d963a27e274da94d9f6e9f724165baa0a9ad88c6742154945d239e407d92950"
+  },
+  "coding-agent/repository/lay-out/reveal-step": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "operation:work-price": "found"
+   },
+   "view": "sha256:fbec8c7d70f59c708e72d4ba7c5475f707208e88421c1d9f4ba165507f2fcd9e"
+  },
+  "coding-agent/repository/lay-out/reveal-outcome": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "variant:PRICED": "found"
+   },
+   "view": "sha256:b6fa5352539e856925df29d57056be57ccc11adf8b96536df68a18cf3afa05e5"
+  },
+  "coding-agent/repository/check/differs": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:7f05a563b853725583d1964493b912a3c4af21196d6ffe23ebc072262a3d0d51"
+  },
+  "coding-agent/repository/check/test": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty": "found"
+   },
+   "view": "sha256:adc076bab6b00e0a1bfc9a0e09d9e343255e07d2b4d0278a0e827855e4503c84"
+  },
+  "coding-agent/repository/check/mended": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej2": "found"
+   },
+   "view": "sha256:24a7fd029b685deedd438b3a731bc1f6246c381af310e85c8b9d0a3220452b66"
+  },
+  "coding-agent/repository/check/learned": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:af4e6ed86f1a7972f650cfb3164300643247e7d4af17970a83c8f85428ddd399"
+  },
+  "coding-agent/repository/check/rule": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/rule": "found"
+   },
+   "view": "sha256:c80cb5cd3909b3fd9560949581d2833de5506a36e679c195fe18e8742312bcfb"
+  },
+  "coding-agent/repository/check/same": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:7d67b499d9302b51655fa81638835c5fe51b10c907b64297e82651dca39ef3cb"
+  },
+  "coding-agent/repository/check/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/checks2": "found",
+    "open:c1.1/checks2/p-place-order": "found",
+    "open:c1.1/checks2/p-place-order/fixtures": "found"
+   },
+   "view": "sha256:1cbbbaa0d73a16ee24cdf8766579463226492952931b969c12cd3905845c6857"
+  },
+  "coding-agent/repository/live/approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "approve:c1.1/ready": "found"
+   },
+   "view": "sha256:bd15e491f1e2dc8573a81d64a4f571d8c73bd613aaf03862a089217668eb5b81"
+  },
+  "coding-agent/repository/live/admitted": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:416090146181460095408071c18a4595010a5e4dce10fadf050bd8137e1a0976"
+  },
+  "coding-agent/repository/live/nested": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:0c47dafb8eaf8a80a9295f0ebeee28211a3b0578a1a1e4fb33b3ce4b730fe57a"
+  },
+  "coding-agent/repository/live/ended": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:526781c22a9ce479e6aec7d09f51b8476d8003cae14a0f2db653eb2490d64bda"
+  },
+  "coding-agent/repository/live/scheduled": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:a3214a50d54dfa53b3687030111692bfb42b225f60f2c4f4fd4afd4b613ba241"
+  },
+  "coding-agent/repository/live/finished": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:4b144e4c7b190838de8b55c65f83f8a0aa08366533b8428c94744dfc9ac15365"
+  },
+  "coding-agent/repository/kept/held": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:p1": "missing"
+   },
+   "view": "sha256:2f3b02cee01271ab4be4f83daebb5cc26cee6b445815e31eee97f2b5bbe55344"
+  },
+  "coding-agent/resilience/stop/ask": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "example:pickup#build": "missing"
+   },
+   "view": "sha256:246aa8247923332ec5cda2e4a8f7ab99312489468a6d327ee29c53fbe4bcc8dc"
+  },
+  "coding-agent/resilience/stop/stop": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:eb0512b009dc9c80e622319805a5f793b8a21c4ea1026437027d91d4c400aa15"
+  },
+  "coding-agent/resilience/stop/stopped": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:40fbcfb201604d93f39a26fb38ab5fadcff41d29d7219c00c69d4a18fafb43ed"
+  },
+  "coding-agent/resilience/stop/resume": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:resume": "found"
+   },
+   "view": "sha256:125f14c41550169d09d2de8a78da9a379ff7551baf4dacdae6666708898f552f"
+  },
+  "coding-agent/resilience/net/lost": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:b789390fd2d096b12298e9133dd2d364dc9c68a6dc93dd8fec68b3eaeb210da9"
+  },
+  "coding-agent/resilience/net/recovered": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:0bd43240c8fc721773c43e1119b98fdd4341bf5fc22c5729c4969fd000e87e41"
+  },
+  "coding-agent/resilience/queue/queue": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found"
+   },
+   "view": "sha256:0d96ac388212aa265d117c3cfac0a4a0e1135137c0439b32ec999bb19daf7c3f"
+  },
+  "coding-agent/resilience/queue/queued-ran": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:6d6eb682316bb2382ffccec1cb58709a81b00535fec64676b070fe58998d9fe1"
+  },
+  "coding-agent/resilience/background/background": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found",
+    "act:send": "found",
+    "act:fresh": "missing"
+   },
+   "view": "sha256:0c3a5e7d298d96e4d744b32a8f8cd3db4b16651f3f65e290c2228f5023249794"
+  },
+  "coding-agent/resilience/background/elsewhere": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "input:prompt": "found"
+   },
+   "view": "sha256:6d545fb93d160974d7354a18d88cdf6f056c7dd8c641ccc76c3f1a89fd61568d"
+  },
+  "coding-agent/resilience/background/returned": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "thread:c1": "missing"
+   },
+   "view": "sha256:e30c4425f233ba677f2b432045a1da6b2546342c787dfd0edb09ab684355dd14"
+  },
+  "coding-agent/resilience/keys/open-key": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.3/edited": "found"
+   },
+   "view": "sha256:22cb6bb506ff74ea484113f5cc3136c266c42413a66a9eddaf2793a3ac7b1bf3"
+  },
+  "coding-agent/resilience/keys/latest-key": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:db2e9b6c951c4327fe25b69a8285d7f602945c30f4afb9710832fb095f095102"
+  },
+  "coding-agent/reuse/project/new": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:new-project": "found",
+    "input:project": "found",
+    "act:create-project": "found"
+   },
+   "view": "sha256:0c3a5e7d298d96e4d744b32a8f8cd3db4b16651f3f65e290c2228f5023249794"
+  },
+  "coding-agent/reuse/project/attach": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "act:plus": "found",
+    "attach:live-circuit-zip": "missing",
+    "input:prompt": "found",
+    "act:send": "found"
+   },
+   "view": "sha256:0492d6b9c0c2b840f4ba0ccdd6d8ae41bcdef1e4cebb11353bcd799ac5c9d47b"
+  },
+  "coding-agent/reuse/project/plan": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:8137c2a9e92f7a56ca9920d1f79305c15768e3c84f76f37e36331b167f06734c"
+  },
+  "coding-agent/reuse/graph/read": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:cdccf6d4371e963b3ab0e714bb962a3fb61d7e78301c7a734a032cc6a3b38758"
+  },
+  "coding-agent/reuse/graph/graph": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/graph": "found"
+   },
+   "view": "sha256:edbb8665f0a96b8f14d53b152a647e2007c4d95191bfe1d5fed2abe46772f1e7"
+  },
+  "coding-agent/reuse/graph/module": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "mod:c1.1/graph/m-estate-runs": "found"
+   },
+   "view": "sha256:287dfbdb64ea910092b1433b40b52ec53f7d911ea56591e9584a83abb2508851"
+  },
+  "coding-agent/reuse/weigh/weighed": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:b729cfb28dc96710569fe4e0d4a3584ff5aea5fd61ddfc032991844ebabb5d38"
+  },
+  "coding-agent/reuse/weigh/members": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/members": "found"
+   },
+   "view": "sha256:2886ece9fb5cba6c45573ba72950e2aa7a236ff4b67dc6296d2ce316570c9461"
+  },
+  "coding-agent/reuse/weigh/clock": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/members/clock": "found"
+   },
+   "view": "sha256:1861c7f416194f9d022c3320a23b0078be19fc6e707c47f1ed3824d3f9d40a8b"
+  },
+  "coding-agent/reuse/weigh/sej": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/members/sej": "found"
+   },
+   "view": "sha256:e5c42c61906105fb554632c0c2599fd1df84bab64ce7e3c84c6e166c9532457d"
+  },
+  "coding-agent/reuse/weigh/one": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/members/cap-executed": "found"
+   },
+   "view": "sha256:be860daa6acdf411dbf1a1fa79f1f4f8bc256a11d29a1763a6681dfee8d29734"
+  },
+  "coding-agent/reuse/circuits/written": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej1": "found"
+   },
+   "view": "sha256:24dcd40a2fee4955a42c1679490aaec73af21a4a5f8ac2ca6d4a40573aa53d40"
+  },
+  "coding-agent/reuse/circuits/group": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/group1": "found",
+    "open:c1.1/group1/sej": "found"
+   },
+   "view": "sha256:104a1fd051a9668673c7123a1b6649b4103f628da7716540dde76bd25f20eccb"
+  },
+  "coding-agent/reuse/circuits/reveal-chip": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "chip:c1.1/group1/c-run-executed": "found"
+   },
+   "view": "sha256:d3e17699dd8aa045e9fbc02587a43ff07bf5d609c51d0dc111fb6407cfc00c92"
+  },
+  "coding-agent/reuse/circuits/spec": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/group1/c-run-executed/spec": "found"
+   },
+   "view": "sha256:8bd8560bd4685118b3cf678e408c7d67fe562e5bb8ae1dd9336e730787aa7d30"
+  },
+  "coding-agent/reuse/circuits/reveal-step": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "operation:executed": "found"
+   },
+   "view": "sha256:bc4be166884014284516e6c50d91d512d9dbfaadd68f964d060f4878945d09c3"
+  },
+  "coding-agent/reuse/circuits/reveal-outcome": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "variant:EXECUTED": "found"
+   },
+   "view": "sha256:585ee658d9016e9e505a70661efb0790995da7fb16f3082c16fe6fb21a88f79f"
+  },
+  "coding-agent/reuse/check/differs": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:77dc43e702bbbaad0a55360091c3e33761e7d04f5eecf5d9ef4ef6bfca3e2ec6"
+  },
+  "coding-agent/reuse/check/joined": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/difficulty": "found"
+   },
+   "view": "sha256:7f7264c7ae78deafcd55526035d7c6e74da56fa2a39fe8aeea8ab79abbe3ea8a"
+  },
+  "coding-agent/reuse/check/mended": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/sej2": "found"
+   },
+   "view": "sha256:8b99134fea27668f289ea5cb8b4a15d7e9c363ec3538ff178faa90e70c2d0649"
+  },
+  "coding-agent/reuse/check/rule": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/rule": "found"
+   },
+   "view": "sha256:c10965a7c3460c40c49c2b0446a12787b5bb4eb44ab43e3254dea88414e1db52"
+  },
+  "coding-agent/reuse/check/same": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:01c2ca969efc6497601c3d233a3e73c8070cae075e6b3fd3c37556a69b0b5ca3"
+  },
+  "coding-agent/reuse/check/fixtures": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.1/checks2": "found",
+    "open:c1.1/checks2/p-joined-row": "found",
+    "open:c1.1/checks2/p-joined-row/fixtures": "found"
+   },
+   "view": "sha256:b8e44487555d39af4e8a51d3dc96e2cbc47d506fec3e803cb01e6a7d5d8923a4"
+  },
+  "coding-agent/reuse/replace/approve": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "approve:c1.1/ready": "found"
+   },
+   "view": "sha256:d8223987992f74ef811ebbd13d9d5bf00bb8c857e4c34af73b1cce957bc88087"
+  },
+  "coding-agent/reuse/replace/declared": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:0c67c3d476d706a4f36f801188396829a6d10f9a67bfb98fab383f3c1ef41dc3"
+  },
+  "coding-agent/reuse/replace/replaced": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:cbc6847f46eb2b24153c2fb3fc4c3ea4741d43e357985868554d182aab186d6d"
+  },
+  "coding-agent/reuse/replace/diff": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.2/replaced": "found"
+   },
+   "view": "sha256:60835a881005a3896334d43188e9d2cd202549c5e52e125ad9932115f4564efd"
+  },
+  "coding-agent/reuse/replace/pins": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.2/replaced/pins": "found"
+   },
+   "view": "sha256:312e0ceb9a10d74dd0ca44beff8cb290ea91a21ac363d2e8cc70827ae80b144b"
+  },
+  "coding-agent/reuse/tests/ran": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:e444a6e6c53124c6b13af997c5dc3c6e9bad565c5f55fc3d1135960728e24e9b"
+  },
+  "coding-agent/reuse/tests/tests": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.2/tests": "found"
+   },
+   "view": "sha256:c28c96544ff1c86c6f5e033891c932c1c37952adcee4b8d94744d28f4f70aa39"
+  },
+  "coding-agent/reuse/tests/proposed": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "open:c1.2/proposed": "found"
+   },
+   "view": "sha256:9156c3bc05174242e8fefea7f7115d15b1e46758ad1a12325bd83a5f5af44dd9"
+  },
+  "coding-agent/reuse/tests/finished": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:05859903fb467d46f9a401c70c18a24b7ac333b6ba1a56d876cd7a8d2e4767b9"
+  },
+  "coding-agent/reuse/kept/held": {
+   "run": "agent-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:p1": "missing"
+   },
+   "view": "sha256:37aa1521ab1749a6600966bc3199a0d0a4ed40d16c5ce77cc844b3e17daed4a4"
+  }
+ },
+ "captures": {},
+ "panels": {},
+ "contracts": {},
+ "styles": {}
+}

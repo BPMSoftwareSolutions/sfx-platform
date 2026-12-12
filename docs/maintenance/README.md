@@ -1997,3 +1997,104 @@ Nothing was deployed. The code stays in this checkout for the owner's proof.
 - `estate-reads/reads.json.gz`: the reads the tests hold, GET only through the saved `sfx login` session.
 - `catalogue/generations.json.gz`: generations 56 and 57, each with the plan staged, the page's steps, the activation receipt and the
   active manifest after.
+
+## Scene and screen coverage, and the runtime kernel on every page, 2026-12-12
+
+The owner adopted sfx-website `5172b181`. Its integration README (`docs/integration/README.md` there) gives each of the five plans
+written for this repository a coverage map. A plan is done only when its gate exits 0. The same revision stands the runtime
+kernel over every provider in every circuit: the shared engine plan's decision 11, Run analysis's 17, the coding agent's 25, API
+catalogue maintenance's 17 and the capability experience's 16.
+
+### What was built
+
+- **The runtime kernel on every page**, by the one rule `sej/js/kernels.js` keeps: the kernel the provider's profile names, else
+  the run's, so the estate's providers stand under Node.
+  - Maintenance's layout and lights: `5593e7b`.
+  - The console's five views: `039f0d5`.
+  - The alignment page's "runs on Node": `be3725b`.
+  - The API catalogue, the Lifecycle's route and fold, Run analysis, New run's fork and the coding agent: `943eeb2`.
+- **The coverage gate** (`d215fa2`, [the guide](../coverage/README.md)):
+  - the five maps and their two contracts in `docs/coverage/`, each map the design's byte for byte;
+  - the recorder, `tools/coverage/evidence.mjs`;
+  - the gate, `tools/coverage/coverage.mjs`, with the design's verifier.
+- **Every replay writes its beats** under `SFX_COVERAGE=<plan>`. Each names a beat as its map does, and each hook as the design's act
+  names it: Maintenance's, the API catalogue's, the Lifecycle's, Run analysis's and the coding agent's.
+- **Maintenance's replay plays every scene the map lists.** `design/workbench.json.gz` is now the circuit maintenance design's own
+  `bundle()` at `5172b181`, made from `git archive` of that revision in scratch: 17 scenes, each the document the map names by
+  digest. It was at `5a9a315e`, with 4 scenes. The replay stops a scene at the first act the page can't do yet, and stays red until it can.
+
+### Where the plans stand
+
+Each gate's last lines, at `2ba0162`. The ledgers are `docs/coverage/<plan>.evidence.json`:
+
+```
+sej-engine: 36/431 beats held, 0/108 screens captured, 922 findings (run 1, beat 420, capture 482, panel 8, contract 10, style 1)
+sej-engine: not complete
+api-catalogue-maintenance: 799/799 beats held, 0/161 screens captured, 725 findings (capture 682, panel 22, contract 19, style 2)
+api-catalogue-maintenance: not complete
+coding-agent: 258/281 beats held, 0/69 screens captured, 343 findings (run 1, beat 24, capture 304, panel 4, contract 9, style 1)
+coding-agent: not complete
+run-analysis: 61/119 beats held, 0/32 screens captured, 225 findings (run 1, beat 65, capture 142, panel 9, contract 7, style 1)
+run-analysis: not complete
+capability-experience: no tool has written evidence into .coverage/capability-experience/ (run each with SFX_COVERAGE=capability-experience)
+```
+
+No plan is complete. The capability experience's plan has no scenes, so only the capture tool can write its evidence.
+
+### What the gates found
+
+- **Maintenance holds 36 of its 431 beats at `5172b181`.** Each scene stops at the first act the page can't do yet:
+
+  | Scene | Beats held | Stops at |
+  |---|---|---|
+  | agent | 0 of 44 | `view:agent`: the page has no agent view |
+  | compose, kernels, sej | 1 of 54, 1 of 28, 1 of 37 | `input:feature`: New takes no feature spec |
+  | mcp | 18 of 21 | the hover on `reveal-spec` |
+  | ontology | 2 of 23 | `spec-check:spec-outcome-unsaid` |
+  | provider-cloud, -library, -model, -scraper, -service | 0 of each | `view:providers`: the page has no providers view |
+  | repair-estate, sweep | 0 of 11, 0 of 20 | `rv:repair-estate`: the review can't repair across the estate |
+  | repair | 1 of 12 | `rp:fetch-finance15-module:…` |
+  | scenarios | none | its start: the page doesn't know the `graph` verb |
+  | source | 1 of 20 | `act:source` |
+  | troubleshoot | 11 of 21 | `act:write-outcome` |
+
+- **The spec reveal throws in Maintenance once a circuit carries a feature.** Its `data/kinds.json` uses only the `json` language
+  profile. The design adds `gherkin`, so `Cannot read properties of undefined (reading 'tabWidth')` is thrown for any feature.
+  The coding agent's languages, Run analysis's look and the API catalogue's kinds already carry Gherkin.
+- **The API catalogue and the Lifecycle hold every beat,** 799 of 799.
+- **Run analysis holds 61 of its 119 beats.** The invisible, recover and regression scenes hold all their beats. The others stop:
+  - blocker, at a `pick:`;
+  - agent, at `station:choose`;
+  - ssms, at `tree:db:evidence:table`;
+  - portable, after 3 of its 9 beats, at `tree:package:1`.
+- **The coding agent holds 258 of its 281 beats.**
+  - The repair scene stops at `rp-auto:scenario-unproved`.
+  - 21 beats press an example, an attachment, the way back or the list. The replay answers these without a drawn control, so
+    their hooks read as missing.
+- **No screen is captured.** No panel and no contract or stylesheet has evidence. Their tools aren't built yet.
+
+### Departures and findings in the design
+
+- **The maps were never committed in sfx-website:** its `.gitignore` ignores `coverage/`. They were taken from a clean export at
+  `5172b181`, and each map's digest is the one its plan names.
+- **The capability experience's map names `live-circuit/circuit/experience.html`,** which doesn't exist. `/circuit/experience` is
+  served by `explorer.html`.
+- **Paths:** the contracts' descriptions and `exampleOf` name `docs/<plan>/coverage`, but the README places them in `docs/coverage/`.
+  The platform keeps the README's place.
+- **The kept Run analysis and coding agent scenes are evidence made from the design,** mapped to the pages' contracts, not the scene
+  documents. Their beats are the map's: Run analysis's at `72ec4e04` and the agent's at `5bc7d284`, and neither design's scenes
+  changed up to the pin. Each test holds that the kept acts line up with the map's hooks.
+
+### Still to do
+
+- **`tools/coverage/capture.mjs`,** for 2,010 captures across the five plans. Each opens the web app in the inspection browser and the
+  desktop in Electron, as `desktop/test/experience-desktop.mjs` does, with the page's reads answered from the kept evidence. Maintenance's
+  scenes need the design's estate answered as the page's reads answer it.
+- **Panel evidence,** on the first capture of each panel's surface.
+- **Contract and stylesheet evidence:** each design contract held by every document registered to the platform contract it became, and
+  each stylesheet carried value for value.
+- **Maintenance at `5172b181`:** the agent view, the providers view, the feature spec typed in, the review's repair across the estate,
+  the sweep, scenarios (the `graph` verb), source, and the spec reveal.
+- **The coding agent's replay** presses the person's examples, attachments, way back and list through the page's own controls.
+- **Run analysis's** blocker, agent, ssms and portable scenes, and the coding agent's repair scene.
+- **The engine's own design evidence,** `design/engine.json.gz`, at `5172b181`.

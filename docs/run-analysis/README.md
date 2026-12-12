@@ -393,3 +393,15 @@ sent but GETs.
 
 The shared parts, and how the module came to be unserved for a few minutes, are in
 [Maintenance's record](../maintenance/README.md#json-in-colour-in-maintenance-and-run-analysis-2026-12-10).
+
+## Scene coverage and the runtime kernel, 2026-12-12
+
+At sfx-website `5172b181`, Run analysis's decision 17 stands the runtime kernel over every provider in every circuit the page
+draws. The run's circuit, its lights, the lens and New run's fork now carry it, under the rule `sej/js/kernels.js` keeps (`943eeb2`).
+Each scene's test holds that every run circuit it draws stands each provider under the kernel that runs it.
+
+The replay writes its beats to the plan's coverage ledger under `SFX_COVERAGE=run-analysis`. A test holds the kept scenes to the
+[plan's map](../coverage/run-analysis.json): the same scenes, the same beats in order, each naming the hooks the map names. The gate
+at `2ba0162` reads `run-analysis: 61/119 beats held, 0/32 screens captured`. Invisible, recover and regression hold every beat.
+Blocker, agent, ssms and portable stop at their first act the page can't do yet. The rest is in
+[Maintenance's record](../maintenance/README.md#scene-and-screen-coverage-and-the-runtime-kernel-on-every-page-2026-12-12).
