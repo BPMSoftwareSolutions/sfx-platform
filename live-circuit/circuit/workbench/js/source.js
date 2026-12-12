@@ -44,7 +44,8 @@ const mechanics = (scenarioId, o, i) => ({ cellId: `cell:mechanic:${o.operationI
  */
 export function checkOperation(D, scenarioId, o, i, at) {
   const { outcomeVariants, ...rest } = o ?? {};
-  const errors = validate({ $ref: 'consumer-execution-authorities.v2.schema.json#/$defs/operation' }, mechanics(scenarioId, rest, i), kernelFiles(D)).map((e) => ({ at: `${at}${e.at}`, message: e.message }));
+  // Where the kernel's schema isn't held, the operation is judged by its contract keywords alone (memberSchemaOf), never refused for it.
+  const errors = kernelSchemaHeld(D, 'consumer-execution-authorities.v2.schema.json') ? validate({ $ref: 'consumer-execution-authorities.v2.schema.json#/$defs/operation' }, mechanics(scenarioId, rest, i), kernelFiles(D)).map((e) => ({ at: `${at}${e.at}`, message: e.message })) : [];
   if (outcomeVariants !== undefined) {
     if (!Array.isArray(outcomeVariants) || !outcomeVariants.length) errors.push({ at: `${at}/outcomeVariants`, message: D.surface.source.raw.notList });
     else outcomeVariants.forEach((/** @type {any} */ v, /** @type {number} */ j) => { const ok = typeof v === 'string' ? /^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(v) : !!v && typeof v.variantId === 'string' && ['success', 'failure'].includes(v.classification); if (!ok) errors.push({ at: `${at}/outcomeVariants/${j}`, message: D.surface.source.raw.badVariant }); });
@@ -111,6 +112,8 @@ const withFixed = (D, v) => ({ ...v, ...fixedDispatchOf(D) });
 
 /** The kernel schemas the design keeps, by file name. @param {any} D */
 const kernelFiles = (D) => D.kernelSchemas ?? {};
+/** Whether the page holds one of the kernel's schemas (D.kernelSchemas: the live page reads none yet). @param {any} D @param {string} file */
+export const kernelSchemaHeld = (D, file) => !!kernelFiles(D)[file];
 
 /** The schema a member's entry is checked against, or null where the kernels judge it by the contract keywords alone. @param {any} D @param {string} member */
 export function memberSchemaOf(D, member) {

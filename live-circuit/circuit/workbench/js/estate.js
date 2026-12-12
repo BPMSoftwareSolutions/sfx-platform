@@ -5,10 +5,9 @@
  * invocation from a pin over the step that made the call to the left edge of the chip it invoked, lit by how that execution ended. A click on a
  * chip opens its circuit for maintenance. Sizes are look.json `estate`.
  */
+import { flatten, kernelsHeld, runOf } from './model.js';
 import { cut, drawCircuit, glyph } from './draw.js';
-import { kernelsOf } from '../../sej/js/kernels.js';
 import { layoutCircuit } from './layout.js';
-import { flatten, runOf } from './model.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
 import { esc } from '../../sej/js/draw.js';
 import { lightsOf } from './lights.js';
@@ -52,7 +51,7 @@ export function drawEstate(S, D) {
   for (const ch of list) {
     const c = S.E.circuits[ch.cap];
     const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === ch.cap && live(r));
-    ch.lay = c ? layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: kernelsOf(S.E.providers?.ports) }) : null;
+    ch.lay = c ? layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: kernelsHeld(S.E, D) }) : null;
     const bodyH = L.chip.body;
     const bodyW = ch.lay ? Math.min(L.chip.most, Math.max(L.chip.least, (ch.lay.w / ch.lay.h) * bodyH)) : L.chip.least;
     ch.w = bodyW + L.chip.inset * 2;

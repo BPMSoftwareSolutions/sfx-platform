@@ -6,7 +6,7 @@
  * write the same document: a part of the lane is the circuit's own, a member beyond it is held on the circuit as authored. Returns markup and
  * the edits a save makes. Every word is data (surface.json `source`).
  */
-import { checkMember, checkOperation, kernelFindingsOf, MEMBERS, sourceOf } from './source.js';
+import { checkMember, checkOperation, kernelFindingsOf, kernelSchemaHeld, MEMBERS, sourceOf } from './source.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
 import { itemOf } from './model.js';
@@ -40,7 +40,7 @@ export function rawErrorsOf(D, kind, v) {
   if (kind === 'operation') {
     return [
       ...checkOperation(D, 'scenario', v?.operation ?? {}, 0, '/operation'),
-      ...(v?.binding ? validate({ $ref: 'consumer-interface-authority.schema.json#/properties/portBindings/items' }, v.binding, files).map((e) => ({ at: `/binding${e.at}`, message: e.message })) : []),
+      ...(v?.binding && kernelSchemaHeld(D, 'consumer-interface-authority.schema.json') ? validate({ $ref: 'consumer-interface-authority.schema.json#/properties/portBindings/items' }, v.binding, files).map((e) => ({ at: `/binding${e.at}`, message: e.message })) : []),
     ];
   }
   if (kind === 'event') return [...(typeof v?.contract === 'string' && v.contract ? [] : [{ at: '/contract', message: D.surface.source.raw.noContract }]), ...kw(v?.schema, '/schema')];
@@ -68,8 +68,10 @@ export function rawEditorOf(S, D) {
   const note = ed.id === 'raw-member' ? W.members[ed.key]?.about ?? '' : W.raw.notes[ed.kind] ?? '';
   // What the backend must add for what is typed here: the keywords the kernels don't admit yet.
   const beyond = p.ok ? [...new Set(JSON.stringify(p.v ?? null).match(/"[$A-Za-z]+":/g)?.map((x) => x.slice(1, -2)) ?? [])].filter((k) => D.needs.jsonSchema.includes(k) && !K0.keywords.includes(k)) : [];
+  // Where the kernel's own contracts aren't held, each part is judged by its contract keywords alone, and the editor says so.
+  const unchecked = Object.keys(D.kernelSchemas ?? {}).length ? '' : `<p class="ed-note">${icon('info')}${esc(W.raw.unchecked)}</p>`;
   const needs = beyond.length ? `<ul class="raw-errors needs">${beyond.map((k) => `<li class="sev-need">${icon('catalog')}<span>${esc(fill(W.raw.need, { keyword: k }))}</span></li>`).join('')}</ul>` : '';
-  return `<div class="editor" data-editor="${esc(ed.id)}"><h3>${icon('braces')}${esc(title)}</h3><p class="ed-note">${esc(note)}</p>${input(S, 'json', W.raw.json, { area: true, lang: 'json', L: D.languages, rows: 14 })}${needs}${errors.length ? `<ul class="raw-errors">${errors.slice(0, 12).map((e) => `<li>${icon('alert')}<code>${esc(e.at || '/')}</code><span>${esc(e.message)}</span></li>`).join('')}${errors.length > 12 ? `<li>${esc(fill(W.raw.more, { n: errors.length - 12 }))}</li>` : ''}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(W.raw.holds)}</p>`}${foot(D, W.raw.ok, errors.length > 0)}</div>`;
+  return `<div class="editor" data-editor="${esc(ed.id)}"><h3>${icon('braces')}${esc(title)}</h3><p class="ed-note">${esc(note)}</p>${input(S, 'json', W.raw.json, { area: true, lang: 'json', L: D.languages, rows: 14 })}${unchecked}${needs}${errors.length ? `<ul class="raw-errors">${errors.slice(0, 12).map((e) => `<li>${icon('alert')}<code>${esc(e.at || '/')}</code><span>${esc(e.message)}</span></li>`).join('')}${errors.length > 12 ? `<li>${esc(fill(W.raw.more, { n: errors.length - 12 }))}</li>` : ''}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(W.raw.holds)}</p>`}${foot(D, W.raw.ok, errors.length > 0)}</div>`;
 }
 
 /** The edits a raw editor's save makes: the member as authored, or the part's own fields. @param {any} S @param {any} D @returns {{ edits: any[], sel: string | null }} */

@@ -13,6 +13,7 @@ import { beatsOf, act } from './js/scene.js';
 import { initial, step, view } from './js/app.js';
 import { live } from '../sej/js/model.js';
 import { D } from './design.mjs';
+import { screenOf } from './replay.mjs';
 import { valuesOf } from '../agent/js/syntax.js';
 
 /** A markup's text as it reads: its tags dropped and its characters given back. @param {string} html */
@@ -57,12 +58,12 @@ test('on every screen of every scene, every field that takes JSON or Gherkin is 
     try { S = initial(D, scene.start); } catch { continue; }
     scene: for (const [i, b] of beatsOf(scene).entries()) {
       for (const a of b.do) {
-        const html = view(S, D);
+        const html = screenOf(S, D);
         for (const form of held(`${id} before beat ${i + 1} (${b.id})`, html)) coloured.add(form);
         try { S = act(S, a, D, html); } catch { ended = false; break scene; }
       }
     }
-    if (ended) for (const form of held(`${id} at its end`, view(S, D))) coloured.add(form);
+    if (ended) for (const form of held(`${id} at its end`, screenOf(S, D))) coloured.add(form);
   }
   assert(coloured.has('args'), `a call's arguments were never drawn in colour (${[...coloured].join(', ') || 'none'})`);
   assert(coloured.has('feature'), `a feature spec's Gherkin was never drawn in colour (${[...coloured].join(', ') || 'none'})`);

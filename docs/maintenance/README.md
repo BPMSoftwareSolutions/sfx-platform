@@ -1573,6 +1573,8 @@ Maintenance at sfx-website `5bc7d284`, decisions 9 and 10 of the shared engine p
 - **`needs.json` keeps only what a class waits on.** The design's file also names kernel and host needs. A need is met by more
   declarations, never by a change to the API host, the kernel or their images, so none of those is kept.
 - **Provider profiles are not taken.** The design's `kernels.json` profiles only the coding agent design's sample programs.
+  Since 2026-12-12 Maintenance takes the profiles its estate keeps (`kernelsHeld`), and the live page reads none yet: see
+  [Maintenance at sfx-website 5172b181](#maintenance-at-sfx-website-5172b181-2026-12-12).
 - **The graph and sweep contracts' `format` is a pattern**, because the platform's contract checker takes no `format`.
 
 ### Tests
@@ -2094,7 +2096,106 @@ No plan is complete. The capability experience's plan has no scenes, so only the
 - **Contract and stylesheet evidence:** each design contract held by every document registered to the platform contract it became, and
   each stylesheet carried value for value.
 - **Maintenance at `5172b181`:** the agent view, the providers view, the feature spec typed in, the review's repair across the estate,
-  the sweep, scenarios (the `graph` verb), source, and the spec reveal.
+  the sweep, scenarios (the `graph` verb), source, and the spec reveal. Adopted the same day, apart from the departures
+  [the next section](#maintenance-at-sfx-website-5172b181-2026-12-12) records.
 - **The coding agent's replay** presses the person's examples, attachments, way back and list through the page's own controls.
 - **Run analysis's** blocker, agent, ssms and portable scenes, and the coding agent's repair scene.
 - **The engine's own design evidence,** `design/engine.json.gz`, at `5172b181`.
+
+## Maintenance at sfx-website 5172b181, 2026-12-12
+
+The circuit maintenance design at `5172b181` was merged into Maintenance three ways. The base is `5a9a315e`, the revision last
+adopted, and the platform's files were kept wherever they had departed from it. The owner's sweep committed the merge as `cef0fc3`
+and `2c63512`. The commit after them makes it stand on the live page and draws its new panels.
+
+### What was adopted
+
+- **Modules.** The merge covers `app`, `draw`, `estate`, `experience`, `lens`, `lights`, `mcp`, `model`, `ontology` and `scene`.
+  - New: `components`, `declaration`, `needs`, `providers`, `raw`, `sejed`, `source` and `strip`.
+  - `declaration` takes `sha256`, `canonical`, `configurationOf`, `selectsOf` and `returnOf` from the engine
+    (`sej/js/declaration.js`); it doesn't copy them.
+  - `layout` and `morph` stay the platform's, because the platform's layout already stands the kernels over the providers.
+- **Data and contracts**, merged as JSON. The new `kernel` and `authoring` documents are in the registry.
+- **`workbench.css`** gains the styles for:
+  - the providers' view;
+  - the authoring receipt and the declaration whole;
+  - a capability's source and its raw editors' findings;
+  - what the backend must add;
+  - the expression editor;
+  - a composed component;
+  - a run's resolutions.
+
+  Three things stay out:
+  - the agent view's, the review page's and the scene player's styles, because none of them is served;
+  - the design's colour block, because the platform's is kept;
+  - the kernel wires and art plates, because `sej/sej.css` already holds them.
+
+### What the platform holds
+
+- **The engine's view of the page's data** (`js/engine.js` `engineOf`). It is the page's data, with the engine's own `sej`, repairs
+  and operators beside it. Every other member is read through to the page's data as it stands, so what the page reads later is the
+  engine's too.
+  - Every call into the shared engine goes through it.
+  - Before it, the live page threw on the strip, the spec reveal and the expression editor. The live page holds none of the design's
+    `sej`, so they failed with `Cannot read properties of undefined (reading 'identity')`.
+- **One way to run fixtures.** Run it's fixtures are `js/repairs.js` `fixturesHtmlOf`, drawn over `worldOf`: every circuit read,
+  with the approved repairs in place.
+  - Each fixture is a chip named by its label, with *Write a fixture* beside them.
+  - `js/app.js` runs them (`fixtureRunsOf`), and the circuit lights along the one shown.
+  - The design's second world, made of the open and added circuits only, is gone.
+- **Kernels through one helper** (`js/model.js` `kernelsHeld`). It takes the engine's kernels, then the provider profiles the estate
+  keeps (`D.kernels.profiles`), then a port's entry language. The live page reads no profiles yet, so its providers stand under the
+  run's kernel.
+- **The providers aren't read.** No published read serves the providers, their ports or their sources.
+  - Their view says so (`providersUnreadOf`, `surface.providers.unread`), and opening one opens nothing.
+  - Before this, the viewbar's *Providers* threw on the live page.
+- **The kernel's schemas aren't read.** Where `D.kernelSchemas` doesn't hold a schema, a part is judged by its contract keywords alone
+  (as `memberSchemaOf` already did), and the raw editor says so (`source.raw.unchecked`).
+  - Before this, every operation with a binding was refused for a `$ref` that couldn't resolve.
+- **Code in colour.** A field whose words name a language Maintenance keeps a profile for is drawn in that language's colours.
+  - The code-in-colour test now holds Gherkin as well as JSON.
+  - Five fields that take JSON now say so: the sample input, a provider's entry, its host authority, the port and the provider
+    contract.
+  - A node's `value` is typed in JSON's colours.
+- **The dock on the replay's screen.** `workbench/replay.mjs` `screenOf` is the page plus, while it's open, the shell's dock, as the
+  API catalogue's replay draws it. The repair scene now plays whole.
+- **The live page's data in the tests.** `workbench/live-shape.test.mjs` replays every scene on Maintenance's data without the
+  design's extra documents. It holds that no act crashes, that the providers' place says they aren't read, and that the engine reads
+  the page's data as it stands.
+
+### Where the platform departs from the design
+
+- **The agent view is not adopted.** Its session is simulated, which no client ships. Its dock would also be a second one beside the
+  shell's panel `agent`.
+- **No Java kernel.** The runtime kernel's conformant languages are Node, Python and C#. The kernels scene stops at `kernel:java`.
+- **Approved repairs are authored by *Author them*** (`rp-author`): one `author-capability` per capability, on the person's word. The
+  change set's Submit sends the page's own changes, so the repair-estate scene stops at `changes:submit`.
+- **A run is the estate's.** The design works a capability's own steps in the page, which no client does, so the sej scene stops at
+  `run-worked`.
+- **`needs.json` keeps only what a sweep class waits on.** The source scene stops at `need:keywords`, a need of the kernel.
+- **The reader settles `scenario-call-unread`,** so there is nothing to open. The sweep scene stops at
+  `sweep-open:scenario-call-unread`.
+- **The design's provider profiles stay in the tests' estate.** They profile the coding agent design's sample programs, and
+  `kernelsHeld` takes them there as it would take the estate's. The record above that says provider profiles are not taken
+  describes the engine's data, which still holds none.
+
+### Where the scenes stand
+
+| Scene | Beats held | Stops at |
+|---|---|---|
+| compose, mcp, ontology, repair, scenarios, troubleshoot | all | — |
+| provider-cloud, -library, -model, -scraper, -service | all | — |
+| agent | 0 of 44 | `view:agent` (not adopted) |
+| kernels | 11 of 28 | `kernel:java` |
+| repair-estate | 9 of 11 | `changes:submit` |
+| sej | 18 of 37 | `run-worked` |
+| source | 18 of 20 | `need:keywords` |
+| sweep | 8 of 20 | `sweep-open:scenario-call-unread` |
+
+Eleven of the 17 scenes play whole. Each of the six that stop does so at a departure above.
+
+### Still to do
+
+- **Providers as their own place** (the design's decision 7, `/circuit/providers`), once a read serves them.
+- **The kernel's schemas**, read from where the kernel publishes them.
+- The captures, panel, contract and stylesheet evidence, and the other plans' scenes, as the section above lists.

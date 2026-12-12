@@ -98,6 +98,12 @@ function litOf(S, P) {
   return lit;
 }
 
+/**
+ * The providers' place where no read carries them (D.providers): what it would hold, said as not read yet, never drawn as none.
+ * @param {any} D
+ */
+export const providersUnreadOf = (D) => `<section class="lens panel" data-t="providers-unread" aria-label="${esc(D.surface.providers.lensAria)}"><header class="lens-head tone-violet"><span class="medal">${icon('cluster')}</span><div class="lens-title"><h2>${esc(D.surface.providers.title)}</h2><p>${esc(D.surface.providers.unread)}</p></div></header></section>`;
+
 /** The view: every provider by kind, each a card with its ports, and a chip that starts a new one at the end of each row. @param {any} S @param {any} D */
 export function drawProviders(S, D) {
   const L = D.look.providers, W = D.surface.providers, PV = D.providers, P = partsOf(S, D), C = L.card;

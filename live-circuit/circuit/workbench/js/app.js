@@ -4,15 +4,16 @@
  * data-cmd), and the markup each state draws. Pure: the prototype renders it and animates what changed; the review page draws screens from
  * it; scripts/check.mjs replays every scene through it and holds each beat's target to what the state draws.
  */
+import { engineOf } from './engine.js';
+import { apply, estateOf, fillAll, findingsOf, flatten, itemOf, kernelsHeld, modelsOf, outside, roleAt, roleOf, runOf, settle, stage } from './model.js';
 import { J } from '../../sej/js/data.js';
 import { kernelsOf } from '../../sej/js/kernels.js';
-import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
+import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, providersUnreadOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
 import { esc } from '../../sej/js/draw.js';
 import { cut, drawCircuit } from './draw.js';
 import { drawEstate, estateRunOf } from './estate.js';
 import { layoutCircuit } from './layout.js';
 import { lightsOf } from './lights.js';
-import { apply, estateOf, fillAll, findingsOf, flatten, itemOf, modelsOf, outside, roleAt, roleOf, runOf, settle, stage } from './model.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
 import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, editorOf as lensEditor, featurePanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
 import { profileOf, providerRequestOf, requestOf, schemaOf } from './declaration.js';
@@ -543,6 +544,8 @@ function stepOf(S, c, D) {
     return { ...next, editor: { id: c.ed, kind, key, after: null }, form: mcpFormOf(next, D, c.ed, kind, key) };
   }
   if (c.go === 'providers' || c.providers !== undefined) {
+    // No read carries the providers yet (D.providers): the view says so, and nothing in it is opened or edited.
+    if (!D.providers) return { ...T, view: 'providers', cap: null, sel: null, editor: null, panel: null, trail: [], from: 'providers', form: {} };
     const sel = c.providers ?? null;
     const next = { ...T, view: 'providers', cap: null, sel, editor: null, panel: null, trail: [], from: 'providers', form: {} };
     if (!c.ed) return next;
@@ -689,7 +692,7 @@ export function circuitOf(S, D) {
   const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === S.cap);
   // A capability written as its expressions is drawn as the circuit those expressions create (js/from-sej.js writtenOf).
   const written = writtenOf(S.E, D, S.cap);
-  const lay = layoutCircuit(written ?? c, roles, D.look.layout, { edit: true, kernels: kernelsOf(S.E.providers?.ports) });
+  const lay = layoutCircuit(written ?? c, roles, D.look.layout, { edit: true, kernels: kernelsHeld(S.E, D) });
   const last = S.last[S.cap];
   const lights = last ? lightsOf(S.E, D, S.cap, last, null) : new Map();
   const W = D.surface.circuit;
@@ -781,8 +784,9 @@ export function view(S, D, cache = {}) {
     canvas = drawMcp(S, D).svg;
     below = over || mcpLensOf(S, D);
   } else if (S.view === 'providers') {
-    canvas = drawProviders(S, D).svg;
-    below = over || providersLensOf(S, D);
+    // No read carries the providers yet: their place says so, and draws none.
+    canvas = D.providers ? drawProviders(S, D).svg : '';
+    below = over || (D.providers ? providersLensOf(S, D) : providersUnreadOf(D));
   } else {
     canvas = (cache.estate ?? drawEstate(S, D)).svg;
     below = over;
@@ -801,7 +805,7 @@ function editorWrap(S, D) {
 // ------------------------------------------------------------------ a capability as its expressions (the engine's reading of the estate; the generic derivation is js/from-sej.js)
 
 /** The expressions a circuit is written as (js/dock.js sourceOfCircuit, shared with every design the dock serves). */
-export const sourceOfWritten = sourceOfCircuit;
+export const sourceOfWritten = (/** @type {any} */ E, /** @type {any} */ D, /** @type {string} */ cap) => sourceOfCircuit(E, engineOf(D), cap);
 
 /**
  * The strip a step leaves (js/strip.js stripOf): for a capability that keeps its feature spec, also the spec lines and the telemetry the step
@@ -811,7 +815,7 @@ export function stripAt(E0, E1, D) {
   const s = stripOf(E0, E1, D);
   return s && { items: s.items.map((/** @type {any} */ it) => {
     if (!E1.circuits[it.cap]?.feature) return it;
-    const v = stripOfSources(E0.circuits[it.cap] && live(E0.circuits[it.cap]) ? sourceOfWritten(E0, D, it.cap) : null, sourceOfWritten(E1, D, it.cap), { D });
+    const v = stripOfSources(E0.circuits[it.cap] && live(E0.circuits[it.cap]) ? sourceOfWritten(E0, D, it.cap) : null, sourceOfWritten(E1, D, it.cap), { D: engineOf(D) });
     return { ...it, spec: v.spec, telemetry: v.telemetry };
   }) };
 }

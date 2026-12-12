@@ -6,9 +6,9 @@
  * at success, red at a declared failure, amber where no declared variant matches). The route is the order the dot visits parts in; the lights
  * at any moment are the route folded up to there. Pure: the pages animate the route, the checks read the end.
  */
-import { roleAt } from './model.js';
+import { kernelsHeld, roleAt } from './model.js';
 import { live } from '../../sej/js/model.js';
-import { kernelOfProvider, kernelsOf } from '../../sej/js/kernels.js';
+import { kernelOfProvider } from '../../sej/js/kernels.js';
 /**
  * The dot's route through one circuit for one run.
  * @param {any} E @param {any} D @param {string} cap @param {any} r a result of runOf
@@ -17,7 +17,7 @@ import { kernelOfProvider, kernelsOf } from '../../sej/js/kernels.js';
  */
 export function routeOf(E, D, cap, r, opt = {}) {
   const c = E.circuits[cap];
-  const KS = opt.kernels ?? kernelsOf(E.providers?.ports), runKernel = opt.kernel ?? r?.kernel ?? null;
+  const KS = opt.kernels ?? kernelsHeld(E, D), runKernel = opt.kernel ?? r?.kernel ?? null;
   /** @type {{ t: string, cls: string | null, stop: boolean, ms?: number | null }[]} */
   const out = [];
   if (!c) return out;

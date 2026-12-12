@@ -7,6 +7,7 @@
  * A step that changes a declaration but no expression says so. Pure: app.js keeps the strip on the state, the lens draws it, scripts/check.mjs
  * recomputes it at every beat of every scene.
  */
+import { engineOf } from './engine.js';
 import { J } from '../../sej/js/data.js';
 import { answered, answerOf, isSej, linkedRevealHtmlOf, sejChanges, sejView, stripHtmlOf, stripOfSources, stripViewOf } from '../../sej/js/sej-strip.js';
 import { declarationOf } from './declaration.js';
@@ -70,12 +71,12 @@ export function stripOf(E0, E1, D) {
     try { was = E0.circuits[cap] && live(E0.circuits[cap]) ? withNamed(declarationOf(E0, D, cap), E0.circuits[cap]) : null; } catch { was = null; }
     try { now = withNamed(declarationOf(E1, D, cap), c); } catch { now = null; }
     if (!now || same(was, now)) continue;
-    items.push({ ...stripViewOf(was, now, { D, cap, example: exampleOf(D, cap) }), drawn: drawnOf(E0, E1, D, cap) });
+    items.push({ ...stripViewOf(was, now, { D: engineOf(D), cap, example: exampleOf(D, cap) }), drawn: drawnOf(E0, E1, D, cap) });
   }
   // What the source keeps beside its declaration (its providers' contracts and its fixtures) is shown as the source data it is.
   for (const [cap, c] of Object.entries(E1.circuits)) {
     const f0 = E0.circuits[cap]?.fixtures, f1 = /** @type {any} */ (c).fixtures, of = (/** @type {any} */ f) => ({ id: cap, steps: [], outcomes: [], providers: f?.providers ?? [], examples: f?.examples ?? [] });
-    if (f0 !== f1 && !same(f0, f1) && !items.some((x) => x.cap === cap)) items.push({ ...stripOfSources(of(f0), of(f1), { D }), drawn: null, fixtures: true });
+    if (f0 !== f1 && !same(f0, f1) && !items.some((x) => x.cap === cap)) items.push({ ...stripOfSources(of(f0), of(f1), { D: engineOf(D) }), drawn: null, fixtures: true });
   }
   return items.length ? { items } : null;
 }
@@ -93,7 +94,7 @@ export function stripPanelOf(S, D) {
   if (!items.length) return '';
   // A capability that keeps a spec says so when the step left its spec or its telemetry as they were.
   const same = (/** @type {any} */ it, /** @type {string} */ k) => ('spec' in it && !it[k] ? `<p class="ed-note" data-t="strip-${k}-same">${esc(W[`${k}Same`])}</p>` : '');
-  const body = items.map((/** @type {any} */ it) => stripHtmlOf(it, { D, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t) }) + same(it, 'spec') + same(it, 'telemetry')).join('');
+  const body = items.map((/** @type {any} */ it) => stripHtmlOf(it, { D: engineOf(D), W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t) }) + same(it, 'spec') + same(it, 'telemetry')).join('');
   return `<section class="lens panel sej-strip" aria-label="${esc(W.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(W.title)}</h2></div></header>${body}</section>`;
 }
 
@@ -114,7 +115,7 @@ export function revealOf(S, D) {
  */
 export function linkedOf(S, D, part, html) {
   const spec = sourceOfWritten(S.E, D, S.cap).feature ?? null;
-  return linkedRevealHtmlOf(specOfPart(spec, part, { requestSuffix: J.sej.derives.requestSuffix }), html, { D, W: D.surface.panels.feature, paint: (l, t) => paintOf(D.languages, l, t), icon, cmd: (id) => JSON.stringify({ open: id, panel: 'feature' }) });
+  return linkedRevealHtmlOf(specOfPart(spec, part, { requestSuffix: J.sej.derives.requestSuffix }), html, { D: engineOf(D), W: D.surface.panels.feature, paint: (l, t) => paintOf(D.languages, l, t), icon, cmd: (id) => JSON.stringify({ open: id, panel: 'feature' }) });
 }
 
 /** @param {any} S @param {any} D */

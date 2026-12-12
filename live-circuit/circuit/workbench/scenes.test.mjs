@@ -1,6 +1,7 @@
 // Every scene of the circuit maintenance design that the shared SEJ engine plan's coverage map lists (docs/coverage/sej-engine.json: the
 // design at sfx-website 5172b181, each scene by its digest) replays against Maintenance's own step: each beat from the start through
-// js/scene.js, each click, hover and field held to the screen the state before it draws (a target not drawn, or disabled, fails), every
+// js/scene.js, each click, hover and field held to the screen the state before it draws (the page and, while it is open, the shell's dock
+// beside it: replay.mjs screenOf; a target not drawn, or disabled, fails), every
 // screen drawn with no undefined, NaN, [object or unfilled {name}; and each scene ends where the design says it does. As the design's
 // scripts/check.mjs replays them, through the platform's code and the platform's own words, look and checks (W). A scene stops at the first
 // act the page cannot do yet; it stays red until the page does it.
@@ -15,11 +16,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { W } from './js/data.js';
 import { beatsOf, act, targetIn } from './js/scene.js';
-import { initial, view } from './js/app.js';
+import { initial } from './js/app.js';
 import { findingsOf } from './js/model.js';
 import { offerOf } from './js/mcp.js';
 import { clearedOf } from './js/ontology.js';
 import { D } from './design.mjs';
+import { screenOf } from './replay.mjs';
 import { playScene, recorder } from '../../../tools/coverage/evidence.mjs';
 import { digestOf } from '../../../tools/coverage/coverage.mjs';
 
@@ -49,7 +51,7 @@ function played(id) {
     design: 'circuit-maintenance',
     scene,
     start: () => initial(D, scene.start),
-    screen: (S) => { const html = view(S, D); screens += 1; seePanels(html); return html; },
+    screen: (S) => { const html = screenOf(S, D); screens += 1; seePanels(html); return html; },
     act: (S, a, html) => act(S, a, D, html),
     found: (html, h) => !!targetIn(html, h),
     clean: (html) => { const m = bad.exec(typed(html)); return m ? `“${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”` : null; },

@@ -2683,6 +2683,7 @@
     "title": "Providers",
     "sub": "{n} providers the estate runs on · {p} ports declared here, {v} verified",
     "lensSub": "{n} providers · {f} findings",
+    "unread": "Not read yet: no published read serves the providers the estate runs on, their ports or their sources.",
     "crumbs": {
       "dependency": "Provider",
       "port": "Port"
@@ -3145,6 +3146,7 @@
       "keyword": "uses {keyword}, which is not a JSON Schema keyword",
       "notObject": "is not a schema",
       "notList": "is not a list",
+      "unchecked": "The kernel's own contracts aren't read here yet, so this part is checked by its contract keywords alone.",
       "noContract": "names no contract",
       "badId": "is not an upper-case outcome",
       "badClass": "is neither success nor failure",

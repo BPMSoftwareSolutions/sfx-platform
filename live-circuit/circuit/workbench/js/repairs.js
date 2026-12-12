@@ -25,7 +25,7 @@
  * capability, with that digest as its expected digest: a capability without one is not sent. A capability the page did not read whole is never
  * authored: its declaration would lose what was not read.
  */
-import * as dock from '../../sej/js/dock.js';
+import { engineOf } from './engine.js';
 import { applySejEdits, fixtureRunOf } from '../../sej/js/from-sej.js';
 import { answered, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
 import { specOfPart } from '../../sej/js/feature.js';
@@ -37,12 +37,7 @@ import { paintOf } from '../../agent/js/syntax.js';
 import { findingsOf } from './model.js';
 import { btn, icon } from './lens.js';
 import { RUNS } from './runs.js';
-
-/** The engine's own data the dock and its strip read (sej/data: the recipes, how a circuit is drawn from SEJ, the kernels' operators), beside
- * this page's. @type {WeakMap<any, any>} */
-const engines = new WeakMap();
-/** @param {any} D */
-const engineOf = (D) => { if (!engines.has(D)) engines.set(D, { ...D, repairs: J.repairs, sej: J.sej, kernel: { sej: J.operators.sej } }); return engines.get(D); };
+import * as dock from '../../sej/js/dock.js';
 
 /** The circuits the page has read whole, by ID: a circuit whose reads were refused is no source. @param {any} S */
 const readOf = (S) => Object.keys(S.E.circuits).filter((k) => live(S.E.circuits[k]) && !S.E.circuits[k].unread?.['/']);

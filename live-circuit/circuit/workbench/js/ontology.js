@@ -6,10 +6,9 @@
  * its versions (its family's lineage, gaps marked, any two compared) and what is around it (the capabilities that call it and the ones it
  * calls), and a trace of its five levels. Every word is surface.json's or the review's own (data/review); sizes are look.json `review`.
  */
+import { findingsOf, kernelsHeld, specFindingsOf, targetOf } from './model.js';
 import { cut, drawCircuit, glyph } from './draw.js';
-import { kernelsOf } from '../../sej/js/kernels.js';
 import { layoutCircuit } from './layout.js';
-import { findingsOf, specFindingsOf, targetOf } from './model.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
 import { btn, icon, partOf } from './lens.js';
@@ -89,7 +88,7 @@ export function miniOf(S, D, cap, x, y, w, h, found = new Map()) {
   let m = byKey.get(key);
   if (!m) {
     const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === cap && live(r));
-    const lay = layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: kernelsOf(S.E.providers?.ports) });
+    const lay = layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: kernelsHeld(S.E, D) });
     m = { w: lay.w, h: lay.h, g: drawCircuit(lay, { D, c, cap, mini: true, findings: found }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>') };
     byKey.set(key, m);
   }

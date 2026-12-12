@@ -5,11 +5,12 @@
  * tiles and actions a kind shows, and every word and glyph, are data (kinds.json, surface.json); a tile's value is read from the staged
  * estate. Returns markup strings.
  */
+import { engineOf } from './engine.js';
+import { estateFindingsOf, findingsOf, impactOf, itemOf, itemsOf, kernelsHeld, modelsOf, outside, pointersIn, roleAt, roleOf, targetOf } from './model.js';
 import { J } from '../../sej/js/data.js';
 import { kernelOfProvider, kernelPicHtml, KERNELS } from '../../sej/js/kernels.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 import { cut, drawCircuit } from './draw.js';
-import { estateFindingsOf, findingsOf, impactOf, itemOf, itemsOf, modelsOf, outside, pointersIn, roleAt, roleOf, targetOf } from './model.js';
 import { fill, graphOf, live, scenarioOf } from '../../sej/js/model.js';
 import { layoutCircuit, shortPort } from './layout.js';
 import { esc } from '../../sej/js/draw.js';
@@ -25,7 +26,7 @@ import { codeOf, editOf, inlineOf, paintOf, valuesOf } from '../../agent/js/synt
 import { fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej-strip.js';
 import { fixtureRunOf } from '../../sej/js/from-sej.js';
 import { documentOf, featureOfGherkin, formatGherkin, gherkinOf, structureOfGherkin, telemetryOf } from '../../sej/js/feature.js';
-import { kernelsOf, sourceOfWritten } from './app.js';
+import { sourceOfWritten } from './app.js';
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review?.vocabulary.sets ?? []) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
 /** A domain's words. @param {any} D @param {string | null} id */
@@ -145,7 +146,7 @@ function tilesOf(S, D, kind, key) {
       t.push(['prov-id', { value: item.id, sub: item.name }]);
       // The kernel that runs it (sej/js/kernels.js): the one its profile names (a port of its declaring an entry in that kernel's language), else
       // the run's own, which invokes it through the generic capability invocation.
-      { const KS = kernelsOf(E.providers?.ports), pf = KS.profiles?.[key], kn = pf && KS.kernels.find((/** @type {any} */ k) => k.id === pf.kernel);
+      { const KS = kernelsHeld(E, D), pf = KS.profiles?.[key], kn = pf && KS.kernels.find((/** @type {any} */ k) => k.id === pf.kernel);
         if (kn) {
           t.push(['prov-profile', { value: kn.word, sub: Object.entries(pf.entry ?? {}).map(([a, b]) => `${a} ${b}`).join(' · '), glyph: kn.glyph, tone: kn.tone, pop: JSON.stringify({ kernel: pf.kernel, entry: pf.entry, host: pf.host }, null, 1), go: { sel: `kernel:${kn.id}` } }]);
           if (pf.digest) t.push(['prov-code', { value: `${pf.digest.slice(0, 19)}…`, sub: pf.runtime, pop: JSON.stringify({ file: pf.file, digest: pf.digest, example: pf.example, given: pf.given, answer: pf.answer }, null, 1) }]);
@@ -160,7 +161,7 @@ function tilesOf(S, D, kind, key) {
     case 'kernel': {
       // A kernel of this circuit: its runtime, the providers it runs (those its profile names and, for the run's own kernel, every provider with
       // no profile, which it invokes through the generic capability invocation) and what it ran on the last run.
-      const users = (c.providers ?? []).filter(live).filter((/** @type {any} */ p) => kernelOfProvider(KERNELS, p.id)?.kernel === key);
+      const users = (c.providers ?? []).filter(live).filter((/** @type {any} */ p) => kernelOfProvider(kernelsHeld(E, D), p.id)?.kernel === key);
       t.push(['kernel-runtime', { value: item.runtime, sub: item.word, glyph: item.glyph, tone: item.tone }]);
       { const lang = D.kernel?.languages?.[item.language]; if (lang) t.push(['kernel-schema', { value: lang.entry.join(', '), sub: item.language, pop: JSON.stringify(lang, null, 1) }]); }
       t.push(['kernel-providers', { value: String(users.length), sub: users.map((/** @type {any} */ p) => p.id).join(', ') || W.none, go: users[0] ? { sel: `provider:${users[0].id}` } : undefined }]);
@@ -827,7 +828,7 @@ export function declarationPanelOf(S, D) {
  * @param {any} D @param {any} c the circuit @param {any} r a result of runOf
  */
 function resolutionsOf(D, c, r) {
-  const KS = KERNELS, byOp = (/** @type {any} */ op) => [op?.provider, op?.calls].map((p) => KS.profiles?.[p]).find(Boolean);
+  const KS = kernelsHeld(null, D), byOp = (/** @type {any} */ op) => [op?.provider, op?.calls].map((p) => KS.profiles?.[p]).find(Boolean);
   const W = D.surface.panels.run.resolution;
   const rows = r.steps.filter((/** @type {any} */ s) => s.result === 'ok').map((/** @type {any} */ s) => {
     const op = (c.operations ?? []).find((/** @type {any} */ o) => o.name === s.op), pf = byOp(op), kn = pf && KS.kernels.find((/** @type {any} */ k) => k.id === pf.kernel);
@@ -919,7 +920,7 @@ const passedOf = (r, id, m = new Map()) => { m.set(id, r); for (const st of r.st
 
 /** A fixture run drawn, each step that runs a scenario followed by that scenario's own run, nested. @param {any} D @param {any} r */
 function graphFixtureHtmlOf(D, r) {
-  const W = D.surface.panels.graph, o = { D, W: D.surface.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t), icon, kernels: KERNELS.kernels };
+  const W = D.surface.panels.graph, o = { D: engineOf(D), W: D.surface.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t), icon, kernels: KERNELS.kernels };
   const flat = { ...r, steps: r.steps.map((/** @type {any} */ st) => (st.kind === 'scenario' ? { name: st.name, kind: 'value', value: st.run?.result ?? null } : st)) };
   const nested = r.steps.filter((/** @type {any} */ st) => st.run).map((/** @type {any} */ st) => `<div class="fx-nested" data-t="nested:${esc(st.scenario)}"><p class="fx-kernel">${icon('stages')}${esc(fill(W.nested, { step: st.name, scenario: st.scenario, kernel: st.run.kernel ?? '' }))}</p>${graphFixtureHtmlOf(D, st.run)}</div>`).join('');
   return fixtureHtmlOf(flat, o) + nested;
@@ -951,7 +952,7 @@ export function graphPanelOf(S, D) {
   const roles = (/** @type {string} */ id) => (S.E.roles ?? []).filter((/** @type {any} */ r) => r.capability === id);
   const chips = order.map((id) => {
     const sc = g.scenarios.find((/** @type {any} */ x) => x.id === id), c = S.E.circuits[id], p = at[id], r = passed.get(id), tone = r ? (r.holds || r.outcome ? 'green' : 'red') : id === S.cap ? 'blue' : 'plain';
-    const lay = c ? layoutCircuit(c, roles(id), D.look.layout, { kernels: kernelsOf(S.E.providers?.ports) }) : null;
+    const lay = c ? layoutCircuit(c, roles(id), D.look.layout, { kernels: kernelsHeld(S.E, D) }) : null;
     const mini = lay ? `<svg class="sg-bp" style="width:100%;flex:1;min-height:0" viewBox="0 0 ${lay.w} ${lay.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${drawCircuit(lay, { D, c, cap: id, mini: true, lights: new Map() }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>` : '';
     const inbound = edges.some((e) => e.to === id && e.from !== id);
     const pop = `<span class="pop" role="tooltip"><b>${esc(id)}</b><span>${esc(sc.says.join('\n'))}</span><em>${esc(fill(W.chipPop, { ops: sc.operations.length, outcomes: sc.outcomes.map((/** @type {any} */ x) => x.id).join(', ') || sc.ends, by: sc.declaredBy, listed: sc.listed ? W.listed : W.invoked, in: inbound || id === g.root ? '' : W.noInbound }))}</em></span>`;
@@ -998,5 +999,5 @@ function graphRevealOf(S, D, kind, key) {
   const need = op?.read === 'declared-first' ? needsLineOf(S, D, D.needs.needs.filter((/** @type {any} */ n) => n.detect === 'graph').map((/** @type {any} */ n) => ({ need: n, details: [] }))) : '';
   const html = `${facts}${follow}${need}<div class="fld" data-t="graph-sej"><span>${esc(W.sejOf)}</span><pre class="sej-out">${paintOf(D.languages, 'json', JSON.stringify(sej, null, 2))}</pre></div>`;
   const spec = { part: S.sel, at: `${at.g.capability.id} › ${S.cap}`, says: null, lines: at.sc.says, levels: [], scenarios: (src.examples ?? []).map((/** @type {any} */ x) => x.label), spec: null };
-  return linkedRevealHtmlOf(spec, html, { D, W: D.surface.panels.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t), icon });
+  return linkedRevealHtmlOf(spec, html, { D: engineOf(D), W: D.surface.panels.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t), icon });
 }

@@ -120,7 +120,7 @@ button.crumb:hover { background: var(--raise); color: var(--ink); }
 .part .num-t { fill: var(--ink); font-weight: 700; }
 .k-capability { --tone: var(--blue); } .k-given, .k-field { --tone: var(--gold); } .k-event { --tone: var(--blue); }
 .k-operation { --tone: var(--blue); } .k-slot { --tone: color-mix(in srgb, var(--blue) 60%, var(--violet)); } .k-provider { --tone: var(--violet); }
-.k-model { --tone: var(--magenta); } .k-then, .k-variant { --tone: var(--green); } .k-named, .k-unmatched { --tone: var(--amber); }
+.k-kernel { --tone: var(--green); } .k-model { --tone: var(--magenta); } .k-then, .k-variant { --tone: var(--green); } .k-named, .k-unmatched { --tone: var(--amber); }
 .k-experience { --tone: var(--cyan); } .k-observe { --tone: var(--cyan); } .k-add { --tone: var(--ink3); }
 .k-variant .box.failure { stroke: color-mix(in srgb, var(--red) 70%, var(--line2)); }
 .k-variant .box.failure + .gl { color: var(--red); }
@@ -730,4 +730,141 @@ pre.sej-out { margin: 0; max-height: 200px; overflow: auto; padding: 10px 12px; 
 .wb-ls-in-0{--wb-ls-in:0ch}.wb-ls-in-2{--wb-ls-in:2ch}.wb-ls-in-4{--wb-ls-in:4ch}.wb-ls-in-6{--wb-ls-in:6ch}.wb-ls-in-8{--wb-ls-in:8ch}
 .wb-ls-in-10{--wb-ls-in:10ch}.wb-ls-in-12{--wb-ls-in:12ch}.wb-ls-in-14{--wb-ls-in:14ch}.wb-ls-in-16{--wb-ls-in:16ch}.wb-ls-in-18{--wb-ls-in:18ch}
 .wb-ls-in-20{--wb-ls-in:20ch}.wb-ls-in-22{--wb-ls-in:22ch}.wb-ls-in-24{--wb-ls-in:24ch}
+/* Adopted with the circuit maintenance design at sfx-website 5172b181: the providers' view, the authoring receipt and the declaration whole,
+ * a capability's source and its raw editors' findings, what the backend must add, the expression editor, a composed component and a run's
+ * resolutions. The agent view, the review page and the scene player are not served. */
+/* Providers: a card per provider in the tone of its kind, its ports as pips by their standing, the chip that starts a new one dashed. */
+
+.providers .chip.pv { --tone: var(--ink3); }
+.providers .chip.pv.tone-magenta { --tone: var(--magenta); } .providers .chip.pv.tone-cyan { --tone: var(--cyan); } .providers .chip.pv.tone-blue { --tone: var(--blue); }
+.providers .chip.pv.tone-green { --tone: var(--green); } .providers .chip.pv.tone-violet { --tone: var(--violet); } .providers .chip.pv.tone-gold { --tone: var(--gold); }
+.providers .chip.pv .chip-g { color: var(--tone); fill: none; stroke: currentColor; }
+.providers .chip.pv .pv-cred { color: var(--ink3); }
+.providers .chip.pv.st-added .chip-box, .providers .chip.pv.st-edited .chip-box { stroke-dasharray: 8 4; }
+.providers .chip.pv.add .chip-box { fill: transparent; stroke-dasharray: 7 5; stroke-width: 1.5; }
+.providers .chip.pv.add:hover .chip-box, .providers .chip.pv.add:focus-visible .chip-box { fill: color-mix(in srgb, var(--tone) 8%, transparent); stroke-dasharray: none; }
+.providers .chip.pv.add .chip-name { fill: var(--tone); }
+.mc-pip.v-PASS { --tone: var(--green); } .mc-pip.v-FAIL { --tone: var(--red); } .mc-pip.v-listed { --tone: var(--ink3); }
+.pv-none { font-style: italic; }
+.pv-reads { list-style: none; margin: 0; padding: 10px 12px; display: grid; gap: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 12.5px; }
+.pv-reads li { display: flex; gap: 8px; align-items: flex-start; color: var(--ink2); }
+.pv-reads li .ic { flex: none; width: 15px; height: 15px; margin-top: 1px; color: var(--ink3); }
+.pv-reads li.ok .ic { color: var(--green); } .pv-reads li.warn { color: var(--amber); } .pv-reads li.warn .ic { color: var(--amber); }
+/* The authoring the API catalogue does: what author-capability is admitted with, its completeness, its receipt, and the declaration whole. */
+
+.cs-author { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); font-size: 12.5px; }
+.cs-author > .ic { color: var(--blue); }
+.cs-author > span { color: var(--ink2); }
+.cs-author .act { margin-left: auto; }
+.cs-profile { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.cs-prof { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); }
+.cs-prof.ok .ic { color: var(--green); } .cs-prof.no { border-color: var(--red); } .cs-prof.no .ic { color: var(--red); }
+.cs-prof:hover .pop, .cs-prof:focus .pop { display: block; }
+.rc h4 { flex-wrap: wrap; } .rc h4 span { color: var(--ink2); font-weight: 600; } .rc h4 small { color: var(--ink3); font-weight: 400; }
+.rc-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.rc-stage { position: relative; display: grid; grid-template-columns: 20px 1fr; column-gap: 8px; row-gap: 2px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+.rc-stage .ic { color: var(--green); grid-row: span 2; }
+.rc-stage b { font-size: 12.5px; }
+.rc-stage small { color: var(--ink2); font-size: 11.5px; overflow-wrap: anywhere; }
+.rc-stage:hover .pop, .rc-stage:focus .pop { display: block; }
+pre.decl { margin: 0; max-height: 360px; overflow: auto; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg2); color: var(--ink); font: 12px/1.5 var(--mono, ui-monospace, Consolas, monospace); white-space: pre; }
+.panel .cs:has(pre.decl) { grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); }
+.cs-checks li small { color: var(--ink3); margin-left: auto; }
+/* A capability's source, as the kernels compile it: its scenario graph, its members, and the raw editors' findings. */
+
+.src { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 14px; align-items: start; }
+.src-graph { grid-column: 1 / -1; width: auto; height: auto; max-width: 100%; justify-self: start; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); }
+.src-graph .sc rect { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.src-graph .sc.root rect { stroke: var(--blue); stroke-width: 2; }
+.src-graph .sc.terminal rect { stroke-dasharray: 6 4; }
+.src-graph .sc-id { fill: var(--ink); font: 600 13px var(--sans, system-ui); }
+.src-graph .sc-sub { fill: var(--ink2); font: 11.5px var(--sans, system-ui); }
+.src-graph .tr path { fill: none; stroke: var(--ink3); stroke-width: 1.6; }
+.src-graph .tr text { fill: var(--ink2); font: 11px var(--sans, system-ui); }
+.src-graph .tr-selection path { stroke: var(--blue); } .src-graph .tr-failure path, .src-graph .tr-cancellation path { stroke: var(--red); } .src-graph .tr-broadcast path, .src-graph .tr-join path { stroke: var(--violet, #a78bfa); } .src-graph .tr-recurrence path { stroke: var(--amber); }
+.src-graph marker path { fill: var(--ink3); }
+.src-members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.src-at { position: relative; width: 100%; display: grid; grid-template-columns: 20px 1fr auto; align-items: center; column-gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); text-align: left; }
+.src-m.no .src-at { border-color: var(--red); }
+.src-at small { color: var(--ink3); }
+.src-at em { grid-column: 2 / -1; color: var(--red); font-style: normal; font-size: 11.5px; display: flex; gap: 4px; align-items: center; }
+.src-at:hover .pop, .src-at:focus .pop { display: block; }
+.raw-errors { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
+.raw-errors li { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink2); }
+.raw-errors li .ic { color: var(--red); }
+.raw-errors code { color: var(--ink); }
+.ed-note.ok .ic { color: var(--green); }
+/* What the backend must add, where it is relied on. */
+
+.cs-needs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12px; color: var(--ink2); }
+.cs-needs-l { display: inline-flex; gap: 6px; align-items: center; margin-right: 4px; }
+.cs-needs .need { position: relative; display: inline-flex; gap: 6px; align-items: center; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.cs-needs .need.k-catalogue .ic { color: var(--blue); } .cs-needs .need.k-kernel .ic { color: var(--violet, #a78bfa); } .cs-needs .need.k-host .ic, .cs-needs .need.k-estate .ic { color: var(--amber); }
+.cs-needs .need:hover .pop, .cs-needs .need:focus .pop { display: block; }
+.raw-errors li.sev-need .ic { color: var(--blue); }
+.raw-errors li.sev-need { color: var(--ink); }
+/* The guided SEJ editor: the tree, the open node's operator and members, the preview. */
+
+.editor.sej .sej-cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.sej-tree, .sej-tree ul { list-style: none; margin: 0; padding: 0; }
+.sej-tree ul { margin-left: 18px; border-left: 1px dashed var(--line); padding-left: 8px; }
+.sej-at:hover { background: var(--panel); }
+.sej-at.on { border-color: var(--blue); background: var(--panel); }
+.sej-at small { color: var(--ink3); min-width: 64px; }
+.sej-at code { color: var(--ink2); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sej-n.g-values > .sej-at .ic { color: var(--blue); } .sej-n.g-collections > .sej-at .ic { color: var(--green); } .sej-n.g-compare > .sej-at .ic { color: var(--amber); }
+.sej-n.g-control > .sej-at .ic { color: var(--red); } .sej-n.g-text > .sej-at .ic, .sej-n.g-encode > .sej-at .ic { color: var(--violet, #a78bfa); }
+i.impure { font-style: normal; font-size: 10px; color: var(--amber); border: 1px solid var(--amber); border-radius: 6px; padding: 0 4px; margin-left: 4px; }
+.sej-node-panel { margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); }
+.sej-node-panel .ed-note { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.sej-picker { display: grid; gap: 6px; margin: 6px 0 10px; }
+.sej-g { display: grid; grid-template-columns: 150px 1fr; gap: 6px; align-items: start; }
+.sej-g > span { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--ink2); }
+.sej-g > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.sej-pick { position: relative; font: 11.5px var(--mono, ui-monospace, monospace); padding: 3px 7px; }
+.sej-pick:hover .pop, .sej-pick:focus .pop { display: block; }
+.sej-m { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.sej-m > span { min-width: 70px; color: var(--ink2); font-size: 12px; }
+.sej-m input { width: 120px; }
+p.sej-out.refused { display: flex; gap: 8px; align-items: center; color: var(--red); }
+.src-tx { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; grid-column: 1 / -1; margin: 0; font-size: 12.5px; }
+/* ---------------------------------------------------------------- the authoring agent: its conversation, its screens, its panel */
+
+.k-input { --tone: var(--gold); } .k-step { --tone: var(--blue); } .k-rule { --tone: var(--cyan); } .k-outcome { --tone: var(--green); } .k-experience { --tone: var(--magenta); }
+/* the agent's panel beside the workbench, while it builds */
+
+.ag-clean { display: flex; gap: 7px; align-items: center; margin: 0; font-size: 12px; color: var(--green); } .ag-clean .ic { width: 16px; height: 16px; }
+.xp-comp { display: grid; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--violet) 40%, var(--line)); background: color-mix(in srgb, var(--violet) 5%, var(--panel)); }
+.xp-comp .cx-val-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.xp-comp .cx-val-label > span { white-space: normal; }
+.xc-made { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--violet); } .xc-made .ic { width: 12px; height: 12px; }
+.xc-badge { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink2); }
+.xc-badge b { padding: 3px 10px; border-radius: 10px; font-size: 12px; letter-spacing: 0.04em; border: 1px solid var(--tone, var(--line2)); color: var(--tone, var(--ink)); background: color-mix(in srgb, var(--tone, var(--ink3)) 14%, transparent); }
+.xc-scale { display: grid; gap: 4px; }
+.xc-l { font-size: 11.5px; color: var(--ink2); }
+.xc-bar { position: relative; display: flex; height: 12px; border-radius: 6px; overflow: visible; margin-top: 18px; }
+.xc-band { height: 100%; background: color-mix(in srgb, var(--tone) 55%, transparent); }
+.xc-band:first-child { border-radius: 6px 0 0 6px; } .xc-band:last-of-type { border-radius: 0 6px 6px 0; }
+.xc-marker { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 6px color-mix(in srgb, var(--ink) 50%, transparent); }
+.xc-marker b { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); font-size: 11.5px; white-space: nowrap; color: var(--ink); }
+.xc-ticks { position: relative; height: 14px; }
+.xc-tick { position: absolute; transform: translateX(-50%); font-size: 10.5px; color: var(--ink3); white-space: nowrap; }
+.xc-tick:last-child { transform: translateX(-100%); }
+.xc-note { margin: 0; font-size: 12px; color: var(--ink2); }
+/* The transformation strip: what the last step did to the expression, before beside after. */
+
+/* What each kernel resolved on a run (js/lens.js resolutionsOf). */
+
+.res-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.res { border: 1px solid color-mix(in srgb, var(--tone, var(--green)) 55%, var(--line2)); border-radius: 10px; padding: 8px 10px; background: var(--panel); }
+.res.tone-green { --tone: var(--green); } .res.tone-violet { --tone: var(--violet); } .res.tone-amber { --tone: var(--amber); } .res.tone-blue { --tone: var(--blue); }
+.res-head { display: flex; gap: 8px; align-items: center; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 0; font: inherit; }
+.res-head small { color: var(--ink3); }
+.res .art-pic { width: 22px; height: 22px; }
+.res dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 11px; }
+.res dt { color: var(--ink3); } .res dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.res dd pre { margin: 0; max-height: 120px; overflow: auto; }
+.below > .sej-strip, .below .xp-board, .below > [data-t="source-panel"] { position: relative; overflow: auto; }
+.below > [data-t="source-panel"] { max-height: var(--source-h, none); }
+/* ---- The repair agent's dock (js/dock.js), shared by every design that adopts it: its panel, rows, pattern cards, tiles, samples, and the agent's cursor in a scene (README, Adding the dock to a design). */
 }

@@ -8,7 +8,7 @@ import { fill, get, live } from '../../sej/js/model.js';
 import { sourceOfCircuit } from '../../sej/js/dock.js';
 import { featureFindingsOf } from '../../sej/js/feature.js';
 import { circuitDocOfSej, fixtureRunOf } from '../../sej/js/from-sej.js';
-import { KERNELS } from '../../sej/js/kernels.js';
+import { KERNELS, kernelsOf } from '../../sej/js/kernels.js';
 import { kernelFindingsOf } from './source.js';
 import { entryFindingsOf } from './providers.js';
 /**
@@ -57,6 +57,13 @@ export function estateOf(D) {
   for (const [at, from] of Object.entries(D.kinds.estate)) put(E, at, clone(get(D, /** @type {string} */ (from)) ?? []));
   return E;
 }
+
+/**
+ * The kernels and each provider's profile, as Maintenance holds them: the engine's kernels (sej/data/kernels.json); each profile the estate keeps
+ * (D.kernels.profiles, which the live page reads none of yet); and, for any other provider, one from its port's entry in a kernel's language
+ * (sej/js/kernels.js kernelsOf). A provider with none is run by the run's kernel. @param {any} E the estate, or null @param {any} D
+ */
+export const kernelsHeld = (E, D) => kernelsOf(E?.providers?.ports, D.kernels?.profiles ? { ...KERNELS, profiles: { ...KERNELS.profiles, ...D.kernels.profiles } } : KERNELS);
 
 /** The kinds of part, as data. @param {any} D */
 const kindsOf = (D) => D.kinds.kinds;
