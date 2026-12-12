@@ -3,19 +3,67 @@
  "plan": "run-analysis",
  "map": "sha256:ecf957f6c0f71e14c5d16ea5a37449f6bcbae9a6bc7036e0952eb9608ffbb7d6",
  "platform": {
-  "commit": "83144fa24bb0",
-  "at": "2026-12-12T19:41:44.939Z"
+  "commit": "3a642f95a05b",
+  "at": "2026-12-12T20:43:38.983Z"
  },
  "runs": [
   {
    "id": "run-analysis-scenes",
    "tool": "live-circuit/circuit/run-analysis/scenes.test.mjs",
    "client": "node",
-   "started": "2026-12-12T19:41:41.230Z",
-   "ended": "2026-12-12T19:41:41.403Z",
+   "started": "2026-12-12T20:41:31.075Z",
+   "ended": "2026-12-12T20:41:31.133Z",
    "log": {
     "path": ".coverage/run-analysis/run-analysis-scenes.log",
     "sha256": "8cd363c83b3f6177c546a07072e27c5c8dc07ac64d11a40bf844ae21511cb2a5"
+   },
+   "passed": true
+  },
+  {
+   "id": "contracts",
+   "tool": "tools/coverage/contracts.mjs",
+   "client": "node",
+   "started": "2026-12-12T20:41:31.240Z",
+   "ended": "2026-12-12T20:41:31.339Z",
+   "log": {
+    "path": ".coverage/run-analysis/contracts.log",
+    "sha256": "203689db3cfb22bc169bb2fdbce9240aa9b7e8ab9d308ecd0993f5a9f3244079"
+   },
+   "passed": true
+  },
+  {
+   "id": "styles",
+   "tool": "tools/coverage/styles.mjs",
+   "client": "node",
+   "started": "2026-12-12T20:41:31.457Z",
+   "ended": "2026-12-12T20:41:32.586Z",
+   "log": {
+    "path": ".coverage/run-analysis/styles.log",
+    "sha256": "1e55f3a9fe06651bdac35047c9d6c865ebebc0cd4e4ad06bf3ae772887ac9eda"
+   },
+   "passed": true
+  },
+  {
+   "id": "captures-web",
+   "tool": "tools/coverage/capture.mjs",
+   "client": "web",
+   "started": "2026-12-12T20:41:24.107Z",
+   "ended": "2026-12-12T20:43:28.991Z",
+   "log": {
+    "path": ".coverage/run-analysis/captures-web.log",
+    "sha256": "35c49e83905cdbb991e4d1e3f18c1c59b400b631c9851dfc438ef479154d16a7"
+   },
+   "passed": true
+  },
+  {
+   "id": "captures-desktop",
+   "tool": "tools/coverage/capture.mjs",
+   "client": "desktop",
+   "started": "2026-12-12T20:43:01.725Z",
+   "ended": "2026-12-12T20:43:28.993Z",
+   "log": {
+    "path": ".coverage/run-analysis/captures-desktop.log",
+    "sha256": "962465545d0e55eb5fe9809f0231b4905cb9de22be0cc630e8f4386d312f44fa"
    },
    "passed": true
   }
@@ -1018,8 +1066,2377 @@
    "view": "sha256:ad4a6dd8af016331f92a8486f445eac57224b2d63769a98575441d3f771ec596"
   }
  },
- "captures": {},
- "panels": {},
- "contracts": {},
- "styles": {}
+ "captures": {
+  "run-analysis/agent/record@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_record@web-dark-1600.png",
+    "sha256": "174e29a182e00fb41709f5f8775a21cc0a4630b3144c1df5d6964f1be2735795"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_record@web-dark-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/specify@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_specify@web-dark-1600.png",
+    "sha256": "6952b01f0ec77e2749823d1c544228dfed98697e9c80ba4ec97a0f9e4d30d31f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_specify@web-dark-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/ended@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_ended@web-dark-1600.png",
+    "sha256": "3b19c275dd98332e40b10a23bc343290ed65176f78b970631408b057f616e8a4"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_ended@web-dark-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/execution@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@web-dark-1600.png",
+    "sha256": "c0cf5f768f32a5accd6ef37000ce1c2d130f7cb6aeba8817c45a19d619a08ad8"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/claim@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_claim@web-dark-1600.png",
+    "sha256": "a613df11ddfa25b28f2019c9c25ea72245afb4aacc536bf1512cee9b11a84646"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_claim@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/lock@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_lock@web-dark-1600.png",
+    "sha256": "93b2679ff916eeef0b469e0f000d1bc85b1e7dd8cb324dbee0c5f5c16b120477"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_lock@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/earlier@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_earlier@web-dark-1600.png",
+    "sha256": "93b2679ff916eeef0b469e0f000d1bc85b1e7dd8cb324dbee0c5f5c16b120477"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_earlier@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/cited@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@web-dark-1600.png",
+    "sha256": "084528a77911e7562126a6f070cfddc650010d632a3ed32cf9f8bcef00e9bec6"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/mine@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_mine@web-dark-1600.png",
+    "sha256": "cb02f85aa24d312b9f52df734841b0e0ce762b2f04771c29cee26692cafc75fa"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_mine@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/instant@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_instant@web-dark-1600.png",
+    "sha256": "56827df8b23466624e93b08c0a1527897b7dc2a5b0e4a50444447a7363571424"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_instant@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/pages@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_pages@web-dark-1600.png",
+    "sha256": "b0062f4dfcc6da40973b29093a7dcbc4463e3197bbf7c6624ecff79648f66f95"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_pages@web-dark-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/counted@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_counted@web-dark-1600.png",
+    "sha256": "b3bf81228fe88120b25480c2b6f9e63955f3b3eeca51ceb2040087c56b1884ba"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_counted@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/whole@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@web-dark-1600.png",
+    "sha256": "de2ac3228d9aea38ab8ba691c3287564a55dae01c428ef3894efafa4ec7bf986"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/packed@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_packed@web-dark-1600.png",
+    "sha256": "8d85a6882f1e99f23169cdfc4fa98680d802263f9ab279ab48755c72de467352"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_packed@web-dark-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/fresh@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_fresh@web-dark-1600.png",
+    "sha256": "16a066f3575b5bf2e771915b845fafa90ca30547c5b52bc21d1696ee2efe54eb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_fresh@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/both@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_both@web-dark-1600.png",
+    "sha256": "16a066f3575b5bf2e771915b845fafa90ca30547c5b52bc21d1696ee2efe54eb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_both@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/repair@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_repair@web-dark-1600.png",
+    "sha256": "c52277fbadda32939fe9a77b7bd98e5145559437b3104b7942a372f9a99c2c66"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_repair@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/lost@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_lost@web-dark-1600.png",
+    "sha256": "2386787fe9e75c9c063391b4c7922b5440c3c866da9e97d4ed26c106db850db3"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_lost@web-dark-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/found@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_found@web-dark-1600.png",
+    "sha256": "d3b2a309d45cc8f3e6ae55c65d3c89cdd0633463c4068bfa8a3dbe629f139c08"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_found@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/attach@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_attach@web-dark-1600.png",
+    "sha256": "f6b4a93e9ef00dedd82f5e4e962070c017148cc54a5f7f2b97e4b1c789dcabbe"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_attach@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/refused@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@web-dark-1600.png",
+    "sha256": "c08bec7cf40c1b8846876abf180941c4583e2a1e68c293e555f474f49e47f605"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/where@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_where@web-dark-1600.png",
+    "sha256": "1b73b9fbec01abab61d86e96d6ce5a2de28edd442a3bb0daa3447d0ca9ab4e46"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_where@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/aligned@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_aligned@web-dark-1600.png",
+    "sha256": "8ac5f162c2bf78737ed2d95e8a049d517100dea7cba0b1ee3ca7c96b8328e0b1"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_aligned@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/repair@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_repair@web-dark-1600.png",
+    "sha256": "8ac5f162c2bf78737ed2d95e8a049d517100dea7cba0b1ee3ca7c96b8328e0b1"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_repair@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/fork@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_fork@web-dark-1600.png",
+    "sha256": "b352ec1ff92901c48f82c0f353b20329a92f0a3b024fb90d8fe22379dcf4f127"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_fork@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/left@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_left@web-dark-1600.png",
+    "sha256": "b352ec1ff92901c48f82c0f353b20329a92f0a3b024fb90d8fe22379dcf4f127"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_left@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/object@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_object@web-dark-1600.png",
+    "sha256": "9d4fe7563b4ebe91d8e7dc4711d17183eed02b8b591ab3afe9e985aa92532638"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_object@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/repair@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_repair@web-dark-1600.png",
+    "sha256": "8a84ee9d6518f44bfa383e5ae917882c53d80ce3348f26b865b3526a9a3c1b68"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_repair@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/query@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_query@web-dark-1600.png",
+    "sha256": "63ac87f25eae4d268d8f82a52d573b1f05d81c10e53bdf857c043f3dd6ab0aa5"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_query@web-dark-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/sessions@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_sessions@web-dark-1600.png",
+    "sha256": "7c69621e911f9335843e6307cf32c4d9135d9f475101a35fcc393998abdd4406"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_sessions@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/transaction@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_transaction@web-dark-1600.png",
+    "sha256": "7c85f1933426a6407c811da825ca5aedfc11a8a92e21f65d1e898c646159b288"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_transaction@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/circuit@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@web-dark-1600.png",
+    "sha256": "59bf22b5e9a48b70201f99ff3e6ce54065a3d407fc10cbc3e601dba99cf3c230"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/record@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_record@web-light-1600.png",
+    "sha256": "6c46782b2f50b92abeed1bd33511d32cdabdec5ec878310e505ce0f2190aa2e3"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_record@web-light-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/specify@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_specify@web-light-1600.png",
+    "sha256": "4bbd3e6b441cf3d0e83def20dbe04320a9394237dfb601889441c37eccd20648"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_specify@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/ended@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_ended@web-light-1600.png",
+    "sha256": "1ce4f8440e7b57329b8663801d1ae2b8ab1b7239df617293f62ef32daf7b7bbe"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_ended@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/execution@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@web-light-1600.png",
+    "sha256": "4b51c6494161ae10005116219efe4daec5ec8947d391baa0ff3f3742e91b7395"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/claim@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_claim@web-light-1600.png",
+    "sha256": "4d276a46bedd8d24db3aca98770df72fb3d75e31b4b964e7026b4df94d2846d8"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_claim@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/lock@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_lock@web-light-1600.png",
+    "sha256": "cb97078643af10eb71dc7b932a0d3df32242327c34597c824915d07490d972cc"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_lock@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/earlier@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_earlier@web-light-1600.png",
+    "sha256": "cb97078643af10eb71dc7b932a0d3df32242327c34597c824915d07490d972cc"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_earlier@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/cited@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@web-light-1600.png",
+    "sha256": "ac1a07dcd10b162522dca9caf494e44cf13c78624db918b7fe40afe700ef7a46"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/mine@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_mine@web-light-1600.png",
+    "sha256": "7126c0b1795a31ca9d0c1f94cc6de1848fa1e7a8ac169edc0a6fa90e4e8df0e6"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_mine@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/instant@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_instant@web-light-1600.png",
+    "sha256": "aa705c5522547554852f6519d4203eb7485a265ce9bcc922a99312407e8d9fde"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_instant@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/pages@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_pages@web-light-1600.png",
+    "sha256": "c2488d11ae0ac5f52cae6b6654f3221e6be2a2b45ebdfa6eb7a708573c5e5dd2"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_pages@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/counted@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_counted@web-light-1600.png",
+    "sha256": "cde8e351f68a46ddbe3a1db9f576c5c52e823f9e0e697d4bac4362c27b4b9b5b"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_counted@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/whole@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@web-light-1600.png",
+    "sha256": "6a46a86112ad4e493e6d5bf964d3f3aa96f6384de873636fc250ff88275f0074"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/packed@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_packed@web-light-1600.png",
+    "sha256": "45297dba150199b3e38cc2ce34f0d240b646148d5b354236a301c218b764c698"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_packed@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/fresh@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_fresh@web-light-1600.png",
+    "sha256": "952b3153902c3679ab0d5bb4f8b516a3afb6b995a6ad4bd4cc5dc40229deb284"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_fresh@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/both@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_both@web-light-1600.png",
+    "sha256": "1a90c647ccbb14b707a4e5711cc515a91dbc3fe73858aea061f59dbfaaba223a"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_both@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/repair@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_repair@web-light-1600.png",
+    "sha256": "b969bdbb89f2007d1b5d1950f1d6b03d9fbc3157904e85f730999be6a32814fc"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_repair@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/lost@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_lost@web-light-1600.png",
+    "sha256": "c39882616c014320bd3b5fab500761ee0820719f7935c8c4d5a1ab5f9fd4c140"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_lost@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/found@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_found@web-light-1600.png",
+    "sha256": "6f161ded61488ef7a2074b048ac96a44d215803b9c8f206f7f9d29c32e9a32b1"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_found@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/attach@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_attach@web-light-1600.png",
+    "sha256": "0a27fe62ba173c43e2bbcf3afc7c15e91b8431d2ae0938b127c9710d30b1e916"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_attach@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/refused@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@web-light-1600.png",
+    "sha256": "bfeb1a288798430a755ab093a7c424f6245db685bec65e237c97efce043e3d6e"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/where@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_where@web-light-1600.png",
+    "sha256": "88af767c745ad59a1595106cb4dd4326b1cff3493a5d1db9c874dccb6809262d"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_where@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/aligned@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_aligned@web-light-1600.png",
+    "sha256": "cccde07a53f8437eb6b080dd521375c06a552a3fc2e95e9e166977c3e5f1c3da"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_aligned@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/repair@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_repair@web-light-1600.png",
+    "sha256": "cccde07a53f8437eb6b080dd521375c06a552a3fc2e95e9e166977c3e5f1c3da"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_repair@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/fork@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_fork@web-light-1600.png",
+    "sha256": "441bb80a3b4c1edcbb66ebcf110c2bb9f3a975edddf0f8a3d4ab26843a3d0601"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_fork@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/left@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_left@web-light-1600.png",
+    "sha256": "441bb80a3b4c1edcbb66ebcf110c2bb9f3a975edddf0f8a3d4ab26843a3d0601"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_left@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/object@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_object@web-light-1600.png",
+    "sha256": "edeebec27986311e47f2a982596fc2b1f03b1ecc5dd3be77226feeffa5e20dab"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_object@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/repair@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_repair@web-light-1600.png",
+    "sha256": "8aadfc22a91a163717ce5b4c661b83293cd7577be58f23c99ae1731a67ff4887"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_repair@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/query@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_query@web-light-1600.png",
+    "sha256": "3a0f92cde431bff6dd2449d7f0c354e483deb6770a77235900d9f1367f772282"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_query@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/sessions@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_sessions@web-light-1600.png",
+    "sha256": "90013188fd918f4275519d9854a174b95f2b8d5960baef5b9ba87cf1531e401a"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_sessions@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/transaction@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_transaction@web-light-1600.png",
+    "sha256": "506aafa33180f8b8d1531f38251554165d88a6bf15527e718e7abfa2a17911b8"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_transaction@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/circuit@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@web-light-1600.png",
+    "sha256": "d4d277fea869174029f975c66eb0ee14e0ae0d6a0c8b06271491e6a58ec6bab8"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/execution@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@web-dark-390.png",
+    "sha256": "cff0461e8dc025259507e18b82afc6a01c6155db4956d5a9c322c94f2d6590d6"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@web-dark-390.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/cited@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@web-dark-390.png",
+    "sha256": "3d6bdd90cc59d019d0ed9783170cd129964c75eaccc517bff64f193ea0783274"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@web-dark-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/whole@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@web-dark-390.png",
+    "sha256": "7af9d34f5314a7b571c89670398aff4392ec464b5398e406fc5815e8fa8b0d27"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@web-dark-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/both@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_both@web-dark-390.png",
+    "sha256": "c4b88bb94a78a3b1b7f74d6778bc5da13b74027009d4324d58171da64df8542a"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_both@web-dark-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/refused@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@web-dark-390.png",
+    "sha256": "e8b97f87aa6ee9bef5f4329d0125e24e58bd561a998b9c87be1c28accabca6cf"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@web-dark-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/left@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_left@web-dark-390.png",
+    "sha256": "e4a479572c00f9f3aba3e9247a00515ab6aa23568c6dff73d9e88b10c1e0f33b"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_left@web-dark-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/circuit@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@web-dark-390.png",
+    "sha256": "557f4113202871eb1dcf4bee2c8a788450e39883189d700b5decf6c30c51e9cc"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@web-dark-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/execution@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@web-light-390.png",
+    "sha256": "e380289431e719a2fca2d9b808735ef0c0b5f0cf29b4074d750881b5da2f33ca"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@web-light-390.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/cited@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@web-light-390.png",
+    "sha256": "561253d9d9150da88f1406e68019d84dea231e6ef8f7115b3a663a61b9f847de"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@web-light-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/whole@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@web-light-390.png",
+    "sha256": "565c67ad57af1ec4a490398afcfdfe83aba3782ae9bda2a3babfb4cdb6381732"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@web-light-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/both@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_both@web-light-390.png",
+    "sha256": "e9cbe683d702e4b3c89d1597d0d52df2e9c1d8f161fcc97f265d632fdb45061e"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_both@web-light-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/refused@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@web-light-390.png",
+    "sha256": "0d598d2ff27d217589403d019415be9607f773f605aff0f0f171c8f082f05b47"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@web-light-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/left@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_left@web-light-390.png",
+    "sha256": "637d1af12595f09d260b7bb05392d6b7bbd6b0b92be68a4d7638ae6f064c8fb9"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_left@web-light-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/circuit@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@web-light-390.png",
+    "sha256": "e963ec801d56458109ab4d9c6a2e1c24c7ed1bbc11635ea9297fe70fd5285e71"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@web-light-390.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/record@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_record@desktop-dark-1600.png",
+    "sha256": "d0649b57500fa52283edb27ac61f1954bf14e37db68962cadf0e44781063cfe9"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_record@desktop-dark-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/specify@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_specify@desktop-dark-1600.png",
+    "sha256": "f7e5c5ef37cab6d1fd7557dbe06b5bdc632c158677ace19bf188789ae0d50d83"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_specify@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/ended@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_ended@desktop-dark-1600.png",
+    "sha256": "1dd2deca9321a309c0bd0f7a239021ba2f461e6f198a97fa40c92de658f813e6"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_ended@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/execution@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@desktop-dark-1600.png",
+    "sha256": "b049cae4a6f20176deb30ca47a2a6ad40e2113497578c79f26fb195889e0682c"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/claim@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_claim@desktop-dark-1600.png",
+    "sha256": "fac82eae95466936541751e58da09b560650e06efbdf3ed5eb57240495039c38"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_claim@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/lock@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_lock@desktop-dark-1600.png",
+    "sha256": "ffa5de93fd85f9733ebfcd8db586b63f450acc3ebecc435059aa3b9c99068c08"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_lock@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/earlier@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_earlier@desktop-dark-1600.png",
+    "sha256": "ffa5de93fd85f9733ebfcd8db586b63f450acc3ebecc435059aa3b9c99068c08"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_earlier@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/cited@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@desktop-dark-1600.png",
+    "sha256": "8b652c70f89503de96aba9c2d8256b694a069787a50945afd66e6929f0957911"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/mine@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_mine@desktop-dark-1600.png",
+    "sha256": "3d3effa2af993dee6645e11fc99ce868312f604e2230cfaf55abf8471eb22518"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_mine@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/instant@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_instant@desktop-dark-1600.png",
+    "sha256": "eef870c298e781683152187054c983f658d40b16f0d47a99b29b5ea528fde9f1"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_instant@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/pages@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_pages@desktop-dark-1600.png",
+    "sha256": "653cd04c9e934dbe57897a6c91f60b6ef6910d541b76decead2f9608bc906ebb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_pages@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/counted@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_counted@desktop-dark-1600.png",
+    "sha256": "9e9eb4e8eec2480de8963bb083216103c4574a354b2b2061192d25fe4c7b512e"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_counted@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/whole@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@desktop-dark-1600.png",
+    "sha256": "affc34aef3bdc9d76a8575af4d06fd76ce9d7690dc214f4288e7fa990372639e"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/packed@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_packed@desktop-dark-1600.png",
+    "sha256": "0eec4264f0df7e143cfda577ebeca04757b8a83241554f8c3294d8e51859c725"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_packed@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/fresh@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_fresh@desktop-dark-1600.png",
+    "sha256": "dbcd9fc1cd6884f307ed9e4c27de903e8ce3d0e6b98c474779e87001ebf5352f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_fresh@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/both@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_both@desktop-dark-1600.png",
+    "sha256": "33ea4a9041f83245342daa9259ce913f53ce6157e744a837da58a7e57e59d2f2"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_both@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/repair@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_repair@desktop-dark-1600.png",
+    "sha256": "83df57e606cfbc6e01d4f5492728a311eee332cf141a1c8119d12b33d07abf86"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_repair@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/lost@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_lost@desktop-dark-1600.png",
+    "sha256": "d9975492ffebe837e2eda3cbddbb024b11e105162fce0eb19afc1f8e7f3ee503"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_lost@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/found@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_found@desktop-dark-1600.png",
+    "sha256": "5f7c32e0b0e4336552d553d3d2adaf712f00d51ddc4495b4f29b7463fc64c277"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_found@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/attach@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_attach@desktop-dark-1600.png",
+    "sha256": "598e0ba6522c12c2689623ae4cb4c42565bf087f6dc9026dd13f0dbc2cafb208"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_attach@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/refused@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@desktop-dark-1600.png",
+    "sha256": "88243380ec339a0152cb38334b3bff402d298c31603dbf6bdc45635b6feefd71"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/where@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_where@desktop-dark-1600.png",
+    "sha256": "a70175b94aef3d25de7a0c242db683acda4327400fa110379a32ebff058036d9"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_where@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/aligned@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_aligned@desktop-dark-1600.png",
+    "sha256": "3cad9ecc3ed4cb56c05acef8d4a1fd196be87e0f2a74eb1fb19cd4b52992a91d"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_aligned@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/repair@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_repair@desktop-dark-1600.png",
+    "sha256": "3cad9ecc3ed4cb56c05acef8d4a1fd196be87e0f2a74eb1fb19cd4b52992a91d"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_repair@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/fork@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_fork@desktop-dark-1600.png",
+    "sha256": "c98135cf3fab2d53e1671b298c921e3d29456c52384e2b022943df2e71018e99"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_fork@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/left@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_left@desktop-dark-1600.png",
+    "sha256": "c98135cf3fab2d53e1671b298c921e3d29456c52384e2b022943df2e71018e99"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_left@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/object@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_object@desktop-dark-1600.png",
+    "sha256": "954be78c606ec70bef085fecdbc58ea36977c9c51b186ba6b416b5660c652034"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_object@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/repair@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_repair@desktop-dark-1600.png",
+    "sha256": "ef52044f142ce20a5dfa0254bedf8b005502bc2873066c39936dbbcff5e66123"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_repair@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/query@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_query@desktop-dark-1600.png",
+    "sha256": "889f0c01574a32d3b55a894a1bba0b7ecc2b989bb4643cee43d3ee611d50e633"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_query@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/sessions@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_sessions@desktop-dark-1600.png",
+    "sha256": "f2997c708e9dca136cd175cfc88d095f9326943390aef99a830bd93c8a9fbb8a"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_sessions@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/transaction@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_transaction@desktop-dark-1600.png",
+    "sha256": "a3bec8bf4d2430c10a644926bfbdc58521175d03e3d8afbe5ac8ba455c8ef1db"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_transaction@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/circuit@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@desktop-dark-1600.png",
+    "sha256": "ea3b90c4565608c5f9bf8431d1ac73f2c393b90c2d17b8ff34a1c2b78b0d2517"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/record@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_record@desktop-light-1600.png",
+    "sha256": "82430c837a3a6263283fa923650fd69ccd1fd4b4db0dc3fdfa7ad1e43554f6a3"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_record@desktop-light-1600.log",
+     "sha256": "00c6b502212664217c8e5592cc1c6712323e1385c324c38eba034f392da3c2da"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/specify@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_specify@desktop-light-1600.png",
+    "sha256": "6d30f8aa9a1398cca0d42411571de50942041673acf6a5cdde16f4a2b57d3b60"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_specify@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/ended@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_ended@desktop-light-1600.png",
+    "sha256": "34d8acdcee8960460cc84015d2da4badbf77422c12a27f40f339fd2b906711ca"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_ended@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/agent/execution@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@desktop-light-1600.png",
+    "sha256": "86bc18886a8173efbcd8c2e55d41897d5387e1706f877f9e311514d508386182"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_agent_execution@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/claim@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_claim@desktop-light-1600.png",
+    "sha256": "47b40763a818d0d571684f0a8468b8d98af4d46cf1ad64cd834a0bfba7cfbb02"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_claim@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/lock@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_lock@desktop-light-1600.png",
+    "sha256": "6237b0a145a2d94a9601d0832bbe8eb14f3ea7aea3874d6a0be64c5626b7ac33"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_lock@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/earlier@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_earlier@desktop-light-1600.png",
+    "sha256": "6237b0a145a2d94a9601d0832bbe8eb14f3ea7aea3874d6a0be64c5626b7ac33"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_earlier@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/blocker/cited@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@desktop-light-1600.png",
+    "sha256": "2b8cf1ff71f94cce266c293c5b21fbd17e441498317e23d518668ddc5f456330"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_blocker_cited@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/mine@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_mine@desktop-light-1600.png",
+    "sha256": "e3c111cc853e822ed2453940714320477295764b0a71f57b2c30a5d1c4c4d989"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_mine@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/instant@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_instant@desktop-light-1600.png",
+    "sha256": "c77a20ded8bb0a4df5b11a99c9516b07445e69e863b29c20c828c415d4a4d49f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_instant@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/pages@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_pages@desktop-light-1600.png",
+    "sha256": "3b50c41317e0f01b6cd9120e78ee26949b355ac8c73eeaf6d0e0ad09b3080168"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_pages@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/counted@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_counted@desktop-light-1600.png",
+    "sha256": "95ef62e4c8f02088f7252e89f8d5190aff8f26719712f3a6d652e7954d8297c0"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_counted@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/invisible/whole@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@desktop-light-1600.png",
+    "sha256": "acbcf347f658ca8633cf8b6402a06d519b9cd29659d10f9293039eadc60159ca"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_invisible_whole@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/packed@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_packed@desktop-light-1600.png",
+    "sha256": "4ea32cd9ef27ea75d854930b969695080772ee9274add456d4b44285f16f5246"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_packed@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/fresh@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_fresh@desktop-light-1600.png",
+    "sha256": "fe0725181995421c49525e21990a567148e3d879126e861a90a9e9c1f81038c6"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_fresh@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/portable/both@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_portable_both@desktop-light-1600.png",
+    "sha256": "428cb5f9efb3e14652f02e0bdbce17332ddd9bb2576bc59d6bdb0cc45302a1ae"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_portable_both@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/repair@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_repair@desktop-light-1600.png",
+    "sha256": "7b5734320cbd386b7631fcc24bc6a0e311b6865a73bdfa14d3a5d58239cf5605"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_repair@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/lost@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_lost@desktop-light-1600.png",
+    "sha256": "eddf8e907e66bcd0226c2080187c86124f4bdebaef788c5eef2269ee06821a3d"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_lost@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/found@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_found@desktop-light-1600.png",
+    "sha256": "1f7ce68366738abcaba0126e12f901b018c003274d0453078af05dd6cce9bd4a"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_found@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/attach@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_attach@desktop-light-1600.png",
+    "sha256": "877f83cc5aaf3f367f4530076d9fdb20037de6aff712c1c55c33d9cfbd26c7fb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_attach@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/recover/refused@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@desktop-light-1600.png",
+    "sha256": "a19a6a9ed9b0e11544b98740d43eb8a4ccf4c938fdcaf89aa3c93b931e679889"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_recover_refused@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/where@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_where@desktop-light-1600.png",
+    "sha256": "ff1d78bac5c0ecdd0bfdd942dd1d966d55dcf90e54853f9a7190e287def4dde1"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_where@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/aligned@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_aligned@desktop-light-1600.png",
+    "sha256": "d730e077d3d853c0e1939553809dbd10fc54ad568c7520d87b512dde599bf3ab"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_aligned@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/repair@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_repair@desktop-light-1600.png",
+    "sha256": "d730e077d3d853c0e1939553809dbd10fc54ad568c7520d87b512dde599bf3ab"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_repair@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/fork@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_fork@desktop-light-1600.png",
+    "sha256": "32f8a0a69a2fc7b8e74f6f66d826797909e1dc0654b22e66f058de7b5bf8fb10"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_fork@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/regression/left@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_regression_left@desktop-light-1600.png",
+    "sha256": "32f8a0a69a2fc7b8e74f6f66d826797909e1dc0654b22e66f058de7b5bf8fb10"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_regression_left@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/object@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_object@desktop-light-1600.png",
+    "sha256": "824cdd25223895df7f95689a89770a1b0574723c0b2db2ea9334f372838e18e8"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_object@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/repair@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_repair@desktop-light-1600.png",
+    "sha256": "888386fea6a03924b80b3e16ca548fa0c683bf3c061a35d154c80c4f7db51313"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_repair@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/query@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_query@desktop-light-1600.png",
+    "sha256": "ffd91ca2e098c44ba7b511286bc38b7b86f9909d2fd689af2f666983e0e0b4cb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_query@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/sessions@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_sessions@desktop-light-1600.png",
+    "sha256": "aa52175ff9ba7ca3c4e49913d4c11da66fb357158ff5901f99626e6697f24c0d"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_sessions@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/transaction@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_transaction@desktop-light-1600.png",
+    "sha256": "0aa89d9b9deb4ce75c032b062ec28908d273f15c8725c39b5e36929f3e15de81"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_transaction@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  },
+  "run-analysis/ssms/circuit@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@desktop-light-1600.png",
+    "sha256": "9d6206ca6d86e7ebe5bb35a65b50f737b1e44279205dc340a4fcb405f6cd3d24"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/run-analysis/captures/run-analysis_ssms_circuit@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": []
+  }
+ },
+ "panels": {
+  "run-analysis/session-authoring": {
+   "capture": "run-analysis/agent/record@web-dark-1600",
+   "handle": true,
+   "variable": "--ses-auth",
+   "fixed": false
+  },
+  "run-analysis/cx-side": {
+   "capture": "run-analysis/agent/specify@web-dark-1600",
+   "handle": true,
+   "variable": "--cx-side",
+   "fixed": false
+  },
+  "run-analysis/circuit": {
+   "capture": "run-analysis/agent/specify@web-dark-1600",
+   "handle": true,
+   "variable": "--cx-h",
+   "fixed": false
+  },
+  "run-analysis/calendar": {
+   "capture": "run-analysis/invisible/instant@web-dark-1600",
+   "handle": true,
+   "variable": "--dtp-cal",
+   "fixed": false
+  },
+  "run-analysis/waterfall-labels": {
+   "capture": "run-analysis/invisible/whole@web-dark-1600",
+   "handle": true,
+   "variable": "--wf-label",
+   "fixed": false
+  },
+  "run-analysis/newrun-preview": {
+   "capture": "run-analysis/recover/repair@web-dark-1600",
+   "handle": true,
+   "variable": "--nr-side",
+   "fixed": false
+  },
+  "run-analysis/newrun-circuit": {
+   "capture": "run-analysis/recover/repair@web-dark-1600",
+   "handle": true,
+   "variable": "--nr-circuit",
+   "fixed": false
+  },
+  "run-analysis/agent": {
+   "capture": "run-analysis/recover/repair@web-dark-1600",
+   "handle": true,
+   "variable": "--dock-w",
+   "fixed": false
+  },
+  "run-analysis/sql-agent": {
+   "capture": "run-analysis/ssms/repair@web-dark-1600",
+   "handle": true,
+   "variable": "--sq-agent",
+   "fixed": false
+  }
+ },
+ "contracts": {
+  "run-analysis/surface": {
+   "file": "live-circuit/circuit/run-analysis/contracts/surface.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "run-analysis/look": {
+   "file": "live-circuit/circuit/run-analysis/contracts/look.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "run-analysis/commands": {
+   "file": "live-circuit/circuit/run-analysis/contracts/commands.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "run-analysis/grains": {
+   "file": "live-circuit/circuit/run-analysis/contracts/grains.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "run-analysis/claims": {
+   "file": "live-circuit/circuit/run-analysis/contracts/claims.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "run-analysis/forks": {
+   "file": "live-circuit/circuit/run-analysis/contracts/forks.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "run-analysis/scene": {
+   "file": "live-circuit/circuit/run-analysis/contracts/scene.schema.json",
+   "held": true,
+   "documents": 0
+  }
+ },
+ "styles": {
+  "run-analysis/styles/run-analysis.css": {
+   "file": "live-circuit/circuit/run-analysis.css, live-circuit/circuit/workbench.css, live-circuit/circuit/sej/sej.css",
+   "carried": true
+  }
+ }
 }
