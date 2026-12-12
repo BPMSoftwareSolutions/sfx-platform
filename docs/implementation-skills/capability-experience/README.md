@@ -122,6 +122,18 @@ Two blocks draw it with no code:
 Every word is the shared surface's (`workbench/data/surface.json` `agent.repair`), the walk's, or
 the experience's (`words.json` `dock`).
 
+*Repair across the estate* also draws **the sweep across both designations** (`walk.json` `sweep`,
+`data-t="rp-sweep"`):
+
+- each designation with its count (`rp-designation:<id>`): the estate's `sidefx:capabilities` and
+  `sidefx:platform-capabilities`, and the API catalogue's active generation;
+- each finding's class with its count (`rp-class:<class>`), what it says, its route and where its repair
+  lands. These are the vocabulary's `kinds.json` `derive.findings`.
+
+The counts are the walk's data, a measurement drawn with where and when it was read (`from`). They are
+not a read of the page. The look values the design writes in code are data: each act's glyph
+(`words.json` `dock.acts`) and a class's count (`dock.sweepAbout`).
+
 ### The walk
 
 `experience/data/repair/walk.json` names the walk's rule and its six states: closed, open, written,
@@ -208,6 +220,16 @@ the browser under the panels' key, so a redraw or a reload keeps it. The handle'
 
   The JSON code palette (`.wb-ls-syn-*`, the design's Maintenance values) and the toolbar's open
   state (`.tb.on`) are carried too, because the experience does not load Maintenance's stylesheet.
+- **The scenario graph is made from the published reads.** The design reads each capability's graph from
+  the estate's database into files (`data/graphs`, `read-graph.mjs`, `graph.draft.schema.json`). The
+  platform makes it in memory from the entry scenario read and the details read, with the shared
+  engine's `graphOfReads`, and keeps no graph file or graph contract of its own.
+- **Ends follow what the drawn scenarios return** (`endsOf`), not the document's single outcome. See
+  [A capability's circuit is all its scenarios](#a-capabilitys-circuit-is-all-its-scenarios).
+- **The dock's world holds no fixtures.** The design's world is circuit maintenance's kept circuits,
+  with fixtures. The platform's world is made from the published reads, and no read serves a
+  capability's fixtures. So the fixture check (test 6) holds over none today, and each proof's
+  "fixtures unchanged" is over none. The check holds each fixture the moment a read serves them.
 - **A hidden stage frame keeps the grip's height** (44 px, the design's grip). `sej.css` takes
   everything but the handle out of a hidden panel. A stage frame then has no height left, and its
   handle, as tall as the frame, would be gone with it, so a double click could not bring the frame
@@ -221,8 +243,9 @@ tests and the export's verifier run the same code.
 | Module | What it does |
 |---|---|
 | `experience-data.js` | Loads the registered documents and validates them against their contracts. If loading or validation fails in an open tab, it reads the static registry, documents and schemas once more outside the browser's module cache. A persistent failure is shown in the Live experience pane. This recovery leaves the shared run and playhead untouched. |
+| `experience-data.js` `circuitOf`, `endsOf` | A capability's circuit, every scenario its graph lists or those a contract names, each operation with its scenario and kind; and what that circuit returns (see [A capability's circuit is all its scenarios](#a-capabilitys-circuit-is-all-its-scenarios)) |
 | `experience-fill.js` | `fill(template, values)`: a template of the words, filled. A module of its own so that the console fills the switch's links without loading the experience. `experience-data.js` re-exports it |
-| `experience-derive.js` | `derive(capability, kinds)`: a capability document becomes a derived UI/UX contract, plus the operations no derive rule names |
+| `experience-derive.js` | `derive(capability, M)`: a capability document becomes a derived UI/UX contract, every operation of its whole scenario graph placed by its kind, none refused. `circuitGraph(reads)` and `graphsOf(circuits)`: each capability's scenario graph from its entry scenario read and details read (`workbench/js/graph-of.js`), with no further read |
 | `experience-align.js` | `align(...)`: a UI/UX contract against its capability document, the run's timeline and the vocabulary. Returns problems, notes and each step's status |
 | `experience-timeline.js` | `timelineOf(records, runRead)`: the timeline document, from `nested-execution.js` and the run's cell testimony. A running run gives executions with `returned: null` and runs with `to: null` |
 | `experience-stage.js` | The run's stage, a capability's alignment stage, and the vocabulary's stage |
@@ -278,9 +301,57 @@ the data names.
 
 An operation the run executed with no step in an authored contract stands as derive draws it, and
 the alignment page notes it (`st-missing`, "no step"). An outcome no end names is drawn as the
-`unmatched` end. When no `kinds.json` `derive` rule names an operation's platform or kind, the step
-stands as the vocabulary's `derive.call` beat and the estate sweep fails until a rule names it.
-Closing it is a new `kinds.json` `derive.platforms` entry, never code.
+`unmatched` end.
+
+**Derive never refuses.** It places every operation of every scenario the capability lists by the
+estate's operation kind, with the rules in `kinds.json` `derive.operations`:
+
+- **invoke-port:** its beat is the call it made in a run held, else its port's platform
+  (`derive.platforms`), else its declared kind (`derive.kinds`), else the kind's own beat (`exchange`).
+- **invoke-scenario:** an `enter` beat that enters the scenario it runs (`enters`, the read's
+  `targetScenarioId`). Every beat of that scenario folds under it, and under what that one folds into.
+- **for-each:** a `repeat` beat, its bound shown (`repeats.bound`).
+- **project-state:** a `transform` beat of its own.
+
+An operation the read can't place whole is still drawn as what it is, and its step carries a finding
+(`finding`). The finding is one of `derive.findings`, which names its route and where its repair lands:
+
+- an invoke-port bound to no port carries `operation-unbound`;
+- an invoke-scenario whose target the read does not publish carries `scenario-call-unread`;
+- a for-each whose body the read does not publish carries `operation-unread`. No published read serves
+  a for-each's body, so every for-each carries it today.
+
+A new estate operation kind is a new entry in `derive.operations`, never code. A new platform's beat
+is a new `derive.platforms` entry.
+
+### A capability's circuit is all its scenarios
+
+The circuit is every scenario the capability's current version declares, each by its definition
+digest, with each scenario's operations by kind. `experience-derive.js` `circuitGraph` makes it from
+the two reads the page already makes of a capability, with `workbench/js/graph-of.js` `graphOfReads`,
+the shared engine's graph that Maintenance draws:
+
+- the entry scenario read lists the scenarios and their digests (`scenarios`, `owned`);
+- the details read gives each declared scenario's operations by kind (`execution_operations`, with
+  `target_scenario_id`) and which scenarios end a run (`scenario_outputs` `terminal`).
+
+So reading the whole graph costs no read. A scenario another capability declares (`owned: false`) is
+that capability's, and is not in the graph. Where the details read did not answer, there is no graph,
+and the circuit is the document's own operations.
+
+`experience-data.js` `circuitOf(M, cap, only)` gives the circuit's operations: every scenario's, or
+those a contract's `aligns.scenarios` names, in that order. Derive, the alignment, the alignment page
+and the export's tie-out all read it. A derived contract whose circuit spans several scenarios names
+them all in `aligns.scenarios`.
+
+**What a circuit returns** (`endsOf`) is the outcomes of the scenarios it draws that end a run
+(`terminal`), each with the classification its document gives it. Where no graph is read, or none of
+those scenarios is terminal, it is the document's own outcome variants. A contract has an end for each,
+and for `unmatched`. This is the platform's rule. The design aligns ends against its captured document
+of OV3, which was read before OV3's declaration split into root, turn and finish. A capability
+document read without a run holds the entry scenario's outcome (OV3's `LOOP`). With a run it holds the
+last scenario executed. Neither is what the capability returns. On both kept runs every capability
+with one scenario returns exactly its document's variants.
 
 The registry holds two authored contracts: `request-capability-from-objective-v3` (OV3) and
 `generate-executive-financial-report`. Authoring another is a new data file under
@@ -290,27 +361,33 @@ The registry holds two authored contracts: `request-capability-from-objective-v3
 
 OV3 heads every objective run. Its contract's `aligns` names OV3's authority id, version and digest,
 its scenario's digest and its input and output contracts, as its capability document carries them.
+It also names the three scenarios it draws, by id and digest (`aligns.scenarios`): the root
+(`prepare-catalogue`), the turn (`compose` to `route`, ten) and the finish (`remember-prepare` to
+`return`, five).
 Its `act` step hands the work to the capability OV3 chose and presents it as a card:
 `child.output` `/invocationResult/result` and `child.input` `/turns/0/input`. The card is drawn from
 the chosen capability's own contract, authored or derived, so OV3's contract names nothing of any
-one capability. Its ends are `RETURNED`, the one variant its outcome contract
-(`objective-pursuit.v1`) declares, and `unmatched`.
+one capability. Its ends are `RETURNED`, the one variant the finish scenario's outcome contract
+(`objective-pursuit.v1`) declares, and `unmatched`. The finish is the only terminal scenario of the
+three it draws, so `RETURNED` is what the contract's circuit returns.
 
-When OV3's declaration moves: set `aligns` to the current values; give every new operation a step as
-derive draws it (its beat by the derive rules, its words the operation's name, spoken); keep the
-existing steps' words; and keep `ran: true` on each step whose operation the declaration no longer
-has.
+**It aligns against its whole scenario graph, with no run.** OV3's version lists six scenarios of its
+own: the root, the turn and the finish, then `-routed` (5 operations), `-model-summary` (4, two of them
+invoke-scenario) and `-deterministic-summary` (1 invoke-scenario). Its entry read lists nine. The
+other three, such as `finalize-objective-result-summary`, are declared by other capabilities. Each of
+the 16 steps names an operation of the three scenarios the contract draws, and each of their operations
+has a step: 16 of 16, 0 problems, with a run's reads and without them. The other three scenarios of its
+own are notes on the alignment page (`kinds.json` `words.otherScenario`). A run that enters one draws
+its beats by the derive rules. The 17 problems the sweep of 2026-12-11 found came from reading OV3 as
+its entry scenario alone. Reading every scenario it lists closes all 17.
 
-Read without a run, OV3 is its entry scenario alone. This is how the estate sweep and the alignment
-page without `run` read it. The entry scenario holds one operation (`prepare-catalogue`), and its
-outcome contract declares `LOOP`. The contract's other fifteen steps belong to the turn and finish
-scenarios that its runs execute, and so does its `RETURNED` end. The sweep of 2026-12-11 therefore
-found 17 problems with the contract: each of the fifteen operations has no operation of that name,
-`LOOP` has no end, and `RETURNED` is an end that the outcome contract does not declare. Against a
-run's reads it aligns, as the kept exports show. It is not settled which scenarios a capability
-read without a run stands for. The entry read lists all nine of OV3's scenarios. The owner decides:
-either a reading without a run takes the scenarios its entry read lists, or an authored contract
-spanning several scenarios is aligned only against runs.
+No step says `ran`. `ran` keeps its one meaning: an operation a kept run executed that no scenario of
+the current declaration has.
+
+When OV3's declaration moves: set `aligns` to the current values, `aligns.scenarios` included; give
+every new operation a step as derive draws it (its beat by the derive rules, its words the operation's
+name, spoken); keep the existing steps' words; and mark `ran: true` only on a step whose operation no
+scenario of the current declaration has and a kept run executed.
 
 ### What `capabilityDocument` leaves unread
 
@@ -483,6 +560,9 @@ reads, admits and writes nothing.
   derived again from the sources alone.
 - **`tieOut`:** the rules, what each checked, each finding with its words, and whether it ties out.
 
+Each capability's scenario graph is made again from the sources (its entry scenario read and details
+read) wherever a layer or a rule needs it. No layer carries it, so the export's contract is unchanged.
+
 The rules' ids, layers and words are data in `experience/data/tie-out.json`. Each rule's check is in
 `experience-export.js`, keyed by its id.
 
@@ -495,8 +575,8 @@ The rules' ids, layers and words are data in `experience/data/tie-out.json`. Eac
 | `circuit-reads` | evidence, circuits | Every capability the evidence executed has its document, built from its scenario read |
 | `contract-chosen` | circuits, contracts | Each capability's UI/UX contract is the registered authored one where there is one, else exactly what derive makes of its document |
 | `contract-aligns` | circuits, contracts | Each contract's `aligns` names its document's authority id, version and digest, its scenario's digest, and its input and output contracts |
-| `contract-steps` | circuits, contracts | Every operation of each circuit has a step. Every step names an operation of its circuit or says `ran`. Every folded step folds into a beat of its own stage |
-| `contract-ends` | circuits, contracts | Each contract has an end for every variant its circuit declares and for `unmatched`, and no other |
+| `contract-steps` | circuits, contracts | Every operation of each circuit (every scenario the capability lists, or those `aligns.scenarios` names, each by its digest) has a step. Every step names an operation of them, or says `ran` for one a kept run executed that no scenario declares. Every folded step folds into a beat of its own stage. Every finding a step carries is one of `derive.findings`, so it has its route |
+| `contract-ends` | circuits, contracts | Each contract has an end for every variant its circuit returns (the outcomes of the scenarios it draws that end a run, else its outcome contract's) and for `unmatched`, and no other |
 | `contract-vocabulary` | contracts | Every component, beat, kind of value, chart form, status, glyph and emblem a contract names is the vocabulary's and the app's |
 | `evidence-steps` | evidence, contracts | Every operation the evidence shows ran has a step in its capability's contract |
 | `evidence-calls` | evidence, contracts | Every call the evidence shows is made by a step that says how its child appears, and no step says so where no call was made |
@@ -560,7 +640,17 @@ variants are simply the values its provider reports.
    made from the reads, everything a tile or an end panel holds stands inside it and on nothing
    else it holds, with words measured at `stage.advance`. When the engine
    or data changes on purpose, the kept exports are made again from the same reads and the
-   difference is what is reviewed.
+   difference is what is reviewed (`node live-circuit/circuit/experience-export.test.mjs --write`).
+   Made again on 2026-12-12 for the whole scenario graph, each kept export differs in 11 places:
+   - the vocabulary's digest and OV3's;
+   - OV3's `aligns.scenarios`;
+   - OV3's three notes for the scenarios it does not draw;
+   - `contract-steps` checking three more (those scenarios' digests);
+   - the times it was made.
+
+   The playback, the values and every derived contract are unchanged. The kept runs' capabilities each
+   declare one scenario of invoke-ports. The tie-out still finds 26 and 8 `evidence-ends`, the estate's
+   facts.
 3. **`experience-guard.test.mjs`:** no `experience*` module (`verify-experience-export.mjs`
    included) holds, as a string literal or a part of a template, any capability id, operation
    name, port platform id, input field name, pointer, region id or stage id that the vocabulary,
@@ -607,56 +697,64 @@ variants are simply the values its provider reports.
    its handle and by the arrow keys, then hidden and brought back by Enter and by a double click. It
    must keep its size across a reload.
 
+   On 2026-12-12, with the whole scenario graph and the sweep across both designations, it passed all
+   four of its checks. The dock walked through 6 states on 25 pages, held to the view data, and
+   admitted nothing. Every panel of both pages resized, hid, came back and kept its size. The shared run
+   controls, the themes, the verified export and its PDF held, and so did the mixed-release recovery. In
+   desktop/, `npm run verify:experience` cannot start on a machine whose npm shims are broken. Run its
+   two steps instead: `node scripts/prepare.mjs && node test/experience-desktop.mjs`.
+
    For live visual qualification, submit **Generate a financial performance report for AVGO**
    through Live experience in the signed-in app. Observe the same run in both views while it is
    active, then replay, pause, step, seek and export it. Inspect the console looks and the report
    panels against that run's evidence. Record the run ID and the export findings.
 5. **`experience-sweep.mjs`** (Node, reads only, the `sfx login` session through the client's own
-   `configuration`; the bearer goes in each read's header and is never printed): reads every
-   catalogue capability as `readCircuit` reads it, builds its document with `capabilityDocument`,
-   derives its UI/UX contract where none is authored, aligns every contract against its
-   capability's current document, prints every capability it could not read, every refusal and
-   every alignment problem, and exits 1 when there is any (2 when it cannot read the catalogue).
-   Run it whenever `kinds.json` `derive` or an authored contract changes. It never runs in CI or on
-   a schedule. It holds the host's request kernels for as long as it runs, so run it when no one is
+   `configuration`; the bearer goes in each read's header and is never printed) sweeps both designations:
+   - the estate's catalogue of circuits (`/workspace/circuits`): `sidefx:capabilities` and
+     `sidefx:platform-capabilities`, each its namespace;
+   - the API catalogue's active generation (`/workspace/host-catalog/active`).
+
+   Each capability either one lists is read once, as `readCircuit` reads it: its entry scenario read
+   and its details read, two reads. From those it builds the document with `capabilityDocument`, and
+   the scenario graph with `circuitGraph`, with no further read. It then derives the UI/UX contract
+   where none is authored. Derive refuses nothing, so what the reads leave unplaced is a finding of its
+   class, with its route and where its repair lands (`kinds.json` `derive.findings`):
+   - each operation derive leaves unplaced carries its step's finding: `scenario-call-unread`,
+     `operation-unread` or `operation-unbound`;
+   - a capability whose entry scenario publishes no boundary has `boundary-unpublished`. No document
+     can be built of it, so it is held by that finding: never drawn, and never a failure;
+   - a capability listing more than one scenario of its own whose graph could not be made (its details
+     read did not answer) has `graph-partial`.
+
+   Every authored contract is held to its capability's whole scenario graph. The sweep prints three
+   things: by designation, how many capabilities are drawn, held by a finding and not drawn; every
+   finding by class with its route and its count in each designation; and every capability not drawn,
+   with why. It exits 1 only when a capability is not drawn, a finding's class has no route, or an
+   authored contract has an alignment problem. It exits 2 when it cannot read a designation's list. A
+   finding with its route is no failure. `sweep(read)` is exported, so the same sweep runs over kept
+   reads offline.
+
+   Run it whenever `kinds.json` `derive` or an authored contract changes. It never runs in CI or on a
+   schedule. It holds the host's request kernels for as long as it runs, so run it when no one is
    watching a run on the same host. Its measurements are its row of
    [Historical measurements](#historical-measurements).
 
-   It reads one designation of declared capabilities, the estate's: the capabilities that
-   `/workspace/circuits` lists. The API catalogue is a separate designation
-   (`/workspace/host-catalog/active`). On 2026-12-11 that catalogue's manifest, generation 54,
-   declared 60 capabilities, and only `read-api-estate-scopes` is also in the estate's list. So the
-   sweep says nothing about the API catalogue's capabilities. Every capability below is the
-   estate's: `sidefx:capabilities`, or `sidefx:platform-capabilities` where marked.
+   **The first sweep, 2026-12-11,** read one designation, the estate's, with derive refusing what no
+   rule named. It is kept as a record; each of its classes is now a rule or a finding:
+   - 116 refusals named 65 platforms no rule named. Each platform now has a `derive.platforms` rule.
+   - 514 operations named no platform. 493 run another scenario of their capability: the reader now
+     keeps `targetScenarioId`, and each is an `enter` beat. The other 21 are for-each operations whose
+     body no read publishes: each is a `repeat` beat carrying `operation-unread`.
+   - 17 alignment problems were all OV3's, read as its entry scenario alone. They are closed by
+     reading its whole graph ([OV3](#ov3)).
+   - 112 capabilities could not be read, the API host answering "The selected scenario has no
+     published boundary": 106 in `sidefx:platform-capabilities` and 6 in `sidefx:capabilities`. Each
+     is now held by `boundary-unpublished`.
 
-   The first sweep, on 2026-12-11, exited 1:
-   - **116 refusals named 65 platforms that no rule named.** Each platform now has a
-     `derive.platforms` rule in `kinds.json`, and a second sweep of those capabilities finds none of
-     them refused. The kept exports were made again: only their vocabulary digest and the time they
-     were made changed.
-   - **514 refusals name no platform.** The operation's binding publishes none, and so no kind
-     (`other`). For 493 of them the binding names a target scenario: the operation runs another
-     scenario of its capability. The other 21 are bound to nothing. A rule names a platform or a
-     kind, and these have neither, so no `kinds.json` entry closes them. They are drawn with the
-     `derive.call` beat, which is what the 493 do. All of them belong to 115 capabilities in
-     `sidefx:capabilities`, none in the API catalogue.
-     - **The 493 are the platform's to close.** The scenario read publishes the target scenario
-       (`operationBindings[].targetScenarioId`), and the capability document
-       (`console-documents.js`, which the console shares) drops it. Closing them means the document
-       carries it as a call and derive gives that the call beat. Nothing is asked of the API host,
-       the runtime kernel or a declaration.
-     - **The 21 are a declaration's to close.** For these (`each` in `probe-for-each-dispatch`,
-       `fly` in `fly-flight-plan`, `exchange` in `call-mcp-tool`, and others), the scenario read
-       publishes only the node and its ordinal: no port, platform, target scenario, edge or label.
-       The details read adds nothing. What the platform cannot read it cannot draw. Closing them
-       takes more declarations: in the estate, to bind them, or in the API catalogue, for a read
-       that publishes what they are.
-   - **17 alignment problems are all OV3's,** read without a run ([OV3](#ov3)).
-   - **112 capabilities could not be read.** The API host answered each: "The selected scenario
-     has no published boundary". All of them are in the estate's list: 106 are
-     `sidefx:platform-capabilities` (the `cpython-*` and `opentofu-*` ports among them) and 6 are
-     `sidefx:capabilities` (`generate-executive-financial-report-v8` to `v10` among them). Ten of
-     the 106 are named by the API catalogue's documents, such as `cpython-wheel-memory-v1-port.v1`.
+   Offline, over Maintenance's kept staging lists (`docs/maintenance/evidence/2026-12-11/maintenance-graph/`)
+   cut to the 17 capabilities whose reads the experience's kept runs hold, plus one API catalogue
+   capability no kept read answers, the sweep draws the 17 (15 derived, 2 authored, OV3 against its whole
+   graph with 0 problems). It says the eighteenth is not drawn, with the host's answer, and exits 1.
 6. **`experience-dock.test.mjs`:** the dock and the panels, over the kept evidence of both runs. It
    checks every capability of each run on its page (the run page's root, and each capability the run
    read on the alignment page) and every state of the walk. The page's view data holds the dock's
@@ -672,16 +770,29 @@ variants are simply the values its provider reports.
      `proveRepair`'s;
    - in done, every repair whose proof holds is applied and every other is still found;
    - each approval's requests are one per capability: `author-capability`'s, or why not;
+   - across the estate, the sweep across both designations is drawn in the states that have `across`,
+     and in no others. Each designation says its label and count. Each finding's class is the
+     vocabulary's, says its route and where it lands, and counts what the walk's sweep counts. Every
+     class the sweep holds is drawn, and none is drawn that the vocabulary gives no route;
+   - every fixture a proof runs, in every world the walk stands on, names its declared outcome
+     (`expect.outcome`) and holds only by reaching it, resolved through a kernel
+     (`sej/js/from-sej.js` `fixtureRunOf`). A caught run never holds, and no refusal is a pass. The
+     worlds made from the published reads hold no fixtures today, so this holds over none, and the
+     diagnostic says so (`fixtures: 0`);
    - every glyph drawn is in the sprite, every class drawn is styled by `experience.css`, and
      every token that draws a value has its colour;
    - every panel each page declares is drawn on its page and sized by its variable.
 
-   Over the drafted specs, 2026-12-11, it holds the following:
+   The sweep's check was mutated once: its counts drawn one higher. It failed on both runs.
 
-   | Run | Pages × states | Repairs and proofs | Approved | Cards | Rule rows | Applied or found | Requests |
-   |---|---|---|---|---|---|---|---|
-   | 321bffd5 | 16 × 6 | 120 | 72 | 16 | 160 | 344 | 128 |
-   | ebf2933f | 9 × 6 | 55 | 33 | 9 | 90 | 79 | 27 |
+   Over the drafted specs, it holds the following on 2026-12-12. On 2026-12-11, 321bffd5's counts were
+   120, 72, 16, 160, 344 and 128. The committed tree before the graph and sweep change already gives
+   the counts below, so the difference came with the shared engine taken since (`5bc7d284`).
+
+   | Run | Pages × states | Repairs and proofs | Approved | Cards | Rule rows | Applied or found | Requests | Fixtures |
+   |---|---|---|---|---|---|---|---|---|
+   | 321bffd5 | 16 × 6 | 180 | 108 | 16 | 160 | 524 | 208 | 0 |
+   | ebf2933f | 9 × 6 | 90 | 54 | 9 | 90 | 135 | 63 | 0 |
 
 ## Kept evidence
 
