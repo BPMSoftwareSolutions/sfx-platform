@@ -1108,7 +1108,8 @@
      "required": [
       "row",
       "opW",
-      "right"
+      "right",
+      "kernelW"
      ],
      "properties": {
       "row": {
@@ -1122,6 +1123,11 @@
       "right": {
        "type": "number",
        "minimum": 0
+      },
+      "kernelW": {
+       "type": "number",
+       "minimum": 0,
+       "description": "How wide the runtime kernel's tag stands at the right of an operation that calls a provider: its glyph and its words."
       }
      }
     },

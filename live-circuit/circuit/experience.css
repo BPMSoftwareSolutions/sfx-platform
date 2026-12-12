@@ -213,6 +213,9 @@ h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-0.035em;font-
 .cx-op.cx-st-ran{stroke:var(--gold);stroke-dasharray:6 4}
 .cx-op.cx-st-missing{stroke:var(--danger);stroke-width:2}
 .cx-op-glyph{color:var(--muted)}
+/* The runtime kernel that runs an operation's provider, on the alignment page's circuit, in the kernels' green as the console draws them. */
+.cx-kernel{text-anchor:end;font-family:var(--mono);font-weight:600;fill:var(--green)}
+.cx-kernel-glyph{color:var(--green)}
 .cx-st-word{text-anchor:end;font-family:var(--mono);font-weight:600}
 .cx-st-word.cx-st-holds{fill:var(--green)}
 .cx-st-word.cx-st-ran{fill:var(--gold)}
@@ -245,7 +248,7 @@ h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-0.035em;font-
 .cx-note{fill:var(--text)}
 
 /* Glyphs and artwork: the app's glyphs are drawn in strokes of the colour they stand in. */
-:is(.cx-glyph,.cx-stage-glyph,.cx-panel-glyph,.cx-card-glyph,.cx-tile-glyph,.cx-end-glyph,.cx-op-glyph){fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:is(.cx-glyph,.cx-stage-glyph,.cx-panel-glyph,.cx-card-glyph,.cx-tile-glyph,.cx-end-glyph,.cx-op-glyph,.cx-kernel-glyph){fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cx-stage-glyph{color:var(--accent-light)}
 .cx-panel-glyph{color:var(--accent-light)}
 .cx-card-glyph{color:var(--accent-light)}

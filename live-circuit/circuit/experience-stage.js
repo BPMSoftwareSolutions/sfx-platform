@@ -17,6 +17,8 @@
 //     end, and what the alignment check notes.
 //   - vocabularyStage: every beat kind acting out what it means, with its words, and every component kind.
 import { circuitOf, endsOf, spoken, emblemOf, nameOf, named, fill as fillWords, W as PAGE } from './experience-data.js';
+// The runtime kernels and the providers' profiles, the shared engine's (sej/data/kernels.json): which kernel runs each provider (decision 16).
+import { KERNELS, kernelOfProvider } from './sej/js/kernels.js';
 
 /** @typedef {{ values: string, keyTimes: string }} Clocked */
 
@@ -611,7 +613,7 @@ export function alignStage(M, A, id) {
   // The circuit's operations, every scenario the contract draws (its graph's, else its document's), then those a run executed that it
   // no longer has.
   const spans = E.aligns.scenarios?.map((/** @type {any} */ g) => g.id);
-  const ops = [...circuitOf(M, cap, spans).map((/** @type {any} */ o) => ({ name: o.name, kind: o.kind, platform: o.platform, does: o.does, scenario: o.scenario })), ...E.steps.filter((/** @type {any} */ s) => s.ran).map((/** @type {any} */ s) => ({ name: s.operation, kind: null, platform: null }))];
+  const ops = [...circuitOf(M, cap, spans).map((/** @type {any} */ o) => ({ name: o.name, kind: o.kind, platform: o.platform, does: o.does, scenario: o.scenario, provider: o.provider ?? (o.does === 'invoke-port' ? o.port ?? null : null) })), ...E.steps.filter((/** @type {any} */ s) => s.ran).map((/** @type {any} */ s) => ({ name: s.operation, kind: null, platform: null }))];
   /** @type {Map<string, number>} */
   const rowY = new Map();
   ops.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
@@ -624,7 +626,13 @@ export function alignStage(M, A, id) {
     word('cx-op-name', m + 40, y + 19, 14, o.name);
     // A call through a port its document read says its kind and platform; any other, its kind and the scenario it stands in.
     word('cx-variant', m + 40, y + 35, 11, o.kind && o.does === 'invoke-port' ? `${o.kind} · ${o.platform ?? W.notRead}` : o.does ? fill(W.inScenario, { kind: o.does, scenario: o.scenario }) : W.ranNotDeclared);
-    word(`cx-st-word cx-st-${st}`, m + L.opW - 12, y + 26, 11, W[`st-${st}`]);
+    // An operation that calls a provider names the runtime kernel that runs it (its profile's, else the run's through the generic capability
+    // invocation), as every circuit stands its kernel over each provider: the status on the name's line, the kernel on the line under it.
+    const runs = o.provider ? kernelOfProvider(KERNELS, o.provider, null) : null, kern = runs ? KERNELS.kernels.find((/** @type {any} */ k) => k.id === runs.kernel) : null;
+    word(`cx-st-word cx-st-${st}`, m + L.opW - 12, y + (kern ? 19 : 26), 11, W[`st-${st}`]);
+    if (!kern) return;
+    D.glyphs.push({ class: 'cx-kernel-glyph', name: kern.glyph, x: m + L.opW - 12 - L.kernelW, y: y + 25, size: 12 });
+    word('cx-kernel', m + L.opW - 12, y + 35, 11, fill(W.runsOn, { kernel: kern.word }));
   });
   // The contract's beats, each beside the operation it stands as, the folded ones wired into it.
   let lowest = top + 20 + ops.length * L.row;

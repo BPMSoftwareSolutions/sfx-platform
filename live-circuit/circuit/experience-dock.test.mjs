@@ -29,6 +29,8 @@ import { problems } from './contract-check.js';
 import { contractFor, graphsOf } from './experience-derive.js';
 import { align } from './experience-align.js';
 import { alignStage, vocabularyStage } from './experience-stage.js';
+import { circuitOf as operationsOf } from './experience-data.js';
+import { KERNELS, kernelOfProvider } from './sej/js/kernels.js';
 import { featureOfSource, featureOfGherkin, featureFindingsOf } from './sej/js/feature.js';
 import { worldOfCircuits, patternOf, rid } from './sej/js/dock.js';
 import { repairOf, proveRepair, repairPlanOf } from './sej/js/repair.js';
@@ -257,3 +259,22 @@ for (const { run, doc } of kept) {
     assert.deepEqual(found, []);
   });
 }
+
+// Decision 16: on the alignment page of each capability a run executed, every operation that calls a provider names the runtime kernel
+// kernelOfProvider gives that provider, and no other; one that calls none names none.
+for (const { run, doc } of kept) test(`run ${run}: every operation that calls a provider names its runtime kernel on its alignment page`, () => {
+  const documents = doc.layers.circuits.map(c => c.document), capabilities = new Map(documents.map(d => [d.id, d])), graphs = graphsOf(doc.sources.circuits);
+  const M0 = model({ capabilities, graphs }), experiences = new Map(documents.map(d => [d.id, contractFor(d.id, M0, authored).contract]));
+  const MX = model({ capabilities, graphs, experiences }), A = align(MX);
+  let named = 0;
+  for (const d of documents) {
+    const st = alignStage(MX, A, d.id), E = MX.experiences.get(d.id), spans = E?.aligns?.scenarios?.map(g => g.id);
+    const said = st.words.filter(w => w.class === 'cx-kernel').map(w => w.text);
+    const want = operationsOf(MX, d, spans).map(o => o.provider ?? (o.does === 'invoke-port' ? o.port ?? null : null)).filter(Boolean)
+      .map(p => fill(K.words.runsOn, { kernel: KERNELS.kernels.find(k => k.id === kernelOfProvider(KERNELS, p, null).kernel).word }));
+    assert.deepEqual(said, want, `${d.id}: each operation that calls a provider names its kernel, in order`);
+    assert.equal(st.glyphs.filter(g => g.class === 'cx-kernel-glyph').length, want.length, `${d.id}: each with the kernel's glyph`);
+    named += said.length;
+  }
+  assert(named > 0, 'The run\'s capabilities call providers, and each names its kernel');
+});

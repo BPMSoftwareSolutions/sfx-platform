@@ -662,7 +662,8 @@
   "align": {
    "row": 50,
    "opW": 560,
-   "right": 900
+   "right": 900,
+   "kernelW": 112
   },
   "vocabulary": {
    "w": 288,
@@ -727,6 +728,7 @@
   "notRead": "Not read",
   "noValue": "Not in the output",
   "otherScenario": "Scenario {scenario} is not drawn by this contract ({n} operations); a run entering it draws them by derive's rules.",
-  "inScenario": "{kind} · scenario {scenario}"
+  "inScenario": "{kind} · scenario {scenario}",
+  "runsOn": "runs on {kernel}"
  }
 }
