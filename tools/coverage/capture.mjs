@@ -93,6 +93,7 @@ const SURFACES = {
   // reads for the shell being the beat's.
   agent: {
     ready: '.ca-surface .ca-root',
+    look: lookOf('agent/data/look.json'),
     scene: async (screen) => {
       const { S, extras } = await agentBeatOf(screen.scene.slice(`${screen.design}/`.length), screen.beat.split('/').pop());
       const place = nav.places.find((/** @type {any} */ x) => x.id === 'agent');
