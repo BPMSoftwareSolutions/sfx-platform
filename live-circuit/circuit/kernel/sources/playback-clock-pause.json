@@ -1,0 +1,200 @@
+{
+  "id": "playback-clock-pause",
+  "intent": "Stop where the clock stands: a last tick, the timer cleared, and a change raised.",
+  "given": [
+    {
+      "name": "clock",
+      "type": "object"
+    },
+    {
+      "name": "timeline",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "ticked",
+      "runs": "playback-clock-tick",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "path",
+            "path": "clock"
+          },
+          "timeline": {
+            "op": "path",
+            "path": "timeline"
+          }
+        }
+      }
+    },
+    {
+      "name": "cleared",
+      "provider": "timer",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "ticked.clock.timer"
+          }
+        },
+        "right": "number"
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clear": {
+            "op": "path",
+            "path": "ticked.clock.timer"
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "merge",
+            "values": [
+              {
+                "op": "path",
+                "path": "ticked.clock"
+              },
+              {
+                "op": "literal",
+                "value": {
+                  "paused": true,
+                  "timer": null
+                }
+              }
+            ]
+          },
+          "raises": {
+            "op": "flat-map",
+            "as": "part",
+            "value": {
+              "op": "path",
+              "from": "part",
+              "path": ""
+            },
+            "from": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "path",
+                  "path": "ticked.raises"
+                },
+                {
+                  "op": "literal",
+                  "value": [
+                    {
+                      "port": "changed"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "PAUSED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "answer"
+          }
+        },
+        "right": "object"
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-pause",
+    "title": "Pause the replay",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person replaying a run",
+      "want": "to stop where the clock stands",
+      "soThat": "I can read the frame I am on"
+    },
+    "purpose": "Stop where the clock stands: a last tick, the timer cleared, and a change raised.",
+    "input": {
+      "contract": "playback-clock-pause-request.v1",
+      "fields": [
+        {
+          "name": "clock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        },
+        {
+          "name": "timeline",
+          "type": "object",
+          "says": "The run's frames."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-pause-requested",
+      "responsibility": "A last tick, the timer cleared, and a change raised."
+    },
+    "outcomes": [
+      {
+        "id": "PAUSED",
+        "classification": "success",
+        "says": "The clock is paused."
+      }
+    ],
+    "outcomeContract": "playback-clock-pause-result.v1",
+    "providers": [
+      {
+        "id": "timer",
+        "step": "cleared",
+        "kind": "platform",
+        "says": "Clear the armed tick.",
+        "takes": [
+          "clear"
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "paused",
+        "title": "Pause while playing",
+        "given": [
+          "a playing clock"
+        ],
+        "when": [
+          "pause is pressed"
+        ],
+        "then": [
+          "it ends PAUSED"
+        ],
+        "fixtures": [
+          "Pause while playing"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "pause-latency",
+        "sli": "The time from the press to the clock paused",
+        "slo": "95% under 16 ms",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "id": "navigation-tree-more",
+  "intent": "Fifty more members of an open tree.",
+  "given": [
+    {
+      "name": "tree",
+      "type": "object"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "steps": [
+    {
+      "name": "was",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "found": {
+            "op": "find",
+            "from": {
+              "op": "object-entries",
+              "value": {
+                "op": "path",
+                "path": "tree"
+              }
+            },
+            "as": "e",
+            "where": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "from": "e",
+                "path": "key"
+              },
+              "right": {
+                "op": "path",
+                "path": "path"
+              }
+            }
+          }
+        },
+        "value": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "from": "found",
+            "path": ""
+          },
+          "then": {
+            "op": "path",
+            "from": "found",
+            "path": "value"
+          },
+          "else": {
+            "op": "literal",
+            "value": {
+              "open": false,
+              "batches": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "next",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "open": {
+            "op": "path",
+            "path": "was.open"
+          },
+          "batches": {
+            "op": "add",
+            "left": {
+              "op": "path",
+              "path": "was.batches"
+            },
+            "right": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "kept",
+      "expression": {
+        "op": "merge",
+        "values": [
+          {
+            "op": "path",
+            "path": "tree"
+          },
+          {
+            "op": "object-from-entries",
+            "value": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "key": {
+                      "op": "path",
+                      "path": "path"
+                    },
+                    "value": {
+                      "op": "path",
+                      "path": "next"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "MORE",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "kept"
+          }
+        },
+        "right": "object"
+      }
+    }
+  ],
+  "feature": {
+    "id": "navigation-tree-more",
+    "title": "Show fifty more members of a tree",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person reading a long list",
+      "want": "fifty more members each time I ask",
+      "soThat": "nothing is drawn I haven't asked for"
+    },
+    "purpose": "Fifty more members of an open tree.",
+    "input": {
+      "contract": "navigation-tree-more-request.v1",
+      "fields": [
+        {
+          "name": "tree",
+          "type": "object",
+          "says": "The tree state the kernel keeps."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "says": "The tree, by its path of member labels."
+        }
+      ]
+    },
+    "event": {
+      "id": "navigation-tree-more-requested",
+      "responsibility": "The tree shows fifty more members."
+    },
+    "outcomes": [
+      {
+        "id": "MORE",
+        "classification": "success",
+        "says": "Fifty more members are shown, or the rest."
+      }
+    ],
+    "outcomeContract": "navigation-tree-more-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "more",
+        "title": "More members of the callers",
+        "given": [
+          "an open tree with more members"
+        ],
+        "when": [
+          "more are asked for"
+        ],
+        "then": [
+          "it ends MORE"
+        ],
+        "fixtures": [
+          "More members of the callers"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "more-latency",
+        "sli": "The time from the press to the members drawn",
+        "slo": "95% under 30 ms",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

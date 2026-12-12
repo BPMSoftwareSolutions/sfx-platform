@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/kernel/kernel.json",
+  "title": "The frontend kernel",
+  "description": "data/kernel.json: the kernel as the circuits draw it (its entry beside the kernels circuit maintenance keeps), the evaluator it runs, its loop, its closed set of host providers each with the contract of what it takes and answers, what each effect the coding agent's reader marks becomes, and the operators it adds, each with the need that brings it to every kernel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "kernel",
+    "evaluator",
+    "loop",
+    "hosts",
+    "shapes",
+    "operators"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/kernel.schema.json"
+    },
+    "about": {
+      "type": "string"
+    },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "word",
+        "language",
+        "runtime",
+        "art",
+        "glyph",
+        "tone"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "word": {
+          "type": "string"
+        },
+        "language": {
+          "const": "node"
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "art": {
+          "type": "string",
+          "pattern": "^mark-"
+        },
+        "glyph": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        }
+      }
+    },
+    "evaluator": {
+      "type": "object",
+      "required": [
+        "kernels",
+        "vectors",
+        "says"
+      ]
+    },
+    "loop": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "says"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          },
+          "glyph": {
+            "type": "string"
+          },
+          "says": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hosts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "effect",
+          "says",
+          "request",
+          "answer"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "word": {
+            "type": "string"
+          },
+          "glyph": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string"
+          },
+          "api": {
+            "type": "string"
+          },
+          "says": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object"
+          },
+          "answer": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "shapes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "effect",
+          "glyph",
+          "becomes"
+        ],
+        "properties": {
+          "effect": {
+            "type": "string"
+          },
+          "glyph": {
+            "type": "string"
+          },
+          "becomes": {
+            "type": "string"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "operators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "says",
+          "need"
+        ],
+        "properties": {
+          "op": {
+            "type": "string"
+          },
+          "says": {
+            "type": "string"
+          },
+          "need": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

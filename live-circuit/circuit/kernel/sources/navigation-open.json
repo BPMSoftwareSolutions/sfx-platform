@@ -1,0 +1,160 @@
+{
+  "id": "navigation-open",
+  "intent": "Open one returned declaration in the detail region, every tree in it closed.",
+  "given": [
+    {
+      "name": "deck",
+      "type": "object"
+    },
+    {
+      "name": "detail",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "opened",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "deck": {
+            "op": "path",
+            "path": "deck"
+          },
+          "detail": {
+            "op": "path",
+            "path": "detail"
+          },
+          "tree": {
+            "op": "literal",
+            "value": {}
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "OPENED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "detail"
+          }
+        },
+        "right": "object"
+      }
+    },
+    {
+      "id": "NO_DETAIL",
+      "classification": "failure",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "path": "detail"
+            }
+          },
+          "right": "object"
+        },
+        "then": false,
+        "else": true
+      }
+    }
+  ],
+  "feature": {
+    "id": "navigation-open",
+    "title": "Open a returned declaration",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "the console",
+      "want": "to open a declaration in the detail region with every tree closed",
+      "soThat": "each declaration starts from the same view"
+    },
+    "purpose": "Open one returned declaration in the detail region, every tree in it closed.",
+    "input": {
+      "contract": "navigation-open-request.v1",
+      "fields": [
+        {
+          "name": "deck",
+          "type": "object",
+          "says": "The deck the console holds."
+        },
+        {
+          "name": "detail",
+          "type": "object",
+          "says": "The declaration to open."
+        }
+      ]
+    },
+    "event": {
+      "id": "navigation-open-requested",
+      "responsibility": "The state is set to the declaration, its trees closed."
+    },
+    "outcomes": [
+      {
+        "id": "OPENED",
+        "classification": "success",
+        "says": "The declaration is the one shown."
+      },
+      {
+        "id": "NO_DETAIL",
+        "classification": "failure",
+        "says": "There was no declaration to open; the state is unchanged."
+      }
+    ],
+    "outcomeContract": "navigation-open-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "opened",
+        "title": "A declaration is opened",
+        "given": [
+          "a deck and a declaration"
+        ],
+        "when": [
+          "the console opens it"
+        ],
+        "then": [
+          "it ends OPENED"
+        ],
+        "fixtures": [
+          "A declaration is opened"
+        ]
+      },
+      {
+        "id": "no-detail",
+        "title": "Nothing to open",
+        "given": [
+          "no declaration"
+        ],
+        "when": [
+          "the console opens it"
+        ],
+        "then": [
+          "it ends NO_DETAIL"
+        ],
+        "fixtures": [
+          "Nothing to open"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "open-ok",
+        "sli": "The share of opens that end OPENED",
+        "slo": "99.9% over a day",
+        "measures": "outcome:OPENED",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

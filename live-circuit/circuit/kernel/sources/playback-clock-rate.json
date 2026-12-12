@@ -1,0 +1,158 @@
+{
+  "id": "playback-clock-rate",
+  "intent": "The rate set on a paused clock, and play resumed if it was playing before.",
+  "given": [
+    {
+      "name": "clock",
+      "type": "object"
+    },
+    {
+      "name": "rate",
+      "type": "number"
+    },
+    {
+      "name": "playing",
+      "type": "boolean"
+    }
+  ],
+  "steps": [
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "merge",
+            "values": [
+              {
+                "op": "path",
+                "path": "clock"
+              },
+              {
+                "op": "object",
+                "fields": {
+                  "rate": {
+                    "op": "path",
+                    "path": "rate"
+                  }
+                }
+              }
+            ]
+          },
+          "raises": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "playing"
+            },
+            "then": {
+              "op": "literal",
+              "value": [
+                {
+                  "port": "resume"
+                }
+              ]
+            },
+            "else": {
+              "op": "literal",
+              "value": [
+                {
+                  "port": "changed"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "RATE_SET",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "answer"
+          }
+        },
+        "right": "object"
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-rate",
+    "title": "Set the rate on a paused clock",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "the playback clock",
+      "want": "the new rate set while paused, then play resumed if it was playing",
+      "soThat": "no frame is applied at the wrong rate"
+    },
+    "purpose": "The rate set on a paused clock, and play resumed if it was playing before.",
+    "input": {
+      "contract": "playback-clock-rate-request.v1",
+      "fields": [
+        {
+          "name": "clock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        },
+        {
+          "name": "rate",
+          "type": "number",
+          "says": "The new rate."
+        },
+        {
+          "name": "playing",
+          "type": "boolean",
+          "says": "Whether it was playing before."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-rate-requested",
+      "responsibility": "The rate is set; play resumes if it was playing."
+    },
+    "outcomes": [
+      {
+        "id": "RATE_SET",
+        "classification": "success",
+        "says": "The rate is set."
+      }
+    ],
+    "outcomeContract": "playback-clock-rate-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "rate-set",
+        "title": "The rate set while playing",
+        "given": [
+          "a clock that was playing"
+        ],
+        "when": [
+          "the rate is set"
+        ],
+        "then": [
+          "it ends RATE_SET",
+          "play resumes"
+        ],
+        "fixtures": [
+          "The rate set while playing"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "rate-ok",
+        "sli": "The share of rate sets that end RATE_SET",
+        "slo": "100%",
+        "measures": "outcome:RATE_SET",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

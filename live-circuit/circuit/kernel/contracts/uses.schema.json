@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/kernel/uses.json",
+  "title": "The use cases, in the order the files move",
+  "description": "data/uses.json: each use case, what it teaches the kernel, the hosts it brings in, and its files (folder/name as the inventory lists them), every file in exactly one; the last takes the rest. A use case with a scene names it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "uses"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/uses.schema.json"
+    },
+    "about": {
+      "type": "string"
+    },
+    "uses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "glyph",
+          "teaches",
+          "hosts",
+          "files"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "glyph": {
+            "type": "string"
+          },
+          "scene": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "teaches": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z-]+/[a-z0-9.-]+\\.js$"
+            }
+          },
+          "rest": {
+            "const": true
+          }
+        }
+      }
+    }
+  }
+}

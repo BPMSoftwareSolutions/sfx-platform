@@ -1,0 +1,315 @@
+{
+  "id": "playback-clock-next",
+  "intent": "One frame on: paused first, then the next frame applied, unless the clock is at its end.",
+  "given": [
+    {
+      "name": "clock",
+      "type": "object"
+    },
+    {
+      "name": "timeline",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "paused",
+      "runs": "playback-clock-pause",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "path",
+            "path": "clock"
+          },
+          "timeline": {
+            "op": "path",
+            "path": "timeline"
+          }
+        }
+      }
+    },
+    {
+      "name": "stepped",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "c": {
+            "op": "path",
+            "path": "paused.clock"
+          },
+          "f": {
+            "op": "slice",
+            "value": {
+              "op": "path",
+              "path": "timeline.frames"
+            },
+            "from": {
+              "op": "path",
+              "from": "c",
+              "path": "index"
+            },
+            "to": {
+              "op": "add",
+              "left": {
+                "op": "path",
+                "from": "c",
+                "path": "index"
+              },
+              "right": 1
+            }
+          },
+          "index": {
+            "op": "add",
+            "left": {
+              "op": "path",
+              "from": "c",
+              "path": "index"
+            },
+            "right": 1
+          }
+        },
+        "value": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "from": "c",
+            "path": "done"
+          },
+          "then": {
+            "op": "object",
+            "fields": {
+              "clock": {
+                "op": "path",
+                "from": "c",
+                "path": ""
+              },
+              "frames": {
+                "op": "literal",
+                "value": []
+              }
+            }
+          },
+          "else": {
+            "op": "object",
+            "fields": {
+              "clock": {
+                "op": "merge",
+                "values": [
+                  {
+                    "op": "path",
+                    "from": "c",
+                    "path": ""
+                  },
+                  {
+                    "op": "object",
+                    "fields": {
+                      "stepped": true,
+                      "index": {
+                        "op": "path",
+                        "from": "index",
+                        "path": ""
+                      },
+                      "position": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "0.at"
+                      },
+                      "done": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "index",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "timeline.frames"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "frames": {
+                "op": "path",
+                "from": "f",
+                "path": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "path",
+            "path": "stepped.clock"
+          },
+          "raises": {
+            "op": "flat-map",
+            "as": "part",
+            "value": {
+              "op": "path",
+              "from": "part",
+              "path": ""
+            },
+            "from": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "path",
+                  "path": "paused.raises"
+                },
+                {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "stepped.frames"
+                  },
+                  "as": "frame",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "port": "frame",
+                      "with": {
+                        "op": "path",
+                        "from": "frame",
+                        "path": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "op": "literal",
+                  "value": [
+                    {
+                      "port": "changed"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "STEPPED",
+      "classification": "success",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "paused.clock.done"
+        },
+        "then": false,
+        "else": true
+      }
+    },
+    {
+      "id": "AT_END",
+      "classification": "success",
+      "when": {
+        "op": "path",
+        "path": "paused.clock.done"
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-next",
+    "title": "Step one frame",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person replaying a run",
+      "want": "one frame at a time",
+      "soThat": "I can read each step as it happens"
+    },
+    "purpose": "One frame on: paused first, then the next frame applied, unless the clock is at its end.",
+    "input": {
+      "contract": "playback-clock-next-request.v1",
+      "fields": [
+        {
+          "name": "clock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        },
+        {
+          "name": "timeline",
+          "type": "object",
+          "says": "The run's frames."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-next-requested",
+      "responsibility": "The clock is paused and the next frame applied."
+    },
+    "outcomes": [
+      {
+        "id": "STEPPED",
+        "classification": "success",
+        "says": "One frame on."
+      },
+      {
+        "id": "AT_END",
+        "classification": "success",
+        "says": "The clock was at its end."
+      }
+    ],
+    "outcomeContract": "playback-clock-next-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "stepped",
+        "title": "A frame on",
+        "given": [
+          "a paused clock"
+        ],
+        "when": [
+          "step is pressed"
+        ],
+        "then": [
+          "it ends STEPPED"
+        ],
+        "fixtures": [
+          "A frame on"
+        ]
+      },
+      {
+        "id": "at-end",
+        "title": "Step at the end",
+        "given": [
+          "a clock at its end"
+        ],
+        "when": [
+          "step is pressed"
+        ],
+        "then": [
+          "it ends AT_END"
+        ],
+        "fixtures": [
+          "Step at the end"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "next-latency",
+        "sli": "The time from the press to the frame handed out",
+        "slo": "95% under 16 ms",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

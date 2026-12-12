@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frontend kernel · parity</title>
+<!-- The parity bench: a converted file's original and its SEJ run by the frontend kernel, side by side in one page, driven by the same
+     input (tools/frontend-kernel/parity.mjs moves the browser's own mouse). Each side draws into its own region; nothing is shared.
+     Opened at ?module=<id>&example=<n>, it loads that example itself from what the client serves: a view opened on both sides for a
+     person to press, a machine's steps replayed with each side's fields, what it handed out and its timers listed step by step. -->
+<style>
+  body { margin: 0; font: 13px/1.4 system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+  section { border: 1px solid #ccc; padding: 8px; min-width: 0; overflow-wrap: anywhere; }
+  section > h1 { font-size: 12px; margin: 0 0 6px; color: #666; }
+  pre { white-space: pre-wrap; max-height: 240px; overflow: auto; }
+  #steps { grid-column: 1 / -1; margin: 0; padding-left: 24px; }
+  #steps:empty { display: none; }
+  #steps > li { border-top: 1px solid #ddd; padding: 6px 0; }
+  #steps > li[data-same="false"] { background: #fdecea; }
+  #steps .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #steps code { white-space: pre-wrap; font-size: 11px; }
+</style>
+</head>
+<body>
+<section><h1>The file</h1><div id="a"></div></section>
+<section><h1>SEJ, through the frontend kernel</h1><div id="b"></div></section>
+<ol id="steps"></ol>
+<script type="module" src="js/parity.js"></script>
+</body>
+</html>

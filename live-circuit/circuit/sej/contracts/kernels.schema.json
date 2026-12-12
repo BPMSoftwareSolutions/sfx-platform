@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/kernels.json",
   "title": "The runtime kernels a circuit draws, and each provider's profile",
-  "description": "The kernels the circuit engine draws under the providers that run in one (sej/data/kernels.json): one per language, with its word, the runtime the code ran in, the language's mark (an asset id of the page's own art catalogue) and the language whose entry fields sej/data/operators.json `languages` asks of a profile. And each provider's profile (by the capability's id), which designates its kernel: the entry fields that kernel reads, the code's digest, the host overlay that binds it (host-provider-authority.v1) and the example it ran on with the answer the code itself returned (the estate's provider profile, read from it). The layout wires every provider with a profile to the kernel it names; the run goes out to it and back.",
+  "description": "The kernels the circuit engine draws under the providers that run in one (sej/data/kernels.json): one per language, with its word, the runtime the code ran in, the language's mark (an asset id of the page's own art catalogue) and the language whose entry fields sej/data/operators.json `languages` asks of a profile. And each provider's profile (by the capability's id), which designates its kernel: the entry fields that kernel reads, the code's digest, the host overlay that binds it (host-provider-authority.v1) and the example it ran on with the answer the code itself returned (the estate's provider profile, read from it). The layout wires every provider with a profile to the kernel it names; the run goes out to it and back. Beside the runtime kernels stands the frontend kernel, node-page, with a profile for each of its host providers.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -90,91 +90,145 @@
         "maxLength": 80
       },
       "additionalProperties": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "kernel",
-          "source",
-          "file",
-          "runtime",
-          "entry",
-          "digest",
-          "host",
-          "example",
-          "given",
-          "answer"
-        ],
-        "properties": {
-          "kernel": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$",
-            "maxLength": 40
+        "anyOf": [
+          {
+            "$ref": "#/$defs/estate"
           },
-          "source": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$",
-            "maxLength": 80,
-            "description": "The coding agent program whose code this is."
-          },
-          "file": {
+          {
+            "$ref": "#/$defs/host"
+          }
+        ]
+      },
+      "description": "Each provider's profile: the estate's (a provider's code and the kernel that runs it), or a host provider of the frontend kernel."
+    }
+  },
+  "$defs": {
+    "estate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kernel",
+        "source",
+        "file",
+        "runtime",
+        "entry",
+        "digest",
+        "host",
+        "example",
+        "given",
+        "answer"
+      ],
+      "properties": {
+        "kernel": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 40
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80,
+          "description": "The coding agent program whose code this is."
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "entry": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
             "type": "string",
             "minLength": 1
-          },
-          "runtime": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40
-          },
-          "entry": {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": {
+          }
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "host": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mechanicId",
+            "providerProfileId",
+            "providerProfileDigest",
+            "implementationRef"
+          ],
+          "properties": {
+            "mechanicId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "providerProfileId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "providerProfileDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "implementationRef": {
               "type": "string",
               "minLength": 1
             }
-          },
-          "digest": {
-            "type": "string",
-            "pattern": "^sha256:[0-9a-f]{64}$"
-          },
-          "host": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "mechanicId",
-              "providerProfileId",
-              "providerProfileDigest",
-              "implementationRef"
-            ],
-            "properties": {
-              "mechanicId": {
-                "type": "string",
-                "minLength": 1
-              },
-              "providerProfileId": {
-                "type": "string",
-                "minLength": 1
-              },
-              "providerProfileDigest": {
-                "type": "string",
-                "pattern": "^sha256:[0-9a-f]{64}$"
-              },
-              "implementationRef": {
-                "type": "string",
-                "minLength": 1
-              }
-            }
-          },
-          "example": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$"
-          },
-          "given": {
-            "type": "object"
-          },
-          "answer": {
-            "type": "object"
           }
+        },
+        "example": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "given": {
+          "type": "object"
+        },
+        "answer": {
+          "type": "object"
+        }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kernel",
+        "host",
+        "profile",
+        "entry",
+        "digest"
+      ],
+      "description": "A host provider of the frontend kernel (kernel/data/kernel.json `hosts`), profiled onto it.",
+      "properties": {
+        "kernel": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 40,
+          "description": "The frontend kernel's id."
+        },
+        "host": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 40,
+          "description": "The host provider, as kernel/data/kernel.json `hosts` names it."
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$",
+          "description": "<kernel>/<host>."
+        },
+        "entry": {
+          "type": "string",
+          "pattern": "^kernel/js/hosts\\.js#[a-z][a-z0-9-]*$",
+          "description": "The module and the host in it the kernel loads."
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "The hosts module's digest; the kernel loads no code whose digest differs."
         }
       }
     }

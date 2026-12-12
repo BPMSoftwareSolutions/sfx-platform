@@ -1,0 +1,193 @@
+{
+  "id": "playback-clock-gap",
+  "intent": "How long until the next frame, at the clock's rate.",
+  "given": [
+    {
+      "name": "clock",
+      "type": "object"
+    },
+    {
+      "name": "timeline",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "gap",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "f": {
+            "op": "slice",
+            "value": {
+              "op": "path",
+              "path": "timeline.frames"
+            },
+            "from": {
+              "op": "path",
+              "path": "clock.index"
+            },
+            "to": {
+              "op": "add",
+              "left": {
+                "op": "path",
+                "path": "clock.index"
+              },
+              "right": 1
+            }
+          },
+          "next": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "from": "f",
+              "path": ""
+            },
+            "then": {
+              "op": "path",
+              "from": "f",
+              "path": "0.at"
+            },
+            "else": {
+              "op": "path",
+              "path": "clock.position"
+            }
+          }
+        },
+        "value": {
+          "op": "max",
+          "left": 0,
+          "right": {
+            "op": "fraction-divide",
+            "left": {
+              "op": "fraction-subtract",
+              "left": {
+                "op": "path",
+                "from": "next",
+                "path": ""
+              },
+              "right": {
+                "op": "path",
+                "path": "clock.position"
+              }
+            },
+            "right": {
+              "op": "path",
+              "path": "clock.rate"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "path",
+            "path": "clock"
+          },
+          "raises": {
+            "op": "array",
+            "items": [
+              {
+                "op": "object",
+                "fields": {
+                  "port": "measured",
+                  "with": {
+                    "op": "path",
+                    "path": "gap"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "MEASURED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "gap"
+          }
+        },
+        "right": "number"
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-gap",
+    "title": "Measure the wait to the next frame",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "the replay's timeline",
+      "want": "how long until the next frame at the clock's rate",
+      "soThat": "it can show the gap"
+    },
+    "purpose": "How long until the next frame, at the clock's rate.",
+    "input": {
+      "contract": "playback-clock-gap-request.v1",
+      "fields": [
+        {
+          "name": "clock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        },
+        {
+          "name": "timeline",
+          "type": "object",
+          "says": "The run's frames."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-gap-requested",
+      "responsibility": "The gap to the next frame is measured at the rate."
+    },
+    "outcomes": [
+      {
+        "id": "MEASURED",
+        "classification": "success",
+        "says": "The gap is handed out."
+      }
+    ],
+    "outcomeContract": "playback-clock-gap-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "measured",
+        "title": "The gap is measured",
+        "given": [
+          "a clock between two frames"
+        ],
+        "when": [
+          "the gap is asked for"
+        ],
+        "then": [
+          "it ends MEASURED"
+        ],
+        "fixtures": [
+          "The gap is measured"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "gap-ok",
+        "sli": "The share of gaps measured",
+        "slo": "100%",
+        "measures": "outcome:MEASURED",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

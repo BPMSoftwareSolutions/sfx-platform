@@ -1,0 +1,578 @@
+{
+  "$schema": "../contracts/kernel.schema.json",
+  "about": "The frontend Node kernel: the Node kernel's law (its SEJ evaluator, held to the kernels' vectors; its semantic execution graph; its provider resolution by profile, entry and digest; its fixture law) hosted in the page, with a closed set of host providers for what only a browser can do. Every converted file is SEJ the kernel runs; the kernel and its host providers are the only code left.",
+  "kernel": {
+    "id": "node-page",
+    "word": "Node · page",
+    "language": "node",
+    "runtime": "Node kernel law, in the page",
+    "art": "mark-nodejs",
+    "glyph": "braces",
+    "tone": "green"
+  },
+  "evaluator": {
+    "kernels": "sej/data/operators.json",
+    "vectors": "sej/data/sej-vectors.json",
+    "says": "The shared engine's evaluator (sej/js/sej.js), run in the page. It answers every vector of sej/data/sej-vectors.json as the SDA Node evaluator answered them, so the page answers what the Node law answers. The frontend kernel takes that law by design; it is not the SDA kernel."
+  },
+  "loop": [
+    {
+      "id": "event",
+      "word": "An event at a port",
+      "glyph": "signal",
+      "says": "A click, a key, a timer, a stream event or the address changing arrives at a port the view or a scenario named. Nothing converted holds a listener."
+    },
+    {
+      "id": "scenario",
+      "word": "Its scenario",
+      "glyph": "route",
+      "says": "The port starts one scenario, given what an SEJ expression composes from the state and the event."
+    },
+    {
+      "id": "steps",
+      "word": "Its steps",
+      "glyph": "stages",
+      "says": "Each step is an expression, evaluated the kernels' way. A step that calls a host provider is resolved through that provider's profile."
+    },
+    {
+      "id": "resolve",
+      "word": "Resolved by profile",
+      "glyph": "binding",
+      "says": "The profile names this kernel and the provider's entry; its code is verified by digest before it loads. The request and the answer are each held to the provider's contract."
+    },
+    {
+      "id": "outcome",
+      "word": "Its outcome",
+      "glyph": "target",
+      "says": "The outcome its SEJ selects. A case that must fail is a failure outcome the scenario declares, never a refusal."
+    },
+    {
+      "id": "commit",
+      "word": "Committed",
+      "glyph": "ledger",
+      "says": "Only the kernel writes the state: it commits the answer where the port says. No expression changes what it was given."
+    },
+    {
+      "id": "raise",
+      "word": "Raised",
+      "glyph": "relations",
+      "says": "What the answer raises is delivered in order: a port of the page is handed on at once, as a callback was called; a port of its own runs next."
+    },
+    {
+      "id": "draw",
+      "word": "Drawn",
+      "glyph": "canvas",
+      "says": "Every view is drawn again from the state, and embody brings the page to it in place."
+    }
+  ],
+  "hosts": [
+    {
+      "id": "embody",
+      "word": "Embody",
+      "glyph": "canvas",
+      "effect": "draws",
+      "api": "document",
+      "says": "Brings a region of the page to a view tree in place, and turns each browser event an element binds into its port's event. The only provider that touches the page.",
+      "request": {
+        "type": "object",
+        "required": [
+          "region",
+          "view"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "view": {
+            "type": "array"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "drawn",
+          "digest"
+        ],
+        "properties": {
+          "drawn": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "id": "measure",
+      "word": "Measure",
+      "glyph": "measure",
+      "effect": "draws",
+      "api": "getBoundingClientRect, measureText",
+      "says": "The size a text or an element takes, measured once for its font and kept, so a layout written in SEJ reads widths it can't work out alone.",
+      "request": {
+        "type": "object",
+        "required": [
+          "texts"
+        ],
+        "properties": {
+          "texts": {
+            "type": "array"
+          },
+          "font": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "widths"
+        ],
+        "properties": {
+          "widths": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "id": "clock",
+      "word": "Clock",
+      "glyph": "clock",
+      "effect": "clock",
+      "api": "performance.now, Date.now",
+      "says": "The time, handed to the scenario that asks for it. A scenario is handed the time and never reads it, so a fixture can hand it any time.",
+      "request": {
+        "type": "object",
+        "required": [
+          "read"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "read": {
+            "enum": [
+              "now",
+              "wall"
+            ]
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "now"
+        ],
+        "properties": {
+          "now": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "timer",
+      "word": "Timer",
+      "glyph": "stopwatch",
+      "effect": "timer",
+      "api": "setTimeout, clearTimeout, requestAnimationFrame",
+      "says": "Raises a port after a wait, or clears one set earlier. The wait is the kernel's; what happens when it ends is the port's scenario.",
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "set": {
+            "type": "object",
+            "required": [
+              "port",
+              "after"
+            ],
+            "properties": {
+              "port": {
+                "type": "string"
+              },
+              "after": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "clear": {}
+        },
+        "oneOf": [
+          {
+            "required": [
+              "set"
+            ]
+          },
+          {
+            "required": [
+              "clear"
+            ]
+          }
+        ]
+      },
+      "answer": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "cleared": {}
+        }
+      }
+    },
+    {
+      "id": "chance",
+      "word": "Chance",
+      "glyph": "uncertain",
+      "effect": "chance",
+      "api": "crypto.getRandomValues, Math.random",
+      "says": "A random number, handed to the scenario, so the same input and the same handed number answer the same.",
+      "request": {
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "keep",
+      "word": "Keep",
+      "glyph": "archive",
+      "effect": "storage",
+      "api": "localStorage, IndexedDB",
+      "says": "What the browser keeps between visits for this person: panel sizes, captions, a draft. Read and written by key.",
+      "request": {
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "write": {}
+        }
+      },
+      "answer": {
+        "type": "object",
+        "properties": {
+          "value": {}
+        }
+      }
+    },
+    {
+      "id": "address",
+      "word": "Address",
+      "glyph": "globe",
+      "effect": "browser",
+      "api": "location, history, document.title",
+      "says": "The page's address, its history and its title: read, or written as a new entry or in place. A change of address arrives as a port's event.",
+      "request": {
+        "type": "object",
+        "properties": {
+          "read": {
+            "const": true
+          },
+          "push": {
+            "type": "string"
+          },
+          "replace": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "exchange",
+      "word": "Exchange",
+      "glyph": "network",
+      "effect": "network",
+      "api": "fetch",
+      "says": "One operation the Host API already has, on the person's session: a read, or an admission through POST /sfx/v1/runs only on the person's word. It never adds an operation.",
+      "request": {
+        "type": "object",
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string"
+          },
+          "path": {
+            "type": "object"
+          },
+          "body": {}
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "body": {}
+        }
+      }
+    },
+    {
+      "id": "stream",
+      "word": "Stream",
+      "glyph": "signal",
+      "effect": "network",
+      "api": "EventSource, fetch streams",
+      "says": "A run's events as they happen, each raised at the port the scenario named, until the run ends or the scenario closes it.",
+      "request": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "object"
+          },
+          "close": {}
+        }
+      },
+      "answer": {
+        "type": "object",
+        "properties": {
+          "id": {}
+        }
+      }
+    },
+    {
+      "id": "clipboard",
+      "word": "Clipboard",
+      "glyph": "copy",
+      "effect": "browser",
+      "api": "navigator.clipboard",
+      "says": "Text put on the clipboard, with or without a grid's headers, as the person asked.",
+      "request": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "properties": {
+          "copied": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "download",
+      "word": "Download",
+      "glyph": "download",
+      "effect": "browser",
+      "api": "Blob, an anchor's download",
+      "says": "A file handed to the person: its name, its type and its text or bytes, composed in SEJ.",
+      "request": {
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "base64": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "print",
+      "word": "Print",
+      "glyph": "page",
+      "effect": "browser",
+      "api": "window.print",
+      "says": "The page printed, as the person's browser prints it, once its print view is drawn.",
+      "request": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "properties": {
+          "printed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "file",
+      "word": "File",
+      "glyph": "file",
+      "effect": "browser",
+      "api": "an input's files, drop, FileReader",
+      "says": "A file the person picked or dropped, read as text or bytes and handed to the scenario that asked.",
+      "request": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "type": "array"
+          },
+          "as": {
+            "enum": [
+              "text",
+              "base64"
+            ]
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "base64": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "shapes": [
+    {
+      "effect": "draws",
+      "glyph": "canvas",
+      "becomes": "A view expression from the state to a view tree, and one call of embody (measure where a layout reads a size)."
+    },
+    {
+      "effect": "network",
+      "glyph": "network",
+      "becomes": "A call of exchange for one operation the Host API has, or of stream for a run's events."
+    },
+    {
+      "effect": "storage",
+      "glyph": "archive",
+      "becomes": "A call of keep, by key."
+    },
+    {
+      "effect": "clock",
+      "glyph": "clock",
+      "becomes": "A call of clock: the scenario is handed the time."
+    },
+    {
+      "effect": "timer",
+      "glyph": "stopwatch",
+      "becomes": "A call of timer that raises a port; what the wait ends in is that port's scenario."
+    },
+    {
+      "effect": "chance",
+      "glyph": "uncertain",
+      "becomes": "A call of chance: the scenario is handed the number."
+    },
+    {
+      "effect": "browser",
+      "glyph": "globe",
+      "becomes": "A call of address, clipboard, download, print or file, by what it reaches."
+    },
+    {
+      "effect": "state",
+      "glyph": "history",
+      "becomes": "A member of the state document, given to the scenario and answered by it; only the kernel commits it."
+    },
+    {
+      "effect": "callback",
+      "glyph": "plug",
+      "becomes": "A port and its data, raised by the scenario or bound by the view: no function is handed anywhere."
+    },
+    {
+      "effect": "collection",
+      "glyph": "cluster",
+      "becomes": "An object keyed by id for a map, a list of unique values for a set."
+    },
+    {
+      "effect": "answers-map",
+      "glyph": "nest",
+      "becomes": "An object keyed by id, or a list of entries."
+    },
+    {
+      "effect": "promise",
+      "glyph": "hourglass",
+      "becomes": "A provider's answer the kernel waits for between two steps."
+    }
+  ],
+  "operators": [
+    {
+      "op": "entries",
+      "says": "A member list in the order it was written, an array's by index: what Object.entries answers. The kernels' object-entries sorts its keys.",
+      "need": "frontend-operators"
+    },
+    {
+      "op": "json-text",
+      "says": "JSON written with an indent, as JSON.stringify(value, null, indent) writes it.",
+      "need": "frontend-operators"
+    }
+  ]
+}

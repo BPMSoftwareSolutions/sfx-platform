@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/kernel/view.json",
+  "title": "A view tree, as the embody host draws it",
+  "description": "What a scenario composes and the embody host draws into a region: a list of nodes, each a text or an element by its tag with its attributes in the order they are set, its text or its children, and what it binds. A binding names the browser event, the port its event goes to, the data it carries (with), the element properties it reads (read) and whether it stops the default (prevent). Drawing patches elements in place.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/node"
+  },
+  "$defs": {
+    "node": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tag"
+          ],
+          "properties": {
+            "tag": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "attrs": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9:-]*$"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              }
+            },
+            "on": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "click",
+                  "input",
+                  "change",
+                  "keydown",
+                  "submit",
+                  "pointerdown",
+                  "pointermove",
+                  "pointerup",
+                  "wheel",
+                  "toggle",
+                  "focus",
+                  "blur"
+                ]
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "port"
+                ],
+                "properties": {
+                  "port": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "with": {},
+                  "read": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z]+$"
+                    }
+                  },
+                  "prevent": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

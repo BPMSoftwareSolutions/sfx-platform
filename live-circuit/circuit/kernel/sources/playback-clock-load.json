@@ -1,0 +1,183 @@
+{
+  "id": "playback-clock-load",
+  "intent": "A clock loaded with a run's timeline: paused at its start, at the normal rate.",
+  "given": [
+    {
+      "name": "timeline",
+      "type": "object"
+    },
+    {
+      "name": "frameMilliseconds",
+      "type": "number"
+    }
+  ],
+  "steps": [
+    {
+      "name": "loaded",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "timeline": {
+            "op": "path",
+            "path": "timeline"
+          },
+          "clock": {
+            "op": "object",
+            "fields": {
+              "frameMilliseconds": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "frameMilliseconds"
+                    }
+                  },
+                  "right": "number"
+                },
+                "then": {
+                  "op": "path",
+                  "path": "frameMilliseconds"
+                },
+                "else": 100
+              },
+              "index": 0,
+              "position": 0,
+              "rate": 1,
+              "paused": true,
+              "done": false,
+              "wallElapsed": 0,
+              "timer": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "LOADED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "timeline"
+          }
+        },
+        "right": "object"
+      }
+    },
+    {
+      "id": "NO_TIMELINE",
+      "classification": "failure",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "path": "timeline"
+            }
+          },
+          "right": "object"
+        },
+        "then": false,
+        "else": true
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-load",
+    "title": "Load a run's timeline into the playback clock",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person replaying a run",
+      "want": "the run's timeline loaded, paused at its start",
+      "soThat": "I can play it, step it or jump in it"
+    },
+    "purpose": "A clock loaded with a run's timeline: paused at its start, at the normal rate.",
+    "input": {
+      "contract": "playback-clock-load-request.v1",
+      "fields": [
+        {
+          "name": "timeline",
+          "type": "object",
+          "says": "The run's frames, each with its moment, and its duration."
+        },
+        {
+          "name": "frameMilliseconds",
+          "type": "number",
+          "says": "The longest wait between ticks."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-load-requested",
+      "responsibility": "The clock is set at the start of the timeline, paused, at the normal rate."
+    },
+    "outcomes": [
+      {
+        "id": "LOADED",
+        "classification": "success",
+        "says": "The clock stands at the start."
+      },
+      {
+        "id": "NO_TIMELINE",
+        "classification": "failure",
+        "says": "There was no timeline; nothing is committed."
+      }
+    ],
+    "outcomeContract": "playback-clock-load-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "loaded",
+        "title": "A run is loaded",
+        "given": [
+          "a run with nineteen frames"
+        ],
+        "when": [
+          "it is loaded"
+        ],
+        "then": [
+          "it ends LOADED"
+        ],
+        "fixtures": [
+          "A run is loaded"
+        ]
+      },
+      {
+        "id": "no-timeline",
+        "title": "Nothing to load",
+        "given": [
+          "no timeline"
+        ],
+        "when": [
+          "it is loaded"
+        ],
+        "then": [
+          "it ends NO_TIMELINE"
+        ],
+        "fixtures": [
+          "Nothing to load"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "load-ok",
+        "sli": "The share of loads that end LOADED",
+        "slo": "99.9% over a day",
+        "measures": "outcome:LOADED",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

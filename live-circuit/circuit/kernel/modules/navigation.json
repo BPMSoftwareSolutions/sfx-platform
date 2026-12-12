@@ -1,0 +1,341 @@
+{
+  "$schema": "../contracts/module.schema.json",
+  "id": "navigation",
+  "file": "circuit/navigation.js",
+  "copy": "navigation.js",
+  "imports": [
+    "circuit/dom.js"
+  ],
+  "importedBy": [
+    "circuit/circuit-runtime.js"
+  ],
+  "scene": "navigation",
+  "sources": [
+    "navigation-detail",
+    "navigation-open",
+    "navigation-tree-toggle",
+    "navigation-tree-more"
+  ],
+  "app": {
+    "state": {
+      "deck": null,
+      "detail": null,
+      "tree": {}
+    },
+    "views": [
+      {
+        "region": "detail",
+        "source": "navigation-detail",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "from": "state",
+              "path": "detail"
+            }
+          },
+          "right": "object"
+        },
+        "given": {
+          "op": "object",
+          "fields": {
+            "deck": {
+              "op": "path",
+              "from": "state",
+              "path": "deck"
+            },
+            "detail": {
+              "op": "path",
+              "from": "state",
+              "path": "detail"
+            },
+            "tree": {
+              "op": "path",
+              "from": "state",
+              "path": "tree"
+            }
+          }
+        }
+      }
+    ],
+    "ports": {
+      "open": {
+        "says": "renderDetail(root, deck, detail, navigate), called by the console for each declaration it opens",
+        "source": "navigation-open",
+        "given": {
+          "op": "object",
+          "fields": {
+            "deck": {
+              "op": "path",
+              "from": "event",
+              "path": "deck"
+            },
+            "detail": {
+              "op": "path",
+              "from": "event",
+              "path": "detail"
+            }
+          }
+        },
+        "commit": "",
+        "answer": ""
+      },
+      "tree-toggle": {
+        "says": "a tree's toggle listener",
+        "source": "navigation-tree-toggle",
+        "given": {
+          "op": "object",
+          "fields": {
+            "tree": {
+              "op": "path",
+              "from": "state",
+              "path": "tree"
+            },
+            "path": {
+              "op": "path",
+              "from": "event",
+              "path": "path"
+            },
+            "open": {
+              "op": "path",
+              "from": "event",
+              "path": "open"
+            }
+          }
+        },
+        "commit": "tree",
+        "answer": ""
+      },
+      "tree-more": {
+        "says": "Show more members",
+        "source": "navigation-tree-more",
+        "given": {
+          "op": "object",
+          "fields": {
+            "tree": {
+              "op": "path",
+              "from": "state",
+              "path": "tree"
+            },
+            "path": {
+              "op": "path",
+              "from": "event",
+              "path": "path"
+            }
+          }
+        },
+        "commit": "tree",
+        "answer": ""
+      },
+      "navigate": {
+        "says": "the navigate callback the console passed in",
+        "out": true
+      }
+    }
+  },
+  "original": {
+    "call": "renderDetail",
+    "region": "detail",
+    "open": [
+      "root",
+      "deck",
+      "detail",
+      "navigate"
+    ],
+    "out": {
+      "navigate": "navigate"
+    }
+  },
+  "examples": [
+    {
+      "label": "A capability its callers use",
+      "deck": {
+        "circuit": "sql-database-reader",
+        "detail": "capability"
+      },
+      "actions": [
+        {
+          "do": "open"
+        },
+        {
+          "do": "toggle",
+          "at": []
+        },
+        {
+          "do": "toggle",
+          "at": [
+            "identity"
+          ]
+        },
+        {
+          "do": "toggle",
+          "at": [
+            "identity",
+            "callers"
+          ]
+        },
+        {
+          "do": "more",
+          "at": [
+            "identity",
+            "callers"
+          ]
+        },
+        {
+          "do": "toggle",
+          "at": []
+        },
+        {
+          "do": "toggle",
+          "at": []
+        },
+        {
+          "do": "json"
+        },
+        {
+          "do": "link",
+          "n": 0
+        },
+        {
+          "do": "link",
+          "n": -1
+        }
+      ]
+    },
+    {
+      "label": "A capability with providers the catalogue doesn't name",
+      "deck": {
+        "circuit": "request-capability-from-objective-v4",
+        "detail": "capability"
+      },
+      "actions": [
+        {
+          "do": "open"
+        },
+        {
+          "do": "toggle",
+          "at": []
+        },
+        {
+          "do": "toggle",
+          "at": [
+            "providers"
+          ]
+        },
+        {
+          "do": "toggle",
+          "at": [
+            "providers",
+            "0"
+          ]
+        },
+        {
+          "do": "json"
+        },
+        {
+          "do": "link",
+          "n": 0
+        }
+      ]
+    },
+    {
+      "label": "A provider, with the capability that uses it",
+      "deck": {
+        "circuit": "sql-database-reader",
+        "detail": "provider:sfx-vault-file-host"
+      },
+      "actions": [
+        {
+          "do": "open"
+        },
+        {
+          "do": "toggle",
+          "at": []
+        },
+        {
+          "do": "toggle",
+          "at": [
+            "emblem"
+          ]
+        },
+        {
+          "do": "link",
+          "n": 0
+        }
+      ]
+    }
+  ],
+  "live": {
+    "example": 0,
+    "controls": [
+      {
+        "id": "toggle",
+        "glyph": "expand",
+        "actions": [
+          {
+            "do": "toggle",
+            "at": []
+          }
+        ]
+      },
+      {
+        "id": "more",
+        "glyph": "plus",
+        "actions": [
+          {
+            "do": "toggle",
+            "at": [
+              "identity"
+            ]
+          },
+          {
+            "do": "toggle",
+            "at": [
+              "identity",
+              "callers"
+            ]
+          },
+          {
+            "do": "more",
+            "at": [
+              "identity",
+              "callers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "link",
+        "glyph": "link",
+        "actions": [
+          {
+            "do": "link",
+            "n": 0
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "source": "navigation-detail",
+      "label": "The page cannot draw the region",
+      "from": "DRAWN",
+      "set": {
+        "answers.drawn.drawn": 0
+      },
+      "expect": "NOT_DRAWN"
+    },
+    {
+      "source": "navigation-open",
+      "label": "Nothing to open",
+      "from": "OPENED",
+      "set": {
+        "given.detail": null
+      },
+      "expect": "NO_DETAIL"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+// @ts-check
+/**
+ * The frontend kernel's host providers: what only a browser can do, each a provider of the kernel with its own
+ * port and contract (data/kernel.json `hosts`), resolved through its profile and loaded by the digest of this file. The kernel is opaque to
+ * all of it: it hands a host its request and is handed its answer. The two scenes the owner tries first call three of them; the rest are
+ * declared in data/kernel.json with their contracts, and each is written here with the first use case that calls it.
+ *
+ *   embody   { region, view }            draws a view tree into a region of the page, in place (an element kept where its tag stays), and
+ *                                        binds each element's `on` to the port it names: a browser event becomes that port's event, with the
+ *                                        data the view gave it and the element properties it asks to read. → { drawn, digest }
+ *   clock    { read: "now" }             the time, handed to the scenario that asks for it.                  → { now }
+ *   timer    { set: { port, after } }    the port raised after that many milliseconds.                       → { id }
+ *            { clear: id | null }        a timer set earlier, cleared.                                       → { cleared }
+ *
+ *   import { hostsOf } from './hosts.js';   hostsOf(document) → { embody, clock, timer }
+ */
+import { sha256, canonical } from '../../sej/js/declaration.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+/** The browser events a view may bind, and those that don't bubble and are heard on the way down. */
+const EVENTS = ['click', 'input', 'change', 'keydown', 'submit', 'pointerdown', 'pointermove', 'pointerup', 'wheel'];
+const CAPTURED = ['toggle', 'focus', 'blur'];
+
+/** @param {Document} doc */
+export function hostsOf(doc) {
+  /** @type {WeakMap<Element, any>} what each drawn element binds */
+  const bound = new WeakMap();
+  /** @type {WeakSet<Element>} the regions already heard */
+  const heard = new WeakSet();
+
+  /** A view node made an element or a text. @param {any} n @param {boolean} svg */
+  const make = (n, svg) => {
+    if (typeof n === 'string') return doc.createTextNode(n);
+    const inSvg = svg || n.tag === 'svg';
+    const el = inSvg ? doc.createElementNS(SVG, n.tag) : doc.createElement(n.tag);
+    fill(el, n, inSvg);
+    return el;
+  };
+  /** An element brought to its node: its attributes in the node's order, its text or its children, what it binds. @param {Element} el @param {any} n @param {boolean} svg */
+  const fill = (el, n, svg) => {
+    const attrs = n.attrs ?? {};
+    for (const a of [...el.attributes]) if (!(a.name in attrs)) el.removeAttribute(a.name);
+    for (const [k, v] of Object.entries(attrs)) if (el.getAttribute(k) !== String(v)) el.setAttribute(k, String(v));
+    if (n.on) bound.set(el, n.on); else bound.delete(el);
+    if (n.text !== undefined && n.text !== null) { if (el.textContent !== String(n.text) || el.childNodes.length !== 1) el.textContent = String(n.text); return; }
+    patch(el, n.children ?? [], svg);
+  };
+  /** A parent's children brought to the nodes, in place. @param {Element} parent @param {any[]} nodes @param {boolean} svg */
+  const patch = (parent, nodes, svg) => {
+    nodes.forEach((n, i) => {
+      const cur = parent.childNodes[i];
+      if (typeof n === 'string') {
+        if (cur && cur.nodeType === 3) { if (cur.nodeValue !== n) cur.nodeValue = n; }
+        else if (cur) parent.replaceChild(doc.createTextNode(n), cur);
+        else parent.appendChild(doc.createTextNode(n));
+        return;
+      }
+      const inSvg = svg || n.tag === 'svg';
+      if (cur && cur.nodeType === 1 && /** @type {Element} */ (cur).localName === n.tag && (/** @type {Element} */ (cur).namespaceURI === SVG) === inSvg) fill(/** @type {Element} */ (cur), n, inSvg);
+      else if (cur) parent.replaceChild(make(n, svg), cur);
+      else parent.appendChild(make(n, svg));
+    });
+    while (parent.childNodes.length > nodes.length) /** @type {ChildNode} */ (parent.lastChild).remove();
+  };
+  /** How many elements a view draws. @param {any[]} nodes @returns {number} */
+  const count = (nodes) => nodes.reduce((s, n) => s + (typeof n === 'string' ? 0 : 1 + count(n.children ?? [])), 0);
+
+  /** A region heard once: a browser event on an element that binds it becomes the port's event. @param {Element} root @param {any} ctx */
+  const hear = (root, ctx) => {
+    if (heard.has(root)) return;
+    heard.add(root);
+    const on = (/** @type {Event} */ ev) => {
+      for (let el = /** @type {Element | null} */ (ev.target); el && el !== root.parentElement; el = el.parentElement) {
+        const b = bound.get(el)?.[ev.type];
+        if (!b) continue;
+        if (b.prevent) ev.preventDefault();
+        const read = Object.fromEntries((b.read ?? []).map((/** @type {string} */ p) => [p, /** @type {any} */ (el)[p] ?? null]));
+        ctx.raise(b.port, { ...(b.with ?? {}), ...read });
+        return;
+      }
+    };
+    for (const t of EVENTS) root.addEventListener(t, on);
+    for (const t of CAPTURED) root.addEventListener(t, on, true);
+  };
+
+  return {
+    /** @param {{ region: string, view: any[] }} req @param {any} ctx */
+    embody(req, ctx) {
+      const root = ctx.region(req.region);
+      if (!root) return { drawn: 0, digest: sha256(canonical(req.view)) };
+      hear(root, ctx);
+      patch(root, req.view, root.namespaceURI === SVG);
+      return { drawn: count(req.view), digest: sha256(canonical(req.view)) };
+    },
+    /** @param {{ read: 'now' }} _req */
+    clock(_req) { return { now: performance.now() }; },
+    /** @param {{ set?: { port: string, after: number }, clear?: any }} req @param {any} ctx */
+    timer(req, ctx) {
+      if (req.set) { const { port, after } = req.set; return { id: setTimeout(() => ctx.raise(port), after) }; }
+      clearTimeout(req.clear ?? undefined);
+      return { cleared: req.clear ?? null };
+    },
+  };
+}

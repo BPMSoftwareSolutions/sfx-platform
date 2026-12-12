@@ -1,0 +1,209 @@
+{
+  "$schema": "../contracts/uses.schema.json",
+  "about": "The order the console's files move onto the frontend kernel: each use case teaches the kernel one thing every later file relies on, and takes the files that need it. The first two stand as scenes for the owner to try; the other eight follow once the owner has tried them (the rule for a heavy visual that repeats). Every file is in exactly one use case: the sweep takes whatever no earlier one names.",
+  "uses": [
+    {
+      "id": "navigation",
+      "title": "A view becomes SEJ",
+      "glyph": "canvas",
+      "scene": "navigation",
+      "teaches": "A function that builds elements becomes a view tree the embody host draws; a callback becomes an out port; state a closure held becomes the kernel's state.",
+      "hosts": [
+        "embody"
+      ],
+      "files": [
+        "circuit/navigation.js"
+      ]
+    },
+    {
+      "id": "playback-clock",
+      "title": "Time becomes SEJ",
+      "glyph": "clock",
+      "scene": "playback-clock",
+      "teaches": "The time and the timers come only from the clock and timer hosts; a class's fields become one state document; each method becomes a scenario, and a throw becomes a failure the scenario declares.",
+      "hosts": [
+        "clock",
+        "timer"
+      ],
+      "files": [
+        "circuit/playback-clock.js"
+      ]
+    },
+    {
+      "id": "boot",
+      "title": "The page starts",
+      "glyph": "route",
+      "teaches": "The address and what the person keeps between visits come from the address and keep hosts; the first draw is the kernel's first event.",
+      "hosts": [
+        "address",
+        "keep",
+        "embody"
+      ],
+      "files": [
+        "circuit/page.js",
+        "circuit/page-runtime.js",
+        "circuit/site.js",
+        "circuit/website.js",
+        "circuit/shell.js",
+        "circuit/shell-data.js",
+        "circuit/place.js",
+        "circuit/footer.js",
+        "circuit/home.js",
+        "circuit/login.js",
+        "circuit/session-guard.js",
+        "circuit/enrollment.js",
+        "circuit/generated-page.js",
+        "circuit/region-runtime.js",
+        "circuit/view-runtime.js",
+        "circuit/ui-components.js",
+        "circuit/explorer-shell.js"
+      ]
+    },
+    {
+      "id": "reads",
+      "title": "Reads through the Host API",
+      "glyph": "network",
+      "teaches": "Every read is the exchange host calling an operation the Host API already has, its answer held to that operation's contract. Nothing new is added to the API.",
+      "hosts": [
+        "exchange"
+      ],
+      "files": [
+        "circuit/workspace-reads.js",
+        "circuit/console-data.js",
+        "circuit/run-context.js",
+        "circuit/run-surfaces.js",
+        "circuit/objective-run.js",
+        "agent/data.js",
+        "run-analysis/data.js",
+        "api-catalogue/data.js",
+        "workbench/data.js",
+        "workbench/reads.js",
+        "sej/data.js"
+      ]
+    },
+    {
+      "id": "layout",
+      "title": "Layout that measures",
+      "glyph": "measure",
+      "teaches": "Layout is pure SEJ over what the measure host answers: text widths and boxes, asked for in one batch per draw.",
+      "hosts": [
+        "measure",
+        "embody"
+      ],
+      "files": [
+        "circuit/console-layout.js",
+        "circuit/console-projection.js",
+        "circuit/console-scene.js",
+        "circuit/console-view.js",
+        "circuit/console-blocks.js",
+        "workbench/layout.js",
+        "workbench/graph-of.js",
+        "workbench/draw.js",
+        "workbench/scene.js",
+        "workbench/lens.js",
+        "workbench/panels.js",
+        "sej/draw.js"
+      ]
+    },
+    {
+      "id": "drag",
+      "title": "Pointers, drags and the camera",
+      "glyph": "stopwatch",
+      "teaches": "A drag is ports for down, move and up over the state; a glide is the timer host's frames, so a camera move replays exactly.",
+      "hosts": [
+        "timer",
+        "embody"
+      ],
+      "files": [
+        "circuit/console-camera.js",
+        "workbench/camera.js",
+        "workbench/morph.js",
+        "sej/splitter.js",
+        "api-catalogue/canvas.js"
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Live runs as they stream",
+      "glyph": "signal",
+      "teaches": "A run's events arrive through the stream host from the Host API's own streams, each one a port's event, so a live run and its replay are the same scenarios.",
+      "hosts": [
+        "stream",
+        "clock",
+        "timer"
+      ],
+      "files": [
+        "circuit/live-watch.js",
+        "circuit/deck-trace.js",
+        "circuit/execution-cursor.js",
+        "circuit/nested-execution.js",
+        "circuit/traversal.js",
+        "circuit/observe-panel.js",
+        "circuit/operator.js",
+        "circuit/circuit-runtime.js",
+        "circuit/explorer.js",
+        "circuit/maintenance.js",
+        "workbench/lights.js",
+        "workbench/run-circuits.js",
+        "workbench/run-of.js",
+        "workbench/runs.js"
+      ]
+    },
+    {
+      "id": "exports",
+      "title": "Downloads, prints and files",
+      "glyph": "download",
+      "teaches": "What leaves the page leaves through the download, print, clipboard and file hosts, each taking a document the SEJ composed.",
+      "hosts": [
+        "download",
+        "print",
+        "clipboard",
+        "file"
+      ],
+      "files": [
+        "circuit/download.js",
+        "circuit/estate-export.js",
+        "circuit/experience-export.js",
+        "circuit/experience-pdf.js",
+        "circuit/experience-print.js",
+        "assets/pdfcraft.js",
+        "workbench/raw.js"
+      ]
+    },
+    {
+      "id": "engine",
+      "title": "The engine runs on itself",
+      "glyph": "braces",
+      "teaches": "The evaluator file leaves because the kernel is the evaluator; the engine's own functions become named expressions it runs, held by the same vectors.",
+      "hosts": [
+        "embody"
+      ],
+      "files": [
+        "sej/sej.js",
+        "sej/from-sej.js",
+        "sej/sej-strip.js",
+        "sej/schema.js",
+        "sej/operators.js",
+        "sej/kernels.js",
+        "sej/model.js",
+        "sej/feature.js",
+        "sej/repair.js",
+        "sej/declaration.js",
+        "sej/dock.js",
+        "workbench/sejed.js",
+        "workbench/source.js",
+        "workbench/declaration.js",
+        "workbench/model.js"
+      ]
+    },
+    {
+      "id": "sweep",
+      "title": "Every remaining file",
+      "glyph": "checklist",
+      "teaches": "With every host the kernel has, the rest is conversion: each file read, written as SEJ, held by parity and replaced. The DOM helper leaves last.",
+      "hosts": [],
+      "files": [],
+      "rest": true
+    }
+  ]
+}

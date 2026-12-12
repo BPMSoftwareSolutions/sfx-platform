@@ -1,0 +1,239 @@
+{
+  "id": "navigation-tree-toggle",
+  "intent": "A tree opened or closed: the first time it opens, its first fifty members are made.",
+  "given": [
+    {
+      "name": "tree",
+      "type": "object"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    },
+    {
+      "name": "open",
+      "type": "boolean"
+    }
+  ],
+  "steps": [
+    {
+      "name": "was",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "found": {
+            "op": "find",
+            "from": {
+              "op": "object-entries",
+              "value": {
+                "op": "path",
+                "path": "tree"
+              }
+            },
+            "as": "e",
+            "where": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "from": "e",
+                "path": "key"
+              },
+              "right": {
+                "op": "path",
+                "path": "path"
+              }
+            }
+          }
+        },
+        "value": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "from": "found",
+            "path": ""
+          },
+          "then": {
+            "op": "path",
+            "from": "found",
+            "path": "value"
+          },
+          "else": {
+            "op": "literal",
+            "value": {
+              "open": false,
+              "batches": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "next",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "open": {
+            "op": "path",
+            "path": "open"
+          },
+          "batches": {
+            "op": "if",
+            "when": {
+              "op": "every",
+              "from": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "path",
+                    "path": "open"
+                  },
+                  {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "was.batches"
+                    },
+                    "right": 0
+                  }
+                ]
+              },
+              "as": "c",
+              "where": {
+                "op": "path",
+                "from": "c",
+                "path": ""
+              }
+            },
+            "then": 1,
+            "else": {
+              "op": "path",
+              "path": "was.batches"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "kept",
+      "expression": {
+        "op": "merge",
+        "values": [
+          {
+            "op": "path",
+            "path": "tree"
+          },
+          {
+            "op": "object-from-entries",
+            "value": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "object",
+                  "fields": {
+                    "key": {
+                      "op": "path",
+                      "path": "path"
+                    },
+                    "value": {
+                      "op": "path",
+                      "path": "next"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "TOGGLED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "kept"
+          }
+        },
+        "right": "object"
+      }
+    }
+  ],
+  "feature": {
+    "id": "navigation-tree-toggle",
+    "title": "Open or close an authority tree",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person reading a declaration",
+      "want": "to open a tree and see its first members, and close it again",
+      "soThat": "I read a large declaration a part at a time"
+    },
+    "purpose": "A tree opened or closed: the first time it opens, its first fifty members are made.",
+    "input": {
+      "contract": "navigation-tree-toggle-request.v1",
+      "fields": [
+        {
+          "name": "tree",
+          "type": "object",
+          "says": "The tree state the kernel keeps."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "says": "The tree opened or closed, by its path of member labels."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "says": "Whether it is open now."
+        }
+      ]
+    },
+    "event": {
+      "id": "navigation-tree-toggle-requested",
+      "responsibility": "The tree's state is set; the first time it opens, its first fifty members are made."
+    },
+    "outcomes": [
+      {
+        "id": "TOGGLED",
+        "classification": "success",
+        "says": "The tree is open or closed as asked."
+      }
+    ],
+    "outcomeContract": "navigation-tree-toggle-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "toggled",
+        "title": "A tree opens for the first time",
+        "given": [
+          "a closed tree"
+        ],
+        "when": [
+          "it is opened"
+        ],
+        "then": [
+          "it ends TOGGLED",
+          "its first fifty members are shown"
+        ],
+        "fixtures": [
+          "A tree opens for the first time"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "toggle-latency",
+        "sli": "The time from the toggle to the tree drawn",
+        "slo": "95% under 30 ms",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

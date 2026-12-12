@@ -1,0 +1,210 @@
+{
+  "id": "playback-clock-speed",
+  "intent": "A new rate: paused first, the rate set, then playing again if it was playing. A rate that isn't a positive number changes nothing.",
+  "given": [
+    {
+      "name": "clock",
+      "type": "object"
+    },
+    {
+      "name": "rate",
+      "type": "number"
+    }
+  ],
+  "steps": [
+    {
+      "name": "valid",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "path": "rate"
+            }
+          },
+          "right": "number"
+        },
+        "then": {
+          "op": "greater-than",
+          "left": {
+            "op": "path",
+            "path": "rate"
+          },
+          "right": 0
+        },
+        "else": false
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "path",
+            "path": "clock"
+          },
+          "raises": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "valid"
+            },
+            "then": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "literal",
+                  "value": {
+                    "port": "pause"
+                  }
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "port": "set-rate",
+                    "with": {
+                      "op": "object",
+                      "fields": {
+                        "rate": {
+                          "op": "path",
+                          "path": "rate"
+                        },
+                        "playing": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "path": "clock.paused"
+                          },
+                          "then": false,
+                          "else": true
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "else": {
+              "op": "literal",
+              "value": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "CHANGING",
+      "classification": "success",
+      "when": {
+        "op": "path",
+        "path": "valid"
+      }
+    },
+    {
+      "id": "INVALID_RATE",
+      "classification": "failure",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "valid"
+        },
+        "then": false,
+        "else": true
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-speed",
+    "title": "Change the replay's rate",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person replaying a run",
+      "want": "to play faster or slower",
+      "soThat": "a long run takes the time I have"
+    },
+    "purpose": "A new rate: paused first, the rate set, then playing again if it was playing. A rate that isn't a positive number changes nothing.",
+    "input": {
+      "contract": "playback-clock-speed-request.v1",
+      "fields": [
+        {
+          "name": "clock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        },
+        {
+          "name": "rate",
+          "type": "number",
+          "says": "The new rate, a positive number."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-speed-requested",
+      "responsibility": "The clock is paused, then its rate is set."
+    },
+    "outcomes": [
+      {
+        "id": "CHANGING",
+        "classification": "success",
+        "says": "The rate is being set."
+      },
+      {
+        "id": "INVALID_RATE",
+        "classification": "failure",
+        "says": "The rate was not a positive number; nothing is committed."
+      }
+    ],
+    "outcomeContract": "playback-clock-speed-result.v1",
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "changing",
+        "title": "Four times faster",
+        "given": [
+          "a playing clock"
+        ],
+        "when": [
+          "the rate is set to 4"
+        ],
+        "then": [
+          "it ends CHANGING"
+        ],
+        "fixtures": [
+          "Four times faster"
+        ]
+      },
+      {
+        "id": "invalid-rate",
+        "title": "A rate of zero",
+        "given": [
+          "a clock"
+        ],
+        "when": [
+          "the rate is set to 0"
+        ],
+        "then": [
+          "it ends INVALID_RATE"
+        ],
+        "fixtures": [
+          "A rate of zero"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "speed-ok",
+        "sli": "The share of rate changes that end CHANGING",
+        "slo": "99.9% over a day",
+        "measures": "outcome:CHANGING",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

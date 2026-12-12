@@ -1,0 +1,455 @@
+{
+  "id": "playback-clock-seek",
+  "intent": "Jump to a position: the timer cleared, the run reset, and every frame up to the position applied again, paused there.",
+  "given": [
+    {
+      "name": "clock",
+      "type": "object"
+    },
+    {
+      "name": "timeline",
+      "type": "object"
+    },
+    {
+      "name": "position",
+      "type": "number"
+    }
+  ],
+  "steps": [
+    {
+      "name": "valid",
+      "expression": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "position"
+          }
+        },
+        "right": "number"
+      }
+    },
+    {
+      "name": "cleared",
+      "provider": "timer",
+      "when": {
+        "op": "every",
+        "from": {
+          "op": "array",
+          "items": [
+            {
+              "op": "path",
+              "path": "valid"
+            },
+            {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "clock.timer"
+                }
+              },
+              "right": "number"
+            }
+          ]
+        },
+        "as": "c",
+        "where": {
+          "op": "path",
+          "from": "c",
+          "path": ""
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clear": {
+            "op": "path",
+            "path": "clock.timer"
+          }
+        }
+      }
+    },
+    {
+      "name": "sought",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "valid"
+        },
+        "then": {
+          "op": "let",
+          "bindings": {
+            "to": {
+              "op": "max",
+              "left": 0,
+              "right": {
+                "op": "if",
+                "when": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "path",
+                    "path": "position"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "timeline.duration"
+                  }
+                },
+                "then": {
+                  "op": "path",
+                  "path": "timeline.duration"
+                },
+                "else": {
+                  "op": "path",
+                  "path": "position"
+                }
+              }
+            },
+            "index": {
+              "op": "iterate",
+              "initial": 0,
+              "as": "i",
+              "while": {
+                "op": "let",
+                "bindings": {
+                  "f": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "timeline.frames"
+                    },
+                    "from": {
+                      "op": "path",
+                      "from": "i",
+                      "path": ""
+                    },
+                    "to": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "from": "i",
+                        "path": ""
+                      },
+                      "right": 1
+                    }
+                  }
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "f",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "0.at"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "to",
+                        "path": ""
+                      }
+                    },
+                    "then": false,
+                    "else": true
+                  },
+                  "else": false
+                }
+              },
+              "value": {
+                "op": "add",
+                "left": {
+                  "op": "path",
+                  "from": "i",
+                  "path": ""
+                },
+                "right": 1
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "clock": {
+                "op": "merge",
+                "values": [
+                  {
+                    "op": "path",
+                    "path": "clock"
+                  },
+                  {
+                    "op": "object",
+                    "fields": {
+                      "timer": null,
+                      "paused": true,
+                      "index": {
+                        "op": "path",
+                        "from": "index",
+                        "path": ""
+                      },
+                      "position": {
+                        "op": "path",
+                        "from": "to",
+                        "path": ""
+                      },
+                      "done": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "index",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "timeline.frames"
+                          }
+                        }
+                      },
+                      "stepped": true,
+                      "wallElapsed": 0
+                    }
+                  }
+                ]
+              },
+              "frames": {
+                "op": "slice",
+                "value": {
+                  "op": "path",
+                  "path": "timeline.frames"
+                },
+                "from": 0,
+                "to": {
+                  "op": "path",
+                  "from": "index",
+                  "path": ""
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "path": "clock"
+            },
+            "frames": {
+              "op": "literal",
+              "value": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "path",
+            "path": "sought.clock"
+          },
+          "raises": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "valid"
+            },
+            "then": {
+              "op": "flat-map",
+              "as": "part",
+              "value": {
+                "op": "path",
+                "from": "part",
+                "path": ""
+              },
+              "from": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "literal",
+                    "value": [
+                      {
+                        "port": "reset"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "sought.frames"
+                    },
+                    "as": "frame",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "port": "frame",
+                        "with": {
+                          "op": "path",
+                          "from": "frame",
+                          "path": ""
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "literal",
+                    "value": [
+                      {
+                        "port": "changed"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "op": "literal",
+              "value": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "SOUGHT",
+      "classification": "success",
+      "when": {
+        "op": "path",
+        "path": "valid"
+      }
+    },
+    {
+      "id": "INVALID_POSITION",
+      "classification": "failure",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "valid"
+        },
+        "then": false,
+        "else": true
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-seek",
+    "title": "Jump to a moment",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person replaying a run",
+      "want": "to jump to any moment",
+      "soThat": "I can go straight to the step I care about"
+    },
+    "purpose": "Jump to a position: the timer cleared, the run reset, and every frame up to the position applied again, paused there.",
+    "input": {
+      "contract": "playback-clock-seek-request.v1",
+      "fields": [
+        {
+          "name": "clock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        },
+        {
+          "name": "timeline",
+          "type": "object",
+          "says": "The run's frames."
+        },
+        {
+          "name": "position",
+          "type": "number",
+          "says": "The moment, in milliseconds, or the end."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-seek-requested",
+      "responsibility": "The timer is cleared, the run reset, and every frame up to the moment applied again."
+    },
+    "outcomes": [
+      {
+        "id": "SOUGHT",
+        "classification": "success",
+        "says": "The clock stands at the moment."
+      },
+      {
+        "id": "INVALID_POSITION",
+        "classification": "failure",
+        "says": "The moment was not a number; nothing is committed."
+      }
+    ],
+    "outcomeContract": "playback-clock-seek-result.v1",
+    "providers": [
+      {
+        "id": "timer",
+        "step": "cleared",
+        "kind": "platform",
+        "says": "Clear the armed tick.",
+        "takes": [
+          "clear"
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "sought",
+        "title": "Jump into analysis",
+        "given": [
+          "a loaded clock"
+        ],
+        "when": [
+          "it jumps to 21300.5 ms"
+        ],
+        "then": [
+          "it ends SOUGHT"
+        ],
+        "fixtures": [
+          "Jump into analysis"
+        ]
+      },
+      {
+        "id": "invalid-position",
+        "title": "Jump to nowhere",
+        "given": [
+          "a loaded clock"
+        ],
+        "when": [
+          "it jumps to a word that isn't a moment"
+        ],
+        "then": [
+          "it ends INVALID_POSITION"
+        ],
+        "fixtures": [
+          "Jump to nowhere"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "seek-latency",
+        "sli": "The time from the jump to the frames applied",
+        "slo": "95% under 50 ms",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

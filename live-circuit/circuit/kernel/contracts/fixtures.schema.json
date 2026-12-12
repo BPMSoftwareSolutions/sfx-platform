@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/kernel/fixtures.json",
+  "title": "A converted file's fixtures",
+  "description": "Each source of a converted file tested on its fixtures through the frontend kernel, every host provider mocked by the answer the fixture gives: written by tools/frontend-kernel/fixtures.mjs from the kernel's own runs of the parity examples (one fixture for each source and outcome) and from the module's declared cases. A value the examples compose by reference (a deck, a declaration, a timeline) is kept as that reference, never copied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "module",
+    "revision",
+    "fixtures"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "module": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "digest"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "fixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "label",
+          "given",
+          "answers",
+          "expect"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "from": {
+            "type": "string",
+            "description": "Where it came from: the example and the port whose run it is, or the case."
+          },
+          "given": {
+            "type": "object",
+            "description": "What the source is given. A member written {\"$example\": n, \"at\": \"<field>\"} is that example's composed value."
+          },
+          "answers": {
+            "type": "object",
+            "description": "Each call step's mocked answer by its name (a list for a step made per item); a step that enters another scenario holds that scenario's { answers, expect }."
+          },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

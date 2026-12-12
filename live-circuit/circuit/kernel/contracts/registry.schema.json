@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/kernel/registry.json",
+  "title": "The frontend kernel's own files (sfx-platform, live-circuit/circuit/kernel)",
+  "description": "Every document the frontend kernel keeps, each held to the contract its role names, and every contract of its own. Both clients serve exactly these, at /circuit/kernel/<file>. A source is held to the shared engine's sej-source; every other document to the contract of its role in this folder.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "documents",
+    "contracts"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/registry.schema.json"
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "as"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^(data|modules|sources|parity|fixtures)/[a-z0-9-]+\\.json$|^manifest\\.json$"
+          },
+          "as": {
+            "enum": [
+              "kernel",
+              "inventory",
+              "uses",
+              "module",
+              "source",
+              "parity",
+              "fixtures",
+              "manifest"
+            ],
+            "description": "kernel: the kernel, its loop, its hosts and their contracts, what code becomes and its operators; inventory: the owner's listing of the console's files; uses: the ten use cases; module: a converted file's module data; source: one SEJ source a converted file became (sej-source); parity: parity as the headless browser kept it; fixtures: a module's fixtures; manifest: every source the kernel runs, by digest."
+          }
+        }
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^contracts/[a-z][a-z-]*\\.schema\\.json$"
+      }
+    }
+  }
+}

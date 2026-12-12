@@ -1,0 +1,572 @@
+{
+  "$schema": "../contracts/module.schema.json",
+  "id": "playback-clock",
+  "file": "circuit/playback-clock.js",
+  "copy": "playback-clock.js",
+  "imports": [],
+  "importedBy": [
+    "circuit/circuit-runtime.js"
+  ],
+  "scene": "playback-clock",
+  "sources": [
+    "playback-clock-load",
+    "playback-clock-tick",
+    "playback-clock-resume",
+    "playback-clock-pause",
+    "playback-clock-speed",
+    "playback-clock-rate",
+    "playback-clock-next",
+    "playback-clock-seek",
+    "playback-clock-gap"
+  ],
+  "app": {
+    "state": {
+      "timeline": null,
+      "clock": null
+    },
+    "views": [],
+    "ports": {
+      "load": {
+        "says": "new PlaybackClock(timeline, apply, changed, { frameMilliseconds })",
+        "source": "playback-clock-load",
+        "given": {
+          "op": "object",
+          "fields": {
+            "timeline": {
+              "op": "path",
+              "from": "event",
+              "path": "timeline"
+            },
+            "frameMilliseconds": {
+              "op": "path",
+              "from": "event",
+              "path": "frameMilliseconds"
+            }
+          }
+        },
+        "commit": "",
+        "answer": ""
+      },
+      "tick": {
+        "says": "the timer's tick()",
+        "source": "playback-clock-tick",
+        "given": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "from": "state",
+              "path": "clock"
+            },
+            "timeline": {
+              "op": "path",
+              "from": "state",
+              "path": "timeline"
+            }
+          }
+        },
+        "commit": "clock",
+        "answer": "clock",
+        "raises": "raises"
+      },
+      "resume": {
+        "says": "resume()",
+        "source": "playback-clock-resume",
+        "given": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "from": "state",
+              "path": "clock"
+            },
+            "timeline": {
+              "op": "path",
+              "from": "state",
+              "path": "timeline"
+            }
+          }
+        },
+        "commit": "clock",
+        "answer": "clock",
+        "raises": "raises"
+      },
+      "pause": {
+        "says": "pause()",
+        "source": "playback-clock-pause",
+        "given": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "from": "state",
+              "path": "clock"
+            },
+            "timeline": {
+              "op": "path",
+              "from": "state",
+              "path": "timeline"
+            }
+          }
+        },
+        "commit": "clock",
+        "answer": "clock",
+        "raises": "raises"
+      },
+      "speed": {
+        "says": "speed(rate)",
+        "source": "playback-clock-speed",
+        "given": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "from": "state",
+              "path": "clock"
+            },
+            "rate": {
+              "op": "path",
+              "from": "event",
+              "path": "rate"
+            }
+          }
+        },
+        "commit": "clock",
+        "answer": "clock",
+        "raises": "raises"
+      },
+      "set-rate": {
+        "says": "the rest of speed(rate), after pause()",
+        "source": "playback-clock-rate",
+        "given": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "from": "state",
+              "path": "clock"
+            },
+            "rate": {
+              "op": "path",
+              "from": "event",
+              "path": "rate"
+            },
+            "playing": {
+              "op": "path",
+              "from": "event",
+              "path": "playing"
+            }
+          }
+        },
+        "commit": "clock",
+        "answer": "clock",
+        "raises": "raises"
+      },
+      "next": {
+        "says": "next()",
+        "source": "playback-clock-next",
+        "given": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "from": "state",
+              "path": "clock"
+            },
+            "timeline": {
+              "op": "path",
+              "from": "state",
+              "path": "timeline"
+            }
+          }
+        },
+        "commit": "clock",
+        "answer": "clock",
+        "raises": "raises"
+      },
+      "seek": {
+        "says": "seek(position, reset)",
+        "source": "playback-clock-seek",
+        "given": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "from": "state",
+              "path": "clock"
+            },
+            "timeline": {
+              "op": "path",
+              "from": "state",
+              "path": "timeline"
+            },
+            "position": {
+              "op": "path",
+              "from": "event",
+              "path": "position"
+            }
+          }
+        },
+        "commit": "clock",
+        "answer": "clock",
+        "raises": "raises"
+      },
+      "gap": {
+        "says": "the gap getter",
+        "source": "playback-clock-gap",
+        "given": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "from": "state",
+              "path": "clock"
+            },
+            "timeline": {
+              "op": "path",
+              "from": "state",
+              "path": "timeline"
+            }
+          }
+        },
+        "commit": "clock",
+        "answer": "clock",
+        "raises": "raises"
+      },
+      "frame": {
+        "says": "the apply callback, once for each frame",
+        "out": true
+      },
+      "changed": {
+        "says": "the changed callback",
+        "out": true
+      },
+      "reset": {
+        "says": "seek's reset callback",
+        "out": true
+      },
+      "measured": {
+        "says": "what the gap getter answered",
+        "out": true
+      }
+    }
+  },
+  "original": {
+    "kind": "machine",
+    "call": "PlaybackClock",
+    "state": "clock",
+    "throws": {
+      "Invalid replay rate": "INVALID_RATE",
+      "Invalid replay position": "INVALID_POSITION"
+    }
+  },
+  "examples": [
+    {
+      "label": "A run replayed at the normal rate, then four times faster, to its end",
+      "actions": [
+        {
+          "method": "new",
+          "port": "load",
+          "with": {
+            "timeline": {
+              "run": "run",
+              "capability": "generate-executive-financial-report"
+            },
+            "frameMilliseconds": 100
+          }
+        },
+        {
+          "method": "resume",
+          "port": "resume",
+          "now": [
+            1000.5,
+            1000.75
+          ]
+        },
+        {
+          "do": "fire",
+          "now": [
+            1062.25
+          ]
+        },
+        {
+          "do": "fire",
+          "now": [
+            1180.5
+          ]
+        },
+        {
+          "method": "speed",
+          "args": [
+            4
+          ],
+          "port": "speed",
+          "with": {
+            "rate": 4
+          },
+          "now": [
+            1250.125,
+            1250.125,
+            1250.375
+          ]
+        },
+        {
+          "do": "fire",
+          "now": [
+            6500.625
+          ]
+        },
+        {
+          "method": "speed",
+          "args": [
+            0
+          ],
+          "port": "speed",
+          "with": {
+            "rate": 0
+          }
+        },
+        {
+          "method": "next",
+          "port": "next",
+          "now": [
+            6600.25
+          ]
+        },
+        {
+          "get": "gap",
+          "out": "measured",
+          "port": "gap"
+        },
+        {
+          "method": "seek",
+          "args": [
+            21300.5,
+            "@reset"
+          ],
+          "port": "seek",
+          "with": {
+            "position": 21300.5
+          }
+        },
+        {
+          "method": "seek",
+          "args": [
+            "end",
+            "@reset"
+          ],
+          "port": "seek",
+          "with": {
+            "position": "end"
+          }
+        },
+        {
+          "method": "resume",
+          "port": "resume",
+          "now": [
+            7000.5,
+            7000.5
+          ]
+        },
+        {
+          "do": "fire",
+          "now": [
+            19000.75
+          ]
+        },
+        {
+          "method": "resume",
+          "port": "resume",
+          "now": []
+        },
+        {
+          "method": "pause",
+          "port": "pause",
+          "now": []
+        },
+        {
+          "method": "next",
+          "port": "next",
+          "now": []
+        },
+        {
+          "get": "gap",
+          "out": "measured",
+          "port": "gap"
+        }
+      ]
+    },
+    {
+      "label": "Stepping through frames, seeking back and changing the rate while paused",
+      "actions": [
+        {
+          "method": "new",
+          "port": "load",
+          "with": {
+            "timeline": {
+              "run": "run",
+              "capability": "generate-executive-financial-report"
+            },
+            "frameMilliseconds": 100
+          }
+        },
+        {
+          "method": "next",
+          "port": "next",
+          "now": []
+        },
+        {
+          "method": "next",
+          "port": "next",
+          "now": []
+        },
+        {
+          "method": "next",
+          "port": "next",
+          "now": []
+        },
+        {
+          "get": "gap",
+          "out": "measured",
+          "port": "gap"
+        },
+        {
+          "method": "seek",
+          "args": [
+            21215,
+            "@reset"
+          ],
+          "port": "seek",
+          "with": {
+            "position": 21215
+          }
+        },
+        {
+          "method": "resume",
+          "port": "resume",
+          "now": [
+            500.25,
+            500.5
+          ]
+        },
+        {
+          "method": "pause",
+          "port": "pause",
+          "now": [
+            650.75
+          ]
+        },
+        {
+          "method": "speed",
+          "args": [
+            2
+          ],
+          "port": "speed",
+          "with": {
+            "rate": 2
+          },
+          "now": []
+        },
+        {
+          "method": "resume",
+          "port": "resume",
+          "now": [
+            700,
+            700.125
+          ]
+        },
+        {
+          "do": "fire",
+          "now": [
+            800.375
+          ]
+        },
+        {
+          "method": "seek",
+          "args": [
+            0,
+            "@reset"
+          ],
+          "port": "seek",
+          "with": {
+            "position": 0
+          }
+        },
+        {
+          "get": "gap",
+          "out": "measured",
+          "port": "gap"
+        }
+      ]
+    }
+  ],
+  "live": {
+    "example": 0,
+    "controls": [
+      {
+        "id": "play",
+        "glyph": "play",
+        "actions": [
+          {
+            "method": "resume",
+            "port": "resume"
+          }
+        ]
+      },
+      {
+        "id": "speed",
+        "glyph": "gauge",
+        "actions": [
+          {
+            "method": "speed",
+            "args": [
+              4
+            ],
+            "port": "speed",
+            "with": {
+              "rate": 4
+            }
+          }
+        ]
+      },
+      {
+        "id": "step",
+        "glyph": "step-fwd",
+        "actions": [
+          {
+            "method": "next",
+            "port": "next"
+          }
+        ]
+      },
+      {
+        "id": "seek",
+        "glyph": "history",
+        "actions": [
+          {
+            "method": "seek",
+            "args": [
+              21211,
+              "@reset"
+            ],
+            "port": "seek",
+            "with": {
+              "position": 21211
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "source": "playback-clock-load",
+      "label": "Nothing to load",
+      "from": "LOADED",
+      "set": {
+        "given.timeline": null
+      },
+      "expect": "NO_TIMELINE"
+    }
+  ]
+}

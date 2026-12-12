@@ -8,6 +8,7 @@ import sejRegistry from './sej/registry.json' with { type: 'json' };
 import sejArt from './sej/data/art.json' with { type: 'json' };
 import agentRegistry from './agent/registry.json' with { type: 'json' };
 import runAnalysisRegistry from './run-analysis/registry.json' with { type: 'json' };
+import kernelRegistry from './kernel/registry.json' with { type: 'json' };
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
@@ -40,6 +41,10 @@ const agentModules = ['page','data','app','syntax','source-syntax','profiles','p
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];
+// The frontend kernel's own files, exactly as its registry lists them, and its modules (it reaches the one SEJ engine's evaluator and the
+// coding agent's declared operators).
+const kernelFiles = ['registry.json', ...kernelRegistry.documents.map(d => d.file), ...kernelRegistry.contracts];
+const kernelModules = ['kernel','hosts','operators','parity'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
@@ -96,6 +101,10 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/run-analysis.css', ['run-analysis.css', 'text/css; charset=utf-8']],
   ...runAnalysisModules.map(name => ['/circuit/run-analysis/js/' + name + '.js', ['run-analysis/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...runAnalysisFiles.map(file => ['/circuit/run-analysis/' + file, ['run-analysis/' + file, 'application/json; charset=utf-8']]),
+  // The frontend kernel (kernel/): node-page, its hosts and operators, its own data and the parity bench.
+  ...kernelModules.map(name => ['/circuit/kernel/js/' + name + '.js', ['kernel/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...kernelFiles.map(file => ['/circuit/kernel/' + file, ['kernel/' + file, 'application/json; charset=utf-8']]),
+  ['/circuit/kernel/parity.html', ['kernel/parity.html', 'text/html; charset=utf-8']],
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
@@ -165,7 +174,7 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'sej', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'sej', 'kernel', 'estate', 'deck', 'decks', 'deck-slide',
   'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

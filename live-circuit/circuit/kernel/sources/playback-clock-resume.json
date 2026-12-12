@@ -1,0 +1,223 @@
+{
+  "id": "playback-clock-resume",
+  "intent": "Play from where the clock stands: the time it starts at read, then a tick. A finished clock stays as it is.",
+  "given": [
+    {
+      "name": "clock",
+      "type": "object"
+    },
+    {
+      "name": "timeline",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "ended",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "clock.done"
+        },
+        "then": true,
+        "else": false
+      }
+    },
+    {
+      "name": "start",
+      "provider": "clock",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "ended"
+        },
+        "then": false,
+        "else": true
+      },
+      "expression": {
+        "op": "literal",
+        "value": {
+          "read": "now"
+        }
+      }
+    },
+    {
+      "name": "began",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "ended"
+        },
+        "then": {
+          "op": "path",
+          "path": "clock"
+        },
+        "else": {
+          "op": "merge",
+          "values": [
+            {
+              "op": "path",
+              "path": "clock"
+            },
+            {
+              "op": "object",
+              "fields": {
+                "base": {
+                  "op": "path",
+                  "path": "clock.position"
+                },
+                "wallBase": {
+                  "op": "path",
+                  "path": "start.now"
+                },
+                "wallAccumulated": {
+                  "op": "path",
+                  "path": "clock.wallElapsed"
+                },
+                "paused": false
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "ticked",
+      "runs": "playback-clock-tick",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clock": {
+            "op": "path",
+            "path": "began"
+          },
+          "timeline": {
+            "op": "path",
+            "path": "timeline"
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "RESUMED",
+      "classification": "success",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "ended"
+        },
+        "then": false,
+        "else": true
+      }
+    },
+    {
+      "id": "ENDED",
+      "classification": "success",
+      "when": {
+        "op": "path",
+        "path": "ended"
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-resume",
+    "title": "Play the replay",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person replaying a run",
+      "want": "to play from where the clock stands",
+      "soThat": "the replay continues"
+    },
+    "purpose": "Play from where the clock stands: the time it starts at read, then a tick. A finished clock stays as it is.",
+    "input": {
+      "contract": "playback-clock-resume-request.v1",
+      "fields": [
+        {
+          "name": "clock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        },
+        {
+          "name": "timeline",
+          "type": "object",
+          "says": "The run's frames."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-resume-requested",
+      "responsibility": "The start time is read, the clock plays, and it ticks."
+    },
+    "outcomes": [
+      {
+        "id": "RESUMED",
+        "classification": "success",
+        "says": "The clock is playing."
+      },
+      {
+        "id": "ENDED",
+        "classification": "success",
+        "says": "The clock was at its end and stays there."
+      }
+    ],
+    "outcomeContract": "playback-clock-resume-result.v1",
+    "providers": [
+      {
+        "id": "clock",
+        "step": "start",
+        "kind": "platform",
+        "says": "The page's time at the start.",
+        "takes": []
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "resumed",
+        "title": "Play from the start",
+        "given": [
+          "a loaded clock"
+        ],
+        "when": [
+          "play is pressed"
+        ],
+        "then": [
+          "it ends RESUMED"
+        ],
+        "fixtures": [
+          "Play from the start"
+        ]
+      },
+      {
+        "id": "ended",
+        "title": "Play at the end",
+        "given": [
+          "a clock at its end"
+        ],
+        "when": [
+          "play is pressed"
+        ],
+        "then": [
+          "it ends ENDED"
+        ],
+        "fixtures": [
+          "Play at the end"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "resume-ok",
+        "sli": "The share of plays that end RESUMED or ENDED",
+        "slo": "100%",
+        "measures": "run",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

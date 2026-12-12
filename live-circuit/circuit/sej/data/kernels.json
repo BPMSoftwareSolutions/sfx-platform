@@ -1,6 +1,6 @@
 {
   "$schema": "contracts/kernels.schema.json",
-  "about": "The runtime kernels a fixture run is resolved through, and each provider's profile, the kernel that resolves it. A kernel is one per conformant language (Node, C# on .NET and Python): its word, its runtime, its language's mark (an asset id of the page's own art catalogue) and the language whose entry fields its profile asks for. A profile designates the kernel that runs a provider's code: the language, its entry, the code's digest, the host overlay that binds it, and the example it ran on with the answer the code returned. A provider's profile is the estate's, read from it; none is kept here yet, so every call of a fixture run is invoked through the run's kernel's generic capability invocation.",
+  "about": "The runtime kernels a fixture run is resolved through, and each provider's profile, the kernel that resolves it. A runtime kernel is one per conformant language (Node, C# on .NET and Python): its word, its runtime, its language's mark (an asset id of the page's own art catalogue) and the language whose entry fields its profile asks for. Beside them stands the frontend kernel, node-page (kernel/data/kernel.json): the Node law run in the page, part of the SFX platform and not the SDA kernel. Each of its host providers is profiled onto it by its entry in kernel/js/hosts.js and that module's digest. Any other provider's profile is the estate's, read from it; none is kept here yet, so every other call of a fixture run is invoked through the run's kernel's generic capability invocation.",
   "kernels": [
     {
       "id": "node",
@@ -28,7 +28,108 @@
       "art": "mark-python",
       "glyph": "braces",
       "tone": "blue"
+    },
+    {
+      "id": "node-page",
+      "word": "Node · page",
+      "language": "node",
+      "runtime": "Node kernel law, in the page",
+      "art": "mark-nodejs",
+      "glyph": "braces",
+      "tone": "green"
     }
   ],
-  "profiles": {}
+  "profiles": {
+    "embody": {
+      "kernel": "node-page",
+      "host": "embody",
+      "profile": "node-page/embody",
+      "entry": "kernel/js/hosts.js#embody",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "measure": {
+      "kernel": "node-page",
+      "host": "measure",
+      "profile": "node-page/measure",
+      "entry": "kernel/js/hosts.js#measure",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "clock": {
+      "kernel": "node-page",
+      "host": "clock",
+      "profile": "node-page/clock",
+      "entry": "kernel/js/hosts.js#clock",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "timer": {
+      "kernel": "node-page",
+      "host": "timer",
+      "profile": "node-page/timer",
+      "entry": "kernel/js/hosts.js#timer",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "chance": {
+      "kernel": "node-page",
+      "host": "chance",
+      "profile": "node-page/chance",
+      "entry": "kernel/js/hosts.js#chance",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "keep": {
+      "kernel": "node-page",
+      "host": "keep",
+      "profile": "node-page/keep",
+      "entry": "kernel/js/hosts.js#keep",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "address": {
+      "kernel": "node-page",
+      "host": "address",
+      "profile": "node-page/address",
+      "entry": "kernel/js/hosts.js#address",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "exchange": {
+      "kernel": "node-page",
+      "host": "exchange",
+      "profile": "node-page/exchange",
+      "entry": "kernel/js/hosts.js#exchange",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "stream": {
+      "kernel": "node-page",
+      "host": "stream",
+      "profile": "node-page/stream",
+      "entry": "kernel/js/hosts.js#stream",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "clipboard": {
+      "kernel": "node-page",
+      "host": "clipboard",
+      "profile": "node-page/clipboard",
+      "entry": "kernel/js/hosts.js#clipboard",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "download": {
+      "kernel": "node-page",
+      "host": "download",
+      "profile": "node-page/download",
+      "entry": "kernel/js/hosts.js#download",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "print": {
+      "kernel": "node-page",
+      "host": "print",
+      "profile": "node-page/print",
+      "entry": "kernel/js/hosts.js#print",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    },
+    "file": {
+      "kernel": "node-page",
+      "host": "file",
+      "profile": "node-page/file",
+      "entry": "kernel/js/hosts.js#file",
+      "digest": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08"
+    }
+  }
 }

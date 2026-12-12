@@ -1,0 +1,719 @@
+{
+  "id": "playback-clock-tick",
+  "intent": "A tick of a playing clock: the time read, the frames it has reached applied in order, the next tick set, and a change raised. A paused or finished clock ticks idle.",
+  "given": [
+    {
+      "name": "clock",
+      "type": "object"
+    },
+    {
+      "name": "timeline",
+      "type": "object"
+    }
+  ],
+  "steps": [
+    {
+      "name": "live",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "clock.paused"
+        },
+        "then": false,
+        "else": {
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "clock.done"
+          },
+          "then": false,
+          "else": true
+        }
+      }
+    },
+    {
+      "name": "read",
+      "provider": "clock",
+      "when": {
+        "op": "path",
+        "path": "live"
+      },
+      "expression": {
+        "op": "literal",
+        "value": {
+          "read": "now"
+        }
+      }
+    },
+    {
+      "name": "moved",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "live"
+        },
+        "then": {
+          "op": "let",
+          "bindings": {
+            "elapsed": {
+              "op": "fraction-subtract",
+              "left": {
+                "op": "path",
+                "path": "read.now"
+              },
+              "right": {
+                "op": "path",
+                "path": "clock.wallBase"
+              }
+            },
+            "wallElapsed": {
+              "op": "fraction-add",
+              "left": {
+                "op": "path",
+                "path": "clock.wallAccumulated"
+              },
+              "right": {
+                "op": "path",
+                "from": "elapsed",
+                "path": ""
+              }
+            },
+            "reached": {
+              "op": "fraction-add",
+              "left": {
+                "op": "path",
+                "path": "clock.base"
+              },
+              "right": {
+                "op": "fraction-multiply",
+                "left": {
+                  "op": "path",
+                  "from": "elapsed",
+                  "path": ""
+                },
+                "right": {
+                  "op": "path",
+                  "path": "clock.rate"
+                }
+              }
+            },
+            "upTo": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "path",
+                  "from": "reached",
+                  "path": ""
+                },
+                "right": {
+                  "op": "path",
+                  "path": "timeline.duration"
+                }
+              },
+              "then": {
+                "op": "path",
+                "path": "timeline.duration"
+              },
+              "else": {
+                "op": "path",
+                "from": "reached",
+                "path": ""
+              }
+            },
+            "edge": {
+              "op": "fraction-add",
+              "left": {
+                "op": "path",
+                "from": "upTo",
+                "path": ""
+              },
+              "right": 1e-7
+            },
+            "index": {
+              "op": "iterate",
+              "initial": {
+                "op": "path",
+                "path": "clock.index"
+              },
+              "as": "i",
+              "while": {
+                "op": "let",
+                "bindings": {
+                  "f": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "timeline.frames"
+                    },
+                    "from": {
+                      "op": "path",
+                      "from": "i",
+                      "path": ""
+                    },
+                    "to": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "from": "i",
+                        "path": ""
+                      },
+                      "right": 1
+                    }
+                  }
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "f",
+                    "path": ""
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "f",
+                        "path": "0.at"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "edge",
+                        "path": ""
+                      }
+                    },
+                    "then": false,
+                    "else": true
+                  },
+                  "else": false
+                }
+              },
+              "value": {
+                "op": "add",
+                "left": {
+                  "op": "path",
+                  "from": "i",
+                  "path": ""
+                },
+                "right": 1
+              }
+            },
+            "done": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "from": "index",
+                "path": ""
+              },
+              "right": {
+                "op": "length",
+                "value": {
+                  "op": "path",
+                  "path": "timeline.frames"
+                }
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "clock": {
+                "op": "merge",
+                "values": [
+                  {
+                    "op": "path",
+                    "path": "clock"
+                  },
+                  {
+                    "op": "object",
+                    "fields": {
+                      "wallElapsed": {
+                        "op": "path",
+                        "from": "wallElapsed",
+                        "path": ""
+                      },
+                      "position": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "done",
+                          "path": ""
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "timeline.duration"
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "upTo",
+                          "path": ""
+                        }
+                      },
+                      "index": {
+                        "op": "path",
+                        "from": "index",
+                        "path": ""
+                      },
+                      "done": {
+                        "op": "path",
+                        "from": "done",
+                        "path": ""
+                      }
+                    }
+                  }
+                ]
+              },
+              "frames": {
+                "op": "slice",
+                "value": {
+                  "op": "path",
+                  "path": "timeline.frames"
+                },
+                "from": {
+                  "op": "path",
+                  "path": "clock.index"
+                },
+                "to": {
+                  "op": "path",
+                  "from": "index",
+                  "path": ""
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "path": "clock"
+            },
+            "frames": {
+              "op": "literal",
+              "value": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cleared",
+      "provider": "timer",
+      "when": {
+        "op": "every",
+        "from": {
+          "op": "array",
+          "items": [
+            {
+              "op": "path",
+              "path": "live"
+            },
+            {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "clock.timer"
+                }
+              },
+              "right": "number"
+            }
+          ]
+        },
+        "as": "c",
+        "where": {
+          "op": "path",
+          "from": "c",
+          "path": ""
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "clear": {
+            "op": "path",
+            "path": "clock.timer"
+          }
+        }
+      }
+    },
+    {
+      "name": "armed",
+      "provider": "timer",
+      "when": {
+        "op": "every",
+        "from": {
+          "op": "array",
+          "items": [
+            {
+              "op": "path",
+              "path": "live"
+            },
+            {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "moved.clock.done"
+              },
+              "then": false,
+              "else": true
+            }
+          ]
+        },
+        "as": "c",
+        "where": {
+          "op": "path",
+          "from": "c",
+          "path": ""
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "set": {
+            "op": "object",
+            "fields": {
+              "port": "tick",
+              "after": {
+                "op": "let",
+                "bindings": {
+                  "c": {
+                    "op": "path",
+                    "path": "moved.clock"
+                  },
+                  "f": {
+                    "op": "slice",
+                    "value": {
+                      "op": "path",
+                      "path": "timeline.frames"
+                    },
+                    "from": {
+                      "op": "path",
+                      "from": "c",
+                      "path": "index"
+                    },
+                    "to": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "index"
+                      },
+                      "right": 1
+                    }
+                  },
+                  "next": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "f",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "f",
+                      "path": "0.at"
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "timeline.duration"
+                    }
+                  },
+                  "wait": {
+                    "op": "max",
+                    "left": 0,
+                    "right": {
+                      "op": "fraction-divide",
+                      "left": {
+                        "op": "fraction-subtract",
+                        "left": {
+                          "op": "path",
+                          "from": "next",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "position"
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "rate"
+                      }
+                    }
+                  }
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "path",
+                      "from": "wait",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "path",
+                      "from": "c",
+                      "path": "frameMilliseconds"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "from": "c",
+                    "path": "frameMilliseconds"
+                  },
+                  "else": {
+                    "op": "path",
+                    "from": "wait",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "live"
+        },
+        "then": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "merge",
+              "values": [
+                {
+                  "op": "path",
+                  "path": "moved.clock"
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "timer": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "path": "armed"
+                      },
+                      "then": {
+                        "op": "path",
+                        "path": "armed.id"
+                      },
+                      "else": null
+                    }
+                  }
+                }
+              ]
+            },
+            "raises": {
+              "op": "flat-map",
+              "as": "part",
+              "value": {
+                "op": "path",
+                "from": "part",
+                "path": ""
+              },
+              "from": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "moved.frames"
+                    },
+                    "as": "frame",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "port": "frame",
+                        "with": {
+                          "op": "path",
+                          "from": "frame",
+                          "path": ""
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "literal",
+                    "value": [
+                      {
+                        "port": "changed"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "else": {
+          "op": "object",
+          "fields": {
+            "clock": {
+              "op": "path",
+              "path": "clock"
+            },
+            "raises": {
+              "op": "literal",
+              "value": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "TICKED",
+      "classification": "success",
+      "when": {
+        "op": "path",
+        "path": "live"
+      }
+    },
+    {
+      "id": "IDLE",
+      "classification": "success",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "live"
+        },
+        "then": false,
+        "else": true
+      }
+    }
+  ],
+  "feature": {
+    "id": "playback-clock-tick",
+    "title": "Advance a playing clock",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a person watching a replay",
+      "want": "each frame applied when its moment comes, at the rate I chose",
+      "soThat": "the replay keeps the run's own timing"
+    },
+    "purpose": "A tick of a playing clock: the time read, the frames it has reached applied in order, the next tick set, and a change raised. A paused or finished clock ticks idle.",
+    "input": {
+      "contract": "playback-clock-tick-request.v1",
+      "fields": [
+        {
+          "name": "clock",
+          "type": "object",
+          "says": "The clock the kernel keeps."
+        },
+        {
+          "name": "timeline",
+          "type": "object",
+          "says": "The run's frames."
+        }
+      ]
+    },
+    "event": {
+      "id": "playback-clock-tick-requested",
+      "responsibility": "The time is read, the frames reached are applied in order, and the next tick is armed."
+    },
+    "outcomes": [
+      {
+        "id": "TICKED",
+        "classification": "success",
+        "says": "The clock moved and the frames it reached were handed out."
+      },
+      {
+        "id": "IDLE",
+        "classification": "success",
+        "says": "The clock was paused; nothing moved."
+      }
+    ],
+    "outcomeContract": "playback-clock-tick-result.v1",
+    "providers": [
+      {
+        "id": "clock",
+        "step": "read",
+        "kind": "platform",
+        "says": "The page's time now.",
+        "takes": []
+      },
+      {
+        "id": "timer",
+        "step": "cleared",
+        "kind": "platform",
+        "says": "Clear the tick armed before.",
+        "takes": [
+          "clear"
+        ]
+      },
+      {
+        "id": "timer",
+        "step": "armed",
+        "kind": "platform",
+        "says": "Arm the next tick.",
+        "takes": [
+          "set"
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "ticked",
+        "title": "A playing clock ticks",
+        "given": [
+          "a playing clock"
+        ],
+        "when": [
+          "its tick comes"
+        ],
+        "then": [
+          "it ends TICKED",
+          "the frames it reached are handed out in order"
+        ],
+        "fixtures": [
+          "A playing clock ticks"
+        ]
+      },
+      {
+        "id": "idle",
+        "title": "A paused clock ticks",
+        "given": [
+          "a paused clock"
+        ],
+        "when": [
+          "a tick comes"
+        ],
+        "then": [
+          "it ends IDLE"
+        ],
+        "fixtures": [
+          "A paused clock ticks"
+        ]
+      }
+    ],
+    "levels": [
+      {
+        "id": "tick-drift",
+        "sli": "How late a frame is handed out against its moment at the rate",
+        "slo": "95% within one frame period",
+        "measures": "step:moved",
+        "baseline": "Proposed: measured in the console once the kernel runs it."
+      }
+    ]
+  }
+}

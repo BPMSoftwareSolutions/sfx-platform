@@ -1,0 +1,1025 @@
+{
+  "$schema": "../contracts/inventory.schema.json",
+  "about": "The files sfx-platform's live circuit is made of, as the owner listed them on 2026-12-12 (a directory listing of C:\\lab\\repos\\sfx-platform\\live-circuit\\circuit and its folders): every name, size and time as listed. Nothing here reads sfx-platform (rule 8). A file's own text is read only from a copy attached the way a person attaches one (the coding agent keeps live-circuit at commit dca3fb7).",
+  "given": "2026-12-12",
+  "root": "live-circuit/circuit",
+  "total": {
+    "files": 181,
+    "bytes": 3539233
+  },
+  "folders": [
+    {
+      "id": "circuit",
+      "path": "",
+      "word": "The console",
+      "glyph": "canvas",
+      "total": {
+        "files": 59,
+        "bytes": 1013249
+      },
+      "files": [
+        [
+          "circuit-runtime.js",
+          28209,
+          "12/05/2026 01:19 AM"
+        ],
+        [
+          "console-blocks.js",
+          9848,
+          "12/11/2026 10:46 AM"
+        ],
+        [
+          "console-camera.js",
+          13335,
+          "12/06/2026 03:00 PM"
+        ],
+        [
+          "console-data.js",
+          2238,
+          "12/12/2026 10:58 AM"
+        ],
+        [
+          "console-documents.js",
+          29129,
+          "12/11/2026 08:56 PM"
+        ],
+        [
+          "console-layout.js",
+          168850,
+          "12/12/2026 11:03 AM"
+        ],
+        [
+          "console-projection.js",
+          1405,
+          "12/03/2026 06:35 AM"
+        ],
+        [
+          "console-scene.js",
+          11370,
+          "12/04/2026 07:07 PM"
+        ],
+        [
+          "console-view.js",
+          4968,
+          "12/06/2026 01:48 PM"
+        ],
+        [
+          "contract-check.js",
+          8038,
+          "12/06/2026 01:29 PM"
+        ],
+        [
+          "deck-trace.js",
+          22090,
+          "12/03/2026 10:55 AM"
+        ],
+        [
+          "dom.js",
+          499,
+          "12/03/2026 10:55 AM"
+        ],
+        [
+          "download.js",
+          7738,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "enrollment.js",
+          5536,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "estate-export.js",
+          34657,
+          "12/03/2026 11:59 PM"
+        ],
+        [
+          "execution-cursor.js",
+          5291,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "experience-align.js",
+          13707,
+          "12/12/2026 08:33 AM"
+        ],
+        [
+          "experience-chart.js",
+          39219,
+          "12/04/2026 12:58 PM"
+        ],
+        [
+          "experience-data.js",
+          8889,
+          "12/12/2026 09:05 AM"
+        ],
+        [
+          "experience-derive.js",
+          10681,
+          "12/12/2026 09:05 AM"
+        ],
+        [
+          "experience-dock.js",
+          20184,
+          "12/12/2026 08:36 AM"
+        ],
+        [
+          "experience-document.js",
+          7750,
+          "12/04/2026 12:07 PM"
+        ],
+        [
+          "experience-export.js",
+          34023,
+          "12/12/2026 08:33 AM"
+        ],
+        [
+          "experience-fill.js",
+          694,
+          "12/04/2026 01:56 PM"
+        ],
+        [
+          "experience-pdf.js",
+          6770,
+          "12/05/2026 08:55 AM"
+        ],
+        [
+          "experience-print.js",
+          7810,
+          "12/05/2026 08:55 AM"
+        ],
+        [
+          "experience-stage.js",
+          56775,
+          "12/12/2026 11:15 AM"
+        ],
+        [
+          "experience-timeline.js",
+          12232,
+          "12/04/2026 06:50 PM"
+        ],
+        [
+          "experience-values.js",
+          9501,
+          "12/04/2026 05:02 PM"
+        ],
+        [
+          "experience.js",
+          27632,
+          "12/12/2026 08:34 AM"
+        ],
+        [
+          "explorer-shell.js",
+          5875,
+          "12/07/2026 10:16 AM"
+        ],
+        [
+          "explorer.js",
+          24310,
+          "12/11/2026 12:50 PM"
+        ],
+        [
+          "footer.js",
+          814,
+          "12/03/2026 10:55 AM"
+        ],
+        [
+          "generated-page.js",
+          5016,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "home.js",
+          986,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "live-watch.js",
+          9852,
+          "12/11/2026 12:40 PM"
+        ],
+        [
+          "login.js",
+          1619,
+          "12/06/2026 02:03 PM"
+        ],
+        [
+          "maintenance.js",
+          61414,
+          "12/06/2026 01:48 PM"
+        ],
+        [
+          "navigation.js",
+          3289,
+          "12/03/2026 10:55 AM"
+        ],
+        [
+          "nested-execution.js",
+          8393,
+          "12/03/2026 10:55 AM"
+        ],
+        [
+          "objective-run.js",
+          13000,
+          "12/03/2026 06:20 PM"
+        ],
+        [
+          "observe-panel.js",
+          28325,
+          "12/09/2026 08:49 AM"
+        ],
+        [
+          "operator.js",
+          1736,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "page-runtime.js",
+          53717,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "page.js",
+          3473,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "place.js",
+          3440,
+          "12/06/2026 02:02 PM"
+        ],
+        [
+          "playback-clock.js",
+          3014,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "region-runtime.js",
+          19145,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "run-context.js",
+          4065,
+          "12/03/2026 05:44 PM"
+        ],
+        [
+          "run-surfaces.js",
+          10171,
+          "12/04/2026 07:22 PM"
+        ],
+        [
+          "session-guard.js",
+          1783,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "shell-data.js",
+          2604,
+          "12/11/2026 10:50 AM"
+        ],
+        [
+          "shell.js",
+          41490,
+          "12/11/2026 11:51 AM"
+        ],
+        [
+          "site.js",
+          3577,
+          "12/04/2026 03:00 PM"
+        ],
+        [
+          "traversal.js",
+          34422,
+          "12/03/2026 10:55 AM"
+        ],
+        [
+          "ui-components.js",
+          47948,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "view-runtime.js",
+          6101,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "website.js",
+          1706,
+          "11/07/2026 01:56 PM"
+        ],
+        [
+          "workspace-reads.js",
+          2896,
+          "12/05/2026 01:17 AM"
+        ]
+      ]
+    },
+    {
+      "id": "agent",
+      "path": "agent/js",
+      "word": "The coding agent",
+      "glyph": "sparkle",
+      "total": {
+        "files": 15,
+        "bytes": 279175
+      },
+      "files": [
+        [
+          "app.js",
+          79109,
+          "12/11/2026 08:38 PM"
+        ],
+        [
+          "data.js",
+          2669,
+          "12/08/2026 03:26 PM"
+        ],
+        [
+          "group.js",
+          14102,
+          "12/12/2026 11:19 AM"
+        ],
+        [
+          "inspection.js",
+          5643,
+          "12/11/2026 08:27 PM"
+        ],
+        [
+          "links.js",
+          873,
+          "12/10/2026 09:46 AM"
+        ],
+        [
+          "operators.js",
+          7470,
+          "12/11/2026 08:16 PM"
+        ],
+        [
+          "page.js",
+          36587,
+          "12/11/2026 08:31 PM"
+        ],
+        [
+          "parts.js",
+          3292,
+          "12/11/2026 10:44 AM"
+        ],
+        [
+          "profiles.js",
+          2227,
+          "12/10/2026 08:11 PM"
+        ],
+        [
+          "program.js",
+          54757,
+          "12/12/2026 11:19 AM"
+        ],
+        [
+          "repairs.js",
+          15918,
+          "12/11/2026 08:30 PM"
+        ],
+        [
+          "repo.js",
+          17666,
+          "12/11/2026 08:34 PM"
+        ],
+        [
+          "reuse.js",
+          21145,
+          "12/11/2026 08:13 PM"
+        ],
+        [
+          "source-syntax.js",
+          5269,
+          "12/10/2026 08:43 AM"
+        ],
+        [
+          "syntax.js",
+          12448,
+          "12/11/2026 08:37 PM"
+        ]
+      ]
+    },
+    {
+      "id": "api-catalogue",
+      "path": "api-catalogue/js",
+      "word": "API catalogue",
+      "glyph": "catalog",
+      "total": {
+        "files": 31,
+        "bytes": 732401
+      },
+      "files": [
+        [
+          "app.js",
+          20221,
+          "12/12/2026 11:21 AM"
+        ],
+        [
+          "areas.js",
+          45976,
+          "12/11/2026 07:13 PM"
+        ],
+        [
+          "art.js",
+          4432,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "bill.js",
+          13151,
+          "12/10/2026 06:49 AM"
+        ],
+        [
+          "canvas.js",
+          17778,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "catalogue-of.js",
+          4415,
+          "12/09/2026 04:45 AM"
+        ],
+        [
+          "consumer.js",
+          44653,
+          "12/11/2026 07:06 PM"
+        ],
+        [
+          "data.js",
+          7085,
+          "12/11/2026 07:35 PM"
+        ],
+        [
+          "declaration.js",
+          16821,
+          "12/10/2026 08:49 AM"
+        ],
+        [
+          "declare-draw.js",
+          25940,
+          "12/11/2026 07:35 PM"
+        ],
+        [
+          "declare.js",
+          17965,
+          "12/11/2026 07:17 PM"
+        ],
+        [
+          "dock.js",
+          14248,
+          "12/11/2026 08:01 PM"
+        ],
+        [
+          "engineering-of.js",
+          12122,
+          "12/11/2026 07:11 PM"
+        ],
+        [
+          "engineering-runs.js",
+          6773,
+          "12/11/2026 07:12 PM"
+        ],
+        [
+          "engineering.js",
+          26957,
+          "12/11/2026 07:06 PM"
+        ],
+        [
+          "estimate-draw.js",
+          42260,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "gcp-draw.js",
+          55703,
+          "12/11/2026 07:06 PM"
+        ],
+        [
+          "gcp.js",
+          22408,
+          "12/10/2026 06:49 AM"
+        ],
+        [
+          "host-of.js",
+          6989,
+          "12/07/2026 02:17 PM"
+        ],
+        [
+          "lens.js",
+          54264,
+          "12/11/2026 07:06 PM"
+        ],
+        [
+          "lifecycle-draw.js",
+          21992,
+          "12/12/2026 11:21 AM"
+        ],
+        [
+          "lifecycle-fold.js",
+          5480,
+          "12/12/2026 11:21 AM"
+        ],
+        [
+          "lifecycle.js",
+          40924,
+          "12/12/2026 11:21 AM"
+        ],
+        [
+          "model.js",
+          24462,
+          "12/11/2026 07:06 PM"
+        ],
+        [
+          "page.js",
+          89426,
+          "12/11/2026 08:17 PM"
+        ],
+        [
+          "publication.js",
+          16066,
+          "12/10/2026 10:08 AM"
+        ],
+        [
+          "run-circuit-of.js",
+          13169,
+          "12/07/2026 02:29 PM"
+        ],
+        [
+          "scene.js",
+          6444,
+          "12/11/2026 12:37 AM"
+        ],
+        [
+          "sej-view.js",
+          10546,
+          "12/11/2026 07:06 PM"
+        ],
+        [
+          "sha256.js",
+          2680,
+          "12/07/2026 08:51 AM"
+        ],
+        [
+          "vault.js",
+          41051,
+          "12/11/2026 08:16 PM"
+        ]
+      ]
+    },
+    {
+      "id": "assets",
+      "path": "assets",
+      "word": "Assets",
+      "glyph": "page",
+      "total": {
+        "files": 1,
+        "bytes": 13808
+      },
+      "files": [
+        [
+          "pdfcraft.js",
+          13808,
+          "12/05/2026 08:56 AM"
+        ]
+      ]
+    },
+    {
+      "id": "run-analysis",
+      "path": "run-analysis/js",
+      "word": "Run analysis",
+      "glyph": "inspect",
+      "total": {
+        "files": 10,
+        "bytes": 161722
+      },
+      "files": [
+        [
+          "app.js",
+          43065,
+          "12/12/2026 09:56 AM"
+        ],
+        [
+          "claims.js",
+          32206,
+          "12/12/2026 09:55 AM"
+        ],
+        [
+          "data.js",
+          3886,
+          "12/12/2026 08:46 AM"
+        ],
+        [
+          "dock.js",
+          14620,
+          "12/12/2026 09:04 AM"
+        ],
+        [
+          "inspect.js",
+          14789,
+          "12/12/2026 11:20 AM"
+        ],
+        [
+          "page.js",
+          29786,
+          "12/12/2026 09:37 AM"
+        ],
+        [
+          "runs.js",
+          6775,
+          "12/10/2026 09:00 AM"
+        ],
+        [
+          "time.js",
+          5164,
+          "12/10/2026 07:19 AM"
+        ],
+        [
+          "ui.js",
+          6582,
+          "12/11/2026 10:44 AM"
+        ],
+        [
+          "when.js",
+          4849,
+          "12/10/2026 08:58 AM"
+        ]
+      ]
+    },
+    {
+      "id": "run-analysis-views",
+      "path": "run-analysis/js/views",
+      "word": "Run analysis views",
+      "glyph": "panel-right",
+      "total": {
+        "files": 10,
+        "bytes": 197980
+      },
+      "files": [
+        [
+          "absence.js",
+          2018,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "analyze.js",
+          20559,
+          "12/12/2026 09:14 AM"
+        ],
+        [
+          "claim.js",
+          21188,
+          "12/12/2026 09:57 AM"
+        ],
+        [
+          "compare.js",
+          13130,
+          "12/12/2026 09:11 AM"
+        ],
+        [
+          "explorer.js",
+          33662,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "frame.js",
+          12762,
+          "12/12/2026 09:56 AM"
+        ],
+        [
+          "inspector.js",
+          7742,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "newrun.js",
+          33897,
+          "12/12/2026 11:20 AM"
+        ],
+        [
+          "run.js",
+          46551,
+          "12/12/2026 11:20 AM"
+        ],
+        [
+          "tree.js",
+          6471,
+          "12/11/2026 10:43 AM"
+        ]
+      ]
+    },
+    {
+      "id": "sej",
+      "path": "sej/js",
+      "word": "The SEJ engine",
+      "glyph": "braces",
+      "total": {
+        "files": 14,
+        "bytes": 204044
+      },
+      "files": [
+        [
+          "data.js",
+          765,
+          "12/11/2026 12:24 AM"
+        ],
+        [
+          "declaration.js",
+          6854,
+          "12/11/2026 09:17 PM"
+        ],
+        [
+          "dock.js",
+          34870,
+          "12/11/2026 09:11 PM"
+        ],
+        [
+          "draw.js",
+          422,
+          "12/11/2026 10:34 AM"
+        ],
+        [
+          "feature.js",
+          32653,
+          "12/11/2026 10:33 AM"
+        ],
+        [
+          "from-sej.js",
+          37812,
+          "12/11/2026 08:50 PM"
+        ],
+        [
+          "kernels.js",
+          4591,
+          "12/12/2026 10:58 AM"
+        ],
+        [
+          "model.js",
+          2569,
+          "12/11/2026 06:35 PM"
+        ],
+        [
+          "operators.js",
+          1443,
+          "12/11/2026 10:33 AM"
+        ],
+        [
+          "repair.js",
+          10895,
+          "12/11/2026 10:33 AM"
+        ],
+        [
+          "schema.js",
+          7006,
+          "12/11/2026 10:34 AM"
+        ],
+        [
+          "sej-strip.js",
+          39451,
+          "12/11/2026 06:35 PM"
+        ],
+        [
+          "sej.js",
+          19476,
+          "12/11/2026 10:33 AM"
+        ],
+        [
+          "splitter.js",
+          5237,
+          "12/11/2026 10:33 AM"
+        ]
+      ]
+    },
+    {
+      "id": "sql",
+      "path": "sql",
+      "word": "SQL",
+      "glyph": "database",
+      "total": {
+        "files": 4,
+        "bytes": 116435
+      },
+      "files": [
+        [
+          "sql-draw.js",
+          41338,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "sql-grid.js",
+          6864,
+          "12/10/2026 06:46 AM"
+        ],
+        [
+          "sql-text.js",
+          9348,
+          "12/10/2026 06:46 AM"
+        ],
+        [
+          "sql.js",
+          58885,
+          "12/11/2026 10:43 AM"
+        ]
+      ]
+    },
+    {
+      "id": "workbench",
+      "path": "workbench/js",
+      "word": "Maintenance workbench",
+      "glyph": "layers",
+      "total": {
+        "files": 37,
+        "bytes": 820419
+      },
+      "files": [
+        [
+          "app.js",
+          75665,
+          "12/12/2026 12:32 PM"
+        ],
+        [
+          "camera.js",
+          4227,
+          "12/07/2026 08:51 AM"
+        ],
+        [
+          "circuit-of.js",
+          7731,
+          "12/11/2026 08:56 PM"
+        ],
+        [
+          "components.js",
+          2789,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "data.js",
+          2941,
+          "12/10/2026 08:14 PM"
+        ],
+        [
+          "declaration.js",
+          12043,
+          "12/12/2026 12:27 PM"
+        ],
+        [
+          "draw.js",
+          14752,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "estate.js",
+          8682,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "evidence-of.js",
+          5463,
+          "12/07/2026 02:21 PM"
+        ],
+        [
+          "experience.js",
+          58731,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "graph-of.js",
+          9858,
+          "12/12/2026 10:01 AM"
+        ],
+        [
+          "layout.js",
+          16997,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "lens.js",
+          111026,
+          "12/12/2026 12:32 PM"
+        ],
+        [
+          "lights.js",
+          5436,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "mcp-of.js",
+          4211,
+          "12/07/2026 02:17 PM"
+        ],
+        [
+          "mcp.js",
+          58970,
+          "12/12/2026 12:25 PM"
+        ],
+        [
+          "model.js",
+          31150,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "models-of.js",
+          4925,
+          "12/07/2026 02:20 PM"
+        ],
+        [
+          "morph.js",
+          5107,
+          "12/11/2026 08:16 PM"
+        ],
+        [
+          "needs.js",
+          6015,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "ontology.js",
+          44182,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "page.js",
+          52215,
+          "12/12/2026 09:33 AM"
+        ],
+        [
+          "panels.js",
+          17235,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "providers.js",
+          77083,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "raw.js",
+          15580,
+          "12/12/2026 12:25 PM"
+        ],
+        [
+          "reads.js",
+          8806,
+          "12/11/2026 09:06 PM"
+        ],
+        [
+          "repairs.js",
+          28381,
+          "12/12/2026 12:32 PM"
+        ],
+        [
+          "review-of.js",
+          27312,
+          "12/07/2026 09:10 AM"
+        ],
+        [
+          "run-circuits.js",
+          17119,
+          "12/10/2026 08:06 PM"
+        ],
+        [
+          "run-of.js",
+          4495,
+          "12/09/2026 08:26 AM"
+        ],
+        [
+          "runs.js",
+          9583,
+          "12/11/2026 12:00 PM"
+        ],
+        [
+          "scene.js",
+          3622,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "sejed.js",
+          25232,
+          "12/12/2026 12:34 PM"
+        ],
+        [
+          "source.js",
+          15512,
+          "12/12/2026 12:19 PM"
+        ],
+        [
+          "strip.js",
+          10797,
+          "12/12/2026 12:34 PM"
+        ],
+        [
+          "submission.js",
+          9826,
+          "12/11/2026 10:43 AM"
+        ],
+        [
+          "sweep-of.js",
+          6720,
+          "12/12/2026 10:02 AM"
+        ]
+      ]
+    }
+  ]
+}
