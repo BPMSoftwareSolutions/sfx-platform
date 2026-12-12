@@ -1460,7 +1460,9 @@ and the Lifecycle's is `docs/maintenance/design/lifecycle.json.gz`.
   - **A sibling design's screen is never framed.** A beat from another design opens a panel linking to that design's place in the shell
     (`sources.json` `places`). Nothing reads sfx-website.
   - **A readiness state's click selects it**, and its receipt opens from its lens tile, as every chip selects before it opens.
-  - **Dialogs sit beside the view**, in a sticky column, not over it, so the view and the dialog both stay resizable panels.
+  - **The dialog is the design's**, centred over the view and dragged from its right edge (2026-12-12; it sat beside the view before).
+    A sibling design's panel sits beside the view, in a sticky column. The design's `lifecycle.css` stands in `api-catalogue.css` rule for
+    rule, translated by `tools/coverage/style-translations.mjs`.
   - **The view contract is adapted.** A blueprint is where the page keeps the circuit (`data/lifecycle/circuits/`). A status, `served`, and
     the detail, part and trial dialogs are drawn from the page's state, not carried in the view.
   - **The run and scene contracts make `$schema` optional.** A run is what the run output read answers, not a kept document, and the

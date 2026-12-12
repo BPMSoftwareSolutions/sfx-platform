@@ -714,25 +714,98 @@ body.is-expanded .stage.has-below > .below { display: none; }
 .vt-exchange ol { margin: 0; }
 
 /* ------------------------------------------------------------------ the Lifecycle (?view=lifecycle: js/lifecycle.js, js/lifecycle-draw.js)
-   The capability foundation design's styles/lifecycle.css at sfx-website 5bc7d284, on the page's surface: one scroll, its circuit, the strip of
-   what the step did, readiness, the lens and its rows; the dialog open and a beat that happened elsewhere beside it. Every panel is the
-   person's to size, hide and bring back (data/look.json panels lc-*), each sized by its variable. The dock is the shell's; nothing here draws one. */
-.stage.v-lifecycle.has-below { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: start; overflow: auto; padding: 0 20px 36px; scrollbar-gutter: stable; position: relative; }
-.stage.v-lifecycle > .canvas { grid-column: 1; grid-row: 1; overflow: visible; cursor: default; touch-action: auto; background: none; min-height: 0; }
-.stage.v-lifecycle > .below { grid-column: 1; grid-row: 2; height: auto; max-height: none; overflow: visible; display: block; }
-.stage.v-lifecycle > :is(.lc-dialog, .lc-frame) { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: 0; margin: 10px 0 0 14px; }
+   The capability foundation design's styles/lifecycle.css at sfx-website 5172b181 (as at 5bc7d284), rule for rule in its order and value for
+   value, translated to the page (tools/coverage/style-translations.mjs): the design's overlay #lc is the view's stage, its one scroll is the
+   stage itself, its lens (aside) is .lc-lens, its dialog #lc-dialog is the view's .lc-dialog, its tip #lc-tip the page's popup, and its parts
+   carry the page's lc- prefix. Not carried (tools/coverage/styles.mjs): the overlay's placement over the window, its own bar (the trail is the
+   page's crumbs, Agent the shell's dock), the frame of a sibling design (the view links to its place in the shell instead) and the scene
+   player. Every panel is the person's to size, hide and bring back (data/look.json panels lc-*), each sized by its variable. */
+.wb-surface:has([data-t="view:lifecycle"]) .viewbar { overflow-x: auto; }
+.stage.v-lifecycle:not([hidden]) { background: var(--bg); }
 .stage.v-lifecycle button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line2); background: var(--panel2); border-radius: 8px; padding: 7px 11px; cursor: pointer; color: var(--ink); font-size: 13px; text-align: left; min-height: 34px; }
-.stage.v-lifecycle button:is(:hover, :focus-visible, .selected, .on) { background: var(--raise); border-color: var(--cyan); }
+.stage.v-lifecycle button:is(:hover, :focus-visible, .selected) { background: var(--raise); border-color: var(--cyan); }
 .stage.v-lifecycle button.primary { background: var(--accent); color: white; border-color: transparent; }
-.stage.v-lifecycle button:disabled { cursor: not-allowed; opacity: 0.55; background: var(--panel2); border-color: var(--line2); color: var(--ink2); }
-.stage.v-lifecycle button.icon-only { padding: 6px 8px; }
-.stage.v-lifecycle :is(.lc-head, .lc-lens > header, .lc-dialog > header, .lc-frame > header) { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 0; }
-.stage.v-lifecycle :is(.lc-head em, .lc-lens strong, .lc-dialog > header strong, .lc-frame > header strong) { margin-right: auto; }
+.stage.v-lifecycle.has-below { overflow: auto; flex: 1; padding: 0 20px 36px; scrollbar-gutter: stable; }
+.stage.v-lifecycle header, .stage.v-lifecycle .lc-dialog header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 0; }
+.stage.v-lifecycle header em, .stage.v-lifecycle .lc-lens strong, .stage.v-lifecycle .lc-dialog header strong { margin-right: auto; }
 .stage.v-lifecycle em { font: 600 11px monospace; color: var(--gold); letter-spacing: 0.05em; }
-.stage.v-lifecycle small { display: block; color: var(--ink2); font-size: 12px; }
-.stage.v-lifecycle .lc-drawing { position: relative; overflow: auto; max-height: var(--lc-canvas); border: 1px solid var(--line2); border-radius: 12px; background: radial-gradient(var(--line) 0.75px, transparent 1px) 0 0/16px 16px, var(--bg2); scrollbar-width: thin; }
+.stage.v-lifecycle small, .stage.v-lifecycle .lc-dialog small { display: block; color: var(--ink2); font-size: 12px; }
+.stage.v-lifecycle button.icon-only { padding: 6px 8px; }
+.stage.v-lifecycle .lc-drawing { position: relative; overflow: auto; max-height: var(--lc-canvas); border: 1px solid var(--line2); border-radius: 12px; background: radial-gradient(var(--line) 0.75px, transparent 1px) 0 0/16px 16px, var(--bg2); }
+.stage.v-lifecycle .lc-drawing.is-expanded { max-height: max(var(--lc-canvas), 80vh); }
 .stage.v-lifecycle .bp { display: block; height: auto; max-width: none; }
-.stage.v-lifecycle .lc-drawing > .bp { min-width: 760px; width: var(--lc-zoom, 100%); margin: auto; }
+.stage.v-lifecycle .lc-drawing > .bp { min-width: 760px; margin: auto; }
+.stage.v-lifecycle h3 { display: flex; align-items: center; gap: 7px; color: var(--ink2); font-size: 12px; font-weight: 600; letter-spacing: 0.05em; margin: 13px 0 6px; }
+.stage.v-lifecycle h3 .ic { color: var(--blue); width: 16px; }
+.stage.v-lifecycle .lc-guides, .stage.v-lifecycle .lc-tiles, .stage.v-lifecycle .shelf { display: flex; gap: 7px; overflow: auto; padding: 2px 0 5px; }
+.stage.v-lifecycle .lc-guide { flex: 1 0 auto; justify-content: flex-start; border-radius: 7px; }
+.stage.v-lifecycle .lc-guide .ic, .stage.v-lifecycle .lc-provider .ic { color: var(--tone, var(--ink3)); }
+.stage.v-lifecycle .off { color: var(--ink2); }
+.stage.v-lifecycle .current { --tone: var(--cyan); border-color: var(--cyan); }
+.stage.v-lifecycle :is(.done, .prior) { --tone: var(--green); border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--panel)); }
+.stage.v-lifecycle .held { --tone: var(--amber); border-color: var(--amber); }
+.stage.v-lifecycle [data-row='circuit'] .lc-guide { font-size: 12px; padding: 5px 7px; }
+.stage.v-lifecycle [data-row='circuit'] h3 { display: none; }
+.stage.v-lifecycle [data-row='circuit'] { margin-top: 6px; }
+.stage.v-lifecycle .lc-lens { position: relative; max-height: var(--lc-lens); overflow: auto; margin-top: 10px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); padding: 4px 15px 9px; }
+.stage.v-lifecycle .lc-lens header > .ic { color: var(--cyan); }
+.stage.v-lifecycle .lc-lens p { margin: 0 0 5px; color: var(--ink2); }
+.stage.v-lifecycle .lc-tiles .lc-guide { flex: 1 0 145px; min-width: 0; overflow: hidden; padding: 10px; }
+.stage.v-lifecycle .lc-tiles .ic { width: 25px; height: 25px; color: var(--tone, var(--blue)); }
+.stage.v-lifecycle .lc-tiles span, .stage.v-lifecycle .lc-tiles small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage.v-lifecycle .lc-provider, .stage.v-lifecycle .lc-branch { display: grid; grid-template-columns: auto 1fr; flex: 0 0 238px; align-content: start; }
+.stage.v-lifecycle .lc-provider > b { overflow-wrap: anywhere; }
+.stage.v-lifecycle .lc-provider :is(.bp, small, .lc-need), .stage.v-lifecycle .lc-branch > * { grid-column: 1/-1; }
+.stage.v-lifecycle .lc-provider .bp { width: 100%; height: 80px; }
+.stage.v-lifecycle .lc-need { display: flex; gap: 10px; align-items: center; height: 80px; justify-content: center; color: var(--ink2); }
+.stage.v-lifecycle .lc-tree { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 15px; }
+.stage.v-lifecycle .lc-tree > div { width: min(290px, 100%); }
+.stage.v-lifecycle .lc-branch { width: 100%; }
+.stage.v-lifecycle .lc-branch .bp { height: 105px; width: 100%; }
+.stage.v-lifecycle .lc-dialog input { background: var(--panel2); color: var(--ink); border: 1px solid var(--line2); padding: 7px; border-radius: 6px; }
+.stage.v-lifecycle .lc-dialog { position: fixed; inset: 0; margin: auto; z-index: 70; height: fit-content; width: min(var(--lc-dialog), 95vw); max-height: calc(86vh - var(--player-h, 0px)); overflow: auto; background: var(--panel); color: var(--ink); border: 1px solid var(--line2); border-radius: 14px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.stage.v-lifecycle .lc-dialog::backdrop { background: #020713ab; }
+.stage.v-lifecycle .lc-dialog button { margin: 4px; }
+.stage.v-lifecycle .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line2); border-left: 3px solid var(--cyan); border-radius: 10px; background: var(--panel); }
+.stage.v-lifecycle .strip > h3, .stage.v-lifecycle .strip > button { grid-column: 1 / -1; }
+.stage.v-lifecycle .strip > div { min-width: 0; }
+.stage.v-lifecycle .strip :is(.ca-code, pre) { max-height: 132px; overflow: auto; }
+.stage.v-lifecycle .strip > div > p { max-height: 3.2em; overflow: auto; margin: 4px 0 0; font-size: 12px; }
+.stage.v-lifecycle .strip h3 { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; }
+.stage.v-lifecycle .strip .sej-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.stage.v-lifecycle .lc-dialog .sej-x { display: grid; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.stage.v-lifecycle .lc-dialog .sej-x h3 { margin: 0; font-size: 14px; }
+.stage.v-lifecycle .lc-dialog .sej-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.stage.v-lifecycle .lc-dialog .sej-try p { margin: 6px 0 0; }
+.stage.v-lifecycle .lc-dialog .lc-fact { display: flex; gap: 12px; padding: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.stage.v-lifecycle .lc-dialog .lc-fact .ic { color: var(--cyan); }
+.stage.v-lifecycle .lc-dialog:has(textarea) { width: min(var(--lc-editor), 95vw); }
+.stage.v-lifecycle .lc-dialog .ca-edit { position: relative; display: grid; overflow: auto; max-height: var(--lc-source); background: var(--bg); border: 1px solid var(--line2); }
+.stage.v-lifecycle .lc-dialog :is(.ca-edit-paint, .ca-edit-ta) { grid-area: 1/1; font: 14px/1.55 Consolas, monospace; white-space: pre; padding: 12px; margin: 0; border: none; tab-size: 2; min-width: 100%; width: max-content; }
+.stage.v-lifecycle .lc-dialog .ca-edit-paint code { font: inherit; }
+.stage.v-lifecycle .lc-dialog .ca-edit-ta { width: 100%; height: 100%; color: transparent; caret-color: var(--ink); background: transparent; resize: none; overflow: hidden; }
+@media (max-width: 700px) {
+  .stage.v-lifecycle.has-below { padding: 0 10px 25px; }
+  .stage.v-lifecycle .lc-drawing > .bp { min-width: 690px; }
+  .stage.v-lifecycle .lc-guides:not([data-row='circuit'] .lc-guides) { flex-wrap: wrap; }
+  .stage.v-lifecycle .lc-guide { padding: 5px 8px; }
+  .stage.v-lifecycle .lc-lens { padding: 5px 9px; }
+  .stage.v-lifecycle .lc-tiles .lc-guide { flex-basis: 155px; }
+}
+.wb-surface:has(.stage.v-lifecycle) > .pop-float { position: fixed; z-index: 35; pointer-events: none; white-space: pre-line; overflow-wrap: anywhere; max-width: min(350px, 94vw); padding: 11px; border: 1px solid var(--line2); border-radius: 8px; background: var(--raise); box-shadow: var(--shadow); color: var(--ink); }
+.stage.v-lifecycle [data-row='states'] .off.selected { border-color: var(--line2); outline: 1px dashed var(--ink3); outline-offset: -4px; color: var(--ink2); }
+@media (max-width: 700px) {
+  .stage.v-lifecycle .lc-head button span { display: none; }
+  .stage.v-lifecycle .lc-head { gap: 4px; }
+  .stage.v-lifecycle .lc-head b { width: 100%; }
+  .stage.v-lifecycle .lc-head button { padding: 6px; }
+  .stage.v-lifecycle .lc-head em { font-size: 10px; }
+  .stage.v-lifecycle .lc-drawing.is-expanded > .bp { min-width: 1700px; }
+}
+.stage.v-lifecycle .lc-drawing > .bp { max-width: none; }
+.stage.v-lifecycle .lc-drawing { scrollbar-width: thin; }
+.stage.v-lifecycle .lc-tree .lc-branch { border-color: var(--violet); }
+.stage.v-lifecycle .lc-drawing:is(.is-folded, .is-invocations) { max-height: var(--lc-canvas); }
 .stage.v-lifecycle .lc-drawing.is-folded > .bp { min-width: 0; }
 .stage.v-lifecycle .is-folded .legend, .stage.v-lifecycle .is-folded .k-operation .muted { display: none; }
 .stage.v-lifecycle .is-folded .k-operation .name { font-size: 15px; font-weight: 650; }
@@ -740,94 +813,82 @@ body.is-expanded .stage.has-below > .below { display: none; }
 .stage.v-lifecycle .is-folded .k-slot .name { font-size: 11px; }
 .stage.v-lifecycle .is-folded .w-flow { stroke: var(--blue); stroke-width: 1.6px; }
 .stage.v-lifecycle .is-folded .k-operation:focus .box { stroke: var(--cyan); stroke-width: 3; }
-.stage.v-lifecycle h3 { display: flex; align-items: center; gap: 7px; color: var(--ink2); font-size: 12px; font-weight: 600; letter-spacing: 0.05em; margin: 13px 0 6px; }
-.stage.v-lifecycle h3 .ic { color: var(--blue); width: 16px; }
-.stage.v-lifecycle :is(.lc-guides, .lc-tiles) { display: flex; flex-wrap: wrap; gap: 7px; padding: 2px 0 5px; }
-.stage.v-lifecycle .lc-guide { flex: 1 0 auto; justify-content: flex-start; border-radius: 7px; }
-.stage.v-lifecycle :is(.lc-guide, .lc-provider) .ic { color: var(--tone, var(--ink3)); }
-.stage.v-lifecycle .off { color: var(--ink2); }
-.stage.v-lifecycle .current { --tone: var(--cyan); border-color: var(--cyan); }
-.stage.v-lifecycle .done { --tone: var(--green); border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--panel)); }
-.stage.v-lifecycle .prior { --tone: var(--violet); border-color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, var(--panel)); }
-.stage.v-lifecycle .prior small { display: flex; align-items: center; gap: 3px; margin-left: auto; color: var(--violet); }
-.stage.v-lifecycle .prior small .ic { width: 14px; }
-.stage.v-lifecycle .held { --tone: var(--amber); border-color: var(--amber); }
-.stage.v-lifecycle [data-row='states'] .off.selected { border-color: var(--line2); outline: 1px dashed var(--ink3); outline-offset: -4px; color: var(--ink2); }
-.stage.v-lifecycle .tone-green { --tone: var(--green); } .stage.v-lifecycle .tone-blue { --tone: var(--blue); } .stage.v-lifecycle .tone-amber { --tone: var(--amber); } .stage.v-lifecycle .tone-violet { --tone: var(--violet); } .stage.v-lifecycle .tone-cyan { --tone: var(--cyan); }
-.stage.v-lifecycle .lc-lens { position: relative; max-height: var(--lc-lens); overflow: auto; margin-top: 10px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); padding: 4px 15px 9px; }
-.stage.v-lifecycle .lc-lens > header > .ic { color: var(--cyan); }
-.stage.v-lifecycle .lc-lens p { margin: 0 0 5px; color: var(--ink2); }
-.stage.v-lifecycle :is(.lc-tiles .lc-guide, [data-row='components'] .lc-guide) { flex: 0 1 116px; justify-content: center; flex-direction: column; min-height: 74px; text-align: center; min-width: 0; overflow: hidden; padding: 10px; }
-.stage.v-lifecycle .lc-tiles .lc-guide span { white-space: normal; overflow: visible; text-overflow: clip; }
-.stage.v-lifecycle :is(.lc-tiles .ic, [data-row='components'] .ic) { width: 32px; height: 32px; color: var(--tone, var(--blue)); }
-.stage.v-lifecycle :is(.lc-provider, .lc-branch) { display: grid; grid-template-columns: auto 1fr; align-content: start; }
-.stage.v-lifecycle .lc-provider { min-width: 0; align-content: space-between; }
-.stage.v-lifecycle .lc-provider > b { overflow-wrap: anywhere; }
-.stage.v-lifecycle .lc-provider :is(.bp, small, .lc-need) { grid-column: 1 / -1; }
-.stage.v-lifecycle .lc-provider .bp { width: 100%; height: 80px; }
-.stage.v-lifecycle .lc-need { display: flex; gap: 10px; align-items: center; height: 80px; justify-content: center; color: var(--ink2); }
-.stage.v-lifecycle .lc-lane { border: 1px solid var(--line2); border-radius: 10px; margin: 10px 0; background: var(--panel); padding: 12px; }
-.stage.v-lifecycle .lc-lane h4 { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; color: var(--ink); }
-.stage.v-lifecycle .lc-lane h4 .ic { color: var(--cyan); }
-.stage.v-lifecycle .lc-providers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(225px, 100%), 1fr)); gap: 10px; }
-.stage.v-lifecycle .lc-related { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
-.stage.v-lifecycle .lc-related .lc-context { border-style: dashed; background: transparent; }
-.stage.v-lifecycle :is(.lc-boundary, .lc-boundary > div, .lc-observation) { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.stage.v-lifecycle .lc-boundary, .stage.v-lifecycle .lc-boundary > div, .stage.v-lifecycle .lc-observation { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .stage.v-lifecycle .lc-boundary > div { margin-left: auto; }
 .stage.v-lifecycle .lc-boundary .reached { font-weight: 800; font-size: 16px; letter-spacing: 0.04em; color: var(--tone); }
 .stage.v-lifecycle .lc-boundary .held { background: color-mix(in srgb, var(--amber) 13%, var(--panel)); }
 .stage.v-lifecycle .lc-observation { padding: 9px 12px; margin: 7px 0; background: var(--panel); border-left: 3px solid var(--cyan); border-radius: 5px; }
 .stage.v-lifecycle .lc-observation span { flex: 1 1 200px; overflow-wrap: anywhere; }
 .stage.v-lifecycle .lc-observation > .ic { color: var(--cyan); }
-.stage.v-lifecycle .lc-none { display: flex; align-items: center; gap: 8px; padding: 14px; color: var(--ink2); }
+.stage.v-lifecycle .lc-guides, .stage.v-lifecycle .lc-tiles { flex-wrap: wrap; overflow: visible; }
+.stage.v-lifecycle .prior { --tone: var(--violet); border-color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, var(--panel)); }
+.stage.v-lifecycle .prior small { display: flex; align-items: center; gap: 3px; margin-left: auto; color: var(--violet); }
+.stage.v-lifecycle .prior small .ic { width: 14px; }
+.stage.v-lifecycle .lc-tiles .lc-guide, .stage.v-lifecycle [data-row='components'] .lc-guide { flex: 0 1 116px; justify-content: center; flex-direction: column; min-height: 74px; text-align: center; }
+.stage.v-lifecycle .lc-tiles .lc-guide span { white-space: normal; overflow: visible; text-overflow: clip; }
+.stage.v-lifecycle .lc-tiles .ic, .stage.v-lifecycle [data-row='components'] .ic { width: 32px; height: 32px; color: var(--tone, var(--blue)); }
+.stage.v-lifecycle .lc-lane { border: 1px solid var(--line2); border-radius: 10px; margin: 10px 0; background: var(--panel); padding: 12px; }
+.stage.v-lifecycle .lc-lane h4 { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; color: var(--ink); }
+.stage.v-lifecycle .lc-lane h4 .ic { color: var(--cyan); }
+.stage.v-lifecycle .lc-providers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(225px, 100%), 1fr)); gap: 10px; }
+.stage.v-lifecycle .lc-provider { min-width: 0; align-content: space-between; }
+.stage.v-lifecycle .lc-related { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.stage.v-lifecycle .lc-related .lc-context { border-style: dashed; background: transparent; }
 .stage.v-lifecycle .lc-tree { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
 .stage.v-lifecycle .lc-tree > div { margin-left: calc(var(--depth) * min(6vw, 65px)); width: auto; min-width: 0; }
-.stage.v-lifecycle .lc-tree .lc-branch { width: 100%; display: grid; grid-template-columns: minmax(100px, 22%) minmax(0, 1fr); align-items: center; gap: 16px; justify-content: start; border-color: var(--violet); text-align: left; }
+.stage.v-lifecycle .lc-tree .lc-branch { display: grid; grid-template-columns: minmax(100px, 22%) minmax(0, 1fr); align-items: center; gap: 16px; justify-content: start; border-color: var(--line2); text-align: left; }
 .stage.v-lifecycle .lc-tree .lc-branch.selected { border-color: var(--cyan); box-shadow: inset 4px 0 var(--cyan); }
 .stage.v-lifecycle .lc-tree .lc-branch.held { border-color: var(--amber); }
 .stage.v-lifecycle .lc-tree .lc-branch > * { grid-column: auto; overflow-wrap: anywhere; }
 .stage.v-lifecycle .lc-tree .lc-branch span span { display: block; color: var(--ink2); }
-.stage.v-lifecycle .lc-tree .lc-branch .bp { width: 100%; height: 60px; }
+.stage.v-lifecycle .lc-tree .lc-branch .bp { width: 100%; height: 74px; }
 .stage.v-lifecycle .lc-links { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none; overflow: visible; }
 .stage.v-lifecycle .lc-links path[data-parent] { stroke: var(--cyan); stroke-width: 1.7; fill: none; }
 .stage.v-lifecycle .lc-links marker path { fill: var(--cyan); }
-.stage.v-lifecycle .lc-tree :is(.lc-turn, .lc-answer small) { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--cyan); }
-.stage.v-lifecycle .lc-tree .lc-answer { margin-top: 10px; padding: 10px 14px; border-left: 3px solid var(--blue); background: var(--panel); border-radius: 6px; }
-.stage.v-lifecycle .lc-tree .lc-answer small + span { margin-top: 10px; }
-.stage.v-lifecycle .lc-tree :is(.lc-answer, .lc-turn) .ic { width: 15px; height: 15px; }
-.stage.v-lifecycle .lc-strip { display: block; position: relative; max-height: var(--lc-strip); overflow: auto; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line2); border-left: 3px solid var(--cyan); border-radius: 10px; background: var(--panel); }
-.stage.v-lifecycle :is(.lc-dialog, .lc-frame) { width: min(var(--lc-dialog), 92vw); max-height: calc(100vh - 140px); overflow: auto; background: var(--panel); color: var(--ink); border: 1px solid var(--line2); border-radius: 14px; box-shadow: var(--shadow); overflow-wrap: anywhere; padding: 0 14px 12px; z-index: 4; }
-.stage.v-lifecycle .lc-dialog.is-editor { width: min(var(--lc-editor), 92vw); }
-.stage.v-lifecycle .lc-dialog button { margin: 4px; }
-.stage.v-lifecycle .lc-dialog input { background: var(--panel2); color: var(--ink); border: 1px solid var(--line2); padding: 7px; border-radius: 6px; }
-.stage.v-lifecycle .lc-dialog .lc-fact, .stage.v-lifecycle .lc-fact { display: flex; gap: 12px; padding: 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.stage.v-lifecycle .lc-fact .ic { color: var(--cyan); }
-.stage.v-lifecycle .lc-dialog .ca-edit { position: relative; display: grid; overflow: auto; max-height: var(--lc-source); background: var(--bg); border: 1px solid var(--line2); }
-.stage.v-lifecycle .lc-dialog :is(.ca-edit-paint, .ca-edit-ta) { grid-area: 1/1; font: 14px/1.55 Consolas, monospace; white-space: pre; padding: 12px; margin: 0; border: none; tab-size: 2; min-width: 100%; width: max-content; }
-.stage.v-lifecycle .lc-dialog .ca-edit-paint code { font: inherit; }
-.stage.v-lifecycle .lc-dialog .ca-edit-ta { width: 100%; height: 100%; color: transparent; caret-color: var(--ink); background: transparent; resize: none; overflow: hidden; }
-.stage.v-lifecycle .lc-frame a.act { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 8px; background: var(--accent); color: white; text-decoration: none; }
-.stage.v-lifecycle .lc-spec { display: grid; grid-template-columns: var(--lc-outline) 1fr; gap: 12px; align-items: start; }
-.stage.v-lifecycle .lc-outline { position: relative; margin: 0; padding: 0 0 0 12px; font-size: 12px; line-height: 1.6; }
-.stage.v-lifecycle :is(.lc-drawing, .lc-lens, .lc-strip, .lc-dialog .ca-edit) > .split-bottom { bottom: 0; }
-.stage.v-lifecycle .lc-dialog > .split-left { left: 0; }
-.stage.v-lifecycle .lc-outline > .split-right { right: 0; }
 @media (max-width: 700px) {
-  .stage.v-lifecycle.has-below { grid-template-columns: minmax(0, 1fr); padding: 0 10px 25px; }
-  .stage.v-lifecycle > :is(.lc-dialog, .lc-frame) { grid-column: 1; grid-row: 1; margin: 6px 0; }
-  .stage.v-lifecycle .lc-drawing > .bp { min-width: 690px; }
-  .stage.v-lifecycle .lc-head button span { display: none; }
-  .stage.v-lifecycle .lc-head { gap: 4px; }
-  .stage.v-lifecycle .lc-head b { width: 100%; }
-  .stage.v-lifecycle .lc-guide { padding: 5px 8px; }
-  .stage.v-lifecycle .lc-lens { padding: 5px 9px; }
-  .stage.v-lifecycle :is(.lc-tiles .lc-guide, [data-row='components'] .lc-guide) { flex: 1 0 82px; }
   .stage.v-lifecycle .lc-boundary > div { margin: 0; }
   .stage.v-lifecycle .lc-boundary button { font-size: 11px; padding: 4px 7px; }
+  .stage.v-lifecycle .lc-tiles .lc-guide, .stage.v-lifecycle [data-row='components'] .lc-guide { flex: 1 0 82px; }
   .stage.v-lifecycle .lc-tree .lc-branch { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .stage.v-lifecycle .lc-tree .lc-branch .bp { height: 54px; }
   .stage.v-lifecycle .lc-tree > div { margin-left: calc(var(--depth) * 29px); }
   .stage.v-lifecycle .lc-tree { padding: 6px; }
-  .stage.v-lifecycle .lc-spec { grid-template-columns: 1fr; }
+  .stage.v-lifecycle .lc-head button[data-t='estate'] span { display: inline; }
 }
+.stage.v-lifecycle .lc-tree .lc-turn, .stage.v-lifecycle .lc-tree .lc-answer small { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--cyan); }
+.stage.v-lifecycle .lc-tree .lc-answer { margin-top: 10px; padding: 10px 14px; border-left: 3px solid var(--blue); background: var(--panel); border-radius: 6px; }
+.stage.v-lifecycle .lc-tree .lc-answer small + span { margin-top: 10px; }
+.stage.v-lifecycle .lc-tree .lc-answer .ic, .stage.v-lifecycle .lc-tree .lc-turn .ic { width: 15px; height: 15px; }
+@media (min-width: 701px) {
+  .stage.v-lifecycle .lc-tree .lc-branch .bp { height: 60px; }
+}
+.lc-spec { display: grid; grid-template-columns: var(--lc-outline) 1fr; gap: 12px; align-items: start; }
+.lc-outline { position: relative; margin: 0; padding: 0 0 0 12px; font-size: 12px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .lc-spec { grid-template-columns: 1fr; }
+}
+.stage.v-lifecycle .lc-strip { display: block; position: relative; max-height: var(--lc-strip); overflow: auto; }
+:is(.stage.v-lifecycle .lc-drawing, .stage.v-lifecycle .lc-lens, .stage.v-lifecycle .lc-strip, .stage.v-lifecycle .lc-dialog .ca-edit) > .split-bottom { bottom: 0; }
+.stage.v-lifecycle .lc-dialog > .split-right, .stage.v-lifecycle .lc-dialog .lc-outline > .split-right { right: 0; }
+
+/* The platform's own, after the design's: the stage lays the view out as a grid (the canvas, what is beneath it, and beside them a beat that
+   happened in a sibling design), the drawing zooms, and what the page draws that the design has no rule for: a press switched on, a press
+   that is not available yet, a tone, a mark the backend must add, nothing to draw, and the panel that links to a sibling design's place. */
+.stage.v-lifecycle.has-below { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: start; position: relative; }
+.stage.v-lifecycle > .canvas { grid-column: 1; grid-row: 1; overflow: visible; cursor: default; touch-action: auto; background: none; min-height: 0; }
+.stage.v-lifecycle > .below { grid-column: 1; grid-row: 2; height: auto; max-height: none; overflow: visible; display: block; }
+.stage.v-lifecycle button.on { background: var(--raise); border-color: var(--cyan); }
+.stage.v-lifecycle button:disabled { cursor: not-allowed; opacity: 0.55; background: var(--panel2); border-color: var(--line2); color: var(--ink2); }
+.stage.v-lifecycle .lc-drawing > .bp { width: var(--lc-zoom, 100%); }
+.stage.v-lifecycle .tone-green { --tone: var(--green); } .stage.v-lifecycle .tone-blue { --tone: var(--blue); } .stage.v-lifecycle .tone-amber { --tone: var(--amber); } .stage.v-lifecycle .tone-violet { --tone: var(--violet); } .stage.v-lifecycle .tone-cyan { --tone: var(--cyan); }
+.stage.v-lifecycle .lc-none { display: flex; align-items: center; gap: 8px; padding: 14px; color: var(--ink2); }
 .stage.v-lifecycle .lc-mark { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--tone, var(--amber)); color: var(--tone, var(--amber)); font-size: 12px; }
+/* The design's dialog is a <dialog>, whose own padding the page's section takes. */
+.stage.v-lifecycle .lc-dialog { padding: 0 14px 12px; }
+.stage.v-lifecycle > .lc-frame { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: 0; margin: 10px 0 0 14px; }
+.stage.v-lifecycle .lc-frame { width: min(var(--lc-dialog), 92vw); max-height: calc(100vh - 140px); overflow: auto; background: var(--panel); color: var(--ink); border: 1px solid var(--line2); border-radius: 14px; box-shadow: var(--shadow); overflow-wrap: anywhere; padding: 0 14px 12px; z-index: 4; }
+.stage.v-lifecycle .lc-frame a.act { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 8px; background: var(--accent); color: white; text-decoration: none; }
+@media (max-width: 700px) {
+  .stage.v-lifecycle.has-below { grid-template-columns: minmax(0, 1fr); }
+  .stage.v-lifecycle > .lc-frame { grid-column: 1; grid-row: 1; margin: 6px 0; }
+}

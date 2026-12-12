@@ -366,7 +366,7 @@
   {
    "id": "lc-dialog",
    "selector": ".stage.v-lifecycle .lc-dialog:not(.is-editor)",
-   "edge": "left",
+   "edge": "right",
    "variable": "--lc-dialog",
    "min": 320,
    "max": 1600,
@@ -375,7 +375,7 @@
   {
    "id": "lc-editor",
    "selector": ".stage.v-lifecycle .lc-dialog.is-editor",
-   "edge": "left",
+   "edge": "right",
    "variable": "--lc-editor",
    "min": 420,
    "max": 2000,

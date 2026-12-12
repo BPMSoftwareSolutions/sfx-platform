@@ -423,7 +423,7 @@ h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-0.035em;font-
 .cx-ch-stem{stroke:var(--accent-2);stroke-width:2;stroke-linecap:round}
 /* The diverging pair: the accent above zero, a warm hue below (validated against both themes' surfaces; the app's theme has no warm hue that is not a status). */
 .cx-ch{--cx-warm:#d9863c}
-[data-theme="light"] .cx-ch{--cx-warm:#b35c1e}
+:scope[data-theme="light"] .cx-ch{--cx-warm:#b35c1e}
 .cx-ch-neg{fill:var(--cx-warm)}
 .cx-ch-funnel{fill:var(--accent-2)}
 .cx-ch-neck{fill:color-mix(in srgb,var(--accent-2) 14%,transparent)}

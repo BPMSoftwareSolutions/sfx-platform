@@ -202,9 +202,9 @@ export function drawLifecycle(S, D, v) {
   const lightOf = Object.fromEntries(v.canvas.rows[0].chips.map((/** @type {any} */ x) => [x.id, x.light]));
   const svg = s.estate ? '' : blueprint(D, S, s.cap).replace(/data-t="operation:([^"]+)" data-cmd="([^"]*)"/g, (m, id) => (s.cap === root && !s.full && lightOf[id] ? `${m} data-light="${esc(lightOf[id])}"` : m));
   const head = `<header class="lc-head"><b>${esc(s.cap)}</b>${s.cap === root ? add : ''}<em>${esc(status)}</em><small>${esc(numbered(W, u.subject))}</small>${part('home', d.kinds.kinds.stage.glyph, A.back, 'act')}${part('estate', 'network', A.estate, 'act' + (s.estate ? ' on' : ''))}${d.circuits[s.cap] ? tool('trial:' + s.cap, 'flask', A.trial) : ''}${tool('minus', 'zoom-out', A.zoomOut)}${tool('plus', 'zoom-in', A.zoomIn)}${tool('fit', 'fit', A.fit)}${s.cap === root && !s.estate ? part('full', 'expand', s.full ? A.overview : A.full, 'act') : ''}${runOf(D, s) ? part('save', 'download', A.save, 'act') : ''}</header>`;
-  const drawing = `<div class="lc-drawing${s.estate ? ' is-invocations' : s.cap === root && !s.full ? ' is-folded' : ''}" style="--lc-zoom:${Math.round(s.zoom * 100)}%"${s.cap === root && !s.estate ? ' data-row="circuit"' : ''}>${s.estate ? tree(D, S, v) : svg}</div>`;
+  const drawing = `<div class="lc-drawing${s.estate ? ' is-invocations' : s.cap === root ? (s.full ? ' is-expanded' : ' is-folded') : ''}" style="--lc-zoom:${Math.round(s.zoom * 100)}%"${s.cap === root && !s.estate ? ' data-row="circuit"' : ''}>${s.estate ? tree(D, S, v) : svg}</div>`;
   const canvas = `<div class="lc-canvas">${head}${s.cap === root ? boundary(D, S, v) : ''}${drawing}</div>`;
-  const strip = v.strip ? `<section class="lc-strip">${stripOf(D, v.strip.view)}${part('sej:' + v.strip.work, 'expand', d.surface.lens.stripAll, 'act')}</section>` : '';
+  const strip = v.strip ? `<section class="strip lc-strip">${stripOf(D, v.strip.view)}${part('sej:' + v.strip.work, 'expand', d.surface.lens.stripAll, 'act')}</section>` : '';
   const below = `${strip}${row(D, S, states)}${lens(D, S, v)}${rows.map((/** @type {any} */ r) => row(D, S, r)).join('')}`;
   return { canvas, below, over: dialog(D, S, v) + frame(D, S) };
 }

@@ -34,7 +34,8 @@ export const CARRIERS = /** @type {Record<string, { css: string[], draws: string
   'capability-foundation/styles/lifecycle.css': { css: ['api-catalogue.css', 'workbench.css', 'sej/sej.css'], draws: WB },
   'coding-agent/styles/coding-agent.css': { css: ['agent.css', 'sej/sej.css'], draws: ['agent/js', 'sej/js'] },
   'run-analysis/styles/run-analysis.css': { css: ['run-analysis.css', 'workbench.css', 'sej/sej.css'], draws: WB },
-  'capability-experience/styles/experience.css': { css: ['experience.css', 'sej/sej.css'], draws: ['experience.js', 'experience-align.js', 'experience-chart.js', 'experience-data.js', 'experience-derive.js', 'experience-dock.js', 'experience-document.js', 'experience-export.js', 'experience-fill.js', 'experience-pdf.js', 'experience-print.js', 'experience-stage.js', 'experience-timeline.js', 'experience-values.js', 'sej/js'] },
+  // The experience's page (explorer.html) loads the engine's stylesheet before its own, whose rules are scoped to its surface and stand.
+  'capability-experience/styles/experience.css': { css: ['sej/sej.css', 'experience.css'], draws: ['experience.js', 'experience-align.js', 'experience-chart.js', 'experience-data.js', 'experience-derive.js', 'experience-dock.js', 'experience-document.js', 'experience-export.js', 'experience-fill.js', 'experience-pdf.js', 'experience-print.js', 'experience-stage.js', 'experience-timeline.js', 'experience-values.js', 'sej/js'] },
 });
 
 // ------------------------------------------------------------------ reading a stylesheet
@@ -131,6 +132,27 @@ export function scopedOf(sel) {
  */
 const SHELL = [
   { selector: /\.stage(\.has-dock)?\s*>\s*\.ag-dock|\.stage\.has-dock/, why: "the dock is the shell's panel" },
+  { selector: /^#lc\s*>\s*\.ag-dock|^#lc:has\(>\s*\.ag-dock\)/, why: "the dock is the shell's panel" },
+  // The capability experience design's dock drags by a handle of its own; the shell's panel `agent` has its own handle (shell.js).
+  { selector: /^\.ag-dock\s*>\s*\[data-panel\]/, why: "the dock's handle is the shell's panel's" },
+  // The capability foundation design's Lifecycle draws a bar of its own over the catalogue: its trail and Agent. A page never draws a bar of
+  // its own (AGENTS.md, one shell): the Lifecycle's trail is the page's crumbs and Agent the shell's dock.
+  { selector: /^#lc \.bar\b/, why: "the bar is the one shell's and the trail the page's crumbs" },
+  // It frames a beat that happened in a sibling design over the view. Every page is drawn by the one shell at its own address
+  // (docs/app-parity): a page never frames another, so the view links to that design's place instead (api-catalogue/js/lifecycle-draw.js frame).
+  { selector: /^#lc \.frame\b|^#lc iframe\b/, why: "a page never frames another: the beat opens at its place in the shell" },
+];
+/**
+ * Where a design's overlay is a view in the platform's stage, the declarations that place the overlay over the window: the page lays its
+ * view out inside the one shell (docs/app-parity), under the shell's bar, never fixed over the window under a bar of the design's own. Its
+ * other declarations (its background) stand.
+ */
+const PLACED = [
+  { selector: /^#lc:not\(\[hidden\]\)$/, properties: /^(position|inset|z-index|display|flex-direction)$/, why: "the Lifecycle is the catalogue's view, in the page's stage" },
+  // The dock is the shell's panel `agent` (AGENTS.md; shell.js): its column stands beside the page as wide as --dock-w and edged by its own
+  // border (shell.css .pp-shell-dock), so the design's fixed place on the window's right edge, over the page, and its edge are the shell's.
+  // The dock's look within its column stands.
+  { selector: /^\.ag-dock$/, properties: /^(position|top|right|bottom|z-index|width|border-left)$/, why: "the dock's place, width and edge are the shell's column" },
 ];
 /**
  * The design's own tooling, which the platform does not serve (docs/coverage/README.md): its scene player and the cursor and cues it plays
@@ -247,7 +269,7 @@ export function carriedOf(key, designCss, carriers, draws, looks = []) {
     if (undrawn.length) { passed.push({ selector: s, undrawn }); continue; }
     const at = scopedOf(as).map((x) => held.get(`${r.media}|${norm(x)}`)).filter(Boolean);
     for (const [p, v0] of /** @type {Map<string, string>} */ (designHeld.get(key))) {
-      if (SHELL_VALUES.some((x) => x.value.test(v0))) continue;
+      if (SHELL_VALUES.some((x) => x.value.test(v0)) || PLACED.some((x) => x.selector.test(s) && x.properties.test(p))) continue;
       const v = pageValueOf(v0);
       declarations += 1;
       const got = at.map((m) => /** @type {Map<string, string>} */ (m).get(p)).find((x) => x !== undefined) ?? null;
