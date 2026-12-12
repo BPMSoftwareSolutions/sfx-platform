@@ -16,7 +16,12 @@ import { fill } from '../../sej/js/model.js';
 
 const q = new URLSearchParams(location.search);
 document.documentElement.dataset.theme = q.get('theme') === 'light' ? 'light' : 'dark';
-const get = (/** @type {string} */ p) => fetch(new URL(p, new URL('../', import.meta.url)), { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${p}: ${r.status}`))));
+/**
+ * A read that failed, or was cut off as the view took its frame away: said in the page, and nothing more is done, so it throws nothing.
+ * @param {any} e @returns {Promise<never>}
+ */
+const failed = (e) => { const p = document.createElement('p'); p.className = 'lv-failed'; p.textContent = String(e?.message ?? e); document.body.prepend(p); return new Promise(() => {}); };
+const get = (/** @type {string} */ p) => fetch(new URL(p, new URL('../', import.meta.url)), { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${p}: ${r.status}`)))).catch(failed);
 
 const reg = await get('registry.json');
 const ids = reg.documents.filter((/** @type {any} */ d) => d.as === 'module').map((/** @type {any} */ d) => d.file);
@@ -43,7 +48,7 @@ const handed = (log, port, v) => {
   while (log.children.length > 6) log.lastElementChild?.remove();
 };
 
-const mod = await import(new URL(`../../${m.copy}`, import.meta.url).pathname);
+const mod = await import(new URL(`../../${m.copy}`, import.meta.url).pathname).catch(failed);
 const kernel = createKernel({ app: m.app, sources, profiles, hosts: hostsOf(document), contracts });
 for (const port of Object.keys(m.app.ports).filter((p) => m.app.ports[p].out)) kernel.on(port, (/** @type {any} */ d) => handed(logB, port, d));
 kernel.on('failed', (/** @type {any} */ f) => handed(logB, 'failed', f?.outcome ?? f));

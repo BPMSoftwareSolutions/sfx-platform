@@ -230,5 +230,7 @@ function partOf(p, x, o) {
   if (p.state === 'added' || p.state === 'edited') g.push(`<g class="mark"><circle cx="${X + 3}" cy="${Y + 3}" r="6"/>${glyph(p.state === 'added' ? 'plus' : 'pencil', X - 2, Y - 2, 10)}</g>`);
   if (sev) g.push(`<g class="badge sev-${sev}"><circle cx="${X + w - 3}" cy="${Y + 3}" r="7"/><text x="${X + w - 3}" y="${Y + 6.5}" text-anchor="middle" font-size="10">!</text></g>`);
   const live_ = x.mini ? '' : ` data-t="${esc(p.t)}" data-cmd="${cmd(act)}" tabindex="0" role="button" aria-label="${esc(label)}"`;
-  return `<g class="${cls.join(' ')}"${live_}>${g.join('')}</g>${link}`;
+  // A provider says the kernel that runs it and how (its profile, or the generic capability invocation), as the layout assigned them.
+  const runs = p.kind === 'provider' && p.kernel ? ` data-kernel="${esc(p.kernel)}" data-through="${esc(p.through ?? '')}"` : '';
+  return `<g class="${cls.join(' ')}"${live_}${runs}>${g.join('')}</g>${link}`;
 }

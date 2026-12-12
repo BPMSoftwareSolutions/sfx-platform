@@ -10,7 +10,7 @@
  *   r.say(line)                        a line of the run's log
  *   r.file(rel, bytes)                 a file of the run's, written under .coverage/<plan>/, named by its path from the root and its SHA-256
  *   r.beat(id, { held, hooks, view })  a beat replayed: held, each hook the map names found or missing, the view data's digest
- *   r.capture(id, entry)               a capture shot: { screenshot, console: { errors, warnings, log }, admitted }
+ *   r.capture(id, entry)               a capture shot: { screenshot, console: { errors, warnings, log }, admitted, kernels? }
  *   r.panel(key, entry)                a panel's handle and variable: { capture, handle, variable, fixed }
  *   r.contract(key, entry)             a design contract held: { file, held, documents }
  *   r.style(key, entry)                a design stylesheet carried: { file, carried }

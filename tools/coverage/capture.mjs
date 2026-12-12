@@ -50,6 +50,7 @@ const BUNDLES = {
   workbench: 'docs/maintenance/design/workbench.json.gz',
   'api-catalogue': 'docs/maintenance/design/api-catalogue.json.gz',
   lifecycle: 'docs/maintenance/design/lifecycle.json.gz',
+  'frontend-kernel': 'docs/frontend-kernel/design/scenes.json.gz',
 };
 
 /** A page's look, where its panels are declared. @param {string} rel the look's path under live-circuit/circuit */
@@ -134,6 +135,17 @@ const SURFACES = {
       agent: { screen: 'run-analysis/recover/repair', beat: 'run-analysis/recover/repair/ask' },
       calendar: { screen: 'run-analysis/invisible/instant', beat: 'run-analysis/invisible/instant/calendar' },
       'waterfall-labels': { screen: 'run-analysis/invisible/whole', press: 'view:waterfall' },
+    },
+  },
+  // The Frontend kernel view, in the coding agent's place: its scenes played here through the view's own step (agent/frontend/replay.mjs, as
+  // its scenes test plays them), the state after the beat handed to the page at the address it stands at for it, with the kept evidence the
+  // replay stands on; Files and Kernel at their addresses.
+  'frontend-kernel': {
+    ready: '#fk .viewbar',
+    look: lookOf('agent/frontend/data/look.json'),
+    scene: async (screen) => {
+      const { S, address } = await fkBeatOf(screen.scene.slice(`${screen.design}/`.length), screen.beat.slice(`${screen.scene}/`.length));
+      return { address, host: '/circuit/agent/frontend-capture.js', show: { beat: '/circuit/__design__/fk-beat.json', bundle: '/circuit/__design__/frontend-kernel.json' }, payload: { 'fk-beat': { S } } };
     },
   },
   shell: { ready: '[data-pp-bar]' },
@@ -237,6 +249,20 @@ async function agentBeatOf(scene, beat) {
   const { screens, extras } = await /** @type {Promise<any>} */ (agentPlays.get(scene));
   if (!screens.has(beat)) throw new Error(`the scene ${scene} has no beat ${beat}`);
   return { S: screens.get(beat), extras };
+}
+
+/** The Frontend kernel view's data with the kept evidence, and the replay's beat, read once. @type {Promise<{ D: any, R: any, F: any }> | null} */
+let fkReplay = null;
+/** The state the Frontend kernel view stands in after a beat of a design scene, and the address it stands at. @param {string} scene @param {string} beat */
+async function fkBeatOf(scene, beat) {
+  fkReplay ??= (async () => {
+    const R = await import('../../live-circuit/circuit/agent/frontend/replay.mjs');
+    const F = await import('../../live-circuit/circuit/agent/js/frontend.js');
+    return { D: R.dataOfKept(), R, F };
+  })();
+  const { D, R, F } = await fkReplay;
+  const S = R.beatOf(D, scene, beat);
+  return { S, address: F.addressOf(S) };
 }
 
 /** @type {Map<string, Promise<Map<string, any>>>} */
@@ -421,6 +447,21 @@ async function probe(page, p, reach) {
   return { handle: dragged && keyed && back && kept, variable: p.variable, fixed: !follows, said };
 }
 
+/**
+ * The providers a screen draws and the kernel each stands under, read from the drawing the page made: each provider part (its data-t, a
+ * view's own prefix aside), the kernel the drawing says runs it and how (data-kernel, data-through: its profile, or the generic capability
+ * invocation), and the wires that join it to a kernel in its own drawing. The screen shows no run, so it names no run's kernel.
+ * @param {any} page
+ */
+const kernelsDrawn = (page) => page.evaluate(() => ({
+  run: null,
+  providers: [...document.querySelectorAll('svg g[data-t*="provider:"]')].map((g) => {
+    const t = /** @type {string} */ (g.getAttribute('data-t')), part = t.slice(t.indexOf('provider:')), ends = (/** @type {Element} */ w) => [w.getAttribute('data-from'), w.getAttribute('data-to')];
+    const wires = [...(g.closest('svg')?.querySelectorAll('path.w-kernel') ?? [])].filter((w) => ends(w).includes(part) && ends(w).some((x) => x?.startsWith('kernel:'))).length;
+    return { id: part.slice('provider:'.length), kernel: g.getAttribute('data-kernel'), through: g.getAttribute('data-through') || null, wires };
+  }),
+}));
+
 /** @param {'web' | 'desktop'} name */
 async function shoot(name) {
   // A run of some of the captures writes a piece of its own, so it stands over the same captures of an earlier whole run and leaves the rest.
@@ -479,7 +520,7 @@ async function shoot(name) {
     if (name === 'desktop') await C.context.route('**/healthz', hold);
     C.page.on("console", (/** @type {any} */ m) => lines.push(`${m.type()}: ${m.text()}${m.location()?.url ? ` (${m.location().url})` : ""}`));
     C.page.on('response', (/** @type {any} */ r) => { if (r.status() >= 400) lines.push(`network: ${r.status()} ${r.request().resourceType()} ${r.url()}`); });
-    C.page.on('pageerror', (/** @type {any} */ e) => lines.push(`pageerror: ${e.message}`));
+    C.page.on('pageerror', (/** @type {any} */ e) => lines.push(`pageerror: ${e.message}${e.stack?.split('\n')[1] ? ` (${e.stack.split('\n')[1].trim()})` : ''}`));
     await C.page.goto(new URL('/circuit/explorer', C.origin).href);
 
     const screens = new Map(map.screens.map((/** @type {any} */ s) => [s.id, s]));
@@ -541,12 +582,14 @@ async function shoot(name) {
         await draw();
       } catch (e) { problem = /** @type {Error} */ (e).message.split('\n')[0]; standing = null; }
       const shot = problem ? null : await C.page.screenshot({ animations: 'disabled' });
+      // On a surface that draws circuits, every provider drawn and the kernel it stands under.
+      const kernels = shot && map.kernels?.surfaces?.includes(screen.surface) ? await kernelsDrawn(C.page) : null;
       const errors = lines.filter((l) => /^(error|pageerror):/.test(l)).length + (problem ? 1 : 0), warnings = lines.filter((l) => l.startsWith('warning:')).length;
       if (problem) lines.push(`error: the screen was not reached: ${problem}`);
       const log = rec?.file(`captures/${safe(c.id)}.log`, `${lines.join('\n')}\n`);
       const screenshot = shot ? rec?.file(`captures/${safe(c.id)}.png`, shot) : null;
       if (errors || admitted.length || !shot) failed += 1;
-      if (rec && screenshot && log) rec.capture(c.id, { screenshot, console: { errors, warnings, log }, admitted: [...admitted] });
+      if (rec && screenshot && log) rec.capture(c.id, { screenshot, console: { errors, warnings, log }, admitted: [...admitted], ...(kernels ? { kernels } : {}) });
       else rec?.say(`capture ${c.id}: not shot (${problem})`);
       console.log(`${c.id}: ${problem ? `not reached, ${problem}` : `${errors} errors, ${warnings} warnings${admitted.length ? `, admitted ${admitted.join(', ')}` : ''}`}`);
       for (const l of lines.filter((x) => /^(error|pageerror|warning|network):/.test(x) || ((problem || process.env.SFX_CAPTURE_VERBOSE) && /^(held|kept):/.test(x))).slice(0, process.env.SFX_CAPTURE_VERBOSE ? 80 : 12)) console.log(`  ${l.slice(0, 300)}`);

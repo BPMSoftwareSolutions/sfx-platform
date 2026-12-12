@@ -3,16 +3,40 @@
  "plan": "frontend-kernel",
  "map": "sha256:0cca0a9e8564878458c657cf4777752b21205cab6767e83c0d32aaf75174bb94",
  "platform": {
-  "commit": "d7bba2529edc",
-  "at": "2026-12-12T22:13:03.471Z"
+  "commit": "58829bc19272",
+  "at": "2026-12-12T22:42:25.295Z"
  },
  "runs": [
+  {
+   "id": "captures-web",
+   "tool": "tools/coverage/capture.mjs",
+   "client": "web",
+   "started": "2026-12-12T22:41:12.933Z",
+   "ended": "2026-12-12T22:42:15.874Z",
+   "log": {
+    "path": ".coverage/frontend-kernel/captures-web.log",
+    "sha256": "9b1cdeba967628a5cdf542e8b1a4ac9acd3cdf8fae7bb0493d7c0042a1792990"
+   },
+   "passed": true
+  },
+  {
+   "id": "captures-desktop",
+   "tool": "tools/coverage/capture.mjs",
+   "client": "desktop",
+   "started": "2026-12-12T22:41:48.781Z",
+   "ended": "2026-12-12T22:42:15.875Z",
+   "log": {
+    "path": ".coverage/frontend-kernel/captures-desktop.log",
+    "sha256": "be87eb62641157031a177eb1777abfae38065a9ea8bb28c55f486a9471716aa8"
+   },
+   "passed": true
+  },
   {
    "id": "frontend-kernel-scenes",
    "tool": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
    "client": "node",
-   "started": "2026-12-12T22:13:01.418Z",
-   "ended": "2026-12-12T22:13:02.729Z",
+   "started": "2026-12-12T22:42:22.131Z",
+   "ended": "2026-12-12T22:42:23.844Z",
    "log": {
     "path": ".coverage/frontend-kernel/frontend-kernel-scenes.log",
     "sha256": "8ec2226693ed64f5060624c81de94226270160428afa175cdd0230ee0cf98b69"
@@ -20,26 +44,26 @@
    "passed": true
   },
   {
-   "id": "contracts",
-   "tool": "tools/coverage/contracts.mjs",
+   "id": "styles",
+   "tool": "tools/coverage/styles.mjs",
    "client": "node",
-   "started": "2026-12-12T22:13:02.834Z",
-   "ended": "2026-12-12T22:13:02.898Z",
+   "started": "2026-12-12T22:42:24.615Z",
+   "ended": "2026-12-12T22:42:25.016Z",
    "log": {
-    "path": ".coverage/frontend-kernel/contracts.log",
-    "sha256": "37d31617e1f9ccac87830eefb64ba24cc19aafd1e49cb2f59f448ddd8f4187f4"
+    "path": ".coverage/frontend-kernel/styles.log",
+    "sha256": "734c3a8b7d0620b47cf75b8eac067d7c08ccc7407c49881843158c7d2e6227e5"
    },
    "passed": true
   },
   {
-   "id": "styles",
-   "tool": "tools/coverage/styles.mjs",
+   "id": "contracts",
+   "tool": "tools/coverage/contracts.mjs",
    "client": "node",
-   "started": "2026-12-12T22:13:02.997Z",
-   "ended": "2026-12-12T22:13:03.333Z",
+   "started": "2026-12-12T22:42:25.098Z",
+   "ended": "2026-12-12T22:42:25.170Z",
    "log": {
-    "path": ".coverage/frontend-kernel/styles.log",
-    "sha256": "734c3a8b7d0620b47cf75b8eac067d7c08ccc7407c49881843158c7d2e6227e5"
+    "path": ".coverage/frontend-kernel/contracts.log",
+    "sha256": "37d31617e1f9ccac87830eefb64ba24cc19aafd1e49cb2f59f448ddd8f4187f4"
    },
    "passed": true
   }
@@ -129,7 +153,7 @@
    "hooks": {
     "part:provider:embody": "found"
    },
-   "view": "sha256:261f27f5354e36cc01810559f045df782a6164cda636b23979751bb7c57bd7c9"
+   "view": "sha256:a5e02a7f0fa0807150d743d06f7c5b32f9e2fe6b7a02ebde931f5c4067be4458"
   },
   "frontend-kernel/navigation/sej/ports": {
    "run": "frontend-kernel-scenes",
@@ -146,7 +170,7 @@
     "source:navigation-detail": "found",
     "part:provider:embody": "found"
    },
-   "view": "sha256:d1b20d97441d5aa79fdc55dbe6e77c141bb586fccc5c56b85375ca4f38a3744a"
+   "view": "sha256:cf8eb20826e2ad7c2170c65298e9dae12b833054a988c0f5d548c065b8be92c1"
   },
   "frontend-kernel/navigation/parity/first-run": {
    "run": "frontend-kernel-scenes",
@@ -154,7 +178,7 @@
    "hooks": {
     "parity:run": "found"
    },
-   "view": "sha256:a0885321258359f7857017f7bff12029518d9b8f02ba7c9210c20876c4e0df16"
+   "view": "sha256:fd9f40d06998d74506ab626b4a4b23dbfdb94adb76255bf6e31521e8499b3212"
   },
   "frontend-kernel/navigation/parity/why": {
    "run": "frontend-kernel-scenes",
@@ -162,7 +186,7 @@
    "hooks": {
     "parity:diff": "found"
    },
-   "view": "sha256:84b0e052664ccbf87ee72fd2a94955cfabe64a9817f9041b749c644794cd2a26"
+   "view": "sha256:df6c5dbc9946d83568be81dd6ca1bb60aa81e9d79d07daf231682a4b9b3266ae"
   },
   "frontend-kernel/navigation/parity/mend": {
    "run": "frontend-kernel-scenes",
@@ -170,7 +194,7 @@
    "hooks": {
     "need:frontend-operators": "found"
    },
-   "view": "sha256:4eb43b7bcde3537ad4e7a6dc871b2fdd6b19b2783f3c89d6c08fc83c85bb379d"
+   "view": "sha256:1f80eb68b557bdc950ed9daa6530e4b11b53ea1ef59cbacde06734035e5de589"
   },
   "frontend-kernel/navigation/parity/second-run": {
    "run": "frontend-kernel-scenes",
@@ -178,7 +202,7 @@
    "hooks": {
     "parity:run": "found"
    },
-   "view": "sha256:e020e7315e6834322b990b59e3aa63e030e009960fb85bf9522e1a3f0f9b5d41"
+   "view": "sha256:ad631610c38fac887adc3c39e89e54865deb4718f0db8457f91a6ab09a49dec0"
   },
   "frontend-kernel/navigation/parity/fixtures": {
    "run": "frontend-kernel-scenes",
@@ -186,7 +210,7 @@
    "hooks": {
     "fixture:navigation-detail#NOT_DRAWN": "found"
    },
-   "view": "sha256:4d25acbc624da98178659ea5e246cc2327d68b74152a0ff79fe2448649ebca8d"
+   "view": "sha256:85bb2259ee01ab5e220a64fece9ef8056de0cc4b12ffe2a46e472f7efc68d82e"
   },
   "frontend-kernel/navigation/parity/try": {
    "run": "frontend-kernel-scenes",
@@ -196,7 +220,7 @@
     "live:more": "found",
     "live:link": "found"
    },
-   "view": "sha256:4d25acbc624da98178659ea5e246cc2327d68b74152a0ff79fe2448649ebca8d"
+   "view": "sha256:85bb2259ee01ab5e220a64fece9ef8056de0cc4b12ffe2a46e472f7efc68d82e"
   },
   "frontend-kernel/navigation/replace/propose": {
    "run": "frontend-kernel-scenes",
@@ -204,7 +228,7 @@
    "hooks": {
     "approve:replace": "found"
    },
-   "view": "sha256:cc41dfc01d3197728b67d017dffce8fb7d26e23c20c74de4999071b0ab8c7c93"
+   "view": "sha256:c9362ef90c5aa42a04ae58ff8d6cf9f35b0c20e5e51eda44fc0e322f9aa0b3ba"
   },
   "frontend-kernel/navigation/replace/approve": {
    "run": "frontend-kernel-scenes",
@@ -212,7 +236,7 @@
    "hooks": {
     "approve:replace": "found"
    },
-   "view": "sha256:ea9d820fb21472af48832b2d7dc4e760424a541a65ceca3162b081ce11aabb86"
+   "view": "sha256:85ee9bee3fcf4cbdf21636f0d93429f0e714feb1b75760aeaa321433eb828edf"
   },
   "frontend-kernel/navigation/replace/done": {
    "run": "frontend-kernel-scenes",
@@ -265,7 +289,7 @@
    "hooks": {
     "part:provider:clock": "found"
    },
-   "view": "sha256:d6920c24136b9605f19f5226fc56ef8d7a4ce060d488ce1ac4f39bffffeaf574"
+   "view": "sha256:bf1015482326973f3527c0d5c38243b4e318baed053c3f299f04af6f322d77f5"
   },
   "frontend-kernel/playback-clock/sej/resume-pause": {
    "run": "frontend-kernel-scenes",
@@ -273,7 +297,7 @@
    "hooks": {
     "source:playback-clock-pause": "found"
    },
-   "view": "sha256:3328f9b011cfa7e027c42b3ee16bb9623fccf36b3c2e79a05ba726c4fd8c0358"
+   "view": "sha256:f9f312352da0e9451d2203c91b3eda408c22fb9746c981764136c512aa0559c4"
   },
   "frontend-kernel/playback-clock/sej/speed-next": {
    "run": "frontend-kernel-scenes",
@@ -298,7 +322,7 @@
     "source:playback-clock-tick": "found",
     "part:provider:clock": "found"
    },
-   "view": "sha256:6ac4c107fa2e5acd1d538e1d8fb5212532adb51dc08c0daf489cb4635a881cc7"
+   "view": "sha256:e76801cd8c8f0d2bf567cfb1a3465fc82f38465c20b7c99c8aa0f7e33b303b53"
   },
   "frontend-kernel/playback-clock/parity/first-run": {
    "run": "frontend-kernel-scenes",
@@ -306,7 +330,7 @@
    "hooks": {
     "parity:run": "found"
    },
-   "view": "sha256:a9c75116536b93934755154a304c1a65e1276a77de45a24be35b9e3d8d5e0d3a"
+   "view": "sha256:73f202e7ae3bacb2b41eb0dde4ace71465796e6e3e32b7d2e0c5e4d7c792d351"
   },
   "frontend-kernel/playback-clock/parity/why": {
    "run": "frontend-kernel-scenes",
@@ -314,7 +338,7 @@
    "hooks": {
     "parity:diff": "found"
    },
-   "view": "sha256:3755e1de32573fadc2f036c4e736407d6c9be463b639fcc00178d1f44f21b70b"
+   "view": "sha256:55c6257bfbb7a65adf49f14d0910517580337b9fb8bf2ba05dc2911cdff3ef53"
   },
   "frontend-kernel/playback-clock/parity/mend": {
    "run": "frontend-kernel-scenes",
@@ -322,7 +346,7 @@
    "hooks": {
     "need:sej-fraction": "found"
    },
-   "view": "sha256:25f95d3d447274950e871230644037d3b902d900ba31cf2be518e7dabad11c61"
+   "view": "sha256:a69bc7d953a8dbfa82db309fe414a42dff8e913ee33fd9fa2f48f325e91086f4"
   },
   "frontend-kernel/playback-clock/parity/second-run": {
    "run": "frontend-kernel-scenes",
@@ -330,7 +354,7 @@
    "hooks": {
     "parity:run": "found"
    },
-   "view": "sha256:fa83a6774323cd2b8aca828895af6ec216114001e5fc0b5feedaf4395054b188"
+   "view": "sha256:0791cab87da44c7a90030fd15ae333b98ab01654159b318a7a7476d04a8440fc"
   },
   "frontend-kernel/playback-clock/parity/fixtures": {
    "run": "frontend-kernel-scenes",
@@ -338,7 +362,7 @@
    "hooks": {
     "fixture:playback-clock-speed#INVALID_RATE": "found"
    },
-   "view": "sha256:39c2113c4e227c50ca2ead328794f792f2802510908136c2e9d477a60da88a06"
+   "view": "sha256:11180c3456f9900000f9f44a62c0b07826890da20927a3fa13f3b5e1a436221b"
   },
   "frontend-kernel/playback-clock/parity/try": {
    "run": "frontend-kernel-scenes",
@@ -349,7 +373,7 @@
     "live:step": "found",
     "live:seek": "found"
    },
-   "view": "sha256:39c2113c4e227c50ca2ead328794f792f2802510908136c2e9d477a60da88a06"
+   "view": "sha256:11180c3456f9900000f9f44a62c0b07826890da20927a3fa13f3b5e1a436221b"
   },
   "frontend-kernel/playback-clock/replace/propose": {
    "run": "frontend-kernel-scenes",
@@ -357,7 +381,7 @@
    "hooks": {
     "approve:replace": "found"
    },
-   "view": "sha256:2aa74dfa2f71b0492a9917965f5198c7ba016fbbd4ff8e4da6ae5fedd546710c"
+   "view": "sha256:fb4e90b7c54b3e25dcd7d725c53dcced1ffbe58e64bd4a8d2fc777e76f316a10"
   },
   "frontend-kernel/playback-clock/replace/approve": {
    "run": "frontend-kernel-scenes",
@@ -365,7 +389,7 @@
    "hooks": {
     "approve:replace": "found"
    },
-   "view": "sha256:6705f4573211172db10f1e3ad07ae201481bd2bbe869f06f5a599a0ba5dbfef8"
+   "view": "sha256:525cc4ec5eec766d90e7a7ae396449d7b85edc9846982532f11da3834e629b2a"
   },
   "frontend-kernel/playback-clock/replace/done": {
    "run": "frontend-kernel-scenes",
@@ -377,8 +401,1726 @@
    "view": "sha256:7d30aeac2f68afad4953171f57f5184d9ed711422cf70f4ed4386b9cba7ae5ad"
   }
  },
- "captures": {},
- "panels": {},
+ "captures": {
+  "frontend-kernel/navigation/file@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@web-dark-1600.png",
+    "sha256": "3a73b3d3f831eb42d5d61904af7ee5ec7f61cfc56cbc887e360e83c4e26fdeaf"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@web-dark-1600.log",
+     "sha256": "1d9fe9bb4e233fbeecd8cac083ce2640d0a765b751146c7eec2f7c29ac3b07a8"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/sej@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@web-dark-1600.png",
+    "sha256": "2f34ab33ae0702238181aa93c34f1b395484ef51c71564ea69e244d8f0f3898e"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "embody",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/navigation/parity@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@web-dark-1600.png",
+    "sha256": "1965834a72d41d8414c2fdcfc46633575ed78756bf623733b4891370d37cba10"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "embody",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/navigation/replace@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-dark-1600.png",
+    "sha256": "62dcd9155bfe84b68e15b622aad605facc2efaca1d06f018a8399c0064b72a17"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/file@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@web-dark-1600.png",
+    "sha256": "be2d8cd8a5258bf1ad2a1efdb053e5171ae675792eaef0081081b8021f2a258b"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/sej@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@web-dark-1600.png",
+    "sha256": "4665e2a18a229343080793421c2209aca64cbfdebf3887a3eab812d4e0acf92f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "clock",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     },
+     {
+      "id": "timer",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/playback-clock/parity@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@web-dark-1600.png",
+    "sha256": "0ab9f7b47c28a687dd8106b226bda549a06859829f9c91bd19725e10cb47cf43"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@web-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "clock",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     },
+     {
+      "id": "timer",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/playback-clock/replace@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-dark-1600.png",
+    "sha256": "19cab634ad52bd6667fd77f921c3909f0229d4699a34ac7c6611e236c532fa8b"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/circuit@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_circuit@web-dark-1600.png",
+    "sha256": "21ee7308695c898d185e1547a8f6cf2cbc26f341961bff08a4cd648befa60a92"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_circuit@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/agent@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_agent@web-dark-1600.png",
+    "sha256": "227cc68f0f9133a5538d110bf2ce6a8526824012823591cd6d1de18247fc2a3f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_agent@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/api-catalogue@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_api-catalogue@web-dark-1600.png",
+    "sha256": "f1c425a9dbf12ca7f07fe179db2a0d864ce7772ef684230505d8b65914a19a39"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_api-catalogue@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/assets@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_assets@web-dark-1600.png",
+    "sha256": "cb461a7b195508fbf4a632109ee24f4abe86b68509559d964024f13ddb26ff22"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_assets@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/run-analysis@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis@web-dark-1600.png",
+    "sha256": "70649b0fb600c4cf503bc8c8b42fa7599bc2207ead31a5d6c678f90a24b03e93"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/run-analysis-views@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis-views@web-dark-1600.png",
+    "sha256": "54cebe26f8c4ef51fe42dbdcd5f06ef40ce9b3fd7bf2183b8e2d596abbca1456"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis-views@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/sej@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sej@web-dark-1600.png",
+    "sha256": "ec2df5f4ee6cbe767538907e7f96e5c870ac082dcbcfa8c62071cacf687792d4"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sej@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/sql@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sql@web-dark-1600.png",
+    "sha256": "ecc90531d5629c22c5db86944a459f65153a6fc691283ceda421dd5c4854bed2"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sql@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/workbench@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_workbench@web-dark-1600.png",
+    "sha256": "86e845d2d73c938e4311157a2f28a91cd504fdd833310203ed0db6b11f1a3a52"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_workbench@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/kernel@web-dark-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@web-dark-1600.png",
+    "sha256": "adccedb720833c65d4787815aaa4e9ef92117212d57dc41be4d68773b890931e"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@web-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/file@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@web-light-1600.png",
+    "sha256": "d65fee29e65e39d1651e05d4180ab1f6f789ecdacdcf19f06288c87524c0affb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/sej@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@web-light-1600.png",
+    "sha256": "d3329e81a6618acb6619a7bcf31b570d60d0382ebd3b33f268754a2604d2e127"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "embody",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/navigation/parity@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@web-light-1600.png",
+    "sha256": "9dc389d8949317cee838cb9a66356ce4e3c1d185e3a739e5e608575d6aba53b2"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "embody",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/navigation/replace@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-light-1600.png",
+    "sha256": "08244cdc8acf9f56976c32a4dedb9811f8cb7d77875cd45320ed7b0a00e144a8"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/file@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@web-light-1600.png",
+    "sha256": "2afd3e2de242696f73a6adbea02eb023a5596449801f2e4e6c8e77ef69a60a3d"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/sej@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@web-light-1600.png",
+    "sha256": "eaecc4ff258e6ad886bfb9b23a17b4152d2bec749ab078c720f35e5182c2c006"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "clock",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     },
+     {
+      "id": "timer",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/playback-clock/parity@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@web-light-1600.png",
+    "sha256": "8991bb737a7db5bb361878281662d6abeb0860005467a2ecf8436043a77408a0"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@web-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "clock",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     },
+     {
+      "id": "timer",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/playback-clock/replace@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-light-1600.png",
+    "sha256": "a1edf0db0a4c14dbf814cbaa76d86c78725c6d27d263b122e5f02d3727d9d1af"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/circuit@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_circuit@web-light-1600.png",
+    "sha256": "04f04a5f44e80001547172dcb895534d20985908a664f030528b2ff5998bb751"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_circuit@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/agent@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_agent@web-light-1600.png",
+    "sha256": "cf016573037b2941c7fb95bd55a042771f46dfbd7fb45ac47bfc201b0a5c2b8f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_agent@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/api-catalogue@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_api-catalogue@web-light-1600.png",
+    "sha256": "848d380c5a3d0959e55c312a9522d151b2ea491802215c61dc03190161fdc450"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_api-catalogue@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/assets@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_assets@web-light-1600.png",
+    "sha256": "5f3eb92bd1640be6452491e6015aee49b90f246325f7dac1899559d907a35269"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_assets@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/run-analysis@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis@web-light-1600.png",
+    "sha256": "c296f1e82372d7eaf94691325ed3407e2d017155a1483acb4e227f4ab633bb07"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/run-analysis-views@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis-views@web-light-1600.png",
+    "sha256": "4d55c771e67d9217f0ba3c91cc7aa5927bb589a340449f77e32911fac3b4576f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis-views@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/sej@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sej@web-light-1600.png",
+    "sha256": "a7bef4d2d237d37766c1f22fec10ecf62d21150c36f9ed2a7244cd5a95609ae1"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sej@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/sql@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sql@web-light-1600.png",
+    "sha256": "e5b5ec66a74d2e5a86412038a78ee74b0eb0f56e6d076ad51dffa4b3b02dbf8b"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sql@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/workbench@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_workbench@web-light-1600.png",
+    "sha256": "dcc11ee5cf31e2f9dcca509fd66ca1048a94e0fb54ab55776ef8fa5b8d77b8d7"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_workbench@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/kernel@web-light-1600": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@web-light-1600.png",
+    "sha256": "fa7d90eeeec0cd371dd4970e539632c978a4165bd1db2549c2350b13cd3ca80e"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@web-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/replace@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-dark-390.png",
+    "sha256": "e9ee5c734d48b83aa63dd4de37886ebc3d5b585308b718f47bdbaa581168627b"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-dark-390.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/replace@web-dark-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-dark-390.png",
+    "sha256": "bc0b76f56127d04c2c1d57f02b9a3e2a1872d3d008224ef908c5373235ab0582"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-dark-390.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/replace@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-light-390.png",
+    "sha256": "d80d2163490af7b82f7044c3bb7cd6c5e444091a80a373567a2d836dbcbf1f95"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@web-light-390.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/replace@web-light-390": {
+   "run": "captures-web",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-light-390.png",
+    "sha256": "3b13650f9ee9861fe9f75c50041c9ca368907b7d22346f010695c241c8b39f2d"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@web-light-390.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/file@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@desktop-dark-1600.png",
+    "sha256": "bd00942c1ad5dedba289af8313bfb0be366e810a487ad1551026fdd1dd6aba3f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@desktop-dark-1600.log",
+     "sha256": "a6bfb183dff758c6e9519bf509351ee629db7d455b9fd9888fc5fcf0cfe945dd"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/sej@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@desktop-dark-1600.png",
+    "sha256": "87f2d333434c189497a35d5d7209298897db9fa1f05aadb8ba5f53026ad82f43"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "embody",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/navigation/parity@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@desktop-dark-1600.png",
+    "sha256": "3786acc3846d5f9c4f4ce90db59f7b049ee3e3e226b1e92263b6a2b11d7cb9e0"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "embody",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/navigation/replace@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@desktop-dark-1600.png",
+    "sha256": "a84133802e837df2fa9e80b363ec7940025e405547814b4e78c5e74fb66a9461"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/file@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@desktop-dark-1600.png",
+    "sha256": "b6dc339d8a34620dca44d1ff883b9827581c349d021443be9b16b6524551230a"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/sej@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@desktop-dark-1600.png",
+    "sha256": "5ef8957e1f9be6f01b638d6e7c509ef88f477bd041a1699d11c1a5d5ffd880be"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "clock",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     },
+     {
+      "id": "timer",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/playback-clock/parity@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@desktop-dark-1600.png",
+    "sha256": "12f806f8324be44eb2ad88c732a42d07fd766297458468e4e7df46d570e71473"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@desktop-dark-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "clock",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     },
+     {
+      "id": "timer",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/playback-clock/replace@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@desktop-dark-1600.png",
+    "sha256": "1a6dda3f1fcfd8cb550400f4177aa5366e79c80410e51b40a9b24b6ba0d01d1f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/circuit@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_circuit@desktop-dark-1600.png",
+    "sha256": "55ecf74b8e488fd22bfc16014526490909f26eedbd6cb78f5a0b3b7d65f18f08"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_circuit@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/agent@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_agent@desktop-dark-1600.png",
+    "sha256": "4a237dc2ec2561e93a016ca064833ab8b0cb30d44bebb23db58ae12ad204ee58"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_agent@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/api-catalogue@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_api-catalogue@desktop-dark-1600.png",
+    "sha256": "f0c3ea093f3aa3a63c9843f62bd34b505247b2daf404339b6026b15aa0afc3ee"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_api-catalogue@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/assets@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_assets@desktop-dark-1600.png",
+    "sha256": "6cad15b3ed20d2d0aa0a08e3a34ec4a29e1be9559e314fb2fe0bcea91f46118d"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_assets@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/run-analysis@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis@desktop-dark-1600.png",
+    "sha256": "b87797ad96163e74c78d88c3de651059631c49ac1cd1ebf677166de6de1e9103"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/run-analysis-views@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis-views@desktop-dark-1600.png",
+    "sha256": "2b87a4e0625b7201aa63269b950dbc9d2a8d8619b2b728e1d645de1b39a49aef"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis-views@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/sej@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sej@desktop-dark-1600.png",
+    "sha256": "26808319a83e3a953914320655774b3c63292c0072ecf38dc8943708cade6a1e"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sej@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/sql@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sql@desktop-dark-1600.png",
+    "sha256": "346a552fdc7d141fb2f55ac80919d267db6b78eb92f3c6982e6534cb917599c1"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sql@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/workbench@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_workbench@desktop-dark-1600.png",
+    "sha256": "7dc60f15b895b71897d237a4527954e3bb3dbc4cf729c5b4fb74e39a22c498dd"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_workbench@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/kernel@desktop-dark-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@desktop-dark-1600.png",
+    "sha256": "0eff5fd2fcc8f069f7d05a7e0ec571b671a7b98b1e7c3115140e9b270deab618"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@desktop-dark-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/file@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@desktop-light-1600.png",
+    "sha256": "94721725933c0fbdce8b7185f6b2a18163689bcb7c141938a37a3694abe75058"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_file@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/navigation/sej@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@desktop-light-1600.png",
+    "sha256": "65c7c81fef1ace9e8be49240abed99ce11511ca8c5546d9f11db7b22308ff49b"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_sej@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "embody",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/navigation/parity@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@desktop-light-1600.png",
+    "sha256": "01b147a0e0eb99b00d6a4672f6cf1be3e5650d806c708cf080d2f1274e1cd611"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_parity@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "embody",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/navigation/replace@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@desktop-light-1600.png",
+    "sha256": "a844933a6c62932c1fb1369f7e228ea3ca87528ff48cc9181dbbbbc03002721b"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_navigation_replace@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/file@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@desktop-light-1600.png",
+    "sha256": "79e3d773936ef28619490e0ec8f5b6475191212c171a9d7f659d4adc02c823a8"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_file@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/playback-clock/sej@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@desktop-light-1600.png",
+    "sha256": "9d064e3d8854ce4a857983b4e4bfd58b01d67a0943c8d66f8779a305f089b1fb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_sej@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "clock",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     },
+     {
+      "id": "timer",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/playback-clock/parity@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@desktop-light-1600.png",
+    "sha256": "f4a8391e997fd9a214e0e92344b1806cc4c56ccb522a28beff8f7640e47e95cb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_parity@desktop-light-1600.log",
+     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": [
+     {
+      "id": "clock",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     },
+     {
+      "id": "timer",
+      "kernel": "node-page",
+      "through": "profile",
+      "wires": 1
+     }
+    ]
+   }
+  },
+  "frontend-kernel/playback-clock/replace@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@desktop-light-1600.png",
+    "sha256": "afbf01d48e1889c84170ffb9515c896becb73c30e81dc5c74bbb850e83216a16"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_playback-clock_replace@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/circuit@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_circuit@desktop-light-1600.png",
+    "sha256": "ccaceb5e6c28ca2414d1bfbdddb01019f6d3310c64e0d5d4ee1e64f9bc2d2151"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_circuit@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/agent@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_agent@desktop-light-1600.png",
+    "sha256": "42e60ea489175fa98949d1c6a7e63d143a9bc429bdeeac46501012626477f2a6"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_agent@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/api-catalogue@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_api-catalogue@desktop-light-1600.png",
+    "sha256": "abf1edc48e4935ebf765fda1b65dd52272b16f47a528a6f9132f740d3337fb29"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_api-catalogue@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/assets@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_assets@desktop-light-1600.png",
+    "sha256": "f11618e0b2c4a6e9fa8fb6454c765f8e09b36e839c181af848e050ea690d88b1"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_assets@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/run-analysis@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis@desktop-light-1600.png",
+    "sha256": "8118a8035a37f86bfcac9727bd6c5ff2ceacbe13a4953988e0aaf4da0d2335f5"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/run-analysis-views@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis-views@desktop-light-1600.png",
+    "sha256": "3b7c612dc6e2431a0a3dc05f0c7a32906b9990e241baccb79c5d921862d5cd42"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_run-analysis-views@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/sej@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sej@desktop-light-1600.png",
+    "sha256": "a350dc735a18b7b25c2ccc7c290a86c29bf760526d06ed598c178de6cc6c740f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sej@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/sql@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sql@desktop-light-1600.png",
+    "sha256": "b6c71f6c2e26459b62216141b21dfa49451f68a4dc090b23a155086226f4f12f"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_sql@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/files/workbench@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_workbench@desktop-light-1600.png",
+    "sha256": "f946e5d984615de62566d3a07d22b3c740cae3170a316ce3ebd9a014fa281dd4"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_files_workbench@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  },
+  "frontend-kernel/kernel@desktop-light-1600": {
+   "run": "captures-desktop",
+   "screenshot": {
+    "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@desktop-light-1600.png",
+    "sha256": "f8a8f5ec4a66ab257574d3a8425cef45aa7d806191e5a68f154f895f0c0664fb"
+   },
+   "console": {
+    "errors": 0,
+    "warnings": 0,
+    "log": {
+     "path": ".coverage/frontend-kernel/captures/frontend-kernel_kernel@desktop-light-1600.log",
+     "sha256": "1b769590e55b79db73c18015ebf56f6506c2bd51c5a4fa9d219db84646deec64"
+    }
+   },
+   "admitted": [],
+   "kernels": {
+    "run": null,
+    "providers": []
+   }
+  }
+ },
+ "panels": {
+  "frontend-kernel/circuit": {
+   "capture": "frontend-kernel/navigation/file@web-dark-1600",
+   "handle": true,
+   "variable": "--fk-circuit",
+   "fixed": false
+  },
+  "frontend-kernel/panes": {
+   "capture": "frontend-kernel/navigation/file@web-dark-1600",
+   "handle": true,
+   "variable": "--fk-panes",
+   "fixed": false
+  },
+  "frontend-kernel/code": {
+   "capture": "frontend-kernel/navigation/file@web-dark-1600",
+   "handle": true,
+   "variable": "--fk-code",
+   "fixed": false
+  },
+  "frontend-kernel/parity": {
+   "capture": "frontend-kernel/navigation/file@web-dark-1600",
+   "handle": true,
+   "variable": "--fk-parity",
+   "fixed": false
+  },
+  "frontend-kernel/agent": {
+   "capture": "frontend-kernel/navigation/file@web-dark-1600",
+   "handle": true,
+   "variable": "--dock-w",
+   "fixed": false
+  },
+  "frontend-kernel/reveal": {
+   "capture": "frontend-kernel/navigation/sej@web-dark-1600",
+   "handle": true,
+   "variable": "--fk-reveal",
+   "fixed": false
+  }
+ },
  "contracts": {
   "frontend-kernel/kernel": {
    "file": "live-circuit/circuit/kernel/contracts/kernel.schema.json",

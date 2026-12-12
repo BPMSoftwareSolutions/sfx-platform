@@ -202,4 +202,6 @@
   #fk.app { grid-template-rows: 46px minmax(0, 1fr); }
   :scope.fk-docked { height: 100%; overflow: auto; }
   :scope.fk-docked > .fk-dock { display: grid; gap: 8px; align-content: start; padding: 12px; }
+  /* The shell's dock is narrower than the design's: a need's words wrap inside their chip, which grows with them. */
+  :scope.fk-docked .fk-needs .chip { height: auto; min-height: 30px; padding-block: 5px; }
 }

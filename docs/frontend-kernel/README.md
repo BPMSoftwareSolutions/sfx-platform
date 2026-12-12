@@ -21,7 +21,7 @@ another owner's.
 | --- | --- | --- |
 | 1 | The governing documents: the product contract's row *Frontend kernel*, `AGENTS.md`, the skill and its index row, the request and this record | Done, 2026-12-12 |
 | 2 | The kernel and the two files' sources: `kernel.js`, the hosts embody, clock and timer, the operators, `node-page` in `kernels.json`, the thirteen sources from the kept scenes, parity and fixtures on sfx-platform's own files. Tests 1, 2 and 5 | Done, 2026-12-12: tests 1, 2 and 5 pass (29 of 29); parity holds on the last revision of both files in headless Chrome |
-| 3 | Frontend kernel, the view, from the kept evidence: Files, a file and Kernel, the words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3, 4 and 8 | In progress, 2026-12-12: the view draws Files, a file and Kernel from the kept evidence, with Try it live; tests 3 (on the kept reading), 4 and 8 pass; the gate holds every beat, contract and the stylesheet. The dock draws the conversation's lines through the adapter (`agent/js/repairs.js`), with the `reading` and `forms` kinds in `agent/contracts/conversation.schema.json`; every beat's lines hold that contract. The captures with their panels and kernels remain |
+| 3 | Frontend kernel, the view, from the kept evidence: Files, a file and Kernel, the words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3, 4 and 8 | Done, 2026-12-12: the view draws Files, a file and Kernel, with Try it live, and the dock draws the conversation's lines (`reading` and `forms` in `agent/contracts/conversation.schema.json`) through the adapter (`agent/js/repairs.js`). Tests 3 (on the kept reading), 4 and 8 pass. The gate is complete: 39 of 39 beats, 76 of 76 captures clean in both apps and both themes, 6 of 6 panels, 11 of 11 contracts and the stylesheet. Read by rule waits on step 4 |
 | 4 | `read-by-rule`, made from the Consumers view and activated with its fixtures passing; then the live verification of the reading | |
 | 5 | The loop, live, with `ask-model` rounds held to `frontend-turn`; then the live verification of the conversion | |
 | 6 | The replacement: `standIn`, the manifest, `boot.js`, both files removed, `circuit-runtime.js` through the stand-ins. Tests 6 and 9; then the live verification of the console | |
@@ -125,6 +125,15 @@ These are changes the plan leaves open. Each follows the design where it can:
   design's app stands in its document: a scoped rule styles its root's descendants.
 - Try it is the kernel's own page, `kernel/live.html` and `kernel/js/live.js`, read from what the client serves. The
   view keeps it in a frame over the file page's live pane and posts each control pressed.
+- The one splitter (`sej/js/splitter.js`) stands a handle whole just inside a panel that clips what overflows it, where
+  the design's panels would cut it in half. In a scrolling panel the handle moves with what the panel shows, on both
+  axes, so a bottom edge's handle stays on the visible edge.
+- The shared drawing marks each provider with the kernel that runs it and how (`data-kernel`, `data-through`), as
+  the layout assigned them. The capture tool reads each capture's providers and kernels from that drawing.
+- Try it says a failed read in its own page, and stops there. A read cut off when the view takes its frame away
+  throws nothing.
+- The capture tool reaches a scene's screen through `agent/frontend/replay.mjs` (the scenes test's data and
+  beats) and draws it with `agent/frontend-capture.js`. Neither is served.
 - The coverage gate takes the design's kernels rule (the coverage and evidence contracts and the verifier at the
   plan's pin), and the contracts check finds the frontend kernel's contracts in the kernel and in the view.
 

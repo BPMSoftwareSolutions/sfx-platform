@@ -15,17 +15,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile, readdir } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
-import { gunzipSync } from 'node:zlib';
-import { W, contracts } from '../js/data.js';
-import { engineOf } from '../js/program.js';
+import { contracts } from '../js/data.js';
 import * as F from '../js/frontend.js';
+import { kept, dataOfKept } from './replay.mjs';
 import { conversionHtml } from '../js/repairs.js';
-import { W as MW } from '../../workbench/js/data.js';
-import { layoutCircuit } from '../../workbench/js/layout.js';
-import { drawCircuit, glyph, cut } from '../../workbench/js/draw.js';
-import { routeOf, lightsOf } from '../../workbench/js/lights.js';
-import { J } from '../../sej/js/data.js';
 import { featureFindingsOf } from '../../sej/js/feature.js';
 import { kernelOfProvider } from '../../sej/js/kernels.js';
 import { fixtureRun } from '../../kernel/js/kernel.js';
@@ -37,24 +30,10 @@ import { digestOf } from '../../../../tools/coverage/coverage.mjs';
 const at = (/** @type {string} */ p) => new URL(p, import.meta.url);
 const json = async (/** @type {string} */ p) => JSON.parse(await readFile(at(p), 'utf8'));
 const text = async (/** @type {string} */ p) => (await readFile(at(p), 'utf8')).replace(/\r\n/g, '\n');
-const sha = (/** @type {string} */ s) => `sha256:${createHash('sha256').update(s).digest('hex')}`;
 
-// The view's data as the page reads it (page.js frontendRead): the engine, then every document kernel/registry.json lists, by what it is.
-const consoleRegistry = await json('../../console/registry.json');
-const cm = engineOf(MW, { layoutCircuit, drawCircuit, glyph, cut, routeOf, lightsOf, emblems: consoleRegistry.emblems ?? {}, J });
-const reg = await json('../../kernel/registry.json');
-const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `../../kernel/${d.file}`);
-const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
-const modules = await byId('module');
-const base = {
-  W, cm, kernel: await json(files('kernel')[0]), inventory: await json(files('inventory')[0]), uses: await json(files('uses')[0]), modules,
-  sources: await byId('source'), parity: await byId('parity'), fixtures: await byId('fixtures'),
-  digests: { kernel: sha(await text('../../kernel/js/kernel.js')), hosts: sha(await text('../../kernel/js/hosts.js')) },
-};
-// With the kept evidence: the reading, the rules, the scenes, each edit's form trace and the needs; and each module's file as it is kept.
-const kept = JSON.parse(gunzipSync(await readFile(at('../../../../docs/frontend-kernel/design/scenes.json.gz'))).toString('utf8'));
-const code = Object.fromEntries(await Promise.all(Object.values(modules).map(async (/** @type {any} */ m) => [m.file, await text(`../../${m.copy}`)])));
-const D = F.dataOf({ ...base, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs });
+// The view's data as the page reads it (page.js frontendRead), with the kept evidence and each module's file as it is kept (replay.mjs,
+// as the capture tool replays it too).
+const D = dataOfKept();
 
 // The words the view names by their keys: every property its module reads (a word looked up by a value of the data, such as an action's
 // own name, falls back to that value as the module says).
