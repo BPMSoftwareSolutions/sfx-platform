@@ -4,6 +4,7 @@
 // its $schema names. A departure stops the console and is said in full, on the page and as the error.
 import registry from './console/registry.json' with { type: 'json' };
 import { problems } from './contract-check.js';
+import { KERNEL_MARKS } from './sej/js/kernels.js';
 const at = file => new URL('./console/' + file, import.meta.url);
 const json = file => import(at(file).href, { with: { type: 'json' } }).then(m => m.default);
 const contracts = new Map(await Promise.all(registry.contracts.map(async file => [file, await json(file)])));
@@ -22,5 +23,6 @@ export const blocks = Object.fromEntries(all('block').map(b => [b.id, b]));
 export const pages = Object.fromEntries(all('page').map(p => [p.id, p]));
 export const sprite = all('glyphs')[0].sprite;
 export const iconNames = [...sprite.matchAll(/<symbol id="i-([^"]+)"/g)].map(m => m[1]);
-export const marks = Object.fromEntries(Object.entries(registry.emblems).map(([id, file]) => [id, at(file).pathname]));
+// Its emblems, and each runtime kernel's language mark (the shared engine's, sej/data/art.json), which every view stands over its providers.
+export const marks = { ...KERNEL_MARKS, ...Object.fromEntries(Object.entries(registry.emblems).map(([id, file]) => [id, at(file).pathname])) };
 export { registry, contracts };

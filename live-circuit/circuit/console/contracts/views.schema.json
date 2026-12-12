@@ -83,7 +83,8 @@
       "pop",
       "trace",
       "scale",
-      "camera"
+      "camera",
+      "kernel"
      ],
      "properties": {
       "label": {
@@ -148,6 +149,9 @@
       },
       "camera": {
        "$ref": "#/$defs/camera"
+      },
+      "kernel": {
+       "$ref": "#/$defs/kernelRow"
       }
      },
      "additionalProperties": {
@@ -176,7 +180,8 @@
       "width",
       "text",
       "pop",
-      "trace"
+      "trace",
+      "kernel"
      ],
      "properties": {
       "label": {
@@ -233,6 +238,9 @@
       },
       "trace": {
        "$ref": "#/$defs/route"
+      },
+      "kernel": {
+       "$ref": "#/$defs/kernelRow"
       }
      },
      "additionalProperties": {
@@ -260,7 +268,8 @@
       "width",
       "text",
       "pop",
-      "trace"
+      "trace",
+      "kernel"
      ],
      "properties": {
       "label": {
@@ -317,6 +326,9 @@
       },
       "trace": {
        "$ref": "#/$defs/route"
+      },
+      "kernel": {
+       "$ref": "#/$defs/kernelRow"
       }
      },
      "additionalProperties": {
@@ -344,7 +356,8 @@
       "width",
       "text",
       "pop",
-      "trace"
+      "trace",
+      "kernel"
      ],
      "properties": {
       "label": {
@@ -401,6 +414,9 @@
       },
       "trace": {
        "$ref": "#/$defs/route"
+      },
+      "kernel": {
+       "$ref": "#/$defs/kernelRow"
       }
      },
      "additionalProperties": {
@@ -698,6 +714,7 @@
     "operation",
     "call",
     "provider",
+    "kernel",
     "then",
     "callers",
     "node",
@@ -931,6 +948,40 @@
      "exclusiveMinimum": 0,
      "maximum": 400,
      "description": "How far an arrow key moves the view that way, in the page's pixels. A drag moves the drawing with the pointer and opens nothing."
+    }
+   }
+  },
+  "kernelRow": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "width",
+    "height",
+    "rise",
+    "gap",
+    "mark"
+   ],
+   "description": "The runtime kernels a view stands beyond its providers (Node, .NET, Python; the shared engine's sej/data/kernels.json): each box's width and height, the rise between a provider and its kernel, the gap between two kernels, and the size of the language's mark.",
+   "properties": {
+    "width": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "rise": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "gap": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "mark": {
+     "type": "number",
+     "exclusiveMinimum": 0
     }
    }
   }

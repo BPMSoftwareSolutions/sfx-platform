@@ -15,7 +15,7 @@
     "wide": {
       "label": "Scenario circuit blueprint",
       "glyph": "route",
-      "about": "The scenario circuit blueprint as the platform draws it: every page of operations side by side in one execution lane, the providers each page calls above it with their call boxes, Given before it, Then after it, and the runs beneath.",
+      "about": "The scenario circuit blueprint as the platform draws it: every page of operations side by side in one execution lane, the providers each page calls above it with their call boxes, the runtime kernel that runs each provider above it, Given before it, Then after it, and the runs beneath.",
       "inset": 12,
       "edge": 36,
       "top": 100,
@@ -120,6 +120,12 @@
             "part": "provider"
           },
           {
+            "part": "kernel"
+          },
+          {
+            "part": "provider"
+          },
+          {
             "part": "call"
           },
           {
@@ -160,6 +166,13 @@
           "then",
           "outcome"
         ]
+      },
+      "kernel": {
+        "width": 220,
+        "height": 72,
+        "rise": 30,
+        "gap": 16,
+        "mark": 40
       }
     },
     "blueprint": {
@@ -240,6 +253,12 @@
             "part": "provider"
           },
           {
+            "part": "kernel"
+          },
+          {
+            "part": "provider"
+          },
+          {
             "part": "call"
           },
           {
@@ -280,13 +299,20 @@
           "then",
           "outcome"
         ]
+      },
+      "kernel": {
+        "width": 230,
+        "height": 72,
+        "rise": 26,
+        "gap": 16,
+        "mark": 40
       }
     },
     "node": {
       "label": "Capability node",
       "glyph": "card",
       "about": "The capability as one node: its input, event and outcome, its state and evidence, the capabilities that call it above, the providers it binds beside it and the outcomes it ends in below.",
-      "width": 1760,
+      "width": 1900,
       "spine": 660,
       "node": {
         "width": 780,
@@ -305,7 +331,7 @@
       },
       "side": {
         "left": 1150,
-        "width": 560,
+        "width": 420,
         "height": 128,
         "gap": 18
       },
@@ -353,6 +379,12 @@
             "part": "provider"
           },
           {
+            "part": "kernel"
+          },
+          {
+            "part": "provider"
+          },
+          {
             "part": "node"
           }
         ],
@@ -392,6 +424,13 @@
           "then",
           "outcome"
         ]
+      },
+      "kernel": {
+        "width": 250,
+        "height": 112,
+        "rise": 44,
+        "gap": 18,
+        "mark": 52
       }
     },
     "language": {
@@ -416,7 +455,7 @@
       "support": {
         "left": 1180,
         "top": 24,
-        "width": 600,
+        "width": 520,
         "head": 64,
         "row": 66
       },
@@ -484,6 +523,12 @@
             "part": "provider"
           },
           {
+            "part": "kernel"
+          },
+          {
+            "part": "provider"
+          },
+          {
             "part": "support"
           },
           {
@@ -526,6 +571,13 @@
           "then",
           "outcome"
         ]
+      },
+      "kernel": {
+        "width": 226,
+        "height": 104,
+        "rise": 34,
+        "gap": 14,
+        "mark": 48
       }
     },
     "estate": {
@@ -603,6 +655,9 @@
           },
           {
             "part": "provider"
+          },
+          {
+            "part": "kernel"
           }
         ],
         "call": [
@@ -615,10 +670,13 @@
             "part": "port-out"
           },
           {
-            "part": "provider"
+            "part": "kernel"
           }
         ],
         "next": [
+          {
+            "part": "provider"
+          },
           {
             "part": "call"
           },
@@ -682,7 +740,8 @@
       "failure": "red",
       "unmatched": "amber",
       "call": "blue",
-      "lane": "blue"
+      "lane": "blue",
+      "kernel": "green"
     },
     "blueprint": {
       "boundary": "blue",
@@ -697,7 +756,8 @@
       "flow": "white",
       "success": "green",
       "failure": "red",
-      "unmatched": "amber"
+      "unmatched": "amber",
+      "kernel": "green"
     },
     "node": {
       "capability": "blue",
@@ -711,7 +771,8 @@
       "success": "green",
       "failure": "red",
       "unmatched": "amber",
-      "evidence": "muted"
+      "evidence": "muted",
+      "kernel": "green"
     },
     "language": {
       "request": "blue",
@@ -724,7 +785,8 @@
       "failure": "red",
       "unmatched": "amber",
       "authority": "amber",
-      "flow": "white"
+      "flow": "white",
+      "kernel": "green"
     },
     "estate": {
       "this": "cyan",
@@ -738,7 +800,8 @@
       "return": "cyan",
       "flow": "white",
       "success": "green",
-      "failure": "red"
+      "failure": "red",
+      "kernel": "green"
     }
   },
   "glyphs": {
@@ -785,7 +848,8 @@
     "own-step": "play",
     "unread": "uncertain",
     "run-running": "signal",
-    "run-not-fulfilled": "alert"
+    "run-not-fulfilled": "alert",
+    "kernel": "braces"
   },
   "words": {
     "boundary": "Capability boundary",
@@ -924,7 +988,14 @@
     "requirement-unread": "requirement in the input contract",
     "fields-unread": "{n} fields, requirements in the input contract",
     "state-running": "running",
-    "state-not-fulfilled": "not fulfilled"
+    "state-not-fulfilled": "not fulfilled",
+    "kernel-kicker": "RUNTIME KERNEL",
+    "kernel-pop": "{word} runtime kernel · {runtime}",
+    "kernel-runs": "{word} kernel · {runtime} · runs {n}:",
+    "kernel-profile": "By the profile that designates this kernel: {list}",
+    "kernel-generic": "By the generic capability invocation, no profile designating a kernel: {list}",
+    "kernel-profile-all": "Each by the profile that designates this kernel",
+    "kernel-generic-all": "Each by the generic capability invocation, no profile naming a kernel"
   },
   "markers": [
     "white",

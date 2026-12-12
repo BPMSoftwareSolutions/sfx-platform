@@ -1,5 +1,7 @@
 // The capability console's layout engine, sfx-platform's own source: the five views, each component's level, the run's route and its lights, drawn from the console's data (console-data.js).
 import {V,C,iconNames,contracts} from './console-data.js';
+// The runtime kernels and the profiles that designate them, the shared engine's (sej/data/kernels.json), and each kernel's language mark.
+import { KERNELS as KS, KERNEL_MARKS as ART, kernelOfProvider } from './sej/js/kernels.js';
 export function layoutEngine(W=V.words) {
 const CW=C.words;
 /** A words template filled from values. @param {string} t @param {Record<string, unknown>} o */
@@ -60,6 +62,8 @@ function drawing(cap, view, runs) {
   const pending = [];
   // The popups still to lay out, kept with the drawing (not written): the estate view lays a blueprint's popups out again at its chip's scale.
   Object.defineProperty(d, 'pending', { value: pending });
+  // Which provider each provider node stands for and which kernel each kernel node is, kept with the drawing (not written) for the kernels' hold.
+  Object.defineProperty(d, 'kernels', { value: { of: new Map(), is: new Map() } });
   const light = (/** @type {string} */ key, /** @type {string} */ id) => { const h = (d.here[key] ??= key === 'circuit-1' ? {} : { circuit: 'cm-focus' }); h[id] = 'cm-at'; };
   const api = {
     G, d,
@@ -529,9 +533,11 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
     }
     if (me) for (const [key, hh] of Object.entries(D.here)) for (const [id, v] of Object.entries(/** @type {Record<string, string>} */ (hh))) (A.d.here[key] ??= {})[stand.has(id) ? named(id) : id] = v;
     for (const a of D.anchors) A.anchor(named(a.id), a.part, card);
+    for (const [m, v] of D.kernels.of) A.d.kernels.of.set(named(m), v);
+    for (const [m, v] of D.kernels.is) A.d.kernels.is.set(named(m), v);
     for (const w of D.wires) if (w.from && w.to) routes.push({ d: `M${pointsOf(w.d).map(([x, y]) => `${X1(x)} ${Y1(y)}`).join('L')}`, from: named(w.from), to: named(w.to) });
 
-    // Its pins: each capability it invokes leaves through a pin over the provider that invokes it; an invocation enters at its left edge, into its
+    // Its pins: each capability it invokes leaves through a pin over the kernel that runs the provider that invokes it; an invocation enters at its left edge, into its
     // Given, and its answer goes from its Then back out the same way.
     const box = (/** @type {string} */ id) => { const hh = stand.get(id).hit; return hh.w !== undefined ? [hh.x, hh.y, hh.w, hh.h] : [hh.cx - hh.r, hh.cy - hh.r, 2 * hh.r, 2 * hh.r]; };
     // What each of its steps reached in the run (a provider may dispatch to a capability named only at run time): a pin over the provider that
@@ -541,14 +547,19 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
     for (const x of X) if (x.capability === c) x.operations.forEach((/** @type {any} */ o, /** @type {number} */ j) => {
       for (const key of o.calls ?? []) reachedBy.set(j + 1, (reachedBy.get(j + 1) ?? new Set()).add(byKey.get(key).capability));
     });
-    const out = new Map();
+    // The kernel that runs a provider is what invokes the capability it reaches, so the pin stands over that kernel.
+    const out = new Map(), pinned = new Set();
     for (const n of D.nodes) {
       if (n.part !== 'provider' || !n.steps) continue;
-      const [bx, by, bw] = box(n.id);
+      const kid = D.wires.find((/** @type {any} */ w) => w.from === n.id && D.kernels.is.has(w.to))?.to;
+      if (!kid) throw new Error(`estate: ${c}'s provider ${n.label} stands under no runtime kernel`);
+      const [bx, by, bw] = box(kid);
       for (const to of new Set(n.steps.flatMap((/** @type {number} */ st) => [...(reachedBy.get(st) ?? [])]))) {
         const jb = /** @type {string} */ (cardOf.get(to)).slice(5), slot = [...out.keys()].length;
-        if (!out.has(to)) { out.set(to, [r1(bx + bw / 2 + (slot % 3 - 1) * Pn.every), y0]); A.anchor(`out-${i}-${jb}`, 'port-out', card, `card-${jb}`); }
-        A.wire(`M${r1(out.get(to)[0])} ${r1(by)}V${r1(y0)}`, `cm-w-bus ${A.tone('call')}`, named(n.id), `out-${i}-${jb}`, undefined, true);
+        if (!out.has(to)) { out.set(to, [r1(Math.min(Math.max(bx + bw / 2 + (slot % 3 - 1) * Pn.every, bx + 4), bx + bw - 4)), y0]); A.anchor(`out-${i}-${jb}`, 'port-out', card, `card-${jb}`); }
+        if (pinned.has(`${kid} ${to}`)) continue;
+        pinned.add(`${kid} ${to}`);
+        A.wire(`M${r1(out.get(to)[0])} ${r1(by)}V${r1(y0)}`, `cm-w-bus ${A.tone('call')}`, named(kid), `out-${i}-${jb}`, undefined, true);
       }
     }
     const [gx, gy, , gh] = box('given'), [tx, ty, tw, th] = box('then'), gmid = r1(gy + gh / 2);
@@ -570,7 +581,7 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
     });
   }
 
-  // Each invocation, out of the pin over the provider that made it, along the gutter over its row and down the gutter left of the chip it invoked.
+  // Each invocation, out of the pin over the kernel that ran the provider that made it, along the gutter over its row and down the gutter left of the chip it invoked.
   const hUsed = Array(rows).fill(0), vUsed = Array(cols).fill(0);
   for (const { from, to } of pairs.values()) {
     const a = /** @type {any} */ (ports.get(from)), b = /** @type {any} */ (ports.get(to)), o = a.out.get(to);
@@ -706,7 +717,8 @@ function blueprint(cap, runs) {
   const run = runs.runs[0] ?? null, R = runOf(cap, run), F = findingsOf(cap, run);
   const width = G.width, gx = G.lane.edge, gw = G.lane.side, tx = width - G.lane.edge - G.lane.side;
   const wx = gx + gw + G.lane.gap, ww = tx - G.lane.gap - wx, top = G.top, rowsTop = top + G.lane.head;
-  const rowY = (/** @type {number} */ r) => rowsTop + r * G.row.height;
+  // Each row stands its runtime kernels over its providers (kernelsOver): a band of its own at the row's head.
+  const band = G.kernel.height + G.kernel.rise, rowY = (/** @type {number} */ r) => rowsTop + band + r * (G.row.height + band);
   const cw = (ww - 2 * G.cell.pad - (P - 1) * G.cell.gap) / P;
   const cellX = (/** @type {number} */ i) => wx + G.cell.pad + (i % P) * (cw + G.cell.gap);
   const cellY = (/** @type {number} */ i) => rowY(Math.floor(i / P)) + G.row.cell;
@@ -788,6 +800,8 @@ function blueprint(cap, runs) {
     const pids = [...new Set(rowOps.map(pidOf))];
     const k = pids.length, pw = Math.min(G.provider.most, (ww - 2 * G.cell.pad - (k - 1) * G.provider.gap) / k);
     const start = wx + (ww - (k * pw + (k - 1) * G.provider.gap)) / 2, py = rowY(r);
+    /** @type {any[]} */
+    const stood = [];
     pids.forEach((pid, j) => {
       const p = cap.providers[providerIndex(pid)], x = start + j * (pw + G.provider.gap);
       const served = rowOps.filter((/** @type {any} */ o) => pidOf(o) === pid);
@@ -801,12 +815,14 @@ function blueprint(cap, runs) {
           A.t(x + 58, py + 49, fit(name, pw - 120, T.name), T.name, 'cm-w-name'), A.t(x + pw - 14, py + 49, fill(W.ops, { n: p?.operations ?? served.length }), T.small, 'cm-w-small cm-end')],
         pop: [name, fill(W['pop-serves'], { n: p?.operations ?? served.length, list: ops.map((/** @type {any} */ o, /** @type {number} */ i) => (pidOf(o) === pid ? i + 1 : null)).filter(Boolean).join(', ') }), p?.role === 'capability' ? CW['role-capability'] : CW['role-platform']],
       });
+      stood.push({ node: A.d.nodes[A.d.nodes.length - 1], pid, ...(p ? { at: 'provider', n: providerIndex(pid) + 1 } : { at: 'operation', n: ops.indexOf(served[0]) + 1 }), box: [x, py, pw, G.row.provider] });
       served.forEach((/** @type {any} */ o, /** @type {number} */ m) => {
         const i = ops.indexOf(o), px = cellX(i) + cw / 2, ax = x + ((m + 1) * pw) / (served.length + 1);
         const busY = py + G.row.provider + G.row.bus + j * G.row.busStep;
         A.wire(`M${r1(px)} ${r1(py + G.row.port)}V${r1(busY)}H${r1(ax)}V${r1(py + G.row.provider)}`, `cm-w-arrow ${A.tone('provider')}`, `port-${i + 1}`, `provider-${r + 1}-${j + 1}`);
       });
     });
+    kernelsOver(A, stood, 'up', py - band, wx + G.cell.pad, wx + ww - G.cell.pad, `${r + 1}-`);
     rowOps.forEach((/** @type {any} */ o, /** @type {number} */ c) => {
       const i = r * P + c, x = cellX(i), y = cellY(i), s = R.of(o, i), portY = py + G.row.port;
       const port = o.port == null ? portSaid(cap, o) : o.port.replace(`${cap.id}-`, '');
@@ -934,7 +950,8 @@ function wideView(cap, runs) {
   const opX = [];
   plan.forEach((p, r) => p.pageOps.forEach((/** @type {any} */ _o, /** @type {number} */ c) => opX.push(pageX(r) + (p.w - p.opsW) / 2 + c * (C1.width + C1.gap))));
 
-  const top = G.top, wy = top + PV.height + 36;
+  // The runtime kernels stand in a row of their own over the providers (kernelsOver), the providers beneath them.
+  const top = G.top + G.kernel.height + G.kernel.rise, wy = top + PV.height + 36;
   const pillStep = G.pill.height + G.pill.gap, varStep = G.variant.height + G.variant.gap;
   const listTop = wy + 56 + G.pill.contract + 18;
   const laneBottom = Math.max(wy + G.bottom, listTop + cap.given.fields.length * pillStep + 10, listTop + (cap.then.variants.length + 1) * varStep + 10);
@@ -1000,6 +1017,8 @@ function wideView(cap, runs) {
   // When: each page's providers and their call boxes, each call wired down to the step that owns it.
   plan.forEach((p, r) => {
     let x = pageX(r) + (p.w - p.provW) / 2;
+    /** @type {any[]} */
+    const stood = [];
     p.provs.forEach(({ pid, served, w }, j) => {
       const pv = cap.providers[providerIndex(pid)], name = pv?.name ?? providerSaid(cap, served[0]);
       const executors = [...new Set(served.map((/** @type {any} */ o) => o.platform))].join(', ');
@@ -1013,6 +1032,7 @@ function wideView(cap, runs) {
           A.t(x + 58, top + 80, fit(fill(W.executor, { v: executors }), w - 70, T.tiny), T.tiny, 'cm-w-tiny')],
         pop: [name, fill(W['pop-serves'], { n: served.length, list: served.map((/** @type {any} */ o) => ops.indexOf(o) + 1).join(', ') }), fill(W.executor, { v: executors }), pv?.role === 'capability' ? CW['role-capability'] : CW['role-platform']],
       });
+      stood.push({ node: A.d.nodes[A.d.nodes.length - 1], pid, ...(pv ? { at: 'provider', n: providerIndex(pid) + 1 } : { at: 'operation', n: ops.indexOf(served[0]) + 1 }), box: [x, top, w, PV.height] });
       const callsW = served.length * C1.width + (served.length - 1) * CL.gap;
       served.forEach((/** @type {any} */ o, /** @type {number} */ m) => {
         const i = ops.indexOf(o), bx = x + (w - callsW) / 2 + m * (C1.width + CL.gap), by = wy + CL.top, mid = bx + C1.width / 2;
@@ -1030,6 +1050,7 @@ function wideView(cap, runs) {
       });
       x += w + PV.gap;
     });
+    kernelsOver(A, stood, 'up', G.top, pageX(r) + G.page.pad, pageX(r) + p.w - G.page.pad, `${r + 1}-`);
     A.word(pageX(r) + p.w / 2, wy + G.returns, W.returns, T.small, 'cm-w-small cm-w-quiet cm-mid');
     const from = r * P + 1, to = r * P + p.pageOps.length, cap1 = fill(W['page-order'], { n: r + 1, of: pages, from, to });
     const capw = wide(cap1, T.small) + 40, capx = pageX(r) + p.w / 2 - capw / 2, capy = wy + G.caption - 22;
@@ -1242,6 +1263,8 @@ function nodeView(cap, runs, consoles) {
 
   // Beside it: the providers it binds, each wired to its side.
   const drawn = providersDrawn(cap), k = drawn.length, sh = Math.min(G.side.height, (nh + 200 - (k - 1) * G.side.gap) / Math.max(1, k));
+  /** @type {any[]} */
+  const stood = [];
   drawn.forEach(({ p, steps, at, n }, /** @type {number} */ i) => {
     const x = G.side.left, y = ny + i * (sh + G.side.gap), w = G.side.width, nb = (cap.neighbours ?? {})[p.id];
     const name = p.name ?? p.id;
@@ -1254,7 +1277,9 @@ function nodeView(cap, runs, consoles) {
       pop: [name, fill(W['pop-serves'], { n: p.operations, list: cap.authority.operations.map((/** @type {any} */ o, /** @type {number} */ j) => ((o.provider ?? o.calls) === p.id ? j + 1 : null)).filter(Boolean).join(', ') }), p.role === 'capability' ? CW['role-capability'] : p.id === null ? CW.provider : CW['role-platform']],
     });
     A.wire(`M${nx + nw} ${r1(Math.min(ny + nh - 40, Math.max(ny + 40, y + sh / 2)))}H${r1(nx + nw + 50)}V${r1(y + sh / 2)}H${x}`, `cm-w-arrow cm-dashed ${A.tone('provider')}`, 'node', `provider-${i + 1}`);
+    stood.push({ node: A.d.nodes[A.d.nodes.length - 1], pid: p.id, at, n, box: [x, y, w, sh] });
   });
+  kernelsOver(A, stood, 'right', G.side.left + G.side.width + G.kernel.rise, ny, Math.max(ny + nh, ny + k * (sh + G.side.gap)), '');
 
   // To its left: the execution authority the estate keeps.
   const ay = ny + nh / 2 - G.authority.height / 2, ax = G.authority.left, aw = G.authority.width, ah = G.authority.height;
@@ -1303,6 +1328,55 @@ const providersDrawn = (cap) => {
 };
 /** A junction dot where callers' wires meet. @param {any} A @param {number} x @param {number} y */
 function d0(A, x, y) { A.d.frames.push({ x: x - 7, y: y - 7, w: 14, h: 14, rx: 7, class: `cm-f cm-f-joint ${A.tone('flow')}` }); }
+
+/**
+ * The runtime kernel that runs each provider, stood beyond it (side up: a row over the providers, the row's top at; right: a column to their right,
+ * its left at), one box for each kernel the providers run on, centred on them between lo and hi and no two touching, each provider wired to its
+ * own. Which kernel runs a provider is the shared engine's kernelOfProvider: the one its profile designates, else the run's kernel through the
+ * generic capability invocation (the estate's providers have no profiles, so they stand under Node, where the estate runs them). key tells apart
+ * the kernels of one page or row from another's.
+ * @param {any} A @param {{ node: any, pid: string | null, at: string, n: number, box: number[] }[]} provs @param {'up' | 'right'} side @param {number} at @param {number} lo @param {number} hi @param {string} key
+ */
+function kernelsOver(A, provs, side, at, lo, hi, key) {
+  const { G, d } = A, K = G.kernel, T = G.text, up = side === 'up', len = up ? K.width : K.height;
+  /** @type {Map<string, { k: any, ps: any[] }>} */
+  const groups = new Map();
+  for (const p of provs) {
+    const r = kernelOfProvider(KS, /** @type {string} */ (p.pid), null);
+    if (!r) throw new Error(`${p.pid}: no runtime kernel runs it`);
+    if (!groups.has(r.kernel)) groups.set(r.kernel, { k: KS.kernels.find((/** @type {any} */ x) => x.id === r.kernel), ps: [] });
+    /** @type {any} */ (groups.get(r.kernel)).ps.push({ ...p, through: r.through });
+    d.kernels.of.set(p.node.id, p.pid);
+  }
+  const mid = (/** @type {number[]} */ b) => (up ? b[0] + b[2] / 2 : b[1] + b[3] / 2);
+  const items = [...groups.values()].map((g) => ({ ...g, want: g.ps.reduce((s, p) => s + mid(p.box), 0) / g.ps.length, at: 0 })).sort((a, b) => a.want - b.want);
+  let x = lo;
+  for (const it of items) { it.at = Math.max(x, it.want - len / 2); x = it.at + len + K.gap; }
+  let end = hi;
+  for (const it of [...items].reverse()) { it.at = Math.min(it.at, end - len); end = it.at - K.gap; }
+  for (const { k, ps, at: a } of items) {
+    const [x0, y0, w, h] = up ? [a, at, K.width, K.height] : [at, a, K.width, K.height], m = K.mark, id = `kernel-${key}${k.id}`, tone = `cm-k-${k.tone}`;
+    const gl = (h - 2 * T.tiny - T.name) / 4, tx = x0 + m + 24, by = y0 + gl + T.tiny, names = ps.map((p) => p.node.label);
+    const how = ['profile', 'generic-capability-invocation'].map((th) => ps.filter((p) => p.through === th).map((p) => p.node.label));
+    A.node({
+      id, part: 'kernel', steps: [...new Set(ps.flatMap((p) => p.node.steps ?? []))].sort((p, q) => p - q), label: fill(W['kernel-pop'], k), cls: tone, box: [x0, y0, w, h],
+      at: ps[0].at, n: ps[0].n, lights: ps.slice(1).map((p) => keyOf(p.at, p.n)),
+      shapes: [A.rect([x0, y0, w, h], 'cm-s cm-s-plate', 12), A.rect([x0 + 8, y0 + (h - m) / 2 - 4, m + 8, m + 8], 'cm-s cm-s-tile', 8)],
+      marks: ART[k.art] ? [A.m(k.art, x0 + 12, y0 + (h - m) / 2, m)] : [], glyphs: ART[k.art] ? [] : [A.g(k.glyph, x0 + 12, y0 + (h - m) / 2, m, tone)],
+      words: [A.t(tx, by, fit(W['kernel-kicker'], w - m - 34, T.tiny), T.tiny, `cm-w-kicker ${tone}`), A.t(tx, by + gl + T.name, fit(k.word, w - m - 80, T.name), T.name, 'cm-w-name'),
+        A.t(x0 + w - 10, by + gl + T.name, fill(W.ops, { n: ps.length }), T.small, 'cm-w-small cm-end'), A.t(tx, by + 2 * gl + T.name + T.tiny, fit(k.runtime, w - m - 34, T.tiny), T.tiny, 'cm-w-tiny')],
+      pop: [fill(W['kernel-runs'], { ...k, n: ps.length }), ...names,
+        ...how.flatMap((l, j) => (!l.length ? [] : [fill(W[`kernel-${j ? 'generic' : 'profile'}${l.length === ps.length ? '-all' : ''}`], { list: l.join(', ') })]))],
+    });
+    d.kernels.is.set(id, k.id);
+    for (const p of ps) {
+      const [px, py, pw, ph] = p.box;
+      if (up) { const sx = px + pw / 2, kx = Math.min(Math.max(sx, x0 + 14), x0 + w - 14); A.wire(`M${r1(sx)} ${r1(py)}V${r1(py - K.rise / 2)}H${r1(kx)}V${r1(y0 + h)}`, `cm-w-arrow ${A.tone('kernel')}`, p.node.id, id); }
+      else { const sy = py + ph / 2, ky = Math.min(Math.max(sy, y0 + 14), y0 + h - 14), mx = (px + pw + x0) / 2; A.wire(`M${r1(px + pw)} ${r1(sy)}H${r1(mx)}V${r1(ky)}H${r1(x0)}`, `cm-w-arrow ${A.tone('kernel')}`, p.node.id, id); }
+    }
+  }
+}
+
 
 /** The capability in the SideFX node language. @param {any} cap @param {any} runs */
 function language(cap, runs) {
@@ -1357,6 +1431,8 @@ function language(cap, runs) {
   const S = G.support, drawn = providersDrawn(cap), k = drawn.length, sh = S.head + k * S.row + 12;
   A.frame([S.left, S.top, S.width, sh], `cm-f-panel ${A.tone('provider')}`, 16);
   A.word(S.left + 22, S.top + 40, W.support, T.head, `cm-w-head ${A.tone('provider')}`);
+  /** @type {any[]} */
+  const stood = [];
   drawn.forEach(({ p, steps, at, n }, /** @type {number} */ i) => {
     const y = S.top + S.head + i * S.row, x = S.left + 16, w = S.width - 32, name = p.name ?? p.id;
     A.node({
@@ -1367,7 +1443,9 @@ function language(cap, runs) {
       pop: [name, fill(W['pop-serves'], { n: p.operations, list: cap.authority.operations.map((/** @type {any} */ o, /** @type {number} */ j) => ((o.provider ?? o.calls) === p.id ? j + 1 : null)).filter(Boolean).join(', ') }), p.role === 'capability' ? CW['role-capability'] : CW['role-platform']],
     });
     A.wire(`M${S.left} ${S.top + 34}H${S.left + 8}V${r1(y + (S.row - 8) / 2)}H${x}`, `cm-dashed ${A.tone('provider')}`, 'support', `provider-${i + 1}`);
+    stood.push({ node: A.d.nodes[A.d.nodes.length - 1], pid: p.id, at, n, box: [x, y, w, S.row - 8] });
   });
+  kernelsOver(A, stood, 'right', S.left + S.width + G.kernel.rise, S.top, Math.max(S.top + sh, S.top + G.kernel.height), '');
   A.anchor('support', 'support');
   A.wire(`M${S.left} ${S.top + 34}H${J.x}V${Tp - 10}`, `cm-w-arrow cm-dashed ${A.tone('provider')}`, 'support', 'junction');
   A.word(J.x + 16, S.top + 70, W.supports, T.tiny, `cm-w-kicker ${A.tone('provider')}`);
@@ -1779,4 +1857,16 @@ export function stepOf(t, scenes) {
   for (const [key, id] of scenes) if (key.startsWith('operation-') && (t.current?.has(id) || t.busy?.has(id) || t.visited?.has(id) || t.phases?.has(id)))
     n = Math.max(n, Number(key.slice('operation-'.length)));
   return n;
+}
+
+/**
+ * Every provider in a drawing stands under exactly one runtime kernel, wired up to it, and it is the kernel kernelOfProvider names for it
+ * (the shared plan's decision 11). Throws on the first that does not. @param {string} id @param {string} view @param {any} d
+ */
+export function kernelsHeld(id, view, d) {
+  for (const n of d.nodes.filter((/** @type {any} */ x) => x.part === 'provider')) {
+    const pid = d.kernels?.of.get(n.id), want = pid === undefined ? null : kernelOfProvider(KS, pid, null)?.kernel;
+    const ups = [...d.wires, ...(d.routes ?? [])].filter((/** @type {any} */ w) => w.from === n.id && d.nodes.some((/** @type {any} */ x) => x.id === w.to && x.part === 'kernel'));
+    if (!want || ups.length !== 1 || d.kernels.is.get(ups[0].to) !== want) throw new Error(`${id} ${view}: provider ${n.label} is wired to ${ups.length} runtime kernels (${ups.map((/** @type {any} */ w) => w.to).join(', ') || 'none'}), and must be to exactly one, ${want ?? 'the one its profile or the run designates'}`);
+  }
 }

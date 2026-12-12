@@ -9,16 +9,27 @@
  *                                          an entry in a language, a profile naming that language's kernel (its first entry's)
  *   kernelPicSvg(k, x, y, size)            a kernel's language mark in a drawing (sej/data/art.json), on its plate; else its glyph's place
  *   kernelPicHtml(k, cls?)                 the same mark in a lens, a tile or a popup
- *   KERNELS                                sej/data/kernels.json, as loaded and held to its contract
+ *   KERNELS                                sej/data/kernels.json, held to its contract here (so the console reads its kernels without
+ *                                          loading the whole engine)
+ *   KERNEL_MARKS                           each kernel mark's address, by its asset id (sej/data/art.json)
  *
  * Every provider has a kernel, so every circuit stands at least one. The estate's capabilities have no profiles today, so their providers stand
  * under Node, which is true: the estate's runs execute on ScenarioKernel.NodePlatform.
  */
-import { J } from './data.js';
+import kernels from '../data/kernels.json' with { type: 'json' };
+import art from '../data/art.json' with { type: 'json' };
+import kernelsContract from '../contracts/kernels.schema.json' with { type: 'json' };
+import artContract from '../contracts/art.schema.json' with { type: 'json' };
+import { problems } from '../../contract-check.js';
 import { live } from './model.js';
 import { esc } from './draw.js';
 
-export const KERNELS = J.kernels;
+const departures = [...problems(kernelsContract, kernels).map((p) => `sej/data/kernels.json ${p}`), ...problems(artContract, art).map((p) => `sej/data/art.json ${p}`)];
+if (departures.length) throw new Error(`The engine's kernels depart from their contracts:\n${departures.join('\n')}`);
+
+export const KERNELS = kernels;
+/** @type {Record<string, string>} */
+export const KERNEL_MARKS = Object.fromEntries(Object.entries(art.pictures).map(([id, p]) => [id, new URL(`../${p.file}`, import.meta.url).pathname]));
 
 /**
  * @param {{ kernels?: any[], profiles?: Record<string, any> } | null | undefined} KS the kernels and each provider's profile
@@ -43,8 +54,8 @@ export function kernelsOf(ports = [], K = KERNELS) {
   return { ...K, profiles };
 }
 
-/** @param {string | undefined} art */
-const artOf = (art) => { const p = art ? J.art?.pictures?.[art] : null; return p ? { ...p, url: `/circuit/sej/${p.file}` } : null; };
+/** @param {string | undefined} id */
+const artOf = (id) => { const p = id ? /** @type {any} */ (art.pictures)[id] : null; return p ? { ...p, url: KERNEL_MARKS[id] } : null; };
 
 /** @param {any} k a kernel @param {number} x @param {number} y @param {number} size */
 export function kernelPicSvg(k, x, y, size) {
