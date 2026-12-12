@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/registry.json",
   "title": "The SEJ engine's own files (sfx-platform, live-circuit/circuit/sej)",
-  "description": "Every data document the one SEJ engine loads, each held at load to the contract its $schema names, and every contract of its own. Both clients serve exactly these, at /circuit/sej/<file>.",
+  "description": "Every data document the one SEJ engine loads, each held at load to the contract its $schema names, and every contract of its own. Both clients serve exactly these, at /circuit/sej/<file>, and each picture art.json names, at /circuit/sej/art/<file>.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -35,9 +35,10 @@
               "operators",
               "kernels",
               "repairs",
-              "vectors"
+              "vectors",
+              "art"
             ],
-            "description": "sej: how a circuit is drawn from SEJ, where each part holds its SEJ, the strip, the fixture panel's glyphs and the spec rules' levels; operators: what the kernels evaluate; kernels: the runtime kernels a fixture run is resolved through and each provider's profile; repairs: a recipe per finding, the stability threshold, the learned examples and the held reasons; vectors: what the evaluator is held to."
+            "description": "sej: how a circuit is drawn from SEJ, where each part holds its SEJ, the strip, the fixture panel's glyphs and the spec rules' levels; operators: what the kernels evaluate; kernels: the runtime kernels a fixture run is resolved through and each provider's profile; repairs: a recipe per finding, the stability threshold, the learned examples and the held reasons; vectors: what the evaluator is held to; art: each kernel's language mark, the file both clients serve under /circuit/sej/art/."
           }
         }
       }
