@@ -28,5 +28,10 @@
     "mechanism": { "word": "Mechanism", "glyph": "relations", "mechanism": "A cause is found only through a record that links the two: a refusal that names its holder, a wait that names its blocker. Order alone is not a cause.", "sources": [], "predicate": "-- no query: a causal link stands on its premises and a record that joins them" }
   },
   "precedence": ["supported", "conflicting", "unresolved", "contradicted"],
-  "groupings": ["speaker", "harness", "version", "capability", "type"]
+  "groupings": ["speaker", "harness", "version", "capability", "type"],
+  "windows": { "relatedMinutes": 10, "leaseSlackSeconds": 60, "clockApartMs": 1000, "coverageDays": 7 },
+  "codes": { "deadlock": "^DEADLOCK_VICTIM$", "timeout": "TIMEOUT", "lockWait": "^LCK_M_", "refused": "^REFUSED$", "denied": "^denied$", "acquired": "^acquired$" },
+  "findings": ["supported", "contradicted", "unresolved", "conflicting"],
+  "unreviewed": "unreviewed",
+  "pick": 6
 }

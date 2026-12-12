@@ -55,6 +55,7 @@ test('browser cookie boundary and live relay through the published routes', { ti
   const runId = randomUUID();
   const key = randomUUID();
   let active = true, refuseLogout = true, admissions = 0, release;
+  const declaredReads = [];
   const untilObserved = new Promise(resolve => { release = resolve; });
   const upstream = createServer(async (req, res) => {
     const send = (status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
@@ -107,6 +108,10 @@ test('browser cookie boundary and live relay through the published routes', { ti
     // The host's hosted-execution profile, as the host publishes it: the API catalogue reads the host from it.
     if (req.url === '/sfx/v1/hosted-execution/profile')
       return send(200, { contractId: 'hosted-execution-profile-reading.v1', profileId: 'sfx-api-hosted', profileVersion: 6, profileText: '{"host":{"deployment":"d"}}' });
+    // A capability as the estate declares it, as the API catalogue's reads answer it by their routes.
+    const declared = /^\/sfx\/v1\/circuits\/([^/?]+)\/(feature|operations|fixtures)$/.exec(req.url);
+    if (declared) { declaredReads.push(req.url); return send(200, { contractId: `capability-${declared[2]}.v1`, capabilityId: declared[1] }); }
+    if (req.url.startsWith('/sfx/v1/circuits/')) declaredReads.push(req.url);
     return send(404, {});
   });
   const listen = async server => {
@@ -190,6 +195,17 @@ test('browser cookie boundary and live relay through the published routes', { ti
   assert.equal((await profile.json()).contractId, 'hosted-execution-profile-reading.v1');
   // The estate topology read the screens used before their backends were published no longer leaves the gateway.
   assert.equal((await fetch(base + '/estate-execution/topology', { headers: { cookie } })).status, 501);
+  // A capability's feature spec, its operations whole and its fixtures pass through as the catalogue's reads answer them. Only the
+  // capability's ID leaves in its place: a client query is refused before anything is read.
+  for (const part of ['feature', 'operations', 'fixtures']) {
+    const read = await fetch(base + `/circuits/say-hello-world/${part}`, { headers: { cookie } });
+    assert.equal(read.status, 200, part);
+    assert.deepEqual(await read.json(), { contractId: `capability-${part}.v1`, capabilityId: 'say-hello-world' });
+    const queried = await fetch(base + `/circuits/say-hello-world/${part}?capabilityId=other`, { headers: { cookie } });
+    assert.equal(queried.status, 400, part);
+    assert.deepEqual(await queried.json(), { error: 'CAPABILITY_DECLARATION_QUERY_INVALID' });
+  }
+  assert.deepEqual(declaredReads, ['feature', 'operations', 'fixtures'].map(part => `/sfx/v1/circuits/say-hello-world/${part}`));
   assert.equal(admissions, 0);
   const run = await post('/runs', { ...write, cookie, 'idempotency-key': key, authorization: 'Bearer do-not-forward' }, { subject: 'say-hello-world' });
   assert.equal((await run.json()).runId, runId);

@@ -9,41 +9,22 @@
  * palette are the one shell's (Ctrl+K lists this place's commands with their keys), so the frame draws none of them; the connection strip
  * names the database as the session answers it, never as words in data; nothing synthetic is marked, because nothing synthetic is shown.
  */
-import { icon, btn, word, when, jsonHtml } from '../ui.js';
-import { activeOf, titleOf, answerOf, inventoryRead, claimRead } from '../app.js';
+import { icon, btn, word, when } from '../ui.js';
+import { activeOf, titleOf, answerOf, inventoryRead } from '../app.js';
 import { explorerView } from './explorer.js';
 import { runView } from './run.js';
 import { compareView } from './compare.js';
 import { analyzeView } from './analyze.js';
 import { newrunView } from './newrun.js';
+import { claimView } from './claim.js';
 import { treeOf } from './tree.js';
 import { inspectorOf } from './inspector.js';
 import { absence } from './absence.js';
 import { esc } from '../../../sej/js/draw.js';
 
 /** @type {Record<string, Function>} */
-const VIEWS = { explorer: explorerView, run: runView, claim: keptClaim, compare: compareView, analyze: analyzeView, newrun: newrunView };
+const VIEWS = { explorer: explorerView, run: runView, claim: claimView, compare: compareView, analyze: analyzeView, newrun: newrunView };
 
-/** Read-only inquiry at a kept claim. Each finding names its own run and the rows it rests on.
- * @param {any} S @param {any} D @param {any} t */
-function keptClaim(S, D, t) {
-  if (!t.claim) return pending(S, D, t);
-  const r = claimRead(D, t.claim), a = answerOf(S, r.key), W = D.surface.claim;
-  const result = (/** @type {string} */ html) => ({ html, rows: null, complete: null });
-  if (a.state !== 'ok') return result(absence(D, { ...a, id: r.id, key: r.key }));
-  const { claim, findings } = a.value;
-  if (claim.id !== t.claim || (t.run && claim.run !== t.run)) {
-    return result(absence(D, { state: 'refused', id: r.id, key: r.key, code: 'CLAIM_IDENTITY_MISMATCH' }));
-  }
-  const rows = findings.map((/** @type {any} */ f, /** @type {number} */ i) => {
-    const evidence = f.evidence.map((/** @type {any} */ row) => `<pre class="jv">${jsonHtml(D.languages, row)}</pre>`).join('');
-    const author = [f.by, f.at].filter(Boolean).map(esc).join(' · ');
-    return `<details class="prop" data-t="finding:${i}"><summary class="prop-h"><b>${esc(D.surface.words[f.finding])}</b> ${esc(f.proposition)} <code>${esc(f.run)}</code></summary><div class="cl"><small>${author}</small><p>${esc(f.why)}</p>${evidence}${f.missing ? `<p>${esc(f.missing)}</p>` : ''}</div></details>`;
-  }).join('');
-  const round = claim.round == null ? null : word(D, 'claim.round', { n: claim.round });
-  const by = [claim.speaker ?? claim.model, claim.harness, claim.session, round, claim.at].filter(Boolean).map(esc).join(' · ');
-  return result(`<section class="cl" data-t="claim:${esc(claim.id)}"><div class="cl-said"><blockquote>${esc(claim.text)}</blockquote><small>${by}</small><span>${esc(W.saidBy)} <code>${esc(claim.run)}</code></span></div><div class="props">${rows || esc(D.surface.words.unreviewed)}</div></section>`);
-}
 /** @type {Record<string, string>} */
 export const GLYPH = { explorer: 'history', run: 'route', sql: 'database', claim: 'explanation', compare: 'comparison', analyze: 'trend', newrun: 'play', session: 'chat', object: 'blocks', package: 'receipt' };
 

@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Proposed read-run-diagnostics answer (N-03, N-04, N-05): one source's rows inside an interval, each as the identity database keeps it. lease: every observation the lease service made from `from` to `to` (evidence.lease_observation, N-03). waits: every wait the engine was sampled at in it (diagnostics.wait_capture, N-05). capture: every interval any diagnostic source was being captured that overlaps it, complete or not, with why not (diagnostics.capture_interval, N-04). Nothing is filtered by run: a line of inquiry finds its run's rows among them, so an absence is read inside what was captured.",
+ "type": "object", "additionalProperties": false, "required": ["contractId", "source", "from", "to", "rows"],
+ "properties": {
+  "contractId": { "const": "run-diagnostics.v1" },
+  "source": { "enum": ["lease", "waits", "capture"] },
+  "from": { "$ref": "#/$defs/instant" },
+  "to": { "$ref": "#/$defs/instant" },
+  "rows": { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/lease" }, { "$ref": "#/$defs/wait" }, { "$ref": "#/$defs/capture" }] } }
+ },
+ "$defs": {
+  "instant": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?Z$" },
+  "id": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,80}$" },
+  "lease": {
+   "type": "object", "required": ["observation_id", "lease_key", "event", "run_id", "attempt", "holder_run_id", "holder_attempt", "observed_at", "expires_at", "clock"],
+   "properties": {
+    "observation_id": { "type": "integer" }, "lease_key": { "type": "string", "minLength": 1 }, "event": { "type": "string", "minLength": 1 },
+    "run_id": { "$ref": "#/$defs/id" }, "attempt": { "type": "integer" }, "holder_run_id": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+    "holder_attempt": { "type": ["integer", "null"] }, "observed_at": { "$ref": "#/$defs/instant" }, "expires_at": { "anyOf": [{ "$ref": "#/$defs/instant" }, { "type": "null" }] },
+    "clock": { "type": "string", "minLength": 1 }
+   }
+  },
+  "wait": {
+   "type": "object", "required": ["capture_id", "captured_at", "session_id", "wait_type", "wait_ms", "blocking_session_id", "resource", "lock_mode", "statement_text", "transaction_ms", "run_id"],
+   "properties": {
+    "capture_id": { "type": "integer" }, "captured_at": { "$ref": "#/$defs/instant" }, "session_id": { "type": "integer" }, "request_id": { "type": ["integer", "null"] },
+    "wait_type": { "type": ["string", "null"] }, "wait_ms": { "type": ["integer", "null"] }, "blocking_session_id": { "type": ["integer", "null"] },
+    "resource": { "type": ["string", "null"] }, "lock_mode": { "type": ["string", "null"] }, "statement_text": { "type": ["string", "null"] },
+    "transaction_ms": { "type": ["integer", "null"] }, "run_id": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
+   }
+  },
+  "capture": {
+   "type": "object", "required": ["interval_id", "source", "from_at", "to_at", "complete", "note"],
+   "properties": {
+    "interval_id": { "type": "integer" }, "source": { "type": "string", "minLength": 1 }, "from_at": { "$ref": "#/$defs/instant" }, "to_at": { "$ref": "#/$defs/instant" },
+    "complete": { "type": ["boolean", "integer"] }, "note": { "type": ["string", "null"] }
+   }
+  }
+ }
+}

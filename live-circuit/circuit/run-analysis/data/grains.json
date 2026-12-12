@@ -739,6 +739,22 @@
           "show": true
         },
         {
+          "id": "version",
+          "word": "Version",
+          "kind": "text",
+          "width": 200,
+          "sql": "c.version",
+          "show": false
+        },
+        {
+          "id": "capability",
+          "word": "Capability",
+          "kind": "capability",
+          "width": 270,
+          "sql": "k.capability_id",
+          "show": false
+        },
+        {
           "id": "finding",
           "word": "Finding",
           "kind": "finding",
@@ -781,11 +797,11 @@
         ],
         "mine": "c.principal_id = @me",
         "select": [
-          "SELECT c.said_at, c.claim_id, c.speaker, c.harness, c.claim_type, COALESCE(f.finding, N'unreviewed') AS finding, c.text, c.about_run",
+          "SELECT c.said_at, c.claim_id, c.speaker, c.harness, c.claim_type, c.version, k.capability_id, COALESCE(f.finding, N'unreviewed') AS finding, c.text, c.about_run",
           "  FROM (SELECT r.run_id AS claim_id, r.principal_id, COALESCE(TRY_CONVERT(datetimeoffset(7), x.said, 127), r.admitted_at) AS said_at,",
-          "               COALESCE(x.speaker, x.model) AS speaker, x.harness, x.claim_type, x.[text], x.about_run",
+          "               COALESCE(x.speaker, x.model) AS speaker, x.harness, x.claim_type, x.version, x.[text], x.about_run",
           "          FROM evidence.run r JOIN evidence.run_completion o ON o.run_id = r.run_id",
-          "          CROSS APPLY OPENJSON(o.output_json) WITH (said nvarchar(80) '$.at', speaker nvarchar(400), model nvarchar(400), harness nvarchar(400),",
+          "          CROSS APPLY OPENJSON(o.output_json) WITH (said nvarchar(80) '$.at', speaker nvarchar(400), model nvarchar(400), harness nvarchar(400), version nvarchar(400),",
           "            claim_type nvarchar(400) '$.type', [text] nvarchar(max), about_run nvarchar(80) '$.run') x",
           "         WHERE r.principal_id = @me AND r.capability_id = N'keep-run-claim'",
           "           AND JSON_VALUE(o.output_json,'$.contractId') = N'run-claim-occurrence.v1' AND JSON_VALUE(o.output_json,'$.status') = N'KEPT') c",
@@ -794,7 +810,8 @@
           "                WHERE r.principal_id = c.principal_id AND r.capability_id = N'keep-run-claim-finding'",
           "                  AND JSON_VALUE(o.output_json,'$.contractId') = N'run-claim-finding-occurrence.v1' AND JSON_VALUE(o.output_json,'$.status') = N'KEPT'",
           "                  AND JSON_VALUE(o.output_json,'$.claimId') COLLATE Latin1_General_100_BIN2 = c.claim_id",
-          "                ORDER BY r.admitted_at DESC, r.run_id DESC) f"
+          "                ORDER BY r.admitted_at DESC, r.run_id DESC) f",
+          "  OUTER APPLY (SELECT TOP (1) a.capability_id FROM evidence.run a WHERE a.run_id = c.about_run COLLATE Latin1_General_100_BIN2) k"
         ],
         "text": [
           "c.text",
@@ -805,6 +822,8 @@
       "groups": [
         "speaker",
         "harness",
+        "version",
+        "capability",
         "finding",
         "type",
         "day"

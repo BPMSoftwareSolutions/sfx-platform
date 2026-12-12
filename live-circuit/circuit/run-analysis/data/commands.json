@@ -431,6 +431,7 @@
         "id": "read-run-diagnostics",
         "as": "diagnostics",
         "route": "/workspace/run-diagnostics/{source}",
+        "answers": "contracts/run-diagnostics.schema.json",
         "need": "N-03 N-04 N-05"
       },
       {

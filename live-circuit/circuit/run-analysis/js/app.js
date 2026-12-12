@@ -23,6 +23,7 @@ import { repairStep, authoredStep } from './dock.js';
 import { compareReadsOf } from './views/compare.js';
 import { analyzeReadsOf } from './views/analyze.js';
 import { newrunReadsOf, newrunStep, admittedStep, ranStep, guidedOf } from './views/newrun.js';
+import { claimReadsOf, claimStep, findingsOf, predicateOf } from './claims.js';
 
 /** The read every open tab needs to draw, and the tree's. Each { key, id, path }. @param {any} S @param {any} D */
 export function readsOf(S, D) {
@@ -32,7 +33,9 @@ export function readsOf(S, D) {
   // The object tree: the identity database's objects, as Object Explorer reads them.
   add(inventoryRead(D));
   const t = activeOf(S);
-  if (t?.kind === 'claim' && t.claim) add(claimRead(D, t.claim));
+  // Check a claim: the kept claim, or the claims to pick from; each proposition's run, its lease, waits and capture; its capability's runs
+  // near it; the blocking view's lease and the capture's days; the claims grain grouped for Across claims.
+  if (t?.kind === 'claim') for (const r of claimReadsOf(S, D, t)) add(r);
   // A Run document: the run with its events and graphs, the runs, requests and attempts grains' rows for it, and each circuit it reached.
   if (t?.kind === 'run') { const R = runReadsOf(S, D, t); for (const r of [R.run, R.row, R.request, R.attempts, ...R.circuits]) add(r); add(followRead(S, D, t)); }
   // A comparison: each pinned run's reads, as a Run document makes them. Analyze: its population, every page, then the brushed windows' testimonies.
@@ -293,6 +296,7 @@ function kindStep(S, t, c, D) {
     case 'explorer': return explorerStep(S, t, c, D);
     case 'run': return runStep(S, t, c, D);
     case 'newrun': return newrunStep(S, D, t, c);
+    case 'claim': return claimStep(S, D, t, c);
     default: return withTab(S, t.id, (x) => ({ ...x, ...(c.set ?? {}) }));
   }
 }
@@ -326,7 +330,7 @@ export function openTab(S, o, D) {
     const n = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql').length + 1;
     tab = { id, kind: 'sql', n, title: o.title ?? null, text: o.text ?? '', from: from ? { tab: from.id, kind: from.kind, title: titleOf(D, from) } : null };
   } else if (o.kind === 'claim') {
-    tab = { id, kind: 'claim', claim: o.claim ?? null, run: o.run ?? null, view: 'inquiry', prop: 0, line: null, entries: [], split: false };
+    tab = { id, kind: 'claim', claim: o.claim ?? null, run: o.run ?? null, view: 'inquiry', prop: 0, line: null, entries: [], subjects: {}, chain: null, by: null, recorded: null, at: S.now };
   } else if (o.kind === 'compare') {
     tab = { id, kind: 'compare', runs: o.runs ?? [], baseline: o.baseline ?? o.runs?.[0] ?? null, align: o.align ?? 'identity', diff: null, view: 'grid' };
   } else if (o.kind === 'analyze') {
@@ -373,6 +377,8 @@ export function titleOf(D, x) {
  */
 function asSql(S, D, t) {
   if (t?.kind === 'run') { const a = answerOf(S, runReadsOf(S, D, t).row.key); return a.state === 'ok' ? openTab(S, { kind: 'sql', from: t.id, text: a.value.statement.text }, D) : S; }
+  // A claim: the predicate of the line open, its parameters declared with the values it read with.
+  if (t?.kind === 'claim') { const l = findingsOf(S, D, t).props[t.prop ?? 0]?.lines.find((/** @type {any} */ x) => x.id === t.line); return l ? openTab(S, { kind: 'sql', from: t.id, text: predicateOf(l) }, D) : S; }
   if (t?.kind !== 'explorer') return S;
   const a = answerOf(S, explorerRead(S, D, t).key);
   if (a.state !== 'ok') return S;

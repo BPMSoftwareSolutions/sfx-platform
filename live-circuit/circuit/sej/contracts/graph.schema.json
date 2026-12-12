@@ -1143,6 +1143,10 @@
         },
         "version": {
           "type": "integer"
+        },
+        "operations": {
+          "const": true,
+          "description": "Present where the capability's operations were read whole (the API catalogue's read-capability-operations): each for-each and each call is then as its execution authority declares it. Absent where only the details read gave them."
         }
       }
     },

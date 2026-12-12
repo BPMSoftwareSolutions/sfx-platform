@@ -184,7 +184,7 @@
       "reader": "sfx-platform's document builder",
       "rule": "Each operation is drawn whole, as its execution authority declares it: a for-each with its items, its name for each and its body, a project-state with what it projects.",
       "need": "operations-whole-read",
-      "does": "The catalogue declares a read the host serves, read-capability-operations, that publishes a capability's operations whole. It composes the estate's read-capability-authority as its provider, so the route admits it once per read and viewing a circuit admits nothing. It lands as a new catalogue generation, and from then on the class is read."
+      "does": "The catalogue declares a read the host serves, read-capability-operations, that publishes a capability's operations whole from the estate's execution authorities: each scenario's operations as declared, its ports with their configuration and its inputs with their schemas. It landed as generation 56. Maintenance reads it for the circuit the person stands on, and a for-each so read is no longer counted; a project-state still is, until the graph draws what it projects."
     },
     {
       "class": "operation-unbound",

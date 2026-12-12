@@ -9,12 +9,12 @@
  *
  * The operations read (GET /workspace/circuits/{id}/operations, the API catalogue's read-capability-operations), where it answered, gives each
  * scenario's operations exactly as its execution authority declares them: a for-each's collection, element paths, body, provider and bound,
- * the scenario each call runs (`scenarioId`), and the outcome variants a call declares with their classifications.
+ * and the scenario each call runs (`scenarioId`).
  *
  * Nothing a read does not carry is made up:
  *   - a for-each's collection, element, body and bound are only in its execution authority: null until the operations read answers;
  *   - a call whose target neither the details read, the scenario read nor the operations read gives runs a scenario not read (null);
- *   - an outcome's classification is published for the root scenario's variants, and for a scenario a call names with its variants;
+ *   - an outcome's classification is published for the root scenario's variants alone;
  *   - a scenario another capability declares is that capability's to read: it is listed (listed false) but not in this graph;
  *   - no read serves a scenario's SEJ, so the graph carries none, and the engine's whole graph (sej/js/model.js scenarioOf `whole`) stays
  *     closed. What can't be read is drawn as its absence.
@@ -57,12 +57,11 @@ export function graphOfReads({ deck, details, catalogue = null, operations = nul
   const root = scenarios.find((/** @type {any} */ s) => s.is_root)?.scenario_id ?? deck?.rootScenarioId ?? cap;
   const entry = (Array.isArray(catalogue) ? catalogue : []).find((/** @type {any} */ c) => (c.capabilityId ?? c.id) === cap);
   const order = [...scenarios].sort((a, b) => Number(b.scenario_id === root) - Number(a.scenario_id === root));
-  // The operations read: each operation as its authority declares it, by its ID; each scenario a call names, with the variants it declares.
+  // The operations read: each operation as its authority declares it, by its ID.
   const declared = new Map((operations?.scenarios ?? []).flatMap((/** @type {any} */ s) => (s.authority?.operations ?? []).map((/** @type {any} */ a) => [a.operationId, a])));
-  for (const a of declared.values()) for (const v of a.kind === 'invoke-scenario' && a.scenarioId ? a.outcomeVariants ?? [] : []) if (v?.variantId && v.classification) classified.set(`${a.scenarioId}|${v.variantId}`, v.classification);
   return {
     capability: { id: cap, digest: sha(entry?.definitionDigest) ?? sha(details.readingDefinitionSha256) },
-    read: { at: details.readAt, model: Number(details.estateModelPk), version: Number(details.capabilityVersionPk) },
+    read: { at: details.readAt, model: Number(details.estateModelPk), version: Number(details.capabilityVersionPk), ...(operations?.contractId ? { operations: true } : {}) },
     root,
     scenarios: order.map((/** @type {any} */ s) => {
       const id = s.scenario_id, ev = of('scenario_events', id)[0], cover = of('execution_graph_coverage', id).find((/** @type {any} */ c) => c.authority_digest);
@@ -85,7 +84,7 @@ export function graphOfReads({ deck, details, catalogue = null, operations = nul
             ...(o.operation_kind === 'for-each' ? { forEach: forEachOf(a) } : {}),
           };
         }),
-        outcomes: listOf(s.variants).map((v) => ({ id: v, classification: (id === root ? classified.get(v) : null) ?? classified.get(`${id}|${v}`) ?? null })),
+        outcomes: listOf(s.variants).map((v) => ({ id: v, classification: id === root ? classified.get(v) ?? null : null })),
       };
     }),
     transitions: [...new Map(rowsOf(details, 'capability_routing').filter((/** @type {any} */ r) => r.row_kind === 'ROUTING' && r.value).map((/** @type {any} */ r) => {

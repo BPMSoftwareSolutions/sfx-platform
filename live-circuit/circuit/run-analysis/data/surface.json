@@ -977,7 +977,10 @@
     "predicate": "The predicate",
     "openBlocking": "Open the blocking chain",
     "noRows": "No rows bear on this line.",
-    "pasteLede": "Paste what a model said, or pick a statement from an agent round. Each proposition is checked against the rows that would show it."
+    "pasteLede": "Paste what a model said, or pick a statement from an agent round. Each proposition is checked against the rows that would show it.",
+    "relatedMore": "and {n} more of its runs in the window",
+    "keeping": "Keeping…",
+    "notKept": "Not kept: {code}"
   },
   "compare": {
     "needTwo": "Pick two runs or more",

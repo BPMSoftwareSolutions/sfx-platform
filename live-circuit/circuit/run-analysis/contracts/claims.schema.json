@@ -4,7 +4,7 @@
   "description": "How a model's statement about runs is split into propositions and checked (data/claims.json, read by js/views/claim.js). 'split' lists the patterns that recognise each kind of proposition; 'causal' recognises a cause; 'types' names each kind and which lines of inquiry apply to it; 'lines' defines each line of inquiry: what it looks for, which tables it reads and the query it runs; 'precedence' orders the findings a statement can end with; 'groupings' lists what a month of claims can be grouped by.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "split", "causal", "types", "lines", "precedence", "groupings"],
+  "required": ["$schema", "about", "split", "causal", "types", "lines", "precedence", "groupings", "windows", "codes", "findings", "unreviewed", "pick"],
   "properties": {
     "$schema": { "const": "contracts/claims.schema.json" },
     "about": { "type": "string", "minLength": 1 },
@@ -43,9 +43,23 @@
       }
     },
     "precedence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["supported", "conflicting", "unresolved", "contradicted"] }, "description": "The findings in the order that wins when a statement has several." },
-    "groupings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["speaker", "harness", "version", "capability", "type"] } }
+    "groupings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["speaker", "harness", "version", "capability", "type"] } },
+    "windows": {
+      "type": "object", "additionalProperties": false, "required": ["relatedMinutes", "leaseSlackSeconds", "clockApartMs", "coverageDays"],
+      "description": "The spans the lines read over: how far either side of a run another run of its capability may be the one meant; how far before a run's request and after its end the lease is read; how far apart the lease's clock and the trace's may be before they conflict; how many days back the blocking view shows capture coverage.",
+      "properties": { "relatedMinutes": { "type": "number", "minimum": 0 }, "leaseSlackSeconds": { "type": "number", "minimum": 0 }, "clockApartMs": { "type": "number", "minimum": 0 }, "coverageDays": { "type": "number", "minimum": 0 } }
+    },
+    "codes": {
+      "type": "object", "additionalProperties": false, "required": ["deadlock", "timeout", "lockWait", "refused", "denied", "acquired"],
+      "description": "What the evidence calls each thing a line looks for, each a regular expression: an attempt's failure code for a deadlock victim and a timeout; a sampled wait type that is a lock wait; a request's response when admission refused it; a lease observation's event when the lease was denied, and when it was taken.",
+      "properties": { "deadlock": { "$ref": "#/$defs/pattern" }, "timeout": { "$ref": "#/$defs/pattern" }, "lockWait": { "$ref": "#/$defs/pattern" }, "refused": { "$ref": "#/$defs/pattern" }, "denied": { "$ref": "#/$defs/pattern" }, "acquired": { "$ref": "#/$defs/pattern" } }
+    },
+    "findings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["supported", "contradicted", "unresolved", "conflicting"] }, "description": "The findings a person can record, in the order they are offered and counted." },
+    "unreviewed": { "const": "unreviewed", "description": "What the claims grain's finding column holds for a claim nobody has found on yet." },
+    "pick": { "type": "integer", "minimum": 1, "description": "How many of the most recent kept claims the empty document offers to pick from." }
   },
   "$defs": {
+    "pattern": { "type": "string", "minLength": 1 },
     "type": {
       "type": "object", "additionalProperties": false, "required": ["word", "lines"],
       "properties": {

@@ -8,7 +8,10 @@
  *   - the active catalogue (GET /sfx/v1/host-catalog/active) gives the API catalogue's designation: its generation, capabilities and routes, and
  *     which of its capabilities an estate designation lists too;
  *   - each circuit read here (js/graph-of.js graphOfReads, from its details read) places its operations by kind: a step that runs a scenario
- *     (scenario-call-unread), a for-each or a project-state (operation-unread), an invoke-port bound to no port (operation-unbound).
+ *     (scenario-call-unread), a for-each or a project-state (operation-unread), an invoke-port bound to no port (operation-unbound). A for-each
+ *     of a circuit whose operations were read whole (GET /sfx/v1/circuits/{id}/operations, the graph's `read.operations`) is read as its
+ *     execution authority declares it, so it is not counted, and that read is named among the sweep's reads; a project-state still is, because
+ *     the graph draws nothing it projects.
  * What no read gives stays absent: a designation's operations by kind across every capability (no published read counts them, so `operations` is
  * left out and the engine says so), which platform implementation or unresolved reference stands behind an unpublished boundary, the invoke-ports
  * kept bound to no port in execution authorities no current scenario runs (`unbound`), and the worked repairs, which the design authors beside its
@@ -38,7 +41,7 @@ export function sweepOf({ circuits, active = null, graphs = {}, at, words }) {
 
   // Each circuit read, its operations with the designation its capability lives in.
   const read = Object.values(graphs).filter((g) => g && nsOf.has(g.capability?.id));
-  const ops = read.flatMap((g) => g.scenarios.flatMap((/** @type {any} */ s) => s.operations.map((/** @type {any} */ o) => ({ ...o, cap: g.capability.id, digest: g.capability.digest, ns: nsOf.get(g.capability.id) }))));
+  const ops = read.flatMap((g) => g.scenarios.flatMap((/** @type {any} */ s) => s.operations.map((/** @type {any} */ o) => ({ ...o, cap: g.capability.id, digest: g.capability.digest, ns: nsOf.get(g.capability.id), whole: g.read?.operations === true }))));
   /** @param {(o: any) => boolean} which */
   const opsFinding = (which) => (/** @type {string} */ ns) => {
     const its = ops.filter((o) => o.ns === ns && which(o));
@@ -51,7 +54,7 @@ export function sweepOf({ circuits, active = null, graphs = {}, at, words }) {
 
   return {
     about: fill(words.about, { of: entries.length, read: read.length }),
-    read: { tool: words.tool, at: at.slice(0, 10), from: ['/workspace/circuits', ...(manifest ? ['/workspace/host-catalog/active'] : []), ...read.map((g) => `/workspace/circuits/${g.capability.id}/details`).sort()] },
+    read: { tool: words.tool, at: at.slice(0, 10), from: ['/workspace/circuits', ...(manifest ? ['/workspace/host-catalog/active'] : []), ...read.flatMap((g) => [`/workspace/circuits/${g.capability.id}/details`, ...(g.read?.operations === true ? [`/workspace/circuits/${g.capability.id}/operations`] : [])]).sort()] },
     designations: [
       ...estate.map((ns) => ({ id: ns, store: /** @type {const} */ ('estate'), capabilities: entries.filter((c) => c.ns === ns).length })),
       ...(manifest && Number.isInteger(manifest.generation) && manifest.generation >= 1 ? [{
@@ -69,7 +72,7 @@ export function sweepOf({ circuits, active = null, graphs = {}, at, words }) {
         const its = entries.filter((c) => c.ns === ns && c.scenarios > 1).sort((a, b) => b.scenarios - a.scenarios || byId(a, b));
         return { count: its.length, examples: its.slice(0, 1).flatMap((c) => example(c.id, c.digest, { scenarios: c.scenarios })), ...(its.length ? { most: its[0].scenarios } : {}) };
       }),
-      ...per('operation-unread', opsFinding((o) => KINDS.unread.includes(o.kind))),
+      ...per('operation-unread', opsFinding((o) => KINDS.unread.includes(o.kind) && !(o.kind === 'for-each' && o.whole))),
       ...per('operation-unbound', opsFinding((o) => o.kind === KINDS.port && !o.port)),
     ],
     unbound: [],
