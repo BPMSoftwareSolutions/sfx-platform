@@ -32,7 +32,8 @@ export const CARRIERS = /** @type {Record<string, { css: string[], draws: string
   'circuit-maintenance/styles/circuit.css': { css: ['workbench.css', 'sej/sej.css'], draws: WB, looks: ['workbench/data/look.json'] },
   'api-catalogue-maintenance/styles/catalogue.css': { css: ['api-catalogue.css', 'workbench.css', 'sej/sej.css'], draws: WB },
   'capability-foundation/styles/lifecycle.css': { css: ['api-catalogue.css', 'workbench.css', 'sej/sej.css'], draws: WB },
-  'coding-agent/styles/coding-agent.css': { css: ['agent.css', 'sej/sej.css'], draws: ['agent/js', 'sej/js'] },
+  // The coding agent's page (agent.html) loads the engine's stylesheet before its own, whose rules are scoped to its surface and stand.
+  'coding-agent/styles/coding-agent.css': { css: ['sej/sej.css', 'agent.css'], draws: ['agent/js', 'sej/js'] },
   'run-analysis/styles/run-analysis.css': { css: ['run-analysis.css', 'workbench.css', 'sej/sej.css'], draws: WB },
   // The experience's page (explorer.html) loads the engine's stylesheet before its own, whose rules are scoped to its surface and stand.
   'capability-experience/styles/experience.css': { css: ['sej/sej.css', 'experience.css'], draws: ['experience.js', 'experience-align.js', 'experience-chart.js', 'experience-data.js', 'experience-derive.js', 'experience-dock.js', 'experience-document.js', 'experience-export.js', 'experience-fill.js', 'experience-pdf.js', 'experience-print.js', 'experience-stage.js', 'experience-timeline.js', 'experience-values.js', 'sej/js'] },
@@ -153,6 +154,10 @@ const PLACED = [
   // border (shell.css .pp-shell-dock), so the design's fixed place on the window's right edge, over the page, and its edge are the shell's.
   // The dock's look within its column stands.
   { selector: /^\.ag-dock$/, properties: /^(position|top|right|bottom|z-index|width|border-left)$/, why: "the dock's place, width and edge are the shell's column" },
+  // The coding agent design's agent panel is a fourth column of its Workbench, edged on its left, and on a phone lies over the conversation.
+  // In the platform it is the shell's panel `agent`, never the page's own (AGENTS.md): the page draws .ca-agent as the dock's content, so the
+  // column, its edge and its place over the conversation are the shell's. What it holds stands.
+  { selector: /^\.ca-agent$/, properties: /^(position|grid-row|grid-column|border-left|inset|width|z-index)$/, why: "the agent's panel is the shell's dock" },
 ];
 /**
  * The design's own tooling, which the platform does not serve (docs/coverage/README.md): its scene player and the cursor and cues it plays
@@ -164,7 +169,13 @@ const TOOLING = [
   { selector: /^\.rv\b/, why: "the design's review page (js/review.js)" },
   { selector: /^\.(cards?|how|parts|real)\b/, why: "the design's index of scenes (index.html)" },
 ];
-const TOOLING_WHOLE = /^@keyframes (cue|ripple)\b/;
+const TOOLING_WHOLE = /^@keyframes (ca-)?(cue|ripple)\b/;
+/**
+ * A font face is the document's, and the document is the shell's (one shell, docs/app-parity): the shell serves no font file (no /fonts/ is
+ * among the web's assets), so a face a design declares for its own document would only fail its request. The page's type falls back as the
+ * shell's does.
+ */
+const SHELL_WHOLE = /^@font-face\b/;
 /**
  * A declared panel's size along its dragged edge is its variable (data/look.json panels; the panel gate holds that no rule fixes it, and the
  * design's own rule for the panel, `.stage > .below { height: var(--below-h, auto); max-height: none }`, stands over its earlier fixed caps).
@@ -279,6 +290,7 @@ export function carriedOf(key, designCss, carriers, draws, looks = []) {
   }
   for (const [k, body] of D.whole) {
     if (TOOLING_WHOLE.test(k)) { passed.push({ selector: k, undrawn: ["the design's scene player"] }); continue; }
+    if (SHELL_WHOLE.test(k)) { passed.push({ selector: k, undrawn: ["the document's fonts are the shell's"] }); continue; }
     declarations += 1;
     if (wholes.get(k) !== body) uncarried.push({ media: '', selector: k, property: '', design: body.slice(0, 120), platform: wholes.get(k)?.slice(0, 120) ?? null });
   }

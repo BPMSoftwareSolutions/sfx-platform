@@ -191,7 +191,7 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .ca-empty .wb-view{flex: 0 1 30vh;}
 .ca-empty .wb-dock{margin-bottom: auto; background: none;}
 .ca-empty .wb-dock::before{display: none;}
-.ca-hello h2{max-width: 800px; margin: 0 auto 22px; font-size: clamp(22px, 3vw, 30px); font-weight: 550; letter-spacing: -0.035em; text-align: center;}
+.ca-hello h2{max-width: var(--thread-w, 800px); margin: 0 auto 22px; font-size: clamp(22px, 3vw, 30px); font-weight: 550; letter-spacing: -0.035em; text-align: center;}
 .ca-hint{text-align: center; margin: 12px auto 0;}
 .ca-hint .wb-btn{white-space: normal; height: auto;}
 .ca-entries{display: flex; flex-direction: column;}
@@ -311,7 +311,7 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .ca-secs{font: 500 12px var(--mono); color: var(--muted-2);}
 .ca-recovered{display: inline-flex; gap: 5px; align-items: center; color: var(--muted-2);}
 .ca-latest{display: flex; margin: 0 auto 6px;}
-.ca-queue{max-width: 800px; margin: 0 auto 8px; display: grid; gap: 4px;}
+.ca-queue{max-width: var(--thread-w, 800px); margin: 0 auto 8px; display: grid; gap: 4px;}
 .ca-queued{display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px dashed var(--line-2); border-radius: 10px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere;}
 .ca-queued span{flex: 1; min-width: 0;}
 .ca-queued b{color: var(--text); font-weight: 500;}
@@ -372,6 +372,8 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .ca-circuit-to{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:2px 0 0}
 /* An attached file's circuit, as Maintenance's engine lays it out and draws it, in Maintenance's styles on its own surface. A circuit is
    never faded: a selected part is marked by its own light and the run's lights by theirs, and every other part stays at full strength. */
+.ca-bp{margin: 8px 0; overflow-x: auto; border-radius: 12px;}
+/* A circuit drawn on Maintenance's surface: that surface's own rule stands nearer than the page's, so the frame names both. */
 .ca-bp.wb-surface{height:auto;margin:8px 0;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 .ca-bp > svg{display:block;width:100%;min-width:620px;height:auto}
 .ca-bp .part.is-dim, .ca-bp .w.is-dim { opacity: 1; }
@@ -448,8 +450,11 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 /* A circuit group (js/group.js): Circuit Maintenance's estate chips and arrows, the whole group fitted to the view; a chip the live run is
    in lights with its tone, one it hasn't invoked keeps its ink at full strength (coding-agent.css). */
 .ca-group-wrap > svg{min-width: 0;}
-.ca-bp .chip.end-working .chip-box{stroke: var(--tone); stroke-width: 3;}
+.ca-bp .chip.end-running{--tone: var(--blue);}
+.ca-bp .chip.end-running .chip-box{stroke: var(--tone); stroke-width: 3;}
 .ca-bp .chip.end-idle{--tone: var(--ink3);}
+.ca-bp .inv.end-running{stroke: var(--blue);}
+.ca-bp .pin.end-running{fill: var(--blue);}
 /* How much of a repository the profiles read by rule, and its files (coding-agent.css). */
 .ca-meter{height: 8px; margin: 8px 0 10px; border-radius: 999px; background: var(--line-2); overflow: hidden;}
 .ca-meter > span{display: block; height: 100%; border-radius: inherit; background: var(--green);}
@@ -500,6 +505,44 @@ td > .ca-guides-row{margin: 0;}
 .ca-eff-h{display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; font-size: 13px;}
 .ca-change{margin: 10px 0 14px;}
 .ca-change-h{display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; font-size: 13px;}
+/* The icon sheet, the person's asked words quoted, and a line drawn before the one it leads to (coding-agent.css). */
+#sprite{position: absolute; width: 0; height: 0; overflow: hidden;}
+.asked blockquote{margin: 8px 0; padding: 8px 14px; border-left: 2px solid var(--accent-2); background: var(--panel); border-radius: 0 10px 10px 0; font-size: 14.5px; line-height: 1.6;}
+[data-before]{opacity: .78;}
+/* No frozen panels: the conversation's width is its panel's (data/look.json panels, conversation), and so is what stands in it; a handle the
+   person drags is lit in the Workbench's accent (coding-agent.css, after circuit maintenance's). */
+.ca-app .wb-thread, .ca-app .wb-composer{max-width: var(--thread-w, 800px);}
+.split-handle:hover, .split-handle:focus-visible{background: color-mix(in srgb, var(--accent-2) 45%, transparent); outline: none;}
+/* The repair agent's dock (js/repairs.js .ca-agent, the shared engine's dock inside it): its column, its edge and on a phone its place over
+   the conversation are the shell's panel `agent`, which the page draws it in; what it holds is the design's, on the Workbench's tokens. */
+.ca-agent{min-width: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; background: var(--panel); color: var(--text); font-size: 13px;}
+.ca-agent .ag-dock{display: flex; flex-direction: column; gap: 9px;}
+.ca-agent header{display: flex; gap: 10px; align-items: center;}
+.ca-agent header > div{display: grid; flex: 1; min-width: 0;}
+.ca-agent header b{white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.ca-agent header small, .ca-agent .ed-note{color: var(--muted); font-size: 12px;}
+.ca-agent .opts, .ca-agent .chips{display: flex; gap: 6px; flex-wrap: wrap;}
+.ca-agent .rp-list{list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px;}
+.ca-agent .rp-item{border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; background: var(--bg);}
+.ca-agent .rp-item.is-done{border-color: color-mix(in srgb, var(--green, #4ade80) 50%, var(--line));}
+.ca-agent .rp-item small{color: var(--muted);}
+.ca-agent .rp-item input{font: 12px/1.4 var(--mono); padding: 5px 7px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text);}
+.ca-agent .rp-proof{margin: 0; display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted);}
+.ca-agent .rp-head{font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-2);}
+.ca-agent .rp-done{display: inline-flex; gap: 5px; align-items: center; color: var(--green, #4ade80); font-size: 12px;}
+.ca-agent .sej-out{margin: 0; max-height: 220px; overflow: auto; font: 11.5px/1.45 var(--mono); padding: 6px 8px; border-radius: 8px; background: var(--bg-2, var(--bg)); white-space: pre-wrap;}
+.ca-agent .ag-clean{display: flex; gap: 6px; align-items: center; color: var(--muted);}
+.ca-agent .rp-card-h{display: flex; align-items: center; gap: 8px;} .ca-agent .rp-card-h small{margin-left: auto;}
+.ca-agent .rp-tiles{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;}
+.ca-agent .rp-n{display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel);}
+.ca-agent .rp-n .wb-i{grid-row: span 2;} .ca-agent .rp-n b{font-size: 16px;} .ca-agent .rp-n small{font-size: 11px;}
+.ca-agent .rp-sample, .ca-agent .ca-agent-strip{max-height: 340px; overflow: auto;}
+.ca-agent .rp-caps{max-height: 160px; overflow: auto;}
+.ca-agent .lk-table{width: 100%; border-collapse: collapse; font-size: 12px;} .ca-agent .lk-table td, .ca-agent .lk-table th{padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left;}
+.ca-agent .lens-head{display: flex; gap: 10px; align-items: center;} .ca-agent .lens-head h2{margin: 0; font-size: 15px;} .ca-agent .lens-head p{margin: 2px 0 0; color: var(--muted); font-size: 12px;}
+.ca-agent h3{margin: 8px 0 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2);}
+.ca-agent .ca-rp-chip{cursor: pointer;} .ca-agent .ca-rp-chip.is-on{border-color: var(--accent-2);} .ca-agent .count{font-style: normal; margin-left: 4px; color: var(--muted-2);}
+.ca-agent-bar{justify-content: space-between;}
 @media (max-width:767px) {
   .wb-crumb,.wb-crumb-sep{display:none}
   .wb-page{padding:24px 16px 60px}
@@ -508,8 +551,13 @@ td > .ca-guides-row{margin: 0;}
 }
 @media (max-width: 560px) {
   .ca-verdicts{grid-template-columns: repeat(2, minmax(0, 1fr));}
+  .ca-app .wb-crumb-sep{display: none;}
 }
 @media (prefers-reduced-motion: reduce) {
   .wb-page>*, .ca-conv-state.is-working{animation:none}
 }
 }
+/* While any handle is dragged the document is marked (sej/js/splitter.js, body.is-resizing), so this rule stands outside the page's scope;
+   the shell's own handles take the shell's accent under it, as shell.css gives them its --blue. */
+body.is-resizing .split-handle{background: color-mix(in srgb, var(--accent-2) 45%, transparent); outline: none;}
+.pp-shell-rail > .split-handle, .pp-shell-sections > .split-handle, .pp-shell-dock > .split-handle{--accent-2: var(--pp-accent);}

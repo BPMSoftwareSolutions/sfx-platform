@@ -130,7 +130,7 @@ export function groupSvg(ctx, R, n, Ps, o = {}) {
     let lights = new Map(), end = c.same === c.of ? 'success' : 'failure', said = '';
     if (live && live.program === c.id) {
       lights = live.lights;
-      end = live.ended ? run.outcome?.classification ?? 'success' : 'working';
+      end = live.ended ? run.outcome?.classification ?? 'success' : 'running';
       said = live.ended ? fill(W.ended, { id: run.outcome?.id ?? '' }) : live.current ? fill(W.at, { step: live.current }) : W.starting;
     } else if (live) {
       const b = binds.find((x) => x.from === live.program && x.to === c.id && reached(x.by));
