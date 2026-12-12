@@ -662,7 +662,8 @@ let shownSteps = '';
 function drawFrontend() {
   const H = W.frontend.shell.here, themeNow = surface.dataset.theme ?? 'dark';
   const body = fk ? frontend.viewHtml(fk.D, fk.S) : `<main class="stage fk-stage"><div class="fk-page"><p class="ed-note"><span>${fkFailed ? fkFailed.replace(/[<&]/g, '') : ''}</span></p></div></main>`;
-  morph(root, `<div id="fk" class="wb-surface app fk-app" data-theme="${themeNow}">${body}</div>`);
+  // The surfaces scope their looks to their roots' descendants (@scope), so the view's app stands inside them, as the design's does in its document.
+  morph(root, `<div class="wb-surface fk-app" data-theme="${themeNow}"><div id="fk" class="app">${body}</div><div class="fk-framehost" data-preserve-children></div></div>`);
   root.removeAttribute('aria-busy');
   if (fk) resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split });
   if (dockBody && fk) {
@@ -693,11 +694,13 @@ let livePosted = [];
 function placeLive() {
   const box = /** @type {HTMLElement | null} */ (fk ? root.querySelector('.fk-live') : null);
   if (!box) { if (liveFrame) { liveFrame.hidden = true; liveFrame.removeAttribute('src'); liveSrc = ''; livePosted = []; } return; }
+  // Kept in the surface's host, which a redraw leaves as it is, so the view's look stands over it.
+  if (liveFrame && !liveFrame.isConnected) root.querySelector('.fk-framehost')?.append(liveFrame);
   if (!liveFrame) {
     liveFrame = document.createElement('iframe');
     liveFrame.className = 'fk-frame';
     liveFrame.title = W.frontend.parity.live;
-    document.body.append(liveFrame);
+    root.querySelector('.fk-framehost')?.append(liveFrame);
   }
   const r = box.getBoundingClientRect();
   let top = r.top, bottom = r.bottom, left = r.left, right = r.right;

@@ -1,11 +1,11 @@
 # Scene and screen coverage
 
-A current guide. Five integration plans were written for this repository in sfx-website at `5172b181`, each with a coverage map: the shared SEJ engine, API catalogue maintenance, the coding agent, run analysis and the capability experience. A map lists every scene, chapter and beat of the plan's designs, the hooks each beat acts on, every screen and each capture it needs (client, theme and width), every declared panel of each surface, and every contract and stylesheet the plan adopts. A plan is done only when its gate exits 0.
+A current guide. Five integration plans were written for this repository in sfx-website at `5172b181`, each with a coverage map: the shared SEJ engine, API catalogue maintenance, the coding agent, run analysis and the capability experience. A sixth, the frontend kernel, was written at `a4bee991` with its map, and with the kernels rule its map names (every provider a circuit draws under its runtime kernel), which the gate takes from that pin. A map lists every scene, chapter and beat of the plan's designs, the hooks each beat acts on, every screen and each capture it needs (client, theme and width), every declared panel of each surface, and every contract and stylesheet the plan adopts. A plan is done only when its gate exits 0.
 
 ```
 docs/coverage/
   coverage.schema.json  evidence.schema.json   the contracts, taken from the design with .draft dropped
-  <plan>.json                                  each plan's map, taken byte for byte from the design at 5172b181
+  <plan>.json                                  each plan's map, taken byte for byte from the design at its plan's pin
   <plan>.evidence.json                         its ledger, written by the gate and never by hand
 .coverage/<plan>/                              screenshots, console logs, run logs and each tool's piece (gitignored)
 tools/coverage/
@@ -37,6 +37,7 @@ Each plan's replays, run for its ledger:
 | `coding-agent` | `live-circuit/circuit/agent/scenes.test.mjs` |
 | `run-analysis` | `live-circuit/circuit/run-analysis/scenes.test.mjs` |
 | `capability-experience` | None: the plan has no scenes, only screens reached at an address |
+| `frontend-kernel` | `live-circuit/circuit/agent/frontend/scenes.test.mjs`, over the kept evidence (`docs/frontend-kernel/design/scenes.json.gz`) |
 
 ```
 SFX_COVERAGE=api-catalogue-maintenance node --test live-circuit/circuit/api-catalogue/scenes.test.mjs live-circuit/circuit/api-catalogue/lifecycle.test.mjs

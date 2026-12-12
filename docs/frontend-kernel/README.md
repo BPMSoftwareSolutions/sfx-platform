@@ -21,7 +21,7 @@ another owner's.
 | --- | --- | --- |
 | 1 | The governing documents: the product contract's row *Frontend kernel*, `AGENTS.md`, the skill and its index row, the request and this record | Done, 2026-12-12 |
 | 2 | The kernel and the two files' sources: `kernel.js`, the hosts embody, clock and timer, the operators, `node-page` in `kernels.json`, the thirteen sources from the kept scenes, parity and fixtures on sfx-platform's own files. Tests 1, 2 and 5 | Done, 2026-12-12: tests 1, 2 and 5 pass (29 of 29); parity holds on the last revision of both files in headless Chrome |
-| 3 | Frontend kernel, the view, from the kept evidence: Files, a file and Kernel, the words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3, 4 and 8 | |
+| 3 | Frontend kernel, the view, from the kept evidence: Files, a file and Kernel, the words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3, 4 and 8 | In progress, 2026-12-12: the view draws Files, a file and Kernel from the kept evidence, with Try it live; tests 3 (on the kept reading), 4 and 8 pass; the gate holds every beat, contract and the stylesheet. The captures with their panels and kernels, and the dock's conversation lines, remain |
 | 4 | `read-by-rule`, made from the Consumers view and activated with its fixtures passing; then the live verification of the reading | |
 | 5 | The loop, live, with `ask-model` rounds held to `frontend-turn`; then the live verification of the conversion | |
 | 6 | The replacement: `standIn`, the manifest, `boot.js`, both files removed, `circuit-runtime.js` through the stand-ins. Tests 6 and 9; then the live verification of the console | |
@@ -111,14 +111,27 @@ These are changes the plan leaves open. Each follows the design where it can:
   contract's `copy` names the console's own file.
 - A source is kept without `$schema`. The registry holds it to `sej-source`.
 - `tools/frontend-kernel/compose.mjs` is what the sources, parity and fixtures tools share, and so do the tests.
+- The view's words keep two of the platform's own: the dock's note while no conversion round is served
+  (`dock.unavailable`), and a count of sources (`parity.sources`) where the design typed one. Its look names the
+  language a parity difference is painted in for each kind of original (`parting`), and how long Try it waits for its
+  page (`live.frameLoad`, the design's `player.frameLoad`).
+- The view's scene contract carries the design's `action` and the platform's `sej-edit` inline, because the
+  platform's contract check follows only a contract's own references.
+- The view stands inside the surfaces that scope its looks (`.wb-surface`, `.fk-app`), with `#fk.app` within, as the
+  design's app stands in its document: a scoped rule styles its root's descendants.
+- Try it is the kernel's own page, `kernel/live.html` and `kernel/js/live.js`, read from what the client serves. The
+  view keeps it in a frame over the file page's live pane and posts each control pressed.
+- The coverage gate takes the design's kernels rule (the coverage and evidence contracts and the verifier at the
+  plan's pin), and the contracts check finds the frontend kernel's contracts in the kernel and in the view.
 
-`docs/frontend-kernel/design/scenes.json.gz` is the kept evidence: 171,361 bytes (1,417,490 bytes of JSON). It holds:
+`docs/frontend-kernel/design/scenes.json.gz` is the kept evidence: 173,169 bytes (1,425,062 bytes of JSON). It holds:
 
 - both scenes;
 - each module's examples, composed as the design composes them;
 - the reading of the 20 files: 52,184 nodes, 6,121 detections, 46,168 read plainly, three left to the model;
 - the rules;
-- each edit's form trace.
+- each edit's form trace;
+- the needs, each with the beats that reach it.
 
 It is never served.
 

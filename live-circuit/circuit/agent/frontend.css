@@ -198,7 +198,8 @@
   .fk-mechdetail h4 > span { white-space: nowrap; }
 
   /* The platform's own: the shell draws the bar, so the view's grid is its view bar and its stage; the dock is the shell's panel, its body the view's surface. */
-  :scope.app { grid-template-rows: 46px minmax(0, 1fr); }
+  :scope:not(.fk-docked) { height: 100%; }
+  #fk.app { grid-template-rows: 46px minmax(0, 1fr); }
   :scope.fk-docked { height: 100%; overflow: auto; }
   :scope.fk-docked > .fk-dock { display: grid; gap: 8px; align-content: start; padding: 12px; }
 }

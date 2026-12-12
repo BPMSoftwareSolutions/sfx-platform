@@ -553,7 +553,7 @@ const runBtn = (D, S) => { const r = revisionNow(D, S); return r && S.parity !==
 /** The live panes: the file and the kernel side by side, with the module's controls; the page keeps them in place across redraws. @param {any} D @param {any} S */
 function liveHtml(D, S) {
   const W = D.surface.parity, m = moduleOf(D, S);
-  return `<div class="fk-livebox"><h4>${icon('play')}<span>${esc(W.live)}</span><small>${esc(m.original.kind === 'machine' ? W.liveClock : W.liveAbout)}</small></h4><span class="opts">${m.live.controls.map((/** @type {any} */ c) => btn(`live:${c.id}`, `${icon(c.glyph)}<span>${esc(W.controls[c.id])}</span>`, 'act')).join('')}</span><div class="fk-live fk-live-${esc(m.original.kind)}" data-live="${esc(m.id)}" data-preserve-children></div></div>`;
+  return `<div class="fk-livebox"><h4>${icon('play')}<span>${esc(W.live)}</span><small>${esc(m.original.kind === 'machine' ? W.liveClock : W.liveAbout)}</small></h4><span class="opts">${m.live.controls.map((/** @type {any} */ c) => btn(`live:${c.id}`, `${icon(c.glyph)}<span>${esc(W.controls[c.id])}</span>`, 'act')).join('')}</span><div class="fk-live fk-live-${esc(m.original.kind ?? 'view')}" data-live="${esc(m.id)}" data-preserve-children></div></div>`;
 }
 
 // ------------------------------------------------------------------ Kernel

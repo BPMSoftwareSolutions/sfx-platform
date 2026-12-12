@@ -94,8 +94,8 @@ live-circuit/circuit/agent/js/frontend.js  agent/js/frontend-loop.js  agent/fron
 live-circuit/circuit/sej/data/kernels.json       node-page and the host profiles
 tools/frontend-kernel/sources.mjs  parity.mjs  fixtures.mjs  compose.mjs (what they and the tests share)
 api-catalogue/data/consumers/frontend-kernel.json
-docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, examples, reading, rules and form trace;
-                                                 171,361 bytes (1,417,490 of JSON); never served
+docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, examples, reading, rules, form trace and
+                                                 needs; 173,169 bytes (1,425,062 of JSON); never served
 ```
 
 ## Tests

@@ -1,0 +1,445 @@
+{
+ "$schema": "evidence.schema.json",
+ "plan": "frontend-kernel",
+ "map": "sha256:0cca0a9e8564878458c657cf4777752b21205cab6767e83c0d32aaf75174bb94",
+ "platform": {
+  "commit": "d7bba2529edc",
+  "at": "2026-12-12T22:13:03.471Z"
+ },
+ "runs": [
+  {
+   "id": "frontend-kernel-scenes",
+   "tool": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+   "client": "node",
+   "started": "2026-12-12T22:13:01.418Z",
+   "ended": "2026-12-12T22:13:02.729Z",
+   "log": {
+    "path": ".coverage/frontend-kernel/frontend-kernel-scenes.log",
+    "sha256": "8ec2226693ed64f5060624c81de94226270160428afa175cdd0230ee0cf98b69"
+   },
+   "passed": true
+  },
+  {
+   "id": "contracts",
+   "tool": "tools/coverage/contracts.mjs",
+   "client": "node",
+   "started": "2026-12-12T22:13:02.834Z",
+   "ended": "2026-12-12T22:13:02.898Z",
+   "log": {
+    "path": ".coverage/frontend-kernel/contracts.log",
+    "sha256": "37d31617e1f9ccac87830eefb64ba24cc19aafd1e49cb2f59f448ddd8f4187f4"
+   },
+   "passed": true
+  },
+  {
+   "id": "styles",
+   "tool": "tools/coverage/styles.mjs",
+   "client": "node",
+   "started": "2026-12-12T22:13:02.997Z",
+   "ended": "2026-12-12T22:13:03.333Z",
+   "log": {
+    "path": ".coverage/frontend-kernel/styles.log",
+    "sha256": "734c3a8b7d0620b47cf75b8eac067d7c08ccc7407c49881843158c7d2e6227e5"
+   },
+   "passed": true
+  }
+ ],
+ "beats": {
+  "frontend-kernel/navigation/file/files": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "folder:circuit": "found",
+    "folder:workbench": "found"
+   },
+   "view": "sha256:c879403e78b8c43d2b1d81d166067c9d9bd22bc1dca738ae5ad6112308d663f2"
+  },
+  "frontend-kernel/navigation/file/open": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "folder:circuit": "found",
+    "file:circuit/navigation.js": "found",
+    "member:renderDetail": "found"
+   },
+   "view": "sha256:76847562a71d9c859d0a25e59dc9dc97ae172db12f09d409b87e2aca55a2b56a"
+  },
+  "frontend-kernel/navigation/file/detect": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "mech:iteration": "found"
+   },
+   "view": "sha256:cb7bf43df44cfd6ab344d59aff082ee9c0f5b51622b3311b494c857139910371"
+  },
+  "frontend-kernel/navigation/file/ask": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "agent": "found",
+    "input:ask": "found",
+    "ask:go": "found"
+   },
+   "view": "sha256:838546412a9958d99bf92959b1d98975d6c1ed8ab172b54ddf3945d6041b6fb4"
+  },
+  "frontend-kernel/navigation/sej/skeleton": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "member:renderDetail": "found"
+   },
+   "view": "sha256:2355fd90c63f281d5ea3601633bb53657a787850762949eb22f3cd9d030a5e11"
+  },
+  "frontend-kernel/navigation/sej/identity": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "member:renderDetail": "found"
+   },
+   "view": "sha256:76fc8e1ae565edb7f5d225b841541937f86e8ec4408f761de57de305e6719a2d"
+  },
+  "frontend-kernel/navigation/sej/links": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "member:relatedLinks": "found",
+    "member:targetLink": "found"
+   },
+   "view": "sha256:05b4389a38e17fd8eae5d6a7ccd3488eaa94f79975df20888d5cca7dea1ee5e5"
+  },
+  "frontend-kernel/navigation/sej/findings": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "member:renderDetail": "found"
+   },
+   "view": "sha256:113881f361e2d3f43ebfc2c015a43998c6912ea39f1f3d904276ec235770e7fa"
+  },
+  "frontend-kernel/navigation/sej/tree": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "member:authorityTree": "found"
+   },
+   "view": "sha256:875e3cb5eabc9598123d614c5f615de30e19d80320a2c8296c13f9dda021994f"
+  },
+  "frontend-kernel/navigation/sej/view": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "part:provider:embody": "found"
+   },
+   "view": "sha256:261f27f5354e36cc01810559f045df782a6164cda636b23979751bb7c57bd7c9"
+  },
+  "frontend-kernel/navigation/sej/ports": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "source:navigation-tree-toggle": "found"
+   },
+   "view": "sha256:3d2708c533b8acb64e86172be3408ce4fb79c416d393cfe37cae05b33881e08d"
+  },
+  "frontend-kernel/navigation/sej/reveal": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "source:navigation-detail": "found",
+    "part:provider:embody": "found"
+   },
+   "view": "sha256:d1b20d97441d5aa79fdc55dbe6e77c141bb586fccc5c56b85375ca4f38a3744a"
+  },
+  "frontend-kernel/navigation/parity/first-run": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "parity:run": "found"
+   },
+   "view": "sha256:a0885321258359f7857017f7bff12029518d9b8f02ba7c9210c20876c4e0df16"
+  },
+  "frontend-kernel/navigation/parity/why": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "parity:diff": "found"
+   },
+   "view": "sha256:84b0e052664ccbf87ee72fd2a94955cfabe64a9817f9041b749c644794cd2a26"
+  },
+  "frontend-kernel/navigation/parity/mend": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "need:frontend-operators": "found"
+   },
+   "view": "sha256:4eb43b7bcde3537ad4e7a6dc871b2fdd6b19b2783f3c89d6c08fc83c85bb379d"
+  },
+  "frontend-kernel/navigation/parity/second-run": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "parity:run": "found"
+   },
+   "view": "sha256:e020e7315e6834322b990b59e3aa63e030e009960fb85bf9522e1a3f0f9b5d41"
+  },
+  "frontend-kernel/navigation/parity/fixtures": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "fixture:navigation-detail#NOT_DRAWN": "found"
+   },
+   "view": "sha256:4d25acbc624da98178659ea5e246cc2327d68b74152a0ff79fe2448649ebca8d"
+  },
+  "frontend-kernel/navigation/parity/try": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "live:toggle": "found",
+    "live:more": "found",
+    "live:link": "found"
+   },
+   "view": "sha256:4d25acbc624da98178659ea5e246cc2327d68b74152a0ff79fe2448649ebca8d"
+  },
+  "frontend-kernel/navigation/replace/propose": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "approve:replace": "found"
+   },
+   "view": "sha256:cc41dfc01d3197728b67d017dffce8fb7d26e23c20c74de4999071b0ab8c7c93"
+  },
+  "frontend-kernel/navigation/replace/approve": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "approve:replace": "found"
+   },
+   "view": "sha256:ea9d820fb21472af48832b2d7dc4e760424a541a65ceca3162b081ce11aabb86"
+  },
+  "frontend-kernel/navigation/replace/done": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "view:files": "found",
+    "file:circuit/navigation.js": "found"
+   },
+   "view": "sha256:ffda5b8449466e385852d5ce8cc824055d7ce35fa987fa3d0e57fa996668e4b7"
+  },
+  "frontend-kernel/playback-clock/file/open": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "folder:circuit": "found",
+    "file:circuit/playback-clock.js": "found",
+    "member:PlaybackClock": "found"
+   },
+   "view": "sha256:471ed45b53d16d89bdce41e9ddb4af6c2f420a5674555acd01e36d2910f3bed0"
+  },
+  "frontend-kernel/playback-clock/file/detect": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "mech:state-mutation": "found"
+   },
+   "view": "sha256:f71522f18f66769c087fec428355fd7d0b184d367f006faf36feda14f7b601b9"
+  },
+  "frontend-kernel/playback-clock/file/ask": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "agent": "found",
+    "input:ask": "found",
+    "ask:go": "found"
+   },
+   "view": "sha256:29ec3c945baa87925409b066431c3a57b676e61810c96380e5768642f41e9607"
+  },
+  "frontend-kernel/playback-clock/sej/state": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "member:PlaybackClock": "found"
+   },
+   "view": "sha256:78a00fbe0ed458b50bab6c538e1aae8afa165982f9913c886cc1e4a847cef9af"
+  },
+  "frontend-kernel/playback-clock/sej/tick": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "part:provider:clock": "found"
+   },
+   "view": "sha256:d6920c24136b9605f19f5226fc56ef8d7a4ce060d488ce1ac4f39bffffeaf574"
+  },
+  "frontend-kernel/playback-clock/sej/resume-pause": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "source:playback-clock-pause": "found"
+   },
+   "view": "sha256:3328f9b011cfa7e027c42b3ee16bb9623fccf36b3c2e79a05ba726c4fd8c0358"
+  },
+  "frontend-kernel/playback-clock/sej/speed-next": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "source:playback-clock-speed": "found"
+   },
+   "view": "sha256:951e5ba76b1a60267bce40dac554994b34786e353f121b927225d4f779a94db4"
+  },
+  "frontend-kernel/playback-clock/sej/seek-gap": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "source:playback-clock-seek": "found"
+   },
+   "view": "sha256:cfe18a19e42101bbefb0f1c2a565741ba4debef7e3e27a3eefee19bbfa415e5b"
+  },
+  "frontend-kernel/playback-clock/sej/reveal": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "source:playback-clock-tick": "found",
+    "part:provider:clock": "found"
+   },
+   "view": "sha256:6ac4c107fa2e5acd1d538e1d8fb5212532adb51dc08c0daf489cb4635a881cc7"
+  },
+  "frontend-kernel/playback-clock/parity/first-run": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "parity:run": "found"
+   },
+   "view": "sha256:a9c75116536b93934755154a304c1a65e1276a77de45a24be35b9e3d8d5e0d3a"
+  },
+  "frontend-kernel/playback-clock/parity/why": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "parity:diff": "found"
+   },
+   "view": "sha256:3755e1de32573fadc2f036c4e736407d6c9be463b639fcc00178d1f44f21b70b"
+  },
+  "frontend-kernel/playback-clock/parity/mend": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "need:sej-fraction": "found"
+   },
+   "view": "sha256:25f95d3d447274950e871230644037d3b902d900ba31cf2be518e7dabad11c61"
+  },
+  "frontend-kernel/playback-clock/parity/second-run": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "parity:run": "found"
+   },
+   "view": "sha256:fa83a6774323cd2b8aca828895af6ec216114001e5fc0b5feedaf4395054b188"
+  },
+  "frontend-kernel/playback-clock/parity/fixtures": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "fixture:playback-clock-speed#INVALID_RATE": "found"
+   },
+   "view": "sha256:39c2113c4e227c50ca2ead328794f792f2802510908136c2e9d477a60da88a06"
+  },
+  "frontend-kernel/playback-clock/parity/try": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "live:play": "found",
+    "live:speed": "found",
+    "live:step": "found",
+    "live:seek": "found"
+   },
+   "view": "sha256:39c2113c4e227c50ca2ead328794f792f2802510908136c2e9d477a60da88a06"
+  },
+  "frontend-kernel/playback-clock/replace/propose": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "approve:replace": "found"
+   },
+   "view": "sha256:2aa74dfa2f71b0492a9917965f5198c7ba016fbbd4ff8e4da6ae5fedd546710c"
+  },
+  "frontend-kernel/playback-clock/replace/approve": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "approve:replace": "found"
+   },
+   "view": "sha256:6705f4573211172db10f1e3ad07ae201481bd2bbe869f06f5a599a0ba5dbfef8"
+  },
+  "frontend-kernel/playback-clock/replace/done": {
+   "run": "frontend-kernel-scenes",
+   "held": true,
+   "hooks": {
+    "view:kernel": "found",
+    "host:clock": "found"
+   },
+   "view": "sha256:7d30aeac2f68afad4953171f57f5184d9ed711422cf70f4ed4386b9cba7ae5ad"
+  }
+ },
+ "captures": {},
+ "panels": {},
+ "contracts": {
+  "frontend-kernel/kernel": {
+   "file": "live-circuit/circuit/kernel/contracts/kernel.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "frontend-kernel/mechanics": {
+   "file": "live-circuit/circuit/agent/frontend/contracts/mechanics.schema.json",
+   "held": true,
+   "documents": 0
+  },
+  "frontend-kernel/module": {
+   "file": "live-circuit/circuit/kernel/contracts/module.schema.json",
+   "held": true,
+   "documents": 2
+  },
+  "frontend-kernel/parity": {
+   "file": "live-circuit/circuit/kernel/contracts/parity.schema.json",
+   "held": true,
+   "documents": 2
+  },
+  "frontend-kernel/fixtures": {
+   "file": "live-circuit/circuit/kernel/contracts/fixtures.schema.json",
+   "held": true,
+   "documents": 2
+  },
+  "frontend-kernel/view": {
+   "file": "live-circuit/circuit/kernel/contracts/view.schema.json",
+   "held": true,
+   "documents": 0
+  },
+  "frontend-kernel/inventory": {
+   "file": "live-circuit/circuit/kernel/contracts/inventory.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "frontend-kernel/uses": {
+   "file": "live-circuit/circuit/kernel/contracts/uses.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "frontend-kernel/surface": {
+   "file": "live-circuit/circuit/agent/frontend/contracts/surface.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "frontend-kernel/look": {
+   "file": "live-circuit/circuit/agent/frontend/contracts/look.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "frontend-kernel/scene": {
+   "file": "live-circuit/circuit/agent/frontend/contracts/scene.schema.json",
+   "held": true,
+   "documents": 0
+  }
+ },
+ "styles": {
+  "frontend-kernel/styles/frontend.css": {
+   "file": "live-circuit/circuit/workbench.css, live-circuit/circuit/sej/sej.css, live-circuit/circuit/agent.css, live-circuit/circuit/agent/frontend.css",
+   "carried": true
+  }
+ }
+}
