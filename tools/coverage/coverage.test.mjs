@@ -7,6 +7,7 @@ import path from 'node:path';
 import { problems, unknown } from '../../live-circuit/circuit/contract-check.js';
 import { ROOT, canon, collect, contracts, digestOf, mapOf, report, verify } from './coverage.mjs';
 import { beatIdsOf, hooksOf, playScene } from './evidence.mjs';
+import { variableOf } from './panels.mjs';
 
 const DOCS = path.join(ROOT, 'docs/coverage');
 const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.schema.json')).map((f) => f.slice(0, -5));
@@ -31,7 +32,7 @@ function whole(map) {
     run: { id: 'all', tool: 'every tool', client: 'node', started: at, ended: at, log: file('.coverage/x/all.log'), passed: true },
     beats: Object.fromEntries(beats.map((/** @type {any} */ b) => [b.id, { run: 'all', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])) }])),
     captures: Object.fromEntries(map.captures.map((/** @type {any} */ c) => [c.id, { run: 'all', screenshot: file(`.coverage/x/${c.id.replace(/[/@]/g, '_')}.png`), console: { errors: 0, warnings: 0, log: file('.coverage/x/c.log') }, admitted: [] }])),
-    panels: Object.fromEntries(map.surfaces.flatMap((/** @type {any} */ s) => s.panels.map((/** @type {any} */ p) => [`${s.id}/${p.id}`, { capture: map.captures.find((/** @type {any} */ c) => surfaceOf.get(screenOf.get(c.id)) === s.id)?.id ?? map.captures[0].id, handle: true, variable: p.variable, fixed: false }]))),
+    panels: Object.fromEntries(map.surfaces.flatMap((/** @type {any} */ s) => s.panels.map((/** @type {any} */ p) => [`${s.id}/${p.id}`, { capture: map.captures.find((/** @type {any} */ c) => surfaceOf.get(screenOf.get(c.id)) === s.id)?.id ?? map.captures[0].id, handle: true, variable: variableOf(p), fixed: false }]))),
     contracts: Object.fromEntries(map.adopted.contracts.map((/** @type {any} */ x) => [`${x.design}/${x.name}`, { file: 'live-circuit/circuit/x.schema.json', held: true, documents: 1 }])),
     styles: Object.fromEntries(map.adopted.styles.map((/** @type {any} */ x) => [`${x.design}/${x.name}`, { file: 'live-circuit/circuit/x.css', carried: true }])),
   }], { commit: '0000000', at });

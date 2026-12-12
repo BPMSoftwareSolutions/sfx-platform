@@ -91,7 +91,7 @@ import { dockHtmlOf } from './dock.js';
 import { declOf } from './declare.js';
 import { admissionOf as capAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
-import { emblemsOn, evidenceOf, main as lcMain, useOf as lcUseOf } from './lifecycle.js';
+import { evidenceOf, main as lcMain, useOf as lcUseOf } from './lifecycle.js';
 import { connect as lcConnect } from './lifecycle-fold.js';
 
 const KEPT = 'sfx.api-catalogue.changes';
@@ -1393,8 +1393,8 @@ try {
   receipts = await Promise.all(rows.slice(0, 4).map((/** @type {any} */ r) => receiptRead(r.runId)));
   const models = { $schema: 'contracts/models.schema.json', about: W.surface.page.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } };
   D = { ...A, ...source, pendingRun: pendingOf(rows), liveCatalogue: true, circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models, ...SEJ }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
-  // The Lifecycle's circuits draw each emblem they pin as the console keeps it, as every circuit the page reads does.
-  D.lifecycle = { ...D.lifecycle, circuits: emblemsOn(D.lifecycle.circuits, emblems) };
+  // The Lifecycle's circuits draw each emblem they pin as the console keeps it, as every circuit the page reads does (js/lifecycle.js drawnCircuit).
+  D.lifecycle = { ...D.lifecycle, emblems };
   D.catalogue = catalogueNow();
   listed = estate ? D.estate : null;
   // The publisher's newest completed run, from the rows already read.

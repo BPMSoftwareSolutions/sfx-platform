@@ -866,7 +866,7 @@ p.sej-out.refused { display: flex; gap: 8px; align-items: center; color: var(--r
 .res dd pre { margin: 0; max-height: 120px; overflow: auto; }
 .below > .sej-strip, .below .xp-board, .below > [data-t="source-panel"] { position: relative; overflow: auto; }
 .below > .sej-strip { height: var(--strip-h, auto); max-height: none; }
-.below > [data-t="source-panel"] { max-height: var(--source-h, none); }
+.below > [data-t="source-panel"] { height: var(--source-h, auto); max-height: none; }
 /* ---- The repair agent's dock (js/dock.js), shared by every design that adopts it: its panel, rows, pattern cards, tiles, samples, and the agent's cursor in a scene (README, Adding the dock to a design). */
 /* Adopted with the circuit maintenance design at sfx-website 5172b181, the authoring agent: its conversation, the cards of its work, what it read
  * and settled, its bindings and its blueprint, and while it builds its tasks, checks and calls. Its panel is the shell's dock (panel `agent`), so

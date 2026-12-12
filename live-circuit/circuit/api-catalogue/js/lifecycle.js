@@ -31,14 +31,20 @@ import { kernelOfProvider } from '../../sej/js/kernels.js';
 /** The circuit the Lifecycle is, named by its document's path. @param {any} D */
 export const main = (D) => D.lifecycle.lifecycle.circuit.split('/').pop().slice(0, -5);
 
+const drawnCircuits = new WeakMap();
 /**
- * The Lifecycle's circuits with each emblem they pin ({ id, sha256 }) as the circuit read resolves one (workbench/js/circuit-of.js): the
- * console's picture of that subject (console/registry.json emblems), or none where the console keeps none, so the drawing shows the kind's
- * glyph rather than asking for a picture that is not there. @param {Record<string, any>} circuits @param {Record<string, string>} emblems
+ * A Lifecycle circuit as it is drawn: each emblem it pins ({ id, sha256 }) as the circuit read resolves one (workbench/js/circuit-of.js), the
+ * console's picture of that subject (D.lifecycle.emblems, the console's registry the page reads), or none where the console keeps none, so
+ * the drawing shows the kind's glyph rather than asking for a picture that is not there. The document stays as written: a trial starts from
+ * it, and it holds its contract. The same document drawn again is the same drawing. @param {any} D @param {any} c
  */
-export function emblemsOn(circuits, emblems) {
+export function drawnCircuit(D, c) {
+  const emblems = D.lifecycle.emblems ?? {}, was = drawnCircuits.get(c);
+  if (was?.emblems === emblems) return was.c;
   const art = (/** @type {any} */ e) => (e?.id && emblems[e.id] ? { id: e.id, href: emblems[e.id] } : null);
-  return Object.fromEntries(Object.entries(circuits).map(([k, c]) => [k, { ...c, emblem: art(c.emblem), providers: (c.providers ?? []).map((/** @type {any} */ pr) => ({ ...pr, emblem: art(pr.emblem) })) }]));
+  const out = { ...c, emblem: art(c.emblem), providers: (c.providers ?? []).map((/** @type {any} */ pr) => ({ ...pr, emblem: art(pr.emblem) })) };
+  drawnCircuits.set(c, { emblems, c: out });
+  return out;
 }
 /** A part of a circuit, from a pointer into its source or its document: the spec piece feature.js specOfPart reveals beside it. @param {string} at */
 export const partOf = (at) => {

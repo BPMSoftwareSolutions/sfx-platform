@@ -29,6 +29,7 @@ import { iso7 } from './time.js';
 import { catalogueRead } from './runs.js';
 import { answerOf, runReadsOf, initial, openTab, inventoryRead } from './app.js';
 import { sha256 } from '../../api-catalogue/js/sha256.js';
+import { executedOf } from './views/sql.js';
 
 /** Replace a tab by its id. @param {any} S @param {string} id @param {(t: any) => any} f */
 const withTab = (S, id, f) => ({ ...S, tabs: S.tabs.map((/** @type {any} */ x) => (x.id === id ? f(x) : x)) });
@@ -89,8 +90,8 @@ function bodyOf(S, D, at) {
   }
   const claims = S.tabs.filter((/** @type {any} */ x) => x.kind === 'claim');
   for (const x of claims) for (const e of x.entries.filter((/** @type {any} */ y) => y.kind === 'finding')) for (const ct of e.cites ?? []) if (ct.source) rows.push({ table: ct.source, key: keyOf(ct.row), row: ct.row, cites: { prop: e.prop, finding: e.finding, line: ct.line, subject: e.subject } });
-  // SQL Studio's executions, each with what execute-estate-sql answered: none until SQL Studio runs here.
-  const queries = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql').flatMap((/** @type {any} */ x) => (x.executed ?? []).filter((/** @type {any} */ q) => q.results));
+  // SQL Studio's executions, each with what execute-estate-sql answered.
+  const queries = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql').flatMap((/** @type {any} */ x) => executedOf(S, x));
   const inv = answerOf(S, inventoryRead(D).key);
   return {
     name: S.inv.name ?? D.surface.inv.untitled, made: iso7(at), database: inv.state === 'ok' ? inv.value?.database ?? null : null, rows, queries,

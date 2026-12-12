@@ -21,7 +21,6 @@ import { connect as lcConnect } from './js/lifecycle-fold.js';
 import { sceneD } from './design-answers.mjs';
 import { playTo } from './replay.mjs';
 import { lifecyclePlayer } from './lifecycle-replay.mjs';
-import { emblemsOn } from './js/lifecycle.js';
 
 /** The design's estate for each bundle asked for, read once. @type {Map<string, Promise<any>>} */
 const estates = new Map();
@@ -41,8 +40,8 @@ function estateOf(o) {
     const design = await json(o.bundle);
     if (!o.lifecycle) return { D: sceneD(A, W, design), scenes: null, player: null };
     const [bundle, reg] = await Promise.all([json(o.lifecycle), json('/circuit/console/registry.json')]);
-    // As the page holds it (js/page.js): each emblem the Lifecycle's circuits pin as the console keeps it.
-    const D = { ...sceneD(A, W, design), lifecycle: { ...A.lifecycle, circuits: emblemsOn(A.lifecycle.circuits, reg.emblems ?? {}), runs: bundle.runs, capOf: bundle.capOf, answers: bundle.answers } };
+    // As the page holds it (js/page.js): the console's emblems, which each emblem the Lifecycle's circuits pin is drawn as.
+    const D = { ...sceneD(A, W, design), lifecycle: { ...A.lifecycle, emblems: reg.emblems ?? {}, runs: bundle.runs, capOf: bundle.capOf, answers: bundle.answers } };
     return { D, scenes: bundle.scenes, player: lifecyclePlayer(D) };
   })());
   return /** @type {Promise<any>} */ (estates.get(k));

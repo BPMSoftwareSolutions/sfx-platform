@@ -29,11 +29,16 @@
   "analyze": { "buckets": 40, "bar": 24, "gap": 4, "height": 140 },
   "compare": { "similar": 8 },
   "follow": { "quiet": 250, "again": 1000 },
-  "results": { "rowsShown": 200, "cellMax": 120 },
+  "results": {
+    "rowsShown": 200, "cellMax": 120,
+    "runColumns": ["run_id", "holder_run_id", "said_by_run_id"], "attemptColumn": "attempt", "cursorColumns": ["cursor_id", "first_cursor"], "joinOn": "run_id",
+    "keywords": ["select", "from", "where", "join", "left join", "inner join", "group by", "order by", "having", "on", "and", "or", "union all", "cross apply", "outer apply"],
+    "checkGlyphs": { "contract": "contract", "readonly": "lock", "binds": "database", "keys": "key", "lineage": "route", "shape": "rows", "minimal": "difference" }
+  },
   "tones": {
     "input": "gold", "execution": "blue", "provider": "violet", "model": "magenta", "outcome": "green", "failure": "red", "unmatched": "amber", "observation": "cyan",
     "proposed": "violet", "synthetic": "amber", "captured": "green", "catalog": "cyan"
   },
-  "tree": { "open": ["inv", "views", "db"] },
+  "tree": { "open": ["inv", "views", "db", "db:evidence"], "typeIds": { "U": "table", "V": "view", "P": "procedure", "FN": "scalar-function", "IF": "inline-function", "TF": "table-function", "TR": "trigger" } },
   "player": { "speed": 1, "least": 260, "most": 900, "click": 260, "key": 700, "cps": 38, "hover": 1900, "hold": 1400, "perWord": 260, "gap": 260, "speeds": [1, 1.5, 2, 0.5], "height": 140 }
 }

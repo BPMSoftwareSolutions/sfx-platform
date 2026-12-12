@@ -32,6 +32,8 @@ import { ticksOf } from './js/time.js';
 import { problems, unknown } from '../contract-check.js';
 
 const kept = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/run-analysis/design/scenes.json.gz', import.meta.url))).toString());
+/** The runs the design ran, so a scene that names one the kept evidence never answered departs: New run's submissions, SQL Studio's executions, its agent's rounds and describes. */
+const RAN = ['run', 'execute', 'describe', 'ask'];
 
 /** @param {string} s */
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -70,6 +72,22 @@ function replay(id) {
   // The scene's start as the design gives it (its tabs, zone and the tab in front), at its clock.
   let S = initial(D, sc.start.tabs, ticksOf(sc.start.now));
   let seq = 0;
+  let where = 'start';
+  // Every run the page names in S.send is answered as the design's was, kept by its key: a New run submission by what admission answered,
+  // any other (an execution, a describe, an agent's round, a package kept) by what its run answered, followed by whatever that answer
+  // makes the page name next. A submission, an execution, a describe or a round nothing kept departs; a keep the design never ran stays
+  // being kept.
+  const pump = () => {
+    const q = [...S.send];
+    for (let i = 0; i < q.length; i += 1) {
+      const x = q[i];
+      const k = sc.answers[x.key];
+      if (!k) { if (RAN.includes(x.as)) found.push(`${id} ${where}: the page admits ${x.key} (${x.id ?? x.as}), which the design never ran`); continue; }
+      const { id: _, ...a } = k;
+      S = x.as === 'run' ? step(S, { admitted: { key: x.key, ...a } }, D) : step(S, { ran: { key: x.key, ran: a.ran } }, D);
+      q.push(...S.send);
+    }
+  };
   const fold = () => {
     const waiting = new Set();
     for (let round = 0; round < 12; round += 1) {
@@ -82,6 +100,7 @@ function replay(id) {
         if (r.via === 'follow' && (!a || a.at > seq)) { waiting.add(r.key); continue; }
         if (!a) found.push(`${id}: the page reads ${r.key.slice(0, 120)}, which the design never answered`);
         S = step(S, { answered: { key: r.key, ...(a ?? { state: 'refused', code: 'NOT_KEPT' }) } }, D);
+        pump();
       }
     }
   };
@@ -93,6 +112,7 @@ function replay(id) {
     const hooks = {};
     for (const a of b.do) {
       seq += 1;
+      where = b.id;
       const html = screenOf(S);
       // A hook is found where the screen draws it, or the shell does (its bar's Agent).
       for (const h of hooksOf(a)) if (hooks[h] !== 'found') hooks[h] = targetIn(html, h) || shellCmd(S, h) ? 'found' : 'missing';
@@ -122,13 +142,7 @@ function replay(id) {
       }
       if (c) {
         S = step(S, c, D);
-        // A submission the page names is answered as admission answered the design's (kept by its key); a send nothing kept stays unanswered.
-        for (const x of S.send.filter((/** @type {any} */ y) => y.as === 'run')) {
-          const k = sc.answers[x.key];
-          if (!k) { found.push(`${id} ${b.id}: the page submits ${x.key}, which the design never submitted`); continue; }
-          const { id: _, ...a } = k;
-          S = step(S, { admitted: { key: x.key, ...a } }, D);
-        }
+        pump();
       }
       fold();
     }

@@ -1,0 +1,86 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "Proposed: what SQL Studio sends and is answered on the person's word. execute-estate-sql as N-08 revises it (executes SQL text on a named session of the identity database, a temporary table living as long as its session, answering every result set, message, plan, row count and the session's transaction state); describe-sql-statement (N-12: whether a statement changes anything, the server's own refusal when a name doesn't bind, and each result set's columns with the table and column each comes from, running nothing); and a round of the SQL agent, one ask-model run whose answer is the model's turn, its reply held to sql/contracts/sql-draft.schema.json. Each $def is one of them; the document as a whole is any of the answers.",
+ "anyOf": [{ "$ref": "#/$defs/execute-result" }, { "$ref": "#/$defs/describe-result" }, { "$ref": "#/$defs/agent-turn" }],
+ "$defs": {
+  "execute-request": {
+   "type": "object", "additionalProperties": false, "required": ["database", "session", "batches", "plan"],
+   "description": "What F5 sends: the tab's text or what is selected in it, in its batches between GO lines (each the editor line it starts on), on the session the tab is named for (null: one of the run's own, closed when it ends, as the agent's probes are), with the plan asked for.",
+   "properties": {
+    "database": { "enum": ["estate", "identity"] },
+    "session": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+    "batches": { "type": "array", "minItems": 1, "maxItems": 200, "items": { "type": "object", "additionalProperties": false, "required": ["text", "line"], "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 524288 }, "line": { "type": "integer", "minimum": 1 }, "parameters": { "type": "object" } } } },
+    "plan": { "enum": ["none", "estimated", "actual"] }
+   }
+  },
+  "execute-result": {
+   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "database", "session", "plan", "batches", "completedAt"],
+   "description": "execute-estate-sql's answer as N-08 revises it: the published answer's batches, each with its plans and row count, and the session it ran on as it stands at the end (its process, login, transaction depth and isolation).",
+   "properties": {
+    "contractId": { "const": "execute-estate-sql-result.v2" },
+    "status": { "enum": ["EXECUTED", "BATCH_FAILED", "REFUSED"] },
+    "code": { "type": ["string", "null"] },
+    "database": { "type": ["string", "null"] },
+    "session": { "anyOf": [{ "$ref": "#/$defs/session" }, { "type": "null" }] },
+    "plan": { "enum": ["none", "estimated", "actual"] },
+    "batches": {
+     "type": "array",
+     "items": {
+      "type": "object", "additionalProperties": false, "required": ["index", "line", "status", "messages", "results", "plans", "rowsAffected", "changes"],
+      "properties": {
+       "index": { "type": "integer", "minimum": 0 },
+       "line": { "type": "integer", "minimum": 1 },
+       "status": { "enum": ["COMPLETED", "FAILED"] },
+       "messages": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["severity", "number", "line", "text"], "properties": { "severity": { "enum": ["info", "error"] }, "number": { "type": ["integer", "null"] }, "level": { "type": ["integer", "null"] }, "state": { "type": ["integer", "null"] }, "line": { "type": ["integer", "null"] }, "text": { "type": "string", "minLength": 1, "maxLength": 4000 } } } },
+       "results": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["columns", "rows"], "properties": { "columns": { "type": "array", "items": { "anyOf": [{ "type": "string" }, { "type": "object", "additionalProperties": false, "required": ["name", "type"], "properties": { "name": { "type": "string" }, "type": { "type": ["string", "null"] } } }] } }, "rows": { "type": "array", "items": { "type": "array" } }, "truncated": { "type": "boolean" } } } },
+       "plans": { "type": "array", "items": { "$ref": "#/$defs/plan" } },
+       "rowsAffected": { "type": "integer", "minimum": 0 },
+       "changes": { "type": "array" }
+      }
+     }
+    },
+    "completedAt": { "type": ["string", "null"] }
+   }
+  },
+  "session": {
+   "type": "object", "additionalProperties": false, "required": ["name", "spid", "login", "tranCount", "isolation"],
+   "properties": {
+    "name": { "type": ["string", "null"] },
+    "spid": { "type": "integer", "minimum": 1 },
+    "login": { "type": "string", "minLength": 1 },
+    "program": { "type": ["string", "null"] },
+    "tranCount": { "type": "integer", "minimum": 0 },
+    "isolation": { "type": "string", "minLength": 1 }
+   }
+  },
+  "plan": {
+   "type": "object", "required": ["op"],
+   "description": "One plan operator: its physical and logical operator, the object it reads, its share of the cost, estimated and actual rows, its predicate and its children.",
+   "properties": { "op": { "type": "string" }, "logical": { "type": ["string", "null"] }, "object": { "type": ["string", "null"] }, "costShare": { "type": "number" }, "estimatedRows": { "type": "number" }, "actualRows": { "type": ["number", "null"] }, "predicate": { "type": ["string", "null"] }, "statement": { "type": "integer" }, "children": { "type": "array", "items": { "$ref": "#/$defs/plan" } } }
+  },
+  "describe-request": { "type": "object", "additionalProperties": false, "required": ["database", "text"], "properties": { "database": { "enum": ["estate", "identity"] }, "text": { "type": "string", "minLength": 1 } } },
+  "describe-result": {
+   "type": "object", "additionalProperties": false, "required": ["contractId", "writes", "error", "results"],
+   "description": "describe-sql-statement's answer (N-12): whether the statement changes anything (false, or the kind of write), the server's own refusal where a name doesn't bind, and each result set's columns with the table and column each comes from where it comes from one.",
+   "properties": {
+    "contractId": { "const": "describe-sql-statement-result.v1" },
+    "writes": { "type": ["boolean", "string"] },
+    "error": { "anyOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["number", "level", "line", "text"], "properties": { "number": { "type": "integer" }, "level": { "type": "integer" }, "state": { "type": "integer" }, "line": { "type": "integer" }, "text": { "type": "string", "minLength": 1 } } }] },
+    "results": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["columns"], "properties": { "columns": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "type", "sourceTable", "sourceColumn"], "properties": { "name": { "type": "string" }, "type": { "type": ["string", "null"] }, "sourceTable": { "type": ["string", "null"] }, "sourceColumn": { "type": ["string", "null"] } } } } } } }
+   }
+  },
+  "agent-turn": {
+   "type": "object", "additionalProperties": false, "required": ["thought", "tools", "reply"],
+   "description": "One round's ask-model answer: what the model thought, the tools it asks the harness for (a table's columns and keys; a probe that changes nothing), and its reply, which the harness holds to sql/contracts/sql-draft.schema.json itself; with the model, its provider, its seconds and tokens where the run answers them.",
+   "properties": {
+    "thought": { "type": "string" },
+    "tools": { "type": "array", "items": { "oneOf": [{ "type": "object", "additionalProperties": false, "required": ["kind", "of"], "properties": { "kind": { "const": "columns" }, "of": { "type": "string", "minLength": 1 } } }, { "type": "object", "additionalProperties": false, "required": ["kind", "sql"], "properties": { "kind": { "const": "probe" }, "sql": { "type": "string", "minLength": 1 } } }] } },
+    "reply": {},
+    "model": { "type": ["string", "null"] },
+    "provider": { "type": ["string", "null"] },
+    "seconds": { "type": ["number", "null"] },
+    "tokens": { "anyOf": [{ "type": "null" }, { "type": "object", "properties": { "in": { "type": "integer" }, "out": { "type": "integer" } } }] }
+   }
+  }
+ }
+}

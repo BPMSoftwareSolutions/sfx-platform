@@ -26,6 +26,8 @@ import { newrunReadsOf, newrunStep, admittedStep, ranStep, guidedOf } from './vi
 import { sessionRead } from './views/session.js';
 import { saveStep, packageStep, packedStep, packingReadsOf, reopenStep, packageReadsOf, packageTabStep } from './investigation.js';
 import { claimReadsOf, claimStep, findingsOf, predicateOf } from './claims.js';
+import { objectRead } from './views/object.js';
+import { sqlStep, sqlRanStep, sqlAnsweredStep, sqlReadsOf } from './views/sql.js';
 
 /** The read every open tab needs to draw, and the tree's. Each { key, id, path }. @param {any} S @param {any} D */
 export function readsOf(S, D) {
@@ -51,6 +53,9 @@ export function readsOf(S, D) {
   if (t?.kind === 'session') add(sessionRead(D, t.session));
   // New run: the circuit catalogue, the source run's reads, the chosen capability's circuit, the models a binding names, a recovery's request.
   if (t?.kind === 'newrun') for (const r of newrunReadsOf(S, D, t)) add(r);
+  // An object: Object Explorer's read of it whole. SQL Studio: each table its join editor draws or suggests, and each its agent's drafts name.
+  if (t?.kind === 'object') add(objectRead(D, t.object));
+  if (t?.kind === 'sql') for (const r of sqlReadsOf(S, D, t)) add(r);
   if (t?.kind === 'explorer') {
     const r = explorerRead(S, D, t);
     add(r);
@@ -210,7 +215,7 @@ const tabId = (S) => `t${S.next++}`;
 export function initial(D, start = {}, now = 0) {
   /** @type {any} */
   const S = {
-    now, zone: start.zone ?? 'utc', utc: false, next: 1, tabs: [], active: null,
+    now, boot: now, zone: start.zone ?? 'utc', utc: false, next: 1, tabs: [], active: null,
     layout: { ...D.look.layout.start }, sel: null, form: {}, palette: null, menu: null, toast: null,
     inv: { name: null, versions: [], notes: [], cohorts: [], snapshots: [], packages: [] },
     tree: { open: [...D.look.tree.open] }, density: 'compact', answers: {}, send: [], fx: [],
@@ -238,7 +243,12 @@ export function step(S, c, D) {
   if (c.wait != null) return { ...S, now: S.now + Math.round(c.wait * PER_S) };
   if (c.answered) return answered(S, c.answered, D);
   const t = activeOf(S);
-  if (c.form) return { ...S, form: guidedOf(S, D, partsTyped(S, { ...S.form, ...c.form }, c.form, D), c.form) };
+  if (c.form) {
+    // A statement edited loses the selection made in it: Execute runs what's there now, never text that has gone.
+    const edited = new Set(Object.keys(c.form).filter((k) => k.startsWith('sql:') && c.form[k] !== S.form[k]).map((k) => k.slice(4)));
+    const tabs = edited.size ? S.tabs.map((/** @type {any} */ x) => (edited.has(x.id) && x.sel ? { ...x, sel: null } : x)) : S.tabs;
+    return { ...S, tabs, form: guidedOf(S, D, partsTyped(S, { ...S.form, ...c.form }, c.form, D), c.form) };
+  }
   if (c.tab) return { ...S, active: c.tab, palette: null };
   if (c.close) return closeTab(S, c.close);
   if (c.open) { const O = openTab(S, c.open, D); return c.select ? { ...O, sel: c.select } : O; }
@@ -266,7 +276,7 @@ export function step(S, c, D) {
   if (c.authored) return authoredStep(S, c.authored.cap, c.authored.ran);
   // What POST /runs answered for a New run submission, and what any other run the page admitted answered.
   if (c.admitted) return admittedStep(S, D, c.admitted);
-  if (c.ran) return ranStep(S, c.ran);
+  if (c.ran) return sqlRanStep(ranStep(S, c.ran), D, c.ran.key);
   // The investigation (js/investigation.js): saved as a version, packaged as evidence, each kept on the person's word; opened again fresh.
   if (c.saveInvestigation) return saveStep(S, D);
   if (c.package === true) return packageStep(S, D);
@@ -282,6 +292,8 @@ function answered(S, a, D) {
   if (a.key.startsWith('follow:')) N = arrived(N, a);
   // A package being made is packed once every row it reads has answered.
   if (N.packing) N = packedStep(N, D);
+  // SQL Studio's agent carries its loop on once the catalog reads its checks need have answered.
+  N = sqlAnsweredStep(N, D);
   return S.tabs.filter((/** @type {any} */ x) => x.exporting && !x.exporting.done).reduce((/** @type {any} */ s, /** @type {any} */ x) => exportAnswered(s, x, a, D), N);
 }
 
@@ -312,6 +324,7 @@ function kindStep(S, t, c, D) {
     case 'newrun': return newrunStep(S, D, t, c);
     case 'claim': return claimStep(S, D, t, c);
     case 'package': return packageTabStep(S, D, t, c);
+    case 'sql': return sqlStep(S, D, t, c);
     default: return withTab(S, t.id, (x) => ({ ...x, ...(c.set ?? {}) }));
   }
 }
@@ -343,7 +356,11 @@ export function openTab(S, o, D) {
   } else if (o.kind === 'sql') {
     const from = S.tabs.find((/** @type {any} */ x) => x.id === o.from);
     const n = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql').length + 1;
-    tab = { id, kind: 'sql', n, title: o.title ?? null, text: o.text ?? '', from: from ? { tab: from.id, kind: from.kind, title: titleOf(D, from) } : null };
+    // A query runs on a session of its own, named for the tab that opened it; New query in this session shares the one in front.
+    const front = activeOf(S);
+    const session = o.session === 'same' && front?.kind === 'sql' ? front.session : id;
+    tab = { id, kind: 'sql', n, title: o.title ?? null, text: o.text ?? '', from: from ? { tab: from.id, kind: from.kind, title: titleOf(D, from) } : null, session, runs: [], view: 'results', resultsOpen: true, actualPlan: false, sel: null, editor: 'text', agent: null, convs: 0 };
+    S = { ...S, form: { ...S.form, [`sql:${id}`]: o.text ?? '' } };
   } else if (o.kind === 'claim') {
     tab = { id, kind: 'claim', claim: o.claim ?? null, run: o.run ?? null, view: 'inquiry', prop: 0, line: null, entries: [], subjects: {}, chain: null, by: null, recorded: null, at: S.now };
   } else if (o.kind === 'compare') {

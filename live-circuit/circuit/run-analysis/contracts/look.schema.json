@@ -85,7 +85,20 @@
     "analyze": { "type": "object", "additionalProperties": false, "required": ["buckets", "bar", "gap", "height"], "properties": { "buckets": { "type": "integer", "minimum": 1 }, "bar": { "type": "number", "minimum": 1 }, "gap": { "type": "number", "minimum": 0 }, "height": { "type": "number", "minimum": 1 } } },
     "compare": { "type": "object", "additionalProperties": false, "required": ["similar"], "description": "Compare: how many runs like a pinned one it offers to pin beside it, the most recent first.", "properties": { "similar": { "type": "integer", "minimum": 1 } } },
     "follow": { "type": "object", "additionalProperties": false, "required": ["quiet", "again"], "description": "Following a run's event stream, in milliseconds: how long the stream stays quiet after records arrive before they are drawn, and how long the page waits before reading a stream that closed with nothing new while the run goes on.", "properties": { "quiet": { "type": "integer", "minimum": 0 }, "again": { "type": "integer", "minimum": 0 } } },
-    "results": { "type": "object", "additionalProperties": false, "required": ["rowsShown", "cellMax"], "properties": { "rowsShown": { "type": "integer", "minimum": 1 }, "cellMax": { "type": "integer", "minimum": 1 } } },
+    "results": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rowsShown", "cellMax", "runColumns", "attemptColumn", "cursorColumns", "joinOn", "keywords", "checkGlyphs"],
+      "description": "SQL Studio's results and the join editor: how many rows and characters a grid shows, the columns that open a run, an attempt or an event, the column the join editor joins the suggested tables on, the keywords Format upper-cases, and the glyph each of the SQL agent's checks is drawn with (sql/sql-agent.js CHECKS).",
+      "properties": {
+        "rowsShown": { "type": "integer", "minimum": 1 }, "cellMax": { "type": "integer", "minimum": 1 },
+        "runColumns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "attemptColumn": { "type": "string", "minLength": 1 },
+        "cursorColumns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "joinOn": { "type": "string", "minLength": 1 },
+        "keywords": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "checkGlyphs": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }
+      }
+    },
     "tones": {
       "type": "object", "additionalProperties": false,
       "description": "The tone each kind of thing takes, named by what it means; the colours are circuit maintenance's.",
@@ -96,7 +109,13 @@
         "proposed": { "$ref": "#/$defs/tone" }, "synthetic": { "$ref": "#/$defs/tone" }, "captured": { "$ref": "#/$defs/tone" }, "catalog": { "$ref": "#/$defs/tone" }
       }
     },
-    "tree": { "type": "object", "additionalProperties": false, "required": ["open"], "properties": { "open": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The branches of the object tree open at the start." } } },
+    "tree": {
+      "type": "object", "additionalProperties": false, "required": ["open", "typeIds"],
+      "properties": {
+        "open": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The branches of the object tree open at the start." },
+        "typeIds": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "description": "Each object type the inventory read answers (the database's code) as the id of its folder in the tree (tree:db:{schema}:{id})." }
+      }
+    },
     "player": {
       "type": "object", "additionalProperties": false,
       "required": ["speed", "least", "most", "click", "key", "cps", "hover", "hold", "perWord", "gap", "speeds", "height"],

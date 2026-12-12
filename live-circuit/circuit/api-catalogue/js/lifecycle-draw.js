@@ -16,7 +16,7 @@ import { stripHtmlOf, fixtureHtmlOf, linkedRevealHtmlOf } from '../../sej/js/sej
 import { specOfPart } from '../../sej/js/feature.js';
 import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { codeOf, editOf, paintOf } from '../../agent/js/syntax.js';
-import { endedRun, main, numbered, openWord, placeOf, providersOf, runOf, standingOf, useOf, visible } from './lifecycle.js';
+import { drawnCircuit, endedRun, main, numbered, openWord, placeOf, providersOf, runOf, standingOf, useOf, visible } from './lifecycle.js';
 import { publishedOf } from './engineering-runs.js';
 import { fold } from './lifecycle-fold.js';
 import { kernelOfProvider } from '../../sej/js/kernels.js';
@@ -48,7 +48,7 @@ const widthOf = (D, S) => { const F = D.lifecycle.look.fold; return S.L.width ??
  * picture of it. @param {any} D @param {any} S @param {string} id @param {boolean} [small]
  */
 function blueprint(D, S, id, small = false) {
-  const d = D.lifecycle, s = S.L, c = s.kept?.[id] ?? d.circuits[id], root = main(D);
+  const d = D.lifecycle, s = S.L, c = drawnCircuit(D, s.kept?.[id] ?? d.circuits[id]), root = main(D);
   if (small && minis.has(c)) return minis.get(c);
   const lights = new Map(), steps = visible(D, s), last = steps.at(-1);
   if (!small && id === root && last) {

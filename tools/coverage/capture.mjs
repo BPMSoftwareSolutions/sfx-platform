@@ -12,7 +12,8 @@
  * read is recorded as admitted, and the capture fails.
  *
  *   node tools/coverage/capture.mjs <plan> [web|desktop] [--only <screen id prefix>] [--limit <n>] [--out <folder for the shots>]
- *   SFX_COVERAGE=<plan> node tools/coverage/capture.mjs <plan> ...   and write the run's piece (captures-web, captures-desktop)
+ *   SFX_COVERAGE=<plan> node tools/coverage/capture.mjs <plan> ...   and write the run's piece (captures-web, captures-desktop; a run of
+ *   some of them, by --only or --limit, writes a piece named for them, which stands over the same captures of an earlier whole run)
  *
  * It exits 1 while any capture it shot logged an error, admitted anything, or could not be reached.
  */
@@ -24,6 +25,7 @@ import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { recorder } from './evidence.mjs';
+import { shellPanelOf } from './panels.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CIRCUIT = path.join(ROOT, 'live-circuit/circuit');
@@ -48,6 +50,9 @@ const BUNDLES = {
   lifecycle: 'docs/maintenance/design/lifecycle.json.gz',
 };
 
+/** A page's look, where its panels are declared. @param {string} rel the look's path under live-circuit/circuit */
+const lookOf = (rel) => JSON.parse(readFileSync(path.join(CIRCUIT, rel), 'utf8'));
+
 /** Maintenance's address for a state, as its page keeps it (js/page.js addressOf: the way in). @param {any} S */
 const maintenanceAddress = (S) => {
   const way = ['circuit', 'around', 'versions'].includes(S.view) && S.cap ? (S.from === 'review' || S.from === 'mcp' ? S.from : 'estate') : S.view;
@@ -57,11 +62,15 @@ const maintenanceAddress = (S) => {
 /**
  * Each surface a plan's screens stand on: for a screen of a scene, the page's address for the state its beat leaves, the capture module
  * that draws it and what it is handed; for a screen of no scene, the page at its address.
- * @type {Record<string, { scene?: (screen: any) => Promise<{ address: string, host: string, show: any }>, ready: string }>}
+ * Each names the look that declares its panels, and the prefix the page gives a panel of this surface's (the Lifecycle's are the catalogue's lc-).
+ * A scene's reach may also hand the page what it fetches beside the bundles (payload, served at /circuit/__design__/<name>.json) and the reads it
+ * answers for this screen (answer, by path), which then stand in the page's address for whether it must stand anew.
+ * @type {Record<string, { scene?: (screen: any) => Promise<{ address: string, host: string, show: any, payload?: Record<string, any>, answer?: Record<string, any> }>, ready: string, look?: any, prefix?: string }>}
  */
 const SURFACES = {
   maintenance: {
     ready: '.wb-surface .app',
+    look: lookOf('workbench/data/look.json'),
     scene: async (screen) => {
       const scene = screen.scene.slice(`${screen.design}/`.length), beat = screen.beat.slice(`${screen.scene}/`.length);
       return { address: (await addressesOf('maintenance', scene, maintenanceAddress)).get(beat), host: '/circuit/workbench/capture.js', show: { bundle: '/circuit/__design__/workbench.json', scene, beat } };
@@ -70,15 +79,48 @@ const SURFACES = {
   // The API catalogue stands at one address whatever it draws (its view and selection are its query, which the beat's drawing sets).
   'api-catalogue': {
     ready: '.wb-surface .app',
+    look: lookOf('api-catalogue/data/look.json'),
     scene: async (screen) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length) } }),
   },
   // The capability foundation design's Lifecycle is the API catalogue's view ?view=lifecycle, its scenes the Lifecycle bundle's.
   lifecycle: {
     ready: '.wb-surface .app',
+    look: lookOf('api-catalogue/data/look.json'), prefix: 'lc-',
     scene: async (screen) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', lifecycle: '/circuit/__design__/lifecycle.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length) } }),
+  },
+  // The coding agent: its scenes played here through the page's own step (agent/replay.mjs, as its scenes test plays them), the state after
+  // the beat handed to the page with the design's estate, files and examples, at the address the page stands at for it, the list the page
+  // reads for the shell being the beat's.
+  agent: {
+    ready: '.ca-surface .ca-root',
+    scene: async (screen) => {
+      const { S, extras } = await agentBeatOf(screen.scene.slice(`${screen.design}/`.length), screen.beat.split('/').pop());
+      const place = nav.places.find((/** @type {any} */ x) => x.id === 'agent');
+      const q = S.at ? `?${new URLSearchParams({ [place.list.key]: S.at })}` : S.project ? `?${new URLSearchParams({ [place.list.groups.key]: S.project })}` : '';
+      const list = { contractId: 'agent-conversation-list.v1', conversations: S.list.items.map((/** @type {any} */ i) => ({ conversationId: i.id, title: i.title, working: i.working, project: i.project })), projects: S.list.projects };
+      return { address: `${place.address}${q}`, host: '/circuit/agent/capture.js', show: { beat: '/circuit/__design__/agent-beat.json' }, payload: { 'agent-beat': { S, ...extras } }, answer: { '/workspace/conversations': list } };
+    },
   },
   shell: { ready: '[data-pp-bar]' },
 };
+
+/** @type {Map<string, Promise<{ screens: Map<string, any>, extras: any }>>} */
+const agentPlays = new Map();
+/**
+ * The state the coding agent's page stands in after a beat of a design scene, played once a scene as its scenes test plays it, with the
+ * design's estate, files and examples the replay stands in with. @param {string} scene @param {string} beat
+ */
+async function agentBeatOf(scene, beat) {
+  if (!agentPlays.has(scene)) agentPlays.set(scene, (async () => {
+    const { evidence, play, WX } = await import('../../live-circuit/circuit/agent/replay.mjs');
+    const r = play(evidence.scenes[scene], false);
+    if (r.found.length) throw new Error(`the scene ${scene} stops: ${r.found[0]}`);
+    return { screens: new Map(r.screens.map((/** @type {any} */ x) => [x.beat, x.S])), extras: { estate: WX.estate, files: WX.files, examples: WX.examples } };
+  })());
+  const { screens, extras } = await /** @type {Promise<any>} */ (agentPlays.get(scene));
+  if (!screens.has(beat)) throw new Error(`the scene ${scene} has no beat ${beat}`);
+  return { S: screens.get(beat), extras };
+}
 
 /** @type {Map<string, Promise<Map<string, string>>>} */
 const addressKept = new Map();
@@ -168,16 +210,26 @@ const safe = (/** @type {string} */ id) => id.replace(/[^a-z0-9.@-]+/gi, '_');
 
 // ------------------------------------------------------------------ a panel's handle and the variable it is sized by
 
-/** Where a design places a panel the shell holds in the platform (one shell draws every page): the element it stands as. */
-const PANEL_AS = [{ from: /\.ag-dock\b/, to: '.pp-shell-dock:not(:empty)', why: "the agents' dock is the shell's panel agent" }];
+/**
+ * Where a map's panel stands in the platform: the shell's panel where the platform's rules put it there (panels.mjs), else the panel of the
+ * page's own look its surface names (by the design's id, or the page's prefix and it), else as the design selects it.
+ * @param {any} p the map's panel @param {any} surface
+ * @returns {{ id: string, selector: string, edge: string, variable: string, min: number, max: number }}
+ */
+function panelAt(p, surface) {
+  const shell = shellPanelOf(p);
+  if (shell) return shell;
+  const q = surface?.look && [...(surface.prefix ? [surface.prefix + p.id] : []), p.id].map((id) => surface.look.panels.find((/** @type {any} */ x) => x.id === id)).find(Boolean);
+  return q ? { id: q.id, selector: q.selector, edge: q.edge, variable: q.variable, min: q.min, max: q.max } : p;
+}
 
 /**
  * One panel, on the screen that draws it: its handle dragged and moved by the arrow keys, the panel hidden and brought back by Enter, its size
  * kept across a reload (reach draws the screen again), and whether its size follows the variable its handle sets. Null where the screen does
- * not draw it. @param {any} page @param {any} p the map's panel @param {() => Promise<void>} reach
+ * not draw it. @param {any} page @param {any} p the panel where it stands (panelAt) @param {() => Promise<void>} reach
  */
 async function probe(page, p, reach) {
-  const sel = PANEL_AS.find((x) => x.from.test(p.selector))?.to ?? p.selector;
+  const sel = p.selector;
   const across = p.edge === 'left' || p.edge === 'right', grow = p.edge === 'right' || p.edge === 'bottom' ? 1 : -1;
   const size = () => page.evaluate((/** @type {[string, boolean]} */ [s, a]) => { const el = document.querySelector(s); if (!el) return null; const r = el.getBoundingClientRect(); return Math.round(a ? r.width : r.height); }, [sel, across]);
   const variable = () => page.evaluate((/** @type {[string, string]} */ [s, v]) => { const el = document.querySelector(s); return el ? parseFloat(getComputedStyle(el).getPropertyValue(v)) : NaN; }, [sel, p.variable]);
@@ -224,11 +276,15 @@ async function probe(page, p, reach) {
 
 /** @param {'web' | 'desktop'} name */
 async function shoot(name) {
-  const rec = recorder({ id: `captures-${name}`, tool: 'tools/coverage/capture.mjs', client: name });
+  // A run of some of the captures writes a piece of its own, so it stands over the same captures of an earlier whole run and leaves the rest.
+  const part = only || limit !== Infinity ? `-${`${only ?? ''}-${limit === Infinity ? 'all' : limit}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}` : '';
+  const rec = recorder({ id: `captures-${name}${part}`, tool: 'tools/coverage/capture.mjs', client: name });
   const C = name === 'web' ? await webClient() : await desktopClient();
   let failed = 0;
   /** @type {string[]} */
   const admitted = [];
+  /** What the screen's capture module fetches, by name, and the reads its scene answers, by path. @type {Map<string, any>} */
+  const payload = new Map(), answers = new Map();
   /** @type {string[]} */
   let lines = [];
   try {
@@ -236,13 +292,17 @@ async function shoot(name) {
     await C.context.route((/** @type {URL} */ u) => u.pathname.startsWith('/circuit/') && /\.m?js$/.test(u.pathname) && !served.has(u.pathname) && existsSync(path.join(CIRCUIT, u.pathname.slice(9))),
       (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: readFileSync(path.join(CIRCUIT, new URL(route.request().url()).pathname.slice(9))) }));
     await C.context.route('**/circuit/__design__/*.json', (/** @type {any} */ route) => {
-      const k = /** @type {keyof typeof BUNDLES} */ (path.basename(new URL(route.request().url()).pathname, '.json'));
-      return route.fulfill({ status: 200, contentType: 'application/json', body: gunzipSync(readFileSync(path.join(ROOT, BUNDLES[k]))) });
+      const k = path.basename(new URL(route.request().url()).pathname, '.json');
+      if (k in BUNDLES) return route.fulfill({ status: 200, contentType: 'application/json', body: gunzipSync(readFileSync(path.join(ROOT, BUNDLES[/** @type {keyof typeof BUNDLES} */ (k)]))) });
+      if (payload.has(k)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(payload.get(k)) });
+      return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
     });
     // The workspace held: a read waits, unanswered; anything else is what the page admitted.
     const hold = (/** @type {any} */ route) => {
       const req = route.request(), u = new URL(req.url());
       if (u.pathname === '/workspace/session' && name === 'web') return route.continue();
+      // A read this screen's scene answers, as the design's evidence holds it.
+      if (req.method() === 'GET' && answers.has(u.pathname + u.search)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answers.get(u.pathname + u.search)) });
       if (!['GET', 'HEAD'].includes(req.method())) admitted.push(`${req.method()} ${u.pathname}`);
       return new Promise(() => {});
     };
@@ -279,7 +339,11 @@ async function shoot(name) {
         const reach = screen.scene ? await /** @type {any} */ (surface.scene)?.(screen) : null;
         if (screen.scene && !reach) throw new Error(`no way to play a scene on ${screen.surface} yet`);
         const open = !screen.scene && /\/open$/.test(screen.id);
-        const address = reach?.address ?? placeAddress(screen.address), stand = `${c.theme}|${c.width}|${c.height}|${address}`;
+        const address = reach?.address ?? placeAddress(screen.address), said = JSON.stringify(reach?.answer ?? null), stand = `${c.theme}|${c.width}|${c.height}|${address}|${said}`;
+        payload.clear();
+        for (const [k, v] of Object.entries(reach?.payload ?? {})) payload.set(k, v);
+        // The reads it answers change only where the page stands anew, as a page reads them once as it stands.
+        if (standing !== stand) { answers.clear(); for (const [k, v] of Object.entries(reach?.answer ?? {})) answers.set(k, v); }
         const fresh = async () => {
           await C.size(c.width, c.height);
           await C.theme(c.theme);
@@ -290,7 +354,7 @@ async function shoot(name) {
         };
         const draw = async () => {
           if (reach) await C.page.evaluate(async (/** @type {any} */ r) => (await import(r.host)).show(r.show), reach);
-          if (open) await C.page.waitForSelector('.pp-dock-body', { timeout: 10000 });
+          if (open) await C.page.waitForSelector('.pp-shell-dock:not(:empty)', { timeout: 10000 });
           await C.page.evaluate(() => document.fonts.ready.then(() => undefined));
         };
         again = async () => { await fresh(); await draw(); };
@@ -312,7 +376,7 @@ async function shoot(name) {
       if (shot && c.width >= 1000) for (const [key, u] of [...unprobed]) {
         if (u.surface !== screenSurface.get(c.screen)) continue;
         try {
-          const r = await probe(C.page, u.p, again);
+          const r = await probe(C.page, panelAt(u.p, SURFACES[u.surface]), again);
           if (!r) continue;
           unprobed.delete(key);
           rec?.panel(key, { capture: c.id, handle: r.handle, variable: r.variable, fixed: r.fixed });

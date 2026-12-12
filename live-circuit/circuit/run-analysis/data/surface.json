@@ -793,6 +793,8 @@
     "exportStream": "Export",
     "noName": "(no column name)",
     "noLocks": "No locks held or waited for.",
+    "noLocksRead": "Each session as the database last answered it. No lock is read here.",
+    "msgHeader": "Msg {number}, Level {level}, State {state}, Line {line}",
     "kill": "KILL",
     "statusRows": "{n} rows",
     "splitter": "Resize the results",
@@ -834,6 +836,13 @@
       "add": "Join another table",
       "more": "{n} more",
       "verbatim": "The text keeps these parts as written: {parts}",
+      "partWords": {
+        "cte": "a common table expression",
+        "subquery": "a subquery",
+        "window": "a window function",
+        "union": "a union",
+        "json": "OPENJSON"
+      },
       "suggest": [
         "evidence.run_completion",
         "evidence.run_trace_chunk",
@@ -1458,7 +1467,20 @@
     "noDefinition": "No definition recorded.",
     "noDependents": "Nothing in the catalog uses it.",
     "notInCatalog": "not in the catalog",
-    "script": "Script"
+    "script": "Script",
+    "digest": "Definition digest",
+    "keysUnread": "The object read does not answer this object's keys and indexes yet.",
+    "runBy": "Run by these steps",
+    "scripts": {
+      "U": "SELECT TOP (100) {columns}\nFROM [{schema}].[{name}];",
+      "V": "SELECT TOP (100) {columns}\nFROM [{schema}].[{name}];",
+      "P": "EXEC [{schema}].[{name}];",
+      "FN": "SELECT [{schema}].[{name}]();",
+      "IF": "SELECT *\nFROM [{schema}].[{name}]();",
+      "TF": "SELECT *\nFROM [{schema}].[{name}]();",
+      "other": "-- [{schema}].[{name}]",
+      "count": "SELECT COUNT_BIG(*) AS [rows]\nFROM [{schema}].[{name}];"
+    }
   },
   "package": {
     "missing": "Package {n} is not in this investigation.",
@@ -1655,6 +1677,9 @@
     "repairTitle": "The agent repairs the statement this message refused, and the harness checks the repair before it is offered",
     "unknown": "This design carries a recording only for the requests below. Pick one, or describe it the same way.",
     "unknownRepair": "This design carries a recording only for the statement its SSMS scene refuses. Nothing else is repaired here.",
+    "described": "The database described each statement without running it: {described}",
+    "describedOne": "statement {n}, {k} columns",
+    "stopped": "The loop stopped: {code}",
     "roundN": "Round {n}",
     "cost": "{s} s · {in} in · {out} out",
     "given": "Given what the harness found in the round before",

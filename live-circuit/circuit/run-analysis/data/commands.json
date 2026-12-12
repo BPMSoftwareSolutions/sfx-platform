@@ -419,7 +419,7 @@
         "id": "read-estate-sql-object",
         "as": "object",
         "route": "/workspace/engineering/sql/identity/objects/{name}",
-        "answers": "../api-catalogue/contracts/engineering.schema.json#/$defs/estate-sql-object.v1"
+        "answers": "contracts/estate-sql-object.schema.json"
       },
       {
         "id": "find-run-request",

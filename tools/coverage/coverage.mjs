@@ -17,6 +17,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { problems } from '../../live-circuit/circuit/contract-check.js';
+import { variableOf } from './panels.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DOCS = path.join(ROOT, 'docs/coverage');
@@ -102,7 +103,8 @@ export function verify(map, ledger, o = {}) {
     if (!e) { add('panel', key, 'has no evidence'); continue; }
     if (screenSurface.get(captureScreen.get(e.capture)) !== s.id) add('panel', key, `was evidenced on ${e.capture}, which is no capture of a screen on ${s.title}`);
     if (rules.panel.includes('handle') && e.handle !== true) add('panel', key, 'has no working handle');
-    if (rules.panel.includes('variable') && (e.variable !== p.variable || e.fixed)) add('panel', key, e.fixed ? 'has a fixed size' : `is sized by ${e.variable}, not ${p.variable}`);
+    // Sized by its own variable: the design's, or the shell's where the platform's rules put the panel in the shell (panels.mjs).
+    if (rules.panel.includes('variable') && (e.variable !== variableOf(p) || e.fixed)) add('panel', key, e.fixed ? 'has a fixed size' : `is sized by ${e.variable}, not ${variableOf(p)}`);
   }
   const takenKeys = { contracts: new Set(map.adopted.contracts.map((/** @type {any} */ x) => `${x.design}/${x.name}`)), styles: new Set(map.adopted.styles.map((/** @type {any} */ x) => `${x.design}/${x.name}`)) };
   for (const key of takenKeys.contracts) {
