@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/security.json",
+  "title": "Security: the vault (api-catalogue/data/security.json)",
+  "description": "What the Security place draws, as data api-catalogue/js/vault.js reads: sfx-api’s canonical vault spec it follows, the vault’s own capabilities (each with a feature spec in data/features), the providers a grant can name, the shape of a reference, the exchange where the host puts a value in place, the vault’s refusal of a value read, the order of the agent’s and the person’s turns, and what classified data needs of the backend. No secret is data: the secrets the vault holds are read from list-credential-references, by reference only; a field’s class is its own schema’s x-classification; the repair agent is the shell’s dock.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "canonical",
+    "capabilities",
+    "providers",
+    "reference",
+    "exchange",
+    "refusal",
+    "agent",
+    "classified"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._:-]*$"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?Z$"
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "contracts/security.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "canonical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "file",
+        "holds"
+      ],
+      "properties": {
+        "repo": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "holds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "description": "The vault’s own capabilities, each with its spec in data/features (the platform stores through store-engineering-credential)."
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pattern"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string"
+        }
+      }
+    },
+    "exchange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "scheme",
+        "mask"
+      ],
+      "properties": {
+        "header": {
+          "type": "string"
+        },
+        "scheme": {
+          "type": "string"
+        },
+        "mask": {
+          "type": "string"
+        }
+      }
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "by"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z_]*$"
+        },
+        "by": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "turns"
+      ],
+      "properties": {
+        "turns": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each turn the agent's or a person's. Entering, rotating or revoking a value is a person's turn: the contract allows an agent none of them.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "by",
+                  "kind"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "by": {
+                    "const": "agent"
+                  },
+                  "kind": {
+                    "enum": [
+                      "read",
+                      "propose",
+                      "read-value",
+                      "check"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "by",
+                  "kind"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "by": {
+                    "const": "person"
+                  },
+                  "kind": {
+                    "enum": [
+                      "enter",
+                      "rotate",
+                      "revoke",
+                      "grant"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "description": "The order of the repair agent’s and the person’s turns in the vault. The capability, step and reference come from the credential finding the person asks about, and the prompt is written from it."
+    },
+    "classified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "needs"
+      ],
+      "properties": {
+        "needs": {
+          "type": "array",
+          "minItems": 1,
+          "description": "What the kernels must admit for it: each a need on its message, never a refusal.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "what"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "what": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "description": "What classified data puts on the backend. A field’s class is its own schema’s x-classification."
+    }
+  }
+}

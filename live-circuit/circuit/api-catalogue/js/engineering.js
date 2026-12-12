@@ -2,8 +2,8 @@
 /**
  * The engineering the screens change besides the catalogue's commands, as one model: the SQL objects of the estate's database and of the
  * identity database (each changed whole, held to apply-estate-sql-change's refusals, run as a preflight that keeps nothing, then committed
- * and read back by its digest, and recorded), the infrastructure's configuration files (edited whole, planned, applied from the plan), the
- * credential references (a value stored once, never shown), and sfx-api's releases (an image built from a commit, proven, served as the next
+ * and read back by its digest, and recorded), the infrastructure's configuration files (edited whole, planned, applied from the plan),
+ * and sfx-api's releases (an image built from a commit, proven, served as the next
  * revision, and the revision before served again). Every kind, word, rule and capability is data (kinds.json `areas`, checks.json `sql` and
  * `infra`); nothing here names an object, a file, a reference or a commit. A change made here is staged, held by its own gate, and applied on
  * its own: these are not published with a catalogue. Pure.
@@ -22,7 +22,7 @@ const fill = (t, v) => String(t).replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k,
 // ------------------------------------------------------------------ the state
 
 /** What the screens start from: nothing changed, nothing staged. @param {any} D */
-export const engineeringOf = (D) => ({ installed: {}, record: [], src: {}, files: {}, creds: {}, revisions: [], active: D.engineering.releases.serving ?? null, staged: [], receipts: {}, n: 0 });
+export const engineeringOf = (D) => ({ installed: {}, record: [], src: {}, files: {}, revisions: [], active: D.engineering.releases.serving ?? null, staged: [], receipts: {}, n: 0 });
 
 /** The design's clock, for its simulation only: the day the data was read, a minute a change. @param {any} D @param {number} n */
 export const clockOf = (D, n) => new Date(Date.parse(`${String(D.engineering.source?.at ?? '1970-01-01').slice(0, 10)}T09:00:00Z`) + n * 60000).toISOString().slice(0, 19) + 'Z';
@@ -231,13 +231,7 @@ export function planOf(D, was, now) {
   return rows;
 }
 
-// ------------------------------------------------------------------ credentials and releases
-
-/** Every credential reference as it stands now: as list-credential-references read it (its version, when and by whom it was stored, never
- *  its value), and stored, where a value was stored here. @param {any} S @param {any} D */
-export const credsOf = (S, D) => D.engineering.credentials.map((/** @type {any} */ c) => ({ ...c, stored: S.X.creds[c.reference] ?? null }));
-/** One reference. @param {any} S @param {any} D @param {string | null} r */
-export const credOf = (S, D, r) => credsOf(S, D).find((/** @type {any} */ c) => c.reference === r) ?? null;
+// ------------------------------------------------------------------ releases
 
 /** Every revision the cluster has served, as read-api-revisions read them, then each released here. @param {any} S @param {any} D */
 export function revisionsOf(S, D) {
@@ -373,15 +367,3 @@ export function applyChange(S, D, id, ran = null) {
   return { S, receipt: null };
 }
 
-/**
- * Store a credential's value: the value is sent once and kept nowhere here; the receipt names the reference and its version. Given `ran`
- * (the run's ID and its receipt, STORED), its version and when are the receipt's; else the design's simulation, the version after the one read.
- * @param {any} S @param {any} D @param {string} ref @param {{ run: string, answer: any } | null} [ran]
- */
-export function storeCredential(S, D, ref, ran = null) {
-  const was = S.X.creds[ref]?.version ?? credOf(S, D, ref)?.version ?? 0;
-  const at = ran?.answer?.storedAt ?? clockOf(D, S.X.n + 1);
-  const version = ran?.answer?.version ?? was + 1;
-  const stored = { version, at, run: ran?.run ?? runIdOf(`store|${ref}|${version}`) };
-  return { ...S, X: { ...S.X, n: S.X.n + 1, creds: { ...S.X.creds, [ref]: stored } } };
-}

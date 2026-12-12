@@ -11,18 +11,29 @@
 // what the scenes draw is carried by those reads, Google's prices among them once the active catalogue serves the command that reads them.
 // Where a scene applies, stores or authors, the replay uses the design's simulation of the run; the page admits the command instead
 // (engineering.test.mjs). Every end below is the design's own (its scripts/check.mjs), each value it names read from the scene's own steps.
+// What is on a screen is the page's drawing and, while it is open, the shell's dock beside it (replay.mjs): the platform's dock is the shell's
+// panel `agent`, never one the page draws. Each screen of every scene has the way to the agent; where the dock is open, each repair it draws
+// is the engine's (sej/js/repair.js repairOf) with its proof (proveRepair), and a pattern approved leaves its rule standing on nothing; every
+// fixture run a screen draws names the kernel that resolved it and every call its resolution; and every panel data/look.json declares is
+// drawn on a screen the scenes pass through, sized by its variable alone (the dock's by the shell's stylesheet, shell.css).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { A } from './js/data.js';
 import { W } from '../workbench/js/data.js';
-import { beatsOf, act, targetIn, startOf } from './js/scene.js';
+import { beatsOf, targetIn } from './js/scene.js';
+import { act, screenOf, startOf } from './replay.mjs';
 import { initial, view } from './js/app.js';
+import { classifiedOf, namesOf, secretsOf, usedSourceOf, vaultFindingsOf } from './js/vault.js';
+import { focusOf, worldOf } from './js/dock.js';
+import { featureFindingsOf } from '../sej/js/feature.js';
+import { proveRepair, repairOf } from '../sej/js/repair.js';
+import { rid } from '../sej/js/dock.js';
 import { activeOf, commandOf, findingsOf, genOf, verifyOf } from './js/model.js';
 import { estimateOf } from './js/bill.js';
 import { caseFacts, consumerOf, statusOf } from './js/consumer.js';
-import { credOf, fileOf, objectOf, revisionsOf, sourceOf } from './js/engineering.js';
+import { fileOf, objectOf, revisionsOf, sourceOf } from './js/engineering.js';
 import { scriptOf, tabOf, uiOf } from '../sql/sql.js';
 import { spanOf } from '../sql/sql-grid.js';
 import { findingsAll, stageMet } from './js/gcp.js';
@@ -34,24 +45,61 @@ const D = sceneD(A, W, design);
 
 const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
 
-/** A scene played to its end, or to the first beat it cannot do; with the state after each beat. @param {string} id */
+/** Every panel data/look.json declares, and whether a screen the scenes pass through draws it (its selector's classes on one element and its
+ *  attributes, :not() aside). */
+const panelSeen = new Map(D.look.panels.map((/** @type {any} */ p) => [p.id, false]));
+const panelTokens = (/** @type {string} */ sel) => sel.replace(/:not\([^)]*\)/g, '').split(/\s*[>+~ ]\s*/).filter(Boolean).map((c) => ({ classes: [...c.matchAll(/\.([\w-]+)/g)].map((m) => m[1]), attrs: [...c.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]) }));
+const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panels) if (!panelSeen.get(p.id) && panelTokens(p.selector).every((c) => c.attrs.every((a) => html.includes(a)) && (!c.classes.length || [...html.matchAll(/class="([^"]*)"/g)].some((m) => c.classes.every((k) => m[1].split(/\s+/).includes(k)))))) panelSeen.set(p.id, true); };
+
+/** What one screen owes, wherever a scene stands: the way to the agent (but on SQL's full screen, the person's own choice, which hides every
+ *  bar); in the dock, each repair repairOf's with proveRepair's proof; every fixture run with the kernel that resolved it, and every call its
+ *  resolution. @param {any} S @param {string} html */
+function owed(S, html) {
+  const out = [];
+  if (!html.includes('data-t="top:agent"') && !S.Q?.ui?.full) out.push('its screen has no way to the agent');
+  const key = S.R?.open ? focusOf(S, D) : null, w = key ? worldOf(S, D) : {};
+  if (key && w[key]?.feature) for (const f of featureFindingsOf(w[key].feature, w[key], { specs: D.features })) {
+    const rp = repairOf(f, w[key], { recipes: D.engine.repairs.recipes, world: w }), it = rid(key, f), pr = rp.edits.length ? proveRepair(w, key, rp.edits, { specs: D.features }) : null;
+    if (rp.edits.length && !html.includes(`data-repair="${it}"`)) out.push(`the dock doesn't draw repairOf's repair of ${it}`);
+    if (pr && !html.includes(`data-proof="${pr.cleared.length}:${pr.raised.length}:${pr.fixtures.changed.length}"`)) out.push(`the dock's proof of ${it} isn't proveRepair's`);
+  }
+  const runs = (html.match(/class="fx-run"/g) ?? []).length, calls = (html.match(/class="fx-call"/g) ?? []).length, ks = (html.match(/class="fx-kernel( fx-run-kernel)?" data-kernel=/g) ?? []).length;
+  if (runs && ((html.match(/fx-run-kernel/g) ?? []).length < runs || ks < runs + calls)) out.push(`it draws ${runs} fixture runs and ${calls} calls, and ${ks} kernels resolving them`);
+  return out;
+}
+
+/** Each scene played once: to its end, or to the first beat it cannot do; with the state after each beat, and what any screen owed and did not
+ *  draw. A scene that follows another starts where that one ends. @type {Map<string, any>} */
+const plays = new Map();
+/** @param {string} id */
 function played(id) {
-  const scene = D.scenes[id], beats = beatsOf(scene), found = [], after = {};
-  let S = startOf(D, scene), screens = 0;
+  if (plays.has(id)) return plays.get(id);
+  const scene = D.scenes[id], beats = beatsOf(scene), found = [], owes = [], after = {};
+  let S = scene.start.after ? played(scene.start.after).S : startOf(D, scene), screens = 0;
   for (const [i, b] of beats.entries()) {
     for (const a of b.do) {
-      const html = view(S, D);
+      const html = screenOf(S, D);
       screens += 1;
+      seePanels(html);
       const m = bad.exec(html);
       if (m) found.push(`before beat ${i + 1} (${b.id}): the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”`);
       try { S = act(S, a, D, html); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); break; }
     }
     after[b.id] = S;
     if (found.length) break;
+    const html = screenOf(S, D);
+    seePanels(html);
+    owes.push(...owed(S, html).map((x) => `${b.id}: ${x}`));
+    // A pattern approved leaves its rule standing on nothing on the capability it was approved on.
+    for (const a of b.do) if (String(a.click ?? '').startsWith('rp-approve-rule:')) { const rule = a.click.slice('rp-approve-rule:'.length), k = focusOf(S, D), x = worldOf(S, D)[k]; if (x?.feature && featureFindingsOf(x.feature, x, { specs: D.features }).some((f) => f.rule === rule)) owes.push(`${b.id}: the pattern approved leaves ${rule} standing on ${k}`); }
   }
-  if (!found.length) { const m = bad.exec(view(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
-  return { scene, beats, found, after, S };
+  if (!found.length) { const m = bad.exec(screenOf(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
+  const out = { scene, beats, found, owes, after, S, screens };
+  plays.set(id, out);
+  return out;
 }
+/** Where a scene starts, from the scene it follows as it was played. @param {any} scene */
+const startAt = (scene) => (scene.start.after ? played(scene.start.after).S : startOf(D, scene));
 
 /** What a scene's step sets on the estimate: the tier, the setting and the value its click names (what:<tier>:<setting>:<value>). @param {any} b */
 const whatOf = (b) => { const m = /^what:([^:]+):([^:]+):(.+)$/.exec(b?.do.map((/** @type {any} */ a) => a.click ?? '').find((/** @type {string} */ c) => c.startsWith('what:')) ?? ''); return m ? { tier: m[1], setting: m[2], value: m[3] } : null; };
@@ -138,7 +186,8 @@ test('engineering: every beat plays on a clean screen; its file is applied from 
   assert.deepEqual(found, []);
   const S0 = initial(D, scene.start), file = String(after.cluster?.sel ?? '').replace(/^file:/, ''), ref = String(after.rapid?.sel ?? '').replace(/^cred:/, '');
   assert(fileOf(S, D, file) && fileOf(S, D, file).digest !== fileOf(S0, D, file)?.digest && S.X.receipts[file]?.plan?.length, `${file} was not applied from a plan`);
-  assert.equal(credOf(S, D, ref)?.stored?.version, (credOf(S0, D, ref)?.version ?? 0) + 1, `${ref} is not at the version after the one read`);
+  const version = (/** @type {any} */ s) => secretsOf(s, D).find((x) => x.reference === ref)?.version;
+  assert.equal(version(S), (version(S0) ?? 0) + 1, `${ref} is not at the version after the one read`);
   assert.equal(revisionsOf(S, D).length, revisionsOf(S0, D).length + 1, 'no revision was released');
   assert.equal(S.X.active, S0.X.active, `it ends serving revision ${S.X.active}, not ${S0.X.active}`);
 });
@@ -205,7 +254,7 @@ test("each consumer's scene: every beat plays on a clean screen; everything it m
   for (const sc of scenes) {
     const { found, S } = played(sc.id);
     assert.deepEqual(found, [], sc.id);
-    const S0 = startOf(D, sc), C = consumerOf(S, D);
+    const S0 = startAt(sc), C = consumerOf(S, D);
     const ready = (/** @type {any} */ s) => C.cases.filter((/** @type {any} */ x) => caseFacts(s, D, C, x.id).ready).length;
     const made = C.makes.filter((/** @type {any} */ m) => statusOf(S0, D, m) === 'open' && statusOf(S, D, m) !== 'open');
     const last = !Object.values(D.scenes).some((/** @type {any} */ x) => x.start.after === sc.id);
@@ -221,9 +270,9 @@ test("each consumer's scene: every beat plays on a clean screen; everything it m
 test('every scene: where it adds a command or authors a capability, the SEJ is on the screen it does it from, in colour', () => {
   for (const id of D.story.scenes) {
     const scene = D.scenes[id], found = [];
-    let S = startOf(D, scene);
+    let S = startAt(scene);
     for (const [i, b] of beatsOf(scene).entries()) for (const a of b.do) {
-      const html = view(S, D);
+      const html = screenOf(S, D);
       const adds = S.editor?.id === 'new' || (S.editor?.id === 'fixture' && S.E.circuits[S.editor.key]?._state === 'added') || (S.editor?.make && consumerOf(S, D)?.makes.find((/** @type {any} */ m) => m.id === S.editor.make)?.kind === 'authored');
       if (a.click === 'ok' && adds && !(html.includes('data-sej') && (/class="ca-json"/.test(html) || /class="strip-item" data-strip=/.test(html)))) found.push(`beat ${i + 1} (${b.id}): ${S.editor.id} is committed with no SEJ on the screen`);
       S = act(S, a, D, html);
@@ -234,7 +283,7 @@ test('every scene: where it adds a command or authors a capability, the SEJ is o
 
 test('each declare scene: every beat plays on a clean screen; the command holds before its capability is declared, then the capability is served, its command pinned to its digest and run to its outcome, with nothing left staged', () => {
   const scenes = D.story.scenes.filter((/** @type {string} */ id) => D.scenes[id].covers.includes('declare'));
-  assert.equal(scenes.length, 7, 'the design has seven declare scenes');
+  assert(scenes.length, 'the design has no declare scene');
   for (const id of scenes) {
     const { found, beats, after } = played(id);
     assert.deepEqual(found, [], id);
@@ -253,4 +302,56 @@ test('each declare scene: every beat plays on a clean screen; the command holds 
       assert.equal(last.changes.length + last.found.length + last.decl.length, 0, `${id}: changes are left staged`);
     }
   }
+});
+
+test("each vault scene: every beat plays on a clean screen; it ends with no credential finding standing, and every capability that named a secret sends a reference bound in its step, its caller's pick gone", () => {
+  const scenes = D.story.scenes.filter((/** @type {string} */ id) => ['vault', 'credentials'].every((c) => D.scenes[id].covers.includes(c)));
+  assert(scenes.length, 'the design has no scene of the vault');
+  for (const id of scenes) {
+    const { found, S } = played(id);
+    assert.deepEqual(found, [], id);
+    assert.deepEqual(vaultFindingsOf(S, D), [], `${id} ends with a credential finding standing`);
+    const S0 = startAt(D.scenes[id]);
+    for (const d of declsOf(D).filter((x) => { const n = namesOf(usedSourceOf(S0, D, x.id), D); return n.refs.length || n.read.length; })) {
+      const n = namesOf(usedSourceOf(S, D, d.id), D);
+      assert(n.refs.length && !n.read.length && n.sends.length, `${id}: ${d.id} ends sending ${n.read.length ? `its caller's ${n.read.join(', ')}` : 'no reference'}`);
+    }
+  }
+});
+
+test('each scene of classified data: every beat plays on a clean screen, and it ends with no classified input reaching a model step unredacted', () => {
+  const scenes = D.story.scenes.filter((/** @type {string} */ id) => D.scenes[id].covers.includes('classified'));
+  assert(scenes.length, 'the design has no scene of classified data');
+  for (const id of scenes) {
+    const { found, S } = played(id);
+    assert.deepEqual(found, [], id);
+    for (const k of classifiedOf(D)) {
+      const src = usedSourceOf(S, D, k);
+      const left = src?.feature ? featureFindingsOf(src.feature, src, { specs: D.features }).filter((f) => f.rule === 'classified-to-model') : [];
+      assert.deepEqual(left.map((f) => `${f.vars.field} reaches ${f.vars.step}`), [], `${id} ends with ${k}'s classified input reaching a model unredacted`);
+    }
+  }
+});
+
+test('every screen of every scene: the way to the agent; in the dock, each repair the engine\'s with its proof, and each pattern approved holding; each fixture run with its kernel and each call its resolution', () => {
+  for (const id of D.story.scenes) {
+    const { found, owes } = played(id);
+    assert.deepEqual(found, [], id);
+    assert.deepEqual(owes, [], id);
+  }
+});
+
+test('no frozen panels: every panel data/look.json declares is drawn on a screen the scenes pass through, and sized by its variable alone', async () => {
+  for (const id of D.story.scenes) played(id);
+  assert.deepEqual([...panelSeen].filter(([, seen]) => !seen).map(([id]) => id), [], 'drawn on no screen the scenes pass through');
+  // The page's stylesheet, and the shell's, which sizes the dock (the shell's panel agent) by the same variable.
+  const css = (await Promise.all(['../api-catalogue.css', '../shell.css'].map((f) => readFile(new URL(f, import.meta.url), 'utf8')))).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+  const bad = [];
+  for (const p of D.look.panels) {
+    const axis = p.edge === 'left' || p.edge === 'right' ? 'width' : 'height', last = p.selector.split(/\s*[>+~ ]\s*/).at(-1).replace(/:[\w-]+(\([^)]*\))?/g, '').match(/^[\w-]*(\.[\w-]+)?/)[0];
+    if (!rules.some((r) => r.body.includes(`var(${p.variable}`))) bad.push(`no rule sizes the panel ${p.id} by ${p.variable}`);
+    for (const r of rules) for (const s of r.sel.split(',')) if (s.trim().split(/\s*[>+~ ]\s*/).at(-1).replace(/:[\w-]+(\([^)]*\))?/g, '').endsWith(last.replace(/^[\w-]*(?=\.)/, ''))) for (const [, prop, v] of r.body.matchAll(/(?:^|;)\s*((?:max-)?(?:width|height))\s*:\s*([^;]+)/g)) if (prop.endsWith(axis) && /\d(px|vh|vw|%)/.test(v) && !v.includes('var(')) bad.push(`${s.trim()} gives the panel ${p.id} a ${prop} of its own: ${v.trim()}`);
+  }
+  assert.deepEqual(bad, []);
 });

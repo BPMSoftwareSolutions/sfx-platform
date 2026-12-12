@@ -9,6 +9,7 @@
     "new": "New command",
     "changes": "Changes",
     "publish": "Publish",
+    "agent": "Agent",
     "theme": "Dark or light",
     "sql": "SQL"
   },
@@ -19,9 +20,11 @@
       "catalogue": "Everything the API serves from its catalogue: its own circuits, every generation and the pointer, each command, and the host that serves them. Click anything to open it.",
       "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it.",
       "area": "Everything else the platform runs on: its SQL, its credentials, its declarations and its releases. Open anything to change it here.",
+      "vault": "Security: the vault, where a person keeps every secret the platform uses, and the classes of the data capabilities take. A value is typed once and never shown again; everything else holds its reference.",
       "gcp": "Google Cloud, where sfx-api runs: each tier wired to what it calls, a box for every Pod and a tick for every kernel, what it costs, how each class of service stands and the roadmap to 10K users. Click anything to change it.",
       "sql": "Object Explorer on the left: click an object and its source opens, ready to change. F5 runs what is open, or what is selected.",
-      "consumer": "Each consumer of the catalogue: its use cases on top, every need beneath by how it is made here. Click a use case to light what it relies on, or a need to make it."
+      "consumer": "Each consumer of the catalogue: its use cases on top, every need beneath by how it is made here. Click a use case to light what it relies on, or a need to make it.",
+      "lifecycle": "A capability's lifecycle, from the need to its evolution: each stage of capability-lifecycle, the receipt that lights each state, and the foundational capabilities each stage calls. Open a use case to follow its run, or a stage, a lane or a provider to see what it holds."
     },
     "cam": {
       "zoom-out": "Zoom out",
@@ -31,8 +34,10 @@
     },
     "engineering": "Engineering",
     "gcp": "Google Cloud",
+    "vault": "Security",
     "sql": "SQL",
-    "consumer": "Consumers"
+    "consumer": "Consumers",
+    "lifecycle": "Lifecycle"
   },
   "catalogue": {
     "title": "The API capability catalogue",
@@ -482,7 +487,8 @@
         "word": "Read again",
         "glyph": "refresh"
       }
-    }
+    },
+    "repairs": "Findings on every command, each with its repair"
   },
   "editors": {
     "cancel": "Cancel",
@@ -682,9 +688,6 @@
     "canvas": {
       "files": "{root} · {files} {files|file|files}",
       "revisionN": "{n} {n|file|files}",
-      "references": "{n} {n|reference|references}, each stored in the host’s vault. A value is never shown.",
-      "referencesRow": "References",
-      "referencesN": "{n} named",
       "releases": "{origin} · {cluster} · revision {rev} served",
       "revisions": "Revisions",
       "revisionsN": "{n} · revision {rev} served",
@@ -703,20 +706,6 @@
       "variable": "sliders",
       "output": "arrow-right",
       "provider": "plug"
-    },
-    "cred": {
-      "stored": "Stored · version {version}",
-      "storedNow": "Stored now · version {version}",
-      "storedSub": "{at} · run {run}",
-      "storedWord": "In the vault",
-      "named": "Named by {n} {n|record|records}",
-      "namedWord": "Named by",
-      "value": "Its value",
-      "never": "Never shown",
-      "neverSub": "Typed once, sent once, kept only in the vault",
-      "unstored": "Not in the vault",
-      "unstoredSub": "A declaration names it; no value is stored",
-      "readSub": "Stored {at} · by {by}"
     },
     "rev": {
       "aria": "Revision {n}",
@@ -738,11 +727,6 @@
         "word": "Edit the file",
         "glyph": "pencil",
         "editor": "infra-edit"
-      },
-      "cred-store": {
-        "word": "Store a new value",
-        "glyph": "key",
-        "editor": "cred-store"
       },
       "release": {
         "word": "Release it",
@@ -916,31 +900,6 @@
           }
         ]
       },
-      "credentials": {
-        "store": [
-          {
-            "id": "typed",
-            "word": "Typed",
-            "when": "checked",
-            "capability": null,
-            "about": "The value is typed into a field that never shows it, and kept nowhere on this page."
-          },
-          {
-            "id": "store",
-            "word": "Stored",
-            "when": null,
-            "capability": "store-engineering-credential",
-            "about": "Sent once to the host’s vault, never answered back."
-          },
-          {
-            "id": "read",
-            "word": "Checked stored",
-            "when": null,
-            "capability": "list-credential-references",
-            "about": "list-credential-references answers its version and when it was stored, never its value."
-          }
-        ]
-      },
       "releases": {
         "default": [
           {
@@ -1097,13 +1056,6 @@
         "title": "Change {path}",
         "note": "You’re changing the whole file, as it stands ({digest}). Plan it to see what the cloud would do."
       },
-      "cred": {
-        "title": "Store a new value for {ref}",
-        "note": "The value is never shown, here or anywhere. It’s sent once to the vault, and this page keeps nothing of it.",
-        "secret": "New value",
-        "hint": "Paste the value",
-        "ok": "Store it"
-      },
       "release": {
         "title": "Release {hash} as revision {n}",
         "note": "“{subject}”. Revision {rev} stays ready to serve again."
@@ -1120,7 +1072,6 @@
       "planned": "Planned: {n} {n|change|changes}",
       "staged": "Staged. Waiting: {n}",
       "refused": "{full}: refused, {code}. Nothing changed.",
-      "stored": "{ref} stored, version {version}. Its value is kept nowhere here.",
       "applied": {
         "revise": "{full} applied and read back: {read}",
         "rollback": "{full} rolled back and read back: {read}",
@@ -1186,6 +1137,7 @@
       "notYet": "{command} is not available yet: {why}",
       "unsent": "{command} is not available yet, so the value was not sent: {why}",
       "failed": "{command} did not run: {code}. Nothing changed.",
+      "unlisted": "{command} is not in the estate's catalogue yet, so it was not run.",
       "reading": "Reading {command}…",
       "unreadSource": "{command} answered {code}: {why}"
     }
@@ -2287,7 +2239,7 @@
       "tile": "The capability behind it",
       "toast": "{id} written and checked, and its command pinned to {digest}. Waiting to be published: {staged}",
       "ok": "Stage it",
-      "wait": "Stage opens once its id is typed, the checks hold, and the checks and the binding have been seen.",
+      "wait": "Stage opens once everything is written, the checks hold, and the checks and the binding have been seen.",
       "live": "Not available yet on the live catalogue: the capability is written, resolved into its circuit and checked here, and nothing is staged.",
       "title": "Author {id}, the capability behind {command}",
       "status": {
@@ -2322,9 +2274,9 @@
         "value": "{n} {n|capability|capabilities}"
       },
       "tabs": {
-        "contract": {
-          "word": "Its contract",
-          "glyph": "contract"
+        "feature": {
+          "word": "Its feature spec",
+          "glyph": "outline"
         },
         "write": {
           "word": "Write the expressions",
@@ -2351,28 +2303,31 @@
       "providers": "The provider each step binds",
       "providerTile": "Its provider",
       "languages": "The languages it names",
-      "contract": {
-        "note": "The capability is written whole. First its id, which is the target the command names, then what it is given and what it answers.",
-        "id": "Its id",
-        "idHint": "the capability the command calls",
-        "intent": "What it does",
-        "required": "required",
-        "optional": "optional",
-        "given": "What it is given, under {contract}, each field with its schema",
-        "then": "What it answers, under {contract}"
-      },
       "write": {
         "note": "The capability is written as its expressions, one at a time, typed or pasted into the editor. Resolve reads the expression and puts what it creates on the circuit the circuit engine draws: the step and its slot, the provider bound there, a wire for each answer it reads, an outcome for each selection.",
         "field": "The next expression, typed or pasted",
         "hint": "A step is its name, what it calls and its expression. An outcome is its id and what selects it.",
+        "by": {
+          "feature": {
+            "field": "Its feature spec, as Gherkin, typed or pasted",
+            "hint": "Its tags, the Feature line and its story, a Background with its input, outcomes and providers, then its scenarios and service levels."
+          },
+          "example": {
+            "field": "The next fixture, typed or pasted",
+            "hint": "A fixture is its label, its inputs, each call's mocked answer and how it must end."
+          }
+        },
         "resolve": "Resolve into the circuit",
-        "done": "Every expression is written",
         "said": {
           "json": "That isn't JSON the kernels can read, so nothing was resolved.",
           "other": "That is not the next expression this capability is written with, so nothing was resolved.",
-          "done": "Every expression is already written."
+          "done": "Every expression is already written.",
+          "gherkin": "That isn't a feature spec the editor can read as Gherkin, so nothing was resolved. It's kept in its structure as typed."
         },
         "request": "{name}: the request it hands to {provider}",
+        "provider": "{id}: what it takes and what it answers, as its contracts",
+        "example": "Fixture {label} added",
+        "feature": "The feature spec {id} scaffolds its circuit: its inputs, a call for each provider and its outcomes, the ones it leaves undecided to write",
         "value": "{name}: a value it works out",
         "selection": "{id}: what selects it",
         "circuit": "The circuit these expressions resolve into",
@@ -2381,15 +2336,15 @@
         "fixture": "Fixture {n} · {outcome}"
       },
       "fixtures": {
-        "note": "Each fixture is an input, the answer each call would give as SEJ over what the run holds so far, and the outcome the SEJ must select. A file one reads is held by its SHA-256.",
-        "from": "from {at}",
-        "input": "Input",
-        "answer": "The answer of {step}",
-        "ends": "Ends at {outcome} on the kernels' evaluator",
-        "differs": "Should end at {outcome}, and ends at {got}"
+        "note": "Each fixture is a real run through a kernel with only each provider's answer mocked: every request is held to what its provider takes and every mocked answer to what it answers. It holds only when it ends at the declared outcome it expects. A run caught at a contract reaches no outcome, so it's a failure to repair, never a pass.",
+        "circuit": "The circuit, run on {label}"
       },
       "checks": {
         "note": "Held before anything is staged.",
+        "feature": {
+          "ok": "Its feature spec and its expressions agree: no finding blocks it, {of} raised",
+          "no": "{n} findings between its feature spec and its expressions block it"
+        },
         "id": {
           "ok": "Its id is the target the command names",
           "no": "Its id is not yet the target the command names"
@@ -2436,8 +2391,15 @@
         "ends": "It ends at {outcome}: the call to the declared capability answered, and {command} carried its answer.",
         "sej": "{command}, worked out on its fixture",
         "simulated": "A design's run: the build admits it through POST /runs and reads its evidence."
+      },
+      "feature": {
+        "note": "Authoring begins with its feature spec. Paste it as Gherkin and resolve it: the circuit is scaffolded from it, its inputs, a call for each provider with the request composed from what that provider takes, and its outcomes. Every expression written after it changes that scaffold, and the spec and its telemetry change with it.",
+        "gherkin": "Its feature spec, as its SEJ keeps it",
+        "link": "Its feature spec, as the tool it is offered as",
+        "noInput": "It takes no input"
       }
-    }
+    },
+    "repairs": "Findings on every capability its needs are made of"
   },
   "strip": {
     "title": "What this step did to the SEJ",
@@ -2489,5 +2451,334 @@
     "example": "The fixture",
     "named": "The named expression",
     "continues": "Where it goes on after"
+  },
+  "fixture": {
+    "title": "Its fixtures, run with every provider mocked",
+    "about": "Each fixture runs the circuit on its inputs, and every call is answered by the fixture instead of its provider. Each request is held to what its provider takes and each mocked answer to what that provider answers, so the contracts and payloads are tested before anything runs for real.",
+    "of": "Fixture",
+    "given": "its inputs",
+    "request": "the request it composes",
+    "takes": "held to what {provider} takes",
+    "noContract": "{provider} declares no contract for what it takes",
+    "holds": "holds",
+    "breaks": "breaks it",
+    "mocked": "mocked answer, in place of {provider}",
+    "answers": "held to what {provider} answers",
+    "noAnswer": "{provider} declares no contract for what it answers",
+    "unmocked": "the fixture gives no answer for this call",
+    "each": "once for each item, at most {limit}",
+    "item": "item",
+    "value": "worked out",
+    "refused": "refused with",
+    "notCalled": "Caught at this request: {provider} is never called.",
+    "kernel": "Resolved through the {kernel} kernel, as a real run is. Only each provider's answer is the fixture's.",
+    "resolves": "The {kernel} kernel resolves {entry}, its code by digest {digest}; the fixture answers in place of the code.",
+    "through": "The {kernel} kernel invokes it through {via}; the fixture answers in place of its run.",
+    "skipped": "Not called: its condition doesn't hold, so it answers nothing.",
+    "limit": "the list is longer than its limit of {limit}",
+    "ends": "ends at",
+    "none": "no outcome",
+    "expected": "expected",
+    "caughtAt": "caught at {step}",
+    "pass": "as expected",
+    "fail": "not as expected"
+  },
+  "feature": {
+    "title": "Its feature spec",
+    "about": "Where authoring begins. The circuit's topology and its first SEJ are scaffolded from the spec, and the Gherkin, the document and the telemetry are projected from it. A change to the SEJ changes the spec and the telemetry with it.",
+    "gherkin": "The feature file",
+    "document": "The document",
+    "telemetry": "The telemetry it emits",
+    "story": "User story",
+    "input": "Input",
+    "event": "Event",
+    "outcomes": "Outcomes",
+    "providers": "Providers",
+    "scenarios": "Scenarios",
+    "levels": "Service levels",
+    "provedBy": "Proved by the fixtures:",
+    "broken": "no signal",
+    "fieldHead": [
+      "Field",
+      "Type",
+      "What it is"
+    ],
+    "outcomeHead": [
+      "Outcome",
+      "Classification",
+      "What it means"
+    ],
+    "providerHead": [
+      "Step",
+      "Provider",
+      "Kind",
+      "What it's asked for"
+    ],
+    "levelHead": [
+      "Service level",
+      "SLI",
+      "SLO",
+      "Signal it reads"
+    ],
+    "signalHead": [
+      "Signal",
+      "Kind",
+      "Of",
+      "Provider"
+    ],
+    "from": "In its feature spec at",
+    "becomes": "becomes its SEJ",
+    "unsaid": "The spec says nothing of it yet.",
+    "ownSpec": "Its own spec",
+    "levelsRead": "Service levels that read it",
+    "rules": {
+      "no-spec": "{cap} has no feature spec, so nothing says what it's for or how it's measured.",
+      "outcome-unwritten": "The spec names {outcome}, and the SEJ has no such outcome.",
+      "outcome-undecided": "The spec names {outcome}, and nothing in the SEJ selects it yet.",
+      "outcome-unsaid": "The SEJ selects {outcome}, and the spec doesn't say what it means.",
+      "outcome-decided-elsewhere": "The spec says {step} decides {outcome}, and its selection reads something else.",
+      "field-unread": "The spec takes {field}, and the SEJ has no such input.",
+      "field-unsaid": "The spec doesn't say what {field} is.",
+      "provider-uncalled": "The spec says {step} calls {provider}, and the SEJ has no such step.",
+      "provider-unsaid": "{step} calls {provider}, and the spec doesn't say what it's asked for.",
+      "provider-unspecced": "{provider} has no feature spec of its own.",
+      "provider-spec-missing": "The spec names {spec} as {provider}'s own spec, and no such spec is kept.",
+      "classified-to-model": "{step} sends {field}, a {class} value, to a model unredacted.",
+      "provider-takes-unsent": "The spec says {step} passes {fields}, and its request doesn't.",
+      "provider-takes-unknown": "{provider}'s own spec takes no {fields}.",
+      "level-signal-gone": "The {level} service level reads {signal}, which the circuit no longer emits.",
+      "scenario-unproved": "No fixture proves the scenario {scenario}.",
+      "scenario-fixture-gone": "The scenario {scenario} names the fixture {fixture}, which the SEJ no longer keeps.",
+      "scenario-ends-elsewhere": "The scenario {scenario} ends at {expected}, and its fixture {fixture} ends at {outcome}.",
+      "outcome-by-status": "The estate picks {outcome} from the status its last step answers, and no expression in the SEJ selects it yet."
+    },
+    "findings": "Where its feature spec and its expressions disagree: {n}"
+  },
+  "panels": {
+    "handle": "Drag to resize the {panel} panel, or move it with the arrow keys; double click or Enter hides it and brings it back",
+    "collapsed": "Hidden: double click its edge to bring it back"
+  },
+  "security": {
+    "title": "The security vault",
+    "sub": "Every secret by its reference: sealed, granted by reference, rotated, revoked and read for its uses. A value is never shown here, or anywhere a model can read.",
+    "secrets": "Secrets",
+    "classes": "Classified data",
+    "chip": "v{version} · {n} granted · {state}",
+    "classChip": "{n} fields classified",
+    "state": {
+      "sealed": "Sealed",
+      "revoked": "Revoked"
+    },
+    "secretSub": "A secret · used through {provider}",
+    "never": "Never shown",
+    "neverSub": "Typed once, sealed, and never answered back: only its reference, digest and dates.",
+    "tiles": {
+      "value": "Its value",
+      "sealed": "Its sealed entry",
+      "etag": "ETag {etag}",
+      "version": "Its version",
+      "versionN": "Version {version}",
+      "dates": "stored {stored} · rotated {rotated}",
+      "state": "Where it stands",
+      "scope": "Granted to",
+      "uses": "Who used it",
+      "usesN": "{n} {n|use|uses}"
+    },
+    "scopeOf": "Granted by reference: it may put this secret in place at its exchange.",
+    "noScope": "Granted to nothing yet",
+    "noUses": "Nothing has used it yet.",
+    "usesTitle": "Who used it, and when",
+    "usesHead": [
+      "When",
+      "By",
+      "Step",
+      "Run",
+      "Outcome"
+    ],
+    "useSub": "A capability using a secret: everything it holds is the reference",
+    "exchange": {
+      "title": "The run’s exchange",
+      "sent": "{cap} composes its {step} request with the reference only",
+      "host": "The host opens {ref} (version {version}) and puts it in {header}: {scheme}",
+      "answered": "The provider answers {status}",
+      "never": "The value is put in place by the host at the exchange and kept by nothing after it: not the run, its evidence or its telemetry."
+    },
+    "classSub": "Its fields’ classes, declared in its spec, its SEJ and its contract",
+    "class": {
+      "none": {
+        "word": "Not classified",
+        "glyph": "info"
+      },
+      "public": {
+        "word": "Public",
+        "glyph": "globe"
+      },
+      "internal": {
+        "word": "Internal",
+        "glyph": "lock"
+      },
+      "pii": {
+        "word": "Personal information",
+        "glyph": "user"
+      },
+      "phi": {
+        "word": "Health information",
+        "glyph": "shield"
+      }
+    },
+    "needWord": "What the backend adds",
+    "contract": "Its input contract, {contract}, each field with its class",
+    "draft": "The repair agent’s redaction: {field} ({class}) reaches {step} redacted as its schema says",
+    "proof": {
+      "holds": "Its proof holds: {n} {n|finding|findings} cleared, none raised, and all {fixtures} fixtures still end where they did.",
+      "no": "Its proof doesn’t hold yet.",
+      "rebind": "Its proof holds: its findings are gone, none is raised, and every fixture ends where it did."
+    },
+    "withheld": "{field} is {class}, and {step} would read it as written. What the model receives is drawn once that is mended.",
+    "receives": "What {step} receives, on {fixture}",
+    "telemetry": "Its telemetry: signal names only, never a value",
+    "repairs": "The repair agent’s drafts: {n} {n|capability|capabilities} rebound to the secret that replaces it",
+    "repair": "{cap} sends {ref} in place of the one it can no longer use",
+    "canonical": "The vault it follows",
+    "own": "The vault’s own capabilities, each with its spec",
+    "rules": {
+      "not-held": "{cap} names {ref}, which the vault doesn’t hold.",
+      "revoked": "{cap} relies on {ref}, which is revoked: its next use is refused at the exchange.",
+      "out-of-scope": "{cap} names {ref}, but isn’t granted it.",
+      "from-input": "{cap} sends the credential its caller picks ({ref}), so any caller could name any secret."
+    },
+    "actions": {
+      "add": {
+        "word": "Add a secret",
+        "glyph": "plus"
+      },
+      "rotate": {
+        "word": "Rotate",
+        "glyph": "redo"
+      },
+      "grant": {
+        "word": "Grant",
+        "glyph": "connect"
+      },
+      "revoke": {
+        "word": "Revoke",
+        "glyph": "archive"
+      },
+      "run": {
+        "word": "Run it",
+        "glyph": "play"
+      },
+      "agent": {
+        "word": "Ask the repair agent",
+        "glyph": "wand"
+      },
+      "classify": {
+        "word": "Classify its fields",
+        "glyph": "shield"
+      },
+      "redact": {
+        "word": "Ask the repair agent",
+        "glyph": "wand"
+      },
+      "approve": {
+        "word": "Approve the redaction",
+        "glyph": "check"
+      },
+      "approve-all": {
+        "word": "Approve them as one pattern",
+        "glyph": "check"
+      }
+    },
+    "editors": {
+      "add": {
+        "title": "Add a secret",
+        "note": "Type its value once. It’s sealed in the vault, and from then on only its reference, digest and dates are shown.",
+        "reference": "Its reference",
+        "value": "Its value",
+        "valueHint": "Typed once, never shown",
+        "glyph": "lock",
+        "ok": "Seal it"
+      },
+      "rotate": {
+        "title": "Rotate {ref}",
+        "note": "A new value under the same reference. The write carries ETag {etag}; a stale one is refused with 412. Nothing that uses it changes.",
+        "value": "Its new value",
+        "valueHint": "Typed once, never shown",
+        "glyph": "redo",
+        "ok": "Rotate it"
+      },
+      "grant": {
+        "title": "Grant {ref}",
+        "note": "Grant it by reference to the providers and capabilities that may put it in place.",
+        "scope": "Who may use it",
+        "glyph": "connect",
+        "ok": "Grant it"
+      },
+      "revoke": {
+        "title": "Revoke {ref}",
+        "note": "Revoked, it opens for nothing. What relies on it raises these findings.",
+        "glyph": "archive",
+        "ok": "Revoke it"
+      },
+      "classify": {
+        "title": "Classify {cap}’s fields",
+        "note": "A field’s class is said once, in its schema: the spec and the contract follow it. A model reads personal or health information only redacted.",
+        "class": "Its class",
+        "redact": "How a model reads it",
+        "redacts": {
+          "digest": "As its digest",
+          "mask": "Masked where it stands"
+        },
+        "glyph": "shield",
+        "ok": "Classify them"
+      }
+    },
+    "agent": {
+      "title": "The repair agent, on {cap}",
+      "agent": "The agent",
+      "person": "A person’s step",
+      "next": "Next turn",
+      "waits": "Waiting for a person",
+      "sees": "What the model can see: its prompt and its context, each secret by its reference",
+      "refusedWhy": "A secret’s value is answered to no one, a model or an agent least of all: only whether it is stored, its version and when.",
+      "turns": {
+        "read": "It reads the finding on {cap}: its {step} step sends the credential its caller picks.",
+        "propose": "It proposes binding {ref} in {cap}’s {step} step, as SEJ, so no caller picks a secret.",
+        "rotate": "Rotate {ref}: it passed through callers’ input, so it is treated as exposed. Entering a value is a person’s, so the agent stops here.",
+        "enter": "The vault holds no {ref}. Entering its value is a person’s, so the agent stops here.",
+        "grant": "Granting {ref} to {cap} is a person’s too: the agent proposed it, and waits.",
+        "read-value": "It asks the vault for {ref}’s value to test it, and {by} refuses with {code}.",
+        "check": "It checks what the vault answers instead (stored, its version, when) and runs the fixtures: the finding is gone."
+      },
+      "prompt": "Repair {cap}. Its findings: {findings}. You may read its spec, its SEJ, its fixtures, its runs and its telemetry. You may propose which vault reference a step uses. You may never enter, read, rotate or revoke a secret’s value: that is the person’s."
+    },
+    "toasts": {
+      "sealed": "{ref} sealed. Its value is kept nowhere here.",
+      "rotated": "{ref} rotated to version {version}. Nothing that uses it changed.",
+      "granted": "{ref} granted to {n}.",
+      "revoked": "{ref} revoked.",
+      "ran": "{cap} ran as {run}: the host put the secret in place.",
+      "approved": "Redaction approved.",
+      "rebound": "Approved as one pattern: every capability that relied on it now sends its replacement."
+    }
+  },
+  "lifecycle": {
+    "run": "Run it",
+    "notYet": "Not available yet",
+    "callsFor": "{command} is not served by the active catalogue yet. Run it admits it once a published read serves it. It calls for {fields}.",
+    "unread": "Not read yet: the standing recorded stands until the estate and the active catalogue answer.",
+    "unreadShort": "not read yet",
+    "lights": "No run read yet: {receipt} lights it.",
+    "noRun": "No run read yet. Run it, or open a run's address, to follow one through the circuit.",
+    "noRunShort": "No run read",
+    "running": "Running",
+    "happened": "This step happened in another place: {ref}. Open it there.",
+    "noPlace": "{ref} has no place here yet.",
+    "reading": "Reading run {run}…",
+    "runUnread": "Run {run} can't be read as a lifecycle run: {why}",
+    "admitting": "Admitting {command}…",
+    "following": "Following {command} · run {run}",
+    "failed": "{command} did not finish: {code}. Nothing changed.",
+    "notServed": "{command} is not available yet: no published read serves it. It calls for {fields}."
   }
 }

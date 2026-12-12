@@ -7,6 +7,7 @@
   "additionalProperties": false,
   "required": [
     "$schema",
+    "panels",
     "about",
     "top",
     "viewbar",
@@ -25,7 +26,9 @@
     "gcp",
     "estimate",
     "sql",
-    "strip"
+    "strip",
+    "fixture",
+    "feature"
   ],
   "$defs": {
     "words": {
@@ -529,6 +532,36 @@
     "strip": {
       "$ref": "#/$defs/words",
       "description": "The transformation strip’s words (circuit maintenance’s js/sej-strip.js reads the same keys): what one step did to the expressions of a circuit or declaration, shown under that step’s work, and the scope words that say whose circuit it is."
+    },
+    "feature": {
+      "$ref": "#/$defs/words",
+      "description": "A capability's feature spec's words (circuit maintenance's js/feature.js and js/sej-strip.js linkedRevealHtmlOf read the same keys as its data/surface.json panels.feature): its document's headings, a linked reveal's words, and each finding between the spec and the SEJ, by its rule."
+    },
+    "fixture": {
+      "$ref": "#/$defs/words",
+      "description": "A fixture run's words (circuit maintenance's js/sej-strip.js fixtureHtmlOf reads the same keys as its data/surface.json panels.fixture): the inputs, each request held to what its provider takes, each mocked answer held to what it answers, and where it ends against what it expects."
+    },
+    "panels": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/words"
+        },
+        {
+          "required": [
+            "handle",
+            "collapsed"
+          ]
+        }
+      ],
+      "description": "The splitter’s words (circuit maintenance’s js/splitter.js): a panel handle’s title, {panel} the panel’s id, and what a hidden panel says."
+    },
+    "security": {
+      "$ref": "#/$defs/words",
+      "description": "The Security place: the vault and the classes of data (js/vault.js)."
+    },
+    "lifecycle": {
+      "$ref": "#/$defs/words",
+      "description": "What the Lifecycle view (js/lifecycle.js, js/lifecycle-draw.js) says of its own on this page: Run it and why it is not available yet, a standing not read yet, a state no run has lit, a beat that happened in another place, and a run read or admitted. Every other word it draws is the capability foundation design's (data/lifecycle/surface.json)."
     }
   }
 }

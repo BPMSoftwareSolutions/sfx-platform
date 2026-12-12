@@ -137,5 +137,152 @@
   "stable": {
     "proved": 10,
     "agreeing": 2
+  },
+  "classes": [
+    {
+      "class": "boundary-unpublished",
+      "glyph": "contract",
+      "short": "No published boundary",
+      "what": "The estate keeps the capability with no scenario event, input contract or outcome a reader can publish. In sidefx:platform-capabilities each one is a provider's platform implementation registered as a capability: no scenario event, no input, no outcome, and no port or contract behind it. In sidefx:capabilities each one names an input contract or an execution authority the estate never resolved.",
+      "route": "author",
+      "by": "author-capability",
+      "lands": "designation",
+      "does": "author-capability composes the missing boundary (its input, its call and its outcomes) from the capability's canonical feature spec, proves it on its fixtures through a kernel, and the estate stores it in its designation."
+    },
+    {
+      "class": "scenario-call-unread",
+      "glyph": "nest",
+      "short": "A call into its own scenario, read without its target",
+      "what": "A step runs another scenario of its own capability (invoke-scenario), and the read the circuit is drawn from drops which scenario it runs.",
+      "route": "read",
+      "field": "targetScenarioId",
+      "reader": "sfx-platform's document builder",
+      "rule": "A step whose read carries targetScenarioId is drawn as a step that runs that scenario, nested, executed through the kernel.",
+      "does": "The scenario read publishes targetScenarioId and sfx-platform's reader keeps it. Nothing is authored or approved in the estate: the declaration was right all along."
+    },
+    {
+      "class": "graph-partial",
+      "glyph": "relations",
+      "short": "One scenario read of several",
+      "what": "A capability lists several scenarios, and the read draws only one of them.",
+      "route": "read",
+      "field": "scenarios",
+      "reader": "sfx-platform's document builder",
+      "rule": "Every scenario the capability lists is read, and the circuit draws its whole scenario graph.",
+      "does": "The reader reads every scenario the capability lists. Nothing is authored or approved in the estate."
+    },
+    {
+      "class": "operation-unread",
+      "glyph": "loop",
+      "short": "An operation read only by its id and position",
+      "what": "A for-each or a project-state is published with only its id and position, so the circuit can't draw what it does.",
+      "route": "author",
+      "by": "the API catalogue",
+      "lands": "generation",
+      "then": "read",
+      "field": "operations",
+      "reader": "sfx-platform's document builder",
+      "rule": "Each operation is drawn whole, as its execution authority declares it: a for-each with its items, its name for each and its body, a project-state with what it projects.",
+      "need": "operations-whole-read",
+      "does": "The catalogue declares a read the host serves, read-capability-operations, that publishes a capability's operations whole. It composes the estate's read-capability-authority as its provider, so the route admits it once per read and viewing a circuit admits nothing. It lands as a new catalogue generation, and from then on the class is read."
+    },
+    {
+      "class": "operation-unbound",
+      "glyph": "unbind",
+      "short": "A call bound to no port",
+      "what": "An invoke-port names no port. No current capability holds one: each sits in an execution authority no current scenario runs, superseded or never referenced.",
+      "route": "author",
+      "by": "author-capability",
+      "lands": "designation",
+      "also": "unbound",
+      "does": "author-capability binds the call to the provider its feature spec names, proves the capability on its fixtures through a kernel, and the estate stores it in its designation."
+    }
+  ],
+  "routes": {
+    "read": {
+      "word": "Read it",
+      "glyph": "eye",
+      "says": "sfx-platform's reader carries the field, and a rule draws it. Nothing is authored, approved or stored: the class settles as soon as the field is read."
+    },
+    "author": {
+      "word": "Author it",
+      "glyph": "compose",
+      "says": "author-capability declares the missing binding or boundary, or the catalogue declares the missing read. It's proved on fixtures through a kernel, approved by pattern, and lands in its designation."
+    }
+  },
+  "landings": {
+    "designation": {
+      "word": "Stored in {designation}",
+      "glyph": "database",
+      "says": "Composed by author-capability, a catalogue capability, and stored by the estate in the capability's own designation. The estate only stores what the catalogue composes."
+    },
+    "generation": {
+      "word": "Catalogue generation {generation}",
+      "glyph": "catalog",
+      "says": "Published by the catalogue's own publishing (publish-host-capabilities) as a new generation. Never stored through the estate."
+    },
+    "reader": {
+      "word": "Read by {reader}",
+      "glyph": "eye",
+      "says": "A change in sfx-platform, made there. Nothing lands in either designation."
+    }
+  },
+  "sweep": {
+    "title": "Both designations, swept",
+    "intro": "The agent sweeps the estate database's designations and the API catalogue's together. Every operation is placed by its kind, or it's a finding of a class, and every class has one route.",
+    "designations": {
+      "estate": {
+        "word": "Estate database",
+        "glyph": "database",
+        "says": "Read through /workspace/circuits. A repair here is composed by author-capability and stored by the estate in this designation."
+      },
+      "catalogue": {
+        "word": "API catalogue",
+        "glyph": "catalog",
+        "says": "Read through /workspace/host-catalog/active. A repair here is a new catalogue generation, published by publish-host-capabilities, never stored through the estate."
+      }
+    },
+    "estateCounts": "{capabilities} capabilities, {operations} operations",
+    "catalogueCounts": "generation {generation}: {capabilities} capabilities, {routes} routes",
+    "shared": "In both designations: {ids}",
+    "placed": "Placed by its kind",
+    "kinds": {
+      "invoke-port": {
+        "glyph": "plug",
+        "says": "A call through a port, drawn by its port's platform."
+      },
+      "invoke-scenario": {
+        "glyph": "nest",
+        "says": "A step that runs another scenario of its own capability, drawn nested and executed through the kernel."
+      },
+      "for-each": {
+        "glyph": "loop",
+        "says": "A call made for each item of a list, drawn with its limit."
+      },
+      "project-state": {
+        "glyph": "layers",
+        "says": "A projection of the run's state, drawn as what it projects."
+      }
+    },
+    "count": "{n} in {designation}",
+    "also": "and {n} more in {authorities} execution authorities no current scenario runs",
+    "none": "none in a current capability",
+    "example": "{id} in {designation}, digest {digest}",
+    "open": "Show the repair",
+    "read": "Read the field",
+    "approve": "Approve the class ({n})",
+    "approved": "Approved for every capability of the class",
+    "pilot": "Put the class on autopilot",
+    "onPilot": "On autopilot: the agent repairs this class as it finds it, and only an exception comes back",
+    "settled": "Settled: the reader reads {field}",
+    "readBefore": "What the read publishes today",
+    "readAfter": "What it publishes once the reader reads {field}",
+    "drawn": "The SEJ the rule draws from it",
+    "spec": "Its feature spec, the piece the repair is scaffolded from",
+    "edits": "The SEJ edits",
+    "fixture": "{label}: reached {outcome}, as it expects, through the {kernel} kernel",
+    "proof": "Proof: the finding clears, and {n} of {all} fixtures reach their declared outcome",
+    "lands": "Where it lands",
+    "nothing": "Nothing comes back to the owner: every class has its route, every fixture reaches its declared outcome, nothing is refused and nothing is left open."
   }
 }

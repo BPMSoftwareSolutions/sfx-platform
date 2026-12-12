@@ -208,5 +208,196 @@
   "bar": 6,
   "pic": 18,
   "row": 40
- }
+ },
+ "panels": [
+  {
+   "id": "agent",
+   "selector": ".stage > .ag-dock",
+   "edge": "left",
+   "variable": "--dock-w",
+   "min": 240,
+   "max": 900,
+   "size": 340
+  },
+  {
+   "id": "lens-catalogue",
+   "selector": ".stage.v-catalogue > .below",
+   "edge": "top",
+   "variable": "--ac-lens-catalogue",
+   "min": 96,
+   "max": 760,
+   "size": 340
+  },
+  {
+   "id": "lens-circuit",
+   "selector": ".stage.v-circuit > .below",
+   "edge": "top",
+   "variable": "--ac-lens-circuit",
+   "min": 96,
+   "max": 760,
+   "size": 340
+  },
+  {
+   "id": "lens-consumer",
+   "selector": ".stage.v-consumer > .below",
+   "edge": "top",
+   "variable": "--ac-lens-consumer",
+   "min": 96,
+   "max": 760,
+   "size": 380
+  },
+  {
+   "id": "lens-engineering",
+   "selector": ".stage.v-area > .canvas:not([data-canvas=\"area:gcp\"]):not([data-canvas=\"area:estimate\"]) + .below",
+   "edge": "top",
+   "variable": "--ac-lens-engineering",
+   "min": 96,
+   "max": 760,
+   "size": 400
+  },
+  {
+   "id": "lens-gcp",
+   "selector": ".stage.v-area > .canvas[data-canvas=\"area:gcp\"] + .below",
+   "edge": "top",
+   "variable": "--ac-lens-gcp",
+   "min": 96,
+   "max": 760,
+   "size": 380
+  },
+  {
+   "id": "lens-estimate",
+   "selector": ".stage.v-area > .canvas[data-canvas=\"area:estimate\"] + .below",
+   "edge": "top",
+   "variable": "--ac-lens-estimate",
+   "min": 96,
+   "max": 760,
+   "size": 400
+  },
+  {
+   "id": "editor-columns",
+   "selector": ".eg-cols > .eg-col:first-child",
+   "edge": "right",
+   "variable": "--ac-editor-left",
+   "min": 260,
+   "max": 1200,
+   "size": 620
+  },
+  {
+   "id": "spec-outline",
+   "selector": ".ac-spec-row > .ac-outline",
+   "edge": "right",
+   "variable": "--ac-spec-outline",
+   "min": 140,
+   "max": 520,
+   "size": 220
+  },
+  {
+   "id": "spec",
+   "selector": ".ac-spec-row",
+   "edge": "bottom",
+   "variable": "--ac-spec-h",
+   "min": 120,
+   "max": 1200,
+   "size": 420
+  },
+  {
+   "id": "circuit-pair",
+   "selector": ".ac-pair > figure:first-child",
+   "edge": "right",
+   "variable": "--ac-pair-left",
+   "min": 200,
+   "max": 1400,
+   "size": 560
+  },
+  {
+   "id": "fixture-circuit",
+   "selector": ".ac-circuit",
+   "edge": "bottom",
+   "variable": "--ac-circuit-h",
+   "min": 160,
+   "max": 1400,
+   "size": 560
+  },
+  {
+   "id": "source",
+   "selector": ".eg-src",
+   "edge": "bottom",
+   "variable": "--ac-source-h",
+   "min": 120,
+   "max": 1400,
+   "size": 520
+  },
+  {
+   "id": "diff",
+   "selector": ".eg-diff",
+   "edge": "bottom",
+   "variable": "--ac-diff-h",
+   "min": 90,
+   "max": 1200,
+   "size": 260
+  },
+  {
+   "id": "lc-canvas",
+   "selector": ".stage.v-lifecycle .lc-drawing",
+   "edge": "bottom",
+   "variable": "--lc-canvas",
+   "min": 120,
+   "max": 1600,
+   "size": 380
+  },
+  {
+   "id": "lc-strip",
+   "selector": ".stage.v-lifecycle .lc-strip",
+   "edge": "bottom",
+   "variable": "--lc-strip",
+   "min": 80,
+   "max": 2000,
+   "size": 520
+  },
+  {
+   "id": "lc-lens",
+   "selector": ".stage.v-lifecycle .lc-lens",
+   "edge": "bottom",
+   "variable": "--lc-lens",
+   "min": 80,
+   "max": 1600,
+   "size": 600
+  },
+  {
+   "id": "lc-dialog",
+   "selector": ".stage.v-lifecycle .lc-dialog:not(.is-editor)",
+   "edge": "left",
+   "variable": "--lc-dialog",
+   "min": 320,
+   "max": 1600,
+   "size": 650
+  },
+  {
+   "id": "lc-editor",
+   "selector": ".stage.v-lifecycle .lc-dialog.is-editor",
+   "edge": "left",
+   "variable": "--lc-editor",
+   "min": 420,
+   "max": 2000,
+   "size": 1050
+  },
+  {
+   "id": "lc-source",
+   "selector": ".stage.v-lifecycle .lc-dialog .ca-edit",
+   "edge": "bottom",
+   "variable": "--lc-source",
+   "min": 120,
+   "max": 1600,
+   "size": 500
+  },
+  {
+   "id": "lc-outline",
+   "selector": ".stage.v-lifecycle .lc-dialog .lc-outline",
+   "edge": "right",
+   "variable": "--lc-outline",
+   "min": 100,
+   "max": 700,
+   "size": 220
+  }
+ ]
 }

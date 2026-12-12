@@ -1,0 +1,95 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:0924c9ca8a6c3e10472608850103c9debeb0c78da985ffadfae079593d283095",
+  "authority": {
+   "id": "trial.v1",
+   "version": 0,
+   "digest": "sha256:eda7d280a79079c1429b8bdb3c9514994363a5a24eee476f8da54b6a367fdbf5"
+  }
+ },
+ "id": "trial",
+ "name": "trial",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Runs a staged source under a candidate while the live one stays, so nothing is stored.",
+  "outcome": "SAME / DIFFERS / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "trial",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "trial-request.v1",
+  "fields": [
+   {
+    "name": "source",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "candidate",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "examples",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "trial-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "run-examples",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"circuit-maintenance#trial\",\"accept\":\"Runs a staged source under a candidate while the live one stays, so nothing is stored.\"}",
+   "digest": "sha256:694d0c8f45cb446fc12b6dfbc0bb0cbdce43fc7167dd235268f91e7a7db80934"
+  }
+ ],
+ "then": {
+  "contract": "trial-result.v1",
+  "variants": [
+   {
+    "id": "SAME",
+    "classification": "success"
+   },
+   {
+    "id": "DIFFERS",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

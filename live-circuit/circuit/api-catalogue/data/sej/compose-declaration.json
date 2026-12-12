@@ -1,6 +1,7 @@
 {
   "$schema": "../sej/contracts/sej-source.schema.json",
   "id": "compose-declaration",
+  "intent": "Compile a capability's SEJ against the kernels' operators, compose its declaration whole, mint its digest over the canonical JSON and check every outcome has a selection.",
   "given": [
     {
       "name": "source",
@@ -294,7 +295,7 @@
   ],
   "examples": [
     {
-      "label": "circuit-maintenance/sej#declaration",
+      "label": "The capital intensity source, whole",
       "given": {
         "source": {
           "id": "assess-capital-intensity",
@@ -415,10 +416,13 @@
             "outcomes": 2
           }
         }
+      },
+      "expect": {
+        "outcome": "COMPOSED"
       }
     },
     {
-      "label": "circuit-maintenance/sej#gap",
+      "label": "The same source, one outcome unselected",
       "given": {
         "source": {
           "id": "assess-capital-intensity",
@@ -528,10 +532,13 @@
             "outcomes": 2
           }
         }
+      },
+      "expect": {
+        "outcome": "INCOMPLETE"
       }
     },
     {
-      "label": "circuit-maintenance/sej#declaration",
+      "label": "The source that rounds",
       "given": {
         "source": {
           "id": "assess-capital-intensity",
@@ -656,7 +663,151 @@
             "outcomes": 2
           }
         }
+      },
+      "expect": {
+        "outcome": "NOT_COMPILED"
       }
     }
-  ]
+  ],
+  "feature": {
+    "id": "compose-declaration",
+    "title": "Compose a declaration whole",
+    "story": {
+      "as": "the catalogue's authoring command",
+      "want": "a capability's SEJ compiled and its declaration composed whole",
+      "soThat": "what the estate stores is complete, and named by its digest"
+    },
+    "input": {
+      "contract": "compose-declaration-request.v1",
+      "fields": [
+        {
+          "name": "source",
+          "type": "object",
+          "says": "The capability's SEJ source: its id, revision, given fields, steps and outcomes",
+          "schema": {
+            "type": "object",
+            "required": [
+              "id",
+              "revision",
+              "given",
+              "steps",
+              "outcomes"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "given": {
+                "type": "array"
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1
+              },
+              "outcomes": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "id": "compose-declaration-requested",
+      "responsibility": "the source is compiled, its operators and selections checked, and the declaration composed with its digest"
+    },
+    "outcomes": [
+      {
+        "id": "NOT_COMPILED",
+        "classification": "failure",
+        "says": "An operator in the SEJ is not one the kernels evaluate."
+      },
+      {
+        "id": "INCOMPLETE",
+        "classification": "failure",
+        "says": "An outcome has no selection, so nothing could ever select it."
+      },
+      {
+        "id": "COMPOSED",
+        "classification": "success",
+        "says": "It compiled and every outcome has a selection: the declaration is composed whole, with its digest."
+      }
+    ],
+    "providers": [
+      {
+        "step": "compile",
+        "id": "sda-semantic-execution-graph-compilation-port.v1",
+        "kind": "platform",
+        "takes": [
+          "source"
+        ],
+        "spec": null,
+        "says": "the source compiled into its execution graph, with every operator it uses"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "composed",
+        "title": "A source with every outcome selected is composed whole",
+        "status": "proposed-for-review",
+        "given": [
+          "the capital intensity source, each outcome with its selection"
+        ],
+        "when": [
+          "it is compiled and composed"
+        ],
+        "then": [
+          "its declaration carries its digest",
+          "it ends COMPOSED"
+        ],
+        "fixtures": [
+          "The capital intensity source, whole"
+        ]
+      },
+      {
+        "id": "incomplete",
+        "title": "An outcome with no selection leaves it incomplete",
+        "status": "proposed-for-review",
+        "given": [
+          "the same source with its heavy outcome left unselected"
+        ],
+        "when": [
+          "it is compiled and composed"
+        ],
+        "then": [
+          "it ends INCOMPLETE"
+        ],
+        "fixtures": [
+          "The same source, one outcome unselected"
+        ]
+      },
+      {
+        "id": "not-compiled",
+        "title": "An operator the kernels don't evaluate stops it",
+        "status": "proposed-for-review",
+        "given": [
+          "the source written with round, which the kernels don't evaluate"
+        ],
+        "when": [
+          "it is compiled"
+        ],
+        "then": [
+          "it ends NOT_COMPILED"
+        ],
+        "fixtures": [
+          "The source that rounds"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "compose-declaration-result.v1",
+    "purpose": "Compile a capability's SEJ against the kernels' operators, compose its declaration whole, mint its digest over the canonical JSON and check every outcome has a selection."
+  }
 }

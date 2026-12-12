@@ -1,0 +1,362 @@
+{
+ "$schema": "contracts/lifecycle-needs.schema.json",
+ "about": "What the backend must add for the foundational capabilities, with the beats of the twelve scenes that show each need. A need another design already records is named under shared by its design and ID and read there, never recorded again. The six this design adds are recorded under needs, in circuit maintenance's shape, with the backend that owns each. How each is made is API catalogue maintenance's to draw, on its Consumers view.",
+ "kinds": {
+  "catalogue": {
+   "word": "API catalogue",
+   "glyph": "catalog"
+  },
+  "kernel": {
+   "word": "Kernels",
+   "glyph": "cube"
+  },
+  "host": {
+   "word": "API host",
+   "glyph": "cloud"
+  },
+  "estate": {
+   "word": "Estate database",
+   "glyph": "database"
+  },
+  "identity": {
+   "word": "Identity database",
+   "glyph": "user"
+  }
+ },
+ "shared": [
+  {
+   "need": "circuit-maintenance#search-catalogue",
+   "foundations": [
+    "discover"
+   ],
+   "seen": [
+    "capability-foundation/pickup#find",
+    "capability-foundation/source#find"
+   ]
+  },
+  {
+   "need": "circuit-maintenance#author-capability",
+   "foundations": [
+    "declare"
+   ],
+   "seen": [
+    "capability-foundation/pickup#author",
+    "capability-foundation/source#author",
+    "capability-foundation/repository#author"
+   ]
+  },
+  {
+   "need": "circuit-maintenance#author-provider",
+   "foundations": [
+    "declare"
+   ],
+   "seen": [
+    "capability-foundation/repository#author"
+   ]
+  },
+  {
+   "need": "circuit-maintenance#read-declaration",
+   "foundations": [
+    "declare"
+   ],
+   "seen": [
+    "capability-foundation/pickup#store",
+    "capability-foundation/source#store"
+   ]
+  },
+  {
+   "need": "circuit-maintenance#store-declaration",
+   "foundations": [
+    "declare"
+   ],
+   "seen": [
+    "capability-foundation/pickup#store",
+    "capability-foundation/source#store",
+    "capability-foundation/repository#store"
+   ]
+  },
+  {
+   "need": "circuit-maintenance#trial",
+   "foundations": [
+    "validate"
+   ],
+   "seen": [
+    "capability-foundation/pickup#failed",
+    "capability-foundation/source#differs",
+    "capability-foundation/repository#trial"
+   ]
+  },
+  {
+   "need": "circuit-maintenance#re-pin",
+   "foundations": [
+    "revise"
+   ],
+   "seen": [
+    "capability-foundation/repository#repin",
+    "capability-foundation/verifier#repin"
+   ]
+  },
+  {
+   "need": "circuit-maintenance#verify",
+   "foundations": [
+    "verify"
+   ],
+   "seen": [
+    "capability-foundation/pickup#fixtures"
+   ]
+  },
+  {
+   "need": "coding-agent#resume-turn",
+   "foundations": [
+    "reconcile"
+   ],
+   "seen": [
+    "capability-foundation/lease#restore"
+   ]
+  }
+ ],
+ "needs": [
+  {
+   "id": "capability-lifecycle",
+   "kind": "catalogue",
+   "capability": "capability-lifecycle",
+   "word": "The capability lifecycle",
+   "what": "The thirteen stages declared once as a composed capability of the catalogue, binding existing capabilities as providers by identity and digest, with the authority and reconcile guards at every operation. Takes a retained request and its subject, and runs it from the first stage it hasn't passed. Answers FULFILLED, or HELD with the first unmet obligation. Composition by reference, with no new runtime.",
+   "answers": [
+    "FULFILLED",
+    "HELD"
+   ],
+   "foundations": [
+    "discover",
+    "declare",
+    "validate",
+    "authority",
+    "revise",
+    "execute",
+    "verify",
+    "reconcile",
+    "fulfill"
+   ],
+   "seen": [
+    "capability-foundation/lease#unfulfilled",
+    "capability-foundation/pickup#fulfilled"
+   ]
+  },
+  {
+   "id": "resolve-as-caller",
+   "kind": "catalogue",
+   "capability": "resolve-as-caller",
+   "word": "Resolve as the caller",
+   "what": "Resolves a capability as a named caller, through that caller's own grants. Answers with the revision it selects, its input contract and its bindings, or with the refusal that caller would meet. Keeps a resolution receipt. It's the proof behind Available, kept apart from Active.",
+   "answers": [
+    "RESOLVED",
+    "REFUSED"
+   ],
+   "foundations": [
+    "discover"
+   ],
+   "seen": [
+    "capability-foundation/lease#available",
+    "capability-foundation/second-caller#refused",
+    "capability-foundation/second-caller#available"
+   ]
+  },
+  {
+   "id": "scoped-grant",
+   "kind": "identity",
+   "capability": "scoped-grant",
+   "word": "A scoped grant",
+   "what": "Grants one actor one effect on one scope until an expiry, for one review manifest's digest. Takes the actor, the effect, the scope, the expiry and the manifest. Answers GRANTED with the grant's receipt, or REFUSED with the reason when the request is wider than the review covers. Keeps every grant and every refusal.",
+   "answers": [
+    "GRANTED",
+    "REFUSED"
+   ],
+   "foundations": [
+    "authority"
+   ],
+   "seen": [
+    "capability-foundation/grant#wider",
+    "capability-foundation/grant#narrow",
+    "capability-foundation/second-caller#grant",
+    "capability-foundation/delivery#grant"
+   ]
+  },
+  {
+   "id": "reconcile-effect",
+   "kind": "identity",
+   "capability": "reconcile-effect",
+   "word": "Reconcile an effect",
+   "what": "Reads an effect by its key before any retry. Answers COMMITTED with the write's receipt, or ABSENT with the terminal abort that proves the write never happened. A retry under the same key commits once. Keeps the reconciliation with the effect.",
+   "answers": [
+    "COMMITTED",
+    "ABSENT"
+   ],
+   "foundations": [
+    "reconcile"
+   ],
+   "seen": [
+    "capability-foundation/lost#found",
+    "capability-foundation/absent#probe"
+   ]
+  },
+  {
+   "id": "resume-obligation",
+   "kind": "catalogue",
+   "capability": "resume-obligation",
+   "word": "Resume an obligation",
+   "what": "Carries a retained request on from its first unmet obligation, as the same request, where it was asked. Nothing done before runs again, and every earlier receipt is inherited by reference. Where the request is a conversation, it resumes the saved turn. Refuses when the request has no unmet obligation.",
+   "answers": [
+    "RESUMED",
+    "REFUSED"
+   ],
+   "foundations": [
+    "reconcile"
+   ],
+   "seen": [
+    "capability-foundation/lease#resume"
+   ]
+  },
+  {
+   "id": "establish-fulfillment",
+   "kind": "catalogue",
+   "capability": "establish-fulfillment",
+   "word": "Establish fulfillment",
+   "what": "Takes a retained request and its runs, and checks every obligation against its own receipt, for the intended audience. Answers FULFILLED with the receipt that closes it, or HELD with the first obligation left unmet. Keeps its verdict with the request.",
+   "answers": [
+    "FULFILLED",
+    "HELD"
+   ],
+   "foundations": [
+    "fulfill"
+   ],
+   "seen": [
+    "capability-foundation/lease#unfulfilled",
+    "capability-foundation/delivery#unopened",
+    "capability-foundation/lease#read"
+   ]
+  },
+  {
+   "id": "compose-declaration",
+   "kind": "catalogue",
+   "capability": "compose-declaration",
+   "word": "Compose a declaration whole",
+   "what": "What author-capability composes with. Takes a capability’s source, its SEJ and the author’s choices, compiles the SEJ against the kernels’ operators, validates the contracts, composes the declaration whole, mints its digests and checks that every input ends in a declared outcome. Answers COMPOSED with the declaration and its expected digest, which store-declaration takes as given, or HELD with the first construct it can’t compile.",
+   "answers": [
+    "COMPOSED",
+    "HELD"
+   ],
+   "foundations": [
+    "declare"
+   ],
+   "seen": [
+    "capability-foundation/compose#composed"
+   ]
+  },
+  {
+   "id": "run-in-sandbox",
+   "kind": "catalogue",
+   "capability": "run-in-sandbox",
+   "word": "Run code, or an application, sandboxed",
+   "what": "What run-code-on-examples and run-application-on-examples run. Takes a file in its own language, or a repository as its application, and its examples. Runs each with no network, every outside call answered by the example’s answer and a database stood up and seeded where there is one. Answers RETURNED or RAISED per example, kept under the code’s digest and the runtime that ran it.",
+   "answers": [
+    "RETURNED",
+    "RAISED",
+    "HELD"
+   ],
+   "foundations": [
+    "execute"
+   ],
+   "seen": [
+    "capability-foundation/sandbox#ran",
+    "capability-foundation/application#ran"
+   ]
+  },
+  {
+   "id": "derive-circuit-group",
+   "kind": "catalogue",
+   "capability": "derive-circuit-group",
+   "word": "Derive circuit groups from a repository",
+   "what": "What read-repository-into-circuits runs. Takes a repository and the reading profiles its build names, and derives every capability, the ways in that enter it, the dependencies between them and the circuit groups they form, a shared dependency declared once. Answers DERIVED with the groups and the constructs read by rule, or HELD with the files it couldn’t read.",
+   "answers": [
+    "DERIVED",
+    "HELD"
+   ],
+   "foundations": [
+    "execute"
+   ],
+   "seen": [
+    "capability-foundation/groups#grouped"
+   ]
+  },
+  {
+   "id": "show-behavioral-parity",
+   "kind": "catalogue",
+   "capability": "show-behavioral-parity",
+   "word": "Show behavioral parity",
+   "what": "What propose-repository-change runs before it proposes anything. Takes the repository, its base commit and the replacement, and runs the codebase’s own tests on the code as it was and as replaced. Answers SAME only when every test ends alike on both, with each test’s evidence, or DIFFERS with the first test that doesn’t.",
+   "answers": [
+    "SAME",
+    "DIFFERS",
+    "HELD"
+   ],
+   "foundations": [
+    "execute"
+   ],
+   "seen": [
+    "capability-foundation/parity#parity"
+   ]
+  },
+  {
+   "id": "compare-kernel-evidence",
+   "kind": "catalogue",
+   "capability": "compare-kernel-evidence",
+   "word": "Compare evidence across kernels",
+   "what": "What verify runs to make its languages comparable. Takes a capability, its scenarios and the kernels that ran them, and keeps each kernel’s observation in one evidence shape: input, outcome, value and the runtime that answered. Answers COMPARABLE with the four side by side, or HELD with the kernel whose evidence doesn’t fit.",
+   "answers": [
+    "COMPARABLE",
+    "HELD"
+   ],
+   "foundations": [
+    "verify"
+   ],
+   "seen": [
+    "capability-foundation/languages#compared"
+   ]
+  },
+  {
+   "id": "verify-application-behavior",
+   "kind": "catalogue",
+   "capability": "verify-application-behavior",
+   "word": "Verify an application across its circuits",
+   "what": "What run-application-on-examples answers to. Takes the running application’s answer on each example and the circuit group it calls, and holds them together across every capability reached: the pricing, the reservation, the database rows. Answers SAME or DIFFERS per example, with the capability where they part.",
+   "answers": [
+    "SAME",
+    "DIFFERS",
+    "HELD"
+   ],
+   "foundations": [
+    "verify"
+   ],
+   "seen": [
+    "capability-foundation/application#agreed"
+   ]
+  },
+  {
+   "id": "select-capability-for-objective",
+   "kind": "catalogue",
+   "capability": "select-capability-for-objective",
+   "word": "Select toward the objective",
+   "what": "What OV3 runs at each turn to choose its next capability. Takes the retained objective, its obligations and the turn so far, and selects the capability that answers the first unmet obligation, saying why each other candidate was passed over. Answers SELECTED, or HELD when nothing in the catalogue answers it.",
+   "answers": [
+    "SELECTED",
+    "HELD"
+   ],
+   "foundations": [
+    "discover"
+   ],
+   "seen": [
+    "capability-foundation/selection#selected"
+   ]
+  }
+ ]
+}

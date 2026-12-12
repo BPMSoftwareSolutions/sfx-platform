@@ -15,7 +15,8 @@
  "languages": {
   "path": "agent/data/languages.json",
   "uses": [
-   "json"
+   "json",
+   "gherkin"
   ]
  },
  "kinds": {
@@ -190,9 +191,68 @@
         "target": "{target}",
         "returned": true
        }
+      },
+      "expect": {
+       "outcome": "RETURNED"
       }
      }
-    ]
+    ],
+    "feature": {
+     "id": "{id}",
+     "title": "{id} answers {target} to its caller, as an API response",
+     "status": "proposed-for-review",
+     "story": {
+      "as": "a caller of the API catalogue",
+      "want": "{target} answered through {id}",
+      "soThat": "its answer comes back as an API response"
+     },
+     "purpose": "Answer {target} to the caller, as an API response.",
+     "input": {
+      "contract": "{id}-request.v1",
+      "fields": []
+     },
+     "event": {
+      "id": "{id}-requested",
+      "responsibility": "the request is handed to {target} whole, and its answer returned"
+     },
+     "outcomes": [
+      {
+       "id": "RETURNED",
+       "classification": "success",
+       "says": "The answer of {target}, returned with status 200."
+      }
+     ],
+     "outcomeContract": "{id}-result.v1",
+     "providers": [
+      {
+       "id": "{target}",
+       "step": "call",
+       "kind": "capability",
+       "spec": "{target}",
+       "says": "the request, answered"
+      }
+     ],
+     "scenarios": [
+      {
+       "id": "returned",
+       "title": "The request is answered",
+       "given": [
+        "an example request"
+       ],
+       "when": [
+        "it is handed to {target}"
+       ],
+       "then": [
+        "it ends RETURNED"
+       ],
+       "status": "proposed-for-review",
+       "fixtures": [
+        "An example request"
+       ]
+      }
+     ],
+     "levels": []
+    }
    },
    "trial": {
     "about": "What the circuit is tried on when no fixture is named: an example request, and the answer the call would give, written as SEJ over what the run holds so far.",
@@ -552,9 +612,102 @@
         "status": "STORED",
         "digest": "sha256:65469b6549f4f2e5e174fe402d0ae18fc39f33a62fd64358dc674fa1d97c0bc3"
        }
+      },
+      "expect": {
+       "outcome": "AUTHORED"
       }
      }
-    ]
+    ],
+    "feature": {
+     "id": "{id}",
+     "title": "{id} authors one declaration whole, and the estate stores it as given",
+     "status": "proposed-for-review",
+     "story": {
+      "as": "a person or an agent authoring a capability",
+      "want": "its declaration compiled and composed whole, then stored against its expected digest",
+      "soThat": "the estate keeps exactly what the catalogue composed"
+     },
+     "purpose": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
+     "input": {
+      "contract": "{id}-request.v1",
+      "fields": [
+       {
+        "name": "declaration",
+        "type": "object"
+       },
+       {
+        "name": "expectedDigest",
+        "type": "string"
+       }
+      ]
+     },
+     "event": {
+      "id": "{id}-requested",
+      "responsibility": "the declaration is composed whole, its digest minted and its completeness checked, then stored through the one persistence contract"
+     },
+     "outcomes": [
+      {
+       "id": "AUTHORED",
+       "classification": "success",
+       "says": "Stored as given, under its digest."
+      },
+      {
+       "id": "UNCHANGED",
+       "classification": "success",
+       "says": "The same declaration is already stored under that digest."
+      },
+      {
+       "id": "INCOMPLETE",
+       "classification": "failure",
+       "says": "The declaration names no valid id, so nothing is stored."
+      },
+      {
+       "id": "STALE_DIGEST",
+       "classification": "failure",
+       "says": "The digest expected is not the one stored, so nothing is written."
+      }
+     ],
+     "outcomeContract": "{id}-result.v1",
+     "providers": [
+      {
+       "id": "compose-declaration",
+       "step": "compose",
+       "kind": "capability",
+       "spec": "compose-declaration",
+       "takes": [
+        "source"
+       ],
+       "says": "the declaration compiled and composed whole"
+      },
+      {
+       "id": "store-declaration",
+       "step": "store",
+       "kind": "capability",
+       "spec": null,
+       "says": "the declaration stored as given, against its expected digest"
+      }
+     ],
+     "scenarios": [
+      {
+       "id": "authored",
+       "title": "A whole declaration is stored",
+       "given": [
+        "an example declaration with no digest expected yet"
+       ],
+       "when": [
+        "it is composed and stored"
+       ],
+       "then": [
+        "it ends AUTHORED"
+       ],
+       "status": "proposed-for-review",
+       "fixtures": [
+        "An example declaration"
+       ]
+      }
+     ],
+     "levels": []
+    }
    },
    "trial": {
     "about": "What the circuit is tried on when no fixture is named: a declaration to author, and the answer the estate's store would give, written as SEJ over what the run holds so far.",
@@ -921,15 +1074,20 @@
    ]
   },
   "credentials": {
-   "word": "Credentials",
-   "glyph": "key",
+   "word": "Security",
+   "glyph": "lock",
    "tone": "amber",
    "art": "sfx-vault-file",
-   "kind": "references",
+   "kind": "vault",
    "about": "The credential references the vault holds and the declarations name. A value is typed once into a field that never shows it, stored in the host’s vault, and never answered back: a reference shows only that it is stored, its version and when.",
    "capabilities": [
+    "store-engineering-credential",
+    "read-credential-non-disclosure",
     "list-credential-references",
-    "store-engineering-credential"
+    "grant-credential",
+    "rotate-credential",
+    "revoke-credential",
+    "read-credential-uses"
    ],
    "reads": [
     "list-credential-references"
@@ -1074,12 +1232,6 @@
     "word": "Apply a plan",
     "glyph": "difference",
     "capability": "apply-infrastructure-change",
-    "needs": []
-   },
-   "store": {
-    "word": "Store a value",
-    "glyph": "key",
-    "capability": "store-engineering-credential",
     "needs": []
    },
    "release": {

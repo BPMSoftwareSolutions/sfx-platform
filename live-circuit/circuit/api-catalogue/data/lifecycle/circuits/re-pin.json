@@ -1,0 +1,86 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:340c3b0d14ffbf17774eec902aad5ab7d67d8f42d4cf4e2364a6a655e78180ea",
+  "authority": {
+   "id": "re-pin.v1",
+   "version": 0,
+   "digest": "sha256:e8adc03e060bffd5ce3b910d3a16fe377be1784c46a46fb05be2aa471b9743d6"
+  }
+ },
+ "id": "re-pin",
+ "name": "re-pin",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Re-pins every level above a digest that moved, in order, as one operation.",
+  "outcome": "REPINNED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "re-pin",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "re-pin-request.v1",
+  "fields": [
+   {
+    "name": "moved",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "dependants",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "re-pin-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "re-pin",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"circuit-maintenance#re-pin\",\"accept\":\"Re-pins every level above a digest that moved, in order, as one operation.\"}",
+   "digest": "sha256:96edb7c317526292b2b9714b218bff46a7cffc3b2ee431b50a94ae3179cb5bfd"
+  }
+ ],
+ "then": {
+  "contract": "re-pin-result.v1",
+  "variants": [
+   {
+    "id": "REPINNED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

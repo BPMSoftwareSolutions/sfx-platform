@@ -1,0 +1,292 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "verify-retained-delivery-bytes",
+ "name": "Verify retained delivery bytes",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:48.244Z",
+  "model": 34,
+  "definition": "sha256:8bd911c075ac661911d2e1f167707ef82697fac607281fbf3e6e7616ac413e4a",
+  "authority": {
+   "id": "verify-retained-delivery-bytes.v1",
+   "version": 124939,
+   "digest": "sha256:16032ac1e86c956b76ccc2dd9476080cc2745ac7c9dde7d0959ae7384a848224"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Independently verify exact retained delivery bytes and bounded encoded sources.",
+  "outcome": "Verified exact artifact identities or a named refusal or inconclusive finding.",
+  "promise": "Independently verify exact retained delivery bytes and bounded encoded sources.",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "verify-retained-delivery-bytes",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "publication",
+  "disposition": null
+ },
+ "experience": {
+  "id": "verify-retained-delivery-bytes.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "verify-retained-delivery-bytes-request.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "mode",
+    "type": "enum",
+    "required": true
+   },
+   {
+    "name": "contentDigest",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "expectedArtifacts",
+    "type": "array",
+    "required": true
+   },
+   {
+    "name": "selectedPath",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "verify-retained-delivery-bytes-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-credential",
+    "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-estate-database-run-statement",
+   "name": "Estate database statement of the port binding (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-run-statement",
+    "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "verify-retained-delivery-bytes-verify-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "verify-retained-delivery-bytes-verify-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "verify-retained-delivery-bytes-verify-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "verify-retained-delivery-bytes-verify-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "verify-retained-delivery-bytes-verify",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "verify-retained-delivery-bytes-outcome-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "verify-retained-delivery-bytes-outcome-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "verify-retained-delivery-bytes-outcome-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "verify-retained-delivery-bytes-outcome",
+   "platform": "sfx-estate-run-statement-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "verify-vault",
+   "kind": "other",
+   "slot": "verify-retained-delivery-bytes-verify-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:5528cdec7b87640f561e34b856921f977d1e598fff803aee02406449ec228107"
+  },
+  {
+   "name": "verify-credential",
+   "kind": "other",
+   "slot": "verify-retained-delivery-bytes-verify-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:1a94750332acc22d121ed3e1fa520c89dab5b02a43a7a910eeef2d8502d16828"
+  },
+  {
+   "name": "verify-open",
+   "kind": "other",
+   "slot": "verify-retained-delivery-bytes-verify-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:fc5efe9f0847a1053ae8a7ab4a3c67ec6a22fcfc8190be4be2c06b2f096609df"
+  },
+  {
+   "name": "verify-compose",
+   "kind": "statement",
+   "slot": "verify-retained-delivery-bytes-verify-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{\"dataSource\":\"sfx-estate-database\",\"resultColumn\":\"value\",\"statement\":\"EXEC analysis.verify_retained_delivery_bytes @input=@input,@estate_model_pk=NULL;\"}'; SET @r=CASE WHEN JSON_QUERY(@input,N'$') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"input\"',JSON_QUERY(@input,N'$')) ELSE JSON_MODIFY(@r,N'$.\"input\"',(SELECT mapped_value FROM OPENJSON(@input) WITH (mapped_value nvarchar(max) N'$'))) END; S…",
+   "digest": "sha256:ecfb0b42490f5629f79d09a6ccc3fe91407c687fc71f855d1b1cffd0c4c39691"
+  },
+  {
+   "name": "verify",
+   "kind": "invocation",
+   "slot": "verify-retained-delivery-bytes-verify",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:4ec5ec0c2392b46851b9d95c2cffc3ecc05534c7b5db19a2dc900ea019199b30"
+  },
+  {
+   "name": "outcome-vault",
+   "kind": "other",
+   "slot": "verify-retained-delivery-bytes-outcome-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:03c4630e0a38c2b1300db99033cd6240de55d485881ec8b2bdd3a912f034da74"
+  },
+  {
+   "name": "outcome-credential",
+   "kind": "other",
+   "slot": "verify-retained-delivery-bytes-outcome-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:6ac4fc71c9a82a2ced9fbe66cdd07ba0b794f65a8e04aa46b000b187160fce21"
+  },
+  {
+   "name": "outcome-open",
+   "kind": "other",
+   "slot": "verify-retained-delivery-bytes-outcome-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:277312410413072f97d3c55a98aee940ac19eef929ef262b3db4cc88e187117e"
+  },
+  {
+   "name": "outcome",
+   "kind": "statement",
+   "slot": "verify-retained-delivery-bytes-outcome",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SELECT JSON_QUERY(@input,N'$.result.value') AS value;",
+   "digest": "sha256:12837295f49c27ac39669f74968f1580bcb076575e1f31c0d8adda01445007b1"
+  }
+ ],
+ "then": {
+  "contract": "verify-retained-delivery-bytes-result.v1",
+  "variants": [
+   {
+    "id": "VERIFIED",
+    "classification": "success"
+   },
+   {
+    "id": "REFUSED",
+    "classification": "failure"
+   },
+   {
+    "id": "INCONCLUSIVE",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

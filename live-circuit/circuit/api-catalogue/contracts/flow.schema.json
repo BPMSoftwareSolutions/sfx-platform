@@ -13,6 +13,9 @@
     "written",
     "expression",
     "lit",
+    "fixtureLights",
+    "outline",
+    "findingLevels",
     "stage"
   ],
   "properties": {
@@ -39,16 +42,29 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$"
           },
+          "writes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "feature",
+                "provider",
+                "step",
+                "outcome",
+                "example"
+              ]
+            },
+            "description": "What is written on this tab: its paste field stands only while the next writing is one of these."
+          },
           "panels": {
             "type": "array",
             "minItems": 1,
             "items": {
               "enum": [
-                "note-contract",
-                "field-id",
-                "intent",
-                "given",
-                "then",
+                "note-feature",
+                "spec",
+                "reveal",
+                "findings",
                 "circuit",
                 "note-write",
                 "providers",
@@ -58,6 +74,7 @@
                 "resolved",
                 "languages",
                 "fixture-pick",
+                "fixture-circuit",
                 "fixtures",
                 "checks",
                 "note-bind",
@@ -83,15 +100,35 @@
         "properties": {
           "from": {
             "enum": [
+              "feature",
+              "providers",
               "steps",
-              "outcomes"
+              "outcomes",
+              "examples"
             ]
           },
           "as": {
             "enum": [
+              "feature",
+              "provider",
               "step",
-              "outcome"
+              "outcome",
+              "example"
             ]
+          },
+          "in": {
+            "enum": [
+              "gherkin"
+            ],
+            "description": "The language its text is in when it isn't JSON: a feature spec is pasted as its Gherkin."
+          },
+          "field": {
+            "type": "string",
+            "description": "The field it is pasted into, when not the expression field."
+          },
+          "only": {
+            "type": "string",
+            "description": "A member of the declaration listing which of them are written here, by label; the rest come with the capability as it is created."
           }
         }
       }
@@ -112,6 +149,18 @@
           }
         },
         "outcome": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "provider": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "example": {
           "type": "object",
           "additionalProperties": {
             "type": "string"
@@ -183,6 +232,39 @@
         ]
       },
       "description": "What must hold before Stage is enabled."
+    },
+    "outline": {
+      "type": "object",
+      "description": "The glyph each block of a Gherkin outline is drawn with (circuit maintenance's structureOfGherkin kinds).",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "findingLevels": {
+      "type": "object",
+      "description": "The glyph a finding of each level is drawn with (circuit maintenance's data/sej.json feature.rules levels).",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "fixtureLights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "holds",
+        "breaks"
+      ],
+      "description": "The circuit engine's lights a fixture run puts on the circuit: a step and its port whose request and mocked answer held, and where a contract broke.",
+      "properties": {
+        "holds": {
+          "type": "string",
+          "pattern": "^lt-[a-z]+$"
+        },
+        "breaks": {
+          "type": "string",
+          "pattern": "^lt-[a-z]+$"
+        }
+      }
     }
   }
 }

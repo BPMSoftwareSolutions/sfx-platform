@@ -1,0 +1,91 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:0bc0ef1207ef62d872d9b8c3f4449e748ea90e0c9b0b38b97f819eeba0d151b3",
+  "authority": {
+   "id": "select-capability-for-objective.v1",
+   "version": 0,
+   "digest": "sha256:079d220ed76fd90df2ceb6f6c3f8efef89e23018c31f42beb58726d323f13830"
+  }
+ },
+ "id": "select-capability-for-objective",
+ "name": "select-capability-for-objective",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Selects the capability that answers the objective’s first unmet obligation, from the catalogue, and says why each other one was passed over.",
+  "outcome": "SELECTED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "select-capability-for-objective",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "select-capability-for-objective-request.v1",
+  "fields": [
+   {
+    "name": "objective",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "obligations",
+    "type": "array",
+    "required": true
+   },
+   {
+    "name": "turn",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "select-capability-for-objective-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "select",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"capability-foundation#select-capability-for-objective\",\"accept\":\"Selects the capability that answers the objective’s first unmet obligation, from the catalogue, and says why each other one was passed over.\"}",
+   "digest": "sha256:c74f5a0595c6a3934d8acb3c6026668f9b14ebf55bf7d5b45e3ed2826f178cec"
+  }
+ ],
+ "then": {
+  "contract": "select-capability-for-objective-result.v1",
+  "variants": [
+   {
+    "id": "SELECTED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

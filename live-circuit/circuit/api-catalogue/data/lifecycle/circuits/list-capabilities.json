@@ -1,0 +1,83 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "list-capabilities",
+ "name": "List the declared capabilities",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:08.884Z",
+  "model": 34,
+  "definition": "sha256:afb12d042f578adc66854d305511cf18c6f01287dbfc50e232a34111b8861fec",
+  "authority": {
+   "id": "list-capabilities.v1",
+   "version": 111319,
+   "digest": "sha256:435788eee811d47e8639c969f045fc7e3ec31beaae1fe54e97b9cf03a284511d"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "search the declared capability catalogue by words across capability ids, namespace ids, names, user stories, promises and declared scenarios, and return the matching capability entries",
+  "outcome": "the caller observes every declared capability whose words match, with matched-field labels and a bounded page",
+  "promise": "search the declared capability catalogue by words across capability ids, namespace ids, names, user stories, promises and declared scenarios, and return the matching capability entries",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "list-capabilities",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "list-capabilities.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "list-capabilities-request.v1",
+  "fields": [
+   {
+    "name": "query",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "namespaceId",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "capability-listing-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "list-capabilities-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "0",
+   "kind": "statement",
+   "slot": "list-capabilities-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SET @input=COALESCE(JSON_QUERY(@input,'$.payload'),@input);DECLARE @namespace_id nvarchar(4000)=JSON_VALUE(@input,'$.namespaceId');\nDECLARE @query nvarchar(4000)=NULLIF(LOWER(LTRIM(RTRIM(JSON_VALUE(@input,'$.query')))),'');\nDECLARE @circuit_prefix nvarchar(400)=N'/media/library/outputs/estate-topology/';\nDECLARE @circuit_catalogs TABLE (url nvarchar(500) COLLATE Latin1_General_100_BIN2 PRIMARY KEY);\nINSERT @circuit_…",
+   "digest": "sha256:1fd02da4bba95326d9c2ac15482a8f1d50bfcad8a460145bb0fbfe9d708d6087"
+  }
+ ],
+ "then": {
+  "contract": "list-capabilities-result.v1",
+  "variants": [],
+  "named": []
+ }
+}

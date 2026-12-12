@@ -1,0 +1,100 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "read-invocation-evidence",
+ "name": "Read a delegation invocation evidence",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:32.764Z",
+  "model": 34,
+  "definition": "sha256:e7f5ceb510d05d85338e2fedcf26e3d80bf96ad82543dee45f1410e267bdf3e0",
+  "authority": {
+   "id": "read-invocation-evidence.v1",
+   "version": 123771,
+   "digest": "sha256:9f88183df46a2bd26ffc72b32688d1b78083ce61f74459dda5322272e4dc3238"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "expose the contract-specific invocation evidence recorded for a delegation: instruction sources, response artifacts and configured model where retained, with timing, token usage and vendor-reported model shown as NOT_RETAINED when this host does not retain them",
+  "outcome": "the recorded evidence with explicit telemetry states READ, or an explicit NO_MATCH for a delegation with no record",
+  "promise": "expose the contract-specific invocation evidence recorded for a delegation: instruction sources, response artifacts and configured model where retained, with timing, token usage and vendor-reported model shown as NOT_RETAINED when this host does not retain them",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-invocation-evidence",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "evidence",
+  "disposition": null
+ },
+ "experience": {
+  "id": "read-invocation-evidence.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "invocation-evidence-request.v1",
+  "fields": [
+   {
+    "name": "delegationId",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "invocation-evidence-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "invocation-evidence-read",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read",
+   "kind": "statement",
+   "slot": "invocation-evidence-read",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.read_invocation_evidence @input=@input,@estate_model_pk=@estate_model_pk;",
+   "digest": "sha256:9ef8a3aeabd4aa14089d068724454ee5f4e81fbdd16e232044c761af7284b597"
+  }
+ ],
+ "then": {
+  "contract": "invocation-evidence-result.v1",
+  "variants": [
+   {
+    "id": "READ",
+    "classification": "success"
+   },
+   {
+    "id": "NO_MATCH",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

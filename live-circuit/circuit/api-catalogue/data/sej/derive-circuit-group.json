@@ -1,6 +1,7 @@
 {
   "$schema": "../sej/contracts/sej-source.schema.json",
   "id": "derive-circuit-group",
+  "intent": "Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once.",
   "given": [
     {
       "name": "zip",
@@ -26,6 +27,14 @@
           ]
         }
       }
+    },
+    {
+      "name": "credential",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "pattern": "^vault:[a-z-]+$"
+      }
     }
   ],
   "steps": [
@@ -42,6 +51,10 @@
           "profiles": {
             "op": "path",
             "path": "profiles"
+          },
+          "credential": {
+            "op": "path",
+            "path": "credential"
           },
           "ask": {
             "op": "literal",
@@ -196,13 +209,14 @@
   ],
   "examples": [
     {
-      "label": "coding-agent/repository#read",
+      "label": "The warehouse service read by Java and Spring",
       "given": {
         "zip": "warehouse-service.zip",
         "profiles": [
           "java",
           "spring"
-        ]
+        ],
+        "credential": "vault:model-provider"
       },
       "answers": {
         "read": {
@@ -236,15 +250,19 @@
             "byRule": 87
           }
         }
+      },
+      "expect": {
+        "outcome": "GROUPED"
       }
     },
     {
-      "label": "coding-agent/repository#read",
+      "label": "The warehouse service read by Java alone",
       "given": {
         "zip": "warehouse-service.zip",
         "profiles": [
           "java"
-        ]
+        ],
+        "credential": "vault:model-provider"
       },
       "answers": {
         "read": {
@@ -266,7 +284,131 @@
             "byRule": 87
           }
         }
+      },
+      "expect": {
+        "outcome": "SEPARATE"
       }
     }
-  ]
+  ],
+  "feature": {
+    "id": "derive-circuit-group",
+    "title": "Derive the circuit group",
+    "story": {
+      "as": "a coding agent reading a repository",
+      "want": "every way in found with what it reaches, and the circuit group they form derived",
+      "soThat": "code that more than one way in reaches is declared once"
+    },
+    "input": {
+      "contract": "derive-circuit-group-request.v1",
+      "fields": [
+        {
+          "name": "zip",
+          "type": "string",
+          "says": "The repository, as the archive it was attached in",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+\\.zip$"
+          }
+        },
+        {
+          "name": "profiles",
+          "type": "array",
+          "says": "The reading profiles its build names",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "java",
+                "spring",
+                "javascript",
+                "python",
+                "csharp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "credential",
+          "type": "string",
+          "says": "The model provider's credential, by its vault reference",
+          "schema": {
+            "type": "string",
+            "pattern": "^vault:[a-z-]+$"
+          }
+        }
+      ]
+    },
+    "event": {
+      "id": "derive-circuit-group-requested",
+      "responsibility": "the repository is read by its profiles, and the ways in are grouped by what they share"
+    },
+    "outcomes": [
+      {
+        "id": "GROUPED",
+        "classification": "success",
+        "says": "Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it."
+      },
+      {
+        "id": "SEPARATE",
+        "classification": "success",
+        "says": "No code is shared between the ways in, so each circuit stands alone."
+      }
+    ],
+    "providers": [
+      {
+        "step": "read",
+        "id": "ask-model",
+        "kind": "capability",
+        "takes": [
+          "archive",
+          "profiles",
+          "credential",
+          "ask"
+        ],
+        "spec": "ask-model",
+        "says": "every file read by the profiles, each way in with what it reaches"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "grouped",
+        "title": "Shared code is declared once",
+        "status": "proposed-for-review",
+        "given": [
+          "the warehouse service read by its Java and Spring profiles"
+        ],
+        "when": [
+          "the ways in are grouped by what they reach"
+        ],
+        "then": [
+          "it ends GROUPED"
+        ],
+        "fixtures": [
+          "The warehouse service read by Java and Spring"
+        ]
+      },
+      {
+        "id": "separate",
+        "title": "Ways in that share nothing stand alone",
+        "status": "proposed-for-review",
+        "given": [
+          "the same archive read by Java alone, its one way in reaching nothing shared"
+        ],
+        "when": [
+          "the ways in are grouped by what they reach"
+        ],
+        "then": [
+          "it ends SEPARATE"
+        ],
+        "fixtures": [
+          "The warehouse service read by Java alone"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "derive-circuit-group-result.v1",
+    "purpose": "Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once."
+  }
 }

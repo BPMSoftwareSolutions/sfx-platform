@@ -1,13 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "The API catalogue's own files (sfx-platform, live-circuit/circuit/api-catalogue)",
-  "description": "Every data document the API catalogue loads, each held at load to the contract its $schema names, and every contract of its own. The browser and the desktop load and serve exactly these, at /circuit/api-catalogue/<file>; no kept evidence and no tie-out reference is among them.",
+  "description": "Every data document the API catalogue loads, each held at load to the contract its $schema names, every contract of its own, and every feature spec it keeps. The browser and the desktop load and serve exactly these, at /circuit/api-catalogue/<file>; no kept evidence and no tie-out reference is among them.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "$schema",
     "documents",
-    "contracts"
+    "contracts",
+    "features"
   ],
   "properties": {
     "$schema": {
@@ -26,7 +27,7 @@
         "properties": {
           "file": {
             "type": "string",
-            "pattern": "^data/([a-z]+/)?[a-z0-9-]+.json$"
+            "pattern": "^data/([a-z]+/){0,2}[a-z0-9-]+.json$"
           },
           "as": {
             "enum": [
@@ -40,9 +41,18 @@
               "art",
               "consumer",
               "flow",
-              "sej"
+              "sej",
+              "security",
+              "lifecycle",
+              "lifecycle-uses",
+              "lifecycle-needs",
+              "lifecycle-kinds",
+              "lifecycle-surface",
+              "lifecycle-look",
+              "lifecycle-sources",
+              "lifecycle-circuit"
             ],
-            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size; commands: every command the engineering areas call, read or name, resolved from the design (contracts/engineering.schema.json holds what each sends and answers). scale: Google Cloud's strategy for scale, its tiers, settings, rules, classes, stages and load model; art: every picture the data names, its file served under art/; consumer: one consumer of the catalogue, its use cases and needs and how each is made here (a registry lists one document for each, under data/consumers/). flow: the authoring flow the declare editor reads (data/flow.json); sej: a capability's SEJ source, kept once (data/sej/<id>.json), held by the one SEJ engine's source contract (../sej/contracts/sej-source.schema.json)."
+            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size; commands: every command the engineering areas call, read or name, resolved from the design (contracts/engineering.schema.json holds what each sends and answers). scale: Google Cloud's strategy for scale, its tiers, settings, rules, classes, stages and load model; art: every picture the data names, its file served under art/; consumer: one consumer of the catalogue, its use cases and needs and how each is made here (a registry lists one document for each, under data/consumers/). flow: the authoring flow the declare editor reads (data/flow.json); sej: a capability's SEJ source, kept once (data/sej/<id>.json), held by the one SEJ engine's source contract (../sej/contracts/sej-source.schema.json). security: what the Security place draws, the vault (data/security.json): its canonical spec, its capabilities, the providers a grant can name, a reference’s shape, the exchange and the refusal of a value read; never a secret. lifecycle, lifecycle-uses, lifecycle-needs, lifecycle-kinds, lifecycle-surface, lifecycle-look: the Lifecycle view (data/lifecycle/), its stages, readiness states, invariants, components and lanes, its use cases, what the backend must add, its kinds of part, words and sizes; lifecycle-sources: its SEJ world, each source the page keeps in data/sej named by id and every other whole; lifecycle-circuit: one circuit it draws (data/lifecycle/circuits/<id>.json): its own and each provider’s."
           }
         }
       }
@@ -55,6 +65,16 @@
         "type": "string",
         "pattern": "^(\\.\\./sej/)?contracts/[a-z][a-z-]*.schema.json$",
         "description": "A contract of the catalogue's own, or one of the one SEJ engine's (../sej/contracts/), which the engine's registry serves."
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Every feature spec the catalogue keeps, as the Gherkin it is written in (data/features/<id>.feature): read as text, parsed by the one SEJ engine (sej/js/feature.js featureOfGherkin) and held to its feature-spec contract (../sej/contracts/feature-spec.schema.json) at load. A capability’s spec is found by its id. The Lifecycle’s own specs (data/lifecycle/features) are its view’s, read by api-catalogue/js/lifecycle.js, never a command’s.",
+      "items": {
+        "type": "string",
+        "pattern": "^data/(lifecycle/)?features/[a-z0-9-]+\\.feature$"
       }
     }
   }

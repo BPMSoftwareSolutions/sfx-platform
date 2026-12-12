@@ -1,0 +1,759 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/lifecycle.json",
+  "title": "The Lifecycle view (api-catalogue/data/lifecycle/lifecycle.json)",
+  "description": "data/lifecycle.json: the commission (reusable-foundational-capabilities.md) as data. The thirteen invariants, the thirteen stages every capability passes through, the seven readiness states, the five components and what each owns, and the nine foundational capabilities. Each foundational capability says the stages it serves, the invariants it holds, its contract (input, result, effect, acceptance, failure response) and every capability that provides it, named by identity and drawn from where it is kept: nothing is copied here (composition by reference, CE1 to CE8). A readiness state is proved by a receipt of its own kind, never inferred from another state's receipt; scripts/check.mjs holds that no two states share a receipt kind. The lifecycle's own scenario circuit is data/circuits/capability-lifecycle.json, under circuit maintenance's circuit contract, with one operation for each stage, each calling the foundational capability that stage names. A capability the authoring decision excludes (one that authors through the estate's own writers) is listed under excluded with the rule it breaks, and never stands as a provider. Draft: the design's, never shipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "brief",
+    "read",
+    "circuit",
+    "invariants",
+    "stages",
+    "selects",
+    "builds",
+    "guards",
+    "nested",
+    "throughout",
+    "states",
+    "components",
+    "foundations",
+    "excluded"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/lifecycle.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 900
+    },
+    "brief": {
+      "const": "reusable-foundational-capabilities.md"
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "catalogue",
+        "needs",
+        "declarations"
+      ],
+      "description": "What was read to name the providers, each where it is kept: the estate's capability index, the API catalogue as sfx-api keeps it, the needs the sibling designs have already recorded, and the declarations read to settle each provider (by scripts/read.mjs, SELECT only, kept by digest).",
+      "properties": {
+        "index": {
+          "$ref": "#/$defs/kept"
+        },
+        "catalogue": {
+          "$ref": "#/$defs/kept"
+        },
+        "needs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "declarations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "by",
+            "at",
+            "count"
+          ],
+          "properties": {
+            "by": {
+              "const": "designs/capability-foundation/scripts/read.mjs"
+            },
+            "at": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "circuit": {
+      "const": "data/circuits/capability-lifecycle.json"
+    },
+    "invariants": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "description": "The commission's thirteen foundational invariants, in its order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "requirement",
+          "stages",
+          "foundations"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/invariant"
+          },
+          "word": {
+            "$ref": "#/$defs/word"
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "requirement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "stages": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/stage"
+            },
+            "description": "The stages where a run shows it held."
+          },
+          "foundations": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/foundation"
+            },
+            "description": "The foundational capabilities that hold it."
+          }
+        }
+      }
+    },
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "description": "The capabilities whose steps build or update a circuit (author, compose, store, re-pin). At every step of every scene through one of them, the view draws that step's transformation of the expressions, and scripts/check.mjs holds it."
+    },
+    "selects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "FULFILLED",
+        "HELD"
+      ],
+      "description": "What selects each of the lifecycle's outcomes, as SEJ over the fulfill stage's obligations (input.obligations), carried on the circuit's then boundary and revealed when the outcome is clicked.",
+      "properties": {
+        "FULFILLED": {
+          "type": "object",
+          "required": [
+            "op"
+          ]
+        },
+        "HELD": {
+          "type": "object",
+          "required": [
+            "op"
+          ]
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "description": "The thirteen stages, in the order a capability passes through them. Each is one operation of the lifecycle circuit (operation, its name there) and calls the foundational capabilities it names.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "result",
+          "operation",
+          "provider",
+          "foundations",
+          "request"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/stage"
+          },
+          "word": {
+            "$ref": "#/$defs/word"
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The commission's required result."
+          },
+          "provider": {
+            "$ref": "#/$defs/id"
+          },
+          "continuation": {
+            "$ref": "#/$defs/id"
+          },
+          "operation": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "foundations": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/foundation"
+            }
+          },
+          "request": {
+            "type": "object",
+            "required": [
+              "op"
+            ],
+            "description": "What the stage hands its provider, as SEJ over the retained request, its subject and the receipts the run holds so far (input.request, input.subject, input.receipts by stage). The lifecycle circuit's operation carries it in its binding, and clicking the stage reveals it, previewed on the run."
+          }
+        }
+      }
+    },
+    "guards": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9.-]*$",
+        "maxLength": 120
+      }
+    },
+    "nested": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/provider"
+      }
+    },
+    "throughout": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/foundation"
+      },
+      "description": "The foundational capabilities that apply at every stage, not one: the commission's recovery, reconciliation and authority checks. The lifecycle circuit binds them to every operation."
+    },
+    "states": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "description": "The seven readiness states, each proved by its own receipt at the stage that establishes it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "establishes",
+          "stage",
+          "receipt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/state"
+          },
+          "word": {
+            "$ref": "#/$defs/word"
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "establishes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "stage": {
+            "$ref": "#/$defs/stage"
+          },
+          "receipt": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$",
+            "maxLength": 80,
+            "description": "The contract of the receipt that proves it, unique to this state."
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "description": "The five architectural components and the responsibility each keeps for every capability.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "owns"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/component"
+          },
+          "word": {
+            "$ref": "#/$defs/word"
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "art": {
+            "$ref": "#/$defs/art"
+          },
+          "owns": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "foundations": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "description": "The nine foundational capabilities the commission asks for, in its order.",
+      "items": {
+        "$ref": "#/$defs/foundationalCapability"
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "description": "Capabilities the index names under a foundation's words that the owner's decisions keep off the path, each with the rule. None stands as a provider.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capability",
+          "rule",
+          "source"
+        ],
+        "properties": {
+          "capability": {
+            "$ref": "#/$defs/id"
+          },
+          "rule": {
+            "enum": [
+              "estate-writer"
+            ],
+            "description": "estate-writer: it authors through the estate's own writers, which the decision of 2026-12-07 takes off the path (the API capability catalogue authors, the estate only stores)."
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(\\.\\./)*[a-z0-9/._-]+\\.md(#[a-z0-9-]+)?$",
+            "maxLength": 200,
+            "description": "Where the repository records it."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 120
+    },
+    "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40,
+      "description": "One of the app's glyphs (src/views/workbench/icons.js)."
+    },
+    "art": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80,
+      "description": "An asset id of the infographic layer's retained artwork, drawn in place of the glyph."
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^designs/[a-z0-9-]+/data/[a-z0-9/._-]+\\.json$",
+      "maxLength": 200
+    },
+    "kept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "at"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"
+        }
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "need": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9-]*#[a-z][a-z0-9-]*|run-analysis#N-[0-9]+)$",
+      "maxLength": 120,
+      "description": "A need by the design that records it: <design>#<need id>. A need another design records is read there, never recorded again."
+    },
+    "invariant": {
+      "enum": [
+        "identity",
+        "purpose",
+        "responsibility",
+        "completeness",
+        "construction",
+        "composability",
+        "authority",
+        "revision",
+        "observability",
+        "recoverability",
+        "retry",
+        "fulfillment",
+        "boundary"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "discover",
+        "specify",
+        "declare",
+        "validate",
+        "authorize",
+        "publish",
+        "activate",
+        "resolve",
+        "execute",
+        "observe",
+        "verify",
+        "fulfill",
+        "evolve"
+      ]
+    },
+    "state": {
+      "enum": [
+        "declared",
+        "complete",
+        "published",
+        "active",
+        "available",
+        "verified",
+        "fulfilled"
+      ]
+    },
+    "component": {
+      "enum": [
+        "estate",
+        "identity",
+        "platform",
+        "host",
+        "kernel"
+      ]
+    },
+    "foundation": {
+      "enum": [
+        "discover",
+        "declare",
+        "validate",
+        "authority",
+        "revise",
+        "execute",
+        "verify",
+        "reconcile",
+        "fulfill"
+      ]
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "where",
+        "standing",
+        "does"
+      ],
+      "description": "A capability that provides (part of) a foundational capability. served: declared, its declaration read and kept by digest. approved: approved, not built. add: the backend must add it, and need names where that is recorded.",
+      "properties": {
+        "capability": {
+          "$ref": "#/$defs/id"
+        },
+        "where": {
+          "enum": [
+            "catalogue",
+            "estate",
+            "host",
+            "identity"
+          ]
+        },
+        "standing": {
+          "enum": [
+            "served",
+            "approved",
+            "add"
+          ]
+        },
+        "does": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "circuit": {
+          "type": "string",
+          "pattern": "^designs/[a-z0-9-]+/data/(circuits|estate)/[a-z0-9.-]+\\.json$",
+          "maxLength": 200,
+          "description": "Where its scenario circuit is kept; its chip draws that blueprint, by reference."
+        },
+        "need": {
+          "$ref": "#/$defs/need"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "standing": {
+                "const": "served"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "digest"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "standing": {
+                "enum": [
+                  "approved",
+                  "add"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "need"
+            ]
+          }
+        }
+      ]
+    },
+    "foundationalCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "word",
+        "glyph",
+        "brief",
+        "stages",
+        "invariants",
+        "owner",
+        "contract",
+        "context",
+        "providers"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/foundation"
+        },
+        "word": {
+          "$ref": "#/$defs/word"
+        },
+        "glyph": {
+          "$ref": "#/$defs/glyph"
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "The commission's line for it."
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/stage"
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/invariant"
+          }
+        },
+        "owner": {
+          "$ref": "#/$defs/component"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input",
+            "result",
+            "effect",
+            "accept",
+            "failure"
+          ],
+          "properties": {
+            "input": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "result": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "effect": {
+              "enum": [
+                "reads",
+                "retains",
+                "changes"
+              ],
+              "description": "reads: changes nothing. retains: keeps a document or evidence. changes: changes what a caller resolves or what a principal may do."
+            },
+            "accept": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "What its acceptance check holds."
+            },
+            "failure": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "What it answers when it cannot, and what is kept."
+            }
+          }
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "word",
+                  "glyph",
+                  "digest",
+                  "detail"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "host"
+                  },
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9.-]*$",
+                    "maxLength": 120
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "word",
+                  "glyph",
+                  "ref"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "need"
+                  },
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9.-]*$",
+                    "maxLength": 120
+                  },
+                  "ref": {
+                    "$ref": "#/$defs/need"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "providers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/provider"
+          }
+        }
+      }
+    }
+  }
+}

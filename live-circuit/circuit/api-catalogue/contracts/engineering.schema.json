@@ -69,7 +69,8 @@
   },
   "reference": {
    "type": "string",
-   "pattern": "^[A-Za-z0-9_.-]{1,200}$"
+   "pattern": "^(vault:[a-z][a-z0-9-]{0,193}|[A-Za-z0-9_.-]{1,200})$",
+   "description": "A credential reference: a name a record or file names, or a vault reference a declaration names (data/security.json reference)."
   },
   "column": {
    "type": "object",
@@ -618,6 +619,51 @@
          "maxLength": 300
         },
         "description": "Where it is named: the capabilities whose declarations name it."
+       },
+       "etag": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^W/\"[0-9]+\"$",
+        "description": "The weak ETag of its sealed entry, W/\"<version>\": what a write must carry."
+       },
+       "sealed": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "description": "The digest of its sealed entry, never of its value."
+       },
+       "rotatedAt": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/at"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "revokedAt": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/at"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "scope": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9.-]*$"
+        },
+        "uniqueItems": true,
+        "description": "Who it is granted to, by id: absent where the vault does not answer it."
        }
       }
      }
@@ -1623,6 +1669,11 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 65536
+    },
+    "ifMatch": {
+     "type": "string",
+     "pattern": "^W/\"[0-9]+\"$",
+     "description": "The ETag the writer read, when it replaces a value it read; a stale one is refused with 412."
     }
    }
   },
@@ -1645,7 +1696,8 @@
     "status": {
      "enum": [
       "STORED",
-      "REFUSED"
+      "REFUSED",
+      "STALE"
      ]
     },
     "code": {
@@ -1677,6 +1729,22 @@
        "type": "null"
       }
      ]
+    },
+    "etag": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^W/\"[0-9]+\"$",
+     "description": "The weak ETag of its sealed entry, W/\"<version>\": what a write must carry."
+    },
+    "sealed": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "The digest of its sealed entry, never of its value."
     }
    }
   },
@@ -3453,6 +3521,378 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 300
+     }
+    }
+   }
+  },
+  "read-credential-non-disclosure-request.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "reference"
+   ],
+   "description": "read-credential-non-disclosure’s request: the reference.",
+   "properties": {
+    "reference": {
+     "$ref": "#/$defs/reference"
+    }
+   }
+  },
+  "read-credential-non-disclosure-result.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "reference",
+    "version",
+    "etag",
+    "storedAt"
+   ],
+   "description": "read-credential-non-disclosure’s answer: whether a reference is stored, its version, ETag and when; a value asked for is refused, never answered.",
+   "properties": {
+    "contractId": {
+     "const": "read-credential-non-disclosure-result.v1"
+    },
+    "status": {
+     "enum": [
+      "STORED",
+      "NOT_STORED",
+      "CREDENTIAL_VALUE_NOT_DISCLOSED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "version": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "etag": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^W/\"[0-9]+\"$",
+     "description": "The weak ETag of its sealed entry, W/\"<version>\": what a write must carry."
+    },
+    "storedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/at"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "grant-credential-request.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "reference",
+    "scope"
+   ],
+   "description": "grant-credential’s request: the reference and who may put it in place, never its value.",
+   "properties": {
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "scope": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$"
+     },
+     "uniqueItems": true,
+     "description": "The providers and capabilities granted it, by id."
+    }
+   }
+  },
+  "grant-credential-result.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "reference",
+    "scope"
+   ],
+   "description": "grant-credential’s answer: the scope recorded.",
+   "properties": {
+    "contractId": {
+     "const": "grant-credential-result.v1"
+    },
+    "status": {
+     "enum": [
+      "GRANTED",
+      "NOT_STORED"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "scope": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$"
+     },
+     "uniqueItems": true,
+     "description": "The providers and capabilities granted it, by id."
+    }
+   }
+  },
+  "rotate-credential-request.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "reference",
+    "value",
+    "ifMatch"
+   ],
+   "description": "rotate-credential’s request: a new value under the same reference, sent once, with the ETag the writer read.",
+   "properties": {
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "value": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 65536,
+     "writeOnly": true,
+     "description": "The secret, sent once: never answered, displayed, traced or kept."
+    },
+    "ifMatch": {
+     "type": "string",
+     "pattern": "^W/\"[0-9]+\"$",
+     "description": "The ETag the writer read; a stale one is refused with 412."
+    }
+   }
+  },
+  "rotate-credential-result.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "reference",
+    "version",
+    "etag",
+    "rotatedAt"
+   ],
+   "description": "rotate-credential’s answer: its next version and ETag, never the value.",
+   "properties": {
+    "contractId": {
+     "const": "rotate-credential-result.v1"
+    },
+    "status": {
+     "enum": [
+      "ROTATED",
+      "STALE"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "version": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "etag": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^W/\"[0-9]+\"$",
+     "description": "The weak ETag of its sealed entry, W/\"<version>\": what a write must carry."
+    },
+    "sealed": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^sha256:[0-9a-f]{64}$",
+     "description": "The digest of its sealed entry, never of its value."
+    },
+    "rotatedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/at"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "revoke-credential-request.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "reference",
+    "ifMatch"
+   ],
+   "description": "revoke-credential’s request: the reference, with the ETag the writer read.",
+   "properties": {
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "ifMatch": {
+     "type": "string",
+     "pattern": "^W/\"[0-9]+\"$",
+     "description": "The ETag the writer read; a stale one is refused with 412."
+    }
+   }
+  },
+  "revoke-credential-result.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "status",
+    "code",
+    "reference",
+    "revokedAt",
+    "reliedOn"
+   ],
+   "description": "revoke-credential’s answer: when it was revoked, and what relied on it.",
+   "properties": {
+    "contractId": {
+     "const": "revoke-credential-result.v1"
+    },
+    "status": {
+     "enum": [
+      "REVOKED",
+      "STALE"
+     ]
+    },
+    "code": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/code"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "revokedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/at"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reliedOn": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "credential-uses.v1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "contractId",
+    "reference",
+    "uses"
+   ],
+   "description": "read-credential-uses: who used a reference and when, never a value.",
+   "properties": {
+    "contractId": {
+     "const": "credential-uses.v1"
+    },
+    "reference": {
+     "$ref": "#/$defs/reference"
+    },
+    "uses": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "at",
+       "by",
+       "step",
+       "run",
+       "outcome"
+      ],
+      "properties": {
+       "at": {
+        "$ref": "#/$defs/at"
+       },
+       "by": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "The capability that used it."
+       },
+       "step": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       },
+       "run": {
+        "$ref": "#/$defs/runId"
+       },
+       "outcome": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       }
+      }
      }
     }
    }

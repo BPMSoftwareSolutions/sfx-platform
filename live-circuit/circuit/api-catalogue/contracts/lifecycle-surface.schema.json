@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/lifecycle-surface.json",
+  "title": "Every word the Lifecycle view draws (api-catalogue/data/lifecycle/surface.json)",
+  "description": "data/surface.json: the top bar and trail, the view bar (API catalogue maintenance's views, with Lifecycle beside Consumers), each canvas row's heading, the lens's tiles and verbs, the popups, the dialogs (a decision, a trial revision, a receipt, find, keys, the screen's address, saved evidence), the toasts, the empty states and the scene player. A text with {name} is filled from the data. The words of the capabilities, use cases and runs are their own data's; these are the words around them. Nothing a page draws is written in its code (scripts/check.mjs holds every drawn word to this file or the data).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "top",
+    "viewbar",
+    "rows",
+    "lens",
+    "verbs",
+    "popup",
+    "dialogs",
+    "toasts",
+    "empty",
+    "player",
+    "panels"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/lifecycle-surface.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "top": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brand",
+        "trail",
+        "simulation",
+        "find",
+        "address",
+        "theme",
+        "phone"
+      ],
+      "properties": {
+        "brand": {
+          "$ref": "#/$defs/text"
+        },
+        "trail": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "description": "The trail to this view: SideFX, API catalogue maintenance, Lifecycle, then what is open."
+        },
+        "simulation": {
+          "$ref": "#/$defs/text"
+        },
+        "find": {
+          "$ref": "#/$defs/text"
+        },
+        "address": {
+          "$ref": "#/$defs/text"
+        },
+        "theme": {
+          "$ref": "#/$defs/text"
+        },
+        "phone": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "viewbar": {
+      "type": "array",
+      "minItems": 2,
+      "description": "API catalogue maintenance's view bar as that design draws it, with Lifecycle added beside Consumers: every view it has keeps its place.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 40
+          },
+          "word": {
+            "$ref": "#/$defs/text"
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 40
+          },
+          "here": {
+            "type": "boolean",
+            "description": "This design's view."
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "circuit",
+        "states",
+        "foundations",
+        "uses",
+        "components"
+      ],
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/heading"
+        }
+      }
+    },
+    "lens": {
+      "$ref": "#/$defs/words",
+      "description": "Each lens tile's label, by field (kinds.json names the fields)."
+    },
+    "verbs": {
+      "$ref": "#/$defs/words",
+      "description": "Each action's word, by its id (kinds.json names the actions)."
+    },
+    "popup": {
+      "$ref": "#/$defs/words",
+      "description": "Each popup fact's label, by field."
+    },
+    "dialogs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "trial",
+        "receipt",
+        "find",
+        "keys",
+        "address",
+        "evidence"
+      ],
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "toasts": {
+      "$ref": "#/$defs/words"
+    },
+    "empty": {
+      "$ref": "#/$defs/words",
+      "description": "What a view says when it has nothing to show yet: true, and never a refusal."
+    },
+    "panels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handle",
+        "collapsed"
+      ],
+      "properties": {
+        "handle": {
+          "$ref": "#/$defs/text"
+        },
+        "collapsed": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "description": "The splitter handle's title ({panel} is the panel's id) and the word for a hidden panel."
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aria",
+        "restart",
+        "prev",
+        "play",
+        "pause",
+        "next",
+        "speed",
+        "captions",
+        "guided",
+        "close",
+        "step",
+        "yourTurn",
+        "ended",
+        "scenes"
+      ],
+      "description": "The scene player's words, the ones circuit maintenance's player draws (js/player.js), in the same keys as API catalogue maintenance's player. {n} and {of} are filled from the scene.",
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "words": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      }
+    },
+    "heading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "glyph",
+        "sub"
+      ],
+      "properties": {
+        "word": {
+          "$ref": "#/$defs/text"
+        },
+        "glyph": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 40
+        },
+        "sub": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

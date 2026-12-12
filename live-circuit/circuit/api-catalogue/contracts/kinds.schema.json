@@ -674,7 +674,7 @@
               "$ref": "#/$defs/tone"
             },
             "kind": {
-              "const": "references"
+              "const": "vault"
             },
             "about": {
               "type": "string",
@@ -1785,6 +1785,29 @@
           "items": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "app": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "uses"
+          ],
+          "description": "The app's own profiles, where the app keeps them (Gherkin, as its editor draws a feature file).",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^src/policy/[a-z0-9-]+\\.json$"
+            },
+            "uses": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       }

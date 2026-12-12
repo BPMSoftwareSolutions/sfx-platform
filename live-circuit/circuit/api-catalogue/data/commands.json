@@ -217,6 +217,61 @@
    "why": "Nothing was stored, and the value was not kept."
   },
   {
+   "id": "read-credential-non-disclosure",
+   "kind": "run",
+   "status": "exists",
+   "owner": "estate",
+   "request": "read-credential-non-disclosure-request.v1",
+   "answer": "read-credential-non-disclosure-result.v1",
+   "does": "Answers whether a reference is stored, its version and when, never its value.",
+   "today": [],
+   "why": "The vault answers no value: asked for one, it refuses, and says why."
+  },
+  {
+   "id": "grant-credential",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "request": "grant-credential-request.v1",
+   "answer": "grant-credential-result.v1",
+   "does": "Grants a stored secret, by its reference, to the providers and capabilities that may put it in place; never touches its value.",
+   "today": [],
+   "why": "Nothing was granted."
+  },
+  {
+   "id": "rotate-credential",
+   "kind": "run",
+   "status": "need",
+   "owner": "host",
+   "request": "rotate-credential-request.v1",
+   "answer": "rotate-credential-result.v1",
+   "does": "Stores a new value under the same reference, carrying the ETag it read; a stale write is refused with 412.",
+   "today": [],
+   "why": "Nothing was rotated, and the value was not kept."
+  },
+  {
+   "id": "revoke-credential",
+   "kind": "run",
+   "status": "need",
+   "owner": "host",
+   "request": "revoke-credential-request.v1",
+   "answer": "revoke-credential-result.v1",
+   "does": "Revokes a reference, so it opens for nothing, and answers what relied on it.",
+   "today": [],
+   "why": "Nothing was revoked."
+  },
+  {
+   "id": "read-credential-uses",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/credentials/{reference}/uses",
+   "answer": "credential-uses.v1",
+   "does": "Answers who used a reference and when: each run, step and outcome, never a value.",
+   "today": [],
+   "why": "Who used a secret is drawn once it answers."
+  },
+  {
    "id": "roll-out-api-revision",
    "kind": "run",
    "status": "need",

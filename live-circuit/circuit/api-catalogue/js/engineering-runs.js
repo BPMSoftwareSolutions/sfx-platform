@@ -6,7 +6,6 @@
  *
  *   requestOf(S, D, c, step)          { command, request } for a staged or drafted change at a step: preflight, commit, plan or apply
  *   loadRequestOf(S, D)               { command, request } of Google Cloud's load test: the cost of a request chosen and every declared load
- *   storeRequestOf(ref, value)        { command, request } that stores a credential's value; the value goes nowhere else
  *   admissionOf(D, q)                 the admission POST /workspace/runs takes for it
  *   ranOf(q, r, at, ms)               what a run said: { ok, run, at, ms, answer } or { ok: false, code, absent }
  *   publishedOf(S, D, id)             whether a published read names a command as served (the active generation's commands, or the estate's)
@@ -27,6 +26,12 @@ const DONE = Object.freeze({
   'plan-infrastructure-change': ['PLANNED'],
   'apply-infrastructure-change': ['APPLIED'],
   'store-engineering-credential': ['STORED'],
+  // The vault's answers (contracts/engineering.schema.json): a stale write is the vault's own refusal, drawn as it answered.
+  'grant-credential': ['GRANTED'],
+  'rotate-credential': ['ROTATED'],
+  'revoke-credential': ['REVOKED'],
+  // Asked for a value, the vault answers whether the reference is stored and never discloses it: that answer is the read done.
+  'read-credential-non-disclosure': ['STORED', 'NOT_STORED', 'CREDENTIAL_VALUE_NOT_DISCLOSED'],
   'roll-out-api-revision': ['SERVED'],
   'plan-gke-workload': ['PLANNED'],
   'apply-gke-workload-plan': ['APPLIED'],
@@ -65,9 +70,6 @@ export function requestOf(S, D, c, step) {
 
 /** Google Cloud's load test and its request: the cost of a request it plays at and every load the strategy declares, in order. @param {any} S @param {any} D */
 export const loadRequestOf = (S, D) => ({ command: D.kinds.areas.verbs.load.capability, request: { cost: S.form?.cost ?? S.G.cost, loads: D.scale.load.loads.map((/** @type {any} */ l) => l.id) } });
-
-/** The command that stores a credential's value, and its request: the reference and the value, nothing else. @param {string} reference @param {string} value */
-export const storeRequestOf = (reference, value) => ({ command: 'store-engineering-credential', request: { reference, value } });
 
 /** The admission POST /workspace/runs takes for a command: the request whole, at the input's root. @param {any} D @param {{ command: string, request: any }} q */
 export const admissionOf = (D, q) => hostAdmissionOf(q.command, D.commands.namespace, q.request);

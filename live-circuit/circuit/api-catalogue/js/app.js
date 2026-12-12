@@ -27,6 +27,11 @@ import { engineeringOf } from './engineering.js';
 import { sqlOf, sqlStep, tabOf } from '../../sql/sql.js';
 import { drawSql } from '../../sql/sql-draw.js';
 import { consumerLensOf, consumerOf, consumerPopupOf, consumerStep, drawConsumer, makeOf } from './consumer.js';
+import { specOf, specPopOf } from './declare-draw.js';
+import { drawVault, isVault, vaultLensOf, vaultStep } from './vault.js';
+import { repairsPanelOf, repairStep } from './dock.js';
+import { lcInitial, lcStep, viewOf as lcViewOf } from './lifecycle.js';
+import { drawLifecycle, lcCrumbOf, lcPopupOf } from './lifecycle-draw.js';
 
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
 export function initial(D, start = {}) {
@@ -36,6 +41,9 @@ export function initial(D, start = {}) {
   if (start.area) { S.view = 'area'; S.area = start.area; }
   if (start.consumer) { S.view = 'consumer'; S.consumer = start.consumer; }
   if (start.sel) S.sel = start.sel;
+  // The Lifecycle (js/lifecycle.js): a use case open on its own subject, no run read until one is.
+  if (D.lifecycle) S.L = lcInitial(D, start.lifecycle);
+  if (start.view === 'lifecycle' && S.L) S.view = 'lifecycle';
   if (start.sql) return sqlStep(S, { sql: start.sql }, D);
   return S;
 }
@@ -57,6 +65,10 @@ export function step(S, c, D) {
   // The page's clock moving a running query on, the caret moving, and a live run's ID keep what the screen says.
   if (c.tick != null || c.finish || c.caret || c.running) return sqlStep(S, c, D) ?? S;
   const T = { ...S, toast: null, fx: null, n: S.n + 1 };
+  // The repair agent's dock, on every view (js/dock.js); a finding's own repair (Google Cloud's) names it by its id.
+  if (c.repair && typeof c.repair === 'object') return repairStep(S, T, D, c.repair);
+  const lc = lcStep(S, T, c, D);
+  if (lc) return lc;
   const Tw = D.surface.toasts, refresh = D.catalogue.host?.store?.refreshSeconds ?? '—';
   const q = sqlStep(T, c, D);
   if (q) return q;
@@ -66,6 +78,8 @@ export function step(S, c, D) {
   if (es) return es;
   const g = gcpStep(T, c, D);
   if (g) return g;
+  const v = vaultStep(T, c, D);
+  if (v) return v;
   const e = engStep(T, c, D);
   if (e) return e;
   if (c.go === 'catalogue') return { ...T, view: 'catalogue', sel: S.view === 'circuit' && commandOf(S.E, S.cap) ? `command:${S.cap}` : S.view === 'catalogue' ? S.sel : null, editor: null, panel: null, form: {} };
@@ -144,12 +158,15 @@ export function circuitOf(S, D) {
   return { lay, svg, lights };
 }
 
-/** The popup a part opens on hover or focus. @param {any} S @param {any} D @param {string} t */
-export function popupOf(S, D, t) {
+/** The popup a part opens on hover or focus, with the tool a capability it names is offered as, from its spec. @param {any} S @param {any} D @param {string} t */
+export const popupOf = (S, D, t) => popOf(S, D, t) + specPopOf(specOf(S, D, t.split(':').at(-1) ?? null));
+/** @param {any} S @param {any} D @param {string} t */
+function popOf(S, D, t) {
   if (S.view === 'area' && areaOf(D, S.area).kind === 'gcp') return gcpPopupOf(S, D, t);
   if (S.view === 'area' && areaOf(D, S.area).kind === 'estimate') return estimatePopupOf(S, D, t);
   if (S.view === 'area' || S.view === 'sql') return areaPopupOf(S, D, t);
   if (S.view === 'consumer') return consumerPopupOf(S, D, t);
+  if (S.view === 'lifecycle') return lcPopupOf(S, D, lcViewOf(D, S), t);
   if (S.view === 'circuit') return enginePopupOf({ view: 'circuit', E: { ...S.E, roles: [] }, cap: S.cap, last: S.run?.cap === S.cap ? { [S.cap]: S.run.result } : {}, history: { estate: null } }, D.engine, t);
   return catalogPopupOf(S, D, t);
 }
@@ -188,21 +205,26 @@ export function view(S, D, strip = '') {
     const word = kind === 'case' ? C.cases.find((/** @type {any} */ x) => x.id === key)?.title : kind === 'need' ? C.needs.find((/** @type {any} */ n) => n.id === key)?.word : S.editor?.make ? makeOf(C, S.editor.make)?.id : null;
     if (word) crumbs.push(`<span class="crumb here">${esc(word)}</span>`);
   }
+  // The Lifecycle's trail: the view, then what is open on it.
+  const lv = S.view === 'lifecycle' ? lcViewOf(D, S) : null, lw = D.lifecycle?.surface.viewbar.find((/** @type {any} */ x) => x.here);
+  if (lv) crumbs.push(btn('crumb:lifecycle', { lc: 'home' }, `${icon(lw.glyph)}<span>${esc(V.lifecycle)}</span>`, 'crumb'), `<span class="crumb here">${esc(lcCrumbOf(lv))}</span>`);
   const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
-  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb', !!S.publishing)}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.found.length + S.decl.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.found.length + S.decl.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !publishableOf(S, D) || refusing || !!S.publishing || (D.liveCatalogue && (S.editor || !D.active || (S.basis && S.basis !== D.active.catalogDigest))))}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle')}<span>${esc(T.agent)}</span>`, `tb${S.R?.open ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb', !!S.publishing)}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.found.length + S.decl.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.found.length + S.decl.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !publishableOf(S, D) || refusing || !!S.publishing || (D.liveCatalogue && (S.editor || !D.active || (S.basis && S.basis !== D.active.catalogDigest))))}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
   // Engineering opens the area open (or the first that is neither SQL nor Google Cloud's); Google Cloud is a tab of its own.
-  const gcp = S.view === 'area' && isGcp(D, S.area), plain = (/** @type {string} */ a) => D.kinds.areas[a].kind !== 'sql' && !isGcp(D, a);
+  const gcp = S.view === 'area' && isGcp(D, S.area), vault = S.view === 'area' && isVault(D, S.area), plain = (/** @type {string} */ a) => D.kinds.areas[a].kind !== 'sql' && !isGcp(D, a) && !isVault(D, a);
+  const safe = D.kinds.areas.order.find((/** @type {string} */ a) => isVault(D, a));
   const cloud = D.kinds.areas.order.find((/** @type {string} */ a) => D.kinds.areas[a].kind === 'gcp');
-  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap, S.view === 'circuit'], ['consumer', { consumer: S.consumer }, consumerOf(S, D)?.glyph ?? 'chat', !S.consumer, S.view === 'consumer'], ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, 'database', false, S.view === 'sql']];
-  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off, here]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${here ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[gcp ? 'gcp' : S.view])}</p><div class="cam"${S.view === 'sql' ? ' hidden' : ''}>${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap, S.view === 'circuit'], ['consumer', { consumer: S.consumer }, consumerOf(S, D)?.glyph ?? 'chat', !S.consumer, S.view === 'consumer'], ...(lw ? [['lifecycle', { go: 'lifecycle' }, lw.glyph, false, S.view === 'lifecycle']] : []), ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp && !vault], ['vault', { area: safe }, D.kinds.areas[safe].glyph, false, vault], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, 'database', false, S.view === 'sql']];
+  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off, here]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${here ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[gcp ? 'gcp' : vault ? 'vault' : S.view])}</p><div class="cam"${S.view === 'sql' || S.view === 'lifecycle' ? ' hidden' : ''}>${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
   if (S.view === 'sql') return `${S.Q.ui.full ? '' : `${top}${viewbar}`}<main class="stage v-sql${S.Q.ui.full ? ' is-full' : ''}"><div class="canvas" data-canvas="sql">${drawSql(S, D)}</div></main>${S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : ''}`;
   const cloudy = S.view === 'area' && areaOf(D, S.area).kind === 'gcp', costed = S.view === 'area' && areaOf(D, S.area).kind === 'estimate';
-  const canvas = S.view === 'consumer' ? drawConsumer(S, D) : S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
+  const lcs = lv ? drawLifecycle(S, D, lv) : null;
+  const canvas = lcs ? lcs.canvas : S.view === 'consumer' ? drawConsumer(S, D) : S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : S.view === 'area' && isVault(D, S.area) ? drawVault(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
   const said = strip ? `<section class="lens panel sej-strip" aria-label="${esc(D.surface.strip.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(D.surface.strip.title)}</h2></div></header>${strip}</section>` : '';
-  const below = said + (S.view === 'consumer' ? consumerLensOf(S, D) : S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D));
+  const below = said + (S.panel === 'repairs' ? repairsPanelOf(S, D) : lcs && !S.panel ? lcs.below : S.view === 'consumer' ? consumerLensOf(S, D) : S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : isVault(D, S.area) ? vaultLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D));
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
-  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div></main>${toast}`;
+  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'consumer' ? `consumer:${S.consumer}` : S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : S.view === 'lifecycle' ? 'lifecycle' : 'catalogue')}">${canvas}</div><div class="below">${below}</div>${lcs?.over ?? ''}</main>${toast}`;
 }
 
 export { activeOf };

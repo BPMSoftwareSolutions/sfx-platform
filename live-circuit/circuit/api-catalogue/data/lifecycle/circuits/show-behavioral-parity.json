@@ -1,0 +1,95 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:ad3c574c2ca63fb85da621f709b3224963654f7c11a7a45b5dfc4daa1412144a",
+  "authority": {
+   "id": "show-behavioral-parity.v1",
+   "version": 0,
+   "digest": "sha256:b739e123f08621e98cc9000b315f2cef3e6b0ed3b518ffc93901f6897e438605"
+  }
+ },
+ "id": "show-behavioral-parity",
+ "name": "show-behavioral-parity",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Runs the codebase’s own tests on the code as it was and as replaced, and answers SAME only when every test ends alike.",
+  "outcome": "SAME / DIFFERS / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "show-behavioral-parity",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "show-behavioral-parity-request.v1",
+  "fields": [
+   {
+    "name": "repository",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "base",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "tests",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "show-behavioral-parity-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "run-both",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"capability-foundation#show-behavioral-parity\",\"accept\":\"Runs the codebase’s own tests on the code as it was and as replaced, and answers SAME only when every test ends alike.\"}",
+   "digest": "sha256:8734db77bf4cee967b63c7fd1755629096684c800c808e68177b2950bcc0a632"
+  }
+ ],
+ "then": {
+  "contract": "show-behavioral-parity-result.v1",
+  "variants": [
+   {
+    "id": "SAME",
+    "classification": "success"
+   },
+   {
+    "id": "DIFFERS",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

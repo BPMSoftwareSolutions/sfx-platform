@@ -1,0 +1,99 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "run-host-catalog-fixture",
+ "name": "Run host catalog fixture",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
+  "read": "2026-12-10T03:58:36.000Z",
+  "model": 0,
+  "definition": "sha256:06c91ff0d5218e45b67a1845648c5e8d956cba3fab2be01572535746fab959d2",
+  "authority": {
+   "id": "run-host-catalog-fixture.v1",
+   "version": 0,
+   "digest": "sha256:6b89dc30a6e3dd74afbe162b5e438d397833ebe27226cc283c40364bcb026b98"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Invoke one fixture under its supplied delivery revision.",
+  "outcome": null,
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "run-host-catalog-fixture",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "run-host-catalog-fixture-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "run-host-catalog-fixture-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "run-host-catalog-fixture-invoke",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "run-host-catalog-fixture-answer",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "invoke",
+   "kind": "invocation",
+   "slot": "run-host-catalog-fixture-invoke",
+   "provider": "generic-capability-invocation",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "answer",
+   "kind": "transformation",
+   "slot": "run-host-catalog-fixture-answer",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"path\",\"path\":\"result\"}}",
+   "digest": "sha256:630e2064552ad1c268a403793a1dff66adb966640c0b759641a98c8c127a4227"
+  }
+ ],
+ "then": {
+  "contract": "host-catalog-fixture-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

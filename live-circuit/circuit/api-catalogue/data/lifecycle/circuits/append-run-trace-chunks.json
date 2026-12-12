@@ -1,0 +1,191 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "append-run-trace-chunks",
+ "name": "Append run trace chunks",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:27.274Z",
+  "model": 34,
+  "definition": "sha256:47049bc852c0d7aba9a37622949630945d50cde2bbf778dd0b089a090799f061",
+  "authority": {
+   "id": "append-run-trace-chunks.v1",
+   "version": 124713,
+   "digest": "sha256:e6a8ef8bb8dbb29d379fe043cee92397dadbec491b74e6eee20d6d5e0dc3e8b3"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Append a batch of trace chunks of one run to the run evidence store of the sfx-identity database (evidence.append_trace_chunk for each, in one transaction) through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-service) and the evidence store runs its append-trace-chunks statement (sfx-identity-evidence); this replaces the identity host route POST /evidence/v1/runs/{runId}/chunks (EV-013)",
+  "outcome": "append-run-trace-chunks-result.v1 STORED with the chunk count and the last cursor; a store failure is FAILED with the reader result",
+  "promise": "Append a batch of trace chunks of one run to the run evidence store of the sfx-identity database (evidence.append_trace_chunk for each, in one transaction) through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-service) and the evidence store runs its append-trace-chunks statement (sfx-identity-evidence); this replaces the identity host route POST /evidence/v1/runs/{runId}/chunks (EV-013)",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "append-run-trace-chunks",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "evidence",
+  "disposition": null
+ },
+ "experience": {
+  "id": "append-run-trace-chunks.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "append-run-trace-chunks-request.v1",
+  "fields": [
+   {
+    "name": "runId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "writerId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "chunks",
+    "type": "array",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "append-run-trace-chunks-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-identity-database-credential",
+   "name": "Identity database credential (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-identity-database-credential",
+    "sha256": "23eb77adf7f0f4ba116aba955026a358fbad74e4aca6c5a351a4c0bfa752f0c0"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-identity-evidence-append-trace-chunks",
+   "name": "Identity evidence append-trace-chunks (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-identity-evidence-append-trace-chunks",
+    "sha256": "9adb5538b66357a19effe83ecf860fb02181438459d6a05a318971f4e000a010"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "append-run-trace-chunks-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "append-run-trace-chunks-credential",
+   "platform": "sfx-identity-credential-port.v1"
+  },
+  {
+   "id": "append-run-trace-chunks-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "append-run-trace-chunks-store",
+   "platform": "sfx-identity-evidence-append-trace-chunks-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "vault",
+   "kind": "other",
+   "slot": "append-run-trace-chunks-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:bd5eba7b954e5c362c74816d20c2643b322df7f5023b12c1ca5d766f7f5cadc5"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "append-run-trace-chunks-credential",
+   "provider": "sfx-identity-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-identity-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-identity-database\"\n  }\n}",
+   "digest": "sha256:271602eef48472fa9c99e85d094767f52055c24cc2f369785b8fa1fde36c8ac2"
+  },
+  {
+   "name": "open",
+   "kind": "other",
+   "slot": "append-run-trace-chunks-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:3bdf66a5fd10a208ef0e2a49936d1e57285b1bddc86ac8f639b2456eef5e0a49"
+  },
+  {
+   "name": "store",
+   "kind": "other",
+   "slot": "append-run-trace-chunks-store",
+   "provider": "sfx-identity-evidence-append-trace-chunks",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-identity-evidence-append-trace-chunks\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-identity-evidence\"\n  }\n}",
+   "digest": "sha256:0f242ac2f6b2cbbcd39cbee128be1c1eda36c5457f3c038f15ba3ae0720dcf96"
+  }
+ ],
+ "then": {
+  "contract": "append-run-trace-chunks-result.v1",
+  "variants": [
+   {
+    "id": "STORED",
+    "classification": "success"
+   },
+   {
+    "id": "FAILED",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

@@ -64,7 +64,10 @@ through the declarations that provide it and their results. Never require a sepa
   The API catalogue (`/circuit/api-catalogue`) is drawn by Maintenance's engine. Both read only
   published reads and draw what none carries as its absence. Only the person's word admits runs:
   - in Maintenance, Run it and Run checks;
-  - in the API catalogue, Publish, Activate, Roll back, Read again and Author it.
+  - in the API catalogue, Publish, Activate, Roll back, Read again, Author it, the Lifecycle's Run it,
+    and Security's Seal, Rotate, Grant, Revoke and Run it.
+
+  A secret's value is the person's: only its reference is held by anything a model or an agent reads.
 
   Their contracts, data and code are their own source, in `live-circuit/circuit/workbench/` and
   `live-circuit/circuit/api-catalogue/`. Read the

@@ -1,0 +1,217 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "verify-publication-delivery",
+ "name": "Verify publication delivery",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:44.875Z",
+  "model": 34,
+  "definition": "sha256:146ae0f01c168bc14dfbc41daa222e689ae74cd0e68a08de6c53d90f91542751",
+  "authority": {
+   "id": "verify-publication-delivery.v1",
+   "version": 124973,
+   "digest": "sha256:346a7d8b721ddcf6562c140f93548a35f570468c22a9ccb5e5bc3a53dde5e26d"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Verify one delivery of one publication revision against expected bytes, media type, consumer download and a published trusted rendering-policy projection, and retain a delivery receipt",
+  "outcome": "verify-publication-delivery.v1 with disposition VERIFIED or REJECTED, a reason code, the retained publication-delivery-receipt.v1 and its receiptDigest",
+  "promise": "Verify one delivery of one publication revision against expected bytes, media type, consumer download and a published trusted rendering-policy projection, and retain a delivery receipt",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "verify-publication-delivery",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "publication",
+  "disposition": null
+ },
+ "experience": {
+  "id": "verify-publication-delivery.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "publication-delivery-verification-request.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "requestId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "publicationId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "revision",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "expected",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "served",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "assets",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "policy",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "consumer",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "verify-publication-delivery-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-credential",
+    "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference",
+   "name": "Vault entry open by reference (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference",
+    "sha256": "070ddbf042a718d7a120a3e65f2b336a7252d37cc6e8ba20ce82892510f967b5"
+   }
+  },
+  {
+   "id": "sfx-estate-database-run-statement",
+   "name": "Estate database statement of the port binding (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-run-statement",
+    "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "verify-publication-delivery-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "verify-publication-delivery-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "verify-publication-delivery-open",
+   "platform": "sfx-vault-reference-open-port.v1"
+  },
+  {
+   "id": "verify-publication-delivery-port",
+   "platform": "sfx-estate-run-statement-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "vault",
+   "kind": "other",
+   "slot": "verify-publication-delivery-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:fdd59ecb0f6ef400e6102f47a54e75a8d3c389352971a02b293909f2e10fbca8"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "verify-publication-delivery-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:296fdc03e0e6b69262fb840841742039ddbf585aac22384dc8d7fdf84079c9c4"
+  },
+  {
+   "name": "open",
+   "kind": "other",
+   "slot": "verify-publication-delivery-open",
+   "provider": "sfx-vault-secret-service-reference",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:639c776b2be9d35dd95b1a5d485306cd89757c813bbf6310ef07fa4b168423ed"
+  },
+  {
+   "name": "compute",
+   "kind": "statement",
+   "slot": "verify-publication-delivery-port",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SET ARITHABORT ON;\nDECLARE @estate_model_pk bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1);\nEXEC analysis.verify_publication_delivery @input=@input,@estate_model_pk=@estate_model_pk;",
+   "digest": "sha256:00a5d7bc35e445056bf79cd05e8eaa5ef07a073e01e1d3fe401ff6153b5be10f"
+  }
+ ],
+ "then": {
+  "contract": "verify-publication-delivery.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

@@ -1,0 +1,1015 @@
+{
+ "$schema": "contracts/lifecycle-uses.schema.json",
+ "about": "Every use case the commission names, each played on the Lifecycle view as its own scene: the request kept whole, what the lifecycle runs for, the runs that carry it, the decision where its outcome changes, and what closes it. Lease comes first, as the commission's own example; the rest follow the lifecycle. The last seven are the hard parts: the first authors a capability from scratch in SEJ, and each of the rest declares, through the catalogue, what a published command needs to run, one generation after another from 50.",
+ "groups": [
+  {
+   "id": "recover",
+   "word": "Recover",
+   "glyph": "recovery"
+  },
+  {
+   "id": "build",
+   "word": "Build",
+   "glyph": "wand"
+  },
+  {
+   "id": "reuse",
+   "word": "Reuse",
+   "glyph": "binding"
+  },
+  {
+   "id": "protect",
+   "word": "Protect",
+   "glyph": "shield"
+  },
+  {
+   "id": "evolve",
+   "word": "Evolve",
+   "glyph": "revision"
+  },
+  {
+   "id": "deliver",
+   "word": "Deliver",
+   "glyph": "envelope"
+  },
+  {
+   "id": "declare",
+   "word": "Declare",
+   "glyph": "braces"
+  }
+ ],
+ "uses": [
+  {
+   "id": "lease",
+   "word": "Finish an unanswered question",
+   "glyph": "question",
+   "group": "recover",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "What's the difference between an application lease and a database lock?",
+    "audience": "The engineer who asked",
+    "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 49,
+    "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures"
+   },
+   "plays": {
+    "scene": "lease",
+    "opens": [
+     "coding-agent/question#answered",
+     "coding-agent/question#source"
+    ]
+   },
+   "runs": [
+    "lease-held",
+    "lease-resumed"
+   ],
+   "decision": {
+    "stage": "fulfill",
+    "question": "Every fixture holds and the question is still unanswered. What carries it on?",
+    "right": "Resume the stopped turn from its saved checkpoint",
+    "wrong": "Publish generation 50 and run every fixture again",
+    "reason": "All 66 fixtures already hold on generation 49. Another generation proves activation again and leaves the question where it was."
+   },
+   "closes": "The engineer reads a cited answer in the conversation where they asked.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "verified",
+    "unproved": "fulfilled",
+    "why": "Activation fixtures prove the catalogue. Only the answer reaching the engineer, cited, fulfills the request."
+   }
+  },
+  {
+   "id": "pickup",
+   "word": "Build a pickup promise",
+   "glyph": "cube",
+   "group": "build",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Build a pickup availability check on the store inventory reader that allows an exact fit.",
+    "audience": "The engineer who asked, and the customer who sees the answer",
+    "criterion": "The check runs at its own revision, and a customer asking for the last unit sees it available"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "assess-pickup-availability",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/pickup.json"
+   },
+   "plays": {
+    "scene": "pickup",
+    "opens": [
+     "coding-agent/pickup#failed",
+     "coding-agent/pickup#edited",
+     "coding-agent/pickup#finished",
+     "coding-agent/pickup#ran"
+    ]
+   },
+   "runs": [
+    "pickup-held",
+    "pickup-mended"
+   ],
+   "decision": {
+    "stage": "validate",
+    "question": "One of five examples fails: one unit left, one requested, and the comparison rejects equality. What makes it right?",
+    "right": "Correct the outcome selection so an exact fit is available",
+    "wrong": "Drop the exact-fit example so the other four pass",
+    "reason": "The exact fit is what the engineer asked for. Dropping its example would pass the check and break the promise it was written for."
+   },
+   "closes": "The engineer runs the check at revision 2, and a customer asking for the last unit sees it available.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "declared",
+    "unproved": "complete",
+    "why": "Revision 1 is stored and declared, but one of its five examples fails, so it is not complete."
+   }
+  },
+  {
+   "id": "second-caller",
+   "word": "Reuse a capability in a second product",
+   "glyph": "link",
+   "group": "reuse",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Use the pickup availability check from checkout, as the store pickup page already does.",
+    "audience": "The checkout team’s engineer",
+    "criterion": "Checkout resolves the same revision and digest under its own grant, with no second declaration"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "assess-pickup-availability",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/pickup.json"
+   },
+   "plays": {
+    "scene": "second-caller",
+    "opens": [
+     "coding-agent/pickup#ran"
+    ]
+   },
+   "runs": [
+    "second-caller-held",
+    "second-caller-granted"
+   ],
+   "decision": {
+    "stage": "resolve",
+    "question": "Checkout cannot resolve the check: the grant names the pickup page, not checkout. What carries it on?",
+    "right": "Grant checkout its own scoped read of the same revision",
+    "wrong": "Declare a copy of the check for checkout",
+    "reason": "A copy is a second declaration with its own digest to keep in step. Checkout needs leave to call the one that exists."
+   },
+   "closes": "Checkout calls the same check by its digest and gets the answer the pickup page gets.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "active",
+    "unproved": "available",
+    "why": "Revision 2 is active for the pickup page. Checkout cannot resolve it until a grant names checkout."
+   }
+  },
+  {
+   "id": "source",
+   "word": "Derive capabilities from source",
+   "glyph": "derive",
+   "group": "reuse",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Make reusable capabilities of the live circuit’s own code, and replace the code with them.",
+    "audience": "The engineer who owns the live circuit",
+    "criterion": "The code’s own tests pass on the replaced code, and the change is written into the repository the code came from, where the engineer sees it"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "run-executed",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/reuse.json"
+   },
+   "plays": {
+    "scene": "source",
+    "opens": [
+     "coding-agent/reuse#differs",
+     "coding-agent/reuse#mended",
+     "coding-agent/reuse#ran",
+     "coding-agent/reuse#proposed"
+    ]
+   },
+   "runs": [
+    "source-held",
+    "source-mended"
+   ],
+   "decision": {
+    "stage": "validate",
+    "question": "One of 62 examples differs: the circuit stops where the code finds no list. What is mended?",
+    "right": "Mend run-executed to look in the list only when there is one",
+    "wrong": "Keep that function as code and declare the other eleven",
+    "reason": "The function only reads what it is handed, so it belongs as a capability. The difference is one rule the model misread, and mending it keeps all twelve."
+   },
+   "closes": "The code’s own six tests pass on the replaced code, and the engineer sees the change written into the repository.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ]
+  },
+  {
+   "id": "grant",
+   "word": "Narrow an effect to one warehouse",
+   "glyph": "key",
+   "group": "protect",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Run tonight’s reorder for the Chicago warehouse.",
+    "audience": "The warehouse service’s engineer",
+    "criterion": "One scoped hold on Chicago for tonight’s run, and the wider grant refused with its reason"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "reorder-nightly",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/repository.json"
+   },
+   "plays": {
+    "scene": "grant",
+    "opens": [
+     "coding-agent/repository#scheduled"
+    ]
+   },
+   "runs": [
+    "grant-held",
+    "grant-scoped"
+   ],
+   "decision": {
+    "stage": "authorize",
+    "question": "The proposed grant lets the reorder change stock in every warehouse. Which grant does tonight’s run need?",
+    "right": "Grant one hold on the Chicago warehouse, expiring after tonight’s run",
+    "wrong": "Approve the proposed grant for every warehouse",
+    "reason": "The request names Chicago and tonight. A grant for every warehouse lets one run change stock nobody asked it to touch."
+   },
+   "closes": "Tonight’s reorder holds stock in Chicago only, and the wider grant stays refused with its reason.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "active",
+    "unproved": "available",
+    "why": "Revision 2 is active, but no grant lets tonight’s run use it until one names the warehouse and the night."
+   }
+  },
+  {
+   "id": "conflict",
+   "word": "Rebase a competing publication",
+   "glyph": "converge",
+   "group": "protect",
+   "consumer": "api-catalogue-maintenance",
+   "request": {
+    "promise": "Retire read-api-retained-content-asset from the API catalogue.",
+    "audience": "Callers of the API catalogue",
+    "criterion": "The next active generation omits the retired command and keeps every change published since its parent"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "api-catalogue",
+    "revision": 22,
+    "source": "designs/api-catalogue-maintenance/data/catalogue.json"
+   },
+   "plays": {
+    "scene": "conflict",
+    "opens": [
+     "api-catalogue-maintenance/retire#retire",
+     "api-catalogue-maintenance/catalogue#activated",
+     "api-catalogue-maintenance/retire#activated"
+    ]
+   },
+   "runs": [
+    "conflict-held",
+    "conflict-rebased"
+   ],
+   "decision": {
+    "stage": "activate",
+    "question": "The retirement was published on generation 20, and 21 is active now. What carries it on?",
+    "right": "Rebase the retirement on 21 and qualify the result again",
+    "wrong": "Activate it anyway and put 20’s commands back",
+    "reason": "Activating it would drop the fixture and the command 21 added. Rebased on 21, one generation carries both changes."
+   },
+   "closes": "Generation 22 is active with 21’s fixture and command and without the retired one, and a call to it is refused.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "published",
+    "unproved": "active",
+    "why": "The retirement is stored and published, but it was built on 20 while 21 is active, so it cannot be selected."
+   }
+  },
+  {
+   "id": "lost",
+   "word": "Recover a write with a lost reply",
+   "glyph": "reconcile",
+   "group": "recover",
+   "consumer": "run-analysis",
+   "request": {
+    "promise": "Read the third statements again, now the lease is free.",
+    "audience": "The analyst who forked the read",
+    "criterion": "One run reads the statements, found again by its key, and nothing executes twice"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "read-yahoo-financial-statements",
+    "revision": 124444,
+    "source": "designs/capability-maintenance/data/estate/read-yahoo-financial-statements.json"
+   },
+   "plays": {
+    "scene": "lost",
+    "opens": [
+     "run-analysis/recover#submit",
+     "run-analysis/recover#recover",
+     "run-analysis/recover#again",
+     "run-analysis/recover#resume"
+    ]
+   },
+   "runs": [
+    "lost-held",
+    "lost-recovered"
+   ],
+   "decision": {
+    "stage": "execute",
+    "question": "The submission’s response was lost on the way back. Was it admitted?",
+    "right": "Read the submission by its key before sending anything again",
+    "wrong": "Submit a new request with a new key",
+    "reason": "A new key admits a second run of the same read. Reading the effect by its key shows the first run is already running."
+   },
+   "closes": "The analyst reads the statements from the one run the first submission admitted.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "available",
+    "unproved": "fulfilled",
+    "why": "The analyst can resolve the read, but until the first submission is found nobody knows whether it ran."
+   }
+  },
+  {
+   "id": "absent",
+   "word": "Retry only after proving absence",
+   "glyph": "uncertain",
+   "group": "recover",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Place Café Ritual’s order for coffee bags.",
+    "audience": "Café Ritual, through the warehouse service",
+    "criterion": "Exactly one order row and one reservation, though the first write timed out"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "place-order",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/repository.json"
+   },
+   "plays": {
+    "scene": "absent",
+    "opens": [
+     "coding-agent/repository#admitted",
+     "coding-agent/repository#ended"
+    ]
+   },
+   "runs": [
+    "absent-held",
+    "absent-retried"
+   ],
+   "decision": {
+    "stage": "execute",
+    "question": "The order write timed out with no answer. What happens before it is tried again?",
+    "right": "Read the write by its key and prove it never happened",
+    "wrong": "Retry the write straight away",
+    "reason": "If the first write landed, a blind retry places the order twice. Only a proved absence makes the retry safe."
+   },
+   "closes": "Café Ritual’s order is placed once, and the retry’s receipt names the absence it followed.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "available",
+    "unproved": "fulfilled",
+    "why": "The order can be placed, but the first write’s fate is unknown until its key is read."
+   }
+  },
+  {
+   "id": "repository",
+   "word": "Repair a dependency across languages",
+   "glyph": "difference",
+   "group": "evolve",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Turn the warehouse service’s repository into capability circuits that price orders exactly as the service does.",
+    "audience": "The warehouse service’s engineer",
+    "criterion": "All 25 examples agree between the service and the circuits, and both callers use the mended pricing"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "price-order-line",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/repository.json"
+   },
+   "plays": {
+    "scene": "repository",
+    "opens": [
+     "coding-agent/repository#differs",
+     "coding-agent/repository#test",
+     "coding-agent/repository#mended",
+     "coding-agent/repository#same"
+    ]
+   },
+   "runs": [
+    "repository-held",
+    "repository-repinned"
+   ],
+   "decision": {
+    "stage": "verify",
+    "question": "Three of 25 examples differ by a cent: the circuit rounds a half cent up, the service to the even cent. What is mended?",
+    "right": "Mend the shared pricing once and re-pin the orders and the quotes",
+    "wrong": "Patch the rounding in the orders and the quotes separately",
+    "reason": "Both callers reach the same pricing. Mending it once keeps one revision of the rule, and re-pinning carries both callers to it."
+   },
+   "closes": "All 25 examples agree at revision 2, and the orders and the quotes resolve the mended pricing.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "active",
+    "unproved": "verified",
+    "why": "Revision 1 is active and its examples run, but three of them differ from the service, so it is not verified."
+   }
+  },
+  {
+   "id": "verifier",
+   "word": "Revise the verifier through the catalogue",
+   "glyph": "verified",
+   "group": "evolve",
+   "consumer": "circuit-maintenance",
+   "request": {
+    "promise": "Make the scenario verifier fail a run whose outcome is right but whose effect is missing.",
+    "audience": "Every capability that verifies its scenarios with it",
+    "criterion": "A negative control fails and a positive control passes, and every dependant resolves the new revision"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "verify-capability-scenario-outcomes",
+    "revision": 211,
+    "source": "designs/capability-foundation/data/candidates.json: version 210 is the installed revision"
+   },
+   "plays": {
+    "scene": "verifier",
+    "opens": []
+   },
+   "runs": [
+    "verifier-held",
+    "verifier-repinned"
+   ],
+   "decision": {
+    "stage": "evolve",
+    "question": "Revision 211 is verified, and its dependants still pin 210. What carries them on?",
+    "right": "Re-pin every dependant to 211 in one operation",
+    "wrong": "Let each dependant move when it is next changed",
+    "reason": "Until they move, the dependants verify with the rule that passed a missing effect. One re-pin moves them all and keeps 210 readable."
+   },
+   "closes": "Both controls agree on revision 211, and every dependant resolves it.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "verified",
+    "unproved": "fulfilled",
+    "why": "Revision 211 passes both controls, but the request is for every capability that verifies with it, and they still pin 210."
+   }
+  },
+  {
+   "id": "restore",
+   "word": "Restore service and retire a revision",
+   "glyph": "restoration",
+   "group": "evolve",
+   "consumer": "api-catalogue-maintenance",
+   "request": {
+    "promise": "Serve the ontology preview command with its writers on the governed lane.",
+    "audience": "Callers of the API catalogue",
+    "criterion": "Service is restored at once, the withdrawn generation stays readable, and the one published again runs its writers on the governed lane"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "api-catalogue",
+    "revision": 20,
+    "source": "designs/api-catalogue-maintenance/data/catalogue.json"
+   },
+   "plays": {
+    "scene": "restore",
+    "opens": [
+     "api-catalogue-maintenance/catalogue#withdrawn",
+     "api-catalogue-maintenance/catalogue#active",
+     "api-catalogue-maintenance/catalogue#rolled-back",
+     "api-catalogue-maintenance/catalogue#pointer"
+    ]
+   },
+   "runs": [
+    "restore-held",
+    "restore-republished"
+   ],
+   "decision": {
+    "stage": "verify",
+    "question": "Generation 20’s preview committed its writes on an ordinary worker. What restores service?",
+    "right": "Roll the pointer back to 19, then publish 20 again on the governed lane",
+    "wrong": "Correct the provider role in place while 20 stays active",
+    "reason": "An edit in place changes what an active generation serves without a new digest. Rolling back serves 19 exactly, and 20 comes back as a new candidate."
+   },
+   "closes": "The pointer is on the republished 20, the withdrawn one is still readable, and its writers run on the governed lane.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "active",
+    "unproved": "verified",
+    "why": "Generation 20 is active, but its preview writes outside the governed lane, so it is not verified."
+   }
+  },
+  {
+   "id": "delivery",
+   "word": "Prove the recipient can open the result",
+   "glyph": "envelope",
+   "group": "deliver",
+   "consumer": "run-analysis",
+   "request": {
+    "promise": "Deliver the executive financial report from run 321bffd5 to the analyst who asked for it.",
+    "audience": "The analyst who asked",
+    "criterion": "The analyst opens the original report as it was delivered, and nothing is calculated again"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "generate-executive-financial-report-v5",
+    "revision": 5273236,
+    "source": "AGENTS.md: version 5273236, the 15 capabilities of run 321bffd5"
+   },
+   "plays": {
+    "scene": "delivery",
+    "opens": []
+   },
+   "runs": [
+    "delivery-held",
+    "delivery-granted"
+   ],
+   "decision": {
+    "stage": "fulfill",
+    "question": "The report is verified and delivered, but the analyst cannot open it. What closes the request?",
+    "right": "Grant the analyst read access to the report as it was delivered",
+    "wrong": "Run the report again under the analyst’s name",
+    "reason": "Running it again makes a second report with its own figures. The request is for the one already delivered, and only access is missing."
+   },
+   "closes": "The analyst opens the original report, and a request to calculate it again is refused.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "verified",
+    "unproved": "fulfilled",
+    "why": "The report’s bytes are retained and verified. The request is not fulfilled until the analyst can open them."
+   }
+  },
+  {
+   "id": "compose",
+   "word": "Author a capability from scratch in SEJ",
+   "glyph": "braces",
+   "group": "declare",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Author a capability that says how much of a company’s operating cash goes to capital spending, its logic written in SEJ.",
+    "audience": "The engineer authoring it by hand",
+    "criterion": "The catalogue compiles the SEJ and stores it complete, and McDonald’s ends capital light at 30.34%"
+   },
+   "subject": {
+    "kind": "capability",
+    "id": "assess-capital-intensity",
+    "revision": 2,
+    "source": "designs/circuit-maintenance/data/scenes/sej.json"
+   },
+   "plays": {
+    "scene": "compose",
+    "opens": [
+     "circuit-maintenance/sej#request",
+     "circuit-maintenance/sej#share",
+     "circuit-maintenance/sej#heavy",
+     "circuit-maintenance/sej#gap",
+     "circuit-maintenance/sej#mend"
+    ]
+   },
+   "runs": [
+    "compose-held",
+    "compose-declared"
+   ],
+   "decision": {
+    "stage": "validate",
+    "question": "At exactly 40 percent neither SEJ selection answers true, so no outcome is selected. What changes?",
+    "right": "Select capital heavy at 40 percent and above, in SEJ",
+    "wrong": "Store it as it is, since no example lands on 40 percent",
+    "reason": "A declaration is complete only when every input ends in a declared outcome. Examples can’t show that, the catalogue’s check over the SEJ does, and one comparison mends it."
+   },
+   "closes": "Revision 2 is stored complete, every value selects an outcome, and McDonald’s ends capital light at 30.34%.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "declared",
+    "unproved": "complete",
+    "why": "The catalogue compiled the SEJ, composed the declaration and minted its digest, and the estate stored it. One value still selects no outcome, so it isn’t complete."
+   }
+  },
+  {
+   "id": "sandbox",
+   "word": "Run supplied code safely on its examples",
+   "glyph": "cube",
+   "group": "declare",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Run the attached triage-ticket.mjs on its 8 examples, sandboxed, and keep what it returned or raised, so its circuit is checked against the code itself.",
+    "audience": "The engineer who attached the file",
+    "criterion": "All 8 examples run sandboxed with no network, and each outcome is kept under the file’s digest"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 50,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+   },
+   "plays": {
+    "scene": "sandbox",
+    "opens": [
+     "coding-agent/node#differs",
+     "api-catalogue-maintenance/agent-code#run"
+    ]
+   },
+   "runs": [
+    "sandbox-held",
+    "sandbox-declared"
+   ],
+   "decision": {
+    "stage": "execute",
+    "question": "run-code-on-examples is active, but run-in-sandbox, the capability it calls, has no declaration. Where does the code run?",
+    "right": "Declare run-in-sandbox, with no network and every call answered",
+    "wrong": "Run the code in the API host’s own process",
+    "reason": "The API host and the SDA kernel stay unchanged. Supplied code runs only where a declared sandbox holds it: no network, every outside call answered by the example’s answer, and every outcome kept."
+   },
+   "closes": "All 8 examples of triage-ticket.mjs run sandboxed, and what each returned or raised is kept under the file’s digest.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "available",
+    "unproved": "verified",
+    "why": "run-code-on-examples resolves at generation 50, but nothing it calls can run the code, so there’s no outcome to verify."
+   }
+  },
+  {
+   "id": "languages",
+   "word": "Verify one capability in four languages",
+   "glyph": "comparison",
+   "group": "declare",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Verify the store pickup check in Node, Python, C# and Java, and keep each language’s evidence so the four can be compared.",
+    "audience": "The store pickup page’s engineer",
+    "criterion": "Every scenario ends as declared in all four languages, with evidence of one shape from each"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 51,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+   },
+   "plays": {
+    "scene": "languages",
+    "opens": [
+     "api-catalogue-maintenance/agent-conversations#verify",
+     "coding-agent/pickup#finished"
+    ]
+   },
+   "runs": [
+    "languages-held",
+    "languages-compared"
+   ],
+   "decision": {
+    "stage": "verify",
+    "question": "Node and Python answer in evidence the check can compare, but C# and Java answer in their own shapes. What is declared?",
+    "right": "Declare compare-kernel-evidence, one evidence shape for every kernel",
+    "wrong": "Verify in Node and Python, and leave C# and Java out",
+    "reason": "verify promises every supported language. Evidence that can’t be compared proves nothing across them, and leaving two out breaks the promise. One declared shape lets the four stand side by side."
+   },
+   "closes": "Every scenario of the store pickup check ends as declared in Node, Python, C# and Java, each kernel’s evidence kept in one shape.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "available",
+    "unproved": "verified",
+    "why": "The check runs in all four languages, but two kernels’ evidence can’t be compared with the others, so it isn’t verified."
+   }
+  },
+  {
+   "id": "groups",
+   "word": "Read a whole repository into circuit groups",
+   "glyph": "cluster",
+   "group": "declare",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Read the warehouse service’s repository into its capabilities, their dependencies and the circuit groups they form.",
+    "audience": "The warehouse service’s engineer",
+    "criterion": "Every file is read, every way in becomes a circuit, and the pricing both routes reach is one capability"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 52,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+   },
+   "plays": {
+    "scene": "groups",
+    "opens": [
+     "coding-agent/repository#read",
+     "coding-agent/repository#entries",
+     "coding-agent/repository#group"
+    ]
+   },
+   "runs": [
+    "groups-held",
+    "groups-derived"
+   ],
+   "decision": {
+    "stage": "execute",
+    "question": "read-repository-into-circuits reads all 20 files, but nothing derives the groups, so each way in comes back alone with its own pricing. What is declared?",
+    "right": "Declare derive-circuit-group, grouping what each way in reaches",
+    "wrong": "Ask the model to write the four circuits freehand",
+    "reason": "Groups come from the code’s own dependencies, read by rule. Circuits a model writes freehand can’t be checked against the reading, and two copies of the pricing would drift apart."
+   },
+   "closes": "All 20 files are read, 87 of 89 constructs by rule, and the four circuits form one group with the pricing declared once.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "available",
+    "unproved": "verified",
+    "why": "read-repository-into-circuits resolves and reads every file, but with no groups derived there’s nothing whole to verify."
+   }
+  },
+  {
+   "id": "application",
+   "word": "Verify an application across its circuits",
+   "glyph": "layers",
+   "group": "declare",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Run the warehouse service as its own application on place order’s 8 examples, and check it agrees with the circuits across every capability they call.",
+    "audience": "The warehouse service’s engineer",
+    "criterion": "All 8 examples agree between the running service and the circuit group, database and remotes included"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 53,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+   },
+   "plays": {
+    "scene": "application",
+    "opens": [
+     "coding-agent/repository#differs",
+     "coding-agent/repository#same",
+     "api-catalogue-maintenance/agent-repository#run"
+    ]
+   },
+   "runs": [
+    "application-held",
+    "application-verified"
+   ],
+   "decision": {
+    "stage": "verify",
+    "question": "Each circuit passes on its own, but nothing checks the running service against the group they form. What is declared?",
+    "right": "Declare verify-application-behavior across the circuits it calls",
+    "wrong": "Call the application verified because each circuit passes",
+    "reason": "Place order reaches the pricing and the reservation. Each passing alone doesn’t prove they agree together. Only the running application, its database seeded and its remotes stubbed, shows that."
+   },
+   "closes": "All 8 examples of place order agree between the running service and the circuit group.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "available",
+    "unproved": "verified",
+    "why": "The application runs sandboxed on every example, but its answers are never held against the group, so it isn’t verified."
+   }
+  },
+  {
+   "id": "parity",
+   "word": "Show parity before the change is handed over",
+   "glyph": "equal",
+   "group": "declare",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "Replace the live circuit viewer’s code with its circuits, and hand the change over on sfx-platform once parity is shown.",
+    "audience": "The live circuit viewer’s maintainers",
+    "criterion": "The codebase’s own 6 tests pass on the code as it was and as replaced, and the change is written into the repository with its tests passing"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 54,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+   },
+   "plays": {
+    "scene": "parity",
+    "opens": [
+     "coding-agent/reuse#tests",
+     "coding-agent/reuse#proposed"
+    ]
+   },
+   "runs": [
+    "parity-held",
+    "parity-proposed"
+   ],
+   "decision": {
+    "stage": "execute",
+    "question": "propose-repository-change is active, but nothing runs the codebase’s tests on the code as it was. Is the change handed over?",
+    "right": "Declare show-behavioral-parity, then hand over the change",
+    "wrong": "Hand over the change and let the engineer find the difference",
+    "reason": "A change handed over without parity leaves the proof to the engineer. The codebase’s own tests, run on both versions, show the replacement behaves the same."
+   },
+   "closes": "6 of 6 tests pass on the code as it was and as replaced, and the change is written into sfx-platform’s repository.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "available",
+    "unproved": "verified",
+    "why": "propose-repository-change resolves at generation 54, but no parity is shown, so nothing about the change is verified."
+   }
+  },
+  {
+   "id": "selection",
+   "word": "Select toward the objective, and stop when it’s met",
+   "glyph": "target",
+   "group": "declare",
+   "consumer": "coding-agent",
+   "request": {
+    "promise": "What’s the difference between an application lease and a database lock?",
+    "audience": "The engineer who asked",
+    "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
+   },
+   "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 55,
+    "source": "reusable-foundational-capabilities.md: after 64 turns it still hadn’t answered the lease question"
+   },
+   "plays": {
+    "scene": "selection",
+    "opens": [
+     "coding-agent/question#answered",
+     "coding-agent/question#source"
+    ]
+   },
+   "runs": [
+    "selection-held",
+    "selection-answered"
+   ],
+   "decision": {
+    "stage": "fulfill",
+    "question": "OV3 resumed the objective and ran 64 turns, and the lease question is still unanswered. What changes?",
+    "right": "Revise OV3’s selection and fulfillment declarations",
+    "wrong": "Raise the turn limit and resume again",
+    "reason": "More turns repeat the same choices. Selection has to pick what answers the objective, and fulfillment has to check the answer’s obligation every turn, so OV3 stops once it’s answered."
+   },
+   "closes": "OV3 answers the lease question in the same conversation, each part cited, and fulfillment closes it on the engineer’s read.",
+   "shows": [
+    "declared",
+    "complete",
+    "published",
+    "active",
+    "available",
+    "verified",
+    "fulfilled"
+   ],
+   "distinction": {
+    "proved": "verified",
+    "unproved": "fulfilled",
+    "why": "Every fixture holds and OV3 keeps turning, but no turn selects what answers the question, so the request isn’t fulfilled."
+   }
+  }
+ ]
+}

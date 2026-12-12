@@ -1,0 +1,101 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:68e7d34fca4d2127ba841a3ccf1a0b952dda7a48bf08acac2f0185e8a00ab92c",
+  "authority": {
+   "id": "author-capability.v1",
+   "version": 0,
+   "digest": "sha256:ce4779e1fd81dba92a58f62a05fbaf4999876672c9cfc807925a8786150ab7d0"
+  }
+ },
+ "id": "author-capability",
+ "name": "author-capability",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back.",
+  "outcome": "AUTHORED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "author-capability",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "author-capability-request.v1",
+  "fields": [
+   {
+    "name": "source",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "choices",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "author-capability-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "compose-declaration",
+   "name": "compose-declaration",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "author-capability-compose",
+   "platform": "catalogue"
+  }
+ ],
+ "operations": [
+  {
+   "name": "compose",
+   "kind": "invocation",
+   "slot": "author-capability-compose",
+   "provider": "compose-declaration",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"circuit-maintenance#author-capability\",\"accept\":\"Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back.\",\"target\":[\"compose-declaration\",\"sha256:0a67b07785e1d6dd31cb7a0c590454d9dce9569ddd01c87f5fb71cbbc43318e5\"]}",
+   "digest": "sha256:9e270a83105a9c92542a3db669f764af3c74cea20063eba8e8f1d120939b139e"
+  }
+ ],
+ "then": {
+  "contract": "author-capability-result.v1",
+  "variants": [
+   {
+    "id": "AUTHORED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

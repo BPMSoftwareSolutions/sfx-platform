@@ -1,0 +1,211 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "complete-run-evidence",
+ "name": "Complete run evidence",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:30.004Z",
+  "model": 34,
+  "definition": "sha256:8d578e3c6917d8e52ec75e9d7f82ba2c9d78c4f89ca269fa232259df940c3077",
+  "authority": {
+   "id": "complete-run-evidence.v1",
+   "version": 124715,
+   "digest": "sha256:41a48da664cbd3a1a0cf83102b51fa34995eb463b0bc7a936fe06e55cb49c0e2"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Complete one run in the run evidence store of the sfx-identity database (evidence.complete_run) with its run, graph, graphs and output JSON text and latest cursor, through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-service) and the evidence store runs its complete-run statement (sfx-identity-evidence); this replaces the identity host route POST /evidence/v1/runs/{runId}/complete (EV-013)",
+  "outcome": "complete-run-evidence-result.v1 STORED with traceComplete and the material digest; a store failure is FAILED with the reader result",
+  "promise": "Complete one run in the run evidence store of the sfx-identity database (evidence.complete_run) with its run, graph, graphs and output JSON text and latest cursor, through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-service) and the evidence store runs its complete-run statement (sfx-identity-evidence); this replaces the identity host route POST /evidence/v1/runs/{runId}/complete (EV-013)",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "complete-run-evidence",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "evidence",
+  "disposition": null
+ },
+ "experience": {
+  "id": "complete-run-evidence.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "complete-run-evidence-request.v1",
+  "fields": [
+   {
+    "name": "runId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "writerId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "runJson",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "graphJson",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "outputJson",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "graphsJson",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "latestCursor",
+    "type": "integer",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "complete-run-evidence-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-identity-database-credential",
+   "name": "Identity database credential (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-identity-database-credential",
+    "sha256": "23eb77adf7f0f4ba116aba955026a358fbad74e4aca6c5a351a4c0bfa752f0c0"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-identity-evidence-complete-run",
+   "name": "Identity evidence complete-run (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-identity-evidence-complete-run",
+    "sha256": "9722807523a60b6057f59a74d8f030956e496c1b0cd70b912ad76dd06de81314"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "complete-run-evidence-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "complete-run-evidence-credential",
+   "platform": "sfx-identity-credential-port.v1"
+  },
+  {
+   "id": "complete-run-evidence-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "complete-run-evidence-store",
+   "platform": "sfx-identity-evidence-complete-run-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "vault",
+   "kind": "other",
+   "slot": "complete-run-evidence-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:37afc95a5ee77feef11cda0974c795ea85eb699c71b7ed9e9863edd760f808cb"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "complete-run-evidence-credential",
+   "provider": "sfx-identity-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-identity-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-identity-database\"\n  }\n}",
+   "digest": "sha256:9b7c09d0293747098f538ae738784554b4607d6a89dcb5341f1681eea63bf85a"
+  },
+  {
+   "name": "open",
+   "kind": "other",
+   "slot": "complete-run-evidence-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:f80eefb237a0a312ff70507fb8ecd14b2ba432fab965f552d6c3747b48e5e482"
+  },
+  {
+   "name": "store",
+   "kind": "other",
+   "slot": "complete-run-evidence-store",
+   "provider": "sfx-identity-evidence-complete-run",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-identity-evidence-complete-run\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-identity-evidence\"\n  }\n}",
+   "digest": "sha256:08df50bf4a962b35189c3136828fc89e12247426a7a6c03fd0055ba1b9a2eccd"
+  }
+ ],
+ "then": {
+  "contract": "complete-run-evidence-result.v1",
+  "variants": [
+   {
+    "id": "STORED",
+    "classification": "success"
+   },
+   {
+    "id": "FAILED",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

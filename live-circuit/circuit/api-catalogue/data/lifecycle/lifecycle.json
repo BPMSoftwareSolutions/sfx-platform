@@ -1,0 +1,1381 @@
+{
+ "$schema": "contracts/lifecycle.schema.json",
+ "about": "Lifecycle review in API catalogue maintenance. The lease playback is a simulation.",
+ "brief": "reusable-foundational-capabilities.md",
+ "read": {
+  "index": {
+   "path": "designs/circuit-maintenance/data/catalogue-index.json",
+   "at": "2026-12-10T23:36:48.317Z"
+  },
+  "catalogue": {
+   "path": "designs/api-catalogue-maintenance/data/catalogue.json",
+   "at": "2026-12-10T03:58:36.000Z"
+  },
+  "needs": [
+   "designs/circuit-maintenance/data/needs.json",
+   "designs/coding-agent/data/needs.json",
+   "designs/run-analysis/data/needs.json"
+  ],
+  "declarations": {
+   "by": "designs/capability-foundation/scripts/read.mjs",
+   "at": "2026-12-10T23:36:48.317Z",
+   "count": 32
+  }
+ },
+ "circuit": "data/circuits/capability-lifecycle.json",
+ "invariants": [
+  {
+   "id": "identity",
+   "word": "Canonical identity",
+   "requirement": "Every capability, scenario, declaration, revision, run and observation has a traceable identity.",
+   "glyph": "digest",
+   "stages": [
+    "discover"
+   ],
+   "foundations": [
+    "discover",
+    "revise"
+   ]
+  },
+  {
+   "id": "purpose",
+   "word": "Explicit purpose",
+   "requirement": "Every capability declares its intent, responsibility, expected outcome and acceptance criteria.",
+   "glyph": "target",
+   "stages": [
+    "specify"
+   ],
+   "foundations": [
+    "declare",
+    "fulfill"
+   ]
+  },
+  {
+   "id": "responsibility",
+   "word": "Bounded responsibility",
+   "requirement": "Every scenario expresses Input → Event → Outcome, with explicit admissible conditions.",
+   "glyph": "layers",
+   "stages": [
+    "declare"
+   ],
+   "foundations": [
+    "declare"
+   ]
+  },
+  {
+   "id": "completeness",
+   "word": "Contract completeness",
+   "requirement": "Inputs, transformations, dependencies, bindings, effects and outcomes are explicitly declared.",
+   "glyph": "checklist",
+   "stages": [
+    "validate"
+   ],
+   "foundations": [
+    "validate"
+   ]
+  },
+  {
+   "id": "construction",
+   "word": "Deterministic construction",
+   "requirement": "The same admitted declarations produce the same structural derivation and validation results.",
+   "glyph": "assembly",
+   "stages": [
+    "validate"
+   ],
+   "foundations": [
+    "declare",
+    "validate"
+   ]
+  },
+  {
+   "id": "composability",
+   "word": "Composability",
+   "requirement": "Capabilities can participate in larger capabilities through compatible, declared contracts.",
+   "glyph": "compose",
+   "stages": [
+    "declare"
+   ],
+   "foundations": [
+    "declare",
+    "validate"
+   ]
+  },
+  {
+   "id": "authority",
+   "word": "Authority containment",
+   "requirement": "Every operation and effect remains within the authenticated principal's authorized scope.",
+   "glyph": "shield",
+   "stages": [
+    "authorize"
+   ],
+   "foundations": [
+    "authority"
+   ]
+  },
+  {
+   "id": "revision",
+   "word": "Revision integrity",
+   "requirement": "Execution resolves against an identifiable, authorized revision and its dependencies.",
+   "glyph": "revision",
+   "stages": [
+    "activate"
+   ],
+   "foundations": [
+    "revise",
+    "discover"
+   ]
+  },
+  {
+   "id": "observability",
+   "word": "Observability",
+   "requirement": "Every execution produces sufficient evidence to establish what happened, how and why.",
+   "glyph": "eye",
+   "stages": [
+    "observe"
+   ],
+   "foundations": [
+    "execute",
+    "verify"
+   ]
+  },
+  {
+   "id": "recoverability",
+   "word": "Recoverability",
+   "requirement": "Completed work survives interruption. Execution resumes from the first unfinished obligation.",
+   "glyph": "recovery",
+   "stages": [
+    "execute"
+   ],
+   "foundations": [
+    "reconcile"
+   ]
+  },
+  {
+   "id": "retry",
+   "word": "Retry integrity",
+   "requirement": "Repeating an operation cannot silently duplicate its effects.",
+   "glyph": "reconcile",
+   "stages": [
+    "execute"
+   ],
+   "foundations": [
+    "reconcile"
+   ]
+  },
+  {
+   "id": "fulfillment",
+   "word": "Evidence-based fulfillment",
+   "requirement": "Completion requires evidence that the original acceptance criteria were satisfied.",
+   "glyph": "receipt",
+   "stages": [
+    "fulfill"
+   ],
+   "foundations": [
+    "fulfill",
+    "verify"
+   ]
+  },
+  {
+   "id": "boundary",
+   "word": "Boundary independence",
+   "requirement": "Capability-specific behavior is introduced through declarations while the API host and SDA kernel remain stable.",
+   "glyph": "network",
+   "stages": [
+    "evolve"
+   ],
+   "foundations": [
+    "execute",
+    "revise"
+   ]
+  }
+ ],
+ "selects": {
+  "FULFILLED": {
+   "op": "every",
+   "from": {
+    "op": "path",
+    "path": "obligations"
+   },
+   "as": "o",
+   "where": {
+    "op": "path",
+    "from": "o",
+    "path": "met"
+   }
+  },
+  "HELD": {
+   "op": "if",
+   "when": {
+    "op": "every",
+    "from": {
+     "op": "path",
+     "path": "obligations"
+    },
+    "as": "o",
+    "where": {
+     "op": "path",
+     "from": "o",
+     "path": "met"
+    }
+   },
+   "then": {
+    "op": "literal",
+    "value": false
+   },
+   "else": {
+    "op": "literal",
+    "value": true
+   }
+  }
+ },
+ "builds": [
+  "author-capability",
+  "compose-declaration",
+  "store-declaration",
+  "re-pin"
+ ],
+ "stages": [
+  {
+   "id": "discover",
+   "word": "Discover",
+   "result": "Establish whether an existing capability or composition satisfies the need.",
+   "glyph": "search",
+   "operation": "discover",
+   "foundations": [
+    "discover"
+   ],
+   "provider": "list-capabilities",
+   "request": {
+    "op": "object",
+    "fields": {
+     "intent": {
+      "op": "path",
+      "path": "request.promise"
+     },
+     "subject": {
+      "op": "path",
+      "path": "subject.id"
+     }
+    }
+   }
+  },
+  {
+   "id": "specify",
+   "word": "Specify",
+   "result": "Retain the feature, scenarios, promise and acceptance criteria.",
+   "glyph": "target",
+   "operation": "specify",
+   "foundations": [
+    "declare"
+   ],
+   "provider": "author-capability",
+   "request": {
+    "op": "object",
+    "fields": {
+     "source": {
+      "op": "path",
+      "path": "subject.source"
+     },
+     "choices": {
+      "op": "path",
+      "path": "request.criterion"
+     }
+    }
+   }
+  },
+  {
+   "id": "declare",
+   "word": "Declare",
+   "result": "Establish canonical contracts, mechanics, dependencies, bindings and composition.",
+   "glyph": "compose",
+   "operation": "declare",
+   "foundations": [
+    "declare"
+   ],
+   "provider": "store-declaration",
+   "request": {
+    "op": "object",
+    "fields": {
+     "declaration": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "revision": {
+      "op": "path",
+      "path": "subject.revision"
+     },
+     "expectedDigest": {
+      "op": "path",
+      "path": "receipts.specify"
+     }
+    }
+   }
+  },
+  {
+   "id": "validate",
+   "word": "Validate",
+   "result": "Establish structural completeness, compatibility and executable resolution.",
+   "glyph": "checklist",
+   "operation": "validate",
+   "foundations": [
+    "validate"
+   ],
+   "provider": "trial",
+   "request": {
+    "op": "object",
+    "fields": {
+     "candidate": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "revision": {
+      "op": "path",
+      "path": "subject.revision"
+     },
+     "declared": {
+      "op": "path",
+      "path": "receipts.declare"
+     }
+    }
+   }
+  },
+  {
+   "id": "authorize",
+   "word": "Authorize",
+   "result": "Bind permitted effects to the actor, scope and applicable revisions.",
+   "glyph": "shield",
+   "operation": "authorize",
+   "foundations": [
+    "authority"
+   ],
+   "provider": "scoped-grant",
+   "request": {
+    "op": "object",
+    "fields": {
+     "actor": {
+      "op": "path",
+      "path": "request.audience"
+     },
+     "scope": {
+      "op": "path",
+      "path": "subject.id"
+     }
+    }
+   }
+  },
+  {
+   "id": "publish",
+   "word": "Publish",
+   "result": "Produce an identifiable, immutable candidate.",
+   "glyph": "publish",
+   "operation": "publish",
+   "foundations": [
+    "revise"
+   ],
+   "provider": "publish-host-capabilities",
+   "request": {
+    "op": "object",
+    "fields": {
+     "subject": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "complete": {
+      "op": "path",
+      "path": "receipts.validate"
+     }
+    }
+   }
+  },
+  {
+   "id": "activate",
+   "word": "Activate",
+   "result": "Select the qualified revision for operational use.",
+   "glyph": "release",
+   "operation": "activate",
+   "foundations": [
+    "revise"
+   ],
+   "provider": "publish-host-capabilities",
+   "request": {
+    "op": "object",
+    "fields": {
+     "subject": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "published": {
+      "op": "path",
+      "path": "receipts.publish"
+     }
+    }
+   }
+  },
+  {
+   "id": "resolve",
+   "word": "Resolve",
+   "result": "Demonstrate that the intended caller can discover and select it.",
+   "glyph": "route",
+   "operation": "resolve",
+   "foundations": [
+    "discover"
+   ],
+   "provider": "resolve-as-caller",
+   "request": {
+    "op": "object",
+    "fields": {
+     "caller": {
+      "op": "path",
+      "path": "request.audience"
+     },
+     "subject": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "active": {
+      "op": "path",
+      "path": "receipts.activate"
+     }
+    }
+   }
+  },
+  {
+   "id": "execute",
+   "word": "Execute",
+   "result": "Perform the declared behavior under authorized conditions.",
+   "glyph": "bolt",
+   "operation": "execute",
+   "foundations": [
+    "execute"
+   ],
+   "provider": "execute-declared-capability",
+   "continuation": "resume-obligation",
+   "request": {
+    "op": "object",
+    "fields": {
+     "subject": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "revision": {
+      "op": "path",
+      "path": "subject.revision"
+     },
+     "available": {
+      "op": "path",
+      "path": "receipts.resolve"
+     }
+    }
+   }
+  },
+  {
+   "id": "observe",
+   "word": "Observe",
+   "result": "Retain inputs, decisions, effects, outcomes and execution evidence.",
+   "glyph": "eye",
+   "operation": "observe",
+   "foundations": [
+    "execute"
+   ],
+   "provider": "read-run-evidence",
+   "request": {
+    "op": "object",
+    "fields": {
+     "subject": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "executed": {
+      "op": "path",
+      "path": "receipts.execute"
+     }
+    }
+   }
+  },
+  {
+   "id": "verify",
+   "word": "Verify",
+   "result": "Compare actual observations with declared expectations.",
+   "glyph": "verified",
+   "operation": "verify",
+   "foundations": [
+    "verify"
+   ],
+   "provider": "run-host-catalog-fixture",
+   "request": {
+    "op": "object",
+    "fields": {
+     "subject": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "criterion": {
+      "op": "path",
+      "path": "request.criterion"
+     },
+     "observed": {
+      "op": "path",
+      "path": "receipts.observe"
+     }
+    }
+   }
+  },
+  {
+   "id": "fulfill",
+   "word": "Fulfill",
+   "result": "Establish that the original request was satisfied and its result delivered.",
+   "glyph": "receipt",
+   "operation": "fulfill",
+   "foundations": [
+    "fulfill"
+   ],
+   "provider": "establish-fulfillment",
+   "request": {
+    "op": "object",
+    "fields": {
+     "promise": {
+      "op": "path",
+      "path": "request.promise"
+     },
+     "audience": {
+      "op": "path",
+      "path": "request.audience"
+     },
+     "receipts": {
+      "op": "path",
+      "path": "receipts"
+     }
+    }
+   }
+  },
+  {
+   "id": "evolve",
+   "word": "Evolve",
+   "result": "Introduce a new revision while preserving historical identities, evidence and lineage.",
+   "glyph": "history",
+   "operation": "evolve",
+   "foundations": [
+    "revise"
+   ],
+   "provider": "re-pin",
+   "request": {
+    "op": "object",
+    "fields": {
+     "moved": {
+      "op": "path",
+      "path": "subject.id"
+     },
+     "revision": {
+      "op": "path",
+      "path": "subject.revision"
+     }
+    }
+   }
+  }
+ ],
+ "throughout": [
+  "authority",
+  "reconcile"
+ ],
+ "states": [
+  {
+   "id": "declared",
+   "word": "Declared",
+   "establishes": "Its canonical definition exists.",
+   "glyph": "contract",
+   "stage": "declare",
+   "receipt": "declaration-receipt.v1"
+  },
+  {
+   "id": "complete",
+   "word": "Complete",
+   "establishes": "Its applicable structural and contractual obligations are satisfied.",
+   "glyph": "checklist",
+   "stage": "validate",
+   "receipt": "completeness-receipt.v1"
+  },
+  {
+   "id": "published",
+   "word": "Published",
+   "establishes": "An identifiable candidate exists.",
+   "glyph": "publish",
+   "stage": "publish",
+   "receipt": "publication-receipt.v1"
+  },
+  {
+   "id": "active",
+   "word": "Active",
+   "establishes": "A particular revision has been selected.",
+   "glyph": "release",
+   "stage": "activate",
+   "receipt": "activation-receipt.v1"
+  },
+  {
+   "id": "available",
+   "word": "Available",
+   "establishes": "An authorized caller can resolve and use it.",
+   "glyph": "route",
+   "stage": "resolve",
+   "receipt": "resolution-receipt.v1"
+  },
+  {
+   "id": "verified",
+   "word": "Verified",
+   "establishes": "Its declared behavior has been demonstrated.",
+   "glyph": "verified",
+   "stage": "verify",
+   "receipt": "verification-receipt.v1"
+  },
+  {
+   "id": "fulfilled",
+   "word": "Fulfilled",
+   "establishes": "The original objective has been satisfied.",
+   "glyph": "receipt",
+   "stage": "fulfill",
+   "receipt": "fulfillment-receipt.v1"
+  }
+ ],
+ "components": [
+  {
+   "id": "estate",
+   "word": "Estate database",
+   "owns": "Declarations, composition, routing, lifecycle, qualification and fulfillment rules.",
+   "glyph": "database"
+  },
+  {
+   "id": "identity",
+   "word": "Identity database",
+   "owns": "Identity, authority, conversations, runs, checkpoints and evidence.",
+   "glyph": "key"
+  },
+  {
+   "id": "platform",
+   "word": "SFX platform",
+   "owns": "Presentation, interaction and consumption of published projections.",
+   "glyph": "desktop"
+  },
+  {
+   "id": "host",
+   "word": "API host",
+   "owns": "Authentication, generic admission, catalogue delivery, reads and streams.",
+   "glyph": "cloud"
+  },
+  {
+   "id": "kernel",
+   "word": "SDA kernel",
+   "owns": "Execution of admitted declarations and return of observations and receipts.",
+   "glyph": "cube"
+  }
+ ],
+ "foundations": [
+  {
+   "id": "discover",
+   "word": "Discovery",
+   "glyph": "search",
+   "brief": "Discover and resolve capabilities.",
+   "stages": [
+    "discover",
+    "resolve"
+   ],
+   "invariants": [
+    "identity",
+    "revision"
+   ],
+   "owner": "host",
+   "contract": {
+    "input": "Request identity, intent, input contracts, principal and route policy",
+    "result": "Eligible revision or precise gap, rejected alternatives and selection basis",
+    "effect": "reads",
+    "accept": "An eligible existing route satisfies a second caller without a duplicate declaration.",
+    "failure": "A missing route needs evidence of an unmet obligation. Retry incomplete discovery first."
+   },
+   "providers": [
+    {
+     "capability": "list-capabilities",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/list-capabilities.json",
+     "digest": "sha256:afb12d042f578adc66854d305511cf18c6f01287dbfc50e232a34111b8861fec",
+     "does": "search the declared capability catalogue by words across capability ids, namespace ids, names, user stories, promises and declared scenarios, and return the matching capability entries"
+    },
+    {
+     "capability": "resolve-capability-references",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/resolve-capability-references.json",
+     "digest": "sha256:b870bd5384aed1e55e4c4beb11512263603009e162f4e75032256a30dded637d",
+     "does": "Resolve references to the installed documents and authority in the selected model."
+    },
+    {
+     "capability": "search-catalogue",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "circuit-maintenance#search-catalogue",
+     "does": "Searches every capability, provider, port, mechanic and contract the catalogue reads, for every picker."
+    },
+    {
+     "capability": "resolve-as-caller",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#resolve-as-caller",
+     "does": "Select the revision, input and bindings under the named caller’s grants, or return their refusal.",
+     "circuit": "designs/capability-foundation/data/circuits/resolve-as-caller.json"
+    },
+    {
+     "capability": "select-capability-for-objective",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#select-capability-for-objective",
+     "does": "Selects the capability that answers the objective’s first unmet obligation, from the catalogue, and says why each other one was passed over.",
+     "circuit": "designs/capability-foundation/data/circuits/select-capability-for-objective.json"
+    }
+   ],
+   "context": []
+  },
+  {
+   "id": "declare",
+   "word": "Composition",
+   "glyph": "compose",
+   "brief": "Declare and compose capabilities.",
+   "stages": [
+    "specify",
+    "declare"
+   ],
+   "invariants": [
+    "purpose",
+    "responsibility",
+    "construction",
+    "composability"
+   ],
+   "owner": "estate",
+   "contract": {
+    "input": "Fixed feature, Gherkin scenario, DSL twin, expected parent and typed member references",
+    "result": "Whole declaration, composition edges, digest and independent store readback",
+    "effect": "retains",
+    "accept": "A mismatched unit stops composition. Correcting the edge preserves the promise.",
+    "failure": "A failed binding identifies both endpoints. Keep the draft and repair only that edge."
+   },
+   "providers": [
+    {
+     "capability": "author-capability",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "circuit-maintenance#author-capability",
+     "does": "Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back.",
+     "circuit": "designs/capability-foundation/data/circuits/author-capability.json"
+    },
+    {
+     "capability": "author-provider",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "circuit-maintenance#author-provider",
+     "does": "Takes a provider's whole pin chain, its entries per language and its host authority, and has the estate store each level in order against its expected digest."
+    },
+    {
+     "capability": "read-declaration",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "circuit-maintenance#read-declaration",
+     "does": "Reads a capability's whole retained source or document by its digest, so a circuit read from the estate opens whole and saves without loss."
+    },
+    {
+     "capability": "store-declaration",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "circuit-maintenance#store-declaration",
+     "does": "Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic.",
+     "circuit": "designs/capability-foundation/data/circuits/store-declaration.json"
+    },
+    {
+     "capability": "compose-declaration",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#compose-declaration",
+     "does": "What author-capability composes with: compiles the SEJ of a capability’s source, validates it against the kernels, composes the declaration whole, mints its digests and checks every input ends in a declared outcome.",
+     "circuit": "designs/capability-foundation/data/circuits/compose-declaration.json"
+    }
+   ],
+   "context": []
+  },
+  {
+   "id": "validate",
+   "word": "Validation",
+   "glyph": "checklist",
+   "brief": "Validate completeness and compatibility.",
+   "stages": [
+    "validate"
+   ],
+   "invariants": [
+    "completeness",
+    "construction",
+    "composability"
+   ],
+   "owner": "kernel",
+   "contract": {
+    "input": "Declaration digest, profile revision, required vectors and applicability decisions",
+    "result": "Pass, fail, unverified or justified exclusion for each obligation",
+    "effect": "retains",
+    "accept": "Rebuilding identical admitted inputs yields the same digest. One failed language keeps qualification open.",
+    "failure": "Keep failed vectors. Repair the realization and rerun the affected profiles."
+   },
+   "providers": [
+    {
+     "capability": "trial",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "circuit-maintenance#trial",
+     "does": "Runs a staged source under a candidate while the live one stays, so nothing is stored.",
+     "circuit": "designs/capability-foundation/data/circuits/trial.json"
+    }
+   ],
+   "context": []
+  },
+  {
+   "id": "authority",
+   "word": "Authority",
+   "glyph": "shield",
+   "brief": "Resolve dependencies and authority.",
+   "stages": [
+    "discover",
+    "specify",
+    "declare",
+    "validate",
+    "authorize",
+    "publish",
+    "activate",
+    "resolve",
+    "execute",
+    "observe",
+    "verify",
+    "fulfill",
+    "evolve"
+   ],
+   "invariants": [
+    "authority"
+   ],
+   "owner": "identity",
+   "contract": {
+    "input": "Principal, grants, review manifest, effect, language profile and dependency digests",
+    "result": "Eligible binding and scoped decision, or the exact missing authority",
+    "effect": "changes",
+    "accept": "Changing scope or revision invalidates an incompatible decision.",
+    "failure": "A grant is bound to its actor, effect, revision and expiry. Narrow or renew it before admission."
+   },
+   "providers": [
+    {
+     "capability": "read-capability-authority",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/read-capability-authority.json",
+     "digest": "sha256:40a90e03ed3fdcb24192fd1ee92c40a48906aec52f75875de3384f07ab6af5b1",
+     "does": "Read a capability's retained authority as a declaration"
+    },
+    {
+     "capability": "scoped-grant",
+     "where": "identity",
+     "standing": "add",
+     "need": "capability-foundation#scoped-grant",
+     "does": "Bind actor, effect, scope and expiry to one reviewed manifest digest.",
+     "circuit": "designs/capability-foundation/data/circuits/scoped-grant.json"
+    }
+   ],
+   "context": [
+    {
+     "kind": "host",
+     "word": "Command callers",
+     "glyph": "cloud",
+     "digest": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
+     "detail": "The installed host checks each command’s declared callers."
+    }
+   ]
+  },
+  {
+   "id": "revise",
+   "word": "Publication",
+   "glyph": "history",
+   "brief": "Publish, activate and revise declarations.",
+   "stages": [
+    "publish",
+    "activate",
+    "evolve"
+   ],
+   "invariants": [
+    "identity",
+    "revision",
+    "boundary"
+   ],
+   "owner": "host",
+   "contract": {
+    "input": "Whole candidate, expected active parent, fixtures and authority receipt",
+    "result": "Separate publication and selection receipts, selected digest and dependent pins",
+    "effect": "changes",
+    "accept": "Two candidates can share a number. A stale parent cannot replace the intervening selection.",
+    "failure": "On conflict, read the new parent, preserve the intervening change and qualify a new candidate."
+   },
+   "providers": [
+    {
+     "capability": "read-estate-execution-revision",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/read-estate-execution-revision.json",
+     "digest": "sha256:bf32c4d4f9466ef34be73d89cc4cd4568721f2d0903ef2a4ecfb28b86d2a7354",
+     "does": "Read the revision basis: captured authorityRevision against the selected definition digest with explicit mismatch states"
+    },
+    {
+     "capability": "publish-host-capabilities",
+     "where": "catalogue",
+     "standing": "served",
+     "does": "Publish immutable host declarations and conditionally activate a verified catalog.",
+     "digest": "sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c",
+     "circuit": "designs/api-catalogue-maintenance/data/circuits/publish-host-capabilities.json"
+    },
+    {
+     "capability": "re-pin",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "circuit-maintenance#re-pin",
+     "does": "Re-pins every level above a digest that moved, in order, as one operation.",
+     "circuit": "designs/capability-foundation/data/circuits/re-pin.json"
+    }
+   ],
+   "context": []
+  },
+  {
+   "id": "execute",
+   "word": "Execution",
+   "glyph": "waterfall",
+   "brief": "Execute and retain observations.",
+   "stages": [
+    "execute",
+    "observe"
+   ],
+   "invariants": [
+    "observability",
+    "boundary"
+   ],
+   "owner": "kernel",
+   "contract": {
+    "input": "Request, pinned flight, actor, step input, effect identity and cursor",
+    "result": "Nested run identities, typed outcomes, retained evidence and next cursor",
+    "effect": "retains",
+    "accept": "A resumed objective preserves earlier calls and identifies the next missing obligation.",
+    "failure": "Reconnect at the retained cursor. Inspect earlier work before choosing the next action."
+   },
+   "providers": [
+    {
+     "capability": "execute-declared-capability",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/execute-declared-capability.json",
+     "digest": "sha256:d69fc51073534ccde1e36e1ec30dc635686f37f8894117fea1c4540e18fa80c2",
+     "does": "Execute the database declaration with selected providers and declared input and outcome contracts"
+    },
+    {
+     "capability": "register-run-evidence",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/register-run-evidence.json",
+     "digest": "sha256:4e246d4d03457f3ea4ff550630c3155145b65e952c4f26b8753f05183639b828",
+     "does": "Registers a run in the identity evidence store."
+    },
+    {
+     "capability": "read-run-evidence",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/read-run-evidence.json",
+     "digest": "sha256:55662e7743ec4c372f8652e045ed4d8c803ee7540038fbd82299e717440d958c",
+     "does": "Reads a principal’s retained run with an access audit."
+    },
+    {
+     "capability": "append-run-trace-chunks",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/append-run-trace-chunks.json",
+     "digest": "sha256:47049bc852c0d7aba9a37622949630945d50cde2bbf778dd0b089a090799f061",
+     "does": "Appends a batch of trace chunks in one transaction."
+    },
+    {
+     "capability": "complete-run-evidence",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/complete-run-evidence.json",
+     "digest": "sha256:8d578e3c6917d8e52ec75e9d7f82ba2c9d78c4f89ca269fa232259df940c3077",
+     "does": "Closes the run with its graphs, output and cursor."
+    },
+    {
+     "capability": "read-invocation-evidence",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/read-invocation-evidence.json",
+     "digest": "sha256:e7f5ceb510d05d85338e2fedcf26e3d80bf96ad82543dee45f1410e267bdf3e0",
+     "does": "expose the contract-specific invocation evidence recorded for a delegation: instruction sources, response artifacts and configured model where retained, with timing, token usage and vendor-reported model shown as NOT_RETAINED when this host does not retain them"
+    },
+    {
+     "capability": "run-in-sandbox",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#run-in-sandbox",
+     "does": "Runs a file in its own language, or a repository as its application, sandboxed: no network, every outside call answered by the example, every outcome kept.",
+     "circuit": "designs/capability-foundation/data/circuits/run-in-sandbox.json"
+    },
+    {
+     "capability": "derive-circuit-group",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#derive-circuit-group",
+     "does": "Derives a repository’s capabilities, their dependencies and the circuit groups they form, by the reading profiles its build names.",
+     "circuit": "designs/capability-foundation/data/circuits/derive-circuit-group.json"
+    },
+    {
+     "capability": "show-behavioral-parity",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#show-behavioral-parity",
+     "does": "Runs the codebase’s own tests on the code as it was and as replaced, and answers SAME only when every test ends alike.",
+     "circuit": "designs/capability-foundation/data/circuits/show-behavioral-parity.json"
+    }
+   ],
+   "context": [
+    {
+     "kind": "host",
+     "word": "Run admission and output",
+     "glyph": "cloud",
+     "digest": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
+     "detail": "The host admits POST /runs and serves the retained output."
+    },
+    {
+     "kind": "need",
+     "word": "Every request kept, found by correlation",
+     "glyph": "gap",
+     "ref": "run-analysis#N-01"
+    },
+    {
+     "kind": "need",
+     "word": "Each attempt a run made",
+     "glyph": "gap",
+     "ref": "run-analysis#N-02"
+    },
+    {
+     "kind": "need",
+     "word": "Each kernel's own observations",
+     "glyph": "gap",
+     "ref": "coding-agent#kernel-evidence"
+    }
+   ]
+  },
+  {
+   "id": "verify",
+   "word": "Verification",
+   "glyph": "verified",
+   "brief": "Verify scenarios and outcomes.",
+   "stages": [
+    "verify"
+   ],
+   "invariants": [
+    "observability",
+    "fulfillment"
+   ],
+   "owner": "kernel",
+   "contract": {
+    "input": "Pinned vector, observed value, revision, language and independent comparison rule",
+    "result": "Criterion verdict, exact mismatch, evidence reference and qualification scope",
+    "effect": "retains",
+    "accept": "A verifier revision is measured against an independently retained verdict.",
+    "failure": "A mismatch keeps its input, expectation, observation and original revision through repair."
+   },
+   "providers": [
+    {
+     "capability": "verify-capability-scenario-outcomes",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/verify-capability-scenario-outcomes.json",
+     "digest": "sha256:a92c0e5ee620d7f392317d82b69a858706dbadb6a9321e3961652497889f4b81",
+     "does": "prove every declared scenario outcome obligation of one admitted capability from declared verification vectors"
+    },
+    {
+     "capability": "assess-verification-evidence",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/assess-verification-evidence.json",
+     "digest": "sha256:0cc167235f1016cea32e4ace1e586bf1031d77399c2879c2098a462dc7df3450",
+     "does": "assess caller-supplied verification checks under an explicit null-proof law so a vacuous verification can never be read as verified"
+    },
+    {
+     "capability": "run-host-catalog-fixture",
+     "where": "catalogue",
+     "standing": "served",
+     "does": "Invoke one fixture under its supplied delivery revision.",
+     "digest": "sha256:06c91ff0d5218e45b67a1845648c5e8d956cba3fab2be01572535746fab959d2",
+     "circuit": "designs/api-catalogue-maintenance/data/circuits/run-host-catalog-fixture.json"
+    },
+    {
+     "capability": "verify-capability-evolution",
+     "where": "catalogue",
+     "standing": "served",
+     "does": "Verify, from the cited runs, that a host capability evolved on one unchanged host.",
+     "digest": "sha256:31d4fa34463c0176383d741341a077f2061641b04694c705144ec85abdf32bd8",
+     "circuit": "designs/api-catalogue-maintenance/data/circuits/verify-capability-evolution.json"
+    },
+    {
+     "capability": "verify",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "circuit-maintenance#verify",
+     "does": "Runs a port's scenarios against what its provider is pinned to, in each language it has an entry for."
+    },
+    {
+     "capability": "compare-kernel-evidence",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#compare-kernel-evidence",
+     "does": "Keeps every kernel’s observation of a scenario in one evidence shape, so Node, Python, C# and Java can be compared.",
+     "circuit": "designs/capability-foundation/data/circuits/compare-kernel-evidence.json"
+    },
+    {
+     "capability": "verify-application-behavior",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#verify-application-behavior",
+     "does": "Holds the running application’s answer on each example against the circuit group it calls, across every capability reached.",
+     "circuit": "designs/capability-foundation/data/circuits/verify-application-behavior.json"
+    }
+   ],
+   "context": []
+  },
+  {
+   "id": "reconcile",
+   "word": "Recovery",
+   "glyph": "reconcile",
+   "brief": "Reconcile effects and resume unfinished work.",
+   "stages": [
+    "discover",
+    "specify",
+    "declare",
+    "validate",
+    "authorize",
+    "publish",
+    "activate",
+    "resolve",
+    "execute",
+    "observe",
+    "verify",
+    "fulfill",
+    "evolve"
+   ],
+   "invariants": [
+    "recoverability",
+    "retry"
+   ],
+   "owner": "identity",
+   "contract": {
+    "input": "Original effect identity, checkpoint, writer receipt and independent readback",
+    "result": "Committed, absent or uncertain disposition and next admissible obligation",
+    "effect": "retains",
+    "accept": "Both recovery paths finish with exactly one committed hold.",
+    "failure": "A committed write is reused. A proven abort permits retry. An uncertain write stays held."
+   },
+   "providers": [
+    {
+     "capability": "reconcile-effect",
+     "where": "identity",
+     "standing": "add",
+     "need": "capability-foundation#reconcile-effect",
+     "does": "Read the effect key. Return its committed receipt or proof of terminal abort before retry.",
+     "circuit": "designs/capability-foundation/data/circuits/reconcile-effect.json"
+    },
+    {
+     "capability": "resume-obligation",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#resume-obligation",
+     "does": "Continue the retained request at its first missing obligation in the original conversation.",
+     "circuit": "designs/capability-foundation/data/circuits/resume-obligation.json"
+    },
+    {
+     "capability": "resume-agent-turn",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "coding-agent#resume-turn",
+     "does": "Carries the stopped turn on from the checkpoint it stopped at, as the same turn, and the queue waits for it again.",
+     "circuit": "designs/capability-foundation/data/circuits/resume-agent-turn.json"
+    }
+   ],
+   "context": []
+  },
+  {
+   "id": "fulfill",
+   "word": "Fulfillment",
+   "glyph": "receipt",
+   "brief": "Establish fulfillment.",
+   "stages": [
+    "fulfill"
+   ],
+   "invariants": [
+    "purpose",
+    "fulfillment"
+   ],
+   "owner": "identity",
+   "contract": {
+    "input": "Original acceptance criteria, result digest, intended recipient and delivery policy",
+    "result": "Criterion evidence, recipient readback and durable fulfillment receipt",
+    "effect": "retains",
+    "accept": "A producer read cannot close delivery when the named recipient is denied.",
+    "failure": "Keep the verified result and repair only the missing delivery obligation."
+   },
+   "providers": [
+    {
+     "capability": "verify-objective-fulfillment",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/verify-objective-fulfillment.json",
+     "digest": "sha256:b919d176e841a55dadf3046c09c05fe0ba20d48b2637ff71ef69799a4d9c7087",
+     "does": "Checks a published artifact against the pinned objective and proof profile."
+    },
+    {
+     "capability": "verify-publication-delivery",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/verify-publication-delivery.json",
+     "digest": "sha256:146ae0f01c168bc14dfbc41daa222e689ae74cd0e68a08de6c53d90f91542751",
+     "does": "Verify one delivery of one publication revision against expected bytes, media type, consumer download and a published trusted rendering-policy projection, and retain a delivery receipt"
+    },
+    {
+     "capability": "verify-retained-delivery-bytes",
+     "where": "estate",
+     "standing": "served",
+     "circuit": "designs/capability-foundation/data/circuits/verify-retained-delivery-bytes.json",
+     "digest": "sha256:8bd911c075ac661911d2e1f167707ef82697fac607281fbf3e6e7616ac413e4a",
+     "does": "Independently verify exact retained delivery bytes and bounded encoded sources."
+    },
+    {
+     "capability": "establish-fulfillment",
+     "where": "catalogue",
+     "standing": "add",
+     "need": "capability-foundation#establish-fulfillment",
+     "does": "Check each promise against its own receipt for this audience. Hold at the first missing receipt.",
+     "circuit": "designs/capability-foundation/data/circuits/establish-fulfillment.json"
+    }
+   ],
+   "context": []
+  }
+ ],
+ "excluded": [
+  {
+   "capability": "apply-declared-change",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "author-capability-in-estate-database",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-capability-feature",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-capability-model-invocations",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-contract",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-estate-provider",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-fixture-provider",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-overlay-provider",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-platform-capability",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-port-overlay-rule",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-port-provider-binding",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-provider-identity",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-provider-mechanic",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-provider-port",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-provider-port-implementation",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-provider-role",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-provider-slot",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-semantic-object",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  },
+  {
+   "capability": "model-declare-semantic-value-mechanics",
+   "rule": "estate-writer",
+   "source": "../../docs/authoring-flight-foundation.md"
+  }
+ ],
+ "nested": [
+  {
+   "capability": "run-conversation-turn",
+   "where": "estate",
+   "standing": "served",
+   "circuit": "designs/capability-foundation/data/circuits/run-conversation-turn.json",
+   "does": "Runs a managed conversation turn and retains its response. An unresolved turn requires reconciliation.",
+   "digest": "sha256:0a7839298f2d93fc75e2675455f59e117dcfddc2b8558646d626381e36105db5"
+  },
+  {
+   "capability": "request-capability-from-objective-v3",
+   "where": "estate",
+   "standing": "served",
+   "circuit": "designs/circuit-maintenance/data/circuits/request-capability-from-objective-v3.json",
+   "does": "OV3 handles the objective dispatched by the conversation turn.",
+   "digest": "sha256:d8ea216d16c4c88435f41f127f61d0026bbe87ec1b32a779af32d68666b78a11"
+  }
+ ],
+ "guards": [
+  "scoped-grant",
+  "reconcile-effect"
+ ]
+}

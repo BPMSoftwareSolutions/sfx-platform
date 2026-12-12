@@ -1,0 +1,1329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/sej/graph.json",
+  "title": "A capability's whole scenario graph",
+  "description": "A capability's circuit is all its scenarios: the root and every scenario its current version lists, every scenario one of their steps runs (invoke-scenario), joined by those steps and by its transitions. data/graphs/<capability>.json, read by scripts/graph.mjs from the estate database (SELECT only) as view data, each part named by its identity and digest, never a declaration copied whole. `sej` holds the design's SEJ source of each scenario (contracts/sej-source.schema.json): the expressions that create each scenario's circuit, and its fixtures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "capability",
+    "read",
+    "root",
+    "scenarios",
+    "transitions"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 160
+    },
+    "digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operationId",
+        "kind",
+        "port",
+        "read"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "operationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "enum": [
+            "invoke-port",
+            "invoke-scenario",
+            "for-each",
+            "project-state"
+          ],
+          "description": "How the kernels run it: through a port to its provider, into another scenario, once for each item of a collection, or a projection of the run's state."
+        },
+        "port": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "through": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest",
+            "platform",
+            "provider"
+          ],
+          "description": "The port as the reader reads it: its digest, the platform it runs on and the provider its configuration names.",
+          "properties": {
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "platform": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "provider": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "read": {
+          "enum": [
+            "scenario-read",
+            "declared-first"
+          ],
+          "description": "Its route: scenario-read, what the published scenario read already gives (an invoke-port by its port's platform, an invoke-scenario by targetScenarioId); declared-first, a read the API catalogue declares first (a for-each's collection, element, body and bound are only in its execution authority; sej/data/needs.json graph-operations-read)."
+        },
+        "targetScenarioId": {
+          "$ref": "#/$defs/id"
+        },
+        "forEach": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collection",
+            "element",
+            "body",
+            "provider",
+            "bound"
+          ],
+          "description": "A for-each as its execution authority declares it: the collection it walks, where each element names its call, the body each element runs, the provider that runs it and the bound.",
+          "properties": {
+            "collection": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "element": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "body": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "provider": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bound": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "lineage": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "invoke-scenario"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "targetScenarioId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "for-each"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "forEach"
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "title": "A capability's SEJ source",
+      "description": "A capability as its expressions, the one shape every design keeps a capability's SEJ in, so one engine serves them all (the owner, 2026-12-10: “the better we implement this stuff in a data-driven way instead of having bespoke code files, the better sfx-platform will be able to integrate the design.”). The SEJ creates the circuit: sej/js/from-sej.js circuitDocOfSej resolves a source into its circuit, scaffoldSej writes a new one's first body, bindAsProvider binds one into another's slot through its port; sej/js/sej-strip.js stripOfSources shows what a step did between two versions of a source, and its examples preview every expression as the kernels evaluate it (sej/js/sej.js). A design never draws, derives or diffs SEJ with code of its own: it keeps sources (or references to where one is kept) and calls these.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "given",
+        "steps",
+        "outcomes"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "../sej/contracts/sej-source.schema.json",
+          "description": "Present when the source is kept as its own document in a registry folder beside sej/ (as the API catalogue keeps each in data/sej): the contract it is held to, relative to that folder."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 120
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shape": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The circuit shape it's drawn in, one of sej/data/sej.json derives.shapes (a catalogue command is `command`: its request composed by `prepare`, its call through the generic capability invocation); with none, the default."
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "given": {
+          "type": "array",
+          "description": "The capability's inputs, the fields its expressions read from `input`.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "type": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "object",
+                "description": "The input's JSON Schema. A field that holds personal or health data says so here: `x-classification` (public, internal, pii, phi), and how it is redacted before a model reads it, `x-redact` (digest, the default: an identifier sent as its sha256; mask: free text with `x-redact-classes` masked where they stand). A pii or phi value reaches no model, log or fixture unredacted (the finding classified-to-model).",
+                "properties": {
+                  "x-classification": {
+                    "enum": [
+                      "public",
+                      "internal",
+                      "pii",
+                      "phi"
+                    ]
+                  },
+                  "x-redact": {
+                    "enum": [
+                      "digest",
+                      "mask"
+                    ]
+                  },
+                  "x-redact-classes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "email",
+                        "phone",
+                        "name"
+                      ]
+                    }
+                  }
+                }
+              },
+              "required": {
+                "const": false,
+                "description": "An input the capability may be given without: what it takes doesn't require it (a fixture run holds a request without it). Left out, the input is required."
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name. A call kept in the estate with no request expression of its own (its request is what its binding composes, as a capability read from the estate may be) names its provider and holds no expression; nothing is invented for it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "expression"
+                ]
+              },
+              {
+                "required": [
+                  "provider"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "statement"
+                ]
+              },
+              {
+                "required": [
+                  "runs"
+                ]
+              }
+            ],
+            "dependentRequired": {
+              "each": [
+                "provider",
+                "limit"
+              ],
+              "as": [
+                "each"
+              ],
+              "limit": [
+                "each"
+              ]
+            },
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$",
+                "maxLength": 80
+              },
+              "provider": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9./-]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expression": {
+                "$ref": "#/$defs/source/$defs/sej"
+              },
+              "statement": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "language",
+                  "text"
+                ],
+                "description": "A step the estate keeps as a statement (a stored procedure called in SQL, say), held as written, so a source is the whole circuit. The circuit draws it as a statement operation in its language; a fixture answers in its place, since the design can't run it.",
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "maxLength": 40
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "runs": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120,
+                "description": "A step that runs another scenario of its own capability (the kernels' invoke-scenario; its target is what the scenario read publishes as targetScenarioId): the kernel enters that scenario, a circuit of its own keyed by its id, sent the step's expression (or its carrier, or the whole input when it writes neither), and the step answers that scenario's result. It names no provider and is never mocked: a fixture run executes the scenario through the same kernel, only that scenario's own providers mocked, from the fixture's answer for this step ({ answers, expect })."
+              },
+              "when": {
+                "$ref": "#/$defs/source/$defs/sej",
+                "description": "A call made only when this expression answers true, over the inputs and the steps before it: when it doesn't, the provider is not called and the step answers nothing (null). A fixture run shows the step as not called."
+              },
+              "each": {
+                "$ref": "#/$defs/source/$defs/sej",
+                "description": "A call made once for each item of a list: this expression answers the list, and the request expression reads the item by the name `as` gives it ({\"op\":\"path\",\"from\":\"<as>\",\"path\":\"\"}). The step's answer is the list of what each call answered, in order."
+              },
+              "carrier": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request"
+                ],
+                "description": "A call that passes the run's carrier, as the estate's binding declares it (requestPath, resultMode replace-carrier, resultPath): the carrier starts as the input, the provider is sent the carrier at `request` ('.' the whole of it) when the step writes no expression, and its answer replaces the carrier, or is bound into it at `result`. A fixture run carries it the same way, so each mocked answer is what the next call is sent.",
+                "properties": {
+                  "request": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "result": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              },
+              "as": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "maxLength": 40,
+                "description": "The name an item is read by in the request expression; `item` when none is given."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The most calls the list may make (the kernels' maximumIterations): a longer list is refused before the first call."
+              },
+              "role": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "selection"
+                ],
+                "description": "A step that asks a model holds its role: which model provider answers it, what it is told and the shape its answer must take. The model is the role's selection, so swapping it is an edit at /steps/<name>/role/selection.",
+                "properties": {
+                  "selection": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "answers": {
+                    "type": "object",
+                    "description": "The JSON Schema the model's answer must hold."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "outcomes": {
+          "type": "array",
+          "description": "Each outcome and the expression that selects it, over the steps' answers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "when"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "classification": {
+                "enum": [
+                  "success",
+                  "failure",
+                  null
+                ]
+              },
+              "when": {
+                "$ref": "#/$defs/source/$defs/sej"
+              }
+            }
+          }
+        },
+        "named": {
+          "type": "array",
+          "description": "Its named transformations: an expression kept under a name, which any step reaches with {\"op\":\"call\",\"target\":\"<id>\",\"value\":…}. The circuit keeps them in its source bundle (semanticTransformations).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "expression"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "expression": {
+                "$ref": "#/$defs/source/$defs/sej"
+              }
+            }
+          }
+        },
+        "continues": {
+          "type": "array",
+          "description": "Where it goes on to after an outcome: each outcome that continues names the scenario it starts (a source of its own, keyed by that scenario's id), and the edge group its selections share. The circuit keeps each as a selection transition and its group (bundle transitions and edgeGroups).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outcome",
+              "scenario"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "scenario": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120
+              },
+              "group": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120
+              },
+              "policy": {
+                "enum": [
+                  "first-match",
+                  "all-matching"
+                ]
+              }
+            }
+          }
+        },
+        "feature": {
+          "$ref": "#/$defs/source/$defs/feature",
+          "description": "Its canonical feature spec, where its authoring began (sej/contracts/feature-spec.schema.json). Its first SEJ was scaffolded from it, and every SEJ edit brings it back in step (sej/js/feature.js featureOfSource)."
+        },
+        "answer": {
+          "type": "object",
+          "description": "The JSON Schema of what it hands back. When it is bound as another capability's provider, a fixture's mocked answer for that call is held to it."
+        },
+        "providers": {
+          "type": "array",
+          "description": "The contracts of the providers its steps call, as the catalogue declares them: what each takes and what it answers. A fixture run holds each request a step composes to its provider's `request` and each mocked answer to its `answer`. A provider that is itself a source on the screen needs no entry: its inputs are what it takes and its `answer` what it answers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9./-]*$"
+              },
+              "request": {
+                "type": "object",
+                "description": "The JSON Schema of what it takes."
+              },
+              "answer": {
+                "type": "object",
+                "description": "The JSON Schema of what it answers."
+              }
+            }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "description": "Its fixtures: what every expression is previewed on, and what the circuit is tested on virtually. Each gives the inputs and, for every call, the answer its provider would give, so the circuit runs with every provider mocked (sej/js/from-sej.js fixtureRunOf): each request held to its provider's contract, each mocked answer to the contract of what that provider answers, and the run ending at the outcome it expects, the only way a fixture holds. A call made for each item of a list takes a list of answers, one per call.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "given",
+              "expect"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "given": {
+                "type": "object"
+              },
+              "answers": {
+                "type": "object",
+                "description": "Each call step's mocked answer, by the step's name. A step that runs a scenario of its own capability (runs) takes that scenario's fixture instead, { answers, expect }: the scenario is executed, never mocked."
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "outcome"
+                ],
+                "description": "The declared outcome the run must reach. A fixture run is a real execution through a kernel with only the providers' answers mocked, and it holds only when it reaches this outcome. A run caught at a contract, sent a call no fixture answers, or ending at no outcome never holds: testing takes no refusal as a pass. A case that must fail is an outcome the capability declares (a failure variant its SEJ selects), reached as any other.",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "sej": {
+          "type": "object",
+          "required": [
+            "op"
+          ],
+          "description": "An SEJ node: an operator the kernels evaluate (sej/data/operators.json sej.operators) with its members."
+        },
+        "feature": {
+          "title": "A capability's canonical feature spec",
+          "description": "Where authoring a capability begins: the canonical feature the estate and the API keep for every capability, its providers included, as data. It holds the capability's purpose and user story, its input, event and outcomes, the providers it calls (each a capability with a spec of its own), its scenarios with the fixtures that prove them, and its service levels. Everything else is projected from it (sej/js/feature.js): the circuit's topology and the first SEJ (scaffoldOfFeature, then sej/js/from-sej.js scaffoldSej), the Gherkin feature file (gherkinOf), the professional document (documentOf) and the telemetry it emits (telemetryOf). A change to the SEJ brings the spec back in step (featureOfSource, applied after every SEJ edit), so the spec, the SEJ and the telemetry never drift. Modelled on sfx-api's canonical features (features/*.feature: @capability, @provider and @slo tags, the user story, rules and scenarios) and the estate's FEATURE and SCENARIO definitions (their capability, event, input-contract and outcome-contract tags). The owner, 2026-12-11: “In the estate database and the API, we have canonical feature specs that begin the whole capability authoring process where we can specifify the purpose, user story, input/event/outcome, providers, SLOs, SLIs, etc. This is essentially how the topology of the circuit is generated, and the initial SEJ is scaffolded. In fact, there is no drift.”",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "title",
+            "story",
+            "input",
+            "event",
+            "outcomes",
+            "providers",
+            "scenarios",
+            "levels"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9.-]*$",
+              "maxLength": 120,
+              "description": "The capability it specifies (its @capability tag); an estate port capability keeps its version suffix (generic-capability-invocation.v1)."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "The Feature line: what the capability does, as one sentence."
+            },
+            "status": {
+              "enum": [
+                "proposed-for-review",
+                "approved",
+                "built",
+                "proven"
+              ],
+              "description": "Where the spec stands (sfx-api's status tags)."
+            },
+            "story": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "as",
+                "want",
+                "soThat"
+              ],
+              "properties": {
+                "as": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "want": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "soThat": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "purpose": {
+              "type": "string",
+              "maxLength": 2000,
+              "description": "Why it exists, in a paragraph under the story."
+            },
+            "input": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contract",
+                "fields"
+              ],
+              "properties": {
+                "contract": {
+                  "type": "string",
+                  "description": "The input contract's id (the estate's input-contract tag)."
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "schema": {
+                        "type": "object",
+                        "description": "The input's JSON Schema. A field that holds personal or health data says so here: `x-classification` (public, internal, pii, phi), and how it is redacted before a model reads it, `x-redact` (digest, the default: an identifier sent as its sha256; mask: free text with `x-redact-classes` masked where they stand). A pii or phi value reaches no model, log or fixture unredacted (the finding classified-to-model).",
+                        "properties": {
+                          "x-classification": {
+                            "enum": [
+                              "public",
+                              "internal",
+                              "pii",
+                              "phi"
+                            ]
+                          },
+                          "x-redact": {
+                            "enum": [
+                              "digest",
+                              "mask"
+                            ]
+                          },
+                          "x-redact-classes": {
+                            "type": "array",
+                            "minItems": 1,
+                            "uniqueItems": true,
+                            "items": {
+                              "enum": [
+                                "email",
+                                "phone",
+                                "name"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "says": {
+                        "type": "string",
+                        "description": "What the field is, in words."
+                      },
+                      "required": {
+                        "const": false,
+                        "description": "An input the capability may be given without (its Gherkin type cell reads \"string (optional)\"). Left out, the input is required."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "event": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "responsibility"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "responsibility": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The When: what happens once it is asked."
+                }
+              }
+            },
+            "outcomes": {
+              "type": "array",
+              "description": "The Then: each way it ends, with what it means.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "classification": {
+                    "enum": [
+                      "success",
+                      "failure",
+                      null
+                    ]
+                  },
+                  "says": {
+                    "type": "string"
+                  },
+                  "decidedBy": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "step",
+                      "path",
+                      "is"
+                    ],
+                    "description": "What decides it, when the spec says: the step's answer at a path equal to a value. The scaffold writes its selection from it; with none, its selection is left for the author.",
+                    "properties": {
+                      "step": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "is": {}
+                    }
+                  }
+                }
+              }
+            },
+            "outcomeContract": {
+              "type": "string",
+              "description": "The outcome contract's id (the estate's outcome-contract tag)."
+            },
+            "providers": {
+              "type": "array",
+              "description": "The providers it calls, each a capability with a spec of its own (its @provider tags), with the step that calls it and the input fields it takes.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "step"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "step": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+                    "description": "The step that calls it, by the name the estate keeps it under (a step may be named 0 or keepEvidence)."
+                  },
+                  "kind": {
+                    "enum": [
+                      "capability",
+                      "model",
+                      "statement",
+                      "platform"
+                    ]
+                  },
+                  "says": {
+                    "type": "string",
+                    "description": "What it is asked for."
+                  },
+                  "takes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The fields its request carries, from its own spec's input."
+                  },
+                  "spec": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The id of its own feature spec."
+                  }
+                }
+              }
+            },
+            "scenarios": {
+              "type": "array",
+              "description": "Its scenarios, Given, When and Then, each proved by the fixtures it names (the SEJ source's examples, by label).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "title",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "fixtures": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The labels of the fixtures that prove it."
+                  }
+                }
+              }
+            },
+            "levels": {
+              "type": "array",
+              "description": "Its service levels (its @slo scenarios): each SLI, what it measures in the telemetry, its SLO target and the baseline it was set from.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "sli",
+                  "slo",
+                  "measures"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "sli": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "What is measured, where and how."
+                  },
+                  "slo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The target the SLI must meet."
+                  },
+                  "baseline": {
+                    "type": "string",
+                    "description": "The measurement the target was set from, or that it is proposed."
+                  },
+                  "measures": {
+                    "type": "string",
+                    "pattern": "^(run|step:[a-z][a-z0-9.-]*|outcome:[A-Za-z][A-Za-z0-9_]*)$",
+                    "description": "The signal its SLI reads: the whole run, one step's span or one outcome's count."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "id": "assess-capital-intensity",
+          "revision": 2,
+          "given": [
+            {
+              "name": "ticker",
+              "schema": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z.]{0,9}$"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "name": "read-statements",
+              "provider": "read-yahoo-financial-statements",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "ticker": {
+                    "op": "path",
+                    "path": "ticker"
+                  }
+                }
+              }
+            },
+            {
+              "name": "work-share",
+              "expression": {
+                "op": "let",
+                "bindings": {
+                  "cfo": {
+                    "op": "path",
+                    "path": "read-statements.cashFlow.operatingCashFlow.0"
+                  },
+                  "capex": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "read-statements.cashFlow.capitalExpenditure.0"
+                    }
+                  }
+                },
+                "value": {
+                  "op": "divide",
+                  "left": {
+                    "op": "multiply",
+                    "left": {
+                      "op": "path",
+                      "from": "capex",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 10000
+                    }
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "cfo",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "CAPITAL_LIGHT",
+              "classification": "success",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "literal",
+                  "value": 4000
+                },
+                "right": {
+                  "op": "path",
+                  "path": "work-share"
+                }
+              }
+            },
+            {
+              "id": "CAPITAL_HEAVY",
+              "classification": "success",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "path",
+                  "path": "work-share"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 3999
+                }
+              }
+            }
+          ],
+          "examples": [
+            {
+              "label": "McDonald's, FY2025",
+              "given": {
+                "ticker": "MCD"
+              },
+              "answers": {
+                "read-statements": {
+                  "cashFlow": {
+                    "operatingCashFlow": [
+                      10050000000
+                    ],
+                    "capitalExpenditure": [
+                      -3050000000
+                    ]
+                  }
+                }
+              },
+              "expect": {
+                "outcome": "CAPITAL_LIGHT"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../sej/contracts/graph.schema.json",
+      "description": "Present only on a copy kept as a file. sfx-platform computes a capability's graph from its own reads, in memory, and keeps none."
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "model",
+        "version"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "model": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "integer"
+        }
+      }
+    },
+    "root": {
+      "$ref": "#/$defs/id"
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "listed",
+          "declaredBy",
+          "digest",
+          "input",
+          "ends",
+          "outcome",
+          "terminal",
+          "says",
+          "authority",
+          "operations",
+          "outcomes"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "listed": {
+            "type": "boolean",
+            "description": "Listed by the capability's current version; false for a scenario only reached because one of its steps runs it."
+          },
+          "declaredBy": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "input": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ends": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The scenario's outcome declaration."
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "terminal": {
+            "type": "boolean"
+          },
+          "says": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 600
+            }
+          },
+          "authority": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "digest"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/operation"
+            }
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "classification"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "classification": {
+                  "enum": [
+                    "success",
+                    "failure",
+                    null
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "variant",
+          "to",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "$ref": "#/$defs/id"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "to": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "selection",
+              "recurrence",
+              "fan-out",
+              "join"
+            ]
+          },
+          "group": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "digest"
+      ],
+      "description": "Its UI/UX contract, by reference: where the capability experience keeps it, and its digest.",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "sej": {
+      "type": "object",
+      "description": "The SEJ source of each scenario, by its id: the expressions that create its circuit (the SEJ creates the circuit, in that order), its outcomes as declared, its fixtures.",
+      "additionalProperties": {
+        "$ref": "#/$defs/source"
+      }
+    }
+  }
+}

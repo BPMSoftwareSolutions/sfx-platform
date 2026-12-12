@@ -1,0 +1,95 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:16310fded0860bee4d5da92716b7bcdac5fb8ac4c5711e84f6abf82032d02ea4",
+  "authority": {
+   "id": "run-in-sandbox.v1",
+   "version": 0,
+   "digest": "sha256:2c02113bbdf1ebed6ad54b17b12d18ee49359e0d8889b958eaa27b5c4e1a4390"
+  }
+ },
+ "id": "run-in-sandbox",
+ "name": "run-in-sandbox",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Runs a file in its own language, or a repository as its application, sandboxed: no network, every outside call answered by the example, every outcome kept.",
+  "outcome": "RETURNED / RAISED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "run-in-sandbox",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "run-in-sandbox-request.v1",
+  "fields": [
+   {
+    "name": "code",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "language",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "examples",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "run-in-sandbox-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "run",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"capability-foundation#run-in-sandbox\",\"accept\":\"Runs a file in its own language, or a repository as its application, sandboxed: no network, every outside call answered by the example, every outcome kept.\"}",
+   "digest": "sha256:4db8349d0c8df9bb2f3d3f729b45b386045afce7d0aa9093a1d73f8b34a83dd9"
+  }
+ ],
+ "then": {
+  "contract": "run-in-sandbox-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   },
+   {
+    "id": "RAISED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

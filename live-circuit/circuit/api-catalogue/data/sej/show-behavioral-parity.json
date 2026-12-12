@@ -1,6 +1,7 @@
 {
   "$schema": "../sej/contracts/sej-source.schema.json",
   "id": "show-behavioral-parity",
+  "intent": "Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.",
   "given": [
     {
       "name": "repository",
@@ -295,7 +296,7 @@
   ],
   "examples": [
     {
-      "label": "coding-agent/reuse#proposed",
+      "label": "The live circuit's six tests, every one passing on both",
       "given": {
         "repository": "sfx-platform",
         "folder": "live-circuit",
@@ -380,10 +381,13 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "PARITY"
       }
     },
     {
-      "label": "coding-agent/reuse#tests",
+      "label": "The same tests with one failing on the replaced code",
       "given": {
         "repository": "sfx-platform",
         "folder": "live-circuit",
@@ -468,7 +472,156 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "DIFFERS"
       }
     }
-  ]
+  ],
+  "feature": {
+    "id": "show-behavioral-parity",
+    "title": "Show behavioral parity",
+    "story": {
+      "as": "a coding agent proposing a change",
+      "want": "the codebase's own tests run on the code as it was and as replaced",
+      "soThat": "the change is handed over with proof that every test ends alike"
+    },
+    "input": {
+      "contract": "show-behavioral-parity-request.v1",
+      "fields": [
+        {
+          "name": "repository",
+          "type": "string",
+          "says": "The repository the code came from",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "name": "folder",
+          "type": "string",
+          "says": "The folder the replaced code is in",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "name": "base",
+          "type": "string",
+          "says": "The commit the code is read at",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,40}$"
+          }
+        },
+        {
+          "name": "tests",
+          "type": "array",
+          "says": "The codebase's own tests, by their names",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "id": "show-behavioral-parity-requested",
+      "responsibility": "the tests run on both, and each test's two ends are set side by side"
+    },
+    "outcomes": [
+      {
+        "id": "PARITY",
+        "classification": "success",
+        "says": "Every test ends alike on the code as it was and as replaced."
+      },
+      {
+        "id": "DIFFERS",
+        "classification": "success",
+        "says": "A test ends differently on the replaced code."
+      }
+    ],
+    "providers": [
+      {
+        "id": "run-in-sandbox",
+        "step": "was",
+        "kind": "capability",
+        "takes": [
+          "repository",
+          "folder",
+          "commit",
+          "language",
+          "network",
+          "code",
+          "tests"
+        ],
+        "spec": "run-in-sandbox",
+        "says": "the codebase's tests run on the code as it was"
+      },
+      {
+        "id": "run-in-sandbox",
+        "step": "replaced",
+        "kind": "capability",
+        "takes": [
+          "repository",
+          "folder",
+          "commit",
+          "language",
+          "network",
+          "code",
+          "tests"
+        ],
+        "spec": "run-in-sandbox",
+        "says": "the same tests run on the code as replaced"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "parity",
+        "title": "Every test ends alike",
+        "status": "proposed-for-review",
+        "given": [
+          "the live circuit's six tests at its base commit"
+        ],
+        "when": [
+          "they run on the code as it was and as replaced"
+        ],
+        "then": [
+          "it ends PARITY"
+        ],
+        "fixtures": [
+          "The live circuit's six tests, every one passing on both"
+        ]
+      },
+      {
+        "id": "differs",
+        "title": "A test that ends differently is named",
+        "status": "proposed-for-review",
+        "given": [
+          "the same tests with one failing on the replaced code"
+        ],
+        "when": [
+          "they run on the code as it was and as replaced"
+        ],
+        "then": [
+          "it ends DIFFERS"
+        ],
+        "fixtures": [
+          "The same tests with one failing on the replaced code"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "show-behavioral-parity-result.v1",
+    "purpose": "Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike."
+  }
 }

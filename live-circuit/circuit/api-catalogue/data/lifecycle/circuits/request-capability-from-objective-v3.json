@@ -1,0 +1,274 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "request-capability-from-objective-v3",
+ "name": "Request capability from objective v3",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/request-capability-from-objective-v3.json",
+  "read": "2026-12-03T09:23:49.370Z",
+  "model": 34,
+  "definition": "sha256:d8ea216d16c4c88435f41f127f61d0026bbe87ec1b32a779af32d68666b78a11",
+  "authority": {
+   "id": "request-capability-from-objective-v3.v1",
+   "version": 125006,
+   "digest": "sha256:7fefdafc447e995c6d21f9c6ad23f50ff02b455b9e59a8cf5db0a99e8548a352"
+  }
+ },
+ "emblem": {
+  "id": "request-capability-from-objective-v3",
+  "sha256": "44ec37689856022dcaff929381e8e05bd930923807195ee363695c88864763d5"
+ },
+ "words": {
+  "actor": "caller",
+  "intent": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+  "outcome": "objective-pursuit.v1 with the actual capability result, retained request and turns, and an answer or continuation. No repeated initial ranking, pre-dispatch artifact call or post-outcome confidence vote.",
+  "promise": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "identity": {
+  "family": "request-capability-from-objective",
+  "siblings": [
+   "request-capability-from-objective",
+   "request-capability-from-objective-fixture",
+   "request-capability-from-objective-v2",
+   "request-capability-from-objective-v4",
+   "request-capability-from-objective-v5"
+  ],
+  "callers": [
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v14",
+   "generate-executive-financial-report-v15",
+   "generate-executive-financial-report-v17"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": "objective",
+  "disposition": null
+ },
+ "experience": {
+  "id": "request-capability-from-objective-v3.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "objective-pursuit-request.v1",
+  "fields": [
+   {
+    "name": "objective",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "contractId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "request-capability-from-objective-v3-turn-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "request-capability-from-objective-v3-compose-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v3-dispatch-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v3-prepare-variation-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v3-compose-model-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v3-model-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v3-decide-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v3-observe-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v3-route-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "compose",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v3-compose-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-compose';",
+   "digest": "sha256:876a86116fa2da8ed28849eedbb7971871ee1a816baa143bd171d1ccb2944e8b"
+  },
+  {
+   "name": "select",
+   "kind": "invocation",
+   "slot": "request-capability-from-objective-v3-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:3a898feb4aae4bc681622c26b603725d7ad05122f5657daf03af778c2d2bc5bf"
+  },
+  {
+   "name": "prepare-variation",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v3-prepare-variation-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-select';",
+   "digest": "sha256:54bbb4e377cab5c9fe9117cd129e91ac3e99a4badc1a39713905a6643e037428"
+  },
+  {
+   "name": "compose-model",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v3-compose-model-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-variation';",
+   "digest": "sha256:3dd561d6dbed36df5f574786d13684e8975258723d8f00fc818a33ea480fb3e0"
+  },
+  {
+   "name": "model",
+   "kind": "invocation",
+   "slot": "request-capability-from-objective-v3-model-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:794710972f63eff69535ee2225d093eb14b7316648dccce2b2513c0a8fca2dee"
+  },
+  {
+   "name": "decide",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v3-decide-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @i nvarchar(max)=COALESCE(JSON_QUERY(@input,N'$.result'),@input); EXEC analysis.objective_agent_step_typed_v1 @input=@i,@estate_model_pk=@estate_model_pk,@step=N'turn-plan';",
+   "digest": "sha256:67ac2b0e457459e8482d979f6cdcac0531d2ea819f479a06dd1294263e38d911"
+  },
+  {
+   "name": "act",
+   "kind": "invocation",
+   "slot": "request-capability-from-objective-v3-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:3a898feb4aae4bc681622c26b603725d7ad05122f5657daf03af778c2d2bc5bf"
+  },
+  {
+   "name": "observe",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v3-observe-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-observe';",
+   "digest": "sha256:37bf40652d799e8aa98609d77f4b8c5b6f24c5de941e80ab7b01c1973e1e566e"
+  },
+  {
+   "name": "retain",
+   "kind": "invocation",
+   "slot": "request-capability-from-objective-v3-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:3a898feb4aae4bc681622c26b603725d7ad05122f5657daf03af778c2d2bc5bf"
+  },
+  {
+   "name": "route",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v3-route-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-route';",
+   "digest": "sha256:61c22b16dd7b91fead9e4c086c8a96f7c3869383a02f1e6f8e6e587ab4a2b360"
+  }
+ ],
+ "then": {
+  "contract": "objective-pursuit-request.v1",
+  "variants": [
+   {
+    "id": "CONTINUE",
+    "classification": "success"
+   },
+   {
+    "id": "STOP",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

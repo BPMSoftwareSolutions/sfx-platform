@@ -1,0 +1,275 @@
+{
+ "$schema": "contracts/lifecycle-kinds.schema.json",
+ "about": "Lifecycle review in API catalogue maintenance. The lease playback is a simulation.",
+ "kinds": {
+  "stage": {
+   "word": "Stage",
+   "glyph": "stages",
+   "shape": "operation",
+   "row": "circuit",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "state": {
+   "word": "State",
+   "glyph": "verified",
+   "shape": "ring",
+   "row": "states",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "invariant": {
+   "word": "Invariant",
+   "glyph": "shield",
+   "shape": "tile",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "component": {
+   "word": "Component",
+   "glyph": "database",
+   "shape": "chip",
+   "row": "components",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "foundation": {
+   "word": "Foundation",
+   "glyph": "layers",
+   "shape": "lane",
+   "row": "foundations",
+   "popup": [
+    "name"
+   ],
+   "lens": [
+    "input",
+    "result",
+    "effect",
+    "accept",
+    "failure",
+    "callers"
+   ],
+   "actions": [
+    "circuit",
+    "trial",
+    "play"
+   ]
+  },
+  "capability": {
+   "word": "Capability",
+   "glyph": "route",
+   "shape": "blueprint",
+   "row": "foundations",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "use": {
+   "word": "Use",
+   "glyph": "question",
+   "shape": "card",
+   "row": "uses",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "group": {
+   "word": "Group",
+   "glyph": "folders",
+   "shape": "strip",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "consumer": {
+   "word": "Consumer",
+   "glyph": "chat",
+   "shape": "chip",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "need": {
+   "word": "Need",
+   "glyph": "gap",
+   "shape": "tile",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "run": {
+   "word": "Run",
+   "glyph": "timeline",
+   "shape": "strip",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "execution": {
+   "word": "Execution",
+   "glyph": "bolt",
+   "shape": "blueprint",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "receipt": {
+   "word": "Receipt",
+   "glyph": "receipt",
+   "shape": "tile",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "effect": {
+   "word": "Effect",
+   "glyph": "reconcile",
+   "shape": "tile",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "obligation": {
+   "word": "Obligation",
+   "glyph": "target",
+   "shape": "tile",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "revision": {
+   "word": "Revision",
+   "glyph": "revision",
+   "shape": "tile",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  },
+  "decision": {
+   "word": "Decision",
+   "glyph": "proposal",
+   "shape": "tile",
+   "row": "none",
+   "popup": [
+    "name"
+   ],
+   "lens": [],
+   "actions": []
+  }
+ },
+ "lights": {
+  "off": {
+   "word": "No receipt",
+   "glyph": "gap",
+   "tone": "plain"
+  },
+  "current": {
+   "word": "Current",
+   "glyph": "pointer",
+   "tone": "cyan"
+  },
+  "busy": {
+   "word": "Busy",
+   "glyph": "clock",
+   "tone": "blue"
+  },
+  "done": {
+   "word": "Done",
+   "glyph": "check-circle",
+   "tone": "green"
+  },
+  "held": {
+   "word": "Held",
+   "glyph": "alert",
+   "tone": "amber"
+  },
+  "refused": {
+   "word": "Refused",
+   "glyph": "refused",
+   "tone": "red"
+  },
+  "prior": {
+   "word": "Prior",
+   "glyph": "history",
+   "tone": "violet"
+  }
+ },
+ "standings": {
+  "served": {
+   "word": "Served today",
+   "glyph": "check-circle",
+   "tone": "green"
+  },
+  "approved": {
+   "word": "Approved, awaiting build",
+   "glyph": "clock",
+   "tone": "blue"
+  },
+  "add": {
+   "word": "Backend needed",
+   "glyph": "gap",
+   "tone": "amber"
+  }
+ },
+ "effects": {
+  "reads": {
+   "word": "Reads",
+   "glyph": "eye",
+   "tone": "cyan"
+  },
+  "retains": {
+   "word": "Retains evidence",
+   "glyph": "receipt",
+   "tone": "violet"
+  },
+  "changes": {
+   "word": "Changes state",
+   "glyph": "revision",
+   "tone": "amber"
+  }
+ }
+}

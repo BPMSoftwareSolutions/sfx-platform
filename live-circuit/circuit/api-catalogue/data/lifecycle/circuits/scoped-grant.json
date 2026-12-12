@@ -1,0 +1,101 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c",
+  "authority": {
+   "id": "scoped-grant.v1",
+   "version": 0,
+   "digest": "sha256:42c20f5a53d5152332acdcd69a4658d276f9ae901973edd2aae33e87bcdf36bf"
+  }
+ },
+ "id": "scoped-grant",
+ "name": "scoped-grant",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Bind actor, effect, scope and expiry to one reviewed manifest digest.",
+  "outcome": "GRANTED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "scoped-grant",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "scoped-grant-request.v1",
+  "fields": [
+   {
+    "name": "actor",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "effect",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "scope",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "expiry",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "manifestDigest",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "scoped-grant-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "check-scope",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"capability-foundation#scoped-grant\",\"accept\":\"Bind actor, effect, scope and expiry to one reviewed manifest digest.\"}",
+   "digest": "sha256:c8384307b4f13a7ed7a056c18536419f061c55c4e2e17eac3ee8e37f908640df"
+  }
+ ],
+ "then": {
+  "contract": "scoped-grant-result.v1",
+  "variants": [
+   {
+    "id": "GRANTED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

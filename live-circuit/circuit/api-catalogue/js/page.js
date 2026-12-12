@@ -77,11 +77,17 @@ import { cancelRequestOf, cmdOf, enabledOf, execRequestOf, runningOf, tabOf, uiO
 import { widthsOf } from '../../sql/sql-grid.js';
 import { posOf } from '../../sql/sql-text.js';
 import { areaIdsOf, engineeringParts, commandOf, objectLoaded, pricesOf, pricesPathOf, readsOf, routeOf, runByOf } from './engineering-of.js';
-import { admissionOf as engAdmissionOf, loadRequestOf, publishedOf, ranOf, requestOf, storeRequestOf } from './engineering-runs.js';
+import { admissionOf as engAdmissionOf, loadRequestOf, publishedOf, ranOf, requestOf } from './engineering-runs.js';
 import { scaleChange } from './gcp.js';
+import { resizable } from '../../sej/js/splitter.js';
+import { isVault, requestOf as vaultRequestOf, usesReadOf } from './vault.js';
+import { dockHtmlOf } from './dock.js';
+import { declOf } from './declare.js';
+import { admissionOf as capAdmissionOf } from '../../workbench/js/runs.js';
 
 const KEPT = 'sfx.api-catalogue.changes';
 const KEPT_ENG = 'sfx.api-catalogue.engineering';
+const KEPT_DOCK = 'sfx.api-catalogue.repairs';
 /** SQL's layout as the person left it, on this device: its windows, their sizes, its zooms, how results show (never full screen). */
 const KEPT_UI = 'sfx.api-catalogue.sql-ui';
 const keptUi = (() => { try { return JSON.parse(localStorage.getItem(KEPT_UI) ?? 'null') ?? undefined; } catch { return undefined; } })();
@@ -91,12 +97,17 @@ const ADDRESS = '/circuit/api-catalogue';
 
 // ------------------------------------------------------------------ the shell, then the page's frame, before any read
 
-const shell = mountShell({ place: 'api-catalogue', subject: null, reload: () => location.reload() });
+// The repair agent's dock is the shell's panel `agent`: the body it hands the page as it opens is drawn once the page stands (js/dock.js).
+let dockBody = /** @type {HTMLElement | null} */ (null);
+let docked = () => {};
+const shell = mountShell({ place: 'api-catalogue', subject: null, reload: () => location.reload(), dock: (/** @type {HTMLElement | null} */ body) => { dockBody = body; docked(); } });
 const surface = document.createElement('div');
 surface.className = 'wb-surface';
 surface.innerHTML = '<div class="app" aria-busy="true"></div><div class="pop-float" role="tooltip" hidden></div>';
 shell.page.append(surface);
-theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; });
+const dockSurface = document.createElement('div');
+dockSurface.className = 'wb-surface wb-dock';
+theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; dockSurface.dataset.theme = t; });
 const app = /** @type {HTMLElement} */ (surface.querySelector('.app'));
 const popEl = /** @type {HTMLElement} */ (surface.querySelector('.pop-float'));
 const said = (/** @type {string} */ words) => { app.innerHTML = `<p class="wb-said" role="status">${words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`; };
@@ -307,6 +318,13 @@ function keep(S) {
     else sessionStorage.removeItem(KEPT_ENG);
   } catch { /* a session that keeps nothing loses the staged changes at a reload, never sooner */ }
   try {
+    // What the dock and the vault changed, kept until it is authored: SEJ edits, the commands' sources and what the agent learned, never a
+    // secret's value (the form, where a value is typed, is never kept).
+    const edits = S.V?.edits ?? [], sources = S.sources ?? {}, learned = S.R?.learned ?? [];
+    if (edits.length || Object.keys(sources).length || learned.length) sessionStorage.setItem(KEPT_DOCK, JSON.stringify({ edits, sources, learned, items: S.R?.items ?? {} }));
+    else sessionStorage.removeItem(KEPT_DOCK);
+  } catch { /* a session that keeps nothing loses the repairs at a reload, never sooner */ }
+  try {
     if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
     sessionStorage.setItem(KEPT, JSON.stringify(savedChanges(S)));
   } catch { /* a session that keeps nothing loses the change set at a reload, never sooner */ }
@@ -316,6 +334,10 @@ function kept(S) {
   try {
     const e = JSON.parse(sessionStorage.getItem(KEPT_ENG) ?? 'null');
     if (e?.staged?.length) S = { ...S, X: { ...S.X, staged: e.staged, n: Math.max(S.X.n, e.n ?? 0) } };
+  } catch { /* nothing kept */ }
+  try {
+    const k = JSON.parse(sessionStorage.getItem(KEPT_DOCK) ?? 'null');
+    if (k) S = { ...S, V: { ...S.V, edits: k.edits ?? [] }, sources: { ...S.sources, ...k.sources }, R: { ...S.R, learned: k.learned ?? [], items: k.items ?? {} } };
   } catch { /* nothing kept */ }
   try {
     const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
@@ -343,6 +365,9 @@ function render(o = {}) {
   // An editor opened scrolls into view; one that is always part of its lens (data-inline: the estimate's choices and settings) does not.
   const editorWas = !!app.querySelector('.editor:not([data-inline])');
   morph(app, view(S, D));
+  // Every panel is the person's to size, hide and bring back (data/look.json panels, the splitter the designs share); SQL keeps its own.
+  resizable(app, D.look.panels, { key: 'ac-panels', words: D.surface.panels });
+  drawDock();
   const below = app.querySelector('.below');
   if (below) { below.setAttribute('data-key', scrollKey); below.scrollTop = scroll ?? 0; }
   if (focus) {
@@ -441,6 +466,17 @@ function pop(t) {
 const unpop = () => { popEl.hidden = true; };
 /** @param {string} words */
 const toast = (words) => { S = { ...S, toast: words }; render({ glide: false }); };
+
+/** The dock, drawn in place into the body the shell handed the page, with the workbench's look. */
+function drawDock() {
+  if (!dockBody || !D) return;
+  if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
+  morph(dockSurface, dockHtmlOf(S, D));
+}
+// The dock opened or closed in the shell (its Agent, Ctrl J, its close): the state follows it, and the toolbar's Agent with it.
+docked = () => { if (!S) return; const open = !!dockBody; if (!!S.R?.open !== open) S = { ...S, R: { ...S.R, open } }; render({ glide: false }); };
+/** The shell's dock kept in step with the state's: the toolbar's Agent, a repair visited or inspected, the estate's repairs opened. */
+const redock = () => { if (S && !!S.R?.open !== shell.docked()) shell.command('agent'); };
 function intro() { surface.classList.add('estate-intro'); setTimeout(() => surface.classList.remove('estate-intro'), 2600); }
 
 // ------------------------------------------------------------------ commands
@@ -490,19 +526,73 @@ async function dispatch(c) {
   if (c.gplan) return gcpPlan();
   if (c.gload) return gcpLoad();
   if (c.apply) return engApply(c.apply);
-  if (c.store) return engStore();
+  // The vault's writes and the agent's read of a value admit their commands on the person's word; Run admits the capability.
+  if (c.vaultRun) return vaultRunIt(c.vaultRun);
+  if (vaultRequestOf(S, D, c)) return vaultAdmit(c);
+  advance(c);
+}
+
+/** A step taken and drawn, the page stood where it lands, and what that place reads read. @param {any} c */
+function advance(c) {
   const was = S;
   S = step(S, c, D);
   sqlFx('before');
   unpop();
   render();
   sqlFx('after');
+  redock();
   if (was.view !== S.view) intro();
   stand(was.view !== S.view || was.cap !== S.cap || was.area !== S.area || was.sel !== S.sel);
   const { kind, key } = partOf(S.sel);
   if (S.view === 'area' && kind === 'obj' && key && S.sel !== was.sel) void openObject(key);
   readOpenTab();
+  void readUses();
   void readPrices();
+}
+
+/**
+ * A vault command admitted on the person's word (js/vault.js requestOf): sent only to a command a published read names as served, its
+ * answer folded in. The value typed is emptied from the form as its request is made, and kept nowhere, whatever it answers; nothing is
+ * simulated here: a command not published yet is said so, and nothing changes. @param {any} c
+ */
+async function vaultAdmit(c) {
+  const q = /** @type {{ command: string, request: any }} */ (vaultRequestOf(S, D, c));
+  if ('value' in q.request) { S = { ...S, form: { ...S.form, secret: '' } }; render({ glide: false }); }
+  if (!q.command || !publishedOf(S, D, q.command)) return toast(fill('value' in q.request ? R.unsent : R.notYet, { command: q.command ?? '', why: commandOf(A, q.command)?.why ?? '' }));
+  const ran = await engRun(q);
+  if (!ran.ok) return toast(ran.answer ? fill(A.surface.engineering.toasts.refused, { full: q.request.reference, code: ran.code }) : unrun(q, ran));
+  advance({ ...c, ran });
+  if (q.request.reference) void readUses(q.request.reference);
+}
+
+/**
+ * Run: the capability a secret is put in place for, admitted on the person's word with the input its declaration runs on, followed to its
+ * answer, and the secret's uses read again. A capability no published read lists is not run. @param {string} cap
+ */
+async function vaultRunIt(cap) {
+  const dec = declOf(D, cap);
+  if (!publishedOf(S, D, cap) || !dec?.run?.input) return toast(fill(R.unlisted, { command: cap }));
+  toast(fill(R.admitting, { command: cap }));
+  const t0 = performance.now();
+  const r = await started(call, stream, capAdmissionOf(cap, D.commands.namespace, null, dec.run.input), (/** @type {string} */ runId) => toast(fill(R.following, { command: cap, run: runId.slice(0, 8) })));
+  if (!r.runId || !r.output) return toast(fill(R.failed, { command: cap, code: r.code ?? 'RUN_UNFINISHED' }));
+  advance({ vaultRun: cap, ran: { ok: true, run: r.runId, at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), ms: Math.round(performance.now() - t0), answer: r.output, code: null } });
+  for (const ref of Object.keys(S.V?.uses ?? {})) void readUses(ref);
+}
+
+/** The uses of the secret selected in the vault, read once (a read: it admits nothing); `ref` reads one again. @type {Set<string>} */
+const usesReading = new Set();
+/** @param {string} [again] */
+async function readUses(again) {
+  const sel = String(S.sel ?? ''), ref = again ?? (S.view === 'area' && isVault(D, S.area) && sel.startsWith('cred:') ? sel.slice(5) : null);
+  if (!ref || (!again && S.V?.uses?.[ref]) || usesReading.has(ref)) return;
+  const u = usesReadOf(D, ref);
+  if (!u.command) return;
+  usesReading.add(ref);
+  const r = await call(routeOf(A, u.command, u.params)).catch(() => ({ status: 0, body: null, code: 'NETWORK' }));
+  usesReading.delete(ref);
+  S = step(S, { vaultUses: ref, read: r.status === 200 ? r.body : { code: r.code ?? `HTTP_${r.status}` } }, D);
+  render({ glide: false });
 }
 
 /**
@@ -656,19 +746,6 @@ async function gcpLoad() {
   S = step(S, { gload: true, ran }, D);
   render();
 }
-/** Store the value typed: sent once, only to a command a published read names as served; kept nowhere, whatever it answers. */
-async function engStore() {
-  const ref = S.editor?.key, value = String(S.form.secret ?? '');
-  if (!ref || !value) return;
-  S = { ...S, form: { ...S.form, secret: '' } };
-  const q = storeRequestOf(ref, value);
-  if (!publishedOf(S, D, q.command)) return toast(fill(R.unsent, { command: q.command, why: commandOf(A, q.command)?.why ?? '' }));
-  const ran = await engRun(q);
-  if (!ran.ok) return toast(ran.answer ? fill(A.surface.engineering.toasts.refused, { full: ref, code: ran.code }) : unrun({ command: q.command }, ran));
-  S = step(S, { store: true, ran }, D);
-  render({ glide: false });
-}
-
 /** publish-host-capabilities admitted on the person's word: it is followed to its end, and its receipt read into the lineage. @param {any} payload */
 async function publisher(payload) {
   if (S.publishing) return;
@@ -1231,6 +1308,7 @@ try {
   const open = new URLSearchParams(location.search).get('open');
   if (open && !D.active?.circuits[open] && (D.estate.includes(open) || Object.hasOwn(OWN, open))) { said(fill(W.surface.page.readingCircuit, { id: open })); await circuitFor(open); }
   S = at(kept(initial({ ...D, circuits: { ...D.circuits, ...D.active?.circuits } }, { framed: true, ui: keptUi })));
+  if (dockBody) S = { ...S, R: { ...S.R, open: true } };
   render({ glide: false });
   app.removeAttribute('aria-busy');
   stand(false);

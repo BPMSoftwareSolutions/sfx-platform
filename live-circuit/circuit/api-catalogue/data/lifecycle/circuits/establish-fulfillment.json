@@ -1,0 +1,96 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:d1ebaf607d1caa0a37789f97b3fe626b3edca243998e4ae13d5d717b816a5be2",
+  "authority": {
+   "id": "establish-fulfillment.v1",
+   "version": 0,
+   "digest": "sha256:00ff9e38dbb3ddf5724980d94eb9fc4843c346d656eefc91a5dd837c65e55145"
+  }
+ },
+ "id": "establish-fulfillment",
+ "name": "establish-fulfillment",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Check each promise against its own receipt for this audience. Hold at the first missing receipt.",
+  "outcome": "FULFILLED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "establish-fulfillment",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "establish-fulfillment-request.v1",
+  "fields": [
+   {
+    "name": "request",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "audience",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "obligations",
+    "type": "array",
+    "required": true
+   },
+   {
+    "name": "receipts",
+    "type": "array",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "establish-fulfillment-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "check-obligations",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"capability-foundation#establish-fulfillment\",\"accept\":\"Check each promise against its own receipt for this audience. Hold at the first missing receipt.\"}",
+   "digest": "sha256:509ac57bb51ed4bd8842dc9488ac384da6773eb7db47192b65997f55330f13cf"
+  }
+ ],
+ "then": {
+  "contract": "establish-fulfillment-result.v1",
+  "variants": [
+   {
+    "id": "FULFILLED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

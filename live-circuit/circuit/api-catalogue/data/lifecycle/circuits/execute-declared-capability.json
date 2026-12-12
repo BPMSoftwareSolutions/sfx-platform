@@ -1,0 +1,194 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "execute-declared-capability",
+ "name": "Execute one capability from its declaration",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:19.004Z",
+  "model": 34,
+  "definition": "sha256:d69fc51073534ccde1e36e1ec30dc635686f37f8894117fea1c4540e18fa80c2",
+  "authority": {
+   "id": "execute-declared-capability.v1",
+   "version": 111145,
+   "digest": "sha256:03a6f3b67a28768f0166bb5def6ff485005a9c371c47be38ee2274a4e0b61d28"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Execute the database declaration with selected providers and declared input and outcome contracts",
+  "outcome": "the declared outcome is returned",
+  "promise": "Execute the database declaration with selected providers and declared input and outcome contracts",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "execute-declared-capability",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "execute-declared-capability.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "capability-execution-request.v1",
+  "fields": [
+   {
+    "name": "capabilityId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "target",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "scenarioId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "scenarioInput",
+    "type": "any",
+    "required": true
+   },
+   {
+    "name": "namespaceId",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "execute-declared-capability",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "read-execution-capability-authority",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "resolve-execution-provider-bindings",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "read-bound-consumer-execution-plan",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "admit-execution-input",
+   "platform": "sda-schema-contract-admission.v1"
+  },
+  {
+   "id": "execute-bound-consumer-plan",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "admit-execution-outcome",
+   "platform": "sda-schema-contract-admission.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "0",
+   "kind": "statement",
+   "slot": "read-execution-capability-authority",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SELECT graph_source FROM analysis.capability_graph_source(CONVERT(nvarchar(400), JSON_VALUE(@input,'$.capabilityId')),0,CONVERT(nvarchar(400), JSON_VALUE(@input,'$.namespaceId')))",
+   "digest": "sha256:d440fbf4c7940581f3ece47a5f1c752ef19f4ed7257941da7be2f314cf4484a0"
+  },
+  {
+   "name": "1",
+   "kind": "statement",
+   "slot": "resolve-execution-provider-bindings",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "IF ISNULL(JSON_VALUE(@input,'$.contractId'),'')<>'capability-authority-declaration.v1'\n OR ISNULL(JSON_VALUE(@input,'$.capabilityId'),'')=''\n OR ISNULL(JSON_VALUE(@input,'$.scenarioId'),'')=''\n OR JSON_QUERY(@input,'$.authority') IS NULL\n OR JSON_QUERY(@input,'$.closure') IS NULL\n OR JSON_QUERY(@input,'$.mechanics') IS NULL\n THROW 51000,'DATABASE_AUTHORITY_NOT_COHERENT',1;\nIF NOT EXISTS (SELECT 1 FROM analysis.v_tar…",
+   "digest": "sha256:52a195f9b1cbeafc0da2aa2f1e2ea5c17d0a1e2eaa1db0091adb564502ab0ba4"
+  },
+  {
+   "name": "2",
+   "kind": "statement",
+   "slot": "read-bound-consumer-execution-plan",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "",
+   "digest": "sha256:ae93682887fcf5305a98bec195c7f2ad80e3207431318228e31134f97064a96c"
+  },
+  {
+   "name": "3",
+   "kind": "other",
+   "slot": "admit-execution-input",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"inputAdmission\": {\n    \"type\": \"object\",\n    \"required\": [\n      \"plan\",\n      \"scenario\",\n      \"scenarioInput\",\n      \"executionAuthority\",\n      \"providerBindings\",\n      \"authorityIdentity\"\n    ]\n  },\n  \"admissionFailureExpression\": {\n    \"op\": \"path\",\n    \"from\": \"input\",\n    \"path\": \"\"\n  },\n  \"catalogExpression\": {\n    \"op\": \"path\",\n    \"from\": \"input\",\n    \"path\": \"plan.contractCatalog\"\n  },\n  \"contractI…",
+   "digest": "sha256:eb7bd96d1f9f4419b1086a5c6ba1ba2e425632f5c15374560b1d1ad1de2d6735"
+  },
+  {
+   "name": "4",
+   "kind": "other",
+   "slot": "execute-bound-consumer-plan",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"inputAdmission\": {\n    \"type\": \"object\",\n    \"required\": [\n      \"plan\",\n      \"scenario\",\n      \"scenarioInput\",\n      \"executionAuthority\",\n      \"providerBindings\",\n      \"authorityIdentity\",\n      \"inputAdmitted\"\n    ],\n    \"properties\": {\n      \"inputAdmitted\": {\n        \"const\": true\n      }\n    }\n  },\n  \"admissionFailureExpression\": {\n    \"op\": \"path\",\n    \"from\": \"input\"…",
+   "digest": "sha256:ba95b4f86af235a836e93e1cf0a287f35d9cfd827b68b6461fa540d0022dc558"
+  },
+  {
+   "name": "5",
+   "kind": "other",
+   "slot": "admit-execution-outcome",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"inputAdmission\": {\n    \"type\": \"object\",\n    \"required\": [\n      \"plan\",\n      \"scenario\",\n      \"scenarioInput\",\n      \"executionAuthority\",\n      \"providerBindings\",\n      \"authorityIdentity\",\n      \"execution\"\n    ]\n  },\n  \"admissionFailureExpression\": {\n    \"op\": \"path\",\n    \"from\": \"input\",\n    \"path\": \"\"\n  },\n  \"catalogExpression\": {\n    \"op\": \"path\",\n    \"from\": \"input\",\n    \"path\": \"plan.contractCatalog…",
+   "digest": "sha256:646ace2f10d76c1c2995b272090d9bb465d99e61c89559fe119a705063172d61"
+  }
+ ],
+ "then": {
+  "contract": "capability-execution-result.v1",
+  "variants": [
+   {
+    "id": "EXECUTION_COMPLETED",
+    "classification": null
+   },
+   {
+    "id": "EXECUTION_HELD",
+    "classification": null
+   },
+   {
+    "id": "INPUT_REJECTED",
+    "classification": null
+   },
+   {
+    "id": "OUTCOME_REJECTED",
+    "classification": null
+   },
+   {
+    "id": "EXECUTION_FAILED",
+    "classification": null
+   }
+  ],
+  "named": []
+ }
+}

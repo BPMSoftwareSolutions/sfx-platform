@@ -1,20 +1,29 @@
 {
   "$schema": "contracts/flow.schema.json",
-  "about": "The flow of authoring a capability behind a command, as data the editor engine reads: its tabs in the order a person goes through them and the panels each shows, what a person types or pastes for each expression, what Resolve does with it, how a part the last expression created is lit, and what must hold before Stage. The words are surface.json's; the engine in api-catalogue/js/declare.js and declare-draw.js names no tab, panel order or requirement of its own.",
+  "about": "The flow of authoring a capability behind a command, as data the editor engine reads: its tabs in the order a person goes through them and the panels each shows, what a person types or pastes for each provider contract, expression and fixture (a fixture only when its declaration says it is pasted), what Resolve does with it, how a part the last expression created is lit, and what must hold before Stage. The words are surface.json's; the engine in api-catalogue/js/declare.js and declare-draw.js names no tab, panel order or requirement of its own.",
   "tabs": [
     {
-      "id": "contract",
+      "id": "feature",
+      "writes": [
+        "feature"
+      ],
       "panels": [
-        "note-contract",
-        "field-id",
-        "intent",
-        "given",
-        "then",
-        "circuit"
+        "note-feature",
+        "field-expression",
+        "resolve",
+        "said",
+        "spec",
+        "circuit",
+        "reveal"
       ]
     },
     {
       "id": "write",
+      "writes": [
+        "provider",
+        "step",
+        "outcome"
+      ],
       "panels": [
         "note-write",
         "providers",
@@ -24,19 +33,30 @@
         "resolved",
         "languages",
         "fixture-pick",
-        "circuit"
+        "circuit",
+        "reveal",
+        "spec"
       ]
     },
     {
       "id": "fixtures",
+      "writes": [
+        "example"
+      ],
       "panels": [
+        "fixture-pick",
+        "fixture-circuit",
+        "field-expression",
+        "resolve",
+        "said",
         "fixtures"
       ]
     },
     {
       "id": "checks",
       "panels": [
-        "checks"
+        "checks",
+        "findings"
       ]
     },
     {
@@ -50,23 +70,50 @@
   ],
   "writings": [
     {
+      "from": "feature",
+      "as": "feature",
+      "in": "gherkin",
+      "field": "spec"
+    },
+    {
+      "from": "providers",
+      "as": "provider"
+    },
+    {
       "from": "steps",
       "as": "step"
     },
     {
       "from": "outcomes",
       "as": "outcome"
+    },
+    {
+      "from": "examples",
+      "as": "example",
+      "only": "pasted"
     }
   ],
   "written": {
     "step": {
       "name": "name",
       "calls": "provider",
+      "when": "when",
       "expression": "expression"
     },
     "outcome": {
       "outcome": "id",
       "when": "when"
+    },
+    "provider": {
+      "provider": "id",
+      "request": "request",
+      "answer": "answer"
+    },
+    "example": {
+      "label": "label",
+      "given": "given",
+      "answers": "answers",
+      "expect": "expect"
     }
   },
   "expression": {
@@ -77,6 +124,9 @@
     "match": "canonical"
   },
   "builds": [
+    {
+      "paste": "input:spec"
+    },
     {
       "type": "input:cap"
     },
@@ -94,5 +144,22 @@
     "seen:checks",
     "seen:bind",
     "checks-hold"
-  ]
+  ],
+  "fixtureLights": {
+    "holds": "lt-ok",
+    "breaks": "lt-fail"
+  },
+  "outline": {
+    "feature": "outline",
+    "background": "list",
+    "scenario": "checklist",
+    "level": "stages",
+    "rule": "inspector",
+    "examples": "history",
+    "table": "list"
+  },
+  "findingLevels": {
+    "block": "alert",
+    "warn": "info"
+  }
 }

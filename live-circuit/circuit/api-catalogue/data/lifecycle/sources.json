@@ -1,0 +1,852 @@
+{
+ "$schema": "contracts/lifecycle-sources.schema.json",
+ "about": "The Lifecycle’s SEJ world: the sources its fixture runs and the repair agent’s dock read. Each the page keeps in data/sej is named by its id; each a Lifecycle spec scaffolds is kept whole, its outcomes selected as the design selects them. Each sibling design a run's beat happened in is a place in the shell (places), where the person opens it.",
+ "sej": [
+  "compose-declaration",
+  "run-in-sandbox",
+  "compare-kernel-evidence",
+  "derive-circuit-group",
+  "verify-application-behavior",
+  "show-behavioral-parity",
+  "establish-fulfillment",
+  "select-capability-for-objective"
+ ],
+ "sources": {
+  "assess-pickup-availability": {
+   "id": "assess-pickup-availability",
+   "intent": "Build a pickup availability check on the store inventory reader that allows an exact fit.",
+   "given": [
+    {
+     "name": "store",
+     "type": "string"
+    },
+    {
+     "name": "sku",
+     "type": "string"
+    },
+    {
+     "name": "requested",
+     "type": "integer"
+    }
+   ],
+   "steps": [
+    {
+     "name": "read-inventory",
+     "provider": "read-store-inventory",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "store": {
+        "op": "path",
+        "path": "store"
+       },
+       "sku": {
+        "op": "path",
+        "path": "sku"
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "AVAILABLE",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "from": "inventory",
+        "path": "found"
+       },
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "greater-than",
+         "left": {
+          "op": "path",
+          "path": "requested"
+         },
+         "right": {
+          "op": "subtract",
+          "left": {
+           "op": "path",
+           "from": "inventory",
+           "path": "onHand"
+          },
+          "right": {
+           "op": "path",
+           "from": "inventory",
+           "path": "reserved"
+          }
+         }
+        },
+        "then": {
+         "op": "literal",
+         "value": "SHORT"
+        },
+        "else": {
+         "op": "literal",
+         "value": "AVAILABLE"
+        }
+       },
+       "else": {
+        "op": "literal",
+        "value": "UNKNOWN"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": "AVAILABLE"
+      }
+     }
+    },
+    {
+     "id": "SHORT",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "from": "inventory",
+        "path": "found"
+       },
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "greater-than",
+         "left": {
+          "op": "path",
+          "path": "requested"
+         },
+         "right": {
+          "op": "subtract",
+          "left": {
+           "op": "path",
+           "from": "inventory",
+           "path": "onHand"
+          },
+          "right": {
+           "op": "path",
+           "from": "inventory",
+           "path": "reserved"
+          }
+         }
+        },
+        "then": {
+         "op": "literal",
+         "value": "SHORT"
+        },
+        "else": {
+         "op": "literal",
+         "value": "AVAILABLE"
+        }
+       },
+       "else": {
+        "op": "literal",
+        "value": "UNKNOWN"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": "SHORT"
+      }
+     }
+    },
+    {
+     "id": "UNKNOWN",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "from": "inventory",
+        "path": "found"
+       },
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "greater-than",
+         "left": {
+          "op": "path",
+          "path": "requested"
+         },
+         "right": {
+          "op": "subtract",
+          "left": {
+           "op": "path",
+           "from": "inventory",
+           "path": "onHand"
+          },
+          "right": {
+           "op": "path",
+           "from": "inventory",
+           "path": "reserved"
+          }
+         }
+        },
+        "then": {
+         "op": "literal",
+         "value": "SHORT"
+        },
+        "else": {
+         "op": "literal",
+         "value": "AVAILABLE"
+        }
+       },
+       "else": {
+        "op": "literal",
+        "value": "UNKNOWN"
+       }
+      },
+      "right": {
+       "op": "literal",
+       "value": "UNKNOWN"
+      }
+     }
+    }
+   ]
+  },
+  "run-executed": {
+   "id": "run-executed",
+   "intent": "Say whether the run's own capability is the one asked about, or the capabilities it ran include it.",
+   "given": [
+    {
+     "name": "row",
+     "type": "object"
+    },
+    {
+     "name": "capabilityId",
+     "type": "string"
+    }
+   ],
+   "steps": [],
+   "outcomes": [
+    {
+     "id": "EXECUTED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "executed.executed"
+      },
+      "right": {
+       "op": "literal",
+       "value": true
+      }
+     }
+    },
+    {
+     "id": "NOT_EXECUTED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "executed.executed"
+      },
+      "right": {
+       "op": "literal",
+       "value": false
+      }
+     }
+    }
+   ]
+  },
+  "price-order-line": {
+   "id": "price-order-line",
+   "intent": "Read the SKU's list price and sales tax from the warehouse's price list, take 5% off from 50 units and 10% from 200, and add sales tax on what is left, each rounded to the cent.",
+   "given": [
+    {
+     "name": "sku",
+     "type": "string"
+    },
+    {
+     "name": "quantity",
+     "type": "integer"
+    }
+   ],
+   "steps": [
+    {
+     "name": "read-price",
+     "provider": "sql-database-reader",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "dataSource": {
+        "op": "literal",
+        "value": null
+       },
+       "statement": {
+        "op": "literal",
+        "value": null
+       },
+       "resultColumn": {
+        "op": "literal",
+        "value": null
+       },
+       "input": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "WAREHOUSE_UNAVAILABLE",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read-price.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "FAILED"
+      }
+     }
+    },
+    {
+     "id": "INVALID_QUANTITY",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-price.decision"
+      },
+      "right": {
+       "op": "literal",
+       "value": "INVALID_QUANTITY"
+      }
+     }
+    },
+    {
+     "id": "UNPRICED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-price.decision"
+      },
+      "right": {
+       "op": "literal",
+       "value": "UNPRICED"
+      }
+     }
+    },
+    {
+     "id": "PRICED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-price.decision"
+      },
+      "right": {
+       "op": "literal",
+       "value": "PRICED"
+      }
+     }
+    }
+   ]
+  },
+  "verify-capability-scenario-outcomes": {
+   "id": "verify-capability-scenario-outcomes",
+   "intent": "a conformant or explicitly open corpus with per-scenario proof bindings, coverage, and a replayable receipt",
+   "given": [
+    {
+     "name": "contractId",
+     "type": "const"
+    },
+    {
+     "name": "capabilityId",
+     "type": "string"
+    },
+    {
+     "name": "capabilityAuthorityDigest",
+     "type": "string"
+    },
+    {
+     "name": "canonicalGraphDigest",
+     "type": "string"
+    },
+    {
+     "name": "fixtureAuthorityRef",
+     "type": "string"
+    },
+    {
+     "name": "targetProfile",
+     "type": "string"
+    },
+    {
+     "name": "requiredScenarioIds",
+     "type": "array"
+    },
+    {
+     "name": "verificationVectors",
+     "type": "array"
+    },
+    {
+     "name": "requiredVerificationPaths",
+     "type": "array"
+    },
+    {
+     "name": "scenarioResults",
+     "type": "array"
+    },
+    {
+     "name": "proofBindingResults",
+     "type": "array"
+    },
+    {
+     "name": "coverageResults",
+     "type": "array"
+    },
+    {
+     "name": "routeResults",
+     "type": "array"
+    },
+    {
+     "name": "scenariosRequired",
+     "type": "integer"
+    },
+    {
+     "name": "vectorsExecuted",
+     "type": "integer"
+    },
+    {
+     "name": "assertionsEvaluated",
+     "type": "integer"
+    },
+    {
+     "name": "monotonicityDisposition",
+     "type": "enum"
+    },
+    {
+     "name": "disposition",
+     "type": "enum"
+    },
+    {
+     "name": "findingCodes",
+     "type": "array"
+    },
+    {
+     "name": "receiptDigest",
+     "type": "string"
+    }
+   ],
+   "steps": [],
+   "outcomes": []
+  },
+  "assess-capital-intensity": {
+   "id": "assess-capital-intensity",
+   "intent": "It reads the company's latest annual statements and works out capital spending as a share of the cash its operations made, in whole basis points.",
+   "given": [
+    {
+     "name": "ticker",
+     "type": "string"
+    }
+   ],
+   "steps": [
+    {
+     "name": "read-statements",
+     "provider": "read-yahoo-financial-statements",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "ticker": {
+        "op": "path",
+        "path": "ticker"
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CAPITAL_LIGHT",
+     "classification": "success",
+     "when": {
+      "op": "greater-than",
+      "left": {
+       "op": "literal",
+       "value": 4000
+      },
+      "right": {
+       "op": "path",
+       "path": "work-share"
+      }
+     }
+    },
+    {
+     "id": "CAPITAL_HEAVY",
+     "classification": "success",
+     "when": {
+      "op": "greater-than",
+      "left": {
+       "op": "path",
+       "path": "work-share"
+      },
+      "right": {
+       "op": "literal",
+       "value": 3999
+      }
+     }
+    }
+   ]
+  },
+  "capability-lifecycle": {
+   "id": "capability-lifecycle",
+   "intent": "Carry the retained request to its audience or hold at the first unmet obligation.",
+   "given": [
+    {
+     "name": "promise",
+     "type": "string"
+    },
+    {
+     "name": "audience",
+     "type": "string"
+    },
+    {
+     "name": "criterion",
+     "type": "string"
+    },
+    {
+     "name": "subject",
+     "type": "object"
+    }
+   ],
+   "steps": [
+    {
+     "name": "discover",
+     "provider": "list-capabilities",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "intent": {
+        "op": "literal",
+        "value": null
+       },
+       "subject": {
+        "op": "path",
+        "path": "subject"
+       }
+      }
+     }
+    },
+    {
+     "name": "specify",
+     "provider": "author-capability",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "source": {
+        "op": "literal",
+        "value": null
+       },
+       "choices": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "declare",
+     "provider": "store-declaration",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "declaration": {
+        "op": "literal",
+        "value": null
+       },
+       "revision": {
+        "op": "literal",
+        "value": null
+       },
+       "expectedDigest": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "validate",
+     "provider": "trial",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "candidate": {
+        "op": "literal",
+        "value": null
+       },
+       "revision": {
+        "op": "literal",
+        "value": null
+       },
+       "declared": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "authorize",
+     "provider": "scoped-grant",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "actor": {
+        "op": "literal",
+        "value": null
+       },
+       "scope": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "publish",
+     "provider": "publish-host-capabilities",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "subject": {
+        "op": "path",
+        "path": "subject"
+       },
+       "complete": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "activate",
+     "provider": "publish-host-capabilities",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "subject": {
+        "op": "path",
+        "path": "subject"
+       },
+       "published": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "resolve",
+     "provider": "resolve-as-caller",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "caller": {
+        "op": "literal",
+        "value": null
+       },
+       "subject": {
+        "op": "path",
+        "path": "subject"
+       },
+       "active": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "execute",
+     "provider": "execute-declared-capability",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "subject": {
+        "op": "path",
+        "path": "subject"
+       },
+       "revision": {
+        "op": "literal",
+        "value": null
+       },
+       "available": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "observe",
+     "provider": "read-run-evidence",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "subject": {
+        "op": "path",
+        "path": "subject"
+       },
+       "executed": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "verify",
+     "provider": "run-host-catalog-fixture",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "subject": {
+        "op": "path",
+        "path": "subject"
+       },
+       "criterion": {
+        "op": "path",
+        "path": "criterion"
+       },
+       "observed": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "fulfill",
+     "provider": "establish-fulfillment",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "promise": {
+        "op": "path",
+        "path": "promise"
+       },
+       "audience": {
+        "op": "path",
+        "path": "audience"
+       },
+       "receipts": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    },
+    {
+     "name": "evolve",
+     "provider": "re-pin",
+     "expression": {
+      "op": "object",
+      "fields": {
+       "moved": {
+        "op": "literal",
+        "value": null
+       },
+       "revision": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "FULFILLED",
+     "classification": "success",
+     "when": {
+      "op": "every",
+      "from": {
+       "op": "path",
+       "path": "obligations"
+      },
+      "as": "o",
+      "where": {
+       "op": "path",
+       "from": "o",
+       "path": "met"
+      }
+     }
+    },
+    {
+     "id": "HELD",
+     "classification": "failure",
+     "when": {
+      "op": "if",
+      "when": {
+       "op": "every",
+       "from": {
+        "op": "path",
+        "path": "obligations"
+       },
+       "as": "o",
+       "where": {
+        "op": "path",
+        "from": "o",
+        "path": "met"
+       }
+      },
+      "then": {
+       "op": "literal",
+       "value": false
+      },
+      "else": {
+       "op": "literal",
+       "value": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ "specs": [
+  "assess-pickup-availability",
+  "run-executed",
+  "read-yahoo-financial-statements",
+  "price-order-line",
+  "verify-capability-scenario-outcomes",
+  "generate-executive-financial-report-v5",
+  "assess-capital-intensity",
+  "compose-declaration",
+  "run-in-sandbox",
+  "compare-kernel-evidence",
+  "derive-circuit-group",
+  "verify-application-behavior",
+  "show-behavioral-parity",
+  "establish-fulfillment",
+  "select-capability-for-objective",
+  "capability-lifecycle"
+ ],
+ "places": {
+  "api-catalogue-maintenance": "/circuit/api-catalogue",
+  "circuit-maintenance": "/circuit/maintenance",
+  "coding-agent": "/circuit/agent",
+  "run-analysis": "/circuit/run-analysis"
+ }
+}

@@ -1,0 +1,712 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/lifecycle-look.json",
+  "title": "Every size the Lifecycle view draws with (api-catalogue/data/lifecycle/look.json)",
+  "description": "data/look.json: the canvas's rows and chips, the lens, the run's pace along the circuit's wires, the estate view's chips and the scene player's timing, in screen pixels or milliseconds. The circuit's own drawing, lights and camera are circuit maintenance's (its data/look.json, by reference); the colours are the stylesheet's custom properties, in dark and light. Nothing here is a literal in code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "engine",
+    "canvas",
+    "lens",
+    "run",
+    "estate",
+    "player",
+    "fold",
+    "phone",
+    "panels"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/lifecycle-look.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "engine": {
+      "const": "designs/circuit-maintenance/data/look.json"
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pad",
+        "gap",
+        "rowGap",
+        "chip",
+        "blueprint",
+        "operation"
+      ],
+      "properties": {
+        "pad": {
+          "$ref": "#/$defs/px"
+        },
+        "gap": {
+          "$ref": "#/$defs/px"
+        },
+        "rowGap": {
+          "$ref": "#/$defs/px"
+        },
+        "chip": {
+          "$ref": "#/$defs/box"
+        },
+        "blueprint": {
+          "$ref": "#/$defs/box"
+        },
+        "operation": {
+          "$ref": "#/$defs/box"
+        }
+      }
+    },
+    "lens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tile",
+        "max"
+      ],
+      "properties": {
+        "tile": {
+          "$ref": "#/$defs/box"
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Tiles on a level; the rest are in popups."
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hop",
+        "call",
+        "linger"
+      ],
+      "properties": {
+        "hop": {
+          "$ref": "#/$defs/ms"
+        },
+        "call": {
+          "$ref": "#/$defs/ms"
+        },
+        "linger": {
+          "$ref": "#/$defs/ms"
+        }
+      }
+    },
+    "estate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chip",
+        "gap",
+        "appear"
+      ],
+      "properties": {
+        "chip": {
+          "$ref": "#/$defs/box"
+        },
+        "gap": {
+          "$ref": "#/$defs/px"
+        },
+        "appear": {
+          "$ref": "#/$defs/ms"
+        }
+      }
+    },
+    "player": {
+      "$ref": "#/$defs/x-api-catalogue-maintenance-look/properties/player",
+      "description": "The scene player's pace and size, in API catalogue maintenance's terms, since it is the same player: the cursor's least and most travel, a press, a character typed, a hover, the hold on each beat and per word said, the gap between actions, the speeds and the bar's height."
+    },
+    "fold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "gap",
+        "pad",
+        "callWidth",
+        "callHeight",
+        "portWidth",
+        "breakpoint",
+        "columns",
+        "mobileColumns"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pad": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "callWidth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "callHeight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "portWidth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "breakpoint": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mobileColumns": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "panels": {
+      "$ref": "#/$defs/x-circuit-maintenance-panels",
+      "description": "Every panel the view draws, resizable by the person with circuit maintenance's shared splitter (its js/splitter.js): the circuit canvas, the lens, the strip, both dialogs, the revision editor's source, the spec's outline and the scene player's bar. None is frozen; the player's first size is player.height."
+    },
+    "phone": {
+      "type": "integer",
+      "minimum": 320,
+      "maximum": 480,
+      "description": "The width the phone layout is drawn and checked at."
+    }
+  },
+  "$defs": {
+    "px": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4000
+    },
+    "ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60000
+    },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "w",
+        "h"
+      ],
+      "properties": {
+        "w": {
+          "$ref": "#/$defs/px"
+        },
+        "h": {
+          "$ref": "#/$defs/px"
+        }
+      }
+    },
+    "x-api-catalogue-maintenance-look": {
+      "title": "Every size the API catalogue maintenance screens draw with",
+      "description": "data/look.json: the catalogue canvas and its rows, each kind of chip, the lens, the camera, the run's dot and the scene player, in pixels and milliseconds. Colours are the circuit maintenance design's stylesheet's.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "panels",
+        "about",
+        "canvas",
+        "circuit",
+        "generation",
+        "domain",
+        "command",
+        "host",
+        "lens",
+        "camera",
+        "run",
+        "player",
+        "area",
+        "gcp",
+        "estimate",
+        "sql"
+      ],
+      "$defs": {
+        "sizes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "properties": {
+        "panels": {
+          "$ref": "#/$defs/x-circuit-maintenance-panels",
+          "description": "Every panel these screens draw, resized, hidden and brought back by the splitter the designs share (circuit maintenance’s js/splitter.js and its contracts/panels.draft.schema.json): the lens under each view’s canvas and the splits inside an editor. SQL’s windows keep their own splitters (sql). No panel is frozen."
+        },
+        "consumer": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "caseH",
+                "caseCols",
+                "needH",
+                "needCols",
+                "gap",
+                "bar",
+                "pic",
+                "row"
+              ]
+            }
+          ]
+        },
+        "sql": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "explorerW",
+                "explorerMin",
+                "explorerMax",
+                "propsW",
+                "propsMin",
+                "propsMax",
+                "paneH",
+                "paneMin",
+                "editorMin",
+                "split",
+                "splitStep",
+                "dock",
+                "menubar",
+                "toolbar",
+                "status",
+                "line",
+                "font",
+                "gutter",
+                "zoom",
+                "zoomMin",
+                "zoomMax",
+                "zoomStep",
+                "gridZoom",
+                "batchMs",
+                "tickMs",
+                "colMin",
+                "colMax",
+                "colChar",
+                "colPad",
+                "page",
+                "suggestRows",
+                "suggestW",
+                "openUnder",
+                "tabSize",
+                "rowHead"
+              ]
+            }
+          ],
+          "description": "SQL’s sizes: Object Explorer’s and Properties’ widths and how narrow or wide a drag may make them, the results pane’s height and how small the pane and the editor may get, a splitter, a hidden window’s dock, the menu bar, toolbar and status bar, a line of source, its font and gutter, the editor’s and the grid’s zoom with its bounds and step, how long a batch takes in the simulation and how often a running query is redrawn, a results column’s bounds and the width of a character in it and of the row numbers, how many rows Page Up and Page Down move, how many suggestions show before the list scrolls, and how few objects a folder holds to open on its own."
+        },
+        "$schema": {
+          "const": "../contracts/look.draft.schema.json"
+        },
+        "about": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canvas": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "pad",
+                "title",
+                "head",
+                "width",
+                "gutter",
+                "rowGap"
+              ]
+            }
+          ]
+        },
+        "circuit": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "w",
+                "h",
+                "head",
+                "inset"
+              ]
+            }
+          ]
+        },
+        "generation": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "w",
+                "h",
+                "gap",
+                "pin",
+                "arc"
+              ]
+            }
+          ]
+        },
+        "domain": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "head",
+                "inset",
+                "gap"
+              ]
+            }
+          ]
+        },
+        "command": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "w",
+                "h",
+                "head",
+                "inset",
+                "cols",
+                "gap"
+              ]
+            }
+          ]
+        },
+        "estimate": {
+          "description": "The estimate’s canvas: the month’s four chips (totH), each tier a card of its lines in columns (groupW wide at most, its head groupHead tall, its lines inset, each lineH tall, a bar from barX to barEnd short of the edge, barH thick), the loads (loadH), and scaled down beside scaled up (scaleH tall, its head scaleHead, a strip a tier, every Pod a dot no larger than dot plus dotGap, from dotsX).",
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "width",
+                "pad",
+                "title",
+                "head",
+                "rowGap",
+                "gap",
+                "totH",
+                "groupW",
+                "groupHead",
+                "inset",
+                "lineH",
+                "barX",
+                "barEnd",
+                "barH",
+                "loadH",
+                "scaleH",
+                "scaleHead",
+                "strip",
+                "stripGap",
+                "dotsX",
+                "dot",
+                "dotGap"
+              ]
+            }
+          ]
+        },
+        "gcp": {
+          "description": "Google Cloud’s canvas: the tiers in columns with their wires, each Pod a box with a tick per kernel up to podMost Pods and a dot beyond (cells no smaller than cellMin, the Pods no taller than podsMaxH), then the classes, the stages with their after arcs, the capabilities and the OpenTofu files.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "width",
+                "pad",
+                "title",
+                "head",
+                "rowGap",
+                "tierW",
+                "tierH",
+                "stackGap",
+                "wireY",
+                "podW",
+                "podH",
+                "podGap",
+                "podMost",
+                "tick",
+                "tickGap",
+                "roleGap",
+                "dot",
+                "dotGap",
+                "cellMin",
+                "podsMaxH",
+                "classH",
+                "classGap",
+                "stageH",
+                "stageGap",
+                "arc",
+                "capW",
+                "capH",
+                "capGap",
+                "fileW",
+                "fileH"
+              ]
+            }
+          ]
+        },
+        "host": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "w",
+                "h",
+                "dot",
+                "dotGap",
+                "cols",
+                "pic",
+                "picGap"
+              ]
+            }
+          ]
+        },
+        "lens": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "most",
+                "fixtures"
+              ]
+            }
+          ]
+        },
+        "camera": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "margin",
+                "most",
+                "least",
+                "glide",
+                "wheel",
+                "drag"
+              ]
+            }
+          ]
+        },
+        "run": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "hop",
+                "step",
+                "end"
+              ]
+            }
+          ]
+        },
+        "player": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "speed",
+            "least",
+            "most",
+            "click",
+            "cps",
+            "hover",
+            "hold",
+            "perWord",
+            "gap",
+            "speeds",
+            "height"
+          ],
+          "properties": {
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "least": {
+              "type": "number",
+              "minimum": 0
+            },
+            "most": {
+              "type": "number",
+              "minimum": 0
+            },
+            "click": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "hover": {
+              "type": "number",
+              "minimum": 0
+            },
+            "hold": {
+              "type": "number",
+              "minimum": 0
+            },
+            "perWord": {
+              "type": "number",
+              "minimum": 0
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 0
+            },
+            "speeds": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "area": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/x-api-catalogue-maintenance-look/$defs/sizes"
+            },
+            {
+              "required": [
+                "width",
+                "pad",
+                "title",
+                "head",
+                "rowGap",
+                "dot",
+                "dotGap",
+                "legend",
+                "timeline",
+                "fileW",
+                "fileHead",
+                "fileRow",
+                "fileGap",
+                "credW",
+                "credH",
+                "credCols",
+                "credGap",
+                "revW",
+                "revH",
+                "revGap",
+                "commitW",
+                "commitH",
+                "frameH",
+                "srcMost",
+                "editorRows"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "x-circuit-maintenance-panels": {
+      "title": "The panels a design's view can resize",
+      "description": "Every panel and sidebar a design draws, as data the shared splitter reads (js/splitter.js resizable): which element, which edge is dragged, the CSS variable the layout reads its size from, and its least, greatest and first size in pixels. No panel is frozen. The owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize. Our designs should never suggest such a rigid interface.”",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "selector",
+          "edge",
+          "variable",
+          "min",
+          "max",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1
+          },
+          "edge": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^--[a-z][a-z0-9-]*$"
+          },
+          "min": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

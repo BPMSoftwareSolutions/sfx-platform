@@ -1,6 +1,7 @@
 {
   "$schema": "../sej/contracts/sej-source.schema.json",
   "id": "compare-kernel-evidence",
+  "intent": "Run a capability’s scenarios on each kernel, keep each kernel’s observation in one shape with its input, outcome, value and runtime, and select comparable when every kernel’s outcome agrees.",
   "given": [
     {
       "name": "capabilityId",
@@ -296,7 +297,7 @@
   ],
   "examples": [
     {
-      "label": "coding-agent/pickup#finished",
+      "label": "Pickup availability on all four kernels",
       "given": {
         "capabilityId": "assess-pickup-availability",
         "kernels": [
@@ -363,10 +364,13 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "COMPARABLE"
       }
     },
     {
-      "label": "coding-agent/pickup#finished",
+      "label": "Pickup availability with one kernel ending elsewhere",
       "given": {
         "capabilityId": "assess-pickup-availability",
         "kernels": [
@@ -433,7 +437,119 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "DIFFERS"
       }
     }
-  ]
+  ],
+  "feature": {
+    "id": "compare-kernel-evidence",
+    "title": "Compare the kernels’ evidence",
+    "story": {
+      "as": "the verify command",
+      "want": "a capability's scenarios run on every kernel and each kernel's evidence kept in one shape",
+      "soThat": "I can tell whether the kernels agree"
+    },
+    "input": {
+      "contract": "compare-kernel-evidence-request.v1",
+      "fields": [
+        {
+          "name": "capabilityId",
+          "type": "string",
+          "says": "The capability whose scenarios run on each kernel",
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "name": "kernels",
+          "type": "array",
+          "says": "The kernels it runs on",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "csharp",
+                "java",
+                "node",
+                "python"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "id": "compare-kernel-evidence-requested",
+      "responsibility": "the scenarios run on each kernel, and each observation is mapped into one shape"
+    },
+    "outcomes": [
+      {
+        "id": "COMPARABLE",
+        "classification": "success",
+        "says": "Every kernel ended at the same outcome, and each one’s observation is kept in one shape."
+      },
+      {
+        "id": "DIFFERS",
+        "classification": "failure",
+        "says": "A kernel ended at another outcome, so the observations are kept side by side and the kernels do not agree."
+      }
+    ],
+    "providers": [
+      {
+        "step": "evidence",
+        "id": "verify-provider-scenario",
+        "kind": "capability",
+        "takes": [
+          "capabilityId",
+          "kernels"
+        ],
+        "spec": "verify-provider-scenario",
+        "says": "the capability's scenarios run on each kernel, with what each kernel observed"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "comparable",
+        "title": "Every kernel ends alike",
+        "status": "proposed-for-review",
+        "given": [
+          "pickup availability run on C#, Java, Node and Python"
+        ],
+        "when": [
+          "each kernel's observation is mapped into one shape"
+        ],
+        "then": [
+          "it ends COMPARABLE"
+        ],
+        "fixtures": [
+          "Pickup availability on all four kernels"
+        ]
+      },
+      {
+        "id": "differs",
+        "title": "A kernel that ends elsewhere is kept side by side",
+        "status": "proposed-for-review",
+        "given": [
+          "the same capability with one kernel ending at another outcome"
+        ],
+        "when": [
+          "each kernel's observation is mapped into one shape"
+        ],
+        "then": [
+          "it ends DIFFERS"
+        ],
+        "fixtures": [
+          "Pickup availability with one kernel ending elsewhere"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "compare-kernel-evidence-result.v1",
+    "purpose": "Run a capability’s scenarios on each kernel, keep each kernel’s observation in one shape with its input, outcome, value and runtime, and select comparable when every kernel’s outcome agrees."
+  }
 }

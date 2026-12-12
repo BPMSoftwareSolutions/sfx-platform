@@ -1,6 +1,7 @@
 {
   "$schema": "../sej/contracts/sej-source.schema.json",
   "id": "verify-application-behavior",
+  "intent": "Run a repository as its own application and its circuit group on the same examples, compare each example's two answers by structural equality, and say whether every example agrees, or where they part.",
   "given": [
     {
       "name": "file",
@@ -379,7 +380,7 @@
   ],
   "examples": [
     {
-      "label": "coding-agent/repository#same",
+      "label": "The warehouse service on its eight examples",
       "given": {
         "file": "warehouse-service.zip",
         "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
@@ -724,10 +725,13 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "SAME"
       }
     },
     {
-      "label": "coding-agent/repository#differs",
+      "label": "The same examples with one answer parting",
       "given": {
         "file": "warehouse-service.zip",
         "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
@@ -1072,7 +1076,153 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "DIFFERS"
       }
     }
-  ]
+  ],
+  "feature": {
+    "id": "verify-application-behavior",
+    "title": "Hold a service against its circuit group",
+    "story": {
+      "as": "a coding agent holding a service to its circuits",
+      "want": "the service and its circuit group run on the same examples and their answers compared",
+      "soThat": "I know the circuits answer as the service does, or where they part"
+    },
+    "input": {
+      "contract": "verify-application-behavior-request.v1",
+      "fields": [
+        {
+          "name": "file",
+          "type": "string",
+          "says": "The repository's archive, by its name",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        {
+          "name": "sha256",
+          "type": "string",
+          "says": "The archive's digest, which holds it to exactly this code",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        {
+          "name": "circuit",
+          "type": "string",
+          "says": "The circuit group's way in to hold it against",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "name": "examples",
+          "type": "array",
+          "says": "Each example, its request and the answer every outside call gives",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "args",
+                "answers"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "id": "verify-application-behavior-requested",
+      "responsibility": "the service and the circuit group each run every example, and each pair of answers is compared"
+    },
+    "outcomes": [
+      {
+        "id": "SAME",
+        "classification": "success",
+        "says": "Every example answered alike from the service and from the circuit group."
+      },
+      {
+        "id": "DIFFERS",
+        "classification": "failure",
+        "says": "At least one example parts, and which ones is kept."
+      }
+    ],
+    "providers": [
+      {
+        "id": "run-in-sandbox",
+        "step": "service",
+        "kind": "capability",
+        "takes": [
+          "file",
+          "sha256",
+          "language",
+          "export",
+          "network",
+          "database",
+          "examples"
+        ],
+        "spec": "run-in-sandbox",
+        "says": "the repository run as its own application on each example, its database seeded and no network"
+      },
+      {
+        "step": "group",
+        "id": "verify-provider-scenario",
+        "kind": "capability",
+        "takes": [
+          "capability",
+          "scenarios"
+        ],
+        "spec": "verify-provider-scenario",
+        "says": "the circuit group run on the same examples"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "same",
+        "title": "Every example answers alike",
+        "status": "proposed-for-review",
+        "given": [
+          "the warehouse service and place order on eight examples"
+        ],
+        "when": [
+          "each example runs on both"
+        ],
+        "then": [
+          "it ends SAME"
+        ],
+        "fixtures": [
+          "The warehouse service on its eight examples"
+        ]
+      },
+      {
+        "id": "differs",
+        "title": "An example that parts is kept",
+        "status": "proposed-for-review",
+        "given": [
+          "the same eight examples with one answer parting"
+        ],
+        "when": [
+          "each example runs on both"
+        ],
+        "then": [
+          "it ends DIFFERS"
+        ],
+        "fixtures": [
+          "The same examples with one answer parting"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "verify-application-behavior-result.v1",
+    "purpose": "Run a repository as its own application and its circuit group on the same examples, compare each example's two answers by structural equality, and say whether every example agrees, or where they part."
+  }
 }

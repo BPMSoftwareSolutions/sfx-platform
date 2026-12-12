@@ -1,0 +1,18 @@
+@capability:read-api-content-publications
+Feature: Read api content publications
+  As caller
+  I want Caller-bound publication authority: list. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.
+  So that Caller-bound publication authority: list. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.
+
+  Background:
+    Given the input read-api-content-publications-request.v1
+      | field | type | what it is | schema |
+    When Caller-bound publication authority: list. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.
+    Then it ends at one of its outcomes in read-api-content-publications-result.v1
+      | outcome  | classification | what it means | decided by |
+      | RETURNED | success        |               |            |
+    And it calls its providers
+      | step    | provider                              | kind       | takes | spec | what it is asked for |
+      | prepare | sfx-api-publication-selection-port.v1 | platform   |       |      |                      |
+      | source  | read-content-publications             | capability |       |      |                      |
+      | answer  | sfx-api-publication-answer-port.v1    | platform   |       |      |                      |

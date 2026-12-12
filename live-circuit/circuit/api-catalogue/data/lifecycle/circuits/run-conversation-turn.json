@@ -1,0 +1,235 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "run-conversation-turn",
+ "name": "run-conversation-turn",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-11T00:00:33.023Z",
+  "model": 34,
+  "definition": "sha256:0a7839298f2d93fc75e2675455f59e117dcfddc2b8558646d626381e36105db5",
+  "authority": {
+   "id": "run-conversation-turn.v1",
+   "version": 124967,
+   "digest": "sha256:e1db159f836f17470a956631d8f184854edbde6aa997fcf95db0a0e527b092cc"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Continue an existing managed conversation by retaining a fresh turn/context, invoking OV3, and retaining its actual response. Replayed completed turn IDs return retained results; unresolved turns require reconciliation before repeat execution.",
+  "outcome": "conversation-result.v1 carrying the stable conversation/thread identity and actual retained OV3 response",
+  "promise": "Continue an existing managed conversation by retaining a fresh turn/context, invoking OV3, and retaining its actual response. Replayed completed turn IDs return retained results; unresolved turns require reconciliation before repeat execution.",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "run-conversation-turn",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "evidence",
+  "disposition": null
+ },
+ "experience": {
+  "id": "run-conversation-turn.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "run-conversation-turn-request.v1",
+  "fields": [
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "threadId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "turnId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "message",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "maxContextChars",
+    "type": "integer",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "run-conversation-turn-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sql-database-reader",
+   "name": "SQL database reader (capability provider)",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sql-database-reader",
+    "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  },
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "run-conversation-turn-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "run-conversation-turn-invoke-prepare",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "run-conversation-turn-dispatch",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "run-conversation-turn-invoke-ov3",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "run-conversation-turn-record",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "run-conversation-turn-invoke-record",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "run-conversation-turn-return",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "transformation",
+   "slot": "run-conversation-turn-prepare",
+   "provider": null,
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"val…",
+   "digest": "sha256:23a10fa8cc39c4d9891680bf4c2e9ad6bbd77580c993d472b73814b7ffb90b12"
+  },
+  {
+   "name": "invoke-prepare",
+   "kind": "other",
+   "slot": "run-conversation-turn-invoke-prepare",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:2e1ceb330ea0c9d47b5e60dc05e9786946825f6d3b8c91c7611fef875fadce87"
+  },
+  {
+   "name": "dispatch",
+   "kind": "statement",
+   "slot": "run-conversation-turn-dispatch",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "IF COALESCE(JSON_VALUE(@input,'$.result.status'),N'')<>N'READ' THROW 51000,N'CM_PREPARE_FAILED',1; DECLARE @v nvarchar(max)=JSON_QUERY(@input,'$.result.value'),@target nvarchar(400),@request nvarchar(max); IF JSON_VALUE(@v,'$.status')=N'PREPARED' BEGIN SET @target=N'request-capability-from-objective-v3'; SET @request=JSON_QUERY(@v,'$.request'); END ELSE IF JSON_VALUE(@v,'$.status')=N'REPLAY' BEGIN SET @target=N'mana…",
+   "digest": "sha256:5e490115bebd39b1c07a78d883b695fcbbfc50b422a1502ea99b9c059d1b1796"
+  },
+  {
+   "name": "invoke-ov3",
+   "kind": "other",
+   "slot": "run-conversation-turn-invoke-ov3",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:c9f1a4dda637fe89b9d11269f1cdfedea0a364234158fe0888f437ef84f9cf19"
+  },
+  {
+   "name": "record",
+   "kind": "statement",
+   "slot": "run-conversation-turn-record",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=CASE WHEN JSON_VALUE(@input,'$.result.contractId')=N'conversation-result.v1' THEN JSON_QUERY(@input,'$.result.response') ELSE JSON_QUERY(@input,'$.result') END; IF @r IS NULL OR TRY_CONVERT(uniqueidentifier,JSON_VALUE(@r,'$.conversationId')) IS NULL OR TRY_CONVERT(uniqueidentifier,JSON_VALUE(@r,'$.principalId')) IS NULL THROW 51000,N'CM_OV3_RESULT_LINEAGE_MISSING_RECONCILE_TURN',1; DECLARE @…",
+   "digest": "sha256:269d428680ed5c071d2b44f42a3864f95b25463269c326c972009bb5dc6e7b31"
+  },
+  {
+   "name": "invoke-record",
+   "kind": "other",
+   "slot": "run-conversation-turn-invoke-record",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:efd6680740e3ee1c9113e1a72cd3fc49a79a9cd50418cf9cc9b8aaa757fcab1c"
+  },
+  {
+   "name": "return",
+   "kind": "statement",
+   "slot": "run-conversation-turn-return",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "IF COALESCE(JSON_VALUE(@input,'$.result.status'),N'')<>N'READ' THROW 51000,N'CM_IDENTITY_OPERATION_FAILED',1; DECLARE @v nvarchar(max)=JSON_QUERY(@input,'$.result.value'); IF COALESCE(JSON_VALUE(@v,'$.contractId'),N'')<>N'conversation-result.v1' THROW 51000,N'CM_IDENTITY_RESULT_MISSING',1; SELECT @v AS value;",
+   "digest": "sha256:5e51df7da565a26fed9457e2a77012f394129ae7868145d567cd671eb08f9d7e"
+  }
+ ],
+ "then": {
+  "contract": "conversation-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

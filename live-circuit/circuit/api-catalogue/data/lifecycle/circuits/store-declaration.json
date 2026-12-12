@@ -1,0 +1,86 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:000e7f240e326cfabdadec2bd9bde74825c7a0e8bd677b407cfa4af1dd7313d9",
+  "authority": {
+   "id": "store-declaration.v1",
+   "version": 0,
+   "digest": "sha256:22abefb8d079063240ad14fa82bbf040cf5088212723a6fae1dc9ce2523736eb"
+  }
+ },
+ "id": "store-declaration",
+ "name": "store-declaration",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic.",
+  "outcome": "STORED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "store-declaration",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "store-declaration-request.v1",
+  "fields": [
+   {
+    "name": "declaration",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "expectedDigest",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "store-declaration-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "store",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"circuit-maintenance#store-declaration\",\"accept\":\"Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic.\"}",
+   "digest": "sha256:2d0fd6d42122410faf36c49b90dc68043fee8880b903dc008b5657409e3c9c2c"
+  }
+ ],
+ "then": {
+  "contract": "store-declaration-result.v1",
+  "variants": [
+   {
+    "id": "STORED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/lifecycle-kinds.json",
+  "title": "The Lifecycle’s kinds of part, lights, standings and effects (api-catalogue/data/lifecycle/kinds.json)",
+  "description": "data/kinds.json: every kind of thing the view draws, each with a representation of its own (never a catch-all): its word, its glyph or artwork, the shape it stands as, the tiles its lens shows, the actions its lens offers and the facts its popup gives. A chip that stands for a capability holds that capability's own scenario circuit blueprint, drawn by circuit maintenance's engine. The lights are the circuit's own (current under the dot, busy on its call, then what it did) and stay lit behind the run; a playing circuit is never faded. Every glyph is one of the app's (src/views/workbench/icons.js) and every artwork an asset the infographic layer keeps; scripts/check.mjs holds both, and no renderer names a glyph in its code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "kinds",
+    "lights",
+    "standings",
+    "effects"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/lifecycle-kinds.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 900
+    },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "state",
+        "invariant",
+        "component",
+        "foundation",
+        "capability",
+        "use",
+        "group",
+        "consumer",
+        "need",
+        "run",
+        "execution",
+        "receipt",
+        "effect",
+        "obligation",
+        "revision",
+        "decision"
+      ],
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/kind"
+        }
+      }
+    },
+    "lights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "off",
+        "current",
+        "busy",
+        "done",
+        "held",
+        "refused",
+        "prior"
+      ],
+      "description": "How a part stands lit as a run passes it, the circuit's own vocabulary plus held and prior.",
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/look"
+        }
+      }
+    },
+    "standings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "served",
+        "approved",
+        "add"
+      ],
+      "description": "The three marks a provider carries, as API catalogue maintenance draws them: served today, approved and not built, the backend must add.",
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/look"
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reads",
+        "retains",
+        "changes"
+      ],
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/look"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40
+    },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "glyph",
+        "tone"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "glyph": {
+          "$ref": "#/$defs/glyph"
+        },
+        "tone": {
+          "enum": [
+            "blue",
+            "cyan",
+            "green",
+            "amber",
+            "red",
+            "violet",
+            "plain"
+          ]
+        }
+      }
+    },
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "glyph",
+        "shape",
+        "row",
+        "popup",
+        "lens",
+        "actions"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "glyph": {
+          "$ref": "#/$defs/glyph"
+        },
+        "art": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80
+        },
+        "shape": {
+          "enum": [
+            "operation",
+            "outcome",
+            "lane",
+            "blueprint",
+            "chip",
+            "tile",
+            "strip",
+            "ring",
+            "card"
+          ],
+          "description": "operation: a step of the lifecycle circuit; outcome: its then side; lane: a row of chips; blueprint: a chip holding a circuit's own drawing; chip: an icon and a word; tile: a lens tile; strip: a readiness strip cell; ring: an obligation's dial; card: a receipt."
+        },
+        "row": {
+          "enum": [
+            "circuit",
+            "states",
+            "foundations",
+            "uses",
+            "components",
+            "none"
+          ],
+          "description": "The canvas row it stands in, or none for what only the lens or a popup shows."
+        },
+        "popup": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*$",
+            "maxLength": 40
+          },
+          "description": "The facts its popup gives, by field, each with its unit or reason from the data."
+        },
+        "lens": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*$",
+            "maxLength": 40
+          },
+          "description": "The tiles its lens shows, by field."
+        },
+        "actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 40
+          },
+          "description": "The actions its lens offers, each a verb surface.json words."
+        }
+      }
+    }
+  }
+}

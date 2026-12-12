@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * The engineering areas drawn: each area a canvas one level below the catalogue (the infrastructure's files and the blocks each declares, the credential references, the
+ * The engineering areas drawn: each area a canvas one level below the catalogue (the infrastructure's files and the blocks each declares, the security vault (js/vault.js), the
  * circuit maintenance workbench for the declarations, and sfx-api's revisions and the commits since), its lens beneath with a few big tiles,
- * its actions and the editor of a change: a file's whole text, a credential's value in a field that never shows it, a release. Every change's lifecycle is drawn with the capability each step
+ * its actions and the editor of a change: a file's whole text, a release. Every change's lifecycle is drawn with the capability each step
  * calls and whether the backend has it (kinds.json `areas.capabilities` and `needs`): what it lacks is a need drawn on the step, never a
  * refusal. Every word is surface.json `engineering`, every size look.json `area`; the controls are the circuit maintenance design's.
  *
@@ -21,12 +21,13 @@ import { btn, choices, icon, input } from '../../workbench/js/lens.js';
 import { tile } from './lens.js';
 import { sha256 } from './sha256.js';
 import {
-  applyChange, blocksOf, changeOf, commitsOf, credOf, credsOf, diffOf, fileFindingsOf, fileOf, filesOf, gateOf, objectOf, objectsOf, preflightOf,
-  revisionsOf, runByOf, schemasOf, stageChange, statementOf, storeCredential,
+  applyChange, blocksOf, changeOf, commitsOf, diffOf, fileFindingsOf, fileOf, filesOf, gateOf, objectOf, objectsOf, preflightOf,
+  revisionsOf, runByOf, schemasOf, stageChange, statementOf,
 } from './engineering.js';
 import { findingsAll, podsOf, tiersOf } from './gcp.js';
 import { monthOf } from './bill.js';
 import { capOf } from './model.js';
+import { secretsOf } from './vault.js';
 
 /** The surface's words filled, a counted word in its form for the count: `{n|change|changes}` says "change" when n is 1. @param {any} s @param {any} v */
 const fill = (s, v) => fillWords(String(s).replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k, one, many) => (v?.[k] == null ? m : Number(v[k]) === 1 ? one : many)), v);
@@ -65,7 +66,7 @@ export function areaFactsOf(S, D, id) {
     return { n: objs.length, staged, line: fill(W.sub, { n: num(objs.length), drift: objs.filter((o) => o.drift).length, schemas: schemasOf(S, D, A.database).length }) };
   }
   if (A.kind === 'files') { const fs = filesOf(S, D); return { n: fs.length, staged, line: fill(W.sub, { files: fs.length, blocks: fs.reduce((a, f) => a + blocksOf(D, f.text).filter((/** @type {any} */ b) => b.kind === 'resource').length, 0), revisions: new Set(fs.map((f) => f.path.split('/')[0])).size }) }; }
-  if (A.kind === 'references') { const cs = credsOf(S, D); return { n: cs.length, staged, line: fill(W.sub, { n: cs.length }) }; }
+  if (A.kind === 'vault') { const n = secretsOf(S, D).length; return { n, staged, line: fill(W.sub, { n }) }; }
   if (A.kind === 'workbench') return { n: D.declarations ?? 0, staged, line: D.declarations == null ? D.surface.catalogue.unread : fill(W.sub, { n: num(D.declarations) }) };
   if (A.kind === 'gcp') {
     const pods = tiersOf(D).reduce((a, t) => a + podsOf(S, D, t.id).length, 0), month = tiersOf(D).reduce((a, t) => a + (monthOf(S, D, t.id) ?? 0), 0);
@@ -145,18 +146,6 @@ export function drawArea(S, D) {
       rows.push({ id: `rev:${rev}`, top, h: hMax, word: rev, glyph: 'folder', n: fill(W.canvas.revisionN, { n: fs.filter((g) => g.path.startsWith(`${rev}/`)).length }) });
       y = top + hMax + L.rowGap;
     }
-  } else if (A.kind === 'references') {
-    const cs = credsOf(S, D);
-    sub = fill(W.canvas.references, { n: cs.length });
-    const top = y;
-    cs.forEach((c, k) => {
-      const x = x0 + (k % L.credCols) * (L.credW + L.credGap), cy = top + Math.floor(k / L.credCols) * (L.credH + L.credGap), t = `cred:${c.reference}`;
-      const st = c.stored ? fill(W.cred.storedNow, c.stored) : c.version != null ? fill(W.cred.stored, { version: c.version }) : W.cred.unstored;
-      body.push(link(t, `chip eg-cred${c.stored ? ' changed' : ''}`, c.reference, `${chipBox(x, cy, L.credW, L.credH)}${glyph('key', x + 10, cy + 10, 18, 'chip-g')}<text class="chip-name mono" x="${x + 36}" y="${cy + 24}">${esc(cut(c.reference, L.credW - 50, 12.5))}</text><text class="chip-n" x="${x + 12}" y="${cy + 50}">${esc(fill(W.cred.named, { n: c.named.length }))}</text>${glyph('eye-off', x + 12, cy + 60, 14, 'chip-g eg-never')}<text class="chip-n" x="${x + 32}" y="${cy + 72}">${esc(st)}</text>`));
-    });
-    const h = Math.ceil(cs.length / L.credCols) * (L.credH + L.credGap) - L.credGap;
-    rows.push({ id: 'references', top, h, word: W.canvas.referencesRow, glyph: 'key', n: fill(W.canvas.referencesN, { n: cs.length }) });
-    y = top + h + L.rowGap;
   } else {
     const rs = revisionsOf(S, D), cs = commitsOf(S, D);
     sub = fill(W.canvas.releases, { origin: originOf(D), cluster: D.engineering.releases.cluster ?? D.catalogue.host?.cluster ?? D.surface.catalogue.unread, rev: S.X.active ?? '—' });
@@ -203,6 +192,8 @@ export const chipOf = (t, g, word, cls, pop) => `<span class="chip ${cls}" tabin
 /** A command's status as drawn: the table's, or served where its read answered here. @param {any} D @param {any} C */
 const statusOf = (D, C) => (D.engineering.served?.includes(C.id) ? 'exists' : C.status);
 
+/** An area's read not answered: still reading, or what it answered, with its command and why. @param {any} D @param {any} u */
+export const absentTile = (D, u) => { const W = D.surface.engineering; return u.reading ? tile('a-absent', { word: W.absent.readingWord, glyph: 'hourglass', value: u.command, sub: fill(W.absent.reading, u) }) : tile('a-absent', { word: W.absent.word, glyph: W.absent.glyph, value: u.command, sub: fill(W.absent.sub, u), tone: 'warn', pop: fill(u.published ? W.absent.failed : W.absent.pop, u) }); };
 /** A command as a tile: whether the backend has it, whose it is, what it does, its contracts, what it calls on, and what serves part of it today. @param {any} D @param {string} id */
 export function capTile(D, id) {
   const C = commandIn(D, id), E = D.surface.engineering;
@@ -257,13 +248,6 @@ export function areaLensOf(S, D) {
     for (const [k, v] of (b?.attrs ?? []).slice(0, D.look.lens.most)) tiles.push(tile(`r-${k}`, { word: k, glyph: 'sliders', value: v }));
     acts.push(act(D, 'infra-edit', { primary: true, c: { edit: 'infra-edit', file: p } }));
     if (!S.editor && b) extra = sourceView(D, b.text, `src:${key}`);
-  } else if (kind === 'cred' && key) {
-    const c = credOf(S, D, key);
-    head = headOf({ glyph: 'key', title: c.reference, sub: A.word, tone: 'amber' });
-    tiles.push(tile('k-value', { word: W.cred.value, glyph: 'eye-off', value: W.cred.never, sub: W.cred.neverSub, tone: 'ok' }));
-    tiles.push(tile('k-stored', { word: W.cred.storedWord, glyph: 'lock', value: c.stored ? fill(W.cred.storedNow, c.stored) : c.version != null ? fill(W.cred.stored, { version: c.version }) : W.cred.unstored, sub: c.stored ? fill(W.cred.storedSub, { at: when(c.stored.at), run: c.stored.run.slice(0, 8) }) : c.version != null ? fill(W.cred.readSub, { at: when(c.storedAt), by: c.storedBy ?? '—' }) : W.cred.unstoredSub, tone: c.stored || c.version != null ? 'ok' : 'plain' }));
-    tiles.push(tile('k-named', { word: W.cred.namedWord, glyph: 'link', value: fill(W.cred.named, { n: c.named.length }), sub: cut(c.named.join(', '), 200, 10), pop: c.named.join('\n') }));
-    acts.push(act(D, 'cred-store', { primary: true }));
   } else if (kind === 'rev' && key) {
     const r = revisionsOf(S, D).find((x) => String(x.n) === key);
     head = headOf({ glyph: 'release', title: fill(W.rev.n, r), sub: `${D.engineering.releases.cluster ?? '—'} · ${D.engineering.releases.namespace ?? '—'}`, tone: r.active ? 'green' : 'blue' });
@@ -291,12 +275,9 @@ export function areaLensOf(S, D) {
     const f = areaFactsOf(S, D, A.id), u = unreadOf(D, A.id);
     head = headOf({ glyph: A.glyph, pic: picHtml(D, A.art, A.glyph, 'medal-img'), title: A.word, sub: A.about, tone: A.tone === 'plain' ? 'blue' : A.tone });
     if (u) {
-      tiles.push(u.reading ? tile('a-absent', { word: W.absent.readingWord, glyph: 'hourglass', value: u.command, sub: fill(W.absent.reading, u) }) : tile('a-absent', { word: W.absent.word, glyph: W.absent.glyph, value: u.command, sub: fill(W.absent.sub, u), tone: 'warn', pop: fill(u.published ? W.absent.failed : W.absent.pop, u) }));
+      tiles.push(absentTile(D, u));
     } else if (A.kind === 'files') {
       tiles.push(tile('a-files', { word: W.tiles.files, glyph: 'file', value: String(filesOf(S, D).length), sub: f.line }));
-    } else if (A.kind === 'references') {
-      tiles.push(tile('a-refs', { word: W.cred.namedWord, glyph: 'key', value: String(f.n), sub: f.line }));
-      tiles.push(tile('a-never', { word: W.cred.value, glyph: 'eye-off', value: W.cred.never, sub: W.cred.neverSub, tone: 'ok' }));
     } else if (A.kind === 'workbench') {
       const R = D.engineering.declarations, href = `${A.maintenance}${S.wb ? `?${new URLSearchParams({ open: S.wb })}` : ''}`;
       tiles.push(tile('a-decl', { word: W.tiles.declared, glyph: 'contract', value: D.declarations == null ? D.surface.catalogue.unread : num(D.declarations), sub: W.tiles.declaredSub }));
@@ -319,7 +300,6 @@ export function areaLensOf(S, D) {
 /** The values an editor opens with. @param {any} S @param {any} D @param {string} id @param {string | null} key @param {any} c */
 export function engFormOf(S, D, id, key, c = {}) {
   if (id === 'infra-edit') return { source: fileOf(S, D, c.file ?? key)?.text ?? '', find: '', with: '' };
-  if (id === 'cred-store') return { secret: '' };
   return {};
 }
 
@@ -406,13 +386,6 @@ export function engEditorOf(S, D) {
   const body = [];
   /** The source beside what it would do: the field on the left, its diff, lifecycle and preflight on the right. @type {string[]} */
   const left = [];
-  if (ed.id === 'cred-store') {
-    body.push(h(fill(E.cred.title, { ref: ed.key }), 'key'), `<p class="ed-note">${icon('eye-off')}${esc(E.cred.note)}</p>`);
-    body.push(`<label class="fld"><span>${esc(E.cred.secret)}</span><input type="password" data-t="input:secret" data-form="secret" value="${esc(f.secret ?? '')}" class="mono" placeholder="${esc(E.cred.hint)}" autocomplete="new-password" spellcheck="false"></label>`);
-    body.push(stepsOf(S, D, { area: 'credentials', verb: 'store' }, { checked: !!String(f.secret ?? '').length, pre: false }));
-    body.push(foot(btn('store', { store: true }, `${icon('lock')}<span>${esc(E.cred.ok)}</span>`, 'act primary', !String(f.secret ?? '').length)));
-    return `<div class="editor eg-editor" data-editor="${esc(ed.id)}">${body.join('')}</div>`;
-  }
   const c = draftOfEditor(S, D);
   const found = findingsOfDraft(S, D, c);
   const refused = found.some((x) => x.sev === 'danger');
@@ -445,10 +418,10 @@ export function engEditorOf(S, D) {
 // ------------------------------------------------------------------ the one step for the areas' commands
 
 /**
- * The areas' commands: open an area, an editor, replace in its source, its preflight, staging, applying, unstaging, storing a credential,
- * and a source read when it was opened. Returns the next state, or null when the command is not one of theirs. A preflight, an apply and a
- * store carry `ran`, the run's answer, when the page admitted the command (js/engineering-runs.js ranOf); without it they are the design's
- * simulation, which the scene replays use and the page never sends.
+ * The areas' commands: open an area, an editor, replace in its source, its preflight, staging, applying, unstaging, and a source read
+ * when it was opened. Returns the next state, or null when the command is not one of theirs. A preflight and an apply carry `ran`, the
+ * run's answer, when the page admitted the command (js/engineering-runs.js ranOf); without it they are the design's simulation, which the
+ * scene replays use and the page never sends.
  * @param {any} S the state before (toast cleared, counted) @param {any} c @param {any} D
  */
 export function engStep(S, c, D) {
@@ -490,12 +463,6 @@ export function engStep(S, c, D) {
     return { ...next, view: 'area', area: ch.area, sel, panel: null, editor: null, form: {}, toast: word };
   }
   if (c.unstage) return { ...S, X: { ...S.X, staged: S.X.staged.filter((/** @type {any} */ x) => x.id !== c.unstage) } };
-  if (c.store) {
-    const ref = S.editor?.key;
-    if (!ref || (!c.ran && !String(S.form.secret ?? ''))) return S;
-    const next = storeCredential(S, D, ref, c.ran ?? null);
-    return { ...next, editor: null, form: {}, toast: fill(Tw.stored, { ref, ...next.X.creds[ref] }) };
-  }
   return null;
 }
 
@@ -547,10 +514,6 @@ export function areaPopupOf(S, D, t) {
     const b = blocksOf(D, fileOf(S, D, p)?.text ?? '').find((x) => x.addr === addr);
     title = addr; g = W.blockGlyphs[b?.kind ?? 'resource'] ?? 'cube';
     for (const [k, v] of (b?.attrs ?? []).slice(0, D.look.lens.most)) rows.push([k, v]);
-  } else if (kind === 'cred' && key) {
-    const c = credOf(S, D, key);
-    title = c.reference; g = 'key';
-    rows.push([W.cred.value, W.cred.never], [W.cred.namedWord, c.named.join('\n')]);
   } else if (kind === 'rev' && key) {
     const r = revisionsOf(S, D).find((x) => String(x.n) === key);
     title = fill(W.rev.n, r); g = 'release';

@@ -1,15 +1,13 @@
 {
   "$schema": "../sej/contracts/sej-source.schema.json",
   "id": "select-capability-for-objective",
+  "intent": "Choose the candidates whose answers meet the objective's first unmet obligation, say why each other was passed over, and check every obligation every turn so the turn stops once the objective is fulfilled.",
   "given": [
     {
       "name": "objective",
       "type": "object",
       "schema": {
-        "type": "object",
-        "required": [
-          "obligations"
-        ]
+        "type": "object"
       }
     },
     {
@@ -29,6 +27,33 @@
     }
   ],
   "steps": [
+    {
+      "name": "close",
+      "provider": "establish-fulfillment",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "objective": {
+            "op": "path",
+            "path": "objective"
+          }
+        }
+      },
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "objective.obligations"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": "array"
+        }
+      }
+    },
     {
       "name": "held",
       "expression": {
@@ -58,19 +83,6 @@
           "op": "path",
           "path": "id",
           "from": "c"
-        }
-      }
-    },
-    {
-      "name": "close",
-      "provider": "establish-fulfillment",
-      "expression": {
-        "op": "object",
-        "fields": {
-          "objective": {
-            "op": "path",
-            "path": "objective"
-          }
         }
       }
     },
@@ -196,6 +208,31 @@
   ],
   "outcomes": [
     {
+      "id": "INVALID_REQUEST",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "path": "objective.obligations"
+            }
+          },
+          "right": {
+            "op": "literal",
+            "value": "array"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    },
+    {
       "id": "FULFILLED",
       "classification": "success",
       "when": {
@@ -271,7 +308,7 @@
   ],
   "examples": [
     {
-      "label": "coding-agent/question#ask",
+      "label": "One obligation open, two candidates answer it",
       "given": {
         "objective": {
           "obligations": [
@@ -326,10 +363,13 @@
             "met": false
           }
         }
+      },
+      "expect": {
+        "outcome": "SELECTED"
       }
     },
     {
-      "label": "coding-agent/question#answered",
+      "label": "Every obligation met",
       "given": {
         "objective": {
           "obligations": [
@@ -381,10 +421,13 @@
           "fulfilled": true,
           "unmet": null
         }
+      },
+      "expect": {
+        "outcome": "FULFILLED"
       }
     },
     {
-      "label": "coding-agent/question#why",
+      "label": "No candidate answers the open obligation",
       "given": {
         "objective": {
           "obligations": [
@@ -423,7 +466,231 @@
             "met": false
           }
         }
+      },
+      "expect": {
+        "outcome": "NO_CANDIDATE"
+      }
+    },
+    {
+      "label": "An objective with no obligations",
+      "given": {
+        "objective": {},
+        "candidates": [
+          {
+            "id": "read-run-evidence",
+            "read": true,
+            "answers": []
+          },
+          {
+            "id": "run-analysis-lease",
+            "read": false,
+            "answers": [
+              "difference-drawn",
+              "answer-cited"
+            ]
+          },
+          {
+            "id": "run-analysis-lock",
+            "read": false,
+            "answers": [
+              "difference-drawn",
+              "answer-cited"
+            ]
+          },
+          {
+            "id": "run-analysis-index",
+            "read": false,
+            "answers": []
+          }
+        ]
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "INVALID_REQUEST"
       }
     }
-  ]
+  ],
+  "providers": [
+    {
+      "id": "establish-fulfillment",
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objective"
+        ],
+        "properties": {
+          "objective": {
+            "type": "object",
+            "required": [
+              "obligations"
+            ]
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "fulfilled",
+          "unmet"
+        ],
+        "properties": {
+          "fulfilled": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  ],
+  "feature": {
+    "id": "select-capability-for-objective",
+    "title": "Pick what meets the objective, and stop when it's met",
+    "story": {
+      "as": "the coding agent's turn",
+      "want": "the candidates chosen whose answers meet the first unmet obligation",
+      "soThat": "the turn stops once the objective is met, and says why it passed each other over"
+    },
+    "input": {
+      "contract": "select-capability-for-objective-request.v1",
+      "fields": [
+        {
+          "name": "objective",
+          "type": "object",
+          "says": "The objective, with each obligation and whether it is met",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "candidates",
+          "type": "array",
+          "says": "Each candidate capability, whether its evidence is read, and the obligations it answers",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "read",
+                "answers"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "id": "select-capability-for-objective-requested",
+      "responsibility": "fulfillment is checked, the candidates are chosen and the rest passed over"
+    },
+    "outcomes": [
+      {
+        "id": "INVALID_REQUEST",
+        "classification": "failure",
+        "says": "The objective has no obligations, so fulfillment is never asked."
+      },
+      {
+        "id": "FULFILLED",
+        "classification": "success",
+        "says": "Every obligation is met, so the turn stops."
+      },
+      {
+        "id": "SELECTED",
+        "classification": "success",
+        "says": "An obligation is unmet and the chosen candidates answer it."
+      },
+      {
+        "id": "NO_CANDIDATE",
+        "classification": "failure",
+        "says": "An obligation is unmet and no candidate answers it."
+      }
+    ],
+    "providers": [
+      {
+        "step": "close",
+        "id": "establish-fulfillment",
+        "kind": "capability",
+        "takes": [
+          "objective"
+        ],
+        "spec": "establish-fulfillment",
+        "says": "whether the objective is met, and the first obligation that isn't"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "selected",
+        "title": "The candidates that answer the open obligation are chosen",
+        "status": "proposed-for-review",
+        "given": [
+          "the difference not yet drawn, and the lease and lock analyses answering it"
+        ],
+        "when": [
+          "fulfillment is checked and the candidates weighed"
+        ],
+        "then": [
+          "it ends SELECTED"
+        ],
+        "fixtures": [
+          "One obligation open, two candidates answer it"
+        ]
+      },
+      {
+        "id": "fulfilled",
+        "title": "A met objective stops the turn",
+        "status": "proposed-for-review",
+        "given": [
+          "every obligation met"
+        ],
+        "when": [
+          "fulfillment is checked"
+        ],
+        "then": [
+          "it ends FULFILLED"
+        ],
+        "fixtures": [
+          "Every obligation met"
+        ]
+      },
+      {
+        "id": "no-candidate",
+        "title": "No candidate that answers it is said",
+        "status": "proposed-for-review",
+        "given": [
+          "the difference not drawn, and only the index analysis left"
+        ],
+        "when": [
+          "fulfillment is checked and the candidates weighed"
+        ],
+        "then": [
+          "it ends NO_CANDIDATE"
+        ],
+        "fixtures": [
+          "No candidate answers the open obligation"
+        ]
+      },
+      {
+        "status": "proposed-for-review",
+        "id": "invalid-request",
+        "title": "An objective with no obligations asks fulfillment nothing",
+        "given": [
+          "an objective with no obligations in it"
+        ],
+        "when": [
+          "the objective is read"
+        ],
+        "then": [
+          "fulfillment is never asked",
+          "it ends INVALID_REQUEST"
+        ],
+        "fixtures": [
+          "An objective with no obligations"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "select-capability-for-objective-result.v1",
+    "purpose": "Choose the candidates whose answers meet the objective's first unmet obligation, say why each other was passed over, and check every obligation every turn so the turn stops once the objective is fulfilled."
+  }
 }

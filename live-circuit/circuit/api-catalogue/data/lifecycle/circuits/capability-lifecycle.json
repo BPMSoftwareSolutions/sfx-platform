@@ -1,0 +1,661 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/lifecycle.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:54e4693679e08c7731fbe46c0465c135c42167aa216efb62c4a1ba1ded22c6f2",
+  "authority": {
+   "id": "capability-lifecycle.v1",
+   "version": 0,
+   "digest": "sha256:129f3ac943b687195bf069e91c8260da460dea901c3beaab72c005e5c5b80458"
+  }
+ },
+ "id": "capability-lifecycle",
+ "name": "capability-lifecycle",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Carry the retained request to its audience or hold at the first unmet obligation.",
+  "outcome": "FULFILLED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "capability-lifecycle",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "capability-lifecycle-request.v1",
+  "fields": [
+   {
+    "name": "promise",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "audience",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "criterion",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "subject",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "capability-lifecycle-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "list-capabilities",
+   "name": "list-capabilities",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "author-capability",
+   "name": "author-capability",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "store-declaration",
+   "name": "store-declaration",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "trial",
+   "name": "trial",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "scoped-grant",
+   "name": "scoped-grant",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "publish-host-capabilities",
+   "name": "publish-host-capabilities",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "resolve-as-caller",
+   "name": "resolve-as-caller",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "execute-declared-capability",
+   "name": "execute-declared-capability",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "resume-obligation",
+   "name": "resume-obligation",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-run-evidence",
+   "name": "read-run-evidence",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "run-host-catalog-fixture",
+   "name": "run-host-catalog-fixture",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "establish-fulfillment",
+   "name": "establish-fulfillment",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "re-pin",
+   "name": "re-pin",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "capability-lifecycle-discover",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-specify",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-declare",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-validate",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-authorize",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-publish",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-activate",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-resolve",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-execute",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-observe",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-verify",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-fulfill",
+   "platform": "catalogue"
+  },
+  {
+   "id": "capability-lifecycle-evolve",
+   "platform": "catalogue"
+  }
+ ],
+ "operations": [
+  {
+   "name": "discover",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-discover",
+   "provider": "list-capabilities",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"list-capabilities\",\"sha256:afb12d042f578adc66854d305511cf18c6f01287dbfc50e232a34111b8861fec\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "intent": {
+       "op": "path",
+       "path": "request.promise"
+      },
+      "subject": {
+       "op": "path",
+       "path": "subject.id"
+      }
+     }
+    }
+   },
+   "digest": "sha256:4a56b0822bf36f21f55fc9a395f25b496c9347b227926347bb27b981079d071f"
+  },
+  {
+   "name": "specify",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-specify",
+   "provider": "author-capability",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"author-capability\",\"sha256:68e7d34fca4d2127ba841a3ccf1a0b952dda7a48bf08acac2f0185e8a00ab92c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "source": {
+       "op": "path",
+       "path": "subject.source"
+      },
+      "choices": {
+       "op": "path",
+       "path": "request.criterion"
+      }
+     }
+    }
+   },
+   "digest": "sha256:fa75b0896c8b2d80e7d772a997eb283817e418e3b3c2d1597386034994b9f2df"
+  },
+  {
+   "name": "declare",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-declare",
+   "provider": "store-declaration",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"store-declaration\",\"sha256:000e7f240e326cfabdadec2bd9bde74825c7a0e8bd677b407cfa4af1dd7313d9\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "declaration": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "revision": {
+       "op": "path",
+       "path": "subject.revision"
+      },
+      "expectedDigest": {
+       "op": "path",
+       "path": "receipts.specify"
+      }
+     }
+    }
+   },
+   "digest": "sha256:764788ddda34e2bc21c775172e6678bc7442b0cbaa83e92233630c43d854a43b"
+  },
+  {
+   "name": "validate",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-validate",
+   "provider": "trial",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"trial\",\"sha256:0924c9ca8a6c3e10472608850103c9debeb0c78da985ffadfae079593d283095\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "candidate": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "revision": {
+       "op": "path",
+       "path": "subject.revision"
+      },
+      "declared": {
+       "op": "path",
+       "path": "receipts.declare"
+      }
+     }
+    }
+   },
+   "digest": "sha256:e3b8f8959483e3e4bc3808e17b9b4affd38be6b7cad3739a90bc5b071c7f4d8c"
+  },
+  {
+   "name": "authorize",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-authorize",
+   "provider": "scoped-grant",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "actor": {
+       "op": "path",
+       "path": "request.audience"
+      },
+      "scope": {
+       "op": "path",
+       "path": "subject.id"
+      }
+     }
+    }
+   },
+   "digest": "sha256:054396b73f91d3e16fc5047741b7ef17e1cfacc1ea3ae1e012880e759a0e46e3"
+  },
+  {
+   "name": "publish",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-publish",
+   "provider": "publish-host-capabilities",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"publish-host-capabilities\",\"sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "subject": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "complete": {
+       "op": "path",
+       "path": "receipts.validate"
+      }
+     }
+    }
+   },
+   "digest": "sha256:00dca5ef1886df5f402706d6e28f38a43d15a1c6b3c45d7bba9cf3e0953f22c8"
+  },
+  {
+   "name": "activate",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-activate",
+   "provider": "publish-host-capabilities",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"publish-host-capabilities\",\"sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "subject": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "published": {
+       "op": "path",
+       "path": "receipts.publish"
+      }
+     }
+    }
+   },
+   "digest": "sha256:00dca5ef1886df5f402706d6e28f38a43d15a1c6b3c45d7bba9cf3e0953f22c8"
+  },
+  {
+   "name": "resolve",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-resolve",
+   "provider": "resolve-as-caller",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"resolve-as-caller\",\"sha256:8dec220c54f8459337676aa08a164bb21ac6040ae359c0e10582b4134d3138a5\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "caller": {
+       "op": "path",
+       "path": "request.audience"
+      },
+      "subject": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "active": {
+       "op": "path",
+       "path": "receipts.activate"
+      }
+     }
+    }
+   },
+   "digest": "sha256:2befa0c5860c8364502cd80a38c153b7274b53c60d2279bb439a652435c4a418"
+  },
+  {
+   "name": "execute",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-execute",
+   "provider": "execute-declared-capability",
+   "calls": "resume-obligation",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"execute-declared-capability\",\"sha256:d69fc51073534ccde1e36e1ec30dc635686f37f8894117fea1c4540e18fa80c2\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]],\"resume\":[\"resume-obligation\",\"sha256:f24c3da8a05f9d62f6239cd3880b8ab317b8a30a64e6aada4667bd2d68bac0fa\"]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "subject": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "revision": {
+       "op": "path",
+       "path": "subject.revision"
+      },
+      "available": {
+       "op": "path",
+       "path": "receipts.resolve"
+      }
+     }
+    }
+   },
+   "digest": "sha256:4ed10163a6d0001aaf6f70f56ba400042be9ca11d3c374930371310e01efd460"
+  },
+  {
+   "name": "observe",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-observe",
+   "provider": "read-run-evidence",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"read-run-evidence\",\"sha256:55662e7743ec4c372f8652e045ed4d8c803ee7540038fbd82299e717440d958c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "subject": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "executed": {
+       "op": "path",
+       "path": "receipts.execute"
+      }
+     }
+    }
+   },
+   "digest": "sha256:397a5321c993d71d4d5e6e1f714dfa67024bace40b2be8b3c168438ad48ed384"
+  },
+  {
+   "name": "verify",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-verify",
+   "provider": "run-host-catalog-fixture",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"run-host-catalog-fixture\",\"sha256:06c91ff0d5218e45b67a1845648c5e8d956cba3fab2be01572535746fab959d2\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "subject": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "criterion": {
+       "op": "path",
+       "path": "request.criterion"
+      },
+      "observed": {
+       "op": "path",
+       "path": "receipts.observe"
+      }
+     }
+    }
+   },
+   "digest": "sha256:211aa97551dbc83c9c0accca651683df4c6aeaa765fd593af636fb956ff16320"
+  },
+  {
+   "name": "fulfill",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-fulfill",
+   "provider": "establish-fulfillment",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"establish-fulfillment\",\"sha256:d1ebaf607d1caa0a37789f97b3fe626b3edca243998e4ae13d5d717b816a5be2\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "promise": {
+       "op": "path",
+       "path": "request.promise"
+      },
+      "audience": {
+       "op": "path",
+       "path": "request.audience"
+      },
+      "receipts": {
+       "op": "path",
+       "path": "receipts"
+      }
+     }
+    }
+   },
+   "digest": "sha256:eb985dc76fd1cec00360a55d304256d1ada73217b3c6e620a3c2f33395d1ca62"
+  },
+  {
+   "name": "evolve",
+   "kind": "invocation",
+   "slot": "capability-lifecycle-evolve",
+   "provider": "re-pin",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"provider\":[\"re-pin\",\"sha256:340c3b0d14ffbf17774eec902aad5ab7d67d8f42d4cf4e2364a6a655e78180ea\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+   "configuration": {
+    "request": {
+     "op": "object",
+     "fields": {
+      "moved": {
+       "op": "path",
+       "path": "subject.id"
+      },
+      "revision": {
+       "op": "path",
+       "path": "subject.revision"
+      }
+     }
+    }
+   },
+   "digest": "sha256:9861499a0ed0f57fb1901046f5c1488a7c262d93397aef6b4b7bfce58bc9221c"
+  }
+ ],
+ "then": {
+  "contract": "capability-lifecycle-result.v1",
+  "variants": [
+   {
+    "id": "FULFILLED",
+    "classification": "success",
+    "when": {
+     "step": "fulfill",
+     "path": "obligations",
+     "expression": {
+      "op": "every",
+      "from": {
+       "op": "path",
+       "path": "obligations"
+      },
+      "as": "o",
+      "where": {
+       "op": "path",
+       "from": "o",
+       "path": "met"
+      }
+     }
+    }
+   },
+   {
+    "id": "HELD",
+    "classification": "failure",
+    "when": {
+     "step": "fulfill",
+     "path": "obligations",
+     "expression": {
+      "op": "if",
+      "when": {
+       "op": "every",
+       "from": {
+        "op": "path",
+        "path": "obligations"
+       },
+       "as": "o",
+       "where": {
+        "op": "path",
+        "from": "o",
+        "path": "met"
+       }
+      },
+      "then": {
+       "op": "literal",
+       "value": false
+      },
+      "else": {
+       "op": "literal",
+       "value": true
+      }
+     }
+    }
+   }
+  ],
+  "named": []
+ }
+}

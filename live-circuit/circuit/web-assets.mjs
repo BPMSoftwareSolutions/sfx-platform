@@ -20,7 +20,7 @@ const workbenchModules = ['page','data','app','camera','morph','draw','layout','
 // The API catalogue's own files, exactly as its registry lists them (a contract it names in another folder is that folder's, served there),
 // and the modules of its own its page reaches (the rest are Maintenance's).
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts.filter(f => !f.startsWith('../'))];
-const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','sej-view','declare','declare-draw'];
+const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','sej-view','declare','declare-draw','vault','dock','lifecycle','lifecycle-fold','lifecycle-draw'];
 // The one SQL workspace (sql/), shared by the API catalogue's SQL view and Run analysis's SQL Studio.
 const sqlModules = ['sql','sql-text','sql-grid','sql-draw'];
 // The one SEJ engine (sej/), that creates every circuit the API catalogue draws from SEJ: its own files, exactly as its registry lists them, and its modules.
@@ -70,6 +70,8 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/api-catalogue.css', ['api-catalogue.css', 'text/css; charset=utf-8']],
   ...apiCatalogueModules.map(name => ['/circuit/api-catalogue/js/' + name + '.js', ['api-catalogue/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...apiCatalogueFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, 'application/json; charset=utf-8']]),
+  // Its feature specs, each the Gherkin the registry lists (data/features), read as text and parsed by the one SEJ engine.
+  ...apiCatalogueRegistry.features.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, 'text/plain; charset=utf-8']]),
   ...apiCatalogueArtFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, artType[file.split('.').pop()]]]),
   // The one SQL workspace, at one address for every page that opens it.
   ...sqlModules.map(name => ['/circuit/sql/' + name + '.js', ['sql/' + name + '.js', 'text/javascript; charset=utf-8']]),

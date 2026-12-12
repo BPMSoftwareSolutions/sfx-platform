@@ -294,6 +294,10 @@
         "outcomes"
       ],
       "properties": {
+        "$schema": {
+          "const": "../sej/contracts/sej-source.schema.json",
+          "description": "Present when the source is kept as its own document in a registry folder beside sej/ (as the API catalogue keeps each in data/sej): the contract it is held to, relative to that folder."
+        },
         "id": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$",
@@ -398,6 +402,11 @@
                 "required": [
                   "statement"
                 ]
+              },
+              {
+                "required": [
+                  "runs"
+                ]
               }
             ],
             "dependentRequired": {
@@ -422,7 +431,7 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[a-zA-Z][a-zA-Z0-9.-]*$"
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9./-]*$"
                   },
                   {
                     "type": "null"
@@ -451,6 +460,12 @@
                     "minLength": 1
                   }
                 }
+              },
+              "runs": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120,
+                "description": "A step that runs another scenario of its own capability (the kernels' invoke-scenario; its target is what the scenario read publishes as targetScenarioId): the kernel enters that scenario, a circuit of its own keyed by its id, sent the step's expression (or its carrier, or the whole input when it writes neither), and the step answers that scenario's result. It names no provider and is never mocked: a fixture run executes the scenario through the same kernel, only that scenario's own providers mocked, from the fixture's answer for this step ({ answers, expect })."
               },
               "when": {
                 "$ref": "#/$defs/source/$defs/sej",
@@ -628,7 +643,7 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[a-zA-Z][a-zA-Z0-9.-]*$"
+                "pattern": "^[a-zA-Z][a-zA-Z0-9./-]*$"
               },
               "request": {
                 "type": "object",
@@ -643,13 +658,14 @@
         },
         "examples": {
           "type": "array",
-          "description": "Its fixtures: what every expression is previewed on, and what the circuit is tested on virtually. Each gives the inputs and, for every call, the answer its provider would give, so the circuit runs with every provider mocked (sej/js/from-sej.js fixtureRunOf): each request held to its provider's contract, each mocked answer to the contract of what that provider answers, and the run ending at the outcome it expects. A call made for each item of a list takes a list of answers, one per call.",
+          "description": "Its fixtures: what every expression is previewed on, and what the circuit is tested on virtually. Each gives the inputs and, for every call, the answer its provider would give, so the circuit runs with every provider mocked (sej/js/from-sej.js fixtureRunOf): each request held to its provider's contract, each mocked answer to the contract of what that provider answers, and the run ending at the outcome it expects, the only way a fixture holds. A call made for each item of a list takes a list of answers, one per call.",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
               "label",
-              "given"
+              "given",
+              "expect"
             ],
             "properties": {
               "label": {
@@ -662,41 +678,19 @@
               },
               "answers": {
                 "type": "object",
-                "description": "Each call step's mocked answer, by the step's name."
+                "description": "Each call step's mocked answer, by the step's name. A step that runs a scenario of its own capability (runs) takes that scenario's fixture instead, { answers, expect }: the scenario is executed, never mocked."
               },
               "expect": {
                 "type": "object",
                 "additionalProperties": false,
-                "description": "How the run on it must end: at an outcome (null: none selected), or caught at a contract before a provider is called.",
+                "required": [
+                  "outcome"
+                ],
+                "description": "The declared outcome the run must reach. A fixture run is a real execution through a kernel with only the providers' answers mocked, and it holds only when it reaches this outcome. A run caught at a contract, sent a call no fixture answers, or ending at no outcome never holds: testing takes no refusal as a pass. A case that must fail is an outcome the capability declares (a failure variant its SEJ selects), reached as any other.",
                 "properties": {
                   "outcome": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "caught": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "step"
-                    ],
-                    "properties": {
-                      "step": {
-                        "type": "string"
-                      },
-                      "side": {
-                        "enum": [
-                          "request",
-                          "answer"
-                        ]
-                      }
-                    }
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                   }
                 }
               }
@@ -1184,6 +1178,9 @@
                     ]
                   }
                 }
+              },
+              "expect": {
+                "outcome": "CAPITAL_LIGHT"
               }
             }
           ]

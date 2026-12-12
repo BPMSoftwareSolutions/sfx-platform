@@ -21,7 +21,7 @@ import { live } from '../../sej/js/model.js';
 import { btn, icon, input } from '../../workbench/js/lens.js';
 import { codeOf, inlineOf } from '../../agent/js/syntax.js';
 import { navigation } from '../../shell-data.js';
-import { activeOf, addCommand, short, tryOf } from './model.js';
+import { activeOf, addCommand, newCommandOf, short, tryOf } from './model.js';
 import { changesOf, commitOf, editorOf, formOf, jsonIn, namesTarget, objectIn, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
 import { objectOf } from './engineering.js';
@@ -30,7 +30,7 @@ import { sameValue } from './publication.js';
 import { sha256 } from './sha256.js';
 import { stripsOf } from './sej-view.js';
 import { declBehind, declNext, declOf, declStatus, declsBehind } from './declare.js';
-import { declareEditorOf, declareCommit, declareStep, runBlockOf } from './declare-draw.js';
+import { declareEditorOf, declareCommit, declareStep, findingsHtmlOf, runBlockOf, specHtmlOf, specLinkOf, specOf, specsNaming } from './declare-draw.js';
 
 /** An authored make stands authored. @param {any} S @param {any} m */
 const a0 = (S, m) => !!S.authored[m.id];
@@ -387,6 +387,11 @@ export function consumerLensOf(S, D) {
     if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: T.seen.sub, pop: n.seen.join('\n') }));
     if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
     if (m.kind === 'authored' && a0(S, m)) extra += declarationSejOf(D, m);
+    // What it makes, with its feature spec: where the spec and its SEJ disagree.
+    const own = m.kind === 'command' ? S.sources?.[m.id] ?? newCommandOf(D, { template: m.template, id: m.id, target: targetOf(D, m) }).source : m.kind === 'authored' ? m.source : null;
+    if (own?.feature) extra += specLinkOf(S, D, own.feature) + findingsHtmlOf(D, m, own);
+    // A store or provider a capability's statements read: the specs that name it.
+    if (m.kind === 'sql') extra += specsNaming(S, D, m.id).map((id) => specLinkOf(S, D, specOf(S, D, id))).join('');
     // The capability a command calls that the catalogue declares behind it, and the providers of its steps, each where it stands; and the
     // command run on its fixture once Run it is pressed (off the live catalogue: on it, nothing is simulated).
     const dec = m.kind === 'command' ? declBehind(D, m.id) : null;
@@ -395,6 +400,9 @@ export function consumerLensOf(S, D) {
       for (const p of declsBehind(D, m.id).filter((x) => x.providerOf)) { const Sp = Wd.status[declStatus(S, p.id)]; tiles.push(tile(`need-declared:${p.id}`, { word: Wd.providerTile, glyph: Sp.glyph, value: p.id, sub: Sp.word, tone: Sp.tone, pop: `${p.word}\n\n${Sp.about}` })); }
       tiles.push(tile('need-declared', { word: Wd.tile, glyph: Sd.glyph, value: dec.id, sub: Sd.word, tone: Sd.tone, pop: `${dec.word}\n\n${Sd.about}` }));
       if (S.ran?.id === dec.id && !D.liveCatalogue) extra += runBlockOf(S, D, dec);
+      // A capability inspected once declared: where its feature spec and its expressions disagree.
+      extra += specLinkOf(S, D, dec.source.feature);
+      if (ds !== 'open') extra += findingsHtmlOf(D, dec);
     }
     if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? (D.liveCatalogue ? W.editor.foundation.behavior : W.editor.foundation.addition) : W.editor.author.declaration)}</span>${codeOf(D.languages, m.kind === 'foundation' ? m.addition : wholeOf(m))}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
@@ -435,6 +443,8 @@ export function consumerLensOf(S, D) {
       const first = list.find((/** @type {any} */ x) => needStatus(S, D, C, x.id) === 'open');
       tiles.push(tile(`cn-lane-${l.id}`, { word: l.word, glyph: l.glyph, value: fill(T.lane.value, { served, n: list.length }), sub: fill(T.lane.sub, { staged: by('staged') + by('published'), open: by('open') }), tone: served === list.length ? 'ok' : 'plain', pop: l.about, go: first ? { sel: `need:${first.id}` } : undefined }));
     }
+    // Repair across the estate, over the capabilities its needs are made of.
+    tiles.push(tile('cn-repairs', { word: D.engine.surface.agent.repair.estate, glyph: 'sparkle', value: D.surface.consumer.repairs, go: { repair: { estate: true } } }));
     tiles.push(tile('cn-design', { ...T.design, value: fill(T.design.value, { address: placeOf(C) ?? C.place }), sub: T.design.sub, pop: C.about }));
     const U = W.status.unread;
     tiles.push(tile('cn-active', active ? { ...T.active, value: active.id, sub: active.digest, go: { show: `gen:${active.id}` } } : { ...T.active, value: U.word, sub: fill(U.about, { read: W.reads.active }) }));
@@ -462,7 +472,7 @@ function consumerEditorOf(S, D, C) {
       + `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(F.simulated)}</p>${foot(D, F.ok, false)}</div>`;
   }
   const A = W.author;
-  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D.languages, wholeOf(m))}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
+  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p>${specHtmlOf(D, m.source?.feature)}<div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D.languages, wholeOf(m))}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
 }
 
 /** The declaration an authored make is, whole: its SEJ read from its source (data/sej), where it is kept once. @param {any} m */

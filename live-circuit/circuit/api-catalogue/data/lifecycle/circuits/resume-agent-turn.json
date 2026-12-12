@@ -1,0 +1,101 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:b133bea25062fbd3041af197cdf59c6d23f3d28ff7fd2581cf5ee5caa2c0986d",
+  "authority": {
+   "id": "resume-agent-turn.v1",
+   "version": 0,
+   "digest": "sha256:31c322a2d3882970bb2240a593e9d80921aa8c114df0ecdd93e4739e2111d746"
+  }
+ },
+ "id": "resume-agent-turn",
+ "name": "resume-agent-turn",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Carries the stopped turn on from the checkpoint it stopped at, as the same turn.",
+  "outcome": "RETURNED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "resume-agent-turn",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "resume-agent-turn-request.v1",
+  "fields": [
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "turn",
+    "type": "integer",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "resume-agent-turn-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "run-conversation-turn",
+   "name": "run-conversation-turn",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "resume-agent-turn-invoke",
+   "platform": "catalogue"
+  }
+ ],
+ "operations": [
+  {
+   "name": "invoke",
+   "kind": "invocation",
+   "slot": "resume-agent-turn-invoke",
+   "provider": "run-conversation-turn",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"coding-agent#resume-turn\",\"target\":[\"run-conversation-turn\",\"sha256:0a7839298f2d93fc75e2675455f59e117dcfddc2b8558646d626381e36105db5\"],\"consumer\":\"designs/api-catalogue-maintenance/data/consumers/coding-agent.json\",\"command\":\"resume-agent-turn\"}",
+   "digest": "sha256:9f993c01fa76ffedb8b964ba1337c1aa1ae36c6e65557fa13fca24ec64bfbf83"
+  }
+ ],
+ "then": {
+  "contract": "resume-agent-turn-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

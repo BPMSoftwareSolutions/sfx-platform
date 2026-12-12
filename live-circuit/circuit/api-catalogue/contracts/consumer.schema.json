@@ -746,8 +746,7 @@
         "word",
         "about",
         "returns",
-        "declaration",
-        "fixtures"
+        "declaration"
       ],
       "properties": {
         "id": {
@@ -894,24 +893,6 @@
             }
           }
         },
-        "fixtures": {
-          "type": "array",
-          "minItems": 1,
-          "description": "The outcome each of its source's examples must end at, in the examples' order: an example is a fixture, its input and each call's answer kept in the source, its label the beat it comes from.",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "outcome"
-            ],
-            "properties": {
-              "outcome": {
-                "type": "string",
-                "pattern": "^[A-Z][A-Z_]*$"
-              }
-            }
-          }
-        },
         "run": {
           "type": "object",
           "additionalProperties": false,
@@ -980,6 +961,79 @@
                   "value": {
                     "type": "string"
                   }
+                }
+              }
+            }
+          }
+        },
+        "fixturesFrom": {
+          "type": "object",
+          "description": "Where each of its fixtures comes from, by the fixture's label: a beat of a design's scene, <design>/<scene>#<beat>, read where that design keeps it. A fixture's label is what a person reads; where it comes from is kept here beside it.",
+          "additionalProperties": {
+            "$ref": "#/$defs/from"
+          }
+        },
+        "pasted": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The fixtures a person pastes on its fixtures tab, by their labels in its source; the others come with the capability as it is created. Each fixture is one of its source's examples, with the declared outcome it must end at (`expect`): a fixture is a real execution through a kernel with only its providers' answers mocked, and a caught run never passes."
+        },
+        "repairs": {
+          "type": "array",
+          "description": "What a pasted fixture calls for: it runs red (caught, or ending at another outcome) until the parts named are written as its source keeps them, right after it, each shown as SEJ before and after. Until then each part is written as it `was`, or not at all (an outcome left to select).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "after",
+              "parts"
+            ],
+            "properties": {
+              "after": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The label of the pasted fixture that runs red."
+              },
+              "parts": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "step"
+                      ],
+                      "properties": {
+                        "step": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "was": {
+                          "type": "object",
+                          "description": "The step as it was first written."
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "outcome"
+                      ],
+                      "properties": {
+                        "outcome": {
+                          "type": "string",
+                          "pattern": "^[A-Z][A-Z_]*$"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }

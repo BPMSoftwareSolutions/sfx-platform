@@ -15,16 +15,25 @@
  *
  *   circuitOfSej(source)   source: { id, given: [{ name }], steps: [{ name, provider?, expression }], outcomes: [{ id, when }] }
  *                          → { steps: [{ name, kind, provider, reads }], wires: [{ from, to }], outcomes: [{ id, reads }] }
- *   readsOf(x, own)        every answer an expression reads, as the first segment of each path, less the names it binds itself
+ *   readsOf(x, own, names) every answer an expression reads (each path's longest prefix that is one of names, else its first segment), less the names it binds itself
  */
 
 /** @param {any} x @param {Set<string>} [own] the names the expression binds (let, map, filter …), which read nothing outside it @returns {string[]} */
-export function readsOf(x, own = new Set()) {
+/**
+ * The step (or input) a path starts at: the longest dotted prefix that is one of `names` (a step the estate names operation.7 is read whole),
+ * else the path's first segment. @param {any} path @param {Set<string> | null} [names]
+ */
+export function stepOfPath(path, names = null) {
+  const segs = String(path ?? '').split('.');
+  if (names) for (let i = segs.length; i > 1; i--) { const n = segs.slice(0, i).join('.'); if (names.has(n)) return n; }
+  return segs[0] ?? '';
+}
+export function readsOf(x, own = new Set(), names = null) {
   if (x === null || typeof x !== 'object') return [];
-  if (Array.isArray(x)) return [...new Set(x.flatMap((y) => readsOf(y, own)))];
+  if (Array.isArray(x)) return [...new Set(x.flatMap((y) => readsOf(y, own, names)))];
   if (x.op === 'path') {
     if (x.from && x.from !== 'input') return own.has(x.from) ? [] : [x.from];
-    const first = String(x.path ?? '').split('.')[0];
+    const first = stepOfPath(x.path, names);
     return first ? [first] : [];
   }
   const bound = new Set(own);
@@ -33,7 +42,7 @@ export function readsOf(x, own = new Set()) {
     bound.add(x.as);
     bound.add(x.as + 'Index');
   }
-  return [...new Set(Object.entries(x).flatMap(([k, v]) => (k === 'op' || k === 'as' ? [] : readsOf(v, bound))))];
+  return [...new Set(Object.entries(x).flatMap(([k, v]) => (k === 'op' || k === 'as' ? [] : readsOf(v, bound, names))))];
 }
 
 /** @param {{ id?: string, given?: {name: string}[], steps?: {name: string, provider?: string|null, expression: any}[], outcomes?: {id: string, when: any}[] }} source */
@@ -41,15 +50,17 @@ export function circuitOfSej(source) {
   const given = new Set((source.given ?? []).map((f) => f.name)),
     names = new Set((source.steps ?? []).map((s) => s.name));
   const known = (/** @type {string[]} */ reads) => reads.filter((r) => names.has(r) || given.has(r));
+  const all = new Set([...names, ...given]);
   const steps = (source.steps ?? []).map((s) => ({
     name: s.name,
-    kind: s.provider ? 'invocation' : s.statement ? 'statement' : 'transformation',
+    kind: s.provider ? 'invocation' : s.runs ? 'invoke-scenario' : s.statement ? 'statement' : 'transformation',
     provider: s.provider ?? null,
-    reads: known([...readsOf(s.expression), ...readsOf(s.when ?? null)]),
+    ...(s.runs ? { runs: s.runs } : {}),
+    reads: known([...readsOf(s.expression, undefined, all), ...readsOf(s.when ?? null, undefined, all)]),
   }));
   const wire = (/** @type {string} */ from, /** @type {string} */ to) => ({ from: given.has(from) ? 'given:' + from : 'operation:' + from, to });
   const wires = steps.flatMap((s) => s.reads.map((r) => wire(r, 'operation:' + s.name)));
-  const outcomes = (source.outcomes ?? []).map((o) => ({ id: o.id, reads: known(readsOf(o.when)) }));
+  const outcomes = (source.outcomes ?? []).map((o) => ({ id: o.id, reads: known(readsOf(o.when, undefined, all)) }));
   for (const o of outcomes) for (const r of o.reads) wires.push(wire(r, 'variant:' + o.id));
   return { steps, wires, outcomes };
 }
@@ -95,21 +106,21 @@ export const DERIVES = {
 export const slotId = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
 /** @param {any} x */
-const firstRead = (x) => {
+const firstRead = (x, names = null) => {
   if (x === null || typeof x !== 'object') return null;
   if (Array.isArray(x)) {
     for (const y of x) {
-      const r = firstRead(y);
+      const r = firstRead(y, names);
       if (r) return r;
     }
     return null;
   }
   if (x.op === 'path' && (!x.from || x.from === 'input')) {
-    const [step, ...rest] = String(x.path ?? '').split('.');
-    return step ? { step, path: rest.join('.') || 'answer' } : null;
+    const step = stepOfPath(x.path, names), rest = String(x.path ?? '').slice(step.length + 1);
+    return step ? { step, path: rest || 'answer' } : null;
   }
   for (const v of Object.values(x)) {
-    const r = firstRead(v);
+    const r = firstRead(v, names);
     if (r) return r;
   }
   return null;
@@ -141,7 +152,14 @@ export function circuitDocOfSej(source, o = {}) {
     slots = [],
     providers = [];
   for (const s of source.steps ?? []) {
-    if (s.provider) {
+    if (s.provider && o.estate) {
+      // As the estate keeps it (o.estate, a scenario read from the estate's graph): one operation per declared operation, the call and the request
+      // it hands its provider (or each item of its list) on that one operation; a call that writes no request of its own holds none.
+      const call = { providerId: s.provider, ...(s.expression ? { request: s.expression } : {}), ...(s.each ? { each: s.each, as: s.as ?? 'item', limit: s.limit } : {}) };
+      operations.push({ name: s.name, kind: 'invocation', slot: slotId(V.slots.call, { cap: id, step: s.name }), provider: s.provider, calls: null, dispatch: false, language: 'plain', binding: JSON.stringify(call), configuration: call, ...(s.each ? { each: { items: s.each, as: s.as ?? 'item', limit: s.limit } } : {}), digest: digest(call) });
+      slots.push({ id: slotId(V.slots.call, { cap: id, step: s.name }), platform: INVOKE });
+      if (!providers.some((x) => x.id === s.provider)) providers.push({ id: s.provider, name: s.provider, role: 'platform', declared: true, fixture: false, via: null, emblem: null });
+    } else if (s.provider) {
       const compose = {
         expression: {
           op: 'object',
@@ -185,6 +203,10 @@ export function circuitDocOfSej(source, o = {}) {
       for (const p of [...new Set([through, s.provider])])
         if (!providers.some((x) => x.id === p))
           providers.push({ id: p, name: p, role: p === V.invoke?.provider && V.invoke?.role ? V.invoke.role : 'capability', declared: true, fixture: false, via: null, emblem: null });
+    } else if (s.runs) {
+      // Another scenario of its own capability, entered by the kernel (invoke-scenario): one operation on no port, calling that scenario's circuit.
+      const enter = { targetScenarioId: s.runs, ...(s.expression ? { request: s.expression } : s.carrier ? { carrier: s.carrier } : {}) };
+      operations.push({ name: s.name, kind: 'invoke-scenario', slot: null, provider: null, calls: s.runs, dispatch: false, language: 'plain', binding: JSON.stringify(enter), configuration: enter, digest: digest(enter) });
     } else if (s.statement) {
       // A statement the estate keeps, run by its provider: its binding is its opening, as estate circuits are read; its digest is over the whole text.
       // One whose text no read carried is drawn as its absence: no binding and no digest, never an empty statement.
@@ -210,7 +232,7 @@ export function circuitDocOfSej(source, o = {}) {
     }
   }
   const variants = (source.outcomes ?? []).map((x) => {
-    const read = firstRead(x.when) ?? { step: shape.steps.at(-1)?.name ?? 'input', path: 'answer' };
+    const read = firstRead(x.when, new Set((source.steps ?? []).map((/** @type {any} */ s) => s.name))) ?? { step: shape.steps.at(-1)?.name ?? 'input', path: 'answer' };
     return { id: x.id, classification: x.classification ?? null, when: { step: read.step, path: read.path, expression: x.when } };
   });
   const body = {
@@ -463,6 +485,15 @@ export function fixtureRunOf(source, fixture, o = {}) {
     keys.reduce((o, k, i) => (i === keys.length - 1 ? (o[k] = structuredClone(answer)) : (o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {})), out);
     return out;
   };
+  // A step's answer, by its name; a name the estate writes with dots (operation.7) is kept nested too, so a path reads it as it reads any other.
+  const put = (/** @type {string} */ name, /** @type {any} */ v) => {
+    input[name] = v;
+    const keys = name.split('.');
+    if (keys.length < 2) return;
+    let at = input;
+    for (const k of keys.slice(0, -1)) { if (at[k] === undefined || at[k] === null) at[k] = {}; else if (typeof at[k] !== 'object') return; at = at[k]; }
+    at[keys[keys.length - 1]] = v;
+  };
   /** @type {any[]} */
   const steps = [];
   /** @type {any} */
@@ -473,18 +504,39 @@ export function fixtureRunOf(source, fixture, o = {}) {
       const answer = fixture.answers?.[st.name];
       steps.push({ name: st.name, kind: 'statement', language: st.statement.language, ...(answer === undefined ? { unmocked: true } : { mocked: true, answer }) });
       if (answer === undefined) { caught = { step: st.name, side: 'unmocked', errors: [] }; break; }
-      input[st.name] = answer;
+      put(st.name, answer);
+      // A statement that passes the run's carrier hands the next call what it answered, as the estate's binding says.
+      if (st.carrier) carrier = carry(carrier, st.carrier.result, answer);
+      continue;
+    }
+    if (st.runs) {
+      // A scenario of its own capability: executed through the same kernel, never mocked; only that scenario's own providers answer from the fixture.
+      const r = st.expression ? preview(st.expression, { input }, named) : st.carrier ? { value: carried(carrier, st.carrier.request) } : { value: { ...input } };
+      const inner = o.world?.[st.runs], nf = fixture.answers?.[st.name] ?? {};
+      if ('refused' in r || !inner) {
+        steps.push({ name: st.name, kind: 'scenario', scenario: st.runs, ...('refused' in r ? { refused: r.refused } : { unread: true }) });
+        caught = { step: st.name, side: 'refused' in r ? 'refused' : 'unread', errors: [{ at: '', message: 'refused' in r ? String(r.refused) : 'no source of scenario ' + st.runs }] };
+        break;
+      }
+      const run = fixtureRunOf(inner, { label: fixture.label + ' / ' + st.runs, given: r.value && typeof r.value === 'object' && !Array.isArray(r.value) ? r.value : {}, answers: nf.answers ?? {}, expect: nf.expect ?? null }, { ...o, kernel: runKernel ?? undefined });
+      steps.push({ name: st.name, kind: 'scenario', scenario: st.runs, run });
+      if (run.caught || run.outcome === null || (nf.expect && run.outcome !== nf.expect.outcome)) {
+        caught = { step: st.name, side: 'scenario', errors: run.caught ? run.caught.errors : [{ at: '', message: st.runs + ' ended at ' + (run.outcome ?? 'no outcome') }] };
+        break;
+      }
+      put(st.name, run.result);
+      if (st.carrier) carrier = carry(carrier, st.carrier.result, run.result);
       continue;
     }
     if (!st.provider) {
       const r = preview(st.expression, { input }, named);
       steps.push({ name: st.name, kind: 'value', ...('refused' in r ? { refused: r.refused } : { value: r.value }) });
       if ('refused' in r) { caught = { step: st.name, side: 'refused', errors: [{ at: '', message: String(r.refused) }] }; break; }
-      input[st.name] = r.value;
+      put(st.name, r.value);
       continue;
     }
     // A call made only when its condition holds (`when`): when it doesn't, the provider is not called and the step answers nothing.
-    if (st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); input[st.name] = null; continue; }
+    if (st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); put(st.name, null); continue; }
     const c = contractsOf(st.provider), mock = fixture.answers?.[st.name];
     const call = (/** @type {any} */ scope, /** @type {any} */ answer, /** @type {any} */ item) => {
       const r = st.expression ? preview(st.expression, scope, named) : st.carrier ? { value: carried(carrier, st.carrier.request) } : { value: null };
@@ -514,13 +566,13 @@ export function fixtureRunOf(source, fixture, o = {}) {
       caught = { step: st.name, side, errors: side === 'request' ? bad.holds : side === 'answer' ? bad.answerHolds : [{ at: '', message: String(bad.refused ?? '') }] };
       break;
     }
-    input[st.name] = st.each ? calls.map((x) => x.answer) : calls[0]?.answer;
+    put(st.name, st.each ? calls.map((x) => x.answer) : calls[0]?.answer);
     if (st.carrier && !st.each) carrier = carry(carrier, st.carrier.result, calls[0]?.answer ?? null);
   }
   const outcome = caught ? null : ((source.outcomes ?? []).find((/** @type {any} */ x) => preview(x.when, { input }, named).value === true)?.id ?? null);
   const expect = fixture.expect ?? null;
-  const holds = expect?.caught
-    ? !!caught && caught.step === expect.caught.step && (!expect.caught.side || caught.side === expect.caught.side)
-    : !caught && (expect && 'outcome' in expect ? outcome === expect.outcome : true);
-  return { label: fixture.label, given: fixture.given ?? {}, kernel: runKernel, steps, caught, outcome, expect, holds };
+  // It holds only when it reaches the outcome it expects: a caught run, or one that ends at no outcome, never holds. Testing takes no refusal as a pass.
+  const holds = !caught && outcome !== null && (expect ? outcome === expect.outcome : true);
+  const last = steps.filter((x) => !x.skipped).at(-1);
+  return { label: fixture.label, given: fixture.given ?? {}, kernel: runKernel, steps, caught, outcome, expect, holds, result: last ? input[last.name] ?? null : null };
 }

@@ -31,8 +31,10 @@ export function designAnswers(A, design) {
     changes: E.record.map((/** @type {any[]} */ c) => ({ changeId: c[0], at: c[1], kind: c[2], mode: c[3], disposition: c[4], evidence: c[5], note: c[6], objects: c[7].map((/** @type {any[]} */ o) => ({ object: o[0], type: o[1], before: whole(o[2]), after: whole(o[3]) })) })),
   });
   answers[routeOf(A, 'read-infrastructure-configuration')] = ok({ contractId: 'infrastructure-configuration.v1', root: design.infra.root, files: design.infra.files.map((/** @type {any} */ f) => ({ path: f.path, digest: f.digest, text: f.text })) });
-  // The design draws every reference stored at its simulated version, when and by whom not read.
-  answers[routeOf(A, 'list-credential-references')] = ok({ contractId: 'credential-references.v1', references: E.credentials.map((/** @type {any} */ c) => ({ reference: c.reference, version: design.kinds.areas.credentials.simulated.version, storedAt: null, storedBy: null, namedBy: c.named })) });
+  // The design's vault (its security data, kept in the tests): each reference it names, at the version, when, by whom and to whom it was
+  // stored, its ETag as the vault answers one; a reference it does not hold answers no version.
+  const held = design.security.secrets ?? {};
+  answers[routeOf(A, 'list-credential-references')] = ok({ contractId: 'credential-references.v1', references: E.credentials.map((/** @type {any} */ c) => { const x = held[c.reference]; return { reference: c.reference, version: x?.version ?? null, storedAt: x?.stored ?? null, storedBy: x?.by ?? null, namedBy: c.named, etag: x ? `W/"${x.version}"` : null, ...(x?.scope ? { scope: x.scope } : {}) }; }) });
   answers[routeOf(A, 'read-api-revisions')] = ok({
     contractId: 'api-revisions.v1', cluster: H.cluster, namespace: H.namespace, serving: H.revision,
     revisions: [{ revision: H.revision, image: H.image, files: H.files, built: { commit: R.built[0], at: R.built[1], subject: R.built[2] }, acceptance: H.acceptance ?? null }],
@@ -83,6 +85,10 @@ export function designD(A, W, design) {
     ...engineeringParts(A, answers, { sources, runBy }),
     // The platform's own consumers and the profiles code is drawn in; Google's prices as the estimate reads them once it is served.
     consumers: A.consumers, languages: A.languages, flow: A.flow, operators: A.operators,
+    // The vault as the platform keeps it, with the design's example members, which stay in the tests: its secrets, the agent's capability,
+    // step and prompt, and the classified capability with its classes. Every spec the platform keeps, and the design's own beside them.
+    security: { ...design.security, ...A.security, agent: { ...design.security.agent, ...A.security.agent }, classified: { ...design.security.classified, ...A.security.classified } },
+    features: { ...design.features, ...A.features },
     prices: pricesOf(A, answers[pricesPathOf(A, answers[routeOf(A, 'read-gcp-platform')].body)]),
     needed: neededOf(A),
   };

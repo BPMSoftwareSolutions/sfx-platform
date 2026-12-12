@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/spec-audit.json",
+  "title": "The spec audit (spec.test.mjs)",
+  "description": "Every beat of every scene held to the feature spec it touches, as spec.test.mjs computes it with the page's own step: what kind of beat it is (a changes a capability, command or circuit; b opens or inspects one; c changes what is offered or read about one elsewhere; d touches none), the capabilities it names, and every way it falls short of reaching their specs. Computed in the tests, never served.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "beats"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string"
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scene",
+          "beat",
+          "kind",
+          "ids",
+          "short"
+        ],
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "beat": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "short": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

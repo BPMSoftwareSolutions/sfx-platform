@@ -1,0 +1,156 @@
+{
+ "$schema": "contracts/lifecycle-look.schema.json",
+ "about": "Lifecycle review in API catalogue maintenance. The lease playback is a simulation.",
+ "engine": "designs/circuit-maintenance/data/look.json",
+ "canvas": {
+  "pad": 18,
+  "gap": 8,
+  "rowGap": 16,
+  "chip": {
+   "w": 132,
+   "h": 46
+  },
+  "blueprint": {
+   "w": 180,
+   "h": 76
+  },
+  "operation": {
+   "w": 96,
+   "h": 38
+  }
+ },
+ "lens": {
+  "tile": {
+   "w": 148,
+   "h": 76
+  },
+  "max": 12
+ },
+ "run": {
+  "hop": 220,
+  "call": 340,
+  "linger": 400
+ },
+ "estate": {
+  "chip": {
+   "w": 250,
+   "h": 130
+  },
+  "gap": 16,
+  "appear": 220
+ },
+ "player": {
+  "speed": 1,
+  "least": 260,
+  "most": 900,
+  "click": 260,
+  "cps": 38,
+  "hover": 1900,
+  "hold": 1200,
+  "perWord": 250,
+  "gap": 260,
+  "speeds": [
+   1,
+   1.5,
+   2,
+   0.5
+  ],
+  "height": 140
+ },
+ "phone": 390,
+ "fold": {
+  "width": 158,
+  "height": 54,
+  "gap": 14,
+  "pad": 12,
+  "callWidth": 236,
+  "callHeight": 54,
+  "portWidth": 128,
+  "breakpoint": 650,
+  "columns": 7,
+  "mobileColumns": 3
+ },
+ "panels": [
+  {
+   "id": "canvas",
+   "selector": "#lc .drawing",
+   "edge": "bottom",
+   "variable": "--lc-canvas",
+   "min": 120,
+   "max": 1600,
+   "size": 380
+  },
+  {
+   "id": "lens",
+   "selector": "#lc aside",
+   "edge": "bottom",
+   "variable": "--lc-lens",
+   "min": 80,
+   "max": 1600,
+   "size": 600
+  },
+  {
+   "id": "strip",
+   "selector": "#lc .lc-strip",
+   "edge": "bottom",
+   "variable": "--lc-strip",
+   "min": 80,
+   "max": 2000,
+   "size": 520
+  },
+  {
+   "id": "dialog",
+   "selector": "#lc-dialog:not(:has(textarea))",
+   "edge": "right",
+   "variable": "--lc-dialog",
+   "min": 320,
+   "max": 1600,
+   "size": 650
+  },
+  {
+   "id": "editor",
+   "selector": "#lc-dialog:has(textarea)",
+   "edge": "right",
+   "variable": "--lc-editor",
+   "min": 420,
+   "max": 2000,
+   "size": 1050
+  },
+  {
+   "id": "source",
+   "selector": "#lc-dialog .ca-edit",
+   "edge": "bottom",
+   "variable": "--lc-source",
+   "min": 120,
+   "max": 1600,
+   "size": 500
+  },
+  {
+   "id": "outline",
+   "selector": "#lc-dialog .lc-outline",
+   "edge": "right",
+   "variable": "--lc-outline",
+   "min": 100,
+   "max": 700,
+   "size": 220
+  },
+  {
+   "id": "agent",
+   "selector": "#lc > .ag-dock",
+   "edge": "left",
+   "variable": "--lc-dock",
+   "min": 240,
+   "max": 900,
+   "size": 340
+  },
+  {
+   "id": "player",
+   "selector": ".player",
+   "edge": "top",
+   "variable": "--player-h",
+   "min": 60,
+   "max": 600,
+   "size": 140
+  }
+ ]
+}

@@ -172,12 +172,7 @@
   {
    "id": "show-behavioral-parity",
    "word": "Show behavioral parity",
-   "what": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. The pull request capability calls it as the provider of its proof step."
-  },
-  {
-   "id": "open-pull-request",
-   "word": "Open the pull request on the proof of parity",
-   "what": "Calls show-behavioral-parity for the proof, then opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential, as a draft when parity does not hold."
+   "what": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. What propose-repository-change calls, before the change is handed to the person."
   },
   {
    "id": "establish-fulfillment",
@@ -230,17 +225,6 @@
      }
     }
    },
-   "fixtures": [
-    {
-     "outcome": "COMPOSED"
-    },
-    {
-     "outcome": "INCOMPLETE"
-    },
-    {
-     "outcome": "NOT_COMPILED"
-    }
-   ],
    "run": {
     "from": "circuit-maintenance/sej#declaration",
     "input": {
@@ -360,6 +344,11 @@
       "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
      }
     ]
+   },
+   "fixturesFrom": {
+    "The capital intensity source, whole": "circuit-maintenance/sej#declaration",
+    "The same source, one outcome unselected": "circuit-maintenance/sej#gap",
+    "The source that rounds": "circuit-maintenance/sej#declaration"
    }
   },
   {
@@ -386,6 +375,16 @@
        "id": "NOT_RUN",
        "classification": "failure",
        "about": "An example did not end, so the file is not held to what it did."
+      },
+      {
+       "id": "INVALID_REQUEST",
+       "classification": "failure",
+       "about": "The digest is not one the file can be held by, so the port is never called."
+      },
+      {
+       "id": "PORT_FAILED",
+       "classification": "failure",
+       "about": "The port could not start the runtime, so nothing ran."
       }
      ]
     },
@@ -396,14 +395,6 @@
      }
     }
    },
-   "fixtures": [
-    {
-     "outcome": "RAN"
-    },
-    {
-     "outcome": "NOT_RUN"
-    }
-   ],
    "run": {
     "from": "coding-agent/node#differs",
     "input": {
@@ -577,7 +568,168 @@
       "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
      }
     ]
-   }
+   },
+   "pasted": [
+    "The digest pasted with its prefix",
+    "The port can't start its runtime"
+   ],
+   "fixturesFrom": {
+    "The triage file on its eight examples": "coding-agent/node#differs",
+    "An example that never ends": "coding-agent/node#differs",
+    "The digest pasted with its prefix": "coding-agent/node#differs",
+    "The port can't start its runtime": "coding-agent/node#differs",
+    "The warehouse service run as its own application": "coding-agent/repository#same",
+    "The live circuit's tests on its code as it was": "coding-agent/reuse#proposed"
+   },
+   "repairs": [
+    {
+     "after": "The digest pasted with its prefix",
+     "parts": [
+      {
+       "step": "run",
+       "was": {
+        "name": "run",
+        "provider": "sfx-api-run-language-port.v1",
+        "expression": {
+         "op": "map",
+         "from": {
+          "op": "path",
+          "path": "examples"
+         },
+         "as": "example",
+         "value": {
+          "op": "object",
+          "fields": {
+           "language": {
+            "op": "path",
+            "path": "language"
+           },
+           "entry": {
+            "op": "object",
+            "fields": {
+             "module": {
+              "op": "path",
+              "path": "file"
+             },
+             "export": {
+              "op": "path",
+              "path": "export"
+             }
+            }
+           },
+           "digest": {
+            "op": "path",
+            "path": "sha256"
+           },
+           "arguments": {
+            "op": "path",
+            "from": "example",
+            "path": "args"
+           },
+           "network": {
+            "op": "literal",
+            "value": "none"
+           },
+           "answers": {
+            "op": "path",
+            "from": "example",
+            "path": "answers"
+           }
+          }
+         }
+        },
+        "when": {
+         "op": "equals",
+         "left": {
+          "op": "type",
+          "value": {
+           "op": "path",
+           "path": "examples"
+          }
+         },
+         "right": {
+          "op": "literal",
+          "value": "array"
+         }
+        }
+       }
+      },
+      {
+       "step": "ended",
+       "was": {
+        "name": "ended",
+        "expression": {
+         "op": "map",
+         "from": {
+          "op": "path",
+          "path": "ran.results"
+         },
+         "as": "ran",
+         "value": {
+          "op": "object",
+          "fields": {
+           "id": {
+            "op": "path",
+            "from": "ran",
+            "path": "id"
+           },
+           "outcome": {
+            "op": "if",
+            "when": {
+             "op": "path",
+             "from": "ran",
+             "path": "timedOut"
+            },
+            "then": {
+             "op": "literal",
+             "value": "TIMED_OUT"
+            },
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "from": "ran",
+                "path": "raised"
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "null"
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": "RETURNED"
+             },
+             "else": {
+              "op": "literal",
+              "value": "RAISED"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "outcome": "INVALID_REQUEST"
+      }
+     ]
+    },
+    {
+     "after": "The port can't start its runtime",
+     "parts": [
+      {
+       "outcome": "PORT_FAILED"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "compare-kernel-evidence",
@@ -613,14 +765,6 @@
      }
     }
    },
-   "fixtures": [
-    {
-     "outcome": "COMPARABLE"
-    },
-    {
-     "outcome": "DIFFERS"
-    }
-   ],
    "run": {
     "from": "coding-agent/pickup#finished",
     "input": {
@@ -645,6 +789,10 @@
       "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
      }
     ]
+   },
+   "fixturesFrom": {
+    "Pickup availability on all four kernels": "coding-agent/pickup#finished",
+    "Pickup availability with one kernel ending elsewhere": "coding-agent/pickup#finished"
    }
   },
   {
@@ -681,14 +829,6 @@
      }
     }
    },
-   "fixtures": [
-    {
-     "outcome": "GROUPED"
-    },
-    {
-     "outcome": "SEPARATE"
-    }
-   ],
    "run": {
     "from": "coding-agent/repository#read",
     "input": {
@@ -696,7 +836,8 @@
      "profiles": [
       "java",
       "spring"
-     ]
+     ],
+     "credential": "vault:model-provider"
     },
     "outcome": "RETURNED",
     "use": 0
@@ -711,6 +852,10 @@
       "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
      }
     ]
+   },
+   "fixturesFrom": {
+    "The warehouse service read by Java and Spring": "coding-agent/repository#read",
+    "The warehouse service read by Java alone": "coding-agent/repository#read"
    }
   },
   {
@@ -748,14 +893,6 @@
      }
     }
    },
-   "fixtures": [
-    {
-     "outcome": "SAME"
-    },
-    {
-     "outcome": "DIFFERS"
-    }
-   ],
    "run": {
     "from": "coding-agent/repository#differs",
     "input": {
@@ -776,18 +913,18 @@
       "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
      }
     ]
+   },
+   "fixturesFrom": {
+    "The warehouse service on its eight examples": "coding-agent/repository#same",
+    "The same examples with one answer parting": "coding-agent/repository#differs"
    }
   },
   {
    "id": "show-behavioral-parity",
    "command": "propose-repository-change",
    "word": "Show behavioral parity",
-   "about": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. The pull request capability calls it as the provider of its proof step.",
+   "about": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. What propose-repository-change calls, before the change is handed to the person.",
    "returns": "verdict",
-   "providerOf": {
-    "declaration": "open-pull-request",
-    "step": "proof"
-   },
    "declaration": {
     "id": "show-behavioral-parity",
     "intent": "Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.",
@@ -817,73 +954,12 @@
      }
     }
    },
-   "fixtures": [
-    {
-     "outcome": "PARITY"
-    },
-    {
-     "outcome": "DIFFERS"
-    }
-   ]
-  },
-  {
-   "id": "open-pull-request",
-   "command": "propose-repository-change",
-   "word": "Open the pull request on the proof of parity",
-   "about": "Calls the show behavioral parity capability for the proof, then opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests, as a draft when parity does not hold.",
-   "returns": "opened",
-   "declaration": {
-    "id": "open-pull-request",
-    "intent": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.",
-    "given": {
-     "contract": "open-pull-request-request.v1"
-    },
-    "then": {
-     "contract": "open-pull-request-result.v1",
-     "variants": [
-      {
-       "id": "OPENED",
-       "classification": "success",
-       "about": "Every test ends alike and the pull request is created ready for review."
-      },
-      {
-       "id": "OPENED_AS_DRAFT",
-       "classification": "success",
-       "about": "The pull request is created as a draft, because a test ends differently."
-      },
-      {
-       "id": "REFUSED",
-       "classification": "failure",
-       "about": "The exchange did not create the pull request."
-      }
-     ]
-    },
-    "sej": {
-     "source": "data/sej/open-pull-request.json",
-     "providers": {
-      "proof": "catalogue",
-      "open": "estate"
-     }
-    }
-   },
-   "fixtures": [
-    {
-     "outcome": "OPENED"
-    },
-    {
-     "outcome": "OPENED_AS_DRAFT"
-    },
-    {
-     "outcome": "REFUSED"
-    }
-   ],
    "run": {
     "from": "coding-agent/reuse#proposed",
     "input": {
      "repository": "sfx-platform",
      "path": "live-circuit",
-     "base": "dca3fb7",
-     "credential": "vault:repository-pull-requests"
+     "base": "dca3fb7"
     },
     "outcome": "RETURNED",
     "use": 0
@@ -898,6 +974,10 @@
       "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
      }
     ]
+   },
+   "fixturesFrom": {
+    "The live circuit's six tests, every one passing on both": "coding-agent/reuse#proposed",
+    "The same tests with one failing on the replaced code": "coding-agent/reuse#tests"
    }
   },
   {
@@ -936,14 +1016,10 @@
      "providers": {}
     }
    },
-   "fixtures": [
-    {
-     "outcome": "UNMET"
-    },
-    {
-     "outcome": "ALL_MET"
-    }
-   ]
+   "fixturesFrom": {
+    "Two obligations still open": "coding-agent/question#ask",
+    "Every obligation met": "coding-agent/question#answered"
+   }
   },
   {
    "id": "select-capability-for-objective",
@@ -974,6 +1050,11 @@
        "id": "NO_CANDIDATE",
        "classification": "failure",
        "about": "An obligation is unmet and no candidate answers it."
+      },
+      {
+       "id": "INVALID_REQUEST",
+       "classification": "failure",
+       "about": "The objective has no obligations, so fulfillment is never asked."
       }
      ]
     },
@@ -984,17 +1065,6 @@
      }
     }
    },
-   "fixtures": [
-    {
-     "outcome": "SELECTED"
-    },
-    {
-     "outcome": "FULFILLED"
-    },
-    {
-     "outcome": "NO_CANDIDATE"
-    }
-   ],
    "run": {
     "from": "coding-agent/question#ask",
     "input": {
@@ -1015,7 +1085,42 @@
       "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
      }
     ]
-   }
+   },
+   "fixturesFrom": {
+    "One obligation open, two candidates answer it": "coding-agent/question#ask",
+    "Every obligation met": "coding-agent/question#answered",
+    "No candidate answers the open obligation": "coding-agent/question#why",
+    "An objective with no obligations": "coding-agent/question#ask"
+   },
+   "pasted": [
+    "An objective with no obligations"
+   ],
+   "repairs": [
+    {
+     "after": "An objective with no obligations",
+     "parts": [
+      {
+       "step": "close",
+       "was": {
+        "name": "close",
+        "provider": "establish-fulfillment",
+        "expression": {
+         "op": "object",
+         "fields": {
+          "objective": {
+           "op": "path",
+           "path": "objective"
+          }
+         }
+        }
+       }
+      },
+      {
+       "outcome": "INVALID_REQUEST"
+      }
+     ]
+    }
+   ]
   }
  ],
  "makes": [
@@ -4538,7 +4643,7 @@
     "source-change"
    ],
    "template": "answer-from-capability",
-   "target": "open-pull-request",
+   "target": "show-behavioral-parity",
    "domain": "code",
    "method": "POST",
    "path": "",
@@ -4546,15 +4651,14 @@
     "user",
     "machine"
    ],
-   "about": "Proposes the replacement as a pull request on the repository the code came from, with the codebase's own tests on the code as it was and as replaced, through a credential the vault holds.",
+   "about": "Shows behavioral parity, the codebase's own tests on the code as it was and as replaced, and hands the person the change, written into the repository the code came from with its tests passing.",
    "fixtures": [
     {
      "from": "reuse#proposed",
      "input": {
       "repository": "sfx-platform",
       "path": "live-circuit",
-      "base": "dca3fb7",
-      "credential": "vault:repository-pull-requests"
+      "base": "dca3fb7"
      },
      "outcome": "RETURNED"
     }
@@ -5384,6 +5488,7 @@
     "pending",
     "bound",
     "created",
+    "spec",
     "failed",
     "edited",
     "edit-open",
@@ -5391,6 +5496,7 @@
     "later",
     "latest",
     "finished",
+    "fixtures",
     "draft",
     "preview",
     "value",
@@ -5418,7 +5524,8 @@
     "revisions",
     "compare",
     "why",
-    "run"
+    "run",
+    "fixtures"
    ]
   },
   {
@@ -5460,6 +5567,7 @@
     "read",
     "bindings",
     "blueprint",
+    "spec",
     "approve",
     "laid-out",
     "caught",
@@ -5473,6 +5581,7 @@
     "source",
     "built",
     "msft",
+    "fixtures",
     "circuit",
     "open-circuit",
     "return"
@@ -5495,6 +5604,7 @@
     "plan",
     "read",
     "code",
+    "spec",
     "mapped",
     "guard",
     "part",
@@ -5512,6 +5622,7 @@
     "where",
     "edited",
     "same",
+    "fixtures",
     "approve",
     "admitted",
     "classified",
@@ -5537,6 +5648,7 @@
     "plan",
     "read",
     "code",
+    "spec",
     "mapped",
     "guard",
     "part",
@@ -5554,6 +5666,7 @@
     "where",
     "edited",
     "same",
+    "fixtures",
     "approve",
     "admitted",
     "read-back",
@@ -5579,6 +5692,7 @@
     "plan",
     "read",
     "code",
+    "spec",
     "mapped",
     "guard",
     "part",
@@ -5596,6 +5710,7 @@
     "where",
     "edited",
     "same",
+    "fixtures",
     "approve",
     "admitted",
     "read-back",
@@ -5621,6 +5736,7 @@
     "plan",
     "read",
     "code",
+    "spec",
     "mapped",
     "guard",
     "part",
@@ -5638,6 +5754,7 @@
     "where",
     "edited",
     "same",
+    "fixtures",
     "approve",
     "admitted",
     "read-back",
@@ -5674,6 +5791,7 @@
     "drawn",
     "group",
     "chip",
+    "spec",
     "reveal-step",
     "reveal-outcome",
     "differs",
@@ -5682,6 +5800,7 @@
     "learned",
     "rule",
     "same",
+    "fixtures",
     "approve",
     "admitted",
     "nested",
@@ -5744,6 +5863,7 @@
     "written",
     "group",
     "reveal-chip",
+    "spec",
     "reveal-step",
     "reveal-outcome",
     "differs",
@@ -5751,6 +5871,7 @@
     "mended",
     "rule",
     "same",
+    "fixtures",
     "approve",
     "declared",
     "replaced",
@@ -5759,7 +5880,6 @@
     "ran",
     "tests",
     "proposed",
-    "pr",
     "finished",
     "held"
    ]
@@ -5789,6 +5909,26 @@
     "returned",
     "open-key",
     "latest-key"
+   ]
+  },
+  {
+   "id": "repair",
+   "short": "The repair agent",
+   "title": "Repair a capability beside the conversation, then the same pattern everywhere",
+   "chapters": [
+    "The agent beside it",
+    "The agent repairs",
+    "Across the estate"
+   ],
+   "beats": [
+    "conversation",
+    "dock",
+    "first",
+    "second",
+    "approve",
+    "plan",
+    "auto",
+    "close"
    ]
   }
  ],
@@ -6243,13 +6383,13 @@
   {
    "id": "source-change",
    "word": "The change goes where the code lives",
-   "what": "OV3 proposes the replacement in the repository the code came from, as a pull request on it (sfx-platform's live-circuit, from the commit read): the files it changes, the pins and the module that runs the capabilities, with the codebase's own tests on the code as it was and as replaced. It writes nothing anywhere else.",
+   "what": "OV3 writes the replacement into the repository the code came from (sfx-platform's live-circuit, from the commit read): the files it changes, the pins and the module that runs the capabilities, with the codebase's own tests passing on the code as it was and as replaced. The person sees the change there. No branch, pull request or review stands between, and it writes nothing anywhere else.",
    "where": "agent",
    "via": null,
    "shares": null,
    "seen": [
     "reuse#proposed",
-    "reuse#pr"
+    "reuse#tests"
    ],
    "shared": false
   },

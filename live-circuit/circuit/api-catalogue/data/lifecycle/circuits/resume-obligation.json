@@ -1,0 +1,106 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:f24c3da8a05f9d62f6239cd3880b8ab317b8a30a64e6aada4667bd2d68bac0fa",
+  "authority": {
+   "id": "resume-obligation.v1",
+   "version": 0,
+   "digest": "sha256:38ada9d080a134874624f46eaa650b8eefdead9c4bb23b525801e7522329edab"
+  }
+ },
+ "id": "resume-obligation",
+ "name": "resume-obligation",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Continue the retained request at its first missing obligation in the original conversation.",
+  "outcome": "RESUMED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "resume-obligation",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "resume-obligation-request.v1",
+  "fields": [
+   {
+    "name": "request",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "checkpoint",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "receipts",
+    "type": "array",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "resume-obligation-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "resume-agent-turn",
+   "name": "resume-agent-turn",
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "resume-obligation-resume-turn",
+   "platform": "catalogue"
+  }
+ ],
+ "operations": [
+  {
+   "name": "resume-turn",
+   "kind": "invocation",
+   "slot": "resume-obligation-resume-turn",
+   "provider": "resume-agent-turn",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"capability-foundation#resume-obligation\",\"accept\":\"Continue the retained request at its first missing obligation in the original conversation.\",\"target\":[\"resume-agent-turn\",\"sha256:b133bea25062fbd3041af197cdf59c6d23f3d28ff7fd2581cf5ee5caa2c0986d\"]}",
+   "digest": "sha256:c9aaf3fc986617060bb3e8ac33b700bc4e4c6dc72e1e49abd3cd137d53ecd32d"
+  }
+ ],
+ "then": {
+  "contract": "resume-obligation-result.v1",
+  "variants": [
+   {
+    "id": "RESUMED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

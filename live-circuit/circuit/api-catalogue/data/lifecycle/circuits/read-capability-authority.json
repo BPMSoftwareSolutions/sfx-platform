@@ -1,0 +1,83 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "read-capability-authority",
+ "name": "read-capability-authority greeting",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:13.825Z",
+  "model": 34,
+  "definition": "sha256:40a90e03ed3fdcb24192fd1ee92c40a48906aec52f75875de3384f07ab6af5b1",
+  "authority": {
+   "id": "read-capability-authority.v1",
+   "version": 111075,
+   "digest": "sha256:651cee6fba7cc3f96a9830cdedc827c3f217907039b3c82eef5dba61b55e4145"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Read a capability's retained authority as a declaration",
+  "outcome": "the declared outcome is returned",
+  "promise": "Read a capability's retained authority as a declaration",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-capability-authority",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "read-capability-authority.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "read-capability-authority-request.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "read-capability-authority",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "read-capability-authority-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read-capability-authority-port",
+   "kind": "statement",
+   "slot": "read-capability-authority-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SELECT graph_source FROM analysis.v_capability_graph_source WHERE capability_id = CONVERT(nvarchar(400), JSON_VALUE(@input,'$.capabilityId'))",
+   "digest": "sha256:6eb93e62670cae003c7deac0b8831f120d59b997c0f7d25d778c094e7bcddb8b"
+  }
+ ],
+ "then": {
+  "contract": "read-capability-authority-greeting.v1",
+  "variants": [],
+  "named": []
+ }
+}

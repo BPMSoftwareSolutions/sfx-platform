@@ -1,0 +1,415 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "publish-host-capabilities",
+ "name": "Publish host capabilities",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
+  "read": "2026-12-10T03:58:36.000Z",
+  "model": 0,
+  "definition": "sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c",
+  "authority": {
+   "id": "publish-host-capabilities.v1",
+   "version": 0,
+   "digest": "sha256:da68694ba526e883477128827ad1d6dd0ef09a1f47d05cb20b7fb549ce4af1d5"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Publish immutable host declarations and conditionally activate a verified catalog.",
+  "outcome": null,
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "publish-host-capabilities",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "publish-host-capabilities-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "publish-host-capabilities-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-api-host-configuration",
+   "name": "read-api-host-configuration",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-delivery-facts-port.v1",
+   "name": "sfx-api-delivery-facts-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-host-catalog-read-port.v1",
+   "name": "sfx-api-host-catalog-read-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-host-catalog-write-port.v1",
+   "name": "sfx-api-host-catalog-write-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "generic-capability-invocation.v1",
+   "name": "generic-capability-invocation.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "select-api-run-language",
+   "name": "select-api-run-language",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "publish-host-capabilities-settings-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-settings",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "publish-host-capabilities-facts",
+   "platform": "sfx-api-delivery-facts-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-authorize",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-pointer",
+   "platform": "sfx-api-host-catalog-read-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-plan-reads",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-manifests",
+   "platform": "sfx-api-host-catalog-read-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-lineage",
+   "platform": "sfx-api-host-catalog-read-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-examine",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-store",
+   "platform": "sfx-api-host-catalog-write-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-compose",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-store-candidate",
+   "platform": "sfx-api-host-catalog-write-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-documents",
+   "platform": "sfx-api-host-catalog-read-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-select-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-select-plan",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-verify-judge",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-verify-activate",
+   "platform": "sfx-api-host-catalog-write-port.v1"
+  },
+  {
+   "id": "publish-host-capabilities-verify-receipt",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "settings-prepare",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-settings-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"read-api-host-configuration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"read-api-host-configuration\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"literal\",\"value\":{}}}}}",
+   "digest": "sha256:f76d261c8545831e8ede2a285cff350292f31f89aa667815a8d0ee7a0c4d1311"
+  },
+  {
+   "name": "settings",
+   "kind": "invocation",
+   "slot": "publish-host-capabilities-settings",
+   "provider": "generic-capability-invocation",
+   "calls": "read-api-host-configuration",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "facts",
+   "kind": "other",
+   "slot": "publish-host-capabilities-facts",
+   "provider": "sfx-api-delivery-facts-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"resultPath\":\"facts\"}",
+   "digest": "sha256:4e177c45d591332e2743cbb08bb7cc3e9c96a77633b3324530141fc3cad68453"
+  },
+  {
+   "name": "authorize",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-authorize",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"command\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"lookup\",\"value\":{\"op\":\"try-parse-json\",\"value\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"path\":{\"op\":\"literal\",\"value\":\"value\"}},\"else\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"operator…",
+   "digest": "sha256:c08e2c60e3b312f5d29b6db7f818ef8d238bdd61425293ad3a447b1e82b3818f"
+  },
+  {
+   "name": "pointer",
+   "kind": "other",
+   "slot": "publish-host-capabilities-pointer",
+   "provider": "sfx-api-host-catalog-read-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"bucket\":\"sidefx-514513-sfx-api-staging-catalog\",\"operation\":\"read-pointer\",\"resultPath\":\"pointer\"}",
+   "digest": "sha256:dc6e356a845b91a0c1245f3b32f5bbad12d3d593f2dcdf26cf55c07006b3be4f"
+  },
+  {
+   "name": "plan-reads",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-plan-reads",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"checked\":{\"op\":\"flat-map\",\"from\":{\"op\":\"array\",\"items\":[{\"op\":\"path\",\"path\":\"failures\"},{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"failures\"}},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"operation\"},\"right\":{\"op\":\"literal\",\"value\":\"publish…",
+   "digest": "sha256:6baf1b3ae8ccbd54b7fa0a3adcd2cb63cc9b0f655f9c8ac7cb35561b4de3672a"
+  },
+  {
+   "name": "manifests",
+   "kind": "other",
+   "slot": "publish-host-capabilities-manifests",
+   "provider": "sfx-api-host-catalog-read-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"bucket\":\"sidefx-514513-sfx-api-staging-catalog\",\"operation\":\"read-documents\",\"argumentsPath\":\"reads\",\"resultPath\":\"manifests\"}",
+   "digest": "sha256:8cb4cdeff7861189e007bdcd4990ebe4656b6565e38db2cc3938c68d048a9836"
+  },
+  {
+   "name": "lineage",
+   "kind": "other",
+   "slot": "publish-host-capabilities-lineage",
+   "provider": "sfx-api-host-catalog-read-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"bucket\":\"sidefx-514513-sfx-api-staging-catalog\",\"operation\":\"read-lineage\",\"argumentsPath\":\"lineage\",\"resultPath\":\"ancestry\"}",
+   "digest": "sha256:c53ad8b6359c3ba570670e130503381d32361751062ca2f43f65384b5bcdac72"
+  },
+  {
+   "name": "examine",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-examine",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"bootstrapCapabilities\":{\"op\":\"literal\",\"value\":[]},\"bootstrapOperations\":{\"op\":\"literal\",\"value\":[]},\"publicOperations\":{\"op\":\"literal\",\"value\":[]},\"candidateManifest\":{\"op\":\"path\",\"path\":\"manifests.0.document\"},\"read\":{\"op\":\"filter\",\"from\":{\"op\":\"path\",\"path\":\"manifests\"},\"as\":\"read\",\"where\":{\"op\":\"path\",\"path\":\"failure\",\"from\":\"read\"}},\"examined\":{\"op\":\"if\",\"when\":{\"op\":\"if\",…",
+   "digest": "sha256:4796d4dde0379240a7177d0ea710f1f526b96b673f39a3e85a83c257c0a25308"
+  },
+  {
+   "name": "store",
+   "kind": "other",
+   "slot": "publish-host-capabilities-store",
+   "provider": "sfx-api-host-catalog-write-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"bucket\":\"sidefx-514513-sfx-api-staging-catalog\",\"publisherCredentialReference\":\"sfx-api-staging-catalog-publisher\",\"operation\":\"write-documents\",\"argumentsPath\":\"writes\",\"resultPath\":\"written\"}",
+   "digest": "sha256:254cabd1a38653f2f99b895a47791cbc47dc870d60991d3c0325e8c04ff2ff66"
+  },
+  {
+   "name": "compose",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-compose",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"composing\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"operation\"},\"right\":{\"op\":\"literal\",\"value\":\"publish\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"failures\"}},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"literal\",\"value\":true},\"else\":{\"op\":\"literal\",\"value\":false}},\"else\":{\"op\":\"l…",
+   "digest": "sha256:39c2e747b5cea5429db63e1f9f756bac48fd6b8124f2186f2a01189d8d20c1f0"
+  },
+  {
+   "name": "store-candidate",
+   "kind": "other",
+   "slot": "publish-host-capabilities-store-candidate",
+   "provider": "sfx-api-host-catalog-write-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"bucket\":\"sidefx-514513-sfx-api-staging-catalog\",\"publisherCredentialReference\":\"sfx-api-staging-catalog-publisher\",\"operation\":\"write-documents\",\"argumentsPath\":\"manifestWrite\",\"resultPath\":\"manifestWritten\"}",
+   "digest": "sha256:1d62be666578f74c5b71c2b4ea6f832845663cf3193eec36d078ce2c5692e564"
+  },
+  {
+   "name": "documents",
+   "kind": "other",
+   "slot": "publish-host-capabilities-documents",
+   "provider": "sfx-api-host-catalog-read-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"bucket\":\"sidefx-514513-sfx-api-staging-catalog\",\"operation\":\"read-documents\",\"argumentsPath\":\"documentReads\",\"resultPath\":\"candidateDocuments\"}",
+   "digest": "sha256:41008cdce6fe1ec0eb0d94d8d1bd011a3ca596a2051d60f164ba0d448ac27bed"
+  },
+  {
+   "name": "select-prepare",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-select-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"merge\",\"values\":[{\"op\":\"let\",\"bindings\":{\"candidateManifest\":{\"op\":\"path\",\"path\":\"manifests.0.document\"},\"documented\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"failures\"}},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"literal\",\"value\":false},\"else\":{\"op\":\"literal\",\"value\":true}},\"then\":{\"op\":\"path\",\"path\":\"failures\"},\"els…",
+   "digest": "sha256:18e6f3750eb3d5717f367313aa547f5789006384525d9536206288f4748b2d1a"
+  },
+  {
+   "name": "select.select",
+   "kind": "invocation",
+   "slot": null,
+   "provider": "generic-capability-invocation.v1",
+   "calls": "select-api-run-language",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"operationId\":\"publish-host-capabilities-select.select\",\"kind\":\"for-each\",\"collectionContractId\":\"host-invocation-requests.v1\",\"collectionValuePath\":\"/selections\",\"elementContractId\":\"host-invocation-request.v1\",\"bodyCapabilityId\":\"sfx-api-contained-host-invocation.v1\",\"maximumIterations\":256}",
+   "digest": "sha256:3babcf9fd3de91db93aa4b5b09684288624003aff717e13c36738417dfc0ff08"
+  },
+  {
+   "name": "select.plan",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-select-plan",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"carried\":{\"op\":\"path\",\"path\":\"\",\"from\":\"root\"},\"results\":{\"op\":\"path\",\"path\":\"\"},\"selected\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"failures\",\"from\":\"carried\"}},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"literal\",\"value\":false},\"else\":{\"op\":\"literal\",\"value\":true}},\"then\":{\"op\":\"path\",\"path\":\"failur…",
+   "digest": "sha256:e93fec1572b7829f524f330cde0a5f1b888cdf8f4243a784fcb19468ba90b948"
+  },
+  {
+   "name": "verify.fixtures",
+   "kind": "invocation",
+   "slot": null,
+   "provider": "generic-capability-invocation.v1",
+   "calls": "select-api-run-language",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"operationId\":\"publish-host-capabilities-verify.fixtures\",\"kind\":\"for-each\",\"collectionContractId\":\"host-invocation-requests.v1\",\"collectionValuePath\":\"/fixtureRequests\",\"elementContractId\":\"host-invocation-request.v1\",\"bodyCapabilityId\":\"sfx-api-contained-host-invocation.v1\",\"maximumIterations\":1024}",
+   "digest": "sha256:e3c8a27cb69e3fd825d89030a433418095e0277e0c611d99fe834a1fa2182721"
+  },
+  {
+   "name": "verify.judge",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-verify-judge",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"carried\":{\"op\":\"path\",\"path\":\"\",\"from\":\"root\"},\"results\":{\"op\":\"path\",\"path\":\"\"},\"records\":{\"op\":\"map\",\"from\":{\"op\":\"path\",\"path\":\"fixtureCases\",\"from\":\"carried\"},\"as\":\"case\",\"value\":{\"op\":\"let\",\"bindings\":{\"answer\":{\"op\":\"find\",\"from\":{\"op\":\"path\",\"path\":\"\",\"from\":\"results\"},\"as\":\"result\",\"where\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"\",\"from\":\"resultIndex\"},\"ri…",
+   "digest": "sha256:94502fa68a5eaceb6d2c1c23779d72123ab0de7e2070a383338860cbaf24190f"
+  },
+  {
+   "name": "verify.activate",
+   "kind": "other",
+   "slot": "publish-host-capabilities-verify-activate",
+   "provider": "sfx-api-host-catalog-write-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"bucket\":\"sidefx-514513-sfx-api-staging-catalog\",\"publisherCredentialReference\":\"sfx-api-staging-catalog-publisher\",\"operation\":\"write-pointer\",\"argumentsPath\":\"activation\",\"resultPath\":\"activated\"}",
+   "digest": "sha256:13c9862a81d87ee8dc5254867fac7e50bebcedd5b6d05f00af9bf8ca84855cd5"
+  },
+  {
+   "name": "verify.receipt",
+   "kind": "transformation",
+   "slot": "publish-host-capabilities-verify-receipt",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"host-catalog-receipt.v1\"},\"runId\":{\"op\":\"path\",\"path\":\"runId\"},\"operatorPrincipalId\":{\"op\":\"path\",\"path\":\"principalId\"},\"operation\":{\"op\":\"path\",\"path\":\"operation\"},\"previousCatalogDigest\":{\"op\":\"path\",\"path\":\"pointer.catalogDigest\"},\"pointerGenerationBefore\":{\"op\":\"path\",\"path\":\"pointer.objectGeneration\"},\"pointerGenerationAfter\":{\"op\":\"if…",
+   "digest": "sha256:88c3517c136d954992435148e02ab9d9fc79c1478c965bdf1628806f0d53415c"
+  }
+ ],
+ "then": {
+  "contract": "host-catalog-receipt.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

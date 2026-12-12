@@ -1,0 +1,1430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/lifecycle-circuit.json",
+  "title": "A scenario circuit the Lifecycle keeps (api-catalogue/data/lifecycle/circuits/<id>.json)",
+  "description": "One capability of the estate as data/circuits/<id>.json holds it: what the blueprint draws, read from the estate's declaration by scripts/seed.mjs and named by its definition, version and digest (composition by reference: the declaration itself stays where it is retained, and is read whole when the circuit is opened for change). Its input contract and fields, its event, the providers, slots and operations of its execution, and its outcome contract with the outcomes it declares and the ones its words name but do not declare. A part composed on the workbench carries every choice its declaration makes: each field's schema, what composes each request, what selects each outcome, what the result carries, and the capability's inquiries and MCP flag. The API catalogue's author-capability fills in mechanics only (ids, digests, order), never a choice.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "name",
+    "namespace",
+    "source",
+    "emblem",
+    "words",
+    "label",
+    "identity",
+    "experience",
+    "given",
+    "event",
+    "providers",
+    "slots",
+    "operations",
+    "then"
+  ],
+  "properties": {
+    "feature": {
+      "type": "object",
+      "description": "Its canonical feature spec (contracts/feature-spec.draft.schema.json, which scripts/check.mjs holds every spec to), kept with it: the workbench reads it for every circuit from data/features (scripts/features-read.mjs), and an authored capability begins from it."
+    },
+    "$schema": {
+      "const": "contracts/lifecycle-circuit.schema.json"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 80
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "namespace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9.-]*)+$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "read",
+        "model",
+        "definition",
+        "authority"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "read": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"
+        },
+        "model": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "definition": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "digest": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "emblem": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "sha256"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor",
+        "intent",
+        "outcome",
+        "promise",
+        "columns"
+      ],
+      "properties": {
+        "actor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "promise": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What it promises, in the words its UI/UX contract declares (the review reads it as the capability's promise)."
+        },
+        "columns": {
+          "enum": [
+            "definition-only",
+            "filled"
+          ]
+        }
+      }
+    },
+    "label": {
+      "enum": [
+        "stale",
+        "current"
+      ],
+      "description": "Whether the version label points at the newest definition."
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where it stands in the catalogue, as the ontology review reads it (data/review): its version family and the other IDs declared in it, the capabilities that call it, whether it is a product capability, the domain it is placed in (none is declared yet), the domain the review proposes from its ID, and what is decided for an ID that carries a version suffix.",
+      "required": [
+        "family",
+        "siblings",
+        "callers",
+        "product",
+        "domain",
+        "proposed",
+        "disposition"
+      ],
+      "properties": {
+        "family": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]*$",
+          "maxLength": 120
+        },
+        "siblings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 120
+          },
+          "uniqueItems": true
+        },
+        "callers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 120
+          },
+          "uniqueItems": true
+        },
+        "product": {
+          "type": "boolean"
+        },
+        "domain": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposed": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disposition": {
+          "anyOf": [
+            {
+              "enum": [
+                "own",
+                "version",
+                "retire"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "experience": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "source"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "source": {
+              "enum": [
+                "declared",
+                "derived",
+                "authored"
+              ],
+              "description": "declared: the estate names it by id only; derived: drafted from the circuit (js/experience.js deriveOf); authored: a person has given it their words."
+            },
+            "component": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "title",
+                "glyph"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                  "description": "One of the capability experience's components."
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "promise": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "glyph": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                },
+                "headline": {
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "glyph"
+                  ],
+                  "description": "The value that heads the component once it is known. A value or a panel, written in the capability experience's UI/UX contract (designs/capability-experience/contracts/experience.draft.schema.json $defs/show): a value beside its step (words, a number, a badge) or a panel (facts, a table, sections of a document, a document, or one of the vocabulary's charts), each read by a JSON pointer into the capability's own output, or, in a region, into a gathered source's kept outcome. scripts/check.mjs holds every show to that contract; nothing of a run is copied into it."
+                },
+                "given": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "field",
+                      "label",
+                      "glyph"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][A-Za-z0-9_]*$",
+                        "maxLength": 64
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "glyph": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                      }
+                    }
+                  },
+                  "description": "The input fields the card's head names, read from the run's input."
+                },
+                "stages": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "label",
+                      "glyph"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "glyph": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                      }
+                    }
+                  },
+                  "description": "The card's stages in order, each a column of the steps that name it, with the panels those steps show beneath it."
+                },
+                "regions": {
+                  "type": "array",
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "label",
+                      "glyph",
+                      "gathers"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "glyph": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                      },
+                      "gathers": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 12,
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,159}$"
+                        },
+                        "description": "The capabilities that stand here as tiles wherever the run reaches them beneath this one."
+                      },
+                      "shows": {
+                        "type": "array",
+                        "maxItems": 16,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "glyph"
+                          ],
+                          "description": "A value or a panel, written in the capability experience's UI/UX contract (designs/capability-experience/contracts/experience.draft.schema.json $defs/show): a value beside its step (words, a number, a badge) or a panel (facts, a table, sections of a document, a document, or one of the vocabulary's charts), each read by a JSON pointer into the capability's own output, or, in a region, into a gathered source's kept outcome. scripts/check.mjs holds every show to that contract; nothing of a run is copied into it."
+                        },
+                        "description": "Panels each waiting for a gathered capability (after), or only the calls one operation made (by), read from that call's kept outcome (cell) or the capability's own output."
+                      }
+                    }
+                  },
+                  "description": "Rows of tiles gathered from what the run reaches beneath the capability, and the panels under them."
+                }
+              },
+              "description": "What it stands as before the person."
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "label",
+                  "glyph",
+                  "control"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][A-Za-z0-9_]*$",
+                    "maxLength": 64,
+                    "description": "An input field of the circuit (given.fields)."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                  },
+                  "control": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                    "description": "One of data/experience.json controls whose types hold the field's type."
+                  },
+                  "hint": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "An example of what to give, shown in the empty control."
+                  },
+                  "help": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "description": "The form: one input for every input field, in the order the form asks."
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "on",
+                  "say"
+                ],
+                "properties": {
+                  "on": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9.-]*$",
+                    "maxLength": 120,
+                    "description": "The circuit's event (the request that starts the run), or one of its operations by name."
+                  },
+                  "beat": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                    "description": "For an operation: one of the capability experience's beats, which acts out what the step does."
+                  },
+                  "say": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "doing"
+                    ],
+                    "properties": {
+                      "doing": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The person's words. {field} stands for the value the form was given for that input field."
+                      },
+                      "done": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The person's words. {field} stands for the value the form was given for that input field."
+                      },
+                      "failed": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The person's words. {field} stands for the value the form was given for that input field."
+                      }
+                    },
+                    "description": "What the person reads while it runs, once it is done and if it fails. The request's doing heads the card while the run works."
+                  },
+                  "presents": {
+                    "enum": [
+                      "beat",
+                      "folded"
+                    ],
+                    "description": "beat: a beat of its own; folded: it lights with the beat it folds into."
+                  },
+                  "into": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "maxLength": 80
+                  },
+                  "child": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as"
+                    ],
+                    "properties": {
+                      "as": {
+                        "enum": [
+                          "card",
+                          "tile",
+                          "folded"
+                        ],
+                        "description": "How the capability the step invokes appears."
+                      },
+                      "output": {
+                        "type": "string",
+                        "pattern": "^(/[A-Za-z0-9_]+)+$",
+                        "maxLength": 200,
+                        "description": "Where this capability's output carries the invoked one's output."
+                      },
+                      "input": {
+                        "type": "string",
+                        "pattern": "^(/[A-Za-z0-9_]+)+$",
+                        "maxLength": 200,
+                        "description": "Where this capability's output carries the input it handed the invoked one (a card only)."
+                      }
+                    },
+                    "description": "For a step that invokes a capability: how what it invokes stands before the person."
+                  },
+                  "echo": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][A-Za-z0-9_]*$"
+                    },
+                    "description": "For the request: the input fields the card's head shows, as the form was given them."
+                  },
+                  "stage": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                    "description": "The component's stage it stands in."
+                  },
+                  "shows": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "label",
+                        "glyph"
+                      ],
+                      "description": "A value or a panel, written in the capability experience's UI/UX contract (designs/capability-experience/contracts/experience.draft.schema.json $defs/show): a value beside its step (words, a number, a badge) or a panel (facts, a table, sections of a document, a document, or one of the vocabulary's charts), each read by a JSON pointer into the capability's own output, or, in a region, into a gathered source's kept outcome. scripts/check.mjs holds every show to that contract; nothing of a run is copied into it."
+                    },
+                    "description": "What it shows: values beside it once it is done, and panels under the stages from when it starts."
+                  }
+                }
+              },
+              "description": "A view for every event the run sends: the request, then each step as it starts, is done or fails, in the circuit order."
+            },
+            "outcomes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "variant",
+                  "tone",
+                  "say",
+                  "glyph"
+                ],
+                "properties": {
+                  "variant": {
+                    "type": "string",
+                    "pattern": "^([A-Z][A-Z0-9_]*|unmatched)$",
+                    "description": "A declared outcome, or unmatched for an end none names."
+                  },
+                  "tone": {
+                    "enum": [
+                      "good",
+                      "partial",
+                      "bad"
+                    ]
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "description": "The person's words. {field} stands for the value the form was given for that input field."
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                  },
+                  "shows": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "label",
+                        "glyph"
+                      ],
+                      "description": "A value or a panel, written in the capability experience's UI/UX contract (designs/capability-experience/contracts/experience.draft.schema.json $defs/show): a value beside its step (words, a number, a badge) or a panel (facts, a table, sections of a document, a document, or one of the vocabulary's charts), each read by a JSON pointer into the capability's own output, or, in a region, into a gathered source's kept outcome. scripts/check.mjs holds every show to that contract; nothing of a run is copied into it."
+                    },
+                    "description": "What the outcome shows: values, and panels under it."
+                  },
+                  "offers": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                    },
+                    "description": "What it offers the person next: data/experience.json offers."
+                  }
+                }
+              },
+              "description": "A view for every declared outcome, and one for the end no outcome names."
+            }
+          },
+          "if": {
+            "properties": {
+              "source": {
+                "enum": [
+                  "derived",
+                  "authored"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "component",
+              "inputs",
+              "events",
+              "outcomes"
+            ]
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The UI/UX contract: the microfrontend the platform projects for this capability, composed from its inputs, the events its run sends and its outcomes. The estate declares it by id; a composed one is published to the API catalogue by its digest."
+    },
+    "given": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "fields"
+      ],
+      "properties": {
+        "contract": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null where the declaration names no input contract (a platform mechanic, an early version)."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type",
+              "required"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "type": {
+                "enum": [
+                  "string",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "enum",
+                  "const",
+                  "object",
+                  "array",
+                  "any"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "schema": {
+                "type": "object",
+                "description": "The field's own JSON Schema, as the request contract declares it: an enum's values, an object's members, an array's items, a constant's value, a string's pattern and length, a number's bounds, and its description. A field read from the estate names none here (its schema is read whole with the declaration); a field composed on the workbench always does."
+              }
+            }
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "The event's contract, when it carries a payload of its own."
+        },
+        "schema": {
+          "type": "object",
+          "description": "The event's payload schema."
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "role",
+          "declared",
+          "fixture",
+          "via",
+          "emblem"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declared": {
+            "type": "boolean",
+            "description": "false where the estate refuses its identity (TOPOLOGY_PROVIDER_NOT_DECLARED)."
+          },
+          "fixture": {
+            "type": "boolean",
+            "description": "Its ID reads as a fixture's or a simulator's (data/review/checks.json fixtures)."
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The platform mechanic the review found it listed through, where no operation binds it."
+          },
+          "as": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "The declared identity an undeclared provider is resolved to, staged by its repair."
+          },
+          "emblem": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "sha256"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "platform"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "slot",
+          "provider",
+          "calls",
+          "dispatch",
+          "language",
+          "binding",
+          "digest"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": [
+              "statement",
+              "invocation",
+              "transformation",
+              "invoke-scenario",
+              "other"
+            ]
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calls": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dispatch": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "binding": {
+            "type": "string",
+            "maxLength": 420,
+            "description": "The binding's configuration as JSON or a statement. A circuit read from the estate holds its opening, cut to what the lens and popups show, and names the whole by its digest; a step composed on the workbench holds it whole."
+          },
+          "digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step that composes the request this step sends (its dispatchRequest), in the same circuit."
+          },
+          "for": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step this one composes the request of: removing that step removes this one with it."
+          },
+          "compose": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "fields"
+            ],
+            "description": "What this step composes: the capability its request is for, and each of that request's fields, from an input field, a fixed value or the role's own words.",
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "maxProperties": 1,
+                  "properties": {
+                    "input": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "value": {},
+                    "role": {
+                      "enum": [
+                        "instructions",
+                        "id",
+                        "material"
+                      ]
+                    },
+                    "declared": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$",
+                      "description": "Taken from the declaration as the estate keeps it, by the digest of the binding it was in: a statement moved off SDA's built-in SQL reader stays as it was written."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "configuration": {
+            "type": "object",
+            "description": "The step's configuration, whole, where it was composed on the workbench."
+          },
+          "each": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items",
+              "as",
+              "limit"
+            ],
+            "description": "A call made once for each item of a list (an SEJ source step's each): the expression that answers the list, the name the request reads an item by, and the most calls it may make.",
+            "properties": {
+              "items": {
+                "type": "object"
+              },
+              "as": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "when": {
+            "type": "object",
+            "description": "A call made only when this SEJ expression answers true (an SEJ source step's when)."
+          },
+          "role": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "selection"
+            ],
+            "description": "A call that asks a model: the model provider its role selects, what it is told and the schema its answer must hold (an SEJ source step's role).",
+            "properties": {
+              "selection": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "instructions": {
+                "type": "string"
+              },
+              "answers": {
+                "type": "object"
+              }
+            }
+          },
+          "kernel": {
+            "type": "object",
+            "description": "What the kernels read of the step beyond its port: its kind (invoke-port, invoke-scenario, for-each, project-state) and that kind's fields, its own input and outcome contracts, and its outcome variants."
+          }
+        }
+      }
+    },
+    "then": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "variants",
+        "named"
+      ],
+      "properties": {
+        "contract": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "classification"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64,
+                "description": "As the declaration spells it: an upper-case status, or a word the review finds slipping (outcome-slip)."
+              },
+              "classification": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "success",
+                      "failure"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null where its declaration leaves it unclassified."
+              },
+              "when": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "step",
+                  "path"
+                ],
+                "description": "What selects this outcome: the step whose answer decides it, the member of that answer, and the value that selects it. An outcome read from the estate is selected as its declaration says; one declared on the workbench always names it.",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "is": {},
+                  "op": {
+                    "enum": [
+                      "equals",
+                      "not-equals",
+                      "greater-than",
+                      "less-than",
+                      "includes",
+                      "matches"
+                    ]
+                  },
+                  "expression": {
+                    "type": "object",
+                    "description": "An SEJ expression over the answers, true when it selects this outcome."
+                  }
+                }
+              },
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The schema of what this outcome carries."
+              }
+            }
+          }
+        },
+        "named": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "maxLength": 64
+          },
+          "description": "Outcomes the capability's words name that it does not declare."
+        },
+        "members": {
+          "type": "array",
+          "description": "What the result carries besides its status, each member from an input field or from the answer of a step. A result read from the estate names its schema with the declaration.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "from"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "'input', or the step whose answer it is."
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "schema": {
+          "type": "object",
+          "description": "The result contract's own schema, merged over what the lane composes."
+        }
+      }
+    },
+    "inquiries": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "description": "Three example inquiries, as a person would ask for it. Read from the estate with the declaration where it has them."
+    },
+    "mcp": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Whether models are offered it as an MCP tool; null until it is decided."
+    },
+    "bundle": {
+      "type": "object",
+      "description": "Every member of its source beyond the lane, as authored, in the kernels' own shape (js/source.js MEMBERS): more scenarios, their outcomes and operations, port bindings, transitions, edge groups, recurrence, dispatch, budget, required features, named transformations, event ports and contracts. Each is checked against the kernel's schema before it is saved.",
+      "properties": {
+        "scenarios": {
+          "type": "array"
+        },
+        "scenarioOutcomes": {
+          "type": "array"
+        },
+        "executionAuthorities": {
+          "type": "array"
+        },
+        "portBindings": {
+          "type": "array"
+        },
+        "transitions": {
+          "type": "array"
+        },
+        "edgeGroups": {
+          "type": "array"
+        },
+        "recurrenceAuthorities": {
+          "type": "array"
+        },
+        "dispatchAuthorities": {
+          "type": "array"
+        },
+        "semanticTransformations": {
+          "type": "array"
+        },
+        "eventPorts": {
+          "type": "array"
+        },
+        "executionBudget": {
+          "type": "object"
+        },
+        "requiredExecutionFeatures": {
+          "type": "array"
+        },
+        "contracts": {
+          "type": "object"
+        },
+        "graphType": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "terminal": {
+      "type": "boolean",
+      "description": "Whether the root scenario ends the capability; true unless a transition carries it on."
+    }
+  }
+}

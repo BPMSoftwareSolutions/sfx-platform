@@ -1,6 +1,7 @@
 {
   "$schema": "../sej/contracts/sej-source.schema.json",
   "id": "sql-database-writer",
+  "intent": "Run a parameterised INSERT, UPDATE or DELETE against a database, in a unit when one is named, and answer the rows it changed.",
   "given": [
     {
       "name": "database",
@@ -135,7 +136,104 @@
           "rolledBack": false,
           "refused": null
         }
+      },
+      "expect": {
+        "outcome": "WRITTEN"
       }
     }
-  ]
+  ],
+  "feature": {
+    "id": "sql-database-writer",
+    "title": "A parameterised statement writes to a database and answers the rows it changed",
+    "story": {
+      "as": "a capability that writes an order's row and reserves its stock",
+      "want": "a parameterised statement run against a database, in a unit when one is named",
+      "soThat": "the rows it changed come back, or the unit is rolled back"
+    },
+    "input": {
+      "contract": "sql-database-writer-request.v1",
+      "fields": [
+        {
+          "name": "database",
+          "type": "string",
+          "says": "The database it writes to"
+        },
+        {
+          "name": "statement",
+          "type": "string",
+          "says": "The parameterised INSERT, UPDATE or DELETE"
+        },
+        {
+          "name": "parameters",
+          "type": "object",
+          "says": "Each parameter's value"
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "says": "The unit of work it joins, when one is named"
+        }
+      ]
+    },
+    "event": {
+      "id": "sql-database-writer-requested",
+      "responsibility": "the statement is run through the SQL Server write port"
+    },
+    "outcomes": [
+      {
+        "id": "REFUSED",
+        "classification": "failure",
+        "says": "The port refused the statement."
+      },
+      {
+        "id": "ROLLED_BACK",
+        "classification": "failure",
+        "says": "The unit it joined was rolled back, so nothing it wrote stands."
+      },
+      {
+        "id": "WRITTEN",
+        "classification": "success",
+        "says": "The statement ran, and the rows it changed are answered."
+      }
+    ],
+    "providers": [
+      {
+        "step": "write",
+        "id": "sfx-sqlserver-write-provider-port.v1",
+        "kind": "platform",
+        "takes": [
+          "database",
+          "statement",
+          "parameters",
+          "unit"
+        ],
+        "spec": null,
+        "says": "the statement run with its parameters, in its unit when one is named"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "written",
+        "title": "Two units are reserved for an order",
+        "status": "proposed-for-review",
+        "given": [
+          "an UPDATE that reserves two of A-100 for order 1042"
+        ],
+        "when": [
+          "it is run in that order's unit"
+        ],
+        "then": [
+          "one row changes",
+          "it ends WRITTEN"
+        ],
+        "fixtures": [
+          "api-catalogue-maintenance/agent-authoring#authored"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "sql-database-writer-result.v1",
+    "purpose": "Run a parameterised INSERT, UPDATE or DELETE against a database, in a unit when one is named, and answer the rows it changed."
+  }
 }

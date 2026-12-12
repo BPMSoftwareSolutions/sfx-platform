@@ -1,0 +1,260 @@
+{
+ "$schema": "contracts/lifecycle-surface.schema.json",
+ "about": "Lifecycle review in API catalogue maintenance. The lease playback is a simulation.",
+ "top": {
+  "brand": "SideFX",
+  "trail": [
+   "API catalogue maintenance",
+   "Lifecycle"
+  ],
+  "simulation": "Simulation",
+  "find": "Find",
+  "address": "Copy address",
+  "theme": "Theme",
+  "phone": "Phone"
+ },
+ "viewbar": [
+  {
+   "id": "catalogue",
+   "word": "The catalogue",
+   "glyph": "catalog"
+  },
+  {
+   "id": "circuit",
+   "word": "Its circuit",
+   "glyph": "route"
+  },
+  {
+   "id": "consumer",
+   "word": "Consumers",
+   "glyph": "chat"
+  },
+  {
+   "id": "lifecycle",
+   "word": "Lifecycle",
+   "glyph": "stages",
+   "here": true
+  },
+  {
+   "id": "area",
+   "word": "Engineering",
+   "glyph": "network"
+  },
+  {
+   "id": "gcp",
+   "word": "Google Cloud",
+   "glyph": "cloud"
+  },
+  {
+   "id": "sql",
+   "word": "SQL",
+   "glyph": "database"
+  }
+ ],
+ "rows": {
+  "circuit": {
+   "word": "Lifecycle circuit",
+   "glyph": "route",
+   "sub": "Select an operation to inspect its call."
+  },
+  "states": {
+   "word": "Readiness",
+   "glyph": "verified",
+   "sub": "Each light needs its own receipt."
+  },
+  "foundations": {
+   "word": "Foundational capabilities",
+   "glyph": "layers",
+   "sub": "Select a lane to inspect its providers."
+  },
+  "uses": {
+   "word": "Use cases",
+   "glyph": "question",
+   "sub": "Select a request to follow its run."
+  },
+  "components": {
+   "word": "Components",
+   "glyph": "network",
+   "sub": "Select a component to see what it owns."
+  }
+ },
+ "lens": {
+  "input": "Input",
+  "result": "Result",
+  "effect": "Effect",
+  "accept": "Acceptance",
+  "failure": "On failure",
+  "callers": "Callers",
+  "owner": "Kept by",
+  "promise": "Request",
+  "criterion": "Acceptance",
+  "audience": "Audience",
+  "subject": "Subject",
+  "expected": "Expected",
+  "observed": "Observed",
+  "receipt": "Receipt",
+  "basis": "Basis",
+  "previous": "Previous receipt",
+  "obligation": "First unmet obligation",
+  "invariants": "Invariants",
+  "providers": "Providers",
+  "stage": "Stage",
+  "run": "Run",
+  "digest": "Digest",
+  "need": "Backend need",
+  "source": "Source",
+  "decision": "Decision",
+  "name": "Name",
+  "standing": "Standing",
+  "reason": "Why",
+  "outcome": "Outcome",
+  "revision": "Revision",
+  "generation": "Generation",
+  "answer": "Read the cited answer",
+  "retained": "Retained request",
+  "prior": "Prior receipt",
+  "bindings": "Bindings",
+  "checkpoint": "Checkpoint",
+  "turn": "Turn",
+  "conversation": "Conversation",
+  "next": "Continue at",
+  "saved": "Retained",
+  "work": "Work performed",
+  "caller": "Called by",
+  "context": "Related requirements",
+  "host": "Host responsibility",
+  "resume": "Resume point",
+  "evidence": "Observation",
+  "trace": "Trace",
+  "operation": "Operation",
+  "request": "Request",
+  "status": "Status",
+  "origin": "Origin",
+  "proof": "Proof",
+  "invoked": "Invoked",
+  "route": "Invocation path",
+  "actor": "Actor",
+  "command": "Command",
+  "target": "Target",
+  "passage": "Cited passage",
+  "sej": "SEJ",
+  "written": "Written",
+  "before": "Before",
+  "after": "After",
+  "example": "Previewed on",
+  "answers": "Answers",
+  "was": "Answered before",
+  "changed": "What changed",
+  "expression": "Its expression",
+  "strip": "What this step did to its expressions",
+  "stripNone": "This step changes no expression",
+  "stripAll": "Every expression, before and after",
+  "removed": "Removed",
+  "spec": "Its feature spec",
+  "fixtures": "Its fixtures, run with every provider mocked",
+  "fixturesSynthetic": "Every value a fixture gives is synthetic, made up for the test and never a person's own.",
+  "findings": "Its spec and its SEJ",
+  "outline": "Its outline",
+  "scaffold": "The SEJ and the circuit scaffolded from it"
+ },
+ "verbs": {
+  "circuit": "Open circuit",
+  "trial": "Try a revision",
+  "play": "Play use case",
+  "estate": "Invocations",
+  "back": "Lifecycle",
+  "save": "Save evidence",
+  "store": "Keep in this tab",
+  "decision": "Choose what happens next",
+  "resume": "Resume the request",
+  "open": "Open where it happened",
+  "keys": "Keyboard shortcuts",
+  "close": "Close",
+  "fit": "Fit",
+  "expand": "Expand",
+  "reset": "Original",
+  "inspect": "Inspect declaration",
+  "retry": "Try again",
+  "trace": "Trace receipt",
+  "continue": "Continue",
+  "catalogue": "Open catalogue",
+  "your": "Your turn",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "inspectRun": "Inspect this call",
+  "showWork": "Show invocations",
+  "full": "Full blueprint",
+  "overview": "Stage view",
+  "focus": "Current operation",
+  "openCodingAgent": "Open in coding agent",
+  "openRunAnalysis": "Open in Run Analysis",
+  "openApiCatalogueMaintenance": "Open in API catalogue maintenance",
+  "openCircuitMaintenance": "Open in circuit maintenance"
+ },
+ "popup": {
+  "name": "Name"
+ },
+ "dialogs": {
+  "decision": {
+   "title": "Decision"
+  },
+  "trial": {
+   "title": "Trial"
+  },
+  "receipt": {
+   "title": "Receipt"
+  },
+  "find": {
+   "title": "Find"
+  },
+  "keys": {
+   "title": "Keys"
+  },
+  "address": {
+   "title": "Address"
+  },
+  "evidence": {
+   "title": "Evidence"
+  }
+ },
+ "toasts": {
+  "stored": "Revision kept in this tab. Earlier receipts apply only to the original.",
+  "copied": "Address copied",
+  "refused": "That leaves the question unanswered.",
+  "right": "Resume the same request.",
+  "invalid": "Check the declaration."
+ },
+ "empty": {
+  "receipt": "No receipt",
+  "previous": "First receipt",
+  "none": "None",
+  "pending": "Awaiting the engineer’s read",
+  "unbuilt": "The backend still needs this capability.",
+  "original": "Original simulation",
+  "draft": "Tab revision · unverified",
+  "noCircuit": "The source records a requirement or host responsibility without a separate circuit.",
+  "ready": "Follow the request through the circuit.",
+  "done": "The engineer read the cited answer. Earlier receipts still trace to their original runs.",
+  "findings": "The spec and the SEJ agree."
+ },
+ "player": {
+  "aria": "Scene player",
+  "restart": "Restart",
+  "prev": "Previous step",
+  "play": "Play",
+  "pause": "Pause",
+  "next": "Next step",
+  "speed": "Speed",
+  "captions": "Captions",
+  "guided": "Your turn",
+  "close": "Leave the scene",
+  "step": "Step {n} of {of}",
+  "yourTurn": "Your turn: click the part that pulses",
+  "ended": "End of the scene. Restart, step back, or keep working: the lifecycle is yours.",
+  "scenes": "Scenes"
+ },
+ "panels": {
+  "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
+  "collapsed": "Hidden: double-click or Enter brings it back"
+ }
+}

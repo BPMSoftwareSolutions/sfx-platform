@@ -1,0 +1,173 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "verify-capability-scenario-outcomes",
+ "name": "Verify the declared scenario corpus against the standard harness law",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:35.425Z",
+  "model": 34,
+  "definition": "sha256:a92c0e5ee620d7f392317d82b69a858706dbadb6a9321e3961652497889f4b81",
+  "authority": {
+   "id": "verify-capability-scenario-outcomes.v1",
+   "version": 779,
+   "digest": "sha256:ed682bb804cc5f5bfb63ebc4c25a609055f67e45ddb4fe092911d728787e25aa"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "capability verifier",
+  "intent": "prove every declared scenario outcome obligation of one admitted capability from declared verification vectors",
+  "outcome": "a conformant or explicitly open corpus with per-scenario proof bindings, coverage, and a replayable receipt",
+  "promise": "The standard harness proves declared outcomes or reports the exact open proof binding; no scenario is silently counted as tested.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "verify-capability-scenario-outcomes",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "verify-capability-scenario-outcomes-is-declared-and-complete",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "capability-scenario-verification-record.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "capabilityId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "capabilityAuthorityDigest",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "canonicalGraphDigest",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "fixtureAuthorityRef",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "targetProfile",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "requiredScenarioIds",
+    "type": "array",
+    "required": true
+   },
+   {
+    "name": "verificationVectors",
+    "type": "array",
+    "required": true
+   },
+   {
+    "name": "requiredVerificationPaths",
+    "type": "array",
+    "required": true
+   },
+   {
+    "name": "scenarioResults",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "proofBindingResults",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "coverageResults",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "routeResults",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "scenariosRequired",
+    "type": "integer",
+    "required": false
+   },
+   {
+    "name": "vectorsExecuted",
+    "type": "integer",
+    "required": false
+   },
+   {
+    "name": "assertionsEvaluated",
+    "type": "integer",
+    "required": false
+   },
+   {
+    "name": "monotonicityDisposition",
+    "type": "enum",
+    "required": false
+   },
+   {
+    "name": "disposition",
+    "type": "enum",
+    "required": false
+   },
+   {
+    "name": "findingCodes",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "receiptDigest",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "scenario-testimony-aggregation-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "aggregate-scenario-testimony-port",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "aggregate-scenario-testimony-port",
+   "kind": "transformation",
+   "slot": "aggregate-scenario-testimony-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"aggregate-scenario-testimony.v1\"\n}",
+   "digest": "sha256:e7046544e94bec8b861cd17c0b565cb895748466c00055aec75ebfac63b00ee3"
+  }
+ ],
+ "then": {
+  "contract": "capability-scenario-verification-record.v1",
+  "variants": [],
+  "named": []
+ }
+}

@@ -42,6 +42,10 @@
    "as": "flow"
   },
   {
+   "file": "data/security.json",
+   "as": "security"
+  },
+  {
    "file": "data/sej/compare-kernel-evidence.json",
    "as": "sej"
   },
@@ -55,10 +59,6 @@
   },
   {
    "file": "data/sej/establish-fulfillment.json",
-   "as": "sej"
-  },
-  {
-   "file": "data/sej/open-pull-request.json",
    "as": "sej"
   },
   {
@@ -80,9 +80,190 @@
   {
    "file": "data/sej/verify-application-behavior.json",
    "as": "sej"
+  },
+  {
+   "file": "data/lifecycle/lifecycle.json",
+   "as": "lifecycle"
+  },
+  {
+   "file": "data/lifecycle/uses.json",
+   "as": "lifecycle-uses"
+  },
+  {
+   "file": "data/lifecycle/needs.json",
+   "as": "lifecycle-needs"
+  },
+  {
+   "file": "data/lifecycle/kinds.json",
+   "as": "lifecycle-kinds"
+  },
+  {
+   "file": "data/lifecycle/surface.json",
+   "as": "lifecycle-surface"
+  },
+  {
+   "file": "data/lifecycle/look.json",
+   "as": "lifecycle-look"
+  },
+  {
+   "file": "data/lifecycle/sources.json",
+   "as": "lifecycle-sources"
+  },
+  {
+   "file": "data/lifecycle/circuits/append-run-trace-chunks.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/assess-verification-evidence.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/author-capability.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/capability-lifecycle.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/compare-kernel-evidence.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/complete-run-evidence.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/compose-declaration.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/derive-circuit-group.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/establish-fulfillment.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/execute-declared-capability.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/list-capabilities.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/publish-host-capabilities.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/re-pin.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/read-capability-authority.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/read-estate-execution-revision.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/read-invocation-evidence.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/read-run-evidence.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/reconcile-effect.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/register-run-evidence.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/request-capability-from-objective-v3.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/resolve-as-caller.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/resolve-capability-references.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/resume-agent-turn.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/resume-obligation.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/run-conversation-turn.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/run-host-catalog-fixture.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/run-in-sandbox.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/scoped-grant.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/select-capability-for-objective.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/show-behavioral-parity.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/store-declaration.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/trial.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/verify-application-behavior.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/verify-capability-evolution.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/verify-capability-scenario-outcomes.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/verify-objective-fulfillment.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/verify-publication-delivery.json",
+   "as": "lifecycle-circuit"
+  },
+  {
+   "file": "data/lifecycle/circuits/verify-retained-delivery-bytes.json",
+   "as": "lifecycle-circuit"
   }
  ],
  "contracts": [
+  "../sej/contracts/feature-spec.schema.json",
   "../sej/contracts/sej-source.schema.json",
   "contracts/art.schema.json",
   "contracts/catalogue.schema.json",
@@ -92,10 +273,80 @@
   "contracts/engineering.schema.json",
   "contracts/flow.schema.json",
   "contracts/kinds.schema.json",
+  "contracts/lifecycle-circuit.schema.json",
+  "contracts/lifecycle-kinds.schema.json",
+  "contracts/lifecycle-look.schema.json",
+  "contracts/lifecycle-needs.schema.json",
+  "contracts/lifecycle-run.schema.json",
+  "contracts/lifecycle-scene.schema.json",
+  "contracts/lifecycle-sources.schema.json",
+  "contracts/lifecycle-surface.schema.json",
+  "contracts/lifecycle-uses.schema.json",
+  "contracts/lifecycle-view.schema.json",
+  "contracts/lifecycle.schema.json",
   "contracts/look.schema.json",
   "contracts/registry.schema.json",
   "contracts/scale.schema.json",
   "contracts/scene.schema.json",
+  "contracts/security.schema.json",
   "contracts/surface.schema.json"
+ ],
+ "features": [
+  "data/features/compare-kernel-evidence.feature",
+  "data/features/compose-declaration.feature",
+  "data/features/derive-circuit-group.feature",
+  "data/features/establish-fulfillment.feature",
+  "data/features/grant-credential.feature",
+  "data/features/keep-ontology-change-set.feature",
+  "data/features/keep-ontology-review.feature",
+  "data/features/list-credential-references.feature",
+  "data/features/list-ontology-change-sets.feature",
+  "data/features/list-ontology-declarations.feature",
+  "data/features/list-ontology-reviews.feature",
+  "data/features/publish-api-content.feature",
+  "data/features/publish-host-capabilities.feature",
+  "data/features/read-api-content-asset.feature",
+  "data/features/read-api-content-body.feature",
+  "data/features/read-api-content-library.feature",
+  "data/features/read-api-content-publication-history.feature",
+  "data/features/read-api-content-publication-request.feature",
+  "data/features/read-api-content-publication.feature",
+  "data/features/read-api-content-publications.feature",
+  "data/features/read-api-content-revision.feature",
+  "data/features/read-api-content-sites.feature",
+  "data/features/read-api-estate-scopes.feature",
+  "data/features/read-api-published-content.feature",
+  "data/features/read-api-retained-content-asset.feature",
+  "data/features/read-api-retained-content-body.feature",
+  "data/features/read-credential-non-disclosure.feature",
+  "data/features/read-credential-uses.feature",
+  "data/features/read-ontology-change-set.feature",
+  "data/features/read-ontology-declaration-set.feature",
+  "data/features/read-ontology-declaration.feature",
+  "data/features/read-ontology-topology.feature",
+  "data/features/resolve-api-content-digest.feature",
+  "data/features/resolve-api-published-content-path.feature",
+  "data/features/revoke-credential.feature",
+  "data/features/rotate-credential.feature",
+  "data/features/run-host-catalog-fixture.feature",
+  "data/features/run-in-sandbox.feature",
+  "data/features/run-language-port.feature",
+  "data/features/select-capability-for-objective.feature",
+  "data/features/show-behavioral-parity.feature",
+  "data/features/sql-database-writer.feature",
+  "data/features/store-engineering-credential.feature",
+  "data/features/submit-ontology-change-set.feature",
+  "data/features/update-api-content-publication.feature",
+  "data/features/verify-application-behavior.feature",
+  "data/features/verify-capability-evolution.feature",
+  "data/features/withdraw-api-content-publication.feature",
+  "data/lifecycle/features/assess-capital-intensity.feature",
+  "data/lifecycle/features/assess-pickup-availability.feature",
+  "data/lifecycle/features/capability-lifecycle.feature",
+  "data/lifecycle/features/generate-executive-financial-report-v5.feature",
+  "data/lifecycle/features/price-order-line.feature",
+  "data/lifecycle/features/read-yahoo-financial-statements.feature",
+  "data/lifecycle/features/run-executed.feature",
+  "data/lifecycle/features/verify-capability-scenario-outcomes.feature"
  ]
 }

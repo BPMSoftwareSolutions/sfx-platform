@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/lifecycle-sources.json",
+  "title": "The Lifecycle’s SEJ world (api-catalogue/data/lifecycle/sources.json)",
+  "description": "The SEJ sources the Lifecycle’s fixture runs and its dock read, as the capability foundation design’s lifecycle data() assembles them: each source the page already keeps in data/sej, named by its id (sej), and every other whole (sources), each held at load to the one SEJ engine’s source contract (../sej/contracts/sej-source.schema.json) by api-catalogue/js/data.js. specs names every capability whose feature spec the Lifecycle reads, each found where it is kept: data/lifecycle/features, data/features, or its data/sej source’s feature. places names, for each sibling design a run's beat happened in, the address of its place in the shell's navigation (shell/data/navigation.json), where the Lifecycle opens it in place of the design's framed screen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "sej",
+    "sources",
+    "specs",
+    "places"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/lifecycle-sources.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sej": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      }
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "id",
+          "given",
+          "steps",
+          "outcomes"
+        ]
+      }
+    },
+    "specs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      }
+    },
+    "places": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^/circuit/[a-z0-9-]+$"
+      }
+    }
+  }
+}

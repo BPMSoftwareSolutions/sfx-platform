@@ -130,9 +130,229 @@
         }
       },
       "description": "When a pattern is stable enough to go on autopilot: so many of its repairs proved with none failing, or so many of the person's settlements of it agreeing. The owner, 2026-12-11: “The user should be able to put the agent on auto-pilot once a stable repair pattern is established.”"
+    },
+    "classes": {
+      "type": "array",
+      "description": "The declaration findings the sweep across both designations raises (sej/data/sweep.json), each with ONE route: read (sfx-platform's reader carries a field, and a rule draws it) or author (author-capability, or the catalogue, declares what is missing, and it lands in its designation). The owner, 2026-12-11: “the design needs to clear close out any ambiguity on how to address repairs, discrepancies with capabilities, etc.”",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "class",
+          "glyph",
+          "short",
+          "what",
+          "route",
+          "does"
+        ],
+        "properties": {
+          "class": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]*$"
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "short": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "route": {
+            "enum": [
+              "read",
+              "author"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who authors it, on the author route."
+          },
+          "lands": {
+            "enum": [
+              "designation",
+              "generation"
+            ],
+            "description": "What an authored repair lands as (landings)."
+          },
+          "then": {
+            "const": "read",
+            "description": "The route once what was authored has landed: the class is then read."
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The field the reader reads."
+          },
+          "reader": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How what the reader reads is drawn."
+          },
+          "need": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The backend need it records (sej/data/needs.json)."
+          },
+          "also": {
+            "const": "unbound",
+            "description": "A list of sej/data/sweep.json the class also counts: what it finds outside any current capability."
+          },
+          "does": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "author"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "by",
+                "lands"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "read"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "field",
+                "reader",
+                "rule"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "routes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read",
+        "author"
+      ],
+      "properties": {
+        "read": {
+          "$ref": "#/$defs/guide"
+        },
+        "author": {
+          "$ref": "#/$defs/guide"
+        }
+      }
+    },
+    "landings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "designation",
+        "generation",
+        "reader"
+      ],
+      "properties": {
+        "designation": {
+          "$ref": "#/$defs/guide"
+        },
+        "generation": {
+          "$ref": "#/$defs/guide"
+        },
+        "reader": {
+          "$ref": "#/$defs/guide"
+        }
+      }
+    },
+    "sweep": {
+      "type": "object",
+      "description": "The words of the sweep across both designations, filled from sej/data/sweep.json.",
+      "required": [
+        "title",
+        "intro",
+        "designations",
+        "kinds"
+      ],
+      "properties": {
+        "designations": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/guide"
+          }
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "glyph",
+              "says"
+            ],
+            "properties": {
+              "glyph": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "$defs": {
+    "guide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "glyph",
+        "says"
+      ],
+      "description": "An icon drawn as a guide: its glyph, its name on hover, and what its popup says.",
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1
+        },
+        "glyph": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "kind": {
       "enum": [
         "select-by-status",

@@ -1,0 +1,91 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "source": {
+  "file": "designs/capability-foundation/data/bindings.json",
+  "read": "2026-12-10T23:36:48.317Z",
+  "model": 0,
+  "definition": "sha256:8dec220c54f8459337676aa08a164bb21ac6040ae359c0e10582b4134d3138a5",
+  "authority": {
+   "id": "resolve-as-caller.v1",
+   "version": 0,
+   "digest": "sha256:4a1eba29cf204dcbcf2a8dce8e7f5b91cb0237ff5a9b2fe2005904fe777d7de3"
+  }
+ },
+ "id": "resolve-as-caller",
+ "name": "resolve-as-caller",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Select the revision, input and bindings under the named caller’s grants, or return their refusal.",
+  "outcome": "RESOLVED / HELD",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "resolve-as-caller",
+  "siblings": [],
+  "callers": [
+   "capability-lifecycle"
+  ],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "resolve-as-caller-request.v1",
+  "fields": [
+   {
+    "name": "caller",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "scope",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "subject",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "resolve-as-caller-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [
+  {
+   "name": "resolve",
+   "kind": "other",
+   "slot": null,
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"need\":\"capability-foundation#resolve-as-caller\",\"accept\":\"Select the revision, input and bindings under the named caller’s grants, or return their refusal.\"}",
+   "digest": "sha256:001eaa1df645408050d4711914404f0157b116a10bcbd05dabd4f8d067bea6fe"
+  }
+ ],
+ "then": {
+  "contract": "resolve-as-caller-result.v1",
+  "variants": [
+   {
+    "id": "RESOLVED",
+    "classification": "success"
+   },
+   {
+    "id": "HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

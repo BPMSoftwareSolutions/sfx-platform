@@ -22,11 +22,12 @@ import { layoutCircuit } from '../workbench/js/layout.js';
 import { bindAsProvider, circuitDocOfSej, circuitOfSej } from '../sej/js/from-sej.js';
 import { stripOfWorld } from '../sej/js/sej-strip.js';
 import { problems } from '../contract-check.js';
-import { act, beatsOf, startOf, stripAt, worldAt } from './js/scene.js';
+import { beatsOf, stripAt, worldAt } from './js/scene.js';
+import { act, startOf } from './replay.mjs';
 import { initial, view } from './js/app.js';
 import { newCommandOf } from './js/model.js';
-import { programOfCircuit, programOfDeclaration, templateOf, trialOfCircuit, worked } from './js/sej-view.js';
-import { bindingsOf, checksOf, commandRun, declsOf, digestOf, docOf, fixtureRun, textOf, writingsOf } from './js/declare.js';
+import { programOfCircuit, templateOf, trialOfCircuit, worked } from './js/sej-view.js';
+import { bindingsOf, checksOf, commandRun, declsOf, digestOf, docOf, fixtureRun, runOf, textOf, writingsOf } from './js/declare.js';
 import { declareEditorOf, openDeclare } from './js/declare-draw.js';
 import { sceneD } from './design-answers.mjs';
 
@@ -60,7 +61,7 @@ function played(id) {
   /** @type {Record<string, any>} */
   const after = {};
   let S = startOf(D, scene);
-  for (const b of beats) { for (const a of b.do) S = act(S, a, D, view(S, D)); after[b.id] = S; }
+  for (const b of beats) { for (const a of b.do) S = act(S, a, D); after[b.id] = S; }
   return { scene, beats, after };
 }
 const scenes = D.story.scenes.map((/** @type {string} */ id) => played(id));
@@ -103,8 +104,10 @@ test("the SEJ of every command and declaration a consumer makes selects the outc
       assert.equal(r.selected, f.outcome, `${m.id} fixture ${i + 1}${r.steps.find((/** @type {any} */ s) => s.refused) ? ` (refused ${r.steps.find((/** @type {any} */ s) => s.refused).refused})` : ''}`);
     }
     if (m.kind === 'authored' && m.source) for (const ex of m.source.examples) {
-      const r = worked(programOfDeclaration(m.source), ex.given, Object.fromEntries(Object.entries(ex.answers ?? {}).map(([k, v]) => [k, { op: 'literal', value: v }])));
-      assert(r.selected && !r.steps.some((/** @type {any} */ s) => s.refused), `${m.id}: its declaration's SEJ selects ${r.selected ?? 'no outcome'} on its example ${ex.label}`);
+      // A fixture run through a kernel, as a real run is (sej/js/from-sej.js fixtureRunOf): it holds only where it reaches what it expects, and
+      // nothing is caught on the way; a refusal is never a pass.
+      const r = runOf(D, m.source, ex);
+      assert(r.holds && !r.caught && r.outcome === r.expect?.outcome, `${m.id}: its example ${ex.label} ends ${r.outcome ?? 'nowhere'}${r.caught ? ` (caught at ${r.caught.step}, ${r.caught.side})` : ''}, not ${r.expect?.outcome ?? 'what it expects'}`);
     }
   }
 });
@@ -116,7 +119,8 @@ test('every capability a consumer declares behind a command holds its checks, it
     assert(D.needed.includes(dec.id), `${dec.id}: no capability list names it as what the backend must add`);
     assert(dec.source.steps.some((/** @type {any} */ s) => s.name === dec.returns), `${dec.id}: ${dec.returns} is not one of its steps`);
     for (const c of checksOf(D, dec, dec.id)) assert(c.ok, `${dec.id}: its check ${c.id} does not hold: ${JSON.stringify(c.found)}`);
-    dec.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); assert(r.ok, `${dec.id}: fixture ${i + 1} selects ${r.selected ?? 'no outcome'}, not ${f.outcome}`); });
+    // Its fixtures are its source's examples, each run through a kernel, holding only where it reaches what it expects.
+    dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i, D); assert(r.ok, `${dec.id}: fixture ${f.label} ends ${r.selected ?? JSON.stringify(r.caught)}, not as it expects ${JSON.stringify(f.expect)}`); });
     const decs = /** @type {any} */ (C).declarations;
     if (dec.providerOf) {
       // A provider of another's call step: authored first, bound by that declaration into its step.
@@ -133,8 +137,9 @@ test('every capability a consumer declares behind a command holds its checks, it
     }
     assert.equal(decs.filter((/** @type {any} */ x) => x.command === dec.command && !x.providerOf).length, 1, `${dec.id}: more than one capability behind its command is the one the command calls`);
     assert.equal(dec.declaration.id, dec.id, `${dec.id}: its declaration is named ${dec.declaration.id}`);
-    assert.equal(dec.source.examples?.length, dec.fixtures.length, `${dec.id}: its source keeps ${dec.source.examples?.length ?? 0} examples for its ${dec.fixtures.length} fixtures`);
-    assert(dec.fixtures[dec.run.use], `${dec.id}: the run uses a fixture it does not have`);
+    assert(dec.source.examples.every((/** @type {any} */ e) => e.expect), `${dec.id}: a fixture of its source expects nothing`);
+    for (const p of dec.pasted ?? []) assert(dec.source.examples.some((/** @type {any} */ e) => e.label === p), `${dec.id}: it pastes ${p}, which its source keeps no fixture of`);
+    assert(dec.source.examples[dec.run.use]?.expect?.outcome, `${dec.id}: the run uses a fixture it does not have, or one that ends at no outcome`);
     // The pin applies to the circuit the command is made from, and the command ends where it should.
     const { circuit } = madeOf(m);
     let E = { circuits: { [m.id]: { ...circuit, _state: 'added' } }, commands: [], roles: [] };
@@ -148,8 +153,10 @@ test('every capability a consumer declares behind a command holds its checks, it
 
 test('every beat that builds or updates a circuit carries its SEJ edits: each applies, changes something and is drawn under its work by the shared strip, and what is typed or pasted is its edit', () => {
   const builds = (/** @type {any} */ a) => D.flow.builds.some((/** @type {any} */ v) => Object.entries(v).every(([k, t]) => a[k] === t));
-  const get = (/** @type {any} */ o, /** @type {string} */ p) => p.split('.').reduce((v, k) => v?.[k], o);
-  const typed = (/** @type {any} */ e) => JSON.stringify(Object.fromEntries(Object.entries(D.flow.written[e.step ? 'step' : 'outcome']).map(([k, p]) => [k, get(e.step ?? e.outcome, /** @type {string} */ (p))]).filter(([, v]) => v !== undefined)), null, D.flow.expression.indent);
+  // Each writing the flow names (data/flow.json writings): its kind, the field it is typed into, and its text as the editor writes it.
+  const kindOf = (/** @type {any} */ e) => D.flow.writings.map((/** @type {any} */ w) => w.as).find((/** @type {string} */ k) => e[k]);
+  const fields = new Set(D.flow.writings.map((/** @type {any} */ w) => `input:${w.field ?? D.flow.expression.field}`));
+  const typed = (/** @type {any} */ e) => textOf(D.flow, { [/** @type {string} */ (kindOf(e))]: e[/** @type {string} */ (kindOf(e))] });
   let carried = 0;
   for (const { scene, beats, after } of scenes) for (const [i, b] of beats.entries()) {
     const at = `${scene.id} beat ${b.id}`;
@@ -161,8 +168,8 @@ test('every beat that builds or updates a circuit carries its SEJ edits: each ap
     const html = stripAt(D, scene, i);
     assert.equal([...html.matchAll(/class="strip-item" data-strip="([^"]*)"/g)].map((m) => m[1]).join(), views.map((/** @type {any} */ v) => v.cap).join(), `${at} does not draw the strip its edits make`);
     assert(view(after[b.id], D, html).includes('data-t="strip"'), `${at} does not show its strip under its work`);
-    const texts = b.do.filter((/** @type {any} */ a) => (a.type ?? a.paste) === 'input:expr').map((/** @type {any} */ a) => a.text);
-    assert.deepEqual(texts, b.sej.filter((/** @type {any} */ e) => e.step || e.outcome).map(typed), `${at}: what it types or pastes is not its edits' expressions`);
+    const texts = b.do.filter((/** @type {any} */ a) => fields.has(a.type ?? a.paste)).map((/** @type {any} */ a) => a.text), written = new Set(b.sej.filter(kindOf).map(typed));
+    assert.deepEqual(texts.filter((t) => !written.has(t)), [], `${at}: what it types or pastes is not its edits' expressions`);
   }
   assert(carried, 'no beat carries SEJ edits');
 });

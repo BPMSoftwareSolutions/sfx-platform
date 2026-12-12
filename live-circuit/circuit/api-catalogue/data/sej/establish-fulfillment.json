@@ -1,6 +1,7 @@
 {
   "$schema": "../sej/contracts/sej-source.schema.json",
   "id": "establish-fulfillment",
+  "intent": "Check every obligation of an objective, every turn, and say whether the objective is met and which obligation is the first that is not.",
   "given": [
     {
       "name": "objective",
@@ -111,7 +112,7 @@
   ],
   "examples": [
     {
-      "label": "coding-agent/question#ask",
+      "label": "Two obligations still open",
       "given": {
         "objective": {
           "obligations": [
@@ -130,10 +131,13 @@
           ]
         }
       },
-      "answers": {}
+      "answers": {},
+      "expect": {
+        "outcome": "UNMET"
+      }
     },
     {
-      "label": "coding-agent/question#answered",
+      "label": "Every obligation met",
       "given": {
         "objective": {
           "obligations": [
@@ -152,7 +156,92 @@
           ]
         }
       },
-      "answers": {}
+      "answers": {},
+      "expect": {
+        "outcome": "ALL_MET"
+      }
     }
-  ]
+  ],
+  "feature": {
+    "id": "establish-fulfillment",
+    "title": "Establish fulfillment",
+    "story": {
+      "as": "the selection capability",
+      "want": "every obligation of the objective checked, every turn",
+      "soThat": "the turn stops once the objective is met"
+    },
+    "input": {
+      "contract": "establish-fulfillment-request.v1",
+      "fields": [
+        {
+          "name": "objective",
+          "type": "object",
+          "says": "The objective, with each obligation and whether it is met",
+          "schema": {
+            "type": "object",
+            "required": [
+              "obligations"
+            ]
+          }
+        }
+      ]
+    },
+    "event": {
+      "id": "establish-fulfillment-requested",
+      "responsibility": "each obligation is checked, and the first that isn't met is named"
+    },
+    "outcomes": [
+      {
+        "id": "ALL_MET",
+        "classification": "success",
+        "says": "Every obligation is met."
+      },
+      {
+        "id": "UNMET",
+        "classification": "success",
+        "says": "An obligation is not met; the first is named."
+      }
+    ],
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "unmet",
+        "title": "An open obligation is named",
+        "status": "proposed-for-review",
+        "given": [
+          "the question asked, the difference not drawn and the answer not cited"
+        ],
+        "when": [
+          "each obligation is checked"
+        ],
+        "then": [
+          "it ends UNMET"
+        ],
+        "fixtures": [
+          "Two obligations still open"
+        ]
+      },
+      {
+        "id": "all-met",
+        "title": "Every obligation met ends the turn",
+        "status": "proposed-for-review",
+        "given": [
+          "all three obligations met"
+        ],
+        "when": [
+          "each obligation is checked"
+        ],
+        "then": [
+          "it ends ALL_MET"
+        ],
+        "fixtures": [
+          "Every obligation met"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "establish-fulfillment-result.v1",
+    "purpose": "Check every obligation of an objective, every turn, and say whether the objective is met and which obligation is the first that is not."
+  }
 }

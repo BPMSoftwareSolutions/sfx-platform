@@ -1,0 +1,85 @@
+{
+  "$schema": "contracts/security.schema.json",
+  "about": "Security, a place of its own: the vault, where a person keeps the secrets the platform uses, and the classes of the data capabilities take. A secret is typed once into a masked field, sealed, and never shown or answered again: only its reference, the digest of its sealed entry, its version, its ETag and its dates. A person grants it by reference to the providers and capabilities that may use it, rotates it, revokes it and reads who used it and when; the host puts the value in place at the exchange that needs it, so everything a model or an agent can read holds the reference only. The vault behaves as sfx-api's canonical spec says (its sealed vault and keyring survive restarts, a write carries the ETag it read and a stale one is refused with 412, and a store is proven by its receipt, never by reading the plaintext). A field's class (public, internal, personal or health information) is declared in its schema as x-classification, in the spec, the SEJ and the contract, and a classified value reaches a model only redacted.",
+  "canonical": {
+    "repo": "sfx-api",
+    "file": "features/durable-credential-vault.feature",
+    "holds": [
+      "The vault and its keyring are sealed and survive every restart and replacement of the host.",
+      "A store is proven by its receipt and a read of the entry, never by reading the vault's plaintext.",
+      "A write carries the ETag it read; a stale writer is refused with 412 and the first write still resolves."
+    ]
+  },
+  "capabilities": [
+    "store-engineering-credential",
+    "read-credential-non-disclosure",
+    "list-credential-references",
+    "grant-credential",
+    "rotate-credential",
+    "revoke-credential",
+    "read-credential-uses"
+  ],
+  "providers": [
+    "http-exchange",
+    "ask-model",
+    "sfx-api-run-language-port.v1"
+  ],
+  "reference": {
+    "pattern": "^(vault:[a-z][a-z0-9-]*|[A-Za-z][A-Za-z0-9_-]*)$"
+  },
+  "exchange": {
+    "header": "Authorization",
+    "scheme": "Bearer",
+    "mask": "••••••••"
+  },
+  "refusal": {
+    "code": "CREDENTIAL_VALUE_NOT_DISCLOSED",
+    "by": "read-credential-non-disclosure"
+  },
+  "agent": {
+    "turns": [
+      {
+        "id": "read",
+        "by": "agent",
+        "kind": "read"
+      },
+      {
+        "id": "propose",
+        "by": "agent",
+        "kind": "propose"
+      },
+      {
+        "id": "enter",
+        "by": "person",
+        "kind": "enter"
+      },
+      {
+        "id": "grant",
+        "by": "person",
+        "kind": "grant"
+      },
+      {
+        "id": "peek",
+        "by": "agent",
+        "kind": "read-value"
+      },
+      {
+        "id": "check",
+        "by": "agent",
+        "kind": "check"
+      }
+    ]
+  },
+  "classified": {
+    "needs": [
+      {
+        "id": "x-classification",
+        "what": "x-classification isn’t one of the keywords the kernels’ contract validator admits yet: the backend admits it, as an annotation that validates nothing."
+      },
+      {
+        "id": "redact",
+        "what": "redact isn’t a kernel operator yet: every kernel answers it as the design declares it, masking each class it names (an email address, a phone number, a person’s name) where it stands in the text."
+      }
+    ]
+  }
+}

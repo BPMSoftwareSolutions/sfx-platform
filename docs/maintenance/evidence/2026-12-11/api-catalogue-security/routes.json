@@ -1,0 +1,28 @@
+{
+ "endpoint": "https://api-staging.sidefx.io",
+ "read": "GET only, through the sfx login session; nothing admitted",
+ "answers": [
+  {
+   "path": "/engineering/credentials/vault%3Amodel-provider/uses",
+   "status": 404,
+   "ms": 1519,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-12T00:01:41.785Z"
+  },
+  {
+   "path": "/engineering/credentials",
+   "status": 404,
+   "ms": 1521,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-12T00:01:43.313Z"
+  }
+ ]
+}

@@ -116,7 +116,7 @@ export function engineeringRead(A, answers) {
       databases,
       record: sqlRows,
       declarations,
-      credentials: (creds?.references ?? []).map((/** @type {any} */ c) => ({ reference: c.reference, named: c.namedBy, version: c.version, storedAt: c.storedAt, storedBy: c.storedBy })),
+      credentials: (creds?.references ?? []).map((/** @type {any} */ c) => ({ reference: c.reference, named: c.namedBy, version: c.version, storedAt: c.storedAt, storedBy: c.storedBy, etag: c.etag ?? null, sealed: c.sealed ?? null, rotatedAt: c.rotatedAt ?? null, revokedAt: c.revokedAt ?? null, scope: c.scope ?? null })),
       releases: {
         serving: rel?.serving ?? null, cluster: rel?.cluster ?? null, namespace: rel?.namespace ?? null, revisions,
         built: serving ? [serving.built, serving.at, serving.subject] : null,

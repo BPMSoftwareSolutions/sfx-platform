@@ -1,0 +1,109 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "assess-verification-evidence",
+ "name": "Assess supplied verification checks",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:38.303Z",
+  "model": 34,
+  "definition": "sha256:0cc167235f1016cea32e4ace1e586bf1031d77399c2879c2098a462dc7df3450",
+  "authority": {
+   "id": "assess-verification-evidence.v1",
+   "version": 123668,
+   "digest": "sha256:22a24858bb559927977507cb6f9fc1e778317288f3d70376575ddc4a3220a16a"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "assess caller-supplied verification checks under an explicit null-proof law so a vacuous verification can never be read as verified",
+  "outcome": "VERIFIED only when at least one check passed with nothing failed, insufficient or missing; FAILED when any check failed; otherwise INSUFFICIENT; null, absent or empty evidence is INSUFFICIENT, never PASS, and a malformed request is refused by a named code",
+  "promise": "assess caller-supplied verification checks under an explicit null-proof law so a vacuous verification can never be read as verified",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "assess-verification-evidence",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "evidence",
+  "disposition": null
+ },
+ "experience": {
+  "id": "assess-verification-evidence.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "verification-evidence.v1",
+  "fields": [
+   {
+    "name": "checks",
+    "type": "array",
+    "required": true
+   },
+   {
+    "name": "required",
+    "type": "array",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "verification-evidence-supplied",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "assess-verification-evidence-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read",
+   "kind": "statement",
+   "slot": "assess-verification-evidence-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.assess_verification_evidence @input=@input,@estate_model_pk=@estate_model_pk;",
+   "digest": "sha256:a1401c91d97377d577e451020ca88f2e8d075f96660a204f01f0491cfb7a2c3a"
+  }
+ ],
+ "then": {
+  "contract": "verification-assessment.v1",
+  "variants": [
+   {
+    "id": "VERIFIED",
+    "classification": "success"
+   },
+   {
+    "id": "FAILED",
+    "classification": "failure"
+   },
+   {
+    "id": "INSUFFICIENT",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

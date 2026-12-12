@@ -1,0 +1,289 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "verify-capability-evolution",
+ "name": "Verify capability evolution",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
+  "read": "2026-12-10T03:58:36.000Z",
+  "model": 0,
+  "definition": "sha256:31d4fa34463c0176383d741341a077f2061641b04694c705144ec85abdf32bd8",
+  "authority": {
+   "id": "verify-capability-evolution.v1",
+   "version": 0,
+   "digest": "sha256:40929fb8faddfc02498af3ce029b37ae8f18aab334d8672d31d205652bff806c"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Verify, from the cited runs, that a host capability evolved on one unchanged host.",
+  "outcome": null,
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "verify-capability-evolution",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "verify-capability-evolution-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "verify-capability-evolution-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-api-host-configuration",
+   "name": "read-api-host-configuration",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-delivery-facts-port.v1",
+   "name": "sfx-api-delivery-facts-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-run-state",
+   "name": "read-run-state",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-run-trace-port.v1",
+   "name": "sfx-api-run-trace-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-host-catalog-read-port.v1",
+   "name": "sfx-api-host-catalog-read-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "generic-capability-invocation.v1",
+   "name": "generic-capability-invocation.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-run-trace-chunks",
+   "name": "read-run-trace-chunks",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "verify-capability-evolution-settings-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "verify-capability-evolution-settings",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "verify-capability-evolution-facts",
+   "platform": "sfx-api-delivery-facts-port.v1"
+  },
+  {
+   "id": "verify-capability-evolution-authorize",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "verify-capability-evolution-collect-collect",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "verify-capability-evolution-collect-decode",
+   "platform": "sfx-api-run-trace-port.v1"
+  },
+  {
+   "id": "verify-capability-evolution-collect-catalogs",
+   "platform": "sfx-api-host-catalog-read-port.v1"
+  },
+  {
+   "id": "verify-capability-evolution-collect-retire-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "verify-capability-evolution-judge-judge",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "settings-prepare",
+   "kind": "transformation",
+   "slot": "verify-capability-evolution-settings-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"read-api-host-configuration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"read-api-host-configuration\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"literal\",\"value\":{}}}}}",
+   "digest": "sha256:f76d261c8545831e8ede2a285cff350292f31f89aa667815a8d0ee7a0c4d1311"
+  },
+  {
+   "name": "settings",
+   "kind": "invocation",
+   "slot": "verify-capability-evolution-settings",
+   "provider": "generic-capability-invocation",
+   "calls": "read-api-host-configuration",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "facts",
+   "kind": "other",
+   "slot": "verify-capability-evolution-facts",
+   "provider": "sfx-api-delivery-facts-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"resultPath\":\"facts\",\"host\":true}",
+   "digest": "sha256:55e5b116e9ed91f7c4662c63d11e1bd710d76a648439564b2a577288ff98f032"
+  },
+  {
+   "name": "authorize",
+   "kind": "transformation",
+   "slot": "verify-capability-evolution-authorize",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"command\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"lookup\",\"value\":{\"op\":\"try-parse-json\",\"value\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"path\":{\"op\":\"literal\",\"value\":\"value\"}},\"else\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"operator…",
+   "digest": "sha256:f7f779416f957416cca4e858ee53fbe099dc9c505b46332b63b85bd676f48ccb"
+  },
+  {
+   "name": "collect.read",
+   "kind": "invocation",
+   "slot": null,
+   "provider": "generic-capability-invocation",
+   "calls": "read-run-state",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"operationId\":\"verify-capability-evolution-collect.read\",\"kind\":\"for-each\",\"collectionContractId\":\"capability-evolution-reads.v1\",\"collection…",
+   "digest": "sha256:c0db1daad3bf925256b267a5c942cb5a7fc1fa07eb66794eed857c048dc1a9d5"
+  },
+  {
+   "name": "collect.collect",
+   "kind": "transformation",
+   "slot": "verify-capability-evolution-collect-collect",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"carried\":{\"op\":\"path\",\"path\":\"\",\"from\":\"root\"},\"results\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"\"}},\"right\":{\"op\":\"literal\",\"value\":\"array\"}},\"then\":{\"op\":\"path\",\"path\":\"\"},\"else\":{\"op\":\"literal\",\"value\":[]}},\"answers\":{\"op\":\"map\",\"from\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"pa…",
+   "digest": "sha256:5a2f32e5c312884839113f35b35538cbb92aa23190c569f7a2bdba23a82fb07a"
+  },
+  {
+   "name": "collect.decode",
+   "kind": "other",
+   "slot": "verify-capability-evolution-collect-decode",
+   "provider": "sfx-api-run-trace-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"argumentsPath\":\"traces\",\"resultPath\":\"decoded\",\"kinds\":[\"run.admitted\",\"run.started\",\"run.exited\"]}",
+   "digest": "sha256:f0b935531fdaac1097a5744725393d1636106503815fa07e2efb81e47a7edfce"
+  },
+  {
+   "name": "collect.catalogs",
+   "kind": "other",
+   "slot": "verify-capability-evolution-collect-catalogs",
+   "provider": "sfx-api-host-catalog-read-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"bucket\":\"sidefx-514513-sfx-api-staging-catalog\",\"operation\":\"read-documents\",\"argumentsPath\":\"manifestReads\",\"resultPath\":\"manifests\"}",
+   "digest": "sha256:743a297e126eff15f3a0ccde04c500103d04e77690533459cac264ec96de07fc"
+  },
+  {
+   "name": "collect.retire-prepare",
+   "kind": "transformation",
+   "slot": "verify-capability-evolution-collect-retire-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"decodedTags\":{\"op\":\"map\",\"from\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"traceTags\"}},\"right\":{\"op\":\"literal\",\"value\":\"array\"}},\"then\":{\"op\":\"path\",\"path\":\"traceTags\"},\"else\":{\"op\":\"literal\",\"value\":[]}},\"as\":\"tag\",\"value\":{\"op\":\"merge\",\"values\":[{\"op\":\"path\",\"path\":\"\",\"from\":\"tag\"},{\"op\":\"object\",\"fields\":{\"decoded\":{\"op\":\"fi…",
+   "digest": "sha256:f1bf6fa399041d376e51c39e6a44a9a06910cf0d68f7b3db1483e55a08423feb"
+  },
+  {
+   "name": "judge.select",
+   "kind": "invocation",
+   "slot": null,
+   "provider": "generic-capability-invocation.v1",
+   "calls": "read-run-trace-chunks",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"operationId\":\"verify-capability-evolution-judge.select\",\"kind\":\"for-each\",\"collectionContractId\":\"host-invocation-requests.v1\",\"collectionValuePath\":\"/selections\",\"elementContractId\":\"host-invocation-request.v1\",\"bodyCapabilityId\":\"sfx-api-contained-host-invocation.v1\",\"maximumIterations\":32}",
+   "digest": "sha256:0f87d90354db078363033dbc1506d1009b1675df321515aca40cfc3b333bd608"
+  },
+  {
+   "name": "judge.judge",
+   "kind": "transformation",
+   "slot": "verify-capability-evolution-judge-judge",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"carried\":{\"op\":\"path\",\"path\":\"\",\"from\":\"root\"},\"selected\":{\"op\":\"map\",\"from\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"selectionTags\",\"from\":\"carried\"}},\"right\":{\"op\":\"literal\",\"value\":\"array\"}},\"then\":{\"op\":\"path\",\"path\":\"selectionTags\",\"from\":\"carried\"},\"else\":{\"op\":\"literal\",\"value\":[]}},\"as\":\"tag\",\"value\":{\"op\":\"object\",\"fi…",
+   "digest": "sha256:6c82cfd1cc796abd0fa1b2b9c13d4d865b4094f11c3081e10890e39aa27b2687"
+  }
+ ],
+ "then": {
+  "contract": "capability-evolution-receipt.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

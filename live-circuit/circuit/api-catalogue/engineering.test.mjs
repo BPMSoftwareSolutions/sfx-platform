@@ -16,7 +16,8 @@ import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, step, view } from './js/app.js';
 import { applyChange, objectOf, objectsOf, preflightOf, revisionsOf, stageChange, changeOf } from './js/engineering.js';
 import { areaIdsOf, commandOf, engineeringParts, engineeringRead, pricesOf, pricesPathOf, pricesRequestOf, readsOf, routeOf } from './js/engineering-of.js';
-import { admissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './js/engineering-runs.js';
+import { admissionOf, publishedOf, ranOf, requestOf } from './js/engineering-runs.js';
+import { requestOf as vaultRequestOf, secretsOf } from './js/vault.js';
 import { cancelRequestOf, execRequestOf, tabOf } from '../sql/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
 import { estimateOf } from './js/bill.js';
@@ -33,7 +34,10 @@ const estateIds = new Set(JSON.parse(await readFile(new URL('estate-capability-i
 // reads, read the same day before any was declared (api-catalogue-gcp); and Google's prices, read on 2026-12-10 before they were declared
 // (api-catalogue-estimate).
 const routesOf = async (/** @type {string} */ dir) => JSON.parse(await readFile(new URL(`../../../docs/maintenance/evidence/${dir}/routes.json`, import.meta.url), 'utf8')).answers;
-const routesRead = { answers: [...(await routesOf('2026-12-09/api-catalogue-engineering')), ...(await routesOf('2026-12-09/api-catalogue-gcp')), ...(await routesOf('2026-12-10/api-catalogue-estimate'))] };
+// The vault's reads, read on 2026-12-11 before either was declared (api-catalogue-security).
+const routesRead = { answers: [...(await routesOf('2026-12-09/api-catalogue-engineering')), ...(await routesOf('2026-12-09/api-catalogue-gcp')), ...(await routesOf('2026-12-10/api-catalogue-estimate')), ...(await routesOf('2026-12-11/api-catalogue-security'))] };
+/** A vault reference a declaration names: what the uses read is asked for, as the page asks it for a secret selected. */
+const named = [...JSON.stringify(Object.values(A.consumers).flatMap((/** @type {any} */ c) => (c.declarations ?? []).map((/** @type {any} */ d) => d.source))).matchAll(/"(vault:[^"]+)"/g)].map((m) => m[1]).find((r) => new RegExp(A.security.reference.pattern).test(r));
 const E = contracts.get('contracts/engineering.schema.json');
 const T = A.commands.commands;
 /** The departures of a value from one definition of contracts/engineering.schema.json. @param {string} id @param {any} v */
@@ -75,7 +79,7 @@ test('a command the catalogue would own takes an ID no estate capability has, an
 test('every read the table names is drawn as the host answers it: served where it answers, not published where its code says so', () => {
   const answered = new Map(routesRead.answers.map((a) => [a.path, a]));
   for (const c of T.filter((x) => x.kind === 'read')) {
-    const at = routeOf(A, c.id, { database: 'estate', object: 'analysis.finance_position_analysis_step', digest: '0'.repeat(64) }).replace(/^\/workspace/, '');
+    const at = routeOf(A, c.id, { database: 'estate', object: 'analysis.finance_position_analysis_step', digest: '0'.repeat(64), reference: /** @type {string} */ (named) }).replace(/^\/workspace/, '');
     const a = answered.get(at);
     assert(a, `${c.id} (${at}) was not read`);
     const absent = a.status === 404 && A.commands.absent.includes(a.body?.error?.code);
@@ -177,9 +181,16 @@ test('every request a scene\'s change sends, at each of its steps, holds to its 
     }
   }
   for (const v of ['infrastructure:plan', 'releases:release', 'releases:roll-back-revision']) assert(verbs.has(v), `no scene stages ${v}`);
-  const q = storeRequestOf('RAPID_API_KEY', 'typed-once');
-  assert.deepEqual(departs(commandOf(A, q.command).request, q.request), []);
-  assert.deepEqual(Object.keys(q.request).sort(), ['reference', 'value']);
+  // The vault's writes, as its editors send them: each holds to its command's request, and a value goes only where it is stored.
+  const typed = 'typed-once', D0 = designD(A, W, design), S0 = { ...initial(D0, {}), form: { vref: 'vault:typed-reference', secret: typed } };
+  // A new reference is sealed; one the vault's read holds is rotated, granted and revoked, with the ETag it answered.
+  const held = secretsOf(S0, D0).find((x) => x.read)?.reference;
+  assert(held, 'the vault\'s read holds no reference');
+  for (const c of [{ vaultSeal: true }, { vaultStore: held }, { vaultGrant: held }, { vaultRevoke: held }]) {
+    const q = /** @type {any} */ (vaultRequestOf(S0, D0, c));
+    assert.deepEqual(departs(commandOf(A, q.command).request, q.request), [], JSON.stringify(c));
+    assert.equal(JSON.stringify(q.request).includes(typed), ['vaultSeal', 'vaultStore'].includes(Object.keys(c)[0]), JSON.stringify(c));
+  }
 });
 
 test('a run\'s answer reads as done, as refused with its code, or as not published', () => {

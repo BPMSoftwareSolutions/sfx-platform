@@ -489,7 +489,8 @@ export function fixtureHtmlOf(run, o) {
     return `<li class="fx-step" data-step="${esc(st.name)}">${head}${res}${st.calls.map((/** @type {any} */ c) => callOf(st, c)).join('')}${limit}</li>`;
   };
   const ex = run.expect;
-  const want = ex?.caught ? fill(W.caughtAt, { step: ex.caught.step }) : ex && 'outcome' in ex ? (ex.outcome ?? W.none) : null;
+  // A fixture expects the declared outcome it reaches; a caught run is drawn as the failure it is, never as what was expected.
+  const want = ex ? (ex.outcome ?? W.none) : null;
   const got = run.caught ? fill(W.caughtAt, { step: run.caught.step }) : (run.outcome ?? W.none);
   const end = `<p class="fx-end">${icon(G.outcome)}${esc(W.ends)} <b>${esc(got)}</b>${want !== null ? ` · ${esc(W.expected)} <b>${esc(want)}</b> <span class="fx-check ${run.holds ? 'fx-ok' : 'fx-bad'}">${icon(run.holds ? G.holds : G.breaks)}${esc(run.holds ? W.pass : W.fail)}</span>` : ''}</p>`;
   const by = run.kernel ? `<p class="fx-kernel fx-run-kernel" data-kernel="${esc(run.kernel)}">${icon(G.kernel)}${esc(fill(W.kernel, { kernel: (o.kernels ?? []).find((/** @type {any} */ k) => k.id === run.kernel)?.word ?? run.kernel }))}</p>` : '';

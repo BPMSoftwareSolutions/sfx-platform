@@ -1,0 +1,130 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "resolve-capability-references",
+ "name": "Resolve capability references",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:11.204Z",
+  "model": 34,
+  "definition": "sha256:b870bd5384aed1e55e4c4beb11512263603009e162f4e75032256a30dded637d",
+  "authority": {
+   "id": "resolve-capability-references.v1",
+   "version": 124567,
+   "digest": "sha256:800525277ff4cd3091fef2d7528d2b70b15f6e56049a68737cc72a6f9fed94f2"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Resolve capability references canonically: each capability id named is resolved in the selected estate model to the document digest of its installed capability document, the authority its execution resolves, or reported unresolved. The estate is read by analysis.resolve_capability_references through sql-database-reader on the DATA_SOURCE sfx-estate-database, our SQL provider, so identity records reference estate capabilities by id and digest without copying their definitions",
+  "outcome": "capability-references.v1 RESOLVED with one reference per capability id: resolved or not, its document digest and the estate model it was resolved in",
+  "promise": "Resolve capability references canonically: each capability id named is resolved in the selected estate model to the document digest of its installed capability document, the authority its execution resolves, or reported unresolved. The estate is read by analysis.resolve_capability_references through sql-database-reader on the DATA_SOURCE sfx-estate-database, our SQL provider, so identity records reference estate capabilities by id and digest without copying their definitions",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "resolve-capability-references",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "resolve-capability-references.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "capability-references-request.v1",
+  "fields": [
+   {
+    "name": "capabilityIds",
+    "type": "array",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "resolve-capability-references-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sql-database-reader",
+   "name": "SQL database reader (capability provider)",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sql-database-reader",
+    "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "resolve-capability-references-resolve-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "resolve-capability-references-resolve",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "resolve-capability-references-return",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "resolve-request",
+   "kind": "transformation",
+   "slot": "resolve-capability-references-resolve-request",
+   "provider": null,
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"val…",
+   "digest": "sha256:7dba8d474854e60269e727e2845821e5a6fec6405194254bd2b9836938bbd995"
+  },
+  {
+   "name": "resolve",
+   "kind": "other",
+   "slot": "resolve-capability-references-resolve",
+   "provider": "sql-database-reader",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sql-database-reader\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:51674a0d10128caec2611021f9dbeef4aa1236edc9b229fd1949eb571765f0fd"
+  },
+  {
+   "name": "return",
+   "kind": "transformation",
+   "slot": "resolve-capability-references-return",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"contractId\": {\n        \"op\": \"literal\",\n        \"value\": \"capability-references.v1\"\n      },\n      \"status\": {\n        \"op\": \"literal\",\n        \"value\": \"RESOLVED\"\n      },\n      \"capabilityReferences\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"result.value.capabilityReferences\"\n      }\n    }\n  }\n}",
+   "digest": "sha256:aa42e0b5e28203e6abe74028ce81f2bf1c28f23a48d8667548e3de0254576698"
+  }
+ ],
+ "then": {
+  "contract": "capability-references.v1",
+  "variants": [
+   {
+    "id": "RESOLVED",
+    "classification": "success"
+   },
+   {
+    "id": "FAILED",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

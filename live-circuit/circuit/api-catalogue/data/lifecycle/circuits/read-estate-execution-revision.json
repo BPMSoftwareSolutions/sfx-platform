@@ -1,0 +1,101 @@
+{
+ "$schema": "contracts/lifecycle-circuit.schema.json",
+ "id": "read-estate-execution-revision",
+ "name": "read-estate-execution-revision",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-10T23:38:16.494Z",
+  "model": 34,
+  "definition": "sha256:bf32c4d4f9466ef34be73d89cc4cd4568721f2d0903ef2a4ecfb28b86d2a7354",
+  "authority": {
+   "id": "read-estate-execution-revision.v1",
+   "version": 124020,
+   "digest": "sha256:c052a7443cdff3fcb01f78b3c029071502dc07a07a88dc8db364c397b9d34c85"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Read the revision basis: captured authorityRevision against the selected definition digest with explicit mismatch states",
+  "outcome": "Evidence returns explicitly with named states",
+  "promise": "Read the revision basis: captured authorityRevision against the selected definition digest with explicit mismatch states",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-estate-execution-revision",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "read-estate-execution-revision.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "estate-revision-request.v1",
+  "fields": [
+   {
+    "name": "instance",
+    "type": "object",
+    "required": false
+   },
+   {
+    "name": "capabilityId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "limit",
+    "type": "integer",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "read-estate-execution-revision-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-estate-execution-revision-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read",
+   "kind": "statement",
+   "slot": "read-estate-execution-revision-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.read_estate_execution_revision @input=@input,@estate_model_pk=@estate_model_pk;",
+   "digest": "sha256:2428f2da2639688e5ce6ac1c81a177a15c78381e353b2c020d0b54079adf6c87"
+  }
+ ],
+ "then": {
+  "contract": "estate-revision-result.v1",
+  "variants": [],
+  "named": []
+ }
+}
