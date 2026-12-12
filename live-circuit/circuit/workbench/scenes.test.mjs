@@ -5,28 +5,24 @@
 // scripts/check.mjs replays them, through the platform's code and the platform's own words, look and checks (W). A scene stops at the first
 // act the page cannot do yet; it stays red until the page does it.
 // The estate the scenes stand on is the design's (docs/maintenance/design/workbench.json.gz, the design's own bundle() at the same
-// revision): design reference for these replays only. Neither client reads it. And no panel is frozen: every panel the page's look declares
+// revision), each circuit carrying the feature spec the estate keeps for it as its circuit read does (design.mjs): design reference for
+// these replays only. Neither client reads it. And no panel is frozen: every panel the page's look declares
 // (data/look.json panels, the engine's panels contract) is drawn on a screen the scenes pass through, and sized by its variable alone.
 // Run with SFX_COVERAGE=sej-engine, each beat is written to the plan's ledger (tools/coverage/evidence.mjs): held, and each hook it names
 // found or missing on the screen before its act.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
 import { W } from './js/data.js';
 import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, view } from './js/app.js';
 import { findingsOf } from './js/model.js';
 import { offerOf } from './js/mcp.js';
 import { clearedOf } from './js/ontology.js';
-import { loadEngine } from './js/panels.js';
+import { D } from './design.mjs';
 import { playScene, recorder } from '../../../tools/coverage/evidence.mjs';
 import { digestOf } from '../../../tools/coverage/coverage.mjs';
 
-const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/workbench.json.gz', import.meta.url))).toString('utf8'));
-// The platform's own documents, over the design's estate: its circuits, models, run, review and MCP catalogue as read.
-const D = { ...design, ...W, mcp: design.mcp, review: { ...design.review, checks: W['review-checks'] } };
-await loadEngine(D);
 // The scenes the plan's map lists, in its order, each the document its digest names.
 const MAP = JSON.parse(await readFile(new URL('../../../docs/coverage/sej-engine.json', import.meta.url), 'utf8'));
 const LISTED = MAP.scenes.filter((/** @type {any} */ s) => s.design === 'circuit-maintenance');

@@ -4,7 +4,8 @@
  "languages": {
   "path": "agent/data/languages.json",
   "uses": [
-   "json"
+   "json",
+   "gherkin"
   ]
  },
  "kinds": {

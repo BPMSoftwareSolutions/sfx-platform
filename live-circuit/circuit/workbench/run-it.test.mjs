@@ -4,17 +4,10 @@
 // on is the design's (docs/maintenance/design/workbench.json.gz): design reference for these tests only. Neither client reads it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
-import { W } from './js/data.js';
 import { initial, step, view } from './js/app.js';
 import { live } from '../sej/js/model.js';
-import { loadEngine } from './js/panels.js';
+import { D } from './design.mjs';
 import { composed } from './js/experience.js';
-
-const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/workbench.json.gz', import.meta.url))).toString('utf8'));
-const D = { ...design, ...W, mcp: design.mcp, review: { ...design.review, checks: W['review-checks'] } };
-await loadEngine(D);
 
 /** A markup's text as it reads: its tags dropped and its characters given back. @param {string} html */
 const said = (html) => html.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
