@@ -23,7 +23,9 @@ const workbenchModules = ['page','data','app','camera','morph','draw','layout','
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts.filter(f => !f.startsWith('../'))];
 const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256','areas','engineering','engineering-of','engineering-runs','declaration','publication','gcp','gcp-draw','art','bill','estimate-draw','consumer','sej-view','declare','declare-draw','vault','dock','lifecycle','lifecycle-fold','lifecycle-draw'];
 // The one SQL workspace (sql/), shared by the API catalogue's SQL view and Run analysis's SQL Studio.
-const sqlModules = ['sql','sql-text','sql-grid','sql-draw'];
+const sqlModules = ['sql','sql-text','sql-grid','sql-draw','sql-studio','sql-agent'];
+// Its own contract its modules import: the SQL agent's draft, which every reply is held to.
+const sqlFiles = ['contracts/sql-draft.schema.json'];
 // The one SEJ engine (sej/), that creates every circuit the API catalogue draws from SEJ: its own files, exactly as its registry lists them, and its modules.
 const sejFiles = ['registry.json', ...sejRegistry.documents.map(d => d.file), ...sejRegistry.contracts];
 const sejModules = ['data','declaration','model','draw','schema','operators','sej','from-sej','feature','sej-strip','repair','dock','splitter','kernels'];
@@ -37,7 +39,7 @@ const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file)
 const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
-const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session'];
+const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
@@ -78,6 +80,7 @@ export const CIRCUIT_FILES = new Map([
   ...apiCatalogueArtFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, artType[file.split('.').pop()]]]),
   // The one SQL workspace, at one address for every page that opens it.
   ...sqlModules.map(name => ['/circuit/sql/' + name + '.js', ['sql/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...sqlFiles.map(file => ['/circuit/sql/' + file, ['sql/' + file, 'application/json; charset=utf-8']]),
   // The one SEJ engine, at one address for every page that creates a circuit from SEJ.
   ...sejModules.map(name => ['/circuit/sej/js/' + name + '.js', ['sej/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...sejFiles.map(file => ['/circuit/sej/' + file, ['sej/' + file, 'application/json; charset=utf-8']]),
