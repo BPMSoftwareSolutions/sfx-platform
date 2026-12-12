@@ -171,7 +171,7 @@ address. A refused Maintenance run read leaves the reason and the return link us
 the kept claim by ID, displays findings and cited rows, and reports a missing command or mismatched run.
 
 **Evidence boundary.** The retained design now supplies 118 observations across 19 run outputs and the
-separate claim read. These are test data. [The conversion](design/inspections.mjs) extracts the design's
+separate claim read. These are test data. The conversion (`design/inspections.mjs`, retired on 2026-12-11) extracted the design's
 observations into typed values. No design markup or simulation ships. [The replay](../../live-circuit/circuit/agent/scenes.test.mjs)
 checks the original facts. While away it counts the suspended thread without its composer, as the design
 does. [The screen walk](design/screens.mjs) clicks the real links and checks the return in the mounted pages.
@@ -573,8 +573,9 @@ no panel is frozen. This section is kept as each step lands.
   - the inspections rebuilt, a spec, fixtures or strip the design's engine draws kept as the sources it draws from.
   It holds 20 programs, 2 repository readings, 7 code runs, 1 proposal and 19 inspection outputs, and measures
   3,930 KB as JSON and 193 KB gzipped. It was made with scripts kept outside the repository, from the b7a9d7ba copy
-  and the design's own data. `design/inspections.mjs` does not reproduce the SEJ facts: they were read from a copy of
-  the design that marks what its engine draws.
+  and the design's own data. `design/inspections.mjs` did not reproduce the SEJ facts: they were read from a copy of
+  the design that marks what its engine draws. It was retired on 2026-12-11, because it read an sfx-website checkout
+  and nothing in sfx-platform reads sfx-website.
 
 **Step 3, the new screens** (2026-12-11, in the working tree):
 

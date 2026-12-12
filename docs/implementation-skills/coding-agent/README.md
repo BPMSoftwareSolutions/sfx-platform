@@ -241,9 +241,9 @@ stable. Do not substitute the legacy conversation capabilities or request a host
 - The scenes: `docs/coding-agent/design/scenes.json.gz` holds the design's scenes at `5bc7d284`, mapped to the
   page's contracts:
   - every program, repository reading, code run and proposal, each by the run whose output it is;
-  - inspections by run and claims by ID. To rebuild those projections from the pinned design use
-    `node docs/coding-agent/design/inspections.mjs <sfx-website checkout> [chromium executable]`.
-    Keep the design actions and expected facts unchanged.
+  - inspections by run and claims by ID. They are kept as they are: nothing in sfx-platform reads an sfx-website
+    checkout to rebuild them. A new design revision brings its evidence already mapped, with its actions and expected
+    facts unchanged.
   - each scene's opening reads, its beats as the person's actions and the stream's events, the facts the design pins
     after each beat, and its end played with every detail closed;
   - `code`: the four code scenes (Node, Python, C#, Java), each by its program's run and its conversation;
