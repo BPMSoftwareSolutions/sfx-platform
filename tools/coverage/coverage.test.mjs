@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { problems, unknown } from '../../live-circuit/circuit/contract-check.js';
 import { ROOT, canon, collect, contracts, digestOf, mapOf, report, verify } from './coverage.mjs';
+import { beatIdsOf, hooksOf, playScene } from './evidence.mjs';
 
 const DOCS = path.join(ROOT, 'docs/coverage');
 const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.schema.json')).map((f) => f.slice(0, -5));
@@ -100,4 +101,35 @@ test('the pieces collect into one ledger: an item two runs evidenced is the late
   assert.deepEqual(l.runs.map((/** @type {any} */ r) => r.id), ['earlier', 'later']);
   assert.deepEqual(l.beats[b], { run: 'later', held: true, hooks: {} });
   assert.deepEqual(problems(C.evidence, l), []);
+});
+
+test('an act names its hooks as the map does: each target, and what it pastes', () => {
+  assert.deepEqual(hooksOf({ click: 'a', hover: 'b', type: 'c', select: 'd', choose: 'e', menu: 'f', paste: 'g', text: 'not a hook', wait: 1 }), ['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+  assert.deepEqual(hooksOf({ wait: 500 }), []);
+});
+
+test('a scene plays to its first act the page cannot do: each beat before it held, that beat not, its hooks found or missing, the rest unplayed', () => {
+  // A page of three buttons, one of which it never draws; and a dirty word on the screen after `dirty` is pressed.
+  const scene = { id: 's', chapters: [{ id: 'one', beats: [{ id: 'a', do: [{ click: 'x' }, { wait: 1 }] }, { id: 'b', do: [{ hover: 'y' }, { click: 'z' }] }] }, { id: 'two', beats: [{ id: 'c', do: [{ click: 'x' }] }] }] };
+  const page = (/** @type {string[]} */ drawn) => ({
+    design: 'd', scene, start: () => ({ n: 0 }),
+    screen: (/** @type {any} */ S) => drawn.map((t) => `<b data-t="${t}"></b>`).join('') + (S.dirty ? 'undefined' : ''),
+    act: (/** @type {any} */ S, /** @type {any} */ a, /** @type {string} */ html) => { if (a.click && !html.includes(`data-t="${a.click}"`)) throw new Error(`nothing to click at ${a.click}`); return { n: S.n + 1, dirty: a.click === 'z' && drawn.includes('dirty') }; },
+    found: (/** @type {string} */ html, /** @type {string} */ h) => html.includes(`data-t="${h}"`),
+    clean: (/** @type {string} */ html) => (html.includes('undefined') ? 'undefined' : null),
+  });
+  const r = playScene(page(['x', 'y']));
+  assert.deepEqual(r.beats.map((b) => [b.id, b.held, b.hooks]), [['d/s/one/a', true, { x: 'found' }], ['d/s/one/b', false, { y: 'found', z: 'missing' }]]);
+  assert.match(String(r.stopped), /^d\/s\/one\/b: nothing to click at z$/);
+  assert.deepEqual(Object.keys(r.after), ['a']);
+  const whole = playScene(page(['x', 'y', 'z']));
+  assert.equal(whole.stopped, null);
+  assert.deepEqual(whole.beats.map((b) => b.held), [true, true, true]);
+  assert(whole.beats.every((b) => /^sha256:[0-9a-f]{64}$/.test(String(b.view))));
+  // A beat whose screen it leaves draws a word unfilled does not hold, though every act played.
+  const dirty = playScene(page(['x', 'y', 'z', 'dirty']));
+  assert.deepEqual(dirty.beats.map((b) => b.held), [true, false]);
+  assert.match(String(dirty.stopped), /the screen it leaves draws undefined/);
+  assert.deepEqual(beatIdsOf('d', scene).map((x) => x.id), ['d/s/one/a', 'd/s/one/b', 'd/s/two/c']);
+  assert.deepEqual(playScene({ ...page([]), start: () => { throw new Error('no kind'); } }), { beats: [], stopped: 'its start: no kind', S: null, after: {} });
 });

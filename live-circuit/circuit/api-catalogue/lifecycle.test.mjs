@@ -18,6 +18,8 @@
 //   - every fixture a work runs is resolved through a kernel the host keeps, each call with its resolution; a refusal is never a pass.
 // The runs, answers and scenes are the design's: design reference for these replays only. Neither client reads them; the page reads a run
 // through the run output read (page.js). No expected word, amount, count or ID is typed here: every one is read from the documents.
+// Run with SFX_COVERAGE=api-catalogue-maintenance, each beat is written to the plan's ledger (tools/coverage/evidence.mjs): held when it plays
+// and its screen owes nothing and departs from nothing, and each hook it names found or missing on the screen once the page draws it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -35,6 +37,7 @@ import { featureFindingsOf, featureOfGherkin, gherkinOf, specOfPart } from '../s
 import { proveRepair, repairOf } from '../sej/js/repair.js';
 import { rid } from '../sej/js/dock.js';
 import { iconNames } from '../console-data.js';
+import { beatIdsOf, hooksOf, recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
 
 const gz = async (/** @type {string} */ p) => JSON.parse(gunzipSync(await readFile(new URL(p, import.meta.url))).toString('utf8'));
 const json = async (/** @type {string} */ p) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
@@ -111,6 +114,8 @@ const plays = new Map();
 function played(id) {
   if (plays.has(id)) return plays.get(id);
   const scene = bundle.scenes[id], beats = scene.chapters.flatMap((/** @type {any} */ x) => x.beats), found = [], owes = [], departs = [], reveals = [], screens = [];
+  /** Each beat's evidence, by its id: held, its hooks, and the view it left. @type {Record<string, any>} */
+  const evidence = {};
   let S = initial(D, { view: 'lifecycle', lifecycle: { use: id, run: scene.start.run } });
   /** @param {string} at */
   const look = (at) => {
@@ -126,11 +131,15 @@ function played(id) {
   };
   look('its start');
   for (const [i, b] of beats.entries()) {
+    /** @type {Record<string, 'found' | 'missing'>} */
+    const hooks = {};
     try {
       S = step(S, { lcThrough: { run: b.through.run, execution: b.through.execution } }, D);
       for (const a of b.do) {
         const t = a.click ?? a.type;
         S = reach(S, t);
+        const before = screen(S);
+        for (const h of hooksOf(a)) if (hooks[h] !== 'found') hooks[h] = find(S, h, before) ? 'found' : 'missing';
         if (a.type) {
           const x = find(S, t);
           if (!x?.field) throw new Error(`nothing to type into at ${t}`);
@@ -138,12 +147,27 @@ function played(id) {
         } else S = press(S, t);
       }
       if ((b.display === 'estate') !== S.L.estate) S = press(S, 'estate');
-    } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); break; }
+    } catch (e) {
+      found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`);
+      for (const a of b.do) for (const h of hooksOf(a)) hooks[h] ??= 'missing';
+      evidence[b.id] = { held: false, hooks };
+      break;
+    }
+    const was = owes.length + departs.length + reveals.length;
     look(`beat ${i + 1} (${b.id})`);
+    evidence[b.id] = { held: owes.length + departs.length + reveals.length === was, hooks, view: viewDigest(screens.at(-1)) };
   }
-  const out = { scene, beats, found, owes, departs, reveals, screens, S };
+  const out = { scene, beats, found, owes, departs, reveals, screens, S, evidence };
   plays.set(id, out);
   return out;
+}
+
+// Every scene played once, and each beat it reached written to the plan's ledger by the id its map names.
+const rec = recorder({ id: 'lifecycle-scenes', tool: 'live-circuit/circuit/api-catalogue/lifecycle.test.mjs' });
+if (rec) for (const id of Object.keys(bundle.scenes)) {
+  const p = played(id);
+  for (const { b, id: key } of beatIdsOf('capability-foundation', p.scene)) if (p.evidence[b.id]) rec.beat(key, p.evidence[b.id]);
+  rec.say(`scene ${id}: ${Object.values(p.evidence).filter((e) => e.held).length}/${p.beats.length} beats held${p.found.length ? `, stopped at ${p.found[0]}` : ''}`);
 }
 
 // ------------------------------------------------------------------ the documents

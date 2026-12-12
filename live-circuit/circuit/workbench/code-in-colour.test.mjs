@@ -52,15 +52,18 @@ test("Maintenance reads the JSON profile where kinds.json `languages` says the p
 test('on every screen of every scene, every field that takes JSON is in colour as it is typed, and no other field is', () => {
   const coloured = new Set();
   for (const [id, scene] of Object.entries(D.scenes)) {
-    let S = initial(D, scene.start);
-    for (const [i, b] of beatsOf(scene).entries()) {
+    // A scene is held as far as it plays: a start or an act the page cannot do yet is the scene replay's finding (scenes.test.mjs), not
+    // this one's.
+    let S, ended = true;
+    try { S = initial(D, scene.start); } catch { continue; }
+    scene: for (const [i, b] of beatsOf(scene).entries()) {
       for (const a of b.do) {
         const html = view(S, D);
         for (const form of held(`${id} before beat ${i + 1} (${b.id})`, html)) coloured.add(form);
-        S = act(S, a, D, html);
+        try { S = act(S, a, D, html); } catch { ended = false; break scene; }
       }
     }
-    for (const form of held(`${id} at its end`, view(S, D))) coloured.add(form);
+    if (ended) for (const form of held(`${id} at its end`, view(S, D))) coloured.add(form);
   }
   assert(coloured.has('args'), `a call's arguments were never drawn in colour (${[...coloured].join(', ') || 'none'})`);
 });

@@ -16,6 +16,8 @@
 // is the engine's (sej/js/repair.js repairOf) with its proof (proveRepair), and a pattern approved leaves its rule standing on nothing; every
 // fixture run a screen draws names the kernel that resolved it and every call its resolution; and every panel data/look.json declares is
 // drawn on a screen the scenes pass through, sized by its variable alone (the dock's by the shell's stylesheet, shell.css).
+// Run with SFX_COVERAGE=api-catalogue-maintenance, each beat is written to the plan's ledger (tools/coverage/evidence.mjs): held when it
+// plays and its screen owes nothing, and each hook it names found or missing on the screen before its act.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -39,6 +41,7 @@ import { spanOf } from '../sql/sql-grid.js';
 import { findingsAll, stageMet } from './js/gcp.js';
 import { sceneD } from './design-answers.mjs';
 import { commandRun, declsOf, declStatus } from './js/declare.js';
+import { beatIdsOf, hooksOf, recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
 const D = sceneD(A, W, design);
@@ -75,28 +78,44 @@ const plays = new Map();
 function played(id) {
   if (plays.has(id)) return plays.get(id);
   const scene = D.scenes[id], beats = beatsOf(scene), found = [], owes = [], after = {};
+  /** Each beat's evidence, by its id: held, its hooks, and the view it left. @type {Record<string, any>} */
+  const evidence = {};
   let S = scene.start.after ? played(scene.start.after).S : startOf(D, scene), screens = 0;
   for (const [i, b] of beats.entries()) {
+    /** @type {Record<string, 'found' | 'missing'>} */
+    const hooks = {};
     for (const a of b.do) {
       const html = screenOf(S, D);
       screens += 1;
       seePanels(html);
+      for (const h of hooksOf(a)) if (hooks[h] !== 'found') hooks[h] = targetIn(html, h) ? 'found' : 'missing';
       const m = bad.exec(html);
       if (m) found.push(`before beat ${i + 1} (${b.id}): the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”`);
       try { S = act(S, a, D, html); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); break; }
     }
+    for (const a of b.do) for (const h of hooksOf(a)) hooks[h] ??= 'missing';
     after[b.id] = S;
-    if (found.length) break;
+    if (found.length) { evidence[b.id] = { held: false, hooks }; break; }
     const html = screenOf(S, D);
     seePanels(html);
+    const owing = owes.length;
     owes.push(...owed(S, html).map((x) => `${b.id}: ${x}`));
     // A pattern approved leaves its rule standing on nothing on the capability it was approved on.
     for (const a of b.do) if (String(a.click ?? '').startsWith('rp-approve-rule:')) { const rule = a.click.slice('rp-approve-rule:'.length), k = focusOf(S, D), x = worldOf(S, D)[k]; if (x?.feature && featureFindingsOf(x.feature, x, { specs: D.features }).some((f) => f.rule === rule)) owes.push(`${b.id}: the pattern approved leaves ${rule} standing on ${k}`); }
+    evidence[b.id] = { held: owes.length === owing, hooks, view: viewDigest(html) };
   }
   if (!found.length) { const m = bad.exec(screenOf(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
-  const out = { scene, beats, found, owes, after, S, screens };
+  const out = { scene, beats, found, owes, after, S, screens, evidence };
   plays.set(id, out);
   return out;
+}
+
+// Every scene played once, and each beat it reached written to the plan's ledger by the id its map names.
+const rec = recorder({ id: 'catalogue-scenes', tool: 'live-circuit/circuit/api-catalogue/scenes.test.mjs' });
+if (rec) for (const id of D.story.scenes) {
+  const p = played(id);
+  for (const { b, id: key } of beatIdsOf('api-catalogue-maintenance', p.scene)) if (p.evidence[b.id]) rec.beat(key, p.evidence[b.id]);
+  rec.say(`scene ${id}: ${Object.values(p.evidence).filter((e) => e.held).length}/${p.beats.length} beats held${p.found.length ? `, stopped at ${p.found[0]}` : ''}`);
 }
 /** Where a scene starts, from the scene it follows as it was played. @param {any} scene */
 const startAt = (scene) => (scene.start.after ? played(scene.start.after).S : startOf(D, scene));

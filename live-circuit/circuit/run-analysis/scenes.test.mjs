@@ -12,6 +12,9 @@
 // the outcome it expects (data-holds="true"), with the page saying its values are synthetic. No scene ends with a classified input read
 // by a model step outside sha256 or redact. Every run circuit a screen draws stands each provider under the runtime kernel that runs it, the
 // one its profile names, else the run's (sej/js/kernels.js kernelOfProvider; the plan's decision 17), wired up to it.
+// The kept scenes are the plan's coverage map's (docs/coverage/run-analysis.json): the same beats, in order, each naming the hooks the map
+// names. Run with SFX_COVERAGE=run-analysis, each beat up to a scene's first departure is written to the plan's ledger
+// (tools/coverage/evidence.mjs): held when it departs from nothing, and each hook found or missing on the screen before its act.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -23,6 +26,7 @@ import { applySejEdits } from '../sej/js/from-sej.js';
 import { featureFindingsOf } from '../sej/js/feature.js';
 import { J } from '../sej/js/data.js';
 import { kernelOfProvider } from '../sej/js/kernels.js';
+import { hooksOf, recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
 import { ticksOf } from './js/time.js';
 
 const kept = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/run-analysis/design/scenes.json.gz', import.meta.url))).toString());
@@ -82,10 +86,14 @@ function replay(id) {
   fold();
   const beats = /** @type {any[]} */ ([]);
   for (const b of sc.beats) {
-    const before = screenOf(S);
+    const before = screenOf(S), was = found.length;
+    /** @type {Record<string, 'found' | 'missing'>} */
+    const hooks = {};
     for (const a of b.do) {
       seq += 1;
       const html = screenOf(S);
+      // A hook is found where the screen draws it, or the shell does (its bar's Agent).
+      for (const h of hooksOf(a)) if (hooks[h] !== 'found') hooks[h] = targetIn(html, h) || shellCmd(S, h) ? 'found' : 'missing';
       /** @type {any} */
       let c = null;
       if (a.clock != null) c = { wait: a.clock };
@@ -123,7 +131,7 @@ function replay(id) {
       fold();
     }
     const after = screenOf(S);
-    beats.push({ b, S, before, after });
+    beats.push({ b, S, before, after, hooks, was });
     const t = activeOf(S), f = b.facts;
     if (JSON.stringify(S.tabs.map((/** @type {any} */ x) => x.kind)) !== JSON.stringify(f.tabs)) found.push(`${id} ${b.id}: the documents open are ${S.tabs.map((/** @type {any} */ x) => x.kind).join(', ')}, the design's ${f.tabs.join(', ')}`);
     if ((t?.kind ?? null) !== f.active) found.push(`${id} ${b.id}: ${t?.kind} is in front, the design's ${f.active}`);
@@ -131,7 +139,14 @@ function replay(id) {
     const missing = [...new Set([...after.matchAll(/‹([^›]+)›/g)].map((m) => m[1]))];
     if (missing.length) found.push(`${id} ${b.id}: draws words the data doesn't hold: ${missing.join(', ')}`);
   }
-  return { sc, S, beats, found };
+  // Each beat's evidence up to the first that departs: the beats after it are played on a state the design never reached.
+  const evidence = [];
+  for (const x of beats) {
+    const held = !found.slice(x.was).some((m) => m.startsWith(`${id} ${x.b.id}:`));
+    evidence.push({ b: x.b, held, hooks: x.hooks, ...(held ? { view: viewDigest(x.after) } : {}) });
+    if (!held) break;
+  }
+  return { sc, S, beats, found, evidence };
 }
 
 /**
@@ -150,6 +165,27 @@ function standing(html) {
 }
 
 const RUNS = new Map(Object.keys(kept.scenes).map((id) => [id, replay(id)]));
+
+// The plan's coverage map, and each of its scenes' beats by the kept scene's beat ids.
+const MAP = JSON.parse(await readFile(new URL('../../../docs/coverage/run-analysis.json', import.meta.url), 'utf8'));
+const mapped = (/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats);
+const rec = recorder({ id: 'run-analysis-scenes', tool: 'live-circuit/circuit/run-analysis/scenes.test.mjs' });
+if (rec) for (const s of MAP.scenes) {
+  const id = s.id.slice('run-analysis/'.length), R = RUNS.get(id);
+  if (!R) continue;
+  const ids = new Map(mapped(s).map((/** @type {any} */ b) => [b.id.split('/').pop(), b.id]));
+  for (const e of R.evidence) { const key = ids.get(e.b.id); if (key) rec.beat(key, { held: e.held, hooks: e.hooks, ...(e.view ? { view: e.view } : {}) }); }
+  rec.say(`scene ${id}: ${R.evidence.filter((e) => e.held).length}/${R.sc.beats.length} beats held${R.found.length ? `, first departure: ${R.found[0]}` : ''}`);
+}
+
+test('the kept scenes are the plan\'s coverage map\'s: every scene, the same beats in order, each naming the hooks the map names', () => {
+  assert.deepEqual(Object.keys(kept.scenes).sort(), MAP.scenes.map((/** @type {any} */ s) => s.id.slice('run-analysis/'.length)).sort());
+  for (const s of MAP.scenes) {
+    const sc = kept.scenes[s.id.slice('run-analysis/'.length)], want = mapped(s);
+    assert.deepEqual(sc.beats.map((/** @type {any} */ b) => b.id), want.map((/** @type {any} */ b) => b.id.split('/').pop()), s.id);
+    for (const [i, b] of sc.beats.entries()) assert.deepEqual([...new Set(b.do.flatMap(hooksOf))], want[i].hooks, `${s.id} ${b.id}`);
+  }
+});
 
 for (const [id, R] of RUNS) {
   test(`${id}: every act lands on the screen the state before it draws, and every beat holds what the design's did`, () => {

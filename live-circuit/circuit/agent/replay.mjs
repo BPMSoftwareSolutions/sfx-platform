@@ -89,6 +89,12 @@ export function play(sc, closed) {
   const screens = /** @type {{ beat: string, S: any, html: string }[]} */ ([]), docked = /** @type {{ beat: string, S: any, html: string, agent: string }[]} */ ([]), sent = /** @type {{ beat: string, command: string, request: any }[]} */ ([]), by = /** @type {string[]} */ ([]);
   /** This device's screen of each conversation, kept as the page keeps it (localStorage sfx.agent.screen.<id>). */
   const kept = new Map();
+  /**
+   * Each beat's acts in order, each with the target it acts through and whether the screen offered it before the act: an act the replay plays
+   * into the state itself (an example, a file attached, a way back or to another address) acts through no target.
+   * @type {Record<string, { t: string | null, found: boolean }[]>}
+   */
+  const targets = {};
   let now = 1_000_000, away = /** @type {any} */ (null), down = false, withheld = /** @type {any[]} */ ([]);
   /** The page loaded at an address: the list read, the conversation read, the stream followed. @param {any} at @param {any} project @param {any} list @param {any} conv */
   const load = (at, project, list, conv) => {
@@ -137,6 +143,11 @@ export function play(sc, closed) {
     for (const x of b.do) {
       answer();
       const { html } = screenOf(S), L = listOf(S, W);
+      if (x.example || x.attach || x.back || x.go) (targets[b.id] ??= []).push({ t: null, found: false });
+      else {
+        const t = x.click ?? (x.type != null ? `input:${x.type}` : null) ?? x.hover ?? null;
+        if (t) (targets[b.id] ??= []).push({ t, found: t === 'top:agent' ? !!navigation.dock?.panel : !!targetIn(html, L, t) });
+      }
       const m = bad.exec(wordsIn(html));
       if (m) found.push(`${b.id}: the screen says ${m[0]}`);
       try {
@@ -225,7 +236,7 @@ export function play(sc, closed) {
   }
   answer();
   const end = (() => { const { html } = screenOf(S), o = observe(html); return { ...o, away: away?.title ?? null, working: o.working + workingIn(listOf(S, W)) }; })();
-  return { S, found, facts, end, reads, screens, docked, sent, by };
+  return { S, found, facts, end, reads, screens, docked, sent, by, targets };
 }
 
 /** The facts the design pins, in the order the observation names them. @param {any} f */

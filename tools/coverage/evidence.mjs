@@ -14,6 +14,9 @@
  *   r.panel(key, entry)                a panel's handle and variable: { capture, handle, variable, fixed }
  *   r.contract(key, entry)             a design contract held: { file, held, documents }
  *   r.style(key, entry)                a design stylesheet carried: { file, carried }
+ *
+ * And for a replay: hooksOf(act), the hooks an act names as the map names them, and playScene(o), a scene played through the page's own step
+ * with each beat's evidence, ready for r.beat.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -22,6 +25,66 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const sha = (/** @type {string | Buffer} */ b) => crypto.createHash('sha256').update(b).digest('hex');
+/** The digest of a screen as drawn. @param {string} html */
+export const viewDigest = (html) => `sha256:${sha(html)}`;
+
+/** The fields of a scene's act that name a target on the screen, as the design's map generator reads them. */
+export const TARGETS = ['click', 'hover', 'type', 'select', 'choose', 'menu'];
+/** The hooks an act names, as the map names them: each target, and what it pastes. @param {any} a */
+export function hooksOf(a) {
+  const out = TARGETS.filter((k) => typeof a[k] === 'string').map((k) => a[k]);
+  if (typeof a.paste === 'string') out.push(a.paste);
+  return out;
+}
+
+/** Each beat of a scene, in order, with the id the map names it by. @param {string} design @param {any} scene */
+export const beatIdsOf = (design, scene) => scene.chapters.flatMap((/** @type {any} */ ch) => ch.beats.map((/** @type {any} */ b) => ({ b, id: `${design}/${scene.id}/${ch.id}/${b.id}` })));
+
+/**
+ * A scene played through a page's own step, beat by beat, with each beat's evidence as the map names it (<design>/<scene>/<chapter>/<beat>):
+ * held when every act played on a clean screen and the screen it leaves is clean, and each hook found or missing on the screen the state
+ * before its act draws. A scene stops
+ * at the first act it cannot do; the beats after it are not played and have no evidence.
+ * @param {{ design: string, scene: any, start: () => any, screen: (S: any) => string, act: (S: any, a: any, html: string) => any,
+ *   found: (html: string, hook: string) => boolean, clean?: (html: string) => string | null }} o
+ * @returns {{ beats: { id: string, held: boolean, hooks: Record<string, 'found' | 'missing'>, view?: string }[], stopped: string | null, S: any,
+ *   after: Record<string, any> }} after: the state after each beat that held, by the scene's own beat id
+ */
+export function playScene(o) {
+  const out = [];
+  /** @type {Record<string, any>} */
+  const after = {};
+  let S, stopped = null;
+  try { S = o.start(); } catch (e) { return { beats: [], stopped: `its start: ${/** @type {Error} */ (e).message}`, S: null, after }; }
+  for (const ch of o.scene.chapters) for (const b of ch.beats) {
+    const id = `${o.design}/${o.scene.id}/${ch.id}/${b.id}`;
+    /** @type {Record<string, 'found' | 'missing'>} */
+    const hooks = {};
+    let held = true;
+    for (const a of b.do ?? []) {
+      let html;
+      try { html = o.screen(S); } catch (e) { stopped = `${id}: the screen before it throws ${/** @type {Error} */ (e).message}`; held = false; break; }
+      for (const h of hooksOf(a)) if (hooks[h] !== 'found') hooks[h] = o.found(html, h) ? 'found' : 'missing';
+      const dirty = o.clean?.(html) ?? null;
+      if (dirty) { stopped = `${id}: the screen before it draws ${dirty}`; held = false; break; }
+      try { S = o.act(S, a, html); } catch (e) { stopped = `${id}: ${/** @type {Error} */ (e).message}`; held = false; break; }
+    }
+    // A hook of an act the beat never reached was not found.
+    for (const a of b.do ?? []) for (const h of hooksOf(a)) hooks[h] ??= 'missing';
+    // The screen the beat leaves is held too, so the last beat of a scene is held as every other is.
+    let view;
+    if (held) {
+      try {
+        const html = o.screen(S), dirty = o.clean?.(html) ?? null;
+        if (dirty) { stopped = `${id}: the screen it leaves draws ${dirty}`; held = false; } else view = viewDigest(html);
+      } catch (e) { stopped = `${id}: the screen after it throws ${/** @type {Error} */ (e).message}`; held = false; }
+    }
+    out.push({ id, held, hooks, ...(view ? { view } : {}) });
+    if (!held) return { beats: out, stopped, S, after };
+    after[b.id] = S;
+  }
+  return { beats: out, stopped, S, after };
+}
 /** A path from sfx-platform's root, with forward slashes. @param {string} p */
 export const fromRoot = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 

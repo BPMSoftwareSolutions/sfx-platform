@@ -12,6 +12,11 @@
 // each source the world holds is held to the SEJ source contract, and the beat lands an occurrence that builds or updates a circuit
 // (transform.json builds); the world the scene ends with holds, for every program it names, the SEJ of the program's last revision.
 // The scenes, their conversations, the design's answers and the facts are the kept evidence, mapped to the page's contracts: test-only.
+// The kept scenes are the plan's coverage map's (docs/coverage/coding-agent.json): the same beats in order, each act that names a hook acting
+// through the page's own target for it, or through none where the replay plays it into the state itself (an example, a file attached, a
+// way back or to another address). Run with SFX_COVERAGE=coding-agent, each beat up to a scene's first departure is written to the plan's
+// ledger (tools/coverage/evidence.mjs): held when it plays and holds the facts the design pins after it, and each hook found where the
+// screen offered the page's target for it before its act.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -20,6 +25,47 @@ import { W } from './js/data.js';
 import { applySejEdits } from '../sej/js/from-sej.js';
 import { contracts as sejContracts } from '../sej/js/data.js';
 import { evidence, play, factsOf } from './replay.mjs';
+import { isDeepStrictEqual } from 'node:util';
+import { recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
+
+const MAP = JSON.parse(await readFile(new URL('../../../docs/coverage/coding-agent.json', import.meta.url), 'utf8'));
+const mapped = (/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats);
+/**
+ * The targets a kept beat's acts name, once each, in order, as the map's hooks are taken from the design's: an act played into the state
+ * itself is one of its own, with no target. @param {{ t: string | null, found: boolean }[]} xs
+ */
+const slotsOf = (xs) => {
+  /** @type {{ t: string | null, found: boolean }[]} */
+  const out = [];
+  for (const x of xs) { const was = x.t != null ? out.find((y) => y.t === x.t) : null; if (was) was.found ||= x.found; else out.push({ ...x }); }
+  return out;
+};
+/** The targets each act of a kept beat names, read from the evidence alone. @param {any} b */
+const keptTargets = (b) => b.do.flatMap((/** @type {any} */ x) => (x.example || x.attach || x.back || x.go ? [{ t: null, found: false }] : [x.click ?? (x.type != null ? `input:${x.type}` : null) ?? x.hover ?? null].filter(Boolean).map((t) => ({ t, found: false }))));
+
+test('the kept scenes are the plan\'s coverage map\'s: every scene, the same beats in order, each act naming a hook through one target of its own', () => {
+  assert.deepEqual(Object.keys(evidence.scenes).sort(), MAP.scenes.map((/** @type {any} */ s) => s.id.slice('coding-agent/'.length)).sort());
+  for (const s of MAP.scenes) {
+    const sc = evidence.scenes[s.id.slice('coding-agent/'.length)], want = mapped(s);
+    assert.deepEqual(sc.beats.map((/** @type {any} */ b) => b.id), want.map((/** @type {any} */ b) => b.id.split('/').pop()), s.id);
+    for (const [i, b] of sc.beats.entries()) assert.equal(slotsOf(keptTargets(b)).length, want[i].hooks.length, `${s.id} ${b.id}: its acts name ${want[i].hooks.join(', ')}`);
+  }
+});
+
+const rec = recorder({ id: 'agent-scenes', tool: 'live-circuit/circuit/agent/scenes.test.mjs' });
+if (rec) for (const s of MAP.scenes) {
+  const id = s.id.slice('coding-agent/'.length), sc = evidence.scenes[id], r = play(sc, false), want = mapped(s);
+  let n = 0;
+  for (const [i, b] of sc.beats.entries()) {
+    const slots = slotsOf(r.targets[b.id] ?? []), hooks = Object.fromEntries(want[i].hooks.map((/** @type {string} */ h, /** @type {number} */ k) => [h, slots[k]?.found ? 'found' : 'missing']));
+    const held = b.id in r.facts && !r.found.some((m) => m.startsWith(`${b.id}:`)) && isDeepStrictEqual(factsOf(r.facts[b.id]), factsOf(b.facts));
+    const at = r.screens.find((x) => x.beat === b.id);
+    rec.beat(want[i].id, { held, hooks, ...(held && at ? { view: viewDigest(at.html) } : {}) });
+    if (!held) break;
+    n += 1;
+  }
+  rec.say(`scene ${id}: ${n}/${sc.beats.length} beats held${r.found.length ? `, first departure: ${r.found[0]}` : ''}`);
+}
 
 test('the replay covers every Consumers use case and its design steps in order', async () => {
   const catalogue = JSON.parse(await readFile(new URL('../api-catalogue/data/consumers/coding-agent.json', import.meta.url), 'utf8'));

@@ -28,6 +28,23 @@ A tool writes evidence only when it runs with `SFX_COVERAGE=<plan>`. It asks `re
 | A design contract, held by every document registered to the platform contract it became | The page's contracts test |
 | A design stylesheet, carried value for value | The page's stylesheet check |
 
+Each plan's replays, run for its ledger:
+
+| Plan | Its replays |
+|---|---|
+| `sej-engine` | `live-circuit/circuit/workbench/scenes.test.mjs`, over the circuit maintenance design's bundle at the pin (`docs/maintenance/design/workbench.json.gz`) |
+| `api-catalogue-maintenance` | `live-circuit/circuit/api-catalogue/scenes.test.mjs` and `live-circuit/circuit/api-catalogue/lifecycle.test.mjs` |
+| `coding-agent` | `live-circuit/circuit/agent/scenes.test.mjs` |
+| `run-analysis` | `live-circuit/circuit/run-analysis/scenes.test.mjs` |
+| `capability-experience` | None: the plan has no scenes, only screens reached at an address |
+
+```
+SFX_COVERAGE=api-catalogue-maintenance node --test live-circuit/circuit/api-catalogue/scenes.test.mjs live-circuit/circuit/api-catalogue/lifecycle.test.mjs
+node tools/coverage/coverage.mjs api-catalogue-maintenance
+```
+
+A replay names each beat as the map does, `<design>/<scene>/<chapter>/<beat>`, and each hook as the design's act names it (`hooksOf`). Where the kept evidence names the page's own targets in place of the design's, as the coding agent's does, the replay's test holds that the kept acts line up with the map's hooks one to one. A replay stops at a scene's first act the page can't do: the beats after it have no evidence, and the gate says so.
+
 ## The gate
 
 ```
