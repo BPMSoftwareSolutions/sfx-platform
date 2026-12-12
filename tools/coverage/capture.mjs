@@ -277,10 +277,15 @@ async function probe(page, p, reach) {
   const near = (/** @type {number | null} */ a, /** @type {number} */ b) => a != null && Math.abs(a - b) <= 2;
   const clamp = (/** @type {number} */ v) => Math.max(p.min, Math.min(p.max, v));
   // Dragged: the pointer moves 40 px the way the panel grows.
-  // A handle on an edge scrolled out of its panel's view is scrolled to, as a person scrolls to it.
-  await handle.scrollIntoViewIfNeeded();
+  // A handle on an edge scrolled out of its panel's view is scrolled to, as a person scrolls to it: into the middle of the window, so the
+  // drag stays inside it.
+  await handle.evaluate((/** @type {HTMLElement} */ el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
   const box = await handle.boundingBox();
   const x = box.x + box.width / 2, y = box.y + box.height / 2, by = 40 * grow;
+  // What the pointer lands on there: the handle, or what stands over it.
+  const over = await page.evaluate((/** @type {[number, number, string]} */ [px, py, id]) => { const e = document.elementFromPoint(px, py); return !e ? 'nothing' : e.closest(`.split-handle[data-panel="${id}"]`) ? null : `${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).trim().split(/\s+/).join('.')}`; }, [x, y, p.id]);
+  // Covered (a dialog or a frame over its stage), it is not within a person's reach on this screen: it is probed on another.
+  if (over) return { covered: `its handle at ${Math.round(x)},${Math.round(y)} is under ${over}` };
   await page.mouse.move(x, y); await page.mouse.down();
   await page.mouse.move(across ? x + by : x, across ? y : y + by, { steps: 6 }); await page.mouse.up();
   const s1 = await size(), v1 = await variable();
@@ -434,6 +439,7 @@ async function shoot(name) {
         try {
           const r = await probe(C.page, panelAt(u.p, SURFACES[u.surface]), again);
           if (!r) continue;
+          if ('covered' in r) { console.log(`panel ${key} on ${c.id}: not in reach here, ${r.covered}`); continue; }
           unprobed.delete(key);
           rec?.panel(key, { capture: c.id, handle: r.handle, variable: r.variable, fixed: r.fixed });
           if (!r.handle || r.fixed) failed += 1;

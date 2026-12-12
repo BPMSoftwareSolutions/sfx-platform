@@ -374,6 +374,8 @@ const canvasOf = () => /** @type {HTMLElement | null} */ (app.querySelector('.ca
 
 /** Draw the state in place: only what differs changes; keep the field typed into and the lens's scroll. @param {{ glide?: boolean }} [o] */
 function render(o = {}) {
+  // Nothing is drawn before the page has read what it stands on: a resize, a key or the dock before then leaves the reading said.
+  if (!S) return;
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   const belowWas = app.querySelector('.below');
@@ -508,6 +510,7 @@ function intro() { surface.classList.add('estate-intro'); setTimeout(() => surfa
 /** One command, as a click or a key sends it. @param {any} c */
 async function dispatch(c) {
   if (c.theme) return theme.set(theme.now() === 'dark' ? 'light' : 'dark');
+  if (!S) return;
   if (S.view === 'sql') {
     if (c.exec) return sqlExec();
     if (c.cancel) return sqlCancel(typeof c.cancel === 'string' ? c.cancel : S.Q.at);
@@ -919,6 +922,7 @@ app.addEventListener('wheel', (ev) => {
 }, { passive: false });
 app.addEventListener('click', (ev) => {
   if (swallowClick) { ev.preventDefault(); return; }
+  if (!S) return;
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
   if (!el || /** @type {any} */ (el).disabled) return;
   // A grid's headers and corner are pressed on pointerdown (with Shift, Ctrl and a drag); their click is the keyboard's.
@@ -969,13 +973,13 @@ app.addEventListener('input', (ev) => {
   render({ glide: false });
 });
 /** A part's popup: in SQL only an object's, in Object Explorer. @param {Element | null} el */
-const popFor = (el) => { const t = /** @type {HTMLElement | null} */ (el)?.dataset.t; if (t && (S.view !== 'sql' || t.startsWith('obj:'))) pop(t); };
+const popFor = (el) => { const t = /** @type {HTMLElement | null} */ (el)?.dataset.t; if (S && t && (S.view !== 'sql' || t.startsWith('obj:'))) pop(t); };
 app.addEventListener('pointerover', (ev) => { if (drag?.moved) return; popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]')); });
 app.addEventListener('pointerout', (ev) => { const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]'); if (el && !el.contains(/** @type {Node | null} */ (ev.relatedTarget))) unpop(); });
 app.addEventListener('focusin', (ev) => popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]')));
 app.addEventListener('focusout', () => unpop());
 addEventListener('resize', () => { cam.key = ''; render({ glide: false }); });
-addEventListener('popstate', () => { S = at({ ...S, toast: null }); unpop(); render(); });
+addEventListener('popstate', () => { if (!S) return; S = at({ ...S, toast: null }); unpop(); render(); });
 
 // ------------------------------------------------------------------ SQL: the clock, what a command asks of the page, and the person's hands
 
