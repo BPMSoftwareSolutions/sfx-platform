@@ -12,6 +12,8 @@
  *
  *   node tools/frontend-kernel/parity.mjs [module ...]     default: every module in kernel/modules
  *   → live-circuit/circuit/kernel/parity/<module>.json
+ *   node tools/frontend-kernel/parity.mjs --serve [port]   serves the clients' files at http://127.0.0.1:<port> (default 4791) and prints the
+ *                                                          bench's address for each example, for a person to open; runs nothing
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -20,8 +22,8 @@ import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 import { CIRCUIT, KERNEL, modules, moduleOf, revisionsOf, exampleOf, hostsOf, text } from './compose.mjs';
 
-const { chromium } = await import('../../desktop/node_modules/playwright/index.mjs');
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : modules();
+const args = process.argv.slice(2), serve = args.includes('--serve');
+const ids = serve ? [] : args.length ? args : modules();
 const hostsDigest = sha256(text(path.join(KERNEL, 'js/hosts.js')));
 const kernelDigest = sha256(text(path.join(KERNEL, 'js/kernel.js')));
 const KS = JSON.parse(fs.readFileSync(path.join(CIRCUIT, 'sej/data/kernels.json'), 'utf8'));
@@ -47,8 +49,13 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' });
   fs.createReadStream(path.join(CIRCUIT, asset[0])).pipe(res);
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', () => r(undefined)));
+await new Promise((r) => server.listen(serve ? Number(args.find((a) => /^\d+$/.test(a)) ?? 4791) : 0, '127.0.0.1', () => r(undefined)));
 const origin = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}`;
+if (serve) {
+  for (const id of modules()) moduleOf(id).examples.forEach((/** @type {any} */ ex, /** @type {number} */ e) => console.log(`${origin}/circuit/kernel/parity.html?module=${id}&example=${e}   ${ex.label}`));
+  await new Promise(() => {});
+}
+const { chromium } = await import('../../desktop/node_modules/playwright/index.mjs');
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 try {

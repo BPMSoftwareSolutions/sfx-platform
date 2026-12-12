@@ -20,7 +20,7 @@ another owner's.
 | Step | What | State |
 | --- | --- | --- |
 | 1 | The governing documents: the product contract's row *Frontend kernel*, `AGENTS.md`, the skill and its index row, the request and this record | Done, 2026-12-12 |
-| 2 | The kernel and the two files' sources: `kernel.js`, the hosts embody, clock and timer, the operators, `node-page` in `kernels.json`, the thirteen sources from the kept scenes, parity and fixtures on sfx-platform's own files. Tests 1, 2 and 5 | |
+| 2 | The kernel and the two files' sources: `kernel.js`, the hosts embody, clock and timer, the operators, `node-page` in `kernels.json`, the thirteen sources from the kept scenes, parity and fixtures on sfx-platform's own files. Tests 1, 2 and 5 | Done, 2026-12-12: tests 1, 2 and 5 pass (29 of 29); parity holds on the last revision of both files in headless Chrome |
 | 3 | Frontend kernel, the view, from the kept evidence: Files, a file and Kernel, the words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3, 4 and 8 | |
 | 4 | `read-by-rule`, made from the Consumers view and activated with its fixtures passing; then the live verification of the reading | |
 | 5 | The loop, live, with `ask-model` rounds held to `frontend-turn`; then the live verification of the conversion | |
@@ -44,7 +44,83 @@ Each mend is a revision of a file's SEJ, made where parity in the browser showed
 - navigation's `entries` keeps the order the data declares;
 - the clock's fraction operators keep floating time.
 
-sfx-platform's files equal the design's, so parity has asked for no mend of its own yet.
+sfx-platform's files equal the design's, so parity has asked for no mend of its own.
+
+## Parity and fixtures, 2026-12-12
+
+`tools/frontend-kernel/parity.mjs` ran both files beside their SEJ in headless Chrome, served exactly as the clients serve
+them (`web-assets.mjs`). Each revision the kept scene writes was run:
+
+| File | Revision | Examples | Steps | Holds |
+| --- | --- | --- | --- | --- |
+| `navigation.js` | 1, the first reading (`ports`) | 3 | 20 | No: each example differs at step 2, as the design's did |
+| `navigation.js` | 2, the mend | 3 | 20 | Yes, at every step |
+| `playback-clock.js` | 1, the first reading (`seek-gap`) | 2 | 30 | No: the examples differ at steps 2 and 7, as the design's did |
+| `playback-clock.js` | 2, the mend | 2 | 30 | Yes, at every step |
+
+All 100 steps match the design's own run, step for step:
+
+- the revisions' digests;
+- the digests of what each side drew;
+- what each side handed out;
+- the timers each side set.
+
+The sources sfx-platform wrote from the kept scenes are the design's, byte for byte. Their last revisions are
+`sha256:894bcbb9…` (navigation's four) and `sha256:284ab4c1…` (the clock's nine).
+
+The fixtures are the design's: six for navigation and fifteen for the clock. Every outcome of every source is reached,
+and each fixture holds both through `node-page`'s `fixtureRun` and through the shared engine's `fixtureRunOf` on
+`node-page`.
+
+**How a raise answers.** `createKernel`'s `raise` answers once its own event has run. The ports that event raised are
+still draining at that point, ahead of anything waiting outside. The design's kernel is taken whole, so this stands.
+Anything that drives the kernel waits until it is idle before its next action:
+
+- the parity bench waits for `P.settled()`;
+- the tools' `drive()` waits for `kernel.idle()`.
+
+The design's fixtures tool moves on at once. That is how its runs reach `playback-clock-tick`'s `IDLE`: a tick meets a
+clock that a raised pause has just paused. The tool is taken as it is, so the fixture is kept. It holds through the
+kernel both ways, and `IDLE` is a real outcome of the code (a tick on a paused clock does nothing). Driven idle to idle,
+no kept example reaches it. A module case for it would let the tool drive idle to idle.
+
+## The bench
+
+The parity bench is served by both clients at `/circuit/kernel/parity.html`. Opened at `?module=<id>&example=<n>`, it
+loads that example from what the clients serve:
+
+- a view is opened on both sides, for a person to press;
+- a machine's steps are replayed and listed, each with what both sides keep, what they handed out and the timers they set.
+
+Locally, `node tools/frontend-kernel/parity.mjs --serve` serves it at `http://127.0.0.1:4791` and prints each example's
+address.
+
+## What sfx-platform keeps beyond the design
+
+These are changes the plan leaves open. Each follows the design where it can:
+
+- `kernel/registry.json` lists the kernel's documents and contracts, as every folder's registry does, and
+  `web-assets.mjs` serves them from it. The registry has its own contract.
+- `kernel/data/vectors.json` and its contract hold the vectors the request lists. `kernel/kernel.test.mjs` evaluates
+  each one against JavaScript's own answer.
+- `sej/contracts/kernels.schema.json` accepts a host provider's profile beside the estate's. The shared engine's
+  `fixtureRunOf` names a host profile (`node-page/<host>`) in a call's resolution.
+- A parity result keeps the input each example ran on. That way the bench and the view open it from served files, and
+  never from the kept evidence.
+- The inventory contract's date is a pattern, because the platform's contract check knows no `format`. The module
+  contract's `copy` names the console's own file.
+- A source is kept without `$schema`. The registry holds it to `sej-source`.
+- `tools/frontend-kernel/compose.mjs` is what the sources, parity and fixtures tools share, and so do the tests.
+
+`docs/frontend-kernel/design/scenes.json.gz` is the kept evidence: 171,361 bytes (1,417,490 bytes of JSON). It holds:
+
+- both scenes;
+- each module's examples, composed as the design composes them;
+- the reading of the 20 files: 52,184 nodes, 6,121 detections, 46,168 read plainly, three left to the model;
+- the rules;
+- each edit's form trace.
+
+It is never served.
 
 ## The kernels in every circuit
 

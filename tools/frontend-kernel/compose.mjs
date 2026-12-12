@@ -70,3 +70,70 @@ export function hostsOf(digest) {
 
 /** A file's text with its line ends as the repository keeps them, so a digest is the same on every checkout. @param {string} p */
 export const text = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+
+/** Until the kernel has nothing left to run. @param {any} kernel */
+export const settled = async (kernel) => { while (!kernel.idle()) await new Promise((r) => setImmediate(r)); };
+
+/** How many elements a view draws, as the embody host counts them. @param {any[]} nodes @returns {number} */
+const count = (nodes) => nodes.reduce((s, n) => s + (typeof n === 'string' ? 0 : 1 + count(n.children ?? [])), 0);
+/** The node an action presses in a view tree, as the parity bench finds the element. @param {any[]} view @param {any} a */
+function nodeOf(view, a) {
+  const kids = (/** @type {any} */ n) => (n.children ?? []).filter((/** @type {any} */ c) => typeof c !== 'string');
+  const cls = (/** @type {any} */ n, /** @type {string} */ c) => String(n.attrs?.class ?? '').split(/\s+/).includes(c);
+  const words = (/** @type {any} */ n) => (typeof n === 'string' ? n : n.text ?? (n.children ?? []).map(words).join(''));
+  let t = view.find((n) => typeof n !== 'string' && n.tag === 'details' && cls(n, 'authority-tree'));
+  for (const label of a.at ?? []) {
+    const box = t && kids(t).find((/** @type {any} */ c) => cls(c, 'authority-children'));
+    t = box && kids(box).find((/** @type {any} */ d) => d.tag === 'details' && cls(d, 'authority-tree') && words(kids(d).find((/** @type {any} */ s) => s.tag === 'summary') ?? '').startsWith(`${label} · `));
+  }
+  if (a.do === 'toggle') return t ? { node: t, event: 'toggle', open: !('open' in (t.attrs ?? {})) } : null;
+  if (a.do === 'more') { const b = t && kids(t).find((/** @type {any} */ c) => c.tag === 'button'); return b ? { node: b, event: 'click' } : null; }
+  if (a.do === 'link') { const nav = view.find((n) => typeof n !== 'string' && n.tag === 'nav'); const links = nav ? kids(nav).filter((/** @type {any} */ c) => c.tag === 'a') : []; const l = links.at(a.n) ?? null; return l ? { node: l, event: 'click' } : null; }
+  return null;
+}
+
+/**
+ * A module's example run through node-page in Node, as tools/frontend-kernel/fixtures.mjs runs it: the hosts answer as the browser's do
+ * (embody what it would draw and the view's digest; the clock and the timer the time and ids the example hands both sides). Each action's
+ * state before and after, the runs it made and what it handed out are kept.
+ * @param {string} id @param {Record<string, any>} sources @param {number} e @param {{ createKernel: any, profiles: any, contracts: any, hosts?: Record<string, any> }} o
+ */
+export async function drive(id, sources, e, o) {
+  const m = moduleOf(id), ex = m.examples[e], input = exampleOf(id, e);
+  /** @type {number[]} */
+  const handed = [];
+  /** @type {{ id: number, port: string }[]} */
+  const timers = [];
+  /** @type {any[]} */
+  let view = [];
+  const hosts = {
+    embody: (/** @type {any} */ req) => { view = req.view; return { drawn: count(req.view), digest: sha256(canonical(req.view)) }; },
+    clock: () => ({ now: handed.shift() ?? NaN }),
+    timer: (/** @type {any} */ req) => (req.set ? (timers.push({ id: timers.length + 1, port: req.set.port }), { id: timers.length }) : { cleared: req.clear ?? null }),
+    ...(o.hosts ?? {}),
+  };
+  const kernel = o.createKernel({ app: m.app, sources, profiles: o.profiles, hosts, contracts: o.contracts });
+  /** @type {any[]} */
+  const out = [];
+  for (const port of Object.keys(m.app.ports).filter((p) => m.app.ports[p].out)) kernel.on(port, (/** @type {any} */ d) => out.push({ port, with: d ?? null }));
+  kernel.on('failed', (/** @type {any} */ f) => out.push({ failed: f.outcome }));
+  if (m.original.kind !== 'machine') await kernel.mount(m.original.region, /** @type {any} */ ({}));
+  const steps = [];
+  for (const a of ex.actions) {
+    const before = structuredClone(kernel.state()), from = kernel.runs.length, handedFrom = out.length;
+    handed.splice(0, handed.length, ...(a.now ?? []));
+    if (a.do === 'open') await kernel.raise('open', { deck: input.data.deck, detail: input.data.detail });
+    else if (a.method === 'new') await kernel.raise(a.port, { ...a.with, timeline: input.timeline });
+    else if (a.method || a.get) await kernel.raise(a.port, a.with ?? null);
+    else if (a.do === 'fire') { const t = timers.at(-1); if (t) await kernel.raise(t.port, null); }
+    else {
+      const hit = nodeOf(view, a), b = hit?.node.on?.[hit.event];
+      if (b) await kernel.raise(b.port, { ...(b.with ?? {}), ...Object.fromEntries((b.read ?? []).map((/** @type {string} */ p) => [p, p === 'open' ? hit.open : null])) });
+    }
+    // A raise answers once its own event has run; what it raised runs on. The next action waits until the kernel is idle, as the parity
+    // bench's driver waits until it is settled.
+    await settled(kernel);
+    steps.push({ action: a, before, after: structuredClone(kernel.state()), runs: kernel.runs.slice(from), handed: out.slice(handedFrom) });
+  }
+  return { kernel, steps, m, ex, input };
+}

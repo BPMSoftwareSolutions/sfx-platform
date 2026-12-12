@@ -85,15 +85,17 @@ person's approval replaces a file.
 
 ```
 live-circuit/circuit/kernel/
+  registry.json                                  every document and contract, each by its role; web-assets.mjs serves them
   js/kernel.js  js/hosts.js  js/operators.js  js/boot.js  js/stand-in.js
-  contracts/  data/kernel.json  data/inventory.json  data/uses.json
+  contracts/  data/kernel.json  data/inventory.json  data/uses.json  data/vectors.json
   modules/<module>.json  sources/<id>.json  manifest.json  parity/<module>.json  fixtures/<module>.json
-  parity.html  js/parity.js
+  parity.html  js/parity.js                      the bench; ?module=<id>&example=<n> opens an example from served files
 live-circuit/circuit/agent/js/frontend.js  agent/js/frontend-loop.js  agent/frontend.css  agent/frontend/
 live-circuit/circuit/sej/data/kernels.json       node-page and the host profiles
-tools/frontend-kernel/sources.mjs  parity.mjs  fixtures.mjs
+tools/frontend-kernel/sources.mjs  parity.mjs  fixtures.mjs  compose.mjs (what they and the tests share)
 api-catalogue/data/consumers/frontend-kernel.json
-docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, reading and rules; never served
+docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, examples, reading, rules and form trace;
+                                                 171,361 bytes (1,417,490 of JSON); never served
 ```
 
 ## Tests
@@ -108,6 +110,16 @@ docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: sce
 | `kernel/stand-in.test.mjs` | Both parity examples through `standIn` as `circuit-runtime.js` calls it |
 | `agent/frontend/loop.test.mjs` | The harness on the kept rounds and on cases that each break one check |
 | `kernel/guard.test.mjs` | No module holds a word, a path, a source or capability id, or a glyph the sprite lacks |
+
+Run the tools in order when a scene or a file changes:
+
+1. `node tools/frontend-kernel/sources.mjs`;
+2. `node tools/frontend-kernel/parity.mjs`, which needs Chrome;
+3. `node tools/frontend-kernel/fixtures.mjs`.
+
+`node tools/frontend-kernel/parity.mjs --serve` serves the bench locally for a person to open. Whatever drives the kernel
+waits until it is idle before its next action: `raise` answers once its own event has run, while the ports it raised
+are still draining.
 
 The console's and the coding agent's own tests pass unchanged with the two files removed. The plan's coverage map
 is `docs/coverage/frontend-kernel.json`, and its gate is `node tools/coverage/coverage.mjs frontend-kernel`.

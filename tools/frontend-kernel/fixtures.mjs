@@ -9,6 +9,10 @@
  * outcome it expects before anything is written. Writes live-circuit/circuit/kernel/fixtures/<module>.json; run it when a module's sources
  * change (kernel/fixtures.test.mjs finds them stale by the revision's digest).
  *
+ * Its runs move to the next action once a raise answers, while what that event raised may still be running (the parity bench waits until the
+ * kernel is settled; tools/frontend-kernel/compose.mjs drive() waits until it is idle). So a tick can meet a clock a raised pause has just
+ * paused, which is how playback-clock-tick's IDLE is reached; every fixture is then held through the kernel before anything is written.
+ *
  *   node tools/frontend-kernel/fixtures.mjs [module…]
  */
 import fs from 'node:fs';
