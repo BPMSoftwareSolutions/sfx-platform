@@ -65,7 +65,9 @@ const maintenanceAddress = (S) => {
  * Each names the look that declares its panels, and the prefix the page gives a panel of this surface's (the Lifecycle's are the catalogue's lc-).
  * A scene's reach may also hand the page what it fetches beside the bundles (payload, served at /circuit/__design__/<name>.json) and the reads it
  * answers for this screen (answer, by path), which then stand in the page's address for whether it must stand anew.
- * @type {Record<string, { scene?: (screen: any) => Promise<{ address: string, host: string, show: any, payload?: Record<string, any>, answer?: Record<string, any> }>, ready: string, look?: any, prefix?: string }>}
+ * A screen of no scene stands at its address, or where its surface's at() takes it (an address, and what a person does there); a surface
+ * whose screens stand on a kept run (kept) answers the page's reads from that run's kept reads, and holds whatever they do not keep.
+ * @type {Record<string, { scene?: (screen: any) => Promise<{ address: string, host: string, show: any, payload?: Record<string, any>, answer?: Record<string, any> }>, at?: (screen: any) => Promise<{ address: string, after?: (page: any) => Promise<void> }>, ready: string, look?: any, prefix?: string, kept?: boolean }>}
  */
 const SURFACES = {
   maintenance: {
@@ -103,7 +105,39 @@ const SURFACES = {
     },
   },
   shell: { ready: '[data-pp-bar]' },
+  // The capability experience's pages, at their addresses, over the kept reads of the run the address names (experience-kept.mjs).
+  'experience-run': { ready: '[data-slot=page][aria-busy=false] svg.cx-svg', kept: true },
+  'experience-alignment': { ready: '[data-slot=page][aria-busy=false] svg.cx-svg', kept: true },
+  // The switch between the trail's two views of Explorer, crossed as a person crosses it: the trail's other view pressed, the same run kept.
+  console: {
+    ready: '[data-pp-bar]', kept: true,
+    at: async (screen) => {
+      const { RUNS } = await import('../../live-circuit/circuit/experience-kept.mjs');
+      const run = RUNS.find((/** @type {any} */ R) => R.id.startsWith(/run (\w+)/.exec(screen.reach)?.[1] ?? '-'))?.id;
+      if (!run) throw new Error(`no kept run is named by ${screen.id}`);
+      const there = /switch-there$/.test(screen.id), place = nav.places.find((/** @type {any} */ x) => x.id === 'explorer'), label = (/** @type {string} */ id) => place.views.items.find((/** @type {any} */ v) => v.id === id).label;
+      return {
+        address: there ? `/circuit/explorer?run=${run}` : `/circuit/experience?run=${run}`,
+        after: async (/** @type {any} */ page) => {
+          if (!there) await page.waitForSelector('[data-slot=page][aria-busy=false] svg.cx-svg', { timeout: 30000 });
+          await page.locator(`a[data-pp-view="${label(there ? 'experience' : 'circuit')}"]`).click();
+          await page.waitForSelector(there ? '[data-slot=page][aria-busy=false] svg.cx-svg' : '#cm-map', { state: 'visible', timeout: 30000 });
+        },
+      };
+    },
+  },
 };
+
+/** @type {Map<string, Promise<(path: string) => Promise<any>>>} */
+const keptKept = new Map();
+/** The kept reads of the run an address names, answered as the client's workspace adapter answers them (experience-kept.mjs). @param {string} address */
+async function keptFor(address) {
+  const { RUNS, keptReads } = await import('../../live-circuit/circuit/experience-kept.mjs');
+  const R = RUNS.find((/** @type {any} */ x) => address.includes(x.id));
+  if (!R) throw new Error(`no kept run is named by ${address}`);
+  if (!keptKept.has(R.id)) keptKept.set(R.id, keptReads(R));
+  return /** @type {Promise<(path: string) => Promise<any>>} */ (keptKept.get(R.id));
+}
 
 /** @type {Map<string, Promise<{ screens: Map<string, any>, extras: any }>>} */
 const agentPlays = new Map();
@@ -286,6 +320,8 @@ async function shoot(name) {
   const admitted = [];
   /** What the screen's capture module fetches, by name, and the reads its scene answers, by path. @type {Map<string, any>} */
   const payload = new Map(), answers = new Map();
+  /** The kept reads the screen's run answers, while it stands on one. @type {((path: string) => Promise<any>) | null} */
+  let kept = null;
   /** @type {string[]} */
   let lines = [];
   try {
@@ -304,6 +340,22 @@ async function shoot(name) {
       if (u.pathname === '/workspace/session' && name === 'web') return route.continue();
       // A read this screen's scene answers, as the design's evidence holds it.
       if (req.method() === 'GET' && answers.has(u.pathname + u.search)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answers.get(u.pathname + u.search)) });
+      // A read the kept run answers, as the client's workspace adapter answers it (a circuit read with the run's namespace selected as the
+      // kept root read, which omits it, where that read names the same namespace: desktop/test/experience-desktop.mjs); one it does not keep waits.
+      if (kept && req.method() === 'GET' && u.pathname.startsWith('/workspace/')) {
+        const read = kept;
+        return (async () => {
+          try { return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(await read(u.pathname + u.search)) }); } catch (error) {
+            if (u.pathname.startsWith('/workspace/circuits/') && u.searchParams.has('namespaceId')) {
+              const v = new URL(u), ns = v.searchParams.get('namespaceId');
+              v.searchParams.delete('namespaceId');
+              const body = await read(v.pathname + v.search).catch(() => null);
+              if (body && body.namespaceId === ns) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+            }
+            return new Promise(() => {});
+          }
+        })();
+      }
       if (!['GET', 'HEAD'].includes(req.method())) admitted.push(`${req.method()} ${u.pathname}`);
       return new Promise(() => {});
     };
@@ -340,7 +392,9 @@ async function shoot(name) {
         const reach = screen.scene ? await /** @type {any} */ (surface.scene)?.(screen) : null;
         if (screen.scene && !reach) throw new Error(`no way to play a scene on ${screen.surface} yet`);
         const open = !screen.scene && /\/open$/.test(screen.id);
-        const address = reach?.address ?? placeAddress(screen.address), said = JSON.stringify(reach?.answer ?? null), stand = `${c.theme}|${c.width}|${c.height}|${address}|${said}`;
+        const at = !screen.scene && surface.at ? await surface.at(screen) : null;
+        const address = reach?.address ?? at?.address ?? placeAddress(screen.address), said = JSON.stringify(reach?.answer ?? null), stand = `${c.theme}|${c.width}|${c.height}|${address}|${said}`;
+        kept = surface.kept ? await keptFor(address) : null;
         payload.clear();
         for (const [k, v] of Object.entries(reach?.payload ?? {})) payload.set(k, v);
         // The reads it answers change only where the page stands anew, as a page reads them once as it stands.
@@ -352,6 +406,7 @@ async function shoot(name) {
           await C.page.goto(new URL(address, C.origin).href);
           await C.page.waitForSelector('[data-pp-bar]', { timeout: 30000 });
           await C.page.waitForSelector(surface.ready, { timeout: 30000 });
+          if (at?.after) await at.after(C.page);
         };
         const draw = async () => {
           if (reach) await C.page.evaluate(async (/** @type {any} */ r) => (await import(r.host)).show(r.show), reach);
