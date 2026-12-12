@@ -1812,3 +1812,188 @@ deployed. The plan's order of work ends with the owner's local proof, then one p
 - **Run Analysis's dock and panels** are its own plan's (decisions 13 and 14), which is being taken in this checkout.
 - **A carrier step on a fixture**, with Run Analysis's fork fixture.
 - **The owner's local proof, then one push.**
+
+## The estate's declarations in the API catalogue, 2026-12-12
+
+This section covers what the sections above left to declarations. Each change was declared from the API catalogue page and
+published and activated there, in the desktop app from this checkout. Nothing changed in the API host, the kernel or their images.
+
+### What was declared
+
+**Three reads of a capability as the estate declares it** (generation 56).
+
+Each read is routed `GET /sfx/v1/circuits/{id}/feature|operations|fixtures` for the person (`callers: ["user"]`). The capability's ID
+is its only input (`$path.capabilityId`). Each is a command of three steps:
+
+- `prepare` builds the reader's request: one statement over `sfx-estate-database`, with the ID bound as `@input`. The statement
+  refuses an ID with any character outside `[a-z0-9.:_-]`.
+- `read` invokes the estate's `sql-database-reader`, configured as `read-estate-sql-object` invokes it.
+- `answer` gives an `api-response.v1`:
+  - 200 with the read's members;
+  - 400 `CAPABILITY_SELECTION_INVALID`;
+  - 404 `CAPABILITY_NOT_FOUND`, or for the feature read 404 `CAPABILITY_FEATURE_NOT_DECLARED`;
+  - anything else `…_UNAVAILABLE`.
+
+| Command | Answers | From the estate |
+| --- | --- | --- |
+| `read-capability-feature` | `capability-feature.v1`: the feature's ID and namespace, its version and binding role, its definition and source digests, its source path, name, description and scenarios, and its Gherkin text | the capability's feature version (its CANONICAL binding, else the newest), that version's semantic definition, and the source content it names |
+| `read-capability-operations` | `capability-operations.v1`: each scenario with its inputs and their schemas, its execution authority's operations whole, its ports with their configuration, and its outcomes | each scenario's execution authority, its port and contract definitions, and its outcomes |
+| `read-capability-fixtures` | `capability-fixtures.v1`: each fixture the capability owns, with its profile, digest and document, its cases and their port mocks | `model.fixture`, `fixture_case` and `fixture_port_outcome` |
+
+**A fixture twin for each read** (generation 56): `read-capability-feature-fixture`, `read-capability-operations-fixture` and
+`read-capability-fixtures-fixture`.
+
+- Each twin keeps its command's `prepare` and `answer` steps.
+- Its `read` step is a declared read (`sda-embodiment-plan-port.v1`) that answers a real staging answer, as the twin above does:
+  - `sql-database-reader`'s feature;
+  - `analyze-provider-bindings`' operations;
+  - `deliver-capability-change-api`'s fixtures.
+- Each fixture expects that answer, with status 200. The SEJ engine evaluated each answer step on its fixture before anything was sent.
+- The commands themselves carry no fixture. A fixture on the real command would read the estate, not a mock.
+
+**`author-capability` keeps the spec and fixtures it is given** (generation 57). Its compose step writes two members into the document
+it stores. Every other step is as served.
+
+- `feature`: the declaration's feature, as text or an object, else null.
+- `fixtures`: the declaration's fixtures, else an empty list.
+
+**`author-capability-fixture`**, its twin (generation 57).
+
+- Its compile, compose, digest, complete and answer steps are the command's.
+- Its store step is a declared read that touches no table. It reads back the document the steps composed, with the digest they
+  computed, as the estate reads back what it stores.
+- Its fixture authors `analyze-financial-position-modules` whole, from the estate's reads:
+  - its intent;
+  - its root scenario's given, when and then;
+  - its two input fields, typed;
+  - its variants `NORMALIZED` and `NO_EVIDENCE`;
+  - its five ports with their configuration, the model lane's credential named by reference only;
+  - its 2,571-character feature spec.
+- It expects `AUTHORED` with digest `sha256:5bca72aa…`. That is the digest of the document compose made with the spec in it, so the
+  run proves the spec was kept.
+
+**Maintenance reads a circuit's operations whole.**
+
+- `clients/api/workspace.mjs` forwards `/workspace/circuits/{id}/feature|operations|fixtures` to the routes, in both clients. Only
+  the ID leaves; a client query is refused (`CAPABILITY_DECLARATION_QUERY_INVALID`).
+- `workbench/js/page.js` `operationsFor` reads the operations once, for the circuit the person stands on.
+- `workbench/js/graph-of.js` takes two things from that read, and says it did (`read.operations`):
+  - each call's scenario;
+  - each for-each's collection, element paths, body, provider and bound.
+
+  Without the read, those are drawn absent, as before.
+- The engine's graph contract admits a call whose target no read gives (`targetScenarioId` null) and the graph's `read.operations`.
+- The sweep (`workbench/js/sweep-of.js`):
+  - no longer counts a for-each read whole as an operation read only by its id and position (`operation-unread`);
+  - names the operations read among its reads;
+  - still counts a project-state, because the graph draws nothing it projects.
+
+  The class's words (`sej/data/repairs.json`) and the need's (`workbench/data/needs.json`) say what landed.
+
+### What the kernel did
+
+| | Generation 56 | Generation 57 |
+| --- | --- | --- |
+| Published | run `58a50490`, candidate `56@84457022` | run `74c216ff`, candidate `57@e0e3763f` |
+| Activated | run `1fcc6efa`, `ACTIVATED` | run `5c49695e`, `ACTIVATED` |
+| Fixtures | 73 of 73 passed. The three twins are 71 to 73, each ending in its 200. | 74 of 74 passed. The twin is 74, `AUTHORED` with exactly the digest the engine predicted. |
+| Served after | 67 commands, 42 routes | 68 commands, 42 routes |
+
+- **Each publish request was checked before it was sent.** It carried every other command, its fixtures and every route exactly as
+  served, checked against the active read taken just before publishing.
+- **The twin's digest matching the engine's** shows that the kernel's `json-canonical` and `sha256` and the engine's agree on a
+  canonical document of 7,771 characters.
+- **`author-capability`'s own two fixtures (68 and 69) expect `INCOMPLETE`.** That is a refusal, so it proves nothing. Those fixtures
+  were published before this work, and the page cannot remove a fixture.
+- **Live, each route answered in 1.6 to 1.9 s.** An unknown capability answers 404 `CAPABILITY_NOT_FOUND`.
+
+### What the estate holds
+
+Statements run through `execute-estate-sql` on staging read these counts. No published read gives them.
+
+- **Features.** 867 capabilities are in the current model. 581 have a feature, and 571 of those have text (the largest is 54 KB).
+- **Fixtures.** 222 capabilities own fixtures: 1,171 fixtures, 1,157 cases and 710 port mocks.
+- **Operations by kind:**
+  - invoke-port: 3,781, in 755 capabilities;
+  - invoke-scenario: 500, in 99;
+  - for-each: 21, in 18;
+  - project-state: 3, in 2.
+
+### Where the platform departs from the plan
+
+- **No SEJ is read, because no read serves one.** What the estate keeps of a scenario is its execution authority, ports, contracts,
+  outcomes and fixtures, and the operations and fixtures reads give those whole. The engine lays its whole graph out from SEJ, so that
+  graph stays closed.
+- **The estate's specs are not the engine's canonical spec.** The engine's `featureOfGherkin` refuses them:
+  - `sql-database-reader`'s spec has no `@capability` tag;
+  - OV3's spec has a data table with no step before it (line 18).
+
+  So Maintenance draws nothing from the feature read yet and runs no spec finding over it.
+- **No count of operations by kind was declared.** The capability experience's `read-estate-scenario-graphs` (committed in `48e6ec8`,
+  not yet published) gives every capability's scenarios and their operations by kind, a page at a time. The count will be made from
+  it, not declared twice.
+- **`author-capability`'s language can't declare every capability whole.**
+  - It types every field, from six JSON types. `sql-database-reader`'s `input` has no type, so that capability can't be authored
+    whole. Of 60 capabilities with one scenario, ports alone and a spec, 14 have a field with no type, or one typed only by `const` or
+    `enum`.
+  - It names each port `{capability}-{step}`, so a port the estate names otherwise (`sim-model-compose`) gets a new ID.
+  - It keeps a field's type, not its bounds (`minLength`, `maximum`).
+- **Worked repairs were not authored.** `author-capability` now keeps a spec and fixtures, but the dock does not yet send it a
+  repair's declaration on the person's word. What it stores is kept in the declaration store, not declared into the estate model.
+
+### Tests
+
+- **`workbench/operations.test.mjs`, 6 tests**, over the retained reads. They check:
+  - each call names its authority's scenario;
+  - each for-each carries its authority's members;
+  - a target no read gives is null, and the contract holds;
+  - the sweep counts a for-each as unread until the read gives it whole, and names that read.
+
+  The tests were written after the code, so 12 mutations were made in a scratch copy, and 11 were caught. The one missed, not counting
+  a project-state once its circuit is read whole, can't be told apart on these reads: `analyze-provider-bindings` has no project-state,
+  and only 2 capabilities in the estate have one.
+- **`deploy/frontend/gateway.test.mjs`** checks that the three reads pass through. A client query is refused before anything is read,
+  and only the ID leaves. Of four mutations, three were caught. The fourth, sending the query on with the forward, is equivalent: the
+  refusal returns first.
+- **Every suite.**
+  - Maintenance's and the engine's tests (`workbench/*.test.mjs`, `sej/sej.test.mjs`): 140 of 140.
+  - Circuit tests: 765 of 778 pass. Thirteen fail, none of them in this work:
+    - the coding agent's repair scene, four, as before;
+    - Run Analysis's claim checks, nine (`agent/inspection.test.mjs` and `run-analysis/scenes.test.mjs`), whose data that work is
+      changing in this checkout.
+  - The frontend publication tests pass 20 of 20, and the desktop frame tests 8 of 8.
+
+### Verification
+
+Signed in to staging, on `?run=321bffd5-2dc3-7ed3-c468-1eaba69bf3b1` (`request-capability-from-objective-v3`). Checked in the web app
+from this checkout's image, served by its own gateway over HTTPS on 127.0.0.1, and in the desktop app from this checkout. Both went the
+same way:
+
+- The page read `/workspace/circuits/request-capability-from-objective-v3/operations` once and got 200: `capability-operations.v1`,
+  6 scenarios and 26 operations. The web app read it 98 s in, behind the circuit's other reads; the desktop app read it 42.8 s in.
+- The circuit and its lens drew with it, and a redraw did not read it again.
+- No request but reads was sent, and no page error was raised.
+
+Nothing was deployed. The code stays in this checkout for the owner's proof.
+
+### Still to do
+
+- **The count by kind**, from `read-estate-scenario-graphs` once it is published, so the sweep places every operation.
+- **Spec findings over the estate's own specs.** The engine reads the estate's Gherkin (its tags, and tables after a step), or the
+  estate's specs are made canonical.
+- **Worked repairs** sent to `author-capability` on the person's word, and a declaration that takes a stored document into the estate
+  model.
+- **`author-capability`'s language:**
+  - a field of any JSON;
+  - the estate's own port IDs;
+  - a field's bounds.
+- **Retire `author-capability`'s two `INCOMPLETE` fixtures.**
+- **What a project-state projects**, drawn and read.
+
+### Evidence
+
+`docs/maintenance/evidence/2026-12-12/` holds two files, scanned for anything that reads as a credential's value:
+
+- `estate-reads/reads.json.gz`: the reads the tests hold, GET only through the saved `sfx login` session.
+- `catalogue/generations.json.gz`: generations 56 and 57, each with the plan staged, the page's steps, the activation receipt and the
+  active manifest after.
