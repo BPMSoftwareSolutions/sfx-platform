@@ -2163,21 +2163,28 @@ and `2c63512`. The commit after them makes it stand on the live page and draws i
   design's extra documents. It holds that no act crashes, that the providers' place says they aren't read, and that the engine reads
   the page's data as it stands.
 
-### Where the platform departs from the design
+### What stops the six scenes, and what holds them
 
-- **The agent view is not adopted.** Its session is simulated, which no client ships. Its dock would also be a second one beside the
-  shell's panel `agent`.
-- **No Java kernel.** The runtime kernel's conformant languages are Node, Python and C#. The kernels scene stops at `kernel:java`.
-- **Approved repairs are authored by *Author them*** (`rp-author`): one `author-capability` per capability, on the person's word. The
-  change set's Submit sends the page's own changes, so the repair-estate scene stops at `changes:submit`.
-- **A run is the estate's.** The design works a capability's own steps in the page, which no client does, so the sej scene stops at
-  `run-worked`.
-- **`needs.json` keeps only what a sweep class waits on.** The source scene stops at `need:keywords`, a need of the kernel.
-- **The reader settles `scenario-call-unread`,** so there is nothing to open. The sweep scene stops at
-  `sweep-open:scenario-call-unread`.
-- **The design's provider profiles stay in the tests' estate.** They profile the coding agent design's sample programs, and
-  `kernelsHeld` takes them there as it would take the estate's. The record above that says provider profiles are not taken
-  describes the engine's data, which still holds none.
+Each stop below is open work, item 1 of [what remains](../coverage/README.md#what-remains). None is a departure: the scene is held
+when it plays whole. The rule for each is the API catalogue's: the design's act stands in for the backend only on the design's
+estate in a replay, and the live page admits it through the API or draws it as not available yet.
+
+- **`agent` stops at `view:agent`.** Held by drawing the design's agent view, with its session on the design's estate and the
+  person's own conversations, through the coding agent's commands, on the live page. Its dock stays the shell's panel `agent`.
+- **`kernels` stops at `kernel:java`.** Held by drawing the kernels the estate keeps (`D.kernels`). The design's estate keeps a
+  Java kernel; the live page's are the runtime kernel's Node, Python and C#.
+- **`repair-estate` stops at `changes:submit`.** Held by Submit sending the change set, approved repairs included, to
+  `author-capability`, and drawing its receipt (`rc-stage`). *Author them* (`rp-author`) stays as the one-capability way in.
+- **`sej` stops at `run-worked`.** Held by Run it working the capability's own steps on the design's estate; on the live page it
+  admits the run on the person's word and reads its evidence.
+- **`source` stops at `need:keywords`.** Held by the change set naming every need the backend must meet by declarations, the
+  kernel's needs among them, not only what a sweep class waits on.
+- **`sweep` stops at `sweep-open:scenario-call-unread`.** Held by a read class settling by the person's read where the sweep is the
+  design's; the reader settles it beforehand only where the sweep is the page's own.
+
+The design's provider profiles stay in the tests' estate. They profile the coding agent design's sample programs, and `kernelsHeld`
+takes them there as it would take the estate's. The record above that says provider profiles are not taken describes the engine's
+data, which still holds none.
 
 ### Where the scenes stand
 
@@ -2185,14 +2192,14 @@ and `2c63512`. The commit after them makes it stand on the live page and draws i
 |---|---|---|
 | compose, mcp, ontology, repair, scenarios, troubleshoot | all | — |
 | provider-cloud, -library, -model, -scraper, -service | all | — |
-| agent | 0 of 44 | `view:agent` (not adopted) |
+| agent | 0 of 44 | `view:agent` |
 | kernels | 11 of 28 | `kernel:java` |
 | repair-estate | 9 of 11 | `changes:submit` |
 | sej | 18 of 37 | `run-worked` |
 | source | 18 of 20 | `need:keywords` |
 | sweep | 8 of 20 | `sweep-open:scenario-call-unread` |
 
-Eleven of the 17 scenes play whole. Each of the six that stop does so at a departure above. The shared engine plan's gate, at
+Eleven of the 17 scenes play whole. The six that stop are open work, as above. The shared engine plan's gate, at
 `8aa2f80`:
 
 ```
@@ -2206,4 +2213,5 @@ It held 36 at `2ba0162`. No screen is captured yet, so the plan isn't complete.
 
 - **Providers as their own place** (the design's decision 7, `/circuit/providers`), once a read serves them.
 - **The kernel's schemas**, read from where the kernel publishes them.
-- The captures, panel, contract and stylesheet evidence, and the other plans' scenes, as the section above lists.
+- The six scenes above, then the captures, panel, contract and stylesheet evidence, and the other plans' scenes, in the order
+  [what remains](../coverage/README.md#what-remains) lists.

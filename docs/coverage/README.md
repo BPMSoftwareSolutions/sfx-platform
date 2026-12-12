@@ -62,3 +62,49 @@ The gate holds the ledger to `evidence.schema.json` and verifies it against the 
 - nothing in the ledger that the map does not name.
 
 The gate's last lines go into the plan's dated record. For the shared engine, that record is [Maintenance's](../maintenance/README.md).
+
+## What remains
+
+The five plans are done when all five gates exit 0. Nothing else counts as done: a beat that stops, a replay run that fails, or a capture,
+panel, contract or stylesheet with no evidence is open work, never a departure. The platform's rules still govern *how* each is held: a
+design's simulated act stands in for the backend only on the design's estate in a replay, and the live page admits it through the API or
+draws its absence (as the API catalogue's step already does, `D.liveCatalogue`).
+
+The gates at `93d8fa9`, 2026-12-12:
+
+| Plan | Beats held | Captures | Panels | Contracts | Stylesheets | Replay runs failing |
+|---|---|---|---|---|---|---|
+| `sej-engine` | 335 of 431 | 0 of 482 | 0 of 8 | 0 of 10 | 0 of 1 | 1 |
+| `api-catalogue-maintenance` | 799 of 799 | 0 of 682 | 0 of 22 | 0 of 19 | 0 of 2 | 0 |
+| `coding-agent` | 258 of 281 | 0 of 304 | 0 of 4 | 0 of 9 | 0 of 1 | 1 |
+| `run-analysis` | 61 of 119 | 0 of 142 | 0 of 9 | 0 of 7 | 0 of 1 | 1 |
+| `capability-experience` | no scenes | 0 of 400 | 0 of 5 | 0 of 7 | 0 of 1 | no evidence yet |
+
+The work, in order. Each item is done when its plan's gate reports no finding of that kind.
+
+1. **Every beat held, and every replay run passing.**
+   - **Maintenance** (`sej-engine`, 96 beats in six scenes). On the design's estate the design's acts stand in for the backend; on the
+     live page they are admitted through the API, or drawn as not available yet.
+     - `agent` (44): the agent view.
+     - `kernels` (17): the kernels the estate keeps. The design's estate keeps a Java kernel; the live page's are the runtime kernel's
+       Node, Python and C#.
+     - `sej` (19): Run it works the capability's own steps on the design's estate; on the live page it admits the run and reads its
+       evidence.
+     - `sweep` (12): a read class settles by the person's read where the sweep is the design's, and is settled already where it is the
+       page's own.
+     - `repair-estate` (2) and `source` (2): Submit sends the change set, approved repairs included, to `author-capability`, and the
+       change set names the needs the backend must meet by declarations.
+   - **Run analysis** (58 beats): the blocker, agent, ssms and portable scenes.
+   - **The coding agent** (23 beats): the repair scene, and 21 beats whose hooks the page answers without a drawn control.
+2. **Every adopted contract held** (52). Each plan's contracts test writes, for each design contract its map lists, the platform
+   contract it became, held by every document registered to it.
+3. **Every stylesheet carried** (6). A stylesheet check writes, for each design stylesheet its map lists, whether every declaration
+   stands in the platform's stylesheet value for value, under its scope, in both themes. What is missing is carried.
+4. **Every capture shot** (2,010), its console clean and nothing admitted. `tools/coverage/capture.mjs` opens the web app in the
+   inspection browser and the desktop in Electron, as `desktop/test/experience-desktop.mjs` does, with the page's reads answered from the
+   kept evidence. It reaches each screen by replaying its scene, or at its address, and shoots each theme at each width the map names.
+5. **Every panel evidenced** (53). On the first capture of each panel's surface, the capture tool drags its handle and moves it by the
+   arrow keys, hides it and brings it back, reloads and finds its size kept, and reads the variable it is sized by and any rule that
+   fixes it.
+6. **The gates exit 0.** Each plan's last gate lines go into its record, and the owner proves the plans locally and gives the word to
+   push.
