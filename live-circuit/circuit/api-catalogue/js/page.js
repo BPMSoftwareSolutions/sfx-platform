@@ -1244,7 +1244,8 @@ app.addEventListener('pointerdown', (ev) => {
     const hiPane = main ? main.clientHeight - L.editorMin - [...main.querySelectorAll(':scope > .sx-tabs, :scope > .sx-info')].reduce((a, x) => a + /** @type {HTMLElement} */ (x).offsetHeight, 0) - L.split : u.paneH;
     sx = { kind: 'split', id, x: ev.clientX, y: ev.clientY, from: u[UIKEY[id]], v: null, lo: id === 'explorer' ? L.explorerMin : id === 'props' ? L.propsMin : L.paneMin, hi: id === 'explorer' ? L.explorerMax : id === 'props' ? L.propsMax : Math.max(L.paneMin, hiPane) };
     split.classList.add('is-dragging');
-    document.body.classList.add('sx-dragging', id === 'pane' ? 'sx-row' : 'sx-col');
+    // The design marks its document while a splitter or a column is dragged; the page's document is the shell's, so the page marks its surface.
+    surface.classList.add('sx-dragging', id === 'pane' ? 'sx-row' : 'sx-col');
     ev.preventDefault();
     return;
   }
@@ -1255,7 +1256,7 @@ app.addEventListener('pointerdown', (ev) => {
     if (!grid) return;
     const w = tab.colw?.[g] ?? widthsOf(D, grid);
     sx = { kind: 'col', g, c, x: ev.clientX, from: w[c], sum: L.rowHead + w.reduce((/** @type {number} */ a, /** @type {number} */ x) => a + x, 0), table: cr.closest('table'), v: null };
-    document.body.classList.add('sx-dragging', 'sx-col');
+    surface.classList.add('sx-dragging', 'sx-col');
     ev.preventDefault(); ev.stopPropagation();
     return;
   }
@@ -1296,7 +1297,7 @@ addEventListener('pointerup', () => {
   if (!sx) return;
   const was = sx;
   sx = null;
-  document.body.classList.remove('sx-dragging', 'sx-row', 'sx-col');
+  surface.classList.remove('sx-dragging', 'sx-row', 'sx-col');
   for (const x of app.querySelectorAll('.sx-split.is-dragging')) x.classList.remove('is-dragging');
   if (was.kind === 'split' && was.v != null) void dispatch({ ui: { [UIKEY[was.id]]: was.v } });
   if (was.kind === 'col' && was.v != null) void dispatch({ colw: { g: was.g, c: was.c, w: was.v } });

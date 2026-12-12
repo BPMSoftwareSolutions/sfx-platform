@@ -96,10 +96,21 @@ The work, in order. Each item is done when its plan's gate reports no finding of
        change set names the needs the backend must meet by declarations.
    - **Run analysis** (58 beats): the blocker, agent, ssms and portable scenes.
    - **The coding agent** (23 beats): the repair scene, and 21 beats whose hooks the page answers without a drawn control.
-2. **Every adopted contract held** (52). Each plan's contracts test writes, for each design contract its map lists, the platform
-   contract it became, held by every document registered to it.
-3. **Every stylesheet carried** (6). A stylesheet check writes, for each design stylesheet its map lists, whether every declaration
-   stands in the platform's stylesheet value for value, under its scope, in both themes. What is missing is carried.
+2. **Every adopted contract held** (52). `node tools/coverage/contracts.mjs <plan>` writes, for each design contract its map lists,
+   the platform contract it became (`BECAME` names the page that keeps each design's), held when its page registers it, it uses only
+   keywords `contract-check.js` knows, and every document any page registers to it holds it. The count of documents is recorded as
+   it is: a contract whose documents the page makes as it runs says 0. Held: `sej-engine` 10 of 10 (the engine now registers its
+   graph and sweep contracts), `api-catalogue-maintenance` 19 of 19 (spec-audit registered), `coding-agent` 9 of 9,
+   `capability-experience` 7 of 7, `run-analysis` 6 of 7. Open: Run analysis has no scene contract of its own yet.
+3. **Every stylesheet carried** (6). `node tools/coverage/styles.mjs <plan>` writes, for each design stylesheet its map lists, whether
+   every declaration stands in the platform's stylesheets value for value, under the page's scope, in both themes. It reads the design's
+   stylesheets kept at the pin (`docs/coverage/design/styles.json.gz`, each held to the map's digest) and passes over only what can
+   style nothing the platform serves, each named: a class no code of the pages wearing it draws, the dock the shell places, and the
+   design's scene player, cursor, index and review pages. A size along a declared panel's dragged edge is carried only as no fixed size
+   of its own (the panel's variable sizes it). Where the platform draws a design's surface in another form, `style-translations.mjs`
+   names the selector each rule stands as; it never excuses a value. Carried: `circuit.css` 3,867 of 3,867 and `catalogue.css`
+   2,003 of 2,003. Open: `lifecycle.css` (the `#lc` overlay the platform draws as the Lifecycle view), `coding-agent.css`,
+   `run-analysis.css` and `experience.css`.
 4. **Every capture shot** (2,010), its console clean and nothing admitted. `tools/coverage/capture.mjs` opens the web app in the
    inspection browser and the desktop in Electron, as `desktop/test/experience-desktop.mjs` does, with the page's reads answered from the
    kept evidence. It reaches each screen by replaying its scene, or at its address, and shoots each theme at each width the map names.

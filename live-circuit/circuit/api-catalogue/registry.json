@@ -289,6 +289,7 @@
   "contracts/scale.schema.json",
   "contracts/scene.schema.json",
   "contracts/security.schema.json",
+  "contracts/spec-audit.schema.json",
   "contracts/surface.schema.json"
  ],
  "features": [

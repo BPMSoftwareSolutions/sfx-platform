@@ -655,7 +655,16 @@ a.act { text-decoration: none; }
 
 /* The transformation strip (sej/sej.css) at the head of the lens, under that step's work. */
 .below > .sej-strip { margin-bottom: 12px; }
+/* While a splitter or a column of a grid is dragged (js/page.js marks the page's surface, the design its document): no text is picked up. */
+:scope.sx-dragging, :scope.sx-dragging * { user-select: none !important; }
+:scope.sx-dragging.sx-col { cursor: col-resize; }
+:scope.sx-dragging.sx-row { cursor: row-resize; }
 }
+
+/* What runs, said by its motion: a statement running, a status bar while it runs, a spinner (the design's catalogue.css at 5172b181). */
+@keyframes sx-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 22%, transparent); } }
+@keyframes sx-stripes { to { background-position: 34px 0; } }
+@keyframes sx-spin { to { transform: rotate(360deg); } }
 
 /* A feature spec on its tab: its outline beside its Gherkin, in the app's gherkin colours; findings between the spec and the SEJ. */
 .ac-spec-row { position: relative; display: grid; grid-template-columns: var(--ac-spec-outline, minmax(180px, 240px)) minmax(0, 1fr); gap: 10px; align-items: start; }

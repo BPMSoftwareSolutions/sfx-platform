@@ -25,7 +25,7 @@
   --shadow: 0 10px 30px rgba(20, 40, 90, 0.14); --glow: 0.45;
 }
 * { box-sizing: border-box; }
-:scope { display: block; position: relative; height: 100%; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+:scope { display: block; position: relative; margin: 0; height: 100%; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; }
 code, .mono, input.mono, textarea.mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -80,7 +80,7 @@ button.crumb:hover { background: var(--raise); color: var(--ink); }
 .canvas.is-dragging { cursor: grabbing; }
 .canvas > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .below { border-top: 1px solid var(--line); background: var(--bg2); overflow: auto; }
-.stage > .below { position: relative; height: var(--below-h, auto); }
+.stage > .below { position: relative; height: var(--below-h, auto); max-height: none; }
 :scope.is-expanded .stage.has-below { grid-template-rows: minmax(0, 1fr) 0; }
 :scope.is-expanded .below { display: none; }
 
@@ -586,7 +586,7 @@ pre.sej-out { margin: 0; max-height: 200px; overflow: auto; padding: 10px 12px; 
 .cs-surface ul { display: grid; gap: 6px; }
 
 /* The page in a lens: the UI/UX contract's lens leads with it and the panel makes room; the run card names the capability once. */
-.stage.has-below:has(.xp-page) { grid-template-rows: minmax(170px, 1fr) minmax(0, var(--below-h, auto)); }
+.stage.has-below:has(.xp-page) { grid-template-rows: minmax(170px, 1fr) minmax(0, auto); }
 .xp-lens { margin-top: 12px; }
 .xp-lens .xp-promise, .xp-ed-preview .xp-promise { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .xp-req-h .xp-promise { display: none; }
@@ -865,6 +865,7 @@ p.sej-out.refused { display: flex; gap: 8px; align-items: center; color: var(--r
 .res dt { color: var(--ink3); } .res dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .res dd pre { margin: 0; max-height: 120px; overflow: auto; }
 .below > .sej-strip, .below .xp-board, .below > [data-t="source-panel"] { position: relative; overflow: auto; }
+.below > .sej-strip { height: var(--strip-h, auto); max-height: none; }
 .below > [data-t="source-panel"] { max-height: var(--source-h, none); }
 /* ---- The repair agent's dock (js/dock.js), shared by every design that adopts it: its panel, rows, pattern cards, tiles, samples, and the agent's cursor in a scene (README, Adding the dock to a design). */
 /* Adopted with the circuit maintenance design at sfx-website 5172b181, the authoring agent: its conversation, the cards of its work, what it read
@@ -876,7 +877,12 @@ pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 1
 
 /* ---------------------------------------------------------------- the authoring agent: its conversation, its screens, its panel */
 .v-agent.has-below { grid-template-rows: minmax(200px, 1fr) minmax(0, auto); }
-.v-agent .below { max-height: 56vh; }
+/* The design caps the agent's lens at 56vh before its rule for the panel, which stands over it (max-height: none): the lens is sized by its
+ * splitter's variable alone (data/look.json panels), so the cap is not written here. */
+.ed-note.warn { display: flex; gap: 8px; align-items: center; color: var(--amber); }
+a.act { text-decoration: none; color: inherit; }
+pre > code.ca-paint { font: inherit; color: var(--text); tab-size: var(--wb-ls-tab); }
+:scope[data-theme="light"] :is(.ca-code, .ca-json, .ca-paint, .ca-edit-paint) { --muted: #566176; --muted-2: #6f7889; --line-2: rgba(15,23,42,.2); --accent-2: #4b53c4; --accent-3: #5a62d6; --accent-light: #3a42b0; --accent-dark: #e6e7fa; --gold: #8a6100; --green: #0f7a58; --orchid: #8a3fa8; --danger: #b4312a; }
 .lens.ag { gap: 12px; }
 .lens.ag .lens-head { flex-wrap: wrap; }
 .ag-rail { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; }
@@ -1042,4 +1048,13 @@ pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 1
 .ag-calls li:last-child code { color: var(--ink); }
 .ag-calls li code::before { content: "⏺ "; color: var(--green); }
 
+
+/* ---------------------------------------------------------------- a narrow window, and reduced motion (the design's, at 5172b181) */
+@media (max-width: 900px) {
+  .top .brand span, .tb span, .hint { display: none; }
+  .tb { padding: 0 9px; }
+  .picks.models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .find, .cs, .run-body, .xp, .xp-editor { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 }
