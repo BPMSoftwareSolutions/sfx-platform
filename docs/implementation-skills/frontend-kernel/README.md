@@ -1,0 +1,122 @@
+# The frontend kernel
+
+This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its row
+*Frontend kernel*. The dated record of the adoption, with every mend and its status, is
+[docs/frontend-kernel/README.md](../../frontend-kernel/README.md).
+
+The console's own files become SEJ, and a kernel runs that SEJ in the page. That kernel is the frontend kernel,
+`node-page`, and it is part of the SFX platform. Its design follows the Node law:
+
+- one evaluator, `sej/js/sej.js`, which answers the vectors of `sej/data/sej-vectors.json`;
+- providers resolved by profile, entry and digest, each held to its contracts;
+- fixtures resolved through a kernel.
+
+To that it adds what the browser needs: a loop of one event at a time, host providers and the page's state. Each file
+is held to its original by parity in a real browser, then replaced, and its importers reach its sources through
+stand-ins. Only host providers reach the browser.
+
+**The frontend kernel is not the SDA kernel.** It runs in the page, in both apps, and runs only the console's own
+converted files. It never runs on the SDA kernel, asks anything of it or changes it. The SDA kernel's design informs
+it, and that is all.
+
+Its look and data are the frontend kernel design's, adopted as text and from then on sfx-platform's own source. The
+design is a reference only. Nothing in sfx-platform reads, imports, links or pins sfx-website.
+
+## The rules it is built on
+
+1. **One evaluator.** `node-page` evaluates with `sej/js/sej.js`. The kernel adds the loop, the hosts and the state,
+   nothing else. Never build a second evaluator.
+2. **Mechanics are detected by rule, never by a model.** A file's mechanics are branch, iteration, exception handling,
+   throw, object construction, serialization, normalization, validation, fallback, retry and state mutation. Its effects
+   are only a host provider's. They are found in its syntax tree by the rules of the estate's Node mapping authority,
+   `node-syntax-mappings`, and answered by `read-code-into-circuit`. Each rule writes its SEJ form, a node no rule
+   matches is read plainly by its kind, and every form is traced to the rule, the plain read or the model.
+   Nothing in sfx-platform parses a file to detect its mechanics: the design's own reader is never run here.
+3. **The model's share is small and held.** A model names the parts, writes the spec's sentences and declares a failure
+   the code met only by crashing. A reply that writes an operator, a provider call, a step's `when` or a view field is
+   turned back by the harness (`agent/js/frontend-loop.js`).
+4. **Nothing converted touches the page on its own.** A source draws only through `embody`, reads the time only through
+   `clock` and sets a timer only through `timer`. The thirteen hosts are embody, measure, clock, timer, chance, keep,
+   address, exchange, stream, clipboard, download, print and file. Each is resolved by its profile
+   (`node-page/<host>`), entry and code digest, with its request and answer held to its contracts.
+5. **A file leaves only when the browser says so.** Parity holds on every example at every step, and every outcome of
+   every source is reached by a fixture through the kernel, run both by `fixtureRun` and by the shared engine's
+   `fixtureRunOf` on `node-page`. Then the file is removed, its sources pinned by digest in `kernel/manifest.json`, and
+   `kernel/js/boot.js` runs only sources whose digest matches. A helper a removed file imported stays until the last
+   file importing it has left (`dom.js` stays).
+6. **No words in code.** The view's words are `agent/frontend/data/surface.json`, a module's ports, calls and throws its
+   module data, and the kernel's hosts and contracts `kernel/data/kernel.json`. No module names a file, capability or
+   source.
+7. **Every circuit stands its kernels.** `sej/data/kernels.json` gains `node-page` and a profile for each of the
+   thirteen hosts. So `kernelOfProvider` stands `node-page` above every host provider in every circuit the view draws,
+   and every fixture run's resolution names it.
+8. **No frozen panels.** The file's page declares five panels (`agent/frontend/data/look.json`): `circuit`, `reveal`,
+   `panes`, `code` and `parity`, each drawn with its handle by the one splitter. The dock is the shell's panel `agent`.
+
+## The loop
+
+An event at a port starts its scenario on the state. Each step's expression is evaluated. A step that names a host
+provider is resolved by that provider's profile, its request and answer held to the host's contracts. The outcome the
+SEJ selects commits its answer to the state where the port's `commit` says, and a failure outcome commits nothing. The
+ports the run raised run next, before any event waiting outside. Every view is drawn again and patched in place by
+`embody`. One event runs at a time.
+
+## Where it is drawn
+
+Frontend kernel is a view of the coding agent's place, in both apps, drawn by `agent/js/frontend.js`:
+
+| Screen | Address | What it shows |
+|---|---|---|
+| Files | `/circuit/agent?frontend=files&folder=<folder>` | The listing by folder: each file's size, the mechanics and effects found by rule, its state, and the ten use cases |
+| A file | `/circuit/agent?frontend=file&file=<path>` | Its mechanics by rule, its circuit with `node-page` over every host, its code, SEJ and strip, its ports, parity, fixtures and the live panes |
+| Kernel | `/circuit/agent?frontend=kernel` | The loop, the hosts and their contracts, every rule, what code becomes, the operators and the manifest |
+
+The conversion is a coding agent conversation in the one dock. The plan has four steps:
+
+1. read by rule;
+2. write the SEJ;
+3. run parity;
+4. replace the file.
+
+Each edit is marked by who wrote its forms. The conversation gains the line kinds `reading` and `forms`. Only the
+person's approval replaces a file.
+
+## Files
+
+```
+live-circuit/circuit/kernel/
+  js/kernel.js  js/hosts.js  js/operators.js  js/boot.js  js/stand-in.js
+  contracts/  data/kernel.json  data/inventory.json  data/uses.json
+  modules/<module>.json  sources/<id>.json  manifest.json  parity/<module>.json  fixtures/<module>.json
+  parity.html  js/parity.js
+live-circuit/circuit/agent/js/frontend.js  agent/js/frontend-loop.js  agent/frontend.css  agent/frontend/
+live-circuit/circuit/sej/data/kernels.json       node-page and the host profiles
+tools/frontend-kernel/sources.mjs  parity.mjs  fixtures.mjs
+api-catalogue/data/consumers/frontend-kernel.json
+docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: scenes, reading and rules; never served
+```
+
+## Tests
+
+| Test | What it holds |
+|---|---|
+| `kernel/contracts.test.mjs` | Every file registered once and holding its contract; every served file in `web-assets.mjs`, and no kept evidence |
+| `kernel/kernel.test.mjs` | The loop as written above; `sej.js` answers every kernel vector with the two operators registered |
+| `agent/frontend/reading.test.mjs` | Every rule's forms are operators `sej.js` evaluates; every mechanic found is written into the SEJ; every form traced |
+| `agent/frontend/scenes.test.mjs` | Both scenes replayed, every beat, through the page's own step and the dock's |
+| `kernel/parity.test.mjs`, `kernel/fixtures.test.mjs` | Parity fresh by both digests and holding; every fixture holding both ways, every outcome reached |
+| `kernel/stand-in.test.mjs` | Both parity examples through `standIn` as `circuit-runtime.js` calls it |
+| `agent/frontend/loop.test.mjs` | The harness on the kept rounds and on cases that each break one check |
+| `kernel/guard.test.mjs` | No module holds a word, a path, a source or capability id, or a glyph the sprite lacks |
+
+The console's and the coding agent's own tests pass unchanged with the two files removed. The plan's coverage map
+is `docs/coverage/frontend-kernel.json`, and its gate is `node tools/coverage/coverage.mjs frontend-kernel`.
+
+## What it needs from other owners
+
+[The request, 2026-12-12](../../request-frontend-kernel-backends-2026-12-12.md) names each need and where it lands.
+
+- **Asked of another owner:** only `read-by-rule`. It is a revision of the estate's `node-syntax-mappings` and of
+  `read-code-into-circuit`, made from the API catalogue's Consumers view.
+- **sfx-platform's own:** everything else. That covers `node-page`, the hosts, `entries`, `json-text` and the fraction
+  operators. Each is held by the vectors the request lists, which `kernel/kernel.test.mjs` evaluates.
