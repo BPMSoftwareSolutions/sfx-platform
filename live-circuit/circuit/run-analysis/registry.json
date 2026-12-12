@@ -12,6 +12,7 @@
   "contracts/claims.schema.json",
   "contracts/run-claim.schema.json",
   "contracts/run-diagnostics.schema.json",
+  "contracts/scene.schema.json",
   "contracts/evidence-package.schema.json",
   "contracts/commands.schema.json",
   "contracts/forks.schema.json",

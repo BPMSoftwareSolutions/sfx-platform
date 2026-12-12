@@ -12,8 +12,9 @@
 // the outcome it expects (data-holds="true"), with the page saying its values are synthetic. No scene ends with a classified input read
 // by a model step outside sha256 or redact. Every run circuit a screen draws stands each provider under the runtime kernel that runs it, the
 // one its profile names, else the run's (sej/js/kernels.js kernelOfProvider; the plan's decision 17), wired up to it.
-// The kept scenes are the plan's coverage map's (docs/coverage/run-analysis.json): the same beats, in order, each naming the hooks the map
-// names. Run with SFX_COVERAGE=run-analysis, each beat up to a scene's first departure is written to the plan's ledger
+// Every kept scene holds the page's scene contract (contracts/scene.schema.json, adopted from the design's scene grammar).
+// The kept scenes are the plan's coverage map's (docs/coverage/run-analysis.json): the same beats, in order, each naming the
+// hooks the map names. Run with SFX_COVERAGE=run-analysis, each beat up to a scene's first departure is written to the plan's ledger
 // (tools/coverage/evidence.mjs): held when it departs from nothing, and each hook found or missing on the screen before its act.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -28,6 +29,7 @@ import { J } from '../sej/js/data.js';
 import { kernelOfProvider } from '../sej/js/kernels.js';
 import { hooksOf, recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
 import { ticksOf } from './js/time.js';
+import { problems, unknown } from '../contract-check.js';
 
 const kept = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/run-analysis/design/scenes.json.gz', import.meta.url))).toString());
 
@@ -177,6 +179,12 @@ if (rec) for (const s of MAP.scenes) {
   for (const e of R.evidence) { const key = ids.get(e.b.id); if (key) rec.beat(key, { held: e.held, hooks: e.hooks, ...(e.view ? { view: e.view } : {}) }); }
   rec.say(`scene ${id}: ${R.evidence.filter((e) => e.held).length}/${R.sc.beats.length} beats held${R.found.length ? `, first departure: ${R.found[0]}` : ''}`);
 }
+
+const SCENE = JSON.parse(await readFile(new URL('./contracts/scene.schema.json', import.meta.url), 'utf8'));
+test('every kept scene holds the page\'s scene contract, which uses only what the contract check knows', () => {
+  assert.deepEqual(unknown(SCENE), []);
+  for (const [id, sc] of Object.entries(kept.scenes)) assert.deepEqual(problems(SCENE, sc), [], id);
+});
 
 test('the kept scenes are the plan\'s coverage map\'s: every scene, the same beats in order, each naming the hooks the map names', () => {
   assert.deepEqual(Object.keys(kept.scenes).sort(), MAP.scenes.map((/** @type {any} */ s) => s.id.slice('run-analysis/'.length)).sort());

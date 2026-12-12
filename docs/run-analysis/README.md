@@ -189,6 +189,33 @@ The scenes now count 114 steps.
   - `blocker`, `agent`, `ssms` and `portable` wait on Check a claim, SQL Studio with the agent, the Agent session and
     the Evidence package. `node --test run-analysis/`: 47 pass, 8 fail, all of them those four scenes.
 
+**Added later on 2026-12-12** (the owner's commit `4eda71f` holds the first of it):
+
+- **The kept evidence, remade at `5172b181`:** 7 scenes, 119 beats and 141 answers, 262,571 bytes gzipped. It also answers
+  `read-run-diagnostics` (lease, waits and capture over an interval, from the design's `evidence.lease_observation` and
+  `diagnostics.*` rows at its clock), the claims grain, and `read-evidence-package`. A package is answered as
+  `keep-evidence-package` kept it: the text the page sent, numbered as the design numbered its packages.
+- **The investigation** (`js/investigation.js`). *Save* keeps a version through `keep-run-investigation`. *Package
+  evidence* first reads each cited run's rows where no document has read them. It then packs what the page read and keeps
+  it whole under its digest through `keep-evidence-package`. The tree says whether each is kept, being kept, or not. A
+  package opens in a fresh workspace on the version saved.
+- **The Evidence package** (`js/views/package.js`). It is read back by its digest (`contracts/evidence-package.schema.json`).
+  Its digest is checked over the bytes the read answered. Its rows are checked by asking again the reads they came from. A
+  packed query runs again through `execute-estate-sql`.
+- **The scene contract** (`contracts/scene.schema.json`). It is the design's scene grammar as the kept evidence holds each
+  scene. The scenes test holds every kept scene to it.
+- **Test 2.** `blocker` passes whole. `portable` holds 7 of 9 beats and stops at *rerun* (`pkg:rerun:1`). Its package
+  holds no query, because SQL Studio does not run in this page yet. `agent` waits on the Agent session, and `ssms` on SQL
+  Studio, the object document and the SQL agent.
+
+**Departures in the investigation:**
+
+- **A package holds what the page read.** The design packs every row its world holds for each cited run. The platform packs
+  each cited run's `runs`, `requests` and `attempts` rows with the read each came from, and each finding's cited rows as its
+  lines read them. A row a line of inquiry read is drawn as *Not read again*, because no read serves it by its key.
+- **A fresh workspace opens on the version this page saved.** Reading a version by its link (`read-run-investigation`) is
+  not drawn yet.
+
 **Departures from the design, recorded:**
 
 - **A chunk's stored digest is drawn as not read.** The design reads `evidence.run_trace_chunk` and compares each chunk's
