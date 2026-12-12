@@ -142,6 +142,8 @@
     "says": "The file leaves; {sources} sources are pinned by digest in the kernel's manifest, and its importer reaches them through the kernel's ports.",
     "approve": "Approve the replacement",
     "replaced": "Replaced",
+    "reply": "Approve the replacement of {file} at revision {n}.",
+    "checked": "Parity holds on revision {n}, and every fixture reaches its outcome through {kernel}.",
     "manifest": "The manifest"
   },
   "mechanics": {
@@ -191,6 +193,7 @@
     "ask": "Ask the agent to convert a file",
     "send": "Ask",
     "plan": "The plan",
+    "read": "Read {file} by rule: {found} found, {plain} read plainly, {model} left to the model",
     "steps": {
       "read": "Read by rule: {found} found, {model} left to the model",
       "sej": "Write the SEJ: {rule} forms by rule, {read} read plainly, {byModel} by the model",

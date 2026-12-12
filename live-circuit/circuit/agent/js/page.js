@@ -32,6 +32,7 @@ import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
 import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import * as frontend from './frontend.js';
+import { conversionHtml } from './repairs.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
@@ -668,7 +669,7 @@ function drawFrontend() {
   if (fk) resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split });
   if (dockBody && fk) {
     if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
-    morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${frontend.dockHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
+    morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
   // The trail: the coding agent's place, then Frontend kernel, then the screen or the file open.
   const S1 = fk?.S, view = W.frontend.shell.views.find((/** @type {any} */ v) => v.id === S1?.screen);

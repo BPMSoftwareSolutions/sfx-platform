@@ -16,6 +16,8 @@
  *                         visit, estate → { S, mend }: an approval answers what the conversation's turn must write (mendOf)
  *   mendOf(S, T, W, edits)   the programs an approval changed, none of them declared yet, and the edits it made to them: the conversation is
  *                         sent them as the person's message (js/app.js step), so the turn mends each at its next revision
+ *   conversionHtml(D, S)  the Frontend kernel view's dock: the coding agent's conversation about the file open, from its lines
+ *                         (frontend.js linesOf), the plan's four steps, each edit marked by who wrote its forms, the needs and the replacement
  *   agentHtml(S, W)       the dock: the open capability's findings, each repair with its proof, and under it the shared strip of each repair
  *                         the agent opened and the person has not approved; across the estate, its pattern cards and held queue
  *
@@ -30,6 +32,8 @@ import { stripOfSources } from '../../sej/js/sej-strip.js';
 import { icon } from './parts.js';
 import { paintOf } from './syntax.js';
 import { esc } from '../../sej/js/draw.js';
+import { fill } from '../../sej/js/model.js';
+import * as frontend from './frontend.js';
 import { stripHtml } from './program.js';
 
 const NONE = /** @type {any[]} */ ([]);
@@ -224,3 +228,47 @@ export const stripsOf = (S, W) => {
   const w = worldOf(S, W);
   return (v.panel?.items ?? []).filter((/** @type {any} */ x) => x.state === 'proved' && x.repair.edits.length).map((/** @type {any} */ it) => stripOfSources(w[it.key], proveRepair(w, it.key, it.repair.edits, { specs: specsOf(w) }).world[it.key], { D: W.cm.x.D }));
 };
+
+// ------------------------------------------------------------------ the Frontend kernel view's dock
+
+/**
+ * The Frontend kernel view's dock (the shell's panel agent): the coding agent's conversation about the file open, drawn from its lines
+ * (frontend.js linesOf) with the view's own parts. Before it is asked: what the agent does, and the ask, not available yet where the
+ * conversion's rounds are not served. Then the ask; the plan's four steps, counted from the lines (the reading's counts, who wrote each
+ * form); each turn the agent said with the SEJ edits written in it, each marked by who wrote its forms; the needs as they are reached; and
+ * the replacement, Approve while its decision is open and Replaced once it is done.
+ * @param {any} D @param {any} S @param {{ unavailable?: string }} [o]
+ */
+export function conversionHtml(D, S, o = {}) {
+  const { btn: press, note, icon: ic, esc: e } = frontend.parts, W = D.surface.dock, d = frontend.dockOf(D, S);
+  const head = `<header class="tb-row">${ic('sparkle')}<div><b>${e(W.title)}</b><small>${e(W.ask)}</small></div></header>`;
+  if (!d.asked) {
+    const off = !d.open;
+    return `<aside class="ag-dock fk-dock" aria-label="${e(W.title)}">${head}${note(W.about)}<textarea class="fk-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${e(W.ask)}"${off ? ' disabled' : ''}>${e(d.ask)}</textarea><span class="opts">${press('ask:go', `${ic('arrow-up')}<span>${e(W.send)}</span>`, 'act primary', off ? o.unavailable ?? '' : '', off)}</span>${off && o.unavailable ? note(o.unavailable) : ''}</aside>`;
+  }
+  const of = (/** @type {string} */ k) => d.lines.filter((/** @type {any} */ l) => l.kind === k);
+  const reading = of('reading')[0], forms = of('forms'), decision = of('decision')[0], done = of('done')[0];
+  const t = { rule: 0, read: 0, model: 0 };
+  for (const l of forms) for (const f of l.edit.forms) t[/** @type {'rule' | 'read' | 'model'} */ (f.by)]++;
+  const step = (/** @type {string} */ id, /** @type {boolean} */ ok, /** @type {string} */ g) => `<li class="rp-item tb-row${ok ? ' is-done' : ''}">${ic(ok ? 'check-circle' : g)}<span>${e(fill(W.steps[id], { found: reading?.counts.found ?? 0, model: reading?.counts.model ?? 0, rule: t.rule, read: t.read, byModel: t.model }))}</span></li>`;
+  const plan = `<ol class="rp-list">${step('read', !!reading, 'eye')}${step('sej', d.wrote, 'braces')}${step('parity', d.held, 'comparison')}${step('replace', !!done, 'verified')}</ol>`;
+  const turns = of('say').map((/** @type {any} */ l) => {
+    const mine = forms.filter((/** @type {any} */ x) => x.at === l.at);
+    return `<li class="rp-item fk-turn">${ic(mine.length ? 'braces' : 'sparkle')}<div><span>${e(l.words)}</span>${mine.map((/** @type {any} */ x) => `<small class="fk-edit">${ic('pencil')} ${e(x.words)}</small>${marksHtml(D, x.edit)}`).join('')}</div></li>`;
+  }).join('');
+  const needs = d.needs.map((/** @type {any} */ n) => `<span class="chips fk-g"><span class="chip tone-violet" tabindex="0" data-t="need:${e(n.id)}">${ic('proposal')}<span class="chip-w">${e(W.need)}: ${e(n.title)}</span><span class="pop" role="tooltip"><b>${e(n.title)}</b><span>${e(n.what)}</span></span></span></span>`).join('');
+  const replace = decision ? `<div class="rp-item fk-replace">${ic('verified')}<div><b>${e(decision.words)}</b><small>${e(decision.consequence)}</small></div>${done ? `<span class="rp-done">${ic('check')}${e(done.words)}</span>` : `<span class="opts">${press('approve:replace', `${ic('check')}<span>${e(decision.approve.word)}</span>`, 'act primary')}</span>`}</div>` : '';
+  return `<aside class="ag-dock fk-dock" aria-label="${e(W.title)}">${head}<div class="rp-item tb-row">${ic('chat')}<div><b>${e(d.ask)}</b></div></div><h4>${ic('checklist')}<span>${e(W.plan)}</span></h4>${plan}<ol class="rp-list fk-turns">${turns}</ol>${needs ? `<div class="fk-needs">${needs}</div>` : ''}${replace}</aside>`;
+}
+
+/** Who wrote an edit's forms, as guides: each rule that wrote some, the plain reads, and the model's names and forms. @param {any} D @param {any} a */
+function marksHtml(D, a) {
+  const { guide } = frontend.parts, W = D.surface.mechanics, rules = new Map();
+  for (const f of a.forms.filter((/** @type {any} */ x) => x.by === 'rule')) { const k = `${f.of}/${f.rule}`; rules.set(k, [...(rules.get(k) ?? []), f]); }
+  const chips = [...rules.values()].map((fs) => { const g = D.mechanics ? frontend.mechOf(D, fs[0].of) : null; return guide(g?.glyph ?? 'info', `${g?.word ?? fs[0].of} · ${fs[0].rule}`, fill(W.byRule, { line: fs[0].line, forms: fs.map((/** @type {any} */ f) => f.form).join(', ') }), 'icon-only'); });
+  const read = a.forms.filter((/** @type {any} */ x) => x.by === 'read'), model = a.forms.filter((/** @type {any} */ x) => x.by === 'model');
+  if (read.length) chips.push(guide('eye', W.read, read.map((/** @type {any} */ f) => f.form).join(', '), 'icon-only'));
+  const modelSays = [...a.names, ...model.map((/** @type {any} */ f) => f.form), ...(a.spec ? [W.spec] : [])];
+  if (modelSays.length) chips.push(guide('sparkle', W.model, modelSays.join(', '), `icon-only${model.length ? ' tone-violet' : ''}`));
+  return `<span class="fk-marks fk-by">${chips.join('')}</span>`;
+}

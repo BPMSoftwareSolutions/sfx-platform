@@ -25,7 +25,8 @@
  *   targets(D, S)            every target the screen and the dock draw now, as the scenes name them
  *   viaOf(D, S, t)           the place a target is on, pressed first when the target isn't shown yet
  *   viewHtml(D, S)           the view: its bar and its stage
- *   dockHtml(D, S)           the dock's body, for the shell's panel agent
+ *   linesOf(D, S)            the conversation's lines about the file open (contracts/conversation.schema.json line)
+ *   dockOf(D, S)             what the dock is handed; the dock adapter (js/repairs.js conversionHtml) draws it into the shell's panel agent
  *   addressOf(S)             the address the state stands at
  */
 import { applySejEdits, circuitDocOfSej, fixtureRunOf } from '../../sej/js/from-sej.js';
@@ -377,12 +378,6 @@ const mechTiles = (D, m) => [...D.mechanics.mechanics.map((/** @type {any} */ g)
 const markGuides = (D, counts) => [...D.mechanics.mechanics.map((/** @type {any} */ g) => g.id), ...D.mechanics.effects.map((/** @type {any} */ e) => e.id)].filter((id) => counts[id]).map((id) => { const g = mechOf(D, id); return guide(g.glyph, g.word, `${fill(D.surface.mechanics.foundN, { n: counts[id] })} · ${g.says}`, 'icon-only'); }).join('');
 /** What the rules found in a file, by mechanic and effect. @param {any[]} found */
 function countsOf(found) { return found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}); }
-/** Who wrote a module's forms, over every edit made by now. @param {any} D @param {any} S */
-function tallyOf(D, S) {
-  const m = moduleOf(D, S), t = { rule: 0, read: 0, model: 0 };
-  for (const b of historyOf(D, S).slice(0, S.at)) for (const e of m.authored[b.id] ?? []) for (const f of e.forms) t[/** @type {'rule' | 'read' | 'model'} */ (f.by)]++;
-  return t;
-}
 /** The lens over the file: the parser's count, a tile for each mechanic and effect, and the one picked with its rules and every place it was found. @param {any} D @param {any} S @param {any} m */
 function mechanicsHtml(D, S, m) {
   const W = D.surface.mechanics, M = D.mechanics, R = m.reading;
@@ -414,17 +409,6 @@ function mechanicsHtml(D, S, m) {
 function paintLines(D, lang, text, from, lit) {
   const html = paint(D, lang, text), open = html.slice(0, html.indexOf('>') + 1), body = html.slice(open.length, html.lastIndexOf('</code>'));
   return `${open}${body.split('\n').map((l, i) => { const t = lit.get(from + i); return `<span class="fk-l${t ? ' is-lit' : ''}"${t ? ` title="${esc(t)}"` : ''}>${l || ' '}</span>`; }).join('')}</code>`;
-}
-/** Who wrote an edit's forms, as guides: each rule that wrote some, the plain reads, and the model's names and forms. @param {any} D @param {any} a */
-function byHtml(D, a) {
-  const W = D.surface.mechanics, rules = new Map();
-  for (const f of a.forms.filter((/** @type {any} */ x) => x.by === 'rule')) { const k = `${f.of}/${f.rule}`; rules.set(k, [...(rules.get(k) ?? []), f]); }
-  const chips = [...rules.values()].map((fs) => { const g = D.mechanics ? mechOf(D, fs[0].of) : null; return guide(g?.glyph ?? 'info', `${g?.word ?? fs[0].of} · ${fs[0].rule}`, fill(W.byRule, { line: fs[0].line, forms: fs.map((/** @type {any} */ f) => f.form).join(', ') }), 'icon-only'); });
-  const read = a.forms.filter((/** @type {any} */ x) => x.by === 'read'), model = a.forms.filter((/** @type {any} */ x) => x.by === 'model');
-  if (read.length) chips.push(guide('eye', W.read, read.map((/** @type {any} */ f) => f.form).join(', '), 'icon-only'));
-  const modelSays = [...a.names, ...model.map((/** @type {any} */ f) => f.form), ...(a.spec ? [W.spec] : [])];
-  if (modelSays.length) chips.push(guide('sparkle', W.model, modelSays.join(', '), `icon-only${model.length ? ' tone-violet' : ''}`));
-  return `<span class="fk-marks fk-by">${chips.join('')}</span>`;
 }
 
 // ------------------------------------------------------------------ the view bar
@@ -593,29 +577,51 @@ export function detectHtml(D) {
 
 // ------------------------------------------------------------------ the dock: the coding agent's conversation about the file
 
+/** The view's own parts, for the dock adapter (js/repairs.js conversionHtml) to draw the conversation with the view's look. */
+export const parts = { btn, guide, note, icon, esc };
+
 /**
- * The dock's body (the shell's panel agent): the coding agent's conversation about the file open. Before it is asked, what the agent does
- * and the ask; then the ask, the plan's four steps with their counts, each turn of the agent with its edits and their marks, the needs as
- * they are reached and the replacement. On the live page the conversion's rounds are not served yet (the plan's step 5): the ask is drawn
- * as not available yet. @param {any} D @param {any} S @param {{ unavailable?: string }} [o]
+ * The lines of the coding agent's conversation about the file open, as the conversation keeps them (contracts/conversation.schema.json,
+ * line): the file read by rule with its counts (reading), each turn of the agent (say) with each SEJ edit it wrote, every form marked by who
+ * wrote it (forms), the replacement proposed once parity holds on the SEJ as it stands (decision), and what it changed once approved (done).
+ * A scene's beats in a replay, where nothing runs, so no line names a run or an object a run holds (a code or SEJ part names the run whose
+ * output is its program, the replacement the run whose output is its proposal); on the live page, none until the conversation is read.
+ * @param {any} D @param {any} S @returns {any[]}
  */
-export function dockHtml(D, S, o = {}) {
-  const W = D.surface.dock, m = moduleOf(D, S);
-  const head = `<header class="tb-row">${icon('sparkle')}<div><b>${esc(W.title)}</b><small>${esc(W.ask)}</small></div></header>`;
-  if (!S.asked) {
-    const off = !S.scene;
-    return `<aside class="ag-dock fk-dock" aria-label="${esc(W.title)}">${head}${note(W.about)}<textarea class="fk-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}"${off ? ' disabled' : ''}>${esc(S.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon('arrow-up')}<span>${esc(W.send)}</span>`, 'act primary', off ? o.unavailable ?? '' : '', off)}</span>${off && o.unavailable ? note(o.unavailable) : ''}</aside>`;
+export function linesOf(D, S) {
+  const m = moduleOf(D, S);
+  if (!S.scene || !S.asked || !m) return [];
+  const W = D.surface, R = W.replace, id = (/** @type {string} */ x) => `${S.scene}-${x}`, lines = [];
+  if (m.reading) {
+    const counts = { found: m.reading.found.length, plain: m.reading.plain, model: m.reading.model.length };
+    lines.push({ lineId: id('reading'), at: 0, kind: 'reading', words: fill(W.dock.read, { file: m.file, ...counts }), object: null, run: null, counts });
   }
-  const beats = historyOf(D, S).slice(0, S.at);
-  const rev = revisionNow(D, S), held = holdsNow(D, S);
-  const t = tallyOf(D, S);
-  const step = (/** @type {string} */ id, /** @type {boolean} */ done, /** @type {string} */ g) => `<li class="rp-item tb-row${done ? ' is-done' : ''}">${icon(done ? 'check-circle' : g)}<span>${esc(fill(W.steps[id], { found: m.reading?.found.length ?? 0, model: m.reading?.model.length ?? 0, rule: t.rule, read: t.read, byModel: t.model }))}</span></li>`;
-  const plan = `<ol class="rp-list">${step('read', !!m.reading, 'eye')}${step('sej', !!rev, 'braces')}${step('parity', held, 'comparison')}${step('replace', S.approved, 'verified')}</ol>`;
-  const turns = beats.filter((/** @type {any} */ b) => b.by === 'agent').map((/** @type {any} */ b) => `<li class="rp-item fk-turn">${icon(b.sej?.length ? 'braces' : 'sparkle')}<div><span>${esc(b.say)}</span>${(b.sej ?? []).map((/** @type {any} */ e, /** @type {number} */ i) => `<small class="fk-edit">${icon('pencil')} ${esc(e.source)}${e.note ? ` · ${esc(e.note)}` : ''}</small>${m.authored[b.id]?.[i] ? byHtml(D, m.authored[b.id][i]) : ''}`).join('')}</div></li>`).join('');
-  const needs = needsShown(D, S).map((/** @type {any} */ n) => `<span class="chips fk-g"><span class="chip tone-violet" tabindex="0" data-t="need:${esc(n.id)}">${icon('proposal')}<span class="chip-w">${esc(W.need)}: ${esc(n.title)}</span><span class="pop" role="tooltip"><b>${esc(n.title)}</b><span>${esc(n.what)}</span></span></span></span>`).join('');
-  const R = D.surface.replace;
-  const replace = held ? `<div class="rp-item fk-replace">${icon('verified')}<div><b>${esc(R.head)}</b><small>${esc(fill(R.says, { sources: m.sources.length }))}</small></div>${S.approved ? `<span class="rp-done">${icon('check')}${esc(R.replaced)}</span>` : `<span class="opts">${btn('approve:replace', `${icon('check')}<span>${esc(R.approve)}</span>`, 'act primary')}</span>`}</div>` : '';
-  return `<aside class="ag-dock fk-dock" aria-label="${esc(W.title)}">${head}<div class="rp-item tb-row">${icon('chat')}<div><b>${esc(S.form.ask ?? '')}</b></div></div><h4>${icon('checklist')}<span>${esc(W.plan)}</span></h4>${plan}<ol class="rp-list fk-turns">${turns}</ol>${needs ? `<div class="fk-needs">${needs}</div>` : ''}${replace}</aside>`;
+  historyOf(D, S).slice(0, S.at).forEach((/** @type {any} */ b, /** @type {number} */ k) => {
+    if (b.by !== 'agent') return;
+    lines.push({ lineId: id(b.id), at: k, kind: 'say', words: b.say, object: null, run: null });
+    (b.sej ?? []).forEach((/** @type {any} */ e, /** @type {number} */ i) => {
+      const a = m.authored[b.id]?.[i];
+      if (a) lines.push({ lineId: id(`${b.id}-${i + 1}`), at: k, kind: 'forms', words: e.note ? `${e.source} · ${e.note}` : e.source, object: null, run: null, edit: { source: a.source, forms: a.forms, names: a.names, spec: a.spec } });
+    });
+  });
+  const r = revisionNow(D, S);
+  if (r && holdsNow(D, S)) {
+    const sources = m.sources.length;
+    lines.push({ lineId: id('replace'), at: S.at, kind: 'decision', words: R.head, object: null, run: null, consequence: fill(R.says, { sources }),
+      approve: { word: R.approve, revision: fill(W.parity.revision, { n: r.n }), reply: fill(R.reply, { file: m.file, n: r.n }) } });
+    if (S.approved) lines.push({ lineId: id('replaced'), at: S.at, kind: 'done', words: R.replaced, object: null, run: null,
+      finish: { changed: [fill(R.says, { sources })], checked: [fill(R.checked, { n: r.n, kernel: D.kernel.kernel.word })], open: [] } });
+  }
+  return lines;
+}
+
+/**
+ * What the dock is handed: whether the person has asked and what, whether asking is open here (a replay's scene; on the live page the
+ * conversion's rounds are not served yet, the plan's step 5), the conversation's lines, the SEJ written and parity held as they stand, and
+ * the needs reached by now. @param {any} D @param {any} S
+ */
+export function dockOf(D, S) {
+  return { asked: !!S.asked, ask: S.form.ask ?? '', open: !!S.scene, lines: linesOf(D, S), wrote: !!revisionNow(D, S), held: holdsNow(D, S), needs: needsShown(D, S) };
 }
 
 /** The view: its bar, and the screen open on its stage. @param {any} D @param {any} S */

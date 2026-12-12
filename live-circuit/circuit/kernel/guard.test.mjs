@@ -1,5 +1,5 @@
 // Test 8 of the frontend kernel plan (docs/frontend-kernel/README.md): the frontend kernel's modules (kernel/js/) and the view that draws
-// it (agent/js/frontend.js) hold no string literal that is a word of two or more words the data says, a file path the owner's listing or a
+// it (agent/js/frontend.js, and the dock adapter that draws its conversation, agent/js/repairs.js) hold no string literal that is a word of two or more words the data says, a file path the owner's listing or a
 // module names, a source's id or a capability's id; and every glyph the data names, and every glyph a module names, is in the console's
 // sprite. What is forbidden is read from the data and the kept evidence: kernel/registry.json's documents, the view's words and look
 // (agent/frontend/data/), the rules the kept evidence holds (docs/frontend-kernel/design/scenes.json.gz) and the coding agent's commands
@@ -15,7 +15,7 @@ const json = async (/** @type {string} */ p) => JSON.parse(await readFile(at(p),
 
 /** The modules guarded, each as text without its comments and the module each import names (code, not data). @returns {Promise<[string, string][]>} */
 async function modules() {
-  const files = [...(await readdir(at('js/'))).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`), '../agent/js/frontend.js'];
+  const files = [...(await readdir(at('js/'))).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`), '../agent/js/frontend.js', '../agent/js/repairs.js'];
   return Promise.all(files.map(async (f) => /** @type {[string, string]} */ ([f, (await readFile(at(f), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1').replace(/\b(?:from|import)\s*\(?\s*'[^'\n]*'\s*\)?/g, '')])));
 }
 /** A module's string literals: quoted strings and the fixed text of template literals. @param {string} text */

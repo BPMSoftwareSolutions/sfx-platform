@@ -382,9 +382,11 @@
       "decision",
       "done",
       "show",
-      "ack"
+      "ack",
+      "reading",
+      "forms"
      ],
-     "description": "say: what the agent says; did: a compact line of what was done; group: repeated reads or checks counted; difficulty: the discrepancy and the next action; pending: a request a provider has yet to answer, with its last observation; decision: a choice that changes the behaviour, its consequence and the exact revision an approval is for; done: the finish, what changed, what was checked and what is still open; show: an object the person asked to see; ack: a correction taken in at a checkpoint."
+     "description": "say: what the agent says; did: a compact line of what was done; group: repeated reads or checks counted; difficulty: the discrepancy and the next action; pending: a request a provider has yet to answer, with its last observation; decision: a choice that changes the behaviour, its consequence and the exact revision an approval is for; done: the finish, what changed, what was checked and what is still open; show: an object the person asked to see; ack: a correction taken in at a checkpoint. reading: a file read by rule (read-code-into-circuit), its counts and the reading's run; forms: one SEJ edit the turn wrote, each of its forms with who wrote it, and its names."
     },
     "words": {
      "$ref": "#/$defs/words"
@@ -489,6 +491,145 @@
        }
       }
      }
+    },
+    "counts": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "found",
+      "plain",
+      "model"
+     ],
+     "description": "A reading line's counts: the mechanics and effects found by rule, the nodes read plainly, and what is left to the model. Its run is the reading's, whose output is the file's reading; its object is the file, by its path and digest.",
+     "properties": {
+      "found": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "plain": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "model": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "edit": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "source",
+      "forms",
+      "names",
+      "spec"
+     ],
+     "description": "A forms line's edit: the SEJ source it wrote, each of its forms with who wrote it (a rule, by the mechanic or effect it found and the line it found it on; a plain read, by the node kind read; or the model), the names the model gave, and whether it wrote the source's spec.",
+     "properties": {
+      "source": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9-]*$",
+       "maxLength": 120
+      },
+      "forms": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "form",
+         "by"
+        ],
+        "properties": {
+         "form": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "by": {
+          "enum": [
+           "rule",
+           "read",
+           "model"
+          ]
+         },
+         "of": {
+          "type": "string",
+          "pattern": "^[a-z][a-z-]*$",
+          "maxLength": 60,
+          "description": "The mechanic or effect the rule found."
+         },
+         "rule": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 80,
+          "description": "The rule, by its ID in the mapping authority."
+         },
+         "family": {
+          "enum": [
+           "mechanic",
+           "effect"
+          ]
+         },
+         "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The line the rule found it on."
+         },
+         "node": {
+          "type": "string",
+          "pattern": "^[A-Za-z]+$",
+          "maxLength": 60,
+          "description": "The node kind read plainly."
+         }
+        },
+        "allOf": [
+         {
+          "if": {
+           "properties": {
+            "by": {
+             "const": "rule"
+            }
+           }
+          },
+          "then": {
+           "required": [
+            "of",
+            "rule",
+            "line"
+           ]
+          }
+         },
+         {
+          "if": {
+           "properties": {
+            "by": {
+             "const": "read"
+            }
+           }
+          },
+          "then": {
+           "required": [
+            "node"
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "names": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+       }
+      },
+      "spec": {
+       "type": "boolean"
+      }
+     }
     }
    },
    "allOf": [
@@ -532,6 +673,34 @@
      "then": {
       "required": [
        "finish"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "reading"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "counts"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "forms"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "edit"
       ]
      }
     }

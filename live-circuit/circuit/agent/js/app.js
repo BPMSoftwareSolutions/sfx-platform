@@ -799,6 +799,10 @@ function entryHtml(S, W, t, v, answered, wanted) {
       return `<div class="ca-done" ${tag}>${v.words ? (FENCE.test(v.words) ? proseOf(W.languages.languages, v.words) : `<p class="ca-say">${esc(v.words)}</p>`) : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
     case 'show':
       return `<div class="ca-show" ${tag}>${v.words ? `<p class="ca-say">${esc(v.words)}</p>` : ''}${inner()}</div>`;
+    // A file read by rule, and one SEJ edit with who wrote its forms: compact lines of what was done, opened as a did line is.
+    case 'reading':
+    case 'forms':
+      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span>${rev}`, v.open ? inner() : '', v.open, 'ca-did')}</div>`;
     case 'ack':
       return `<div class="ca-ack" ${tag}><p class="ca-say">${esc(v.words)}</p></div>`;
     case 'steer':

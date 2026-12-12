@@ -21,7 +21,7 @@ another owner's.
 | --- | --- | --- |
 | 1 | The governing documents: the product contract's row *Frontend kernel*, `AGENTS.md`, the skill and its index row, the request and this record | Done, 2026-12-12 |
 | 2 | The kernel and the two files' sources: `kernel.js`, the hosts embody, clock and timer, the operators, `node-page` in `kernels.json`, the thirteen sources from the kept scenes, parity and fixtures on sfx-platform's own files. Tests 1, 2 and 5 | Done, 2026-12-12: tests 1, 2 and 5 pass (29 of 29); parity holds on the last revision of both files in headless Chrome |
-| 3 | Frontend kernel, the view, from the kept evidence: Files, a file and Kernel, the words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3, 4 and 8 | In progress, 2026-12-12: the view draws Files, a file and Kernel from the kept evidence, with Try it live; tests 3 (on the kept reading), 4 and 8 pass; the gate holds every beat, contract and the stylesheet. The captures with their panels and kernels, and the dock's conversation lines, remain |
+| 3 | Frontend kernel, the view, from the kept evidence: Files, a file and Kernel, the words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3, 4 and 8 | In progress, 2026-12-12: the view draws Files, a file and Kernel from the kept evidence, with Try it live; tests 3 (on the kept reading), 4 and 8 pass; the gate holds every beat, contract and the stylesheet. The dock draws the conversation's lines through the adapter (`agent/js/repairs.js`), with the `reading` and `forms` kinds in `agent/contracts/conversation.schema.json`; every beat's lines hold that contract. The captures with their panels and kernels remain |
 | 4 | `read-by-rule`, made from the Consumers view and activated with its fixtures passing; then the live verification of the reading | |
 | 5 | The loop, live, with `ask-model` rounds held to `frontend-turn`; then the live verification of the conversion | |
 | 6 | The replacement: `standIn`, the manifest, `boot.js`, both files removed, `circuit-runtime.js` through the stand-ins. Tests 6 and 9; then the live verification of the console | |
@@ -115,6 +115,10 @@ These are changes the plan leaves open. Each follows the design where it can:
   (`dock.unavailable`), and a count of sources (`parity.sources`) where the design typed one. Its look names the
   language a parity difference is painted in for each kind of original (`parting`), and how long Try it waits for its
   page (`live.frameLoad`, the design's `player.frameLoad`).
+- The view's words keep three more for the dock's lines: the reading line (`dock.read`), and the replacement's
+  reply and what was checked (`replace.reply`, `replace.checked`). In a replay nothing runs, so no line names a run, or
+  an object a run would hold (a code or SEJ part, or the proposal). The conversation page draws a `reading` or `forms`
+  line as it draws a `did` line.
 - The view's scene contract carries the design's `action` and the platform's `sej-edit` inline, because the
   platform's contract check follows only a contract's own references.
 - The view stands inside the surfaces that scope its looks (`.wb-surface`, `.fk-app`), with `#fk.app` within, as the

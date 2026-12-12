@@ -20,6 +20,7 @@ import { gunzipSync } from 'node:zlib';
 import { W, contracts } from '../js/data.js';
 import { engineOf } from '../js/program.js';
 import * as F from '../js/frontend.js';
+import { conversionHtml } from '../js/repairs.js';
 import { W as MW } from '../../workbench/js/data.js';
 import { layoutCircuit } from '../../workbench/js/layout.js';
 import { drawCircuit, glyph, cut } from '../../workbench/js/draw.js';
@@ -74,6 +75,8 @@ const said = (o, path) => new Proxy(o, {
 });
 D.surface = said(D.surface, 'surface');
 const unavailable = D.surface.dock.unavailable;
+/** The coding agent's conversation contract, whose lines the dock draws. */
+const CONVERSATION = contracts.get('contracts/conversation.schema.json');
 
 // The plan's coverage map, and its scenes.
 const MAP = await json('../../../../docs/coverage/frontend-kernel.json');
@@ -83,7 +86,7 @@ const rec = recorder({ id: 'frontend-kernel-scenes', tool: 'live-circuit/circuit
 /** The shell's Agent: the dock's panel, which the shell's bar draws. */
 const AGENT = navigation.dock.panel;
 /** The screen a state draws: the view, and the shell's dock beside it while it is open. @param {any} S */
-const screenOf = (S) => F.viewHtml(D, S) + (S.dock ? F.dockHtml(D, S, { unavailable }) : '');
+const screenOf = (S) => F.viewHtml(D, S) + (S.dock ? conversionHtml(D, S, { unavailable }) : '');
 /** A part drawn: its data-t, and whether it is disabled. @param {string} html @param {string} t */
 const partIn = (html, t) => {
   const m = new RegExp(`<[a-z]+\\b[^>]*\\bdata-t="${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"[^>]*>`).exec(html);
@@ -188,6 +191,28 @@ for (const id of Object.keys(kept.scenes)) {
       const S = p.after[b.id], drawn = drawnOf(screenOf(S)), want = new Set([...F.targets(D, S)].filter((t) => t !== AGENT));
       const extra = [...drawn].filter((t) => !want.has(t)), lack = [...want].filter((t) => !drawn.has(t));
       if (extra.length || lack.length) out.push(`${b.id}: draws ${extra.join(', ') || 'nothing more'}; lacks ${lack.join(', ') || 'nothing'}`);
+    }
+    assert.deepEqual(out, []);
+  });
+
+  test(`${id}: after every beat the dock's lines are the conversation's, each edit written by then marked by who wrote its forms`, () => {
+    const p = whole(id), m = moduleOfScene(id), out = [];
+    const line = { $defs: CONVERSATION.$defs, type: 'array', items: { $ref: '#/$defs/line' } };
+    for (const b of p.beats) {
+      const S = p.after[b.id], lines = F.linesOf(D, S);
+      for (const x of problems(line, lines)) out.push(`${b.id}: ${x}`);
+      if (new Set(lines.map((/** @type {any} */ l) => l.lineId)).size !== lines.length) out.push(`${b.id}: two lines share an identity`);
+      if (!S.asked) continue;
+      // The reading's counts are the kept reading's; each edit written by now is one line, its forms the kept trace's, in order.
+      const reading = lines.filter((/** @type {any} */ l) => l.counts), r = m.reading;
+      if (reading.length !== 1 || JSON.stringify(reading[0].counts) !== JSON.stringify({ found: r.found.length, plain: r.plain, model: r.model.length })) out.push(`${b.id}: the reading line is not the kept reading`);
+      const written = F.beatsOf(kept.scenes[id]).slice(0, S.at).flatMap((/** @type {any} */ x) => (x.sej ?? []).map((/** @type {any} */ _, /** @type {number} */ i) => m.authored[x.id]?.[i] ?? { lacking: `${x.id} #${i + 1}` }));
+      const drawn = lines.filter((/** @type {any} */ l) => l.edit).map((/** @type {any} */ l) => l.edit);
+      if (JSON.stringify(drawn) !== JSON.stringify(written.map((/** @type {any} */ a) => (a.lacking ? a : { source: a.source, forms: a.forms, names: a.names, spec: a.spec })))) out.push(`${b.id}: the edits' lines are not the edits written by now, each with its kept forms`);
+      // What the dock draws of them: each edit's marks, and the ask.
+      const h = conversionHtml(D, S, { unavailable });
+      if (!h.includes(`<b>${F.esc(S.form.ask)}</b>`)) out.push(`${b.id}: the dock does not draw the ask`);
+      if ((h.match(/class="fk-marks fk-by"/g) ?? []).length !== drawn.length) out.push(`${b.id}: the dock does not mark each edit`);
     }
     assert.deepEqual(out, []);
   });
