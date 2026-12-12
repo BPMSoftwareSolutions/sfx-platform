@@ -95,8 +95,11 @@ through the declarations that provide it and their results. Never require a sepa
 - SEJ creates the circuit, and the canonical feature spec is where authoring begins. Every circuit,
   strip, reveal, fixture run, finding and repair is drawn by `live-circuit/circuit/sej/`, and nothing
   else draws them: a page imports the engine and keeps no copy of its own. Every fixture run resolves
-  through a kernel. No panel is frozen. A classified value never reaches a model unredacted, and
-  nothing a model or agent sees holds a secret's value. Read the
+  through a kernel: a real execution with only its data mocked. It proves a capability only by
+  ending in its success. A refusal, a `NOT_FOUND`, a 4xx or an empty answer is never a pass, nor
+  progress toward the goal ([fixtures prove a success](docs/sla/authoring-sla.md#authoring-invariants)).
+  No panel is frozen. A classified value never reaches a model unredacted, and nothing a model or
+  agent sees holds a secret's value. Read the
   [shared SEJ engine record](docs/maintenance/README.md#the-shared-sej-engine-2026-12-11) before working on it.
 - Ship nothing synthetic: no example, fixture or simulation data in either client. Show API
   projections and user input only. Acceptance checks use API reads or retained API evidence.

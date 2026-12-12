@@ -929,6 +929,10 @@ The fixtures given use:
 - a cursor past the end;
 - a request the command refuses by value.
 
+Since 2026-12-11 the last three prove only a refusal or an absence. A fixture proves a command only when it ends in the
+command's success on the kernel, with its data mocked
+([Fixtures that end in a success](#fixtures-that-end-in-a-success-2026-12-11)).
+
 The page takes only a JSON object as an expected answer, and it only appends fixtures; it cannot replace or remove one.
 
 ### What was built
@@ -1601,3 +1605,100 @@ other circuits' details first, two at a time, and the active catalogue after the
 - **Worked repairs**, from `author-capability` with fixtures run through a kernel. Until then the author-route classes have nothing to
   approve.
 - **The design's `scenarios` and `sweep` scenes are not replayed.** Maintenance's design bundle is still at `5a9a315e`.
+
+## Fixtures that end in a success, 2026-12-11
+
+The owner, 2026-12-11: "We also need to ensure that the fixture runs are real executions through the kernel with data
+mocks. This strategy is to be applied in testing the API catalogue and the estate database capabilities. We should never
+get a refusal in testing mocks." The rule is now the authoring SLA's
+[fixtures prove a success](../sla/authoring-sla.md#authoring-invariants).
+
+### Where the catalogue stood
+
+The publisher passes a fixture whose answer deep-equals the one declared, so a refusal declared as the answer passes. It
+proves only that the command refuses. Generation 54 had 60 commands, sorted here by what their fixtures expect:
+
+- 14 expect an answer that is not a refusal;
+- 41 expect only a refusal, a `NOT_FOUND`, a 4xx or an empty list;
+- 5 have no fixture.
+
+A candidate generation that is never activated cannot stand a mock in for a command's calls. Every one of generation 54's
+75 invocations is a `generic-capability-invocation` with `authoritySource: DATABASE`. Each names an estate capability by a
+literal `executionTarget`, and 23 of them call `sql-database-reader`. The call resolves in the estate, not in the
+catalogue. So the mock goes into a declaration of its own: a fixture twin.
+
+### The fixture twin
+
+`read-estate-sql-object-fixture` is the twin of `read-estate-sql-object`, whose only fixture expects
+`ENGINEERING_SQL_OBJECT_NOT_FOUND`.
+
+- **Its `prepare` and `answer` steps are the command's own**, byte for byte.
+- **Its `read` step mocks the data.** Where the command invokes `sql-database-reader`, the twin has a declared read:
+  `sda-embodiment-plan-port.v1` through `sda-declared-read-graph-provider.v1`, declared as `read-api-estate-scopes`
+  declares it. Its statement selects one literal and touches no table: the envelope the reader's invocation hands the
+  answer step, with `result.value` the object as JSON text.
+- **The answer it holds is a real read.** It is `model.declare_fixture_provider` as
+  `/workspace/engineering/sql/estate/objects/` answered it on staging: a procedure with digest `2b1fc8e6…`, 5,605
+  characters of source, 4 objects it uses and 1 that uses it.
+- **Its fixture** asks for that object in the estate and expects the object found, whole.
+- **It has no route.** Only its fixture and a direct invocation run it.
+
+It was made through the page, in the desktop app from this checkout:
+
+1. New command, by its steps;
+2. Add a fixture;
+3. Publish (run `adc3c110`);
+4. Activate (run `f761c6aa`).
+
+Before anything was sent, the SEJ engine evaluated the answer step on the fixture's input and the mock's value
+(`predict.mjs`). The first mock wrapped the object once more than the reader does, and the engine answered
+`ENGINEERING_SQL_UNAVAILABLE`. It was fixed and matched before publishing. The publish request carried the other 60
+commands and their fixtures exactly as served, and the same 39 routes.
+
+### What the kernel did
+
+At activation, the publisher's `run-host-catalog-fixture` invoked the twin as a nested capability (event 5087).
+
+- **Delivery** read the twin's authority in 188 ms and executed its declared graph in 86 ms.
+- **The graph:** prepare, read, answer, 110 cells. The read cell is `sda-embodiment-plan-port.v1`.
+- **Its scenario ended `RETURNED`**, a success.
+- **The receipt** lists its answer as fixture 70 of 70, `passed`, deep-equal to the object expected.
+
+All 70 fixtures passed, and the pointer moved to generation 55, `55@7aadbfa0`, by one write. Of its 61 commands:
+
+- 15 expect an answer that is not a refusal;
+- 41 expect only a refusal, a `NOT_FOUND`, a 4xx or an empty list;
+- 5 have no fixture.
+
+`read-estate-sql-object`'s own fixture still expects `NOT_FOUND`. The page cannot replace or remove a fixture.
+
+### Keeping a twin faithful
+
+A twin is a second declaration, so a revision of its command's steps does not reach it. `twin-drift.mjs` lists every
+member where the served twin differs from its command. On generation 55, 14 members differ, and they are only:
+
+- the mocked step's binding: its platform, its provider and its configuration;
+- the meaning;
+- the graph's digest.
+
+### Still to do
+
+- **A test that holds each twin to its command** on the active read. It fails on any difference outside the mocked step's
+  binding, the meaning and the digest.
+- **Twins for the other 40 commands that expect only a refusal or an empty answer, and fixtures for the 5 with none.**
+  Each twin mocks only its command's data steps, with a declared read of the answer the data gives, and keeps every other
+  step as declared.
+- **Each mock as a declared `FIXTURE` object.** OV3's twin reads one (`object_kind FIXTURE`, `fixture-database-result`),
+  so its answer is the estate's declaration, not a literal in the statement. No catalogue command declares one yet:
+  `store-declaration` stores a declaration but does not declare it.
+
+### Evidence
+
+`docs/maintenance/evidence/2026-12-11/fixture-twins/` holds:
+
+- the plan;
+- the page's steps (`steps.log`);
+- the publish and activation receipts;
+- the activation's events 5085 to 5095: the twin's admission, its delivery and its captured graph;
+- generation 55's active read;
+- `predict.mjs` and `twin-drift.mjs`.
