@@ -78,8 +78,10 @@ through the declarations that provide it and their results. Never require a sepa
   conversation but its own screen, per device. Build against the commands the design names, never
   against today's conversation capabilities. A command not yet published is drawn as not available
   yet. Conversations can be kept in projects; a repository attached becomes a circuit group; a codebase's functions
-  become capabilities and its code is replaced only on the person's word, proposed as a pull request where the code
-  lives. The page never reads code itself. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
+  become capabilities and its code is replaced only on the person's word, written into the repository where the code
+  lives. The page never reads code itself. Every capability it reads begins from the feature spec the agent writes,
+  and every circuit, spec, reveal, fixture run and finding is drawn by `live-circuit/circuit/sej/`. The repair
+  agent's dock is the shell's panel `agent`, never the page's own. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
   [coding agent skill](docs/implementation-skills/coding-agent/README.md) before working on it.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the

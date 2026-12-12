@@ -57,7 +57,16 @@ stable. Do not substitute the legacy conversation capabilities or request a host
     - each way in, each effect and each verdict;
     - each rounding mode;
     - the ratchet and extract rules;
-    - each SEJ operator the design declares.
+    - each SEJ operator the design declares;
+    - `builds`: the object kinds whose landing builds or updates a circuit, so it carries its SEJ edits.
+  - `look.json` `panels` is held by `look.schema.json` through a copy of `sej/contracts/panels.schema.json` in its
+    `$defs` (a contract here refers only inside itself). It declares the conversation's panel.
+  - `surface.json` holds the words of the engine's levels the page names: `program.reveal`, `program.sej`
+    (`preview`, `input`), `repo.group.sej`, `spec` (the outline's and the findings' glyphs), `split` (the handles),
+    `repair.mend` (the message an approval sends) and `fixture` (`synthetic`, `kernel`, `resolves`, `through`). The
+    strip, fixture and reveal words are Maintenance's `surface.panels`, and the dock's are its `agent.repair`.
+  - `inspection.schema.json` admits a fact that is a spec, a source's fixtures or a strip of two sources. Each is
+    drawn by the engine, as a line's level is.
 - **The modules:**
   - `js/data.js` loads every document and holds each to its contract.
   - `js/app.js` is pure:
@@ -87,7 +96,7 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   - `js/syntax.js` draws with them:
     - `sourceOf` draws a file numbered, its read lines marked;
     - `codeOf` and `inlineOf` draw a value;
-    - `wordsOf` draws a reply's fenced blocks in the language whose `fences` name them.
+    - `proseOf` draws a reply's fenced blocks in the language whose `fences` name them.
 
     A block names its language in `data-language` and never in words.
   - The palette (`wb-ls-syn-*`), numbers, indentation guides and hanging wraps are `agent.css`, copied from the app's
@@ -98,8 +107,8 @@ stable. Do not substitute the legacy conversation capabilities or request a host
   occurrence with the program in it (`programOf`). A steer or a queued message with a file stays a message.
   The page never reads code's structure itself: the file's language derives it in the estate, and a model answers
   only what the source leaves open (authoring SLA,
-  [Source into declarations](../../sla/authoring-sla.md#source-into-declarations)). Today's reading is model-written,
-  as open debt `AUT-DEBT-CODE-READING-001`.
+  [Source into declarations](../../sla/authoring-sla.md#source-into-declarations)). Since API catalogue generation 34
+  the reading is derived from the parse for JavaScript, TypeScript and Python; C# and Java remain open.
 - **A code file's program** (Code into a circuit): a line whose object is a program kind (`code`, `construct`,
   `call`, `sej`, `blueprint`, `built`, `parity`, `live`) names the run whose output is the program in
   `object.program`.
@@ -129,9 +138,55 @@ stable. Do not substitute the legacy conversation capabilities or request a host
 - **Reuse** (a codebase's functions made capabilities): a line whose object is a reuse kind (`graph`, `members`,
   `replace`, `tests`, `proposal`) names the reading, and the proposal in `object.proposal`
   (`contracts/proposal.schema.json`). `js/reuse.js` draws the module graph, each member's verdict and effects, each
-  function as it was and as it is, the tests run again and the pull request. Code is replaced only on the person's
-  word, as a pull request where the code lives. A file's text is drawn as written (`textOf`), never as a quoted
-  string.
+  function as it was and as it is, the tests run again and the change written. Code is replaced only on the person's
+  word, written into the repository where the code lives, against the commit it was read at, with no branch or pull
+  request. A file's text is drawn as written (`textOf`), never as a quoted string.
+- **The SEJ, the spec, the fixtures and the findings** are the one SEJ engine's (`live-circuit/circuit/sej/`). The page
+  keeps no copy of any of it, and only says where each level opens and what it is handed. The engine comes in with the
+  first program read (`js/page.js` `loadEngine`); `js/program.js` `engineOf` hands it the engine's data (`J`) and
+  Maintenance's words. Until then a level says it is reading.
+  - **SEJ by revision:** a program's source at each revision is `revisions[].source`. A `sej` line with a base
+    revision draws the engine's strip (`stripOfSources`, `stripHtmlOf`) of the source at the base against the line's
+    (`program.js` `stripHtml`). A repository's group draws each circuit's SEJ, run on its example (`repo.js`).
+  - **The spec:** every program has its canonical feature spec at revision 1, and each revision keeps it in step. The
+    code, the built circuit and a group's opened chip draw the spec level: its outline (`structureOfGherkin`), the
+    feature file in colour (`gherkinOf`, the profile that says `specification`) and its findings (`specHtml`). The page
+    authors and edits no spec.
+  - **The reveal:** every part of a drawn circuit is a button, `{ open: "<line>/part:<part>" }`. It opens the engine's
+    `linkedRevealHtmlOf` of the part's piece of the spec (`specOfPart`) beside the SEJ it holds, each expression run
+    on the program's example (`program.js` `revealOf`). A part the drawing holds nothing for says so, and the result's
+    expression says it is not available yet until Maintenance's `declaration.js` has `returnOf`.
+  - **The fixtures:** every fixture of a source runs through the engine (`fixtureRunOf`) with every provider mocked,
+    in a world of every program the page has read, by source id. It holds only at its declared outcome with nothing
+    caught. Each run is resolved through the kernel `kernelOf` selects: the source's program's profile, else its
+    profiled providers' kernel, else the first kernel `sej/data/kernels.json` keeps. Each run is drawn with
+    `fixtureHtmlOf`, its kernel and each call's resolution, under `fixture.synthetic`. `js/operators.js` is the
+    design's operators, registered with the evaluator on import.
+  - **The findings:** `featureFindingsOf` over the source's own fixture runs, each drawn with its rule's level from
+    `sej/data/sej.json` `feature.rules`. While a program an approval line would declare has a block-level finding,
+    the approval is drawn with it and not offered (`blockingOf`).
+  - **Security:** a secret the code reads stays a credential reference. Nothing on the page holds a secret's value,
+    every fixtures level says its values are synthetic, and a classified field reaching a model is the engine's
+    `classified-to-model` finding.
+- **The repair agent's dock** is the shell's panel `agent` (`mountShell({ dock })`), opened by *Agent* in the shell's
+  bar. The page draws no dock or button of its own. `js/repairs.js` gives the engine's dock (`sej/js/dock.js`) only
+  three things:
+  - the world: every program the page has read, at its last revision, each approved repair applied by
+    `applySejEdits`;
+  - the open capability: the one inspected from the dock, else the one the opened line names, else the one the
+    conversation is about;
+  - the person's commands (`repairStep`): open, start, approve, approveRule, auto, pilot, pause, inspect, visit and
+    estate.
+
+  Under the dock, each repair opened and not approved draws the engine's strip of the capability before against
+  `proveRepair`'s world. A repair approved on a program not yet declared is sent once as the person's own message
+  to its conversation, `surface.json` `repair.mend` with the edits as JSON, so the turn writes it at the next
+  revision. Nothing is drawn for it until the stream or the read holds it. No program the page reads is a declared
+  capability, so the dock admits no `author-capability`.
+- **The panels:** the shell declares the rail, the list and the dock (`shell/data/panels.json`). The page declares
+  the conversation (`look.json` `panels`, sized by `--thread-w`) and runs `sej/js/splitter.js` `resizable` over it
+  after every redraw, with the key `ca-panels` and the words `surface.json` `split`. The page's keys do nothing
+  while a handle has focus.
 - **Projects:** the list read answers the person's projects, and each conversation names the one it is kept in.
   `arrange-agent-conversation` makes a project (its name, and the next of `look.json`'s colours) and moves a
   conversation into one or out. The project the run made opens its page. A project's page draws its name, the source
@@ -150,6 +205,9 @@ stable. Do not substitute the legacy conversation capabilities or request a host
 
 ## How to change it
 
+- **No SEJ code of the page's own.** Import every strip, reveal, spec, fixture run, kernel resolution, finding,
+  repair, dock view and splitter from `sej/`. When the engine lacks something, ask for it there; never write a copy.
+  `agent/spec.test.mjs` fails on any `agent/js` module that defines a function the engine's SEJ modules export.
 - **Name nothing particular in code.** No module in `agent/js` holds any of these as a string literal: a language, an
   extension, a file path, a capability ID, a rule, a construct kind, an effect, a verdict, a way in, or a word of two
   or more words. Read them from the data and from what a line names.
@@ -173,12 +231,14 @@ stable. Do not substitute the legacy conversation capabilities or request a host
 - **A shell change** (the list, the place): record both apps with `tools/live-circuit/parity-record.mjs`. The agent
   page is one of the six pages the parity check observes.
 - **Serving:** the page's files are listed in `web-assets.mjs` from its registry, prepared by
-  `deploy/frontend/prepare.mjs` and checked by `deploy/frontend/build.sh`. The desktop serves the same list.
+  `deploy/frontend/prepare.mjs` and checked by `deploy/frontend/build.sh`. The desktop serves the same list. Add a
+  new module to the agent's entry (`agentModules`) in the same change as its first import:
+  `deploy/frontend/prepare.test.mjs` fails on a module imported but not packaged.
 
 ## Checking it
 
 - `node --test live-circuit/circuit/agent/*.test.mjs live-circuit/circuit/shell.test.mjs live-circuit/circuit/shell-parity.test.mjs`
-- The scenes: `docs/coding-agent/design/scenes.json.gz` holds the design's 13 scenes at `b7a9d7ba`, mapped to the
+- The scenes: `docs/coding-agent/design/scenes.json.gz` holds the design's scenes at `5bc7d284`, mapped to the
   page's contracts:
   - every program, repository reading, code run and proposal, each by the run whose output it is;
   - inspections by run and claims by ID. To rebuild those projections from the pinned design use
@@ -186,11 +246,20 @@ stable. Do not substitute the legacy conversation capabilities or request a host
     Keep the design actions and expected facts unchanged.
   - each scene's opening reads, its beats as the person's actions and the stream's events, the facts the design pins
     after each beat, and its end played with every detail closed;
-  - `code`: the four code scenes (Node, Python, C#, Java), each by its program's run and its conversation.
+  - `code`: the four code scenes (Node, Python, C#, Java), each by its program's run and its conversation;
+  - each scene's SEJ world (`sejWorld`) and each beat's SEJ edits (`sej`), each program's sources at every revision,
+    and each program's feature file (`features`).
 
-  `scenes.test.mjs` replays every scene on the page's own `step` and `apply`, with its details open and closed,
-  and holds the facts the design pins after each beat. A scene whose beats open a relation the page cannot draw yet
-  stays red until it is aligned; never pin today's screen as the expected one.
+  `agent/replay.mjs` (for the tests only, never served) plays a scene through the page's own `step` and `apply`, the
+  shell's *Agent* included. `scenes.test.mjs` replays every scene with its details open and closed, holds the facts
+  the design pins after each beat, and holds each beat's SEJ edits to the engine's `applySejEdits` and the source
+  contract. `spec.test.mjs` holds every spec, reveal, fixture run, kernel resolution, finding and strip a scene opens
+  to the engine's. `repairs.test.mjs` holds every repair, proof, strip and pattern the dock draws to the engine's. A
+  scene whose beats open a relation the page cannot draw yet stays red until it is aligned; never pin today's screen
+  as the expected one.
+
+  How the evidence was moved to `5bc7d284` is in the
+  [coding agent's record](../../coding-agent/README.md#adopted-at-5bc7d284-2026-12-11). Never edit it by hand.
 
   Run `node docs/coding-agent/design/screens.mjs web [chromium executable]` for both themes at 1360 and
   390 pixels, and `node docs/coding-agent/design/screens.mjs desktop [electron executable]` for the checkout's

@@ -281,7 +281,8 @@ destination from the line's prose or substitute the latest declaration.
 ## Where it comes from
 
 It is built from sfx-website's coding agent design, from that repository's working tree on 2026-12-08. The design
-was committed later, and adopted whole at `b7a9d7ba` on 2026-12-10 ([below](#adopted-at-b7a9d7ba-2026-12-10)).
+was committed later, and adopted whole at `b7a9d7ba` on 2026-12-10 ([below](#adopted-at-b7a9d7ba-2026-12-10)), then
+at `5bc7d284` on 2026-12-11 ([below](#adopted-at-5bc7d284-2026-12-11)).
 
 *Code into a circuit* and *Code in colour* (items 5 and 6 below) were adopted on 2026-12-09 at sfx-website
 `d78f9548213fc7f168d048f9ca8413d62b0fe583`, the design's working tree clean.
@@ -531,6 +532,133 @@ recorded again (`docs/app-parity/`).
        an unknown fence stays words.
    - The palette is the app's `wb-ls-syn-*`, copied from `workbench-learning.css` into `agent.css`, in both themes.
 
+## Adopted at 5bc7d284, 2026-12-11
+
+The owner asked for the coding agent plan of 2026-12-11 to be brought into the page. The plan names the design at
+`9ddfbb27`; the page takes it at `5bc7d2841eaa3d2026a621f1d37f04477c186165`, which only finishes removing the pull
+request from it. What remains after [the adoption at b7a9d7ba](#adopted-at-b7a9d7ba-2026-12-10) is the design's change
+`b7a9d7ba..5bc7d284` and the plan's decisions 15 to 24: the page draws every circuit, strip, spec, reveal, fixture run,
+finding and repair with the one SEJ engine (`live-circuit/circuit/sej/`), the repair agent's dock is on the page, and
+no panel is frozen. This section is kept as each step lands.
+
+**Step 1, the governing documents** (2026-12-11):
+
+- the product contract's row *The coding agent*: the change is written into the repository the code came from; every
+  capability begins from its feature spec; the engine draws every level; the dock and the panels; secrets and
+  fixtures; and the acceptance of `spec.test.mjs` and `repairs.test.mjs`;
+- `AGENTS.md`'s coding agent bullet, in the plan's words;
+- the authoring SLA's *Source into declarations* already said what the plan asks, from the adoption at `b7a9d7ba`;
+- the [coding agent skill](../implementation-skills/coding-agent/README.md) and
+  [the request](../request-coding-agent-backends-2026-12-08.md#what-the-coding-agent-needs-since-2026-12-11).
+
+**Step 2, the page's data and contracts.**
+
+- `transform.json` gains `builds`: the object kinds whose landing builds or updates a circuit.
+- `surface.json` gains the words of the engine's levels the page names: `program.reveal`, `program.sej.preview` and
+  `input`, `repo.group.sej`, `spec`, `split`, `repair.mend` and `fixture`. The strip, fixture and reveal words are
+  Maintenance's (`surface.panels`), and the dock's are its `agent.repair`. `reuse.proposal.branch` is gone with the
+  pull request.
+- `look.json` gains `spec.indent`, `agent.chips` and `panels` (the conversation, `.wb-thread`, sized by `--thread-w`).
+  `look.schema.json` holds `panels` through a copy of `sej/contracts/panels.schema.json` in its `$defs`.
+- `inspection.schema.json` admits a fact that is a spec, a source's fixtures, or a strip of two sources.
+- `js/operators.js` is the design's operators, registered with the engine's evaluator on import. `js/repairs.js` is
+  the page's side of the dock. Both are in the agent's entry in `web-assets.mjs`.
+- **The evidence:** `design/scenes.json.gz`, moved from the copy made at `b7a9d7ba` to the design at `5bc7d284`:
+  - each value the earlier mapping took from the design taken again, each revision of a program with its SEJ
+    source, and the digests the design now computes in place of the old;
+  - the proposal: the change written into the repository, with no branch;
+  - the design's 14 scenes (281 beats), each with its SEJ world, each beat's SEJ edits (36 beats carry them), the
+    facts it pins, and its end played closed; the `repair` scene starts from the Node conversation's history;
+  - the design's 20 feature files, one per program;
+  - the inspections rebuilt, a spec, fixtures or strip the design's engine draws kept as the sources it draws from.
+  It holds 20 programs, 2 repository readings, 7 code runs, 1 proposal and 19 inspection outputs, and measures
+  3,930 KB as JSON and 193 KB gzipped. It was made with scripts kept outside the repository, from the b7a9d7ba copy
+  and the design's own data. `design/inspections.mjs` does not reproduce the SEJ facts: they were read from a copy of
+  the design that marks what its engine draws.
+
+**Step 3, the new screens** (2026-12-11, in the working tree):
+
+- **The engine comes in** with the first program read (`page.js` `loadEngine`): the engine's data (`J`) beside
+  Maintenance's drawing and words (`program.js` `engineOf`). Until it has, a level says it is reading.
+- **SEJ by revision:** a `sej` line with a base revision draws the engine's strip of the source at the base against
+  the line's. A repository's group draws each circuit's SEJ run on its example.
+- **The spec:** the code, the built circuit and a group's opened chip draw the spec level: its outline, the feature
+  file in colour, and its findings.
+- **The reveal:** every part of a drawn circuit is a button. It opens the engine's linked reveal of the part's piece
+  of the spec beside the SEJ it holds, each expression run on the program's example.
+- **The fixtures:** a parity's fixtures run through the engine in a world of every program read, each run through
+  the kernel the source's profile selects, drawn with its kernel and each call's resolution, under the words that its
+  values are synthetic.
+- **The findings:** the engine's, over the source's own fixture runs. While a program an approval line would declare
+  has a block-level finding, the approval is drawn with it and not offered.
+- **The dock:** the shell's panel `agent`, opened by *Agent* in the shell's bar. The page draws the engine's dock into
+  it. Each repair the agent opened and the person has not approved draws the engine's strip beneath it. An approval
+  on a program not yet declared is sent once, as the person's own message, to its conversation.
+- **The panels:** the conversation resizes by its edge (`resizable`, key `ca-panels`). The page's keys do nothing
+  while a handle has focus.
+- **Inspections:** a spec, fixtures or strip fact is drawn by the engine, as a line's level is.
+
+**Tests**, run on 2026-12-11. The agent suite has 147 tests: 143 pass and 4 stay red for one cause (below).
+
+- `spec.test.mjs` (12, new) holds every spec, reveal, fixture run, kernel resolution, finding and strip the scenes
+  open to the engine's. Every program at every revision gives 172 fixture runs and 125 calls. At each last revision
+  every run holds. Two runs at revision 1 end elsewhere than their scenario says: `run-executed`'s *A row with no
+  list of capabilities* is caught refused, and `stock-reorder`'s *Decaf beans, 1 kg* ends at `REORDER`. Each is
+  raised as `scenario-ends-elsewhere`, and revision 2 clears it, as the design says.
+- `repairs.test.mjs` (8, new; 2 red) holds every repair, proof, strip, rule and pattern the dock draws to the engine's,
+  every approval to `proveRepair`, and an approval's message to the person's own.
+- `scenes.test.mjs` (43; 2 red) also holds each beat's SEJ edits: every beat that carries edits lands a line whose
+  kind builds, the engine applies them, every source holds the SEJ source contract, and each program ends at its
+  last revision's SEJ.
+- `agent.test.mjs` (29) holds the look's panels to the engine's contract, each drawn on the page and sized by its
+  variable. `inspection.test.mjs` (6) draws every SEJ fact with the engine in.
+- `program.test.mjs` 12, `guard.test.mjs` 18, `syntax.test.mjs` 10, `repository.test.mjs` 5, `reuse.test.mjs` 4.
+- `shell.test.mjs` and `shell-parity.test.mjs` pass (42). The shell did not change. `deploy/frontend/*.test.mjs`
+  passes (20).
+
+**The red tests.** The `repair` scene's `rp-auto:scenario-unproved` beat finds no pattern card: the scene's open and
+closed plays in `scenes.test.mjs`, and in `repairs.test.mjs` the pattern approved across the estate and the dock
+closed at the end. The design's dock reads its own 22 sources, every program and both checks. The page's dock reads
+what the page has read, which in this conversation is the ticket router alone. Once the person approves its two
+repairs, nothing of `scenario-unproved` is left. They stay red until a published read gives the dock the estate's
+sources with their specs (see the needs below).
+
+**Departures from the design at 5bc7d284, and from the plan:**
+
+- **The design's revision.** Taken at `5bc7d284`, not the plan's `9ddfbb27`: it only finishes removing the pull
+  request.
+- **Decision 8's sandbox and decision 13's manifest.** `AGENTS.md` governs: the API host, the kernel and their images
+  are never changed, and a foundation is verified through the declarations that provide it, never a manifest entry.
+  Where code runs is the catalogue capability `run-in-sandbox` (`api-catalogue/data/sej/run-in-sandbox.json`), and no
+  host or image work is asked for.
+- **What builds a circuit.** The plan asks that every beat in which a `builds` line lands carries edits. In the
+  evidence 11 beats land one without edits, because the design's generator writes edits only where a landing changes
+  the source. The test holds the converse, with every edit applied and every source held to its contract.
+- **The dock's world.** The design's world is its own bundle and circuit maintenance's kept provider specs. The
+  page's is every program it has read. So the estate holds what this page read, and `provider-spec-missing` stands
+  on a provider no published read gives a spec for.
+- **A declared capability in the dock.** No program the page reads is a declared capability, and decision 16's
+  source of a declared capability through `read-declaration` is not built. So the dock admits no
+  `author-capability`.
+- **The reveal's result.** The engine's `declaration.js` has `configurationOf` and `selectsOf` but no `returnOf`,
+  so the result's reveal says its expression is not available yet.
+- **Kernels.** `sej/data/kernels.json` keeps no profiles, so every fixture run resolves through the first kernel it
+  keeps, every call through the generic capability invocation. The design profiles its four code programs.
+- **The scene player** (`player`, `expressions` panels) ships nowhere, and is not adopted.
+- **An approval's message** is drawn when the stream or the read holds it, as the dock's word; the composer stays as
+  it was.
+
+**What is left to make it live.** From the API catalogue's Consumers view (decision 13, recorded in
+[the request](../request-coding-agent-backends-2026-12-08.md#what-the-coding-agent-needs-since-2026-12-11)):
+
+- a read that gives the dock the person's sources, or the estate's, each with its feature spec: the dock across the
+  estate, and the two red tests;
+- the kept provider specs, as a published read.
+
+In the engine, `live-circuit/circuit/sej/`, asked of its owner: the kernels' provider profiles in `data/kernels.json`,
+and `returnOf` in `js/declaration.js`. On the page: a declared capability opened read through `read-declaration`
+(served) into the dock's world, so an approval on it admits `author-capability`.
+
 ## What the page reads, and what it admits
 
 - **Opening, switching, reloading** read only:
@@ -738,9 +866,10 @@ not draw them yet.
   - a selected part marked and every other part at full strength;
   - the composer's files, and the modules both apps serve.
 
-The evidence the tests read is `design/scenes.json.gz` (see [Adopted at b7a9d7ba](#adopted-at-b7a9d7ba-2026-12-10)).
-It replaced `design/code-scenes.json.gz`, the four code scenes at `d78f9548`, on 2026-12-10, and holds those four
-again at `b7a9d7ba`. It is test-only evidence: the tests read it, and an inspection browser may answer from it. The
+The evidence the tests read is `design/scenes.json.gz`, at `5bc7d284` since 2026-12-11 (see
+[Adopted at 5bc7d284](#adopted-at-5bc7d284-2026-12-11)). It replaced `design/code-scenes.json.gz`, the four code
+scenes at `d78f9548`, on 2026-12-10. `spec.test.mjs` and `repairs.test.mjs`, and what `scenes.test.mjs` holds of each
+beat's SEJ, are recorded there. It is test-only evidence: the tests read it, and an inspection browser may answer from it. The
 page ships none of it.
 
 Five of the scenes' open plays stay red until `read-declaration` and the destinations are built (see

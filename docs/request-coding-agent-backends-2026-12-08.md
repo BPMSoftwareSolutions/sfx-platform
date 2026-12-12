@@ -263,9 +263,9 @@ code does not change. Platform `53b6040` sends it. It is active in catalogue gen
 
 **`run-code-on-examples` is not built.**
 
-- **The code side** runs the person's uploaded code. Nothing in the catalogue runs a person's code. It runs in a GKE
-  Sandbox Pod with no egress (see [What the coding agent needs since
-  2026-12-10](#what-the-coding-agent-needs-since-2026-12-10)).
+- **The code side** runs the person's uploaded code. Nothing in the catalogue runs a person's code yet. It runs
+  through the catalogue capability `run-in-sandbox`, with no network (see [What the coding agent needs since
+  2026-12-11](#what-the-coding-agent-needs-since-2026-12-11)).
 - **The circuit side** cannot be one catalog document. SEJ has no operation that evaluates an expression it is given
   as data, so the program's circuit must first be published as its own capability. No limit holds that back now:
   the publication hang is fixed.
@@ -428,13 +428,17 @@ day, "What's MSFT market price today?" was sent once in each app:
   names that run.
 - **`propose-repository-change`** answers `agent-proposal.v1` (`live-circuit/circuit/agent/contracts/proposal.schema.json`):
   each member replaced (its head kept, its body a call of the capability), the module that runs each capability in
-  the code's own process and the pins beside it, and the pull request (the repository, the base commit, the branch,
-  its address and its files).
+  the code's own process and the pins beside it, and the change written into the repository the code came from,
+  against the commit it was read at, with every file as replaced. There is no branch or pull request (design
+  `5bc7d284`, 2026-12-11).
 - **`arrange-agent-conversation`** makes a project (its name and colour) and moves a conversation into or out of it.
   `list-agent-conversations` answers the person's projects beside their conversations (`list.schema.json`
   `projects`).
 
 ### Where a person's code runs (decided)
+
+*Superseded on 2026-12-11 for everything but its first point: see
+[What the coding agent needs since 2026-12-11](#what-the-coding-agent-needs-since-2026-12-11).*
 
 - `run-code-on-examples` and `run-application-on-examples` answer from the capability `run-in-sandbox`.
 - It runs a person's code on Google Cloud, in the GKE Autopilot cluster the migration stands, as one GKE Sandbox
@@ -449,6 +453,35 @@ day, "What's MSFT market price today?" was sent once in each app:
 
 This holds to the target architecture: the design's need is "sandboxed, … never the network", the migration places
 every new workload on Google Cloud, and gVisor is how GKE isolates code nobody reviewed.
+
+## What the coding agent needs since 2026-12-11
+
+Dated section, 2026-12-11. The page adopted the coding agent plan of 2026-12-11 at the design's `5bc7d284`
+([the record](coding-agent/README.md#adopted-at-5bc7d284-2026-12-11)). Every circuit, spec, reveal, fixture run,
+finding and repair on it is drawn by the one SEJ engine, and the repair agent's dock is on it. Each need is still made
+one way, from the API catalogue's Consumers view, with its fixtures from the coding agent's own examples.
+
+**Where a person's code runs.** `run-code-on-examples` and `run-application-on-examples` answer from the catalogue
+capability `run-in-sandbox` (`live-circuit/circuit/api-catalogue/data/sej/run-in-sandbox.json`): the file or
+repository in its own language on each example, with no network, every call outside it answered by the example. It is
+declared, published and activated from the API catalogue page, as every need is. The plan's GKE Sandbox Pod, its
+NetworkPolicy and its digest-pinned toolchain images are not asked for: `AGENTS.md` never changes the API host, the
+kernel or their images to meet a need. A need today's declarations cannot meet takes more declarations.
+
+**A foundation is proven by its declarations.** The plan's decision 13 says a foundation is carried in its
+generation's manifest by digest. That is not adopted. A foundation is verified through the declarations that provide
+it, their fixtures and their results, never a manifest entry, as [the section above](#what-the-coding-agent-needs-since-2026-12-10)
+already says.
+
+**What the page needs next.** Each is a published read or an estate declaration, and none is host or kernel work:
+
+| Need | What it gives the page | Stands |
+|---|---|---|
+| The dock's world | The person's sources, or the estate's, each with its feature spec, so the dock repairs a pattern across the estate. Today the dock reads only the programs the conversation's lines name | Not built |
+| Kept provider specs | Each provider's feature spec, so a source's `provider-spec-missing` finding is checked, never raised for want of a read | Not built |
+
+`read-declaration` is served (generation 42). The page does not yet read a declared capability's source through it
+for the dock, so an approval on a declared capability admits no `author-capability` yet. That is page work.
 
 ## Inspection and claim reads
 
