@@ -208,8 +208,10 @@ function sweepHtmlOf(v, h) {
   const guide = (/** @type {string} */ t, /** @type {string} */ g, /** @type {string} */ word, /** @type {string} */ says, /** @type {any} */ n) => guideOf(icon, t, g, word, says, n);
   const desChip = (/** @type {string} */ id, /** @type {any} */ n) => { const d = des(id), G = W.designations[d.store]; return guide(`sweep-des:${id}`, G.glyph, id, `${G.word}. ${G.says}`, n); };
   const ops = (/** @type {any} */ d) => Object.values(d.operations ?? {}).reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x, 0);
-  const heads = v.designations.map((/** @type {any} */ d) => desChip(d.id, d.store === 'catalogue' ? fill(W.catalogueCounts, d) : fill(W.estateCounts, { ...d, operations: ops(d) }))).join('');
-  const placed = Object.entries(W.kinds).map(([k, g]) => guide(`sweep-kind:${k}`, /** @type {any} */ (g).glyph, k, /** @type {any} */ (g).says, v.designations.reduce((/** @type {number} */ a, /** @type {any} */ d) => a + (d.operations?.[k] ?? 0), 0))).join('');
+  // A designation whose operations by kind no read counted says so, and the kinds are placed with no count: an absence, never a zero.
+  const counted = v.designations.some((/** @type {any} */ d) => d.operations);
+  const heads = v.designations.map((/** @type {any} */ d) => desChip(d.id, d.store === 'catalogue' ? fill(W.catalogueCounts, d) : fill(d.operations ? W.estateCounts : W.estateUncounted, { ...d, operations: ops(d) }))).join('');
+  const placed = Object.entries(W.kinds).map(([k, g]) => guide(`sweep-kind:${k}`, /** @type {any} */ (g).glyph, k, /** @type {any} */ (g).says, counted ? v.designations.reduce((/** @type {number} */ a, /** @type {any} */ d) => a + (d.operations?.[k] ?? 0), 0) : null)).join('');
   const bare = (/** @type {any} */ x) => ({ id: x.id, given: x.given, steps: x.steps, outcomes: x.outcomes });
   const json = (/** @type {string} */ t, /** @type {any} */ x) => `<pre class="sej-out" data-t="${esc(t)}">${paint('json', JSON.stringify(x, null, 2))}</pre>`;
   const cards = v.classes.map((/** @type {any} */ c) => {

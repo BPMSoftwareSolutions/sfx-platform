@@ -13,7 +13,7 @@ import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } fr
 import { fieldOf } from './submission.js';
 import { editOf, valuesOf } from '../../agent/js/syntax.js';
 import { esc } from '../../sej/js/draw.js';
-import { fill, live } from '../../sej/js/model.js';
+import { fill, live, scenarioOf } from '../../sej/js/model.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review?.vocabulary.sets ?? []) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -192,18 +192,33 @@ function actionsOf(S, D, kind, key) {
   return (D.kinds.kinds[kind]?.actions ?? []).filter((/** @type {string} */ id) => !when[id] || when[id]()).map((/** @type {string} */ id) => btn(`act:${id}`, { act: id }, `${icon(A[id].glyph)}<span>${esc(A[id].word)}</span>`, `act${A[id].danger ? ' danger' : ''}`));
 }
 
+/**
+ * Which scenario a circuit is and how many its capability has, as an icon guide: its popup names every scenario, and where the whole graph is
+ * read the chip opens it, this scenario lit (or, in the kept run, every scenario the run passed through). @param {any} D @param {any} E @param {string} id
+ */
+export function scenarioChipOf(D, E, id) {
+  const x = scenarioOf(D, E, id), W = D.surface.lens.scenarios, n = x.scenarios.length, run = D.run?.short ?? '', kept = !x.laid && x.passed.length > 0;
+  const names = x.scenarios.map((/** @type {any} */ s) => `<li>${esc(s.id)}${esc(s.id === x.scenario ? W.here : '')}${esc(s.listed ? '' : W.run)}${esc(kept && x.passed.includes(s.id) ? fill(W.passed, { run }) : '')}</li>`).join('');
+  const pop = `<span class="pop" role="tooltip"><b>${esc(fill(W.title, { cap: x.cap, n }))}</b>${n > 1 ? `<ol class="sg-names">${names}</ol><em>${esc(x.whole ? fill(kept ? W.kept : W.open, { run }) : W.unread)}</em>` : `<span>${esc(fill(W.only1, { cap: x.cap }))}</span>`}</span>`;
+  const inner = `${icon('stages')}<span>${esc(n > 1 ? fill(W.of, { n, scenario: x.scenario }) : W.only)}</span>${pop}`;
+  return n > 1 && x.whole ? btn(`scenarios:${x.cap}`, { whole: x.cap, ...(kept ? { kept: true } : {}) }, inner, 'chip') : `<span class="chip" tabindex="0" data-t="scenario:${esc(x.scenario)}">${inner}</span>`;
+}
+
 /** The head of the lens. @param {any} S @param {any} D @param {string} kind @param {string | null} key */
 function headOf(S, D, kind, key) {
   const E = S.E, cap = S.cap, c = E.circuits[cap], K = D.kinds.kinds, W = D.surface.lens;
   const item = itemOf(E, cap, kind, key, D);
   const k = K[kind];
   let title = k.label, sub = '';
-  if (kind === 'capability') { title = c.name; sub = c.id; }
+  const sx = kind === 'capability' ? scenarioOf(D, E, cap) : null;
+  if (kind === 'capability' && sx?.scenario !== cap) { title = sx?.scenario ?? cap; sub = fill(W.values.scenarioSub, { root: sx?.cap }); }
+  else if (kind === 'capability') { title = c.name; sub = c.id; }
   else if (kind === 'operation') { title = fill(W.opTitle, { n: (c.operations ?? []).indexOf(item) + 1, name: key }); sub = item.slot ?? ''; }
   else if (key) { title = `${k.label} · ${key}`; sub = kind === 'model' ? fill(W.values.via, { id: item.via }) : kind === 'field' ? c.given.contract : kind === 'variant' ? c.then.contract : kind === 'slot' ? item.platform : kind === 'provider' ? item.name : ''; }
   else { sub = item?.contract ?? item?.id ?? ''; }
   const found = findingsOf(E, cap, D).filter((f) => f.kind === kind && f.key === key);
   const chips = [];
+  if (sx) chips.push(scenarioChipOf(D, E, cap));
   if (item?._state) chips.push(`<span class="chip st-${item._state}">${icon(D.surface.states[item._state].glyph)}${esc(D.surface.states[item._state].word)}</span>`);
   for (const f of found) chips.push(btn(`finding:${f.rule.id}`, { fix: { rule: f.rule.id, key } }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span>${esc(fill(f.rule.short, { n: (c.then?.named ?? []).length }))}</span><span class="pop" role="tooltip"><b>${esc(f.rule.title)}</b><span>${esc(f.rule.about)}</span><em>${esc(fill(W.repairWith, { word: f.rule.repair.word }))}</em></span>`, `chip sev-${f.rule.severity}`));
   const art = kind === 'capability' ? c.emblem : kind === 'provider' ? item?.emblem : null;

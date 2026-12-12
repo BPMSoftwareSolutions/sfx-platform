@@ -74,6 +74,7 @@
       }
     ],
     "boundary": "Capability boundary",
+    "scenarioBoundary": "One of its {n} scenarios",
     "experience": "UI/UX contract",
     "none": "none",
     "declaredProvider": "DECLARED PROVIDER",
@@ -715,7 +716,20 @@
       "ofDistinct": "one of {distinct} distinct words",
       "uncontrolledAbout": "The catalogue's status words are grouped by what they say; this one is in none of the groups.",
       "shape": "{p} providers · {s} slots · {i} in · {o} out",
-      "reviewUnread": "The ontology review is not read yet"
+      "reviewUnread": "The ontology review is not read yet",
+      "scenarioSub": "a scenario of {root}"
+    },
+    "scenarios": {
+      "only": "Its one scenario",
+      "of": "{scenario} · one of {n} scenarios",
+      "title": "{cap} is {n} scenarios",
+      "only1": "{cap} is this one scenario: its circuit is the whole capability.",
+      "here": " (this circuit)",
+      "run": " (run by a step)",
+      "passed": " (the run {run} passed through it)",
+      "open": "Open its whole graph, this scenario lit",
+      "kept": "Open its whole graph, the scenarios run {run} passed through lit",
+      "unread": "Its whole graph opens once each scenario’s SEJ is read: no published read serves it yet"
     }
   },
   "editor": {
@@ -1125,6 +1139,8 @@
       "unread": "Ended at {id}: its circuit is not read yet"
     },
     "chipAria": "{id}: {end}. Open its circuit.",
+    "scenario": "{scenario}, one of {n} scenarios of {cap}",
+    "scenarioName": "{scenario} · one of {n} scenarios",
     "maintain": "Maintain ↗",
     "one": "1 distinct execution",
     "many": "{n} distinct executions"
@@ -2144,6 +2160,11 @@
         "UNCHANGED": "{cap} is unchanged: the estate already holds this declaration.",
         "other": "{cap} wasn't authored: {code}."
       }
+    },
+    "sweep": {
+      "about": "The repair agent’s sweep across both designations, from this page’s reads: the catalogue of circuits ({of} capabilities) gives each estate designation and its boundary and scenario findings, the active catalogue gives the API catalogue’s generation, and each of the {read} circuits read here places its operations by kind. A capability’s operations count once its circuit is read.",
+      "tool": "live-circuit/circuit/workbench/js/sweep-of.js",
+      "catalogue": "api-catalogue"
     }
   }
 }

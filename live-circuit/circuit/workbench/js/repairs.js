@@ -11,7 +11,7 @@
  *   dockHtmlOf(S, D)         the dock: the open capability's repairs, its circuit checks' own repairs (`fix`), or, with none open, the estate's
  *   repairsPanelOf(S, D)     "Repair across the estate", in the review
  *   countOf(S, D)            how many findings the toolbar's Agent counts on the open capability
- *   repairStep(S, T, D, c, step)   the dock's commands: open, estate, visit, inspect, start, approve, approveRule, auto, pilot, pause
+ *   repairStep(S, T, D, c, step)   the dock's commands: open, estate, visit, inspect, start, approve, approveRule, auto, pilot, pause, sweep
  *   authoredHtmlOf(S, D)     the approved repairs in the change set, each capability's declaration whole, as author-capability takes it
  *   authorRequestOf(S, D, cap)    { command, request } author-capability takes for one capability's approved source, or null with why not
  *   authoredAnswerOf(ran)    what its run answered: { ok, status, digest, code }
@@ -83,8 +83,16 @@ const base = (S, D) => {
     // A capability a block-level circuit check stands on is held back: nothing is approved on it until a person repairs that first.
     blocked: (/** @type {string} */ k) => !!S.E.circuits[k] && findingsOf(S.E, k, D).some((f) => f.rule.severity === 'danger') };
 };
-/** What the dock is given, from this page's data and state. @param {any} S @param {any} D */
-const dockOf = (S, D) => ({ ...base(S, D), state: S.repair ?? {}, plan: planOf(S, D) });
+/**
+ * Where the sweep stands: a class whose route is the reader (sej/data/repairs.json routes) is settled, for this page's reader is that reader and
+ * reads its field (js/graph-of.js: every scenario a capability lists, and the scenario each step runs); the rest are where the person took them.
+ * @param {any} R
+ */
+const sweepStateOf = (R) => ({ ...(R?.sweep ?? {}), read: { ...Object.fromEntries(J.repairs.classes.filter((/** @type {any} */ c) => c.route === 'read').map((/** @type {any} */ c) => [c.class, true])), ...(R?.sweep?.read ?? {}) } });
+
+/** What the dock is given, from this page's data and state: the sweep across both designations where the page has read it (D.sweep). @param {any} S @param {any} D */
+const dockOf = (S, D) => ({ ...base(S, D), state: { ...(S.repair ?? {}), sweep: sweepStateOf(S.repair) }, plan: planOf(S, D),
+  sweep: D.sweep ?? null, classes: J.repairs.classes, kernels: J.kernels, designation: (/** @type {string} */ k) => S.E.circuits[k]?.namespace ?? null });
 
 /** The helpers the dock draws with: this page's words, colour, icons and buttons. @param {any} S @param {any} D */
 const drawOf = (S, D) => ({
@@ -151,6 +159,8 @@ export function repairStep(S, T, D, c, step) {
   if (c.visit) return { ...T, repair: { ...R, at: c.visit } };
   if (c.inspect) return { ...step(S, { open: c.inspect }, D), repair: { ...R, open: true } };
   if (c.pause) return { ...T, repair: { ...R, pilot: { ...R.pilot, [c.pause]: false } } };
+  // The sweep across both designations: a class opened, read, approved as a pattern, or put on autopilot (sej/js/dock.js sweepViewOf).
+  if (c.sweep) return { ...T, repair: { ...R, sweep: { ...R.sweep, [c.sweep.act]: { ...R.sweep?.[c.sweep.act], [c.sweep.cls]: true } } } };
   if (c.approveRule) {
     // The proved repairs of one rule on this capability, approved as one.
     let N = R;

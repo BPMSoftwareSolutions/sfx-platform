@@ -66,14 +66,18 @@ test("each contract's example holds it, and an example's edits applied resolve i
 });
 
 // ------------------------------------------------------------------ every SEJ source sfx-platform keeps, and every world a scene passes through
-// The kept sources are the API catalogue's (api-catalogue/data/sej) and the Lifecycle's (its design bundle's sources). The worlds are those,
+// The kept sources are the API catalogue's (api-catalogue/data/sej) and the Lifecycle's (api-catalogue/data/lifecycle/sources.json), as the
+// platform keeps them, and the kept specs are the feature files beside them (data/features, data/lifecycle/features). The worlds are those,
 // and every world each of the API catalogue design's scenes passes through: its own, then after each beat's edits (the bundle at the pin,
 // docs/maintenance/design). Nothing here is typed: each expectation is the engine's own answer or the data's.
 const bundle = async (/** @type {string} */ f) => JSON.parse(gunzipSync(await readFile(new URL(`../../../docs/maintenance/design/${f}.json.gz`, import.meta.url))).toString('utf8'));
-const AC = await bundle('api-catalogue'), LC = await bundle('lifecycle');
+const AC = await bundle('api-catalogue');
+const lifecycle = JSON.parse(await readFile(new URL('../api-catalogue/data/lifecycle/sources.json', import.meta.url), 'utf8'));
+/** Every feature file a folder keeps, read by its spec's id. @param {string} dir */
+const featuresIn = async (dir) => Object.fromEntries((await Promise.all((await readdir(new URL(dir, import.meta.url))).filter((f) => f.endsWith('.feature')).map(async (f) => featureOfGherkin(await readFile(new URL(dir + f, import.meta.url), 'utf8')).spec))).filter(Boolean).map((x) => [x.id, x]));
 const sejDir = new URL('../api-catalogue/data/sej/', import.meta.url);
 /** @type {Record<string, any>} */
-const kept = { ...LC.sources, ...Object.fromEntries(await Promise.all((await readdir(sejDir)).filter((f) => f.endsWith('.json')).map(async (f) => { const { $schema: _s, ...src } = JSON.parse(await readFile(new URL(f, sejDir), 'utf8')); return [src.id, src]; }))) };
+const kept = { ...lifecycle.sources, ...Object.fromEntries(await Promise.all((await readdir(sejDir)).filter((f) => f.endsWith('.json')).map(async (f) => { const { $schema: _s, ...src } = JSON.parse(await readFile(new URL(f, sejDir), 'utf8')); return [src.id, src]; }))) };
 const beatsOf = (/** @type {any} */ sc) => sc.beats ?? (sc.chapters ?? []).flatMap((/** @type {any} */ c) => c.beats ?? []);
 /** Each scene's worlds, in order: the one it starts with, then one after each beat that carries edits. */
 const sceneWorlds = Object.entries(AC.scenes).map(([id, sc]) => {
@@ -82,7 +86,7 @@ const sceneWorlds = Object.entries(AC.scenes).map(([id, sc]) => {
   return { id, worlds };
 });
 const worlds = [{ at: 'kept', world: kept }, ...sceneWorlds.flatMap((s) => s.worlds.map((w) => ({ at: `${s.id} ${w.at}`, world: w.world })))];
-const specs = { ...LC.specs, ...AC.features };
+const specs = { ...await featuresIn('../api-catalogue/data/lifecycle/features/'), ...await featuresIn('../api-catalogue/data/features/') };
 // The dock's options as a page gives them: the engine's recipes, threshold and learned examples, the specs, and the words a draft is made from
 // (Maintenance's, as its adapter hands them).
 const o = { recipes: J.repairs.recipes, stable: J.repairs.stable, learned: J.repairs.learned ?? [], specs, drafts: W.surface.agent.repair.drafts, noStep: W.surface.agent.repair.noStep };
@@ -95,16 +99,12 @@ test('every document the engine keeps holds the contract its registry names', ()
   }
 });
 
-// Red until Maintenance's circuit contract (workbench/contracts/circuit.schema.json) is the design's at the engine's pin: what circuitDocOfSej
-// writes (an operation's configuration, request, each, when and role, an input's schema, an outcome's selection) is not yet a member it allows.
 test('every kept source holds sej-source and resolves into a circuit that holds the circuit contract; every scene\'s edits apply to the world before them', async () => {
   const circuit = JSON.parse(await readFile(new URL('../workbench/contracts/circuit.schema.json', import.meta.url), 'utf8'));
   const source = await contract('sej-source.schema.json');
   for (const [k, src] of Object.entries(kept)) {
     assert.deepEqual(problems(source, src), [], `${k} does not hold sej-source`);
-    // A document names its contract where its own registry keeps it, so the circuit is held without its $schema.
-    const { $schema: _s, ...doc } = circuitDocOfSej(src, { derives: J.sej.derives });
-    assert.deepEqual(problems(circuit, doc), [], `${k}'s circuit does not hold the circuit contract`);
+    assert.deepEqual(problems(circuit, circuitDocOfSej(src, { derives: J.sej.derives })), [], `${k}'s circuit does not hold the circuit contract`);
   }
   // Each beat's edits apply to the world before it: sceneWorlds is built by applying them, which refuses an edit that does not apply.
   assert(sceneWorlds.every((s) => s.worlds.length), 'a scene has no world');

@@ -1263,6 +1263,14 @@
      "maxLength": 200,
      "description": "The capability it calls by name, where its port names one."
     },
+    "targetScenarioId": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 200,
+     "description": "The scenario it runs (invoke-scenario), as the scenario read publishes it (operationBindings targetScenarioId). Present only on an operation that runs one."
+    },
     "dispatch": {
      "type": [
       "string",

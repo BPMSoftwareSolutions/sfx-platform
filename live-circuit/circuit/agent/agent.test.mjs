@@ -49,6 +49,29 @@ test('the commands are the twelve the design names, the reads with their routes,
   assert(W.commands.absent.includes('OPERATION_NOT_DECLARED'), 'the host says an unpublished route this way (observed 2026-12-08)');
 });
 
+test("every panel the page's look declares holds the engine's panels contract, is drawn on the page, and is sized by its variable", async () => {
+  const { contracts: sej } = await import('../sej/js/data.js');
+  const panels = W.look.panels;
+  assert.deepEqual(problems(sej.get('contracts/panels.schema.json'), panels), [], "the look's panels hold sej/contracts/panels.schema.json");
+  const E = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
+  const screens = Object.values(E.scenes).flatMap((/** @type {any} */ s) => Object.values(s.final)).map((/** @type {any} */ c) => render(read(initial(c.conversationId), c), W).html);
+  const css = (await readFile(new URL('../agent.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  // What a dragged edge sizes: a left or right edge the width, a top or bottom edge the height.
+  const along = (/** @type {string} */ edge) => (['left', 'right'].includes(edge) ? ['width', 'max-width', 'min-width', 'flex-basis'] : ['height', 'max-height', 'min-height', 'flex-basis']);
+  for (const p of panels) {
+    const classes = [...p.selector.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+    assert(screens.some((html) => [...html.matchAll(/class="([^"]*)"/g)].some((m) => classes.every((k) => m[1].split(/\s+/).includes(k)))), `${p.id} is drawn on the page`);
+    assert(css.includes(`var(${p.variable}`), `a rule sizes ${p.id} by ${p.variable}`);
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!m[1].split(',').some((sel) => sel.trim() === p.selector)) continue;
+      for (const prop of along(p.edge)) {
+        const v = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`).exec(m[2])?.[1]?.trim();
+        assert(!v || v.includes(`var(${p.variable}`) || !/\d(?:px|rem|em|ch|vw|vh)\b/.test(v), `${p.id}'s ${prop} is fixed at ${v}, ignoring ${p.variable}`);
+      }
+    }
+  }
+});
+
 test('the web and the desktop serve the page, its look, its modules and every file of its own at its address', () => {
   assert.equal(CIRCUIT_FILES.get('/circuit/agent')?.[0], 'agent.html');
   assert.equal(CIRCUIT_FILES.get('/circuit/agent.css')?.[0], 'agent.css');

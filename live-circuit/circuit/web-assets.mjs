@@ -16,7 +16,7 @@ const consoleFiles = ['registry.json', ...consoleRegistry.documents.map(d => d.f
 const experienceFiles = ['registry.json', ...experienceRegistry.documents.map(d => d.file), ...experienceRegistry.contracts];
 // Maintenance's own files (the circuit maintenance workbench), exactly as its registry lists them, and the modules its page reaches.
 const workbenchFiles = ['registry.json', ...workbenchRegistry.documents.map(d => d.file), ...workbenchRegistry.contracts];
-const workbenchModules = ['page','data','app','camera','morph','draw','layout','lens','lights','estate','ontology','mcp','experience','panels','model','reads','runs','circuit-of','run-of','run-circuits','mcp-of','review-of','models-of','evidence-of','submission','repairs'];
+const workbenchModules = ['page','data','app','camera','morph','draw','layout','lens','lights','estate','ontology','mcp','experience','panels','model','reads','runs','circuit-of','run-of','run-circuits','mcp-of','review-of','models-of','evidence-of','submission','repairs','graph-of','sweep-of'];
 // The API catalogue's own files, exactly as its registry lists them (a contract it names in another folder is that folder's, served there),
 // and the modules of its own its page reaches (the rest are Maintenance's).
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts.filter(f => !f.startsWith('../'))];

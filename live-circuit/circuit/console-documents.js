@@ -59,11 +59,14 @@ export function capabilityDocument(decks,details=null) {
     scenes.set('operation-'+(i+1),node.id);
     return {ordinal:i+1,id:node.semanticId ?? node.id,name:node.label ?? node.id,port:b.portId ?? node.portId ?? null,platform:b.platformId ?? null,
       kind:kindOf(b.platformId),provider:id,calls:target,dispatch:route?.target_state==='RUNTIME_DATA' ? route.capability_id_path ?? null : null,
-      emblem:id ? providers.get(id).p.emblem : null,digest:sha(b.portDigest),namespace:null,config:null,language:null};
+      emblem:id ? providers.get(id).p.emblem : null,digest:sha(b.portDigest),namespace:null,config:null,language:null,
+      // The scenario it runs (invoke-scenario), as the scenario read publishes it: kept, never dropped.
+      ...(b.targetScenarioId ? {targetScenarioId:b.targetScenarioId} : {})};
   });
   for(const k of ['namespace','config','language']) not('/authority/operations/'+k,'unpublished');
-  // An operation the scenario read publishes no binding for: its port, platform, provider and digest are not read.
-  operations.forEach((o,i)=>{ for(const k of ['port','platform','provider','digest']) if(o[k]===null) not('/authority/operations/'+i+'/'+k,'unpublished'); });
+  // An operation the scenario read publishes no binding for: its port, platform, provider and digest are not read. One that runs a scenario
+  // has none of them: it runs on no port.
+  operations.forEach((o,i)=>{ if(!o.targetScenarioId) for(const k of ['port','platform','provider','digest']) if(o[k]===null) not('/authority/operations/'+i+'/'+k,'unpublished'); });
   if(!D) for(const k of ['calls','dispatch']) not('/authority/operations/'+k,'details-unavailable');
   [...providers.values()].forEach(({scene},i)=>{ if(scene) scenes.set('provider-'+(i+1),scene); });
   const intent=Object.fromEntries(rowsOf(D,'capability_intent').filter(r=>r.scope==='CAPABILITY').map(r=>[r.field,r.value ?? null]));

@@ -243,6 +243,7 @@
       }
     },
     "estateCounts": "{capabilities} capabilities, {operations} operations",
+    "estateUncounted": "{capabilities} capabilities; no published read counts its operations by kind",
     "catalogueCounts": "generation {generation}: {capabilities} capabilities, {routes} routes",
     "shared": "In both designations: {ids}",
     "placed": "Placed by its kind",

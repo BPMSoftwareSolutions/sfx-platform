@@ -5,7 +5,7 @@
  * and tones are the design's data. Returns a string, so the pages and scripts/check.mjs draw the same thing.
  */
 import { shortPort } from './layout.js';
-import { fill, live } from '../../sej/js/model.js';
+import { fill, live, scenarioOf } from '../../sej/js/model.js';
 import { esc } from '../../sej/js/draw.js';
 
 /** Cut text to what fits a width at a size. @param {any} s @param {number} w @param {number} size */
@@ -76,9 +76,11 @@ function partOf(p, x, o) {
     case 'capability': {
       box(8);
       g.push(glyph(K.kinds.capability.glyph, X + 8, Y + 6, 16));
-      text(esc(W.boundary), X + 30, Y + 12, 8, 'cap-h');
-      text(esc(cut(c.id, w - 40, 11.5)), X + 30, Y + 25, 11.5, 'name');
-      label = `${W.boundary} ${c.id}`;
+      // A circuit is one scenario: where its capability has more, the boundary names the scenario and how many there are.
+      const sx = scenarioOf(D, { circuits: { [c.id]: c } }, c.id), head = sx.scenarios.length > 1 ? fill(W.scenarioBoundary, { n: sx.scenarios.length }) : W.boundary;
+      text(esc(head), X + 30, Y + 12, 8, 'cap-h');
+      text(esc(cut(sx.scenario ?? c.id, w - 40, 11.5)), X + 30, Y + 25, 11.5, 'name');
+      label = `${head} ${sx.scenario ?? c.id}`;
       break;
     }
     case 'experience': {

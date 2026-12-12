@@ -24,6 +24,10 @@
     "then"
   ],
   "properties": {
+    "feature": {
+      "type": "object",
+      "description": "Its canonical feature spec (sej/contracts/feature-spec.schema.json), kept with it where a read serves it, and an authored capability begins from it."
+    },
     "$schema": {
       "const": "contracts/circuit.schema.json"
     },
@@ -40,7 +44,8 @@
     "namespace": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 120
+      "maxLength": 120,
+      "pattern": "^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9.-]*)+$"
     },
     "source": {
       "type": "object",
@@ -861,6 +866,10 @@
                   }
                 ],
                 "description": "Whether the input contract requires the field; null where the contract is not read (unread names it)."
+              },
+              "schema": {
+                "type": "object",
+                "description": "The field's own JSON Schema, as the request contract declares it: an enum's values, an object's members, an array's items, a constant's value, a string's pattern and length, a number's bounds, and its description. A field read from the estate names none here (its schema is read whole with the declaration); a field composed on the workbench always does."
               }
             }
           }
@@ -898,6 +907,16 @@
               "type": "null"
             }
           ]
+        },
+        "contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "The event's contract, when it carries a payload of its own."
+        },
+        "schema": {
+          "type": "object",
+          "description": "The event's payload schema."
         }
       }
     },
@@ -1053,6 +1072,7 @@
               "statement",
               "invocation",
               "transformation",
+              "invoke-scenario",
               "other"
             ]
           },
@@ -1117,7 +1137,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The binding's configuration as JSON or a statement. A circuit read from the estate holds its opening, cut to what the lens and popups show, and names the whole by its digest; a step composed on the workbench holds it whole."
           },
           "digest": {
             "anyOf": [
@@ -1129,6 +1150,136 @@
                 "type": "null"
               }
             ]
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step that composes the request this step sends (its dispatchRequest), in the same circuit."
+          },
+          "for": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step this one composes the request of: removing that step removes this one with it."
+          },
+          "compose": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "fields"
+            ],
+            "description": "What this step composes: the capability its request is for, and each of that request's fields, from an input field, a fixed value or the role's own words.",
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "maxProperties": 1,
+                  "properties": {
+                    "input": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "value": {},
+                    "role": {
+                      "enum": [
+                        "instructions",
+                        "id",
+                        "material"
+                      ]
+                    },
+                    "declared": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$",
+                      "description": "Taken from the declaration as the estate keeps it, by the digest of the binding it was in: a statement moved off SDA's built-in SQL reader stays as it was written."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "configuration": {
+            "type": "object",
+            "description": "The step's configuration, whole, where it was composed on the workbench."
+          },
+          "each": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items",
+              "as",
+              "limit"
+            ],
+            "description": "A call made once for each item of a list (an SEJ source step's each): the expression that answers the list, the name the request reads an item by, and the most calls it may make.",
+            "properties": {
+              "items": {
+                "type": "object"
+              },
+              "as": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "when": {
+            "type": "object",
+            "description": "A call made only when this SEJ expression answers true (an SEJ source step's when)."
+          },
+          "role": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "selection"
+            ],
+            "description": "A call that asks a model: the model provider its role selects, what it is told and the schema its answer must hold (an SEJ source step's role).",
+            "properties": {
+              "selection": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "instructions": {
+                "type": "string"
+              },
+              "answers": {
+                "type": "object"
+              }
+            }
+          },
+          "kernel": {
+            "type": "object",
+            "description": "What the kernels read of the step beyond its port: its kind (invoke-port, invoke-scenario, for-each, project-state) and that kind's fields, its own input and outcome contracts, and its outcome variants."
           }
         }
       }
@@ -1183,6 +1334,53 @@
                   }
                 ],
                 "description": "null where its declaration leaves it unclassified."
+              },
+              "when": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "step",
+                  "path"
+                ],
+                "description": "What selects this outcome: the step whose answer decides it, the member of that answer, and the value that selects it. An outcome read from the estate is selected as its declaration says; one declared on the workbench always names it.",
+                "properties": {
+                  "step": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "is": {},
+                  "op": {
+                    "enum": [
+                      "equals",
+                      "not-equals",
+                      "greater-than",
+                      "less-than",
+                      "includes",
+                      "matches"
+                    ]
+                  },
+                  "expression": {
+                    "type": "object",
+                    "description": "An SEJ expression over the answers, true when it selects this outcome."
+                  }
+                }
+              },
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The schema of what this outcome carries."
               }
             }
           }
@@ -1196,8 +1394,115 @@
             "maxLength": 64
           },
           "description": "Outcomes the capability's words name that it does not declare."
+        },
+        "members": {
+          "type": "array",
+          "description": "What the result carries besides its status, each member from an input field or from the answer of a step. A result read from the estate names its schema with the declaration.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "from"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "'input', or the step whose answer it is."
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "schema": {
+          "type": "object",
+          "description": "The result contract's own schema, merged over what the lane composes."
         }
       }
+    },
+    "inquiries": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "description": "Three example inquiries, as a person would ask for it. Read from the estate with the declaration where it has them."
+    },
+    "mcp": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Whether models are offered it as an MCP tool; null until it is decided."
+    },
+    "bundle": {
+      "type": "object",
+      "description": "Every member of its source beyond the lane, as authored, in the kernels' own shape: more scenarios, their outcomes and operations, port bindings, transitions, edge groups, recurrence, dispatch, budget, required features, named transformations, event ports and contracts. Each is checked against the kernel's schema before it is saved.",
+      "properties": {
+        "scenarios": {
+          "type": "array"
+        },
+        "scenarioOutcomes": {
+          "type": "array"
+        },
+        "executionAuthorities": {
+          "type": "array"
+        },
+        "portBindings": {
+          "type": "array"
+        },
+        "transitions": {
+          "type": "array"
+        },
+        "edgeGroups": {
+          "type": "array"
+        },
+        "recurrenceAuthorities": {
+          "type": "array"
+        },
+        "dispatchAuthorities": {
+          "type": "array"
+        },
+        "semanticTransformations": {
+          "type": "array"
+        },
+        "eventPorts": {
+          "type": "array"
+        },
+        "executionBudget": {
+          "type": "object"
+        },
+        "requiredExecutionFeatures": {
+          "type": "array"
+        },
+        "contracts": {
+          "type": "object"
+        },
+        "graphType": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "terminal": {
+      "type": "boolean",
+      "description": "Whether the root scenario ends the capability; true unless a transition carries it on."
     },
     "unread": {
       "type": "object",

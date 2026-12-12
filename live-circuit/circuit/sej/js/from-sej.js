@@ -257,7 +257,8 @@ export function circuitDocOfSej(source, o = {}) {
   };
   const definition = digest(body);
   return {
-    $schema: 'workbench/contracts/circuit.schema.json',
+    // The circuit contract as Maintenance's circuits name it (workbench/contracts/circuit.schema.json, by its own place).
+    $schema: 'contracts/circuit.schema.json',
     source: { file: o.file ?? 'written as its expressions', read: o.read ?? '2026-12-10T00:00:00.000Z', model: 0, definition, authority: { id: id + '.v1', version: 0, digest: definition } },
     ...body,
   };

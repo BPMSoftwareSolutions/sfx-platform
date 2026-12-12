@@ -80,9 +80,10 @@ export function circuitOf(doc, { catalogue = null, emblems = {}, checks = null }
       fixture: !!fixture?.test(p.id), via: null, emblem: emblem(p.emblem ?? p.id),
     })),
     slots,
+    // An operation that runs another scenario (invoke-scenario, its target as the scenario read publishes it) calls that scenario, on no port.
     operations: ops.map((/** @type {any} */ o) => ({
-      name: localName(o.id, id), kind: o.kind, slot: o.port ?? null, provider: o.calls ? null : o.provider ?? null, calls: o.calls ?? null,
-      dispatch: !!o.dispatch, language: null, binding: null, digest: digestOf(o.digest),
+      name: localName(o.id, id), kind: o.targetScenarioId ? 'invoke-scenario' : o.kind, slot: o.port ?? null, provider: o.calls || o.targetScenarioId ? null : o.provider ?? null,
+      calls: o.targetScenarioId ?? o.calls ?? null, dispatch: !!o.dispatch, language: null, binding: null, digest: digestOf(o.digest),
     })),
     then: { contract: doc.then?.contract ?? null, variants, named },
     unread,

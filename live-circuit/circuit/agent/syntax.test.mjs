@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { W, contracts } from './js/data.js';
 import { compileGrammar } from './js/source-syntax.js';
-import { languageOf, sourceOf, codeOf, inlineOf, lineOf, wordsOf, paintOf, editOf, valuesOf } from './js/syntax.js';
+import { languageOf, sourceOf, codeOf, inlineOf, lineOf, proseOf, paintOf, editOf, valuesOf } from './js/syntax.js';
 import { initial, read, view } from './js/app.js';
 
 const L = W.languages.languages;
@@ -123,13 +123,13 @@ test('JSON inside a frame a page draws itself is in colour, its text exactly, wi
 });
 
 test("a fenced block in a line's words is drawn in the profile its fence names; other words stay words", () => {
-  const said = wordsOf(L, 'It reads:\n```python\ndef f(x):\n    return x\n```\nand that is all.');
+  const said = proseOf(L, 'It reads:\n```python\ndef f(x):\n    return x\n```\nand that is all.');
   assert.deepEqual(blocks(said), ['python']);
   assert.match(said, /^<p class="ca-say">It reads:<\/p>/);
   assert.match(said, /<p class="ca-say">and that is all\.<\/p>$/);
-  assert.deepEqual(blocks(wordsOf(L, '```\n{"a": [1, 2]}\n```')), ['json'], 'an unnamed fence whose text is JSON is JSON');
-  assert.deepEqual(blocks(wordsOf(L, '```cobol\nMOVE A TO B.\n```')), [], 'a fence no profile names is drawn as words');
-  assert.equal(wordsOf(L, 'Done: <b>ok</b>'), '<p class="ca-say">Done: &lt;b&gt;ok&lt;/b&gt;</p>');
+  assert.deepEqual(blocks(proseOf(L, '```\n{"a": [1, 2]}\n```')), ['json'], 'an unnamed fence whose text is JSON is JSON');
+  assert.deepEqual(blocks(proseOf(L, '```cobol\nMOVE A TO B.\n```')), [], 'a fence no profile names is drawn as words');
+  assert.equal(proseOf(L, 'Done: <b>ok</b>'), '<p class="ca-say">Done: &lt;b&gt;ok&lt;/b&gt;</p>');
 });
 
 test("the conversation draws a fenced block in a turn's words in colour, and names the language of every block it draws", () => {

@@ -14,7 +14,7 @@
  *   inlineOf(L, v)                 a value as compact JSON, on its line
  *   lineOf(L, language, text)      one line in colour, inline
  *   listOf(L, language, rows)      a block of lines a list draws itself (the decision list), each with its own class
- *   wordsOf(L, words)              words as the conversation says them: each paragraph, and each fenced block in its profile's colours
+ *   proseOf(L, words)              words as the conversation says them: each paragraph, and each fenced block in its profile's colours
  *   paintOf(L, language, text)     a text in colour inside a frame the page draws itself (its own <pre>, its height, its wrapping)
  *   editOf(L, language, text, attrs)  a field that takes code (JSON, as a rule), in colour as it's typed: the field's own text clear over
  *                                  its colours, laid out alike, so each character sits on its own colour
@@ -176,7 +176,7 @@ function fenced(L, name, text) {
  * whose fences name it. A fence no profile names stays words, as it was written.
  * @param {any} L @param {string} words
  */
-export function wordsOf(L, words) {
+export function proseOf(L, words) {
   const out = [], para = (/** @type {string} */ s) => { if (s.trim()) out.push(`<p class="ca-say">${esc(s.trim())}</p>`); };
   const re = /^```[ \t]*([^\n`]*)\n([\s\S]*?)\n?^```[ \t]*$/gm;
   let at = 0;

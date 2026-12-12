@@ -36,9 +36,10 @@
               "look",
               "experience",
               "review-checks",
-              "mcp"
+              "mcp",
+              "needs"
             ],
-            "description": "kinds: every kind of part, its lens actions, step templates and input types; checks: the findings' rules, the run's rules and the severities; surface: every word the workbench draws; look: every size, pace and timing; experience: the extension a UI/UX contract is composed with; review-checks: the ontology review's checks: what it samples, the domains it proposes, the status words and every rule's words."
+            "description": "kinds: every kind of part, its lens actions, step templates and input types; checks: the findings' rules, the run's rules and the severities; surface: every word the workbench draws; look: every size, pace and timing; experience: the extension a UI/UX contract is composed with; review-checks: the ontology review's checks: what it samples, the domains it proposes, the status words and every rule's words; needs: what the backend must add, each need named where something waits on it."
           }
         }
       }

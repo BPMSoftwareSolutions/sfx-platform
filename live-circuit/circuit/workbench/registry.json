@@ -28,6 +28,10 @@
     {
       "file": "data/mcp.json",
       "as": "mcp"
+    },
+    {
+      "file": "data/needs.json",
+      "as": "needs"
     }
   ],
   "contracts": [
@@ -39,6 +43,7 @@
     "contracts/look.schema.json",
     "contracts/mcp.schema.json",
     "contracts/models.schema.json",
+    "contracts/needs.schema.json",
     "contracts/registry.schema.json",
     "contracts/review-checks.schema.json",
     "contracts/review-subject.schema.json",

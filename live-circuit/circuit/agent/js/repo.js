@@ -17,7 +17,7 @@
  */
 import { icon, fill, rel, p, kv, ul } from './parts.js';
 import { codeOf, sourceOf } from './syntax.js';
-import { programNode, liveAt, withProgram } from './program.js';
+import { programNode, liveAt, withProgram, sejSheet } from './program.js';
 import { groupSvg, revisionAt, pinsOf, runsOf, bindingsOf, triggerWords, short } from './group.js';
 import { esc } from '../../sej/js/draw.js';
 
@@ -159,6 +159,8 @@ export function repoNode(o, ctx) {
         more: [
           ...R.programs.map((/** @type {string} */ x) => rel(`c-${x}`, fill(W.group.circuit, { id: x, trigger: triggerWords(W.group, Ps[x], [...new Set(binds.filter((b) => b.to === x).map((b) => b.from))]), n: pins[x] }),
             () => programPart(ctx, Ps[x], runs[x], { kind: 'built', revision: pins[x], id: x, digest: null }))),
+          // Every circuit's SEJ at the revision the group pins, each step run on its program's own example.
+          rel('sej', fill(W.group.sej, { n: R.programs.length }), () => ({ body: R.programs.map((/** @type {string} */ x) => sejSheet(withProgram(ctx, Ps[x]), Ps[x], pins[x])).join(''), more: [] })),
           rel('bindings', W.group.bindings, () => ({ body: `${p(T.kinds.shared.says)}<table class="ca-table"><thead><tr><th>${esc(W.group.from)}</th><th>${esc(W.group.step)}</th><th>${esc(W.group.to)}</th></tr></thead><tbody>${binds.map((b) => `<tr><td><b>${esc(b.from)}</b> r${pins[b.from]}</td><td><code>${esc(b.by)}</code></td><td><b>${esc(b.to)}</b> r${pins[b.to]}</td></tr>`).join('')}</tbody></table>`, more: [] })),
         ],
       };

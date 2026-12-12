@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * What the one SEJ engine takes a digest with and reads a step and a selection by: SHA-256 over a text's UTF-8 bytes, JSON in canonical form,
- * a step's configuration as it is declared, and what selects an outcome as the expression it is. The part of the circuit maintenance design's
+ * a step's configuration as it is declared, what selects an outcome as the expression it is, and the expression that maps the answers onto
+ * the result (returnOf, the reveal of a circuit's result). The part of the circuit maintenance design's
  * js/declaration.js the engine and its dock read, at the revision the adoption commit names, and their one home in sfx-platform: anything
  * else that needs them imports them from here. Pure: the same in the browser and in Node, with no await.
  */
@@ -86,4 +87,14 @@ export function selectsOf(w) {
   if (w.op === 'includes') return { op: 'includes', in: a, value: b };
   if (w.op === 'matches') return { op: 'matches', value: a, pattern: String(w.is) };
   return { op: 'equals', left: a, right: b };
+}
+
+/** The expression that maps the answers onto the result: its status by what selects each outcome, and each member from where it comes. @param {any} c */
+export function returnOf(c) {
+  const variants = (c.then?.variants ?? []).filter(live).filter((/** @type {any} */ v) => v.when);
+  /** @type {any} */
+  let status = lit(null);
+  for (const v of [...variants].reverse()) status = { op: 'if', when: selectsOf(v.when), then: lit(v.id), else: status };
+  const members = (c.then?.members ?? []).filter(live);
+  return { op: 'object', fields: { contractId: lit(c.then.contract), status, ...Object.fromEntries(members.map((/** @type {any} */ m) => [m.name, at('input', m.from === 'input' ? m.path ?? m.name : `${m.from}${m.path ? `.${m.path}` : ''}`)])) } };
 }

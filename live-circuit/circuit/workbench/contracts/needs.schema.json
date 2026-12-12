@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/needs.json",
+  "title": "What the backend must add for what the design lets a person author",
+  "description": "data/needs.json: the keywords of JSON Schema 2020-12 (the whole language a contract may be written in), the kinds of backend (the API catalogue, the kernels, the host, the estate), and each need: what it calls for, which backend owns it, and the detector that finds where what is authored relies on it. The owner, 2026-12-07: “The backend serves the frontend so we are not to limit our demonstration on what's there.”",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "jsonSchema",
+    "kinds",
+    "needs"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/needs.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "jsonSchema": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      }
+    },
+    "needs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "detect",
+          "word",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "enum": [
+              "catalogue",
+              "kernel",
+              "host",
+              "estate"
+            ]
+          },
+          "detect": {
+            "enum": [
+              "authoring",
+              "opened",
+              "searched",
+              "tried",
+              "provider",
+              "verified",
+              "repinned",
+              "experience",
+              "stored",
+              "keyword",
+              "join",
+              "ceiling",
+              "unread",
+              "operations",
+              "calls",
+              "arguments",
+              "entries",
+              "fixed",
+              "tools",
+              "specified",
+              "graph"
+            ]
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "capability": {
+            "description": "The capability the need is, by its id, where the need is one capability for the backend to add: a design that calls it finds it as a need, not as a capability nothing declares.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      }
+    }
+  }
+}

@@ -41,9 +41,9 @@
  * revealOf). The repair agent's commands (`repair`) are js/repairs.js's: a repair approved on a program not yet declared is sent to the
  * conversation as the person's message, so its turn writes it at the next revision; the words typed into a repair (rp-<id>) are the dock's.
  */
-import { wordsOf, codeOf, textOf, valuesOf } from './syntax.js';
+import { proseOf, codeOf, textOf, valuesOf } from './syntax.js';
 import { icon, fill, guide, said as saidHtml } from './parts.js';
-import { PROGRAM_KINDS, KEY, programNode, withProgram } from './program.js';
+import { PROGRAM_KINDS, KEY, blockingOf, programNode, withProgram } from './program.js';
 import { agentHtml, repairStep, wantedOf as dockWanted } from './repairs.js';
 import { REPO_KINDS, repoNode, programsAt, programsWait } from './repo.js';
 import { REUSE_KINDS, reuseNode } from './reuse.js';
@@ -450,7 +450,7 @@ function occurrencesOf(t) {
   return [...lines, ...steers].map((e, i) => ({ e, i })).sort((a, b) => a.e.at - b.e.at || (a.e.kind === 'steer' ? 1 : 0) - (b.e.kind === 'steer' ? 1 : 0) || a.i - b.i).map(({ e }) => e);
 }
 
-/** Words that hold a fenced block of code (```name … ```), drawn in colour (js/syntax.js wordsOf). */
+/** Words that hold a fenced block of code (```name … ```), drawn in colour (js/syntax.js proseOf). */
 const FENCE = /^```[^\n`]*\n[\s\S]*?^```[ \t]*$/m;
 
 /** What a finish says, in order, each with its glyph. @type {[string, string][]} */
@@ -767,7 +767,7 @@ function entryHtml(S, W, t, v, answered, wanted) {
   switch (v.kind) {
     case 'say':
       // Words with a fenced block draw it in colour, in the profile its fence names.
-      if (!v.inspectable) return FENCE.test(v.words) ? `<div class="ca-words" ${tag}${before}>${wordsOf(W.languages.languages, v.words)}</div>` : `<p class="ca-say" ${tag}${before}>${esc(v.words)}</p>`;
+      if (!v.inspectable) return FENCE.test(v.words) ? `<div class="ca-words" ${tag}${before}>${proseOf(W.languages.languages, v.words)}</div>` : `<p class="ca-say" ${tag}${before}>${esc(v.words)}</p>`;
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `<span class="ca-prose">${esc(v.words)}</span>${icon('chev-right', 'wb-i-xs ca-chev')}`, v.open ? inner() : '', v.open, 'ca-say-d')}</div>`;
     case 'did':
       return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span>${rev}`, v.open ? inner() : '', v.open, 'ca-did')}</div>`;
@@ -783,11 +783,15 @@ function entryHtml(S, W, t, v, answered, wanted) {
     case 'pending':
       return `<div class="ca-pending" ${tag}><span class="wb-pulse wb-busy" aria-hidden="true"></span><span>${esc(v.words)}</span>${e.last ? `<small>${esc(fill(T.pendingLast, { last: e.last }))}</small>` : ''}</div>`;
     case 'decision': {
+      // An approval that would declare a capability with a block-level finding is drawn with the finding, and not offered (the programs the
+      // turn's lines name, as the page has read them).
+      const ctx = ctxOf(S, W, t, v.key, []), runs = [...new Set(t.lines.map((/** @type {any} */ l) => l.object?.program).filter(Boolean))];
+      const blocks = runs.map((run) => S.outputs[run]?.state === 'read' ? S.outputs[run].doc : null).filter(Boolean).flatMap((/** @type {any} */ P) => blockingOf(ctx, P));
       const cmd = { reply: { text: e.approve.reply } };
-      return `<div class="ca-decision" ${tag}><p class="ca-say">${esc(v.words)}</p><p class="ca-consequence">${icon('info', 'wb-i-xs')}<span>${esc(e.consequence)}</span></p><div class="ca-decide">${btn(`approve:${v.key}`, cmd, `${icon('check', 'wb-i-xs')}<span>${esc(e.approve.word)}</span><span class="ca-rev">${esc(e.approve.revision)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', answered || !!S.pending)}<span class="ca-quiet">${esc(answered ? T.answered : T.approveOr)}</span></div></div>`;
+      return `<div class="ca-decision" ${tag}><p class="ca-say">${esc(v.words)}</p><p class="ca-consequence">${icon('info', 'wb-i-xs')}<span>${esc(e.consequence)}</span></p><div class="ca-decide">${btn(`approve:${v.key}`, cmd, `${icon('check', 'wb-i-xs')}<span>${esc(e.approve.word)}</span><span class="ca-rev">${esc(e.approve.revision)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', answered || !!S.pending || blocks.length > 0)}<span class="ca-quiet">${esc(answered ? T.answered : T.approveOr)}</span></div>${blocks.map((x) => `<p class="ca-refused" data-finding="${esc(x.rule)}">${icon('alert', 'wb-i-xs')}<span>${esc(x.words)}</span></p>`).join('')}</div>`;
     }
     case 'done':
-      return `<div class="ca-done" ${tag}>${v.words ? (FENCE.test(v.words) ? wordsOf(W.languages.languages, v.words) : `<p class="ca-say">${esc(v.words)}</p>`) : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
+      return `<div class="ca-done" ${tag}>${v.words ? (FENCE.test(v.words) ? proseOf(W.languages.languages, v.words) : `<p class="ca-say">${esc(v.words)}</p>`) : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
     case 'show':
       return `<div class="ca-show" ${tag}>${v.words ? `<p class="ca-say">${esc(v.words)}</p>` : ''}${inner()}</div>`;
     case 'ack':

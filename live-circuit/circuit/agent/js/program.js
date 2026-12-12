@@ -30,6 +30,7 @@
  *   kernelOf(ctx, P, src)           the kernel a source's fixtures are resolved through
  *   runsOf(ctx, src, P, world)      each fixture of a source run through its kernel, every provider mocked
  *   specHtml / fixturesHtml / findingsHtml / stripHtml / sejSheet   the levels the shared engine draws, as js/repo.js and js/inspection.js draw them too
+ *   blockingOf(ctx, P)              the block-level findings that hold back an approval declaring the program
  */
 import { codeOf, textOf, inlineOf, sourceOf, languageOf, valuesOf, specificationOf, paintOf } from './syntax.js';
 import { featureFindingsOf, gherkinOf, specOfPart, structureOfGherkin } from '../../sej/js/feature.js';
@@ -194,6 +195,17 @@ export function specHtml(ctx, src, runs, world) {
 }
 /** What changed from one source to another, previewed on every example: the one strip, drawn for each pair. @param {any} ctx @param {[any, any][]} pairs */
 export const stripHtml = (ctx, pairs) => `<div class="ca-bp"><section class="sej-strip" data-t="strip" aria-label="${esc(ctx.cm.x.words.strip.title)}">${pairs.map(([b, a]) => stripHtmlOf(stripOfSources(b, a, { D: ctx.cm.x.D }), drawWith(ctx, ctx.cm.x.words.strip))).join('')}</section></div>`;
+/**
+ * The block-level findings of a program at its last revision, each with its words: while any stands, an approval that would declare the
+ * program is not offered (decision lines, js/app.js). Nothing before the engine has come in. @param {any} ctx @param {any} P
+ * @returns {{ rule: string, words: string }[]}
+ */
+export function blockingOf(ctx, P) {
+  const X = ctx.cm?.x, src = X ? lastSource(P) : null;
+  if (!src?.feature) return [];
+  const world = worldOf(ctx, P), L = X.D.sej.feature.rules, R = X.words.feature.rules;
+  return findingsOf(ctx, src, runsOf(ctx, src, P, world), world).filter((f) => L[f.rule]?.level === 'block').map((f) => ({ rule: f.rule, words: fill(R[f.rule], f.vars) }));
+}
 /** A program's spec level at a revision, its fixtures run in the same world. @param {any} ctx @param {any} P @param {number} n */
 const specLevel = (ctx, P, n) => { const src = sourceAt(P, n), world = worldOf(ctx, P); return src?.feature ? specHtml(ctx, src, runsOf(ctx, src, P, world), world) : p(ctx.W.surface.program.sej.missing, 'ca-quiet'); };
 /** A program's fixtures level at a revision. @param {any} ctx @param {any} P @param {number} n */

@@ -51,6 +51,26 @@ test('every retained inspection is pinned, has content at every depth and opens 
   for (const l of inspected) walk(inspectionNode(ctx(E.inspections[l.run]), l, ''));
 });
 
+test("with the SEJ engine in, every spec, fixtures and strip fact an inspection holds is drawn by it, never said to be reading", async () => {
+  const { WX } = await import('./replay.mjs');
+  const programs = Object.values(E.programs);
+  const sej = (/** @type {any} */ doc) => ({ W: WX, L: WX.languages.languages, key: 'line', read: () => doc, cm: WX.cm, programs: () => programs });
+  let n = 0;
+  /** @param {any} node */
+  function walk(node) {
+    assert(!node.body.includes(WX.surface.program.reading), 'nothing waits for the engine once it is in');
+    assert.doesNotMatch(node.body, /undefined|\[object Object\]/);
+    n += (node.body.match(/data-t="(?:spec|fixtures|strip)"/g) ?? []).length;
+    for (const r of node.more) walk(r.node());
+  }
+  for (const l of inspected) walk(inspectionNode(sej(E.inspections[l.run]), l, ''));
+  // Every fact of every relation, at any depth.
+  const factsIn = (/** @type {any} */ v) => (Array.isArray(v) ? v.flatMap(factsIn) : v && typeof v === 'object' ? [...(Array.isArray(v.facts) ? v.facts : []), ...Object.values(v).flatMap(factsIn)] : []);
+  const facts = factsIn(Object.values(E.inspections)).filter((/** @type {any} */ f) => f?.spec || f?.fixtures || f?.strip);
+  assert(facts.length, 'the kept inspections hold SEJ facts');
+  assert(n >= facts.length, 'each SEJ fact an inspection holds is drawn');
+});
+
 test('only expansion reads the evidence, a refusal can be retried, and a wrong or ambiguous pin reveals nothing', () => {
   const c = Object.values(E.scenes.blocked.final)[0], t = c.turns[0], l = t.lines.find((/** @type {any} */ x) => x.object?.kind === 'claim');
   const key = t.turnId + '/' + l.lineId, doc = E.inspections[l.run];

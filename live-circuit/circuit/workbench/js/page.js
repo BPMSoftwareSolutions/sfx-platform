@@ -34,6 +34,8 @@ import { findingsOf } from './model.js';
 import { clearedOf } from './ontology.js';
 import { changeSetOf, answerOf, settled, submitAdmission } from './submission.js';
 import { paced, newestRun, newestEstateRun, runsOf, runRead, circuitRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
+import { graphOfReads, scenariosOf } from './graph-of.js';
+import { sweepOf } from './sweep-of.js';
 import { evidenceOf } from './evidence-of.js';
 import { circuitOf } from './circuit-of.js';
 import { runOf, resultOf } from './run-of.js';
@@ -124,6 +126,8 @@ try {
     models: { $schema: 'contracts/models.schema.json', about: P.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } },
     run: runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') }),
     circuits: {},
+    // Each capability's scenarios, from the reads of its circuit (js/graph-of.js), as the engine's scenarioOf reads them: kept for the page only.
+    graphs: {}, 'capability-scenarios': { capabilities: {} },
     catalogue: { entries: catalogue ? catalogue.length : null, digests: held.digests },
     vocab: await fetch(`/circuit/${W.experience.vocabulary}`).then((x) => x.json()),
     reuse: await Promise.all((W.experience.preview?.reuse ?? []).map(async (/** @type {any} */ x) => ({ at: x.at, experience: await fetch(`/circuit/${x.experience}`).then((y) => y.json()) }))),
@@ -233,6 +237,7 @@ function stand(push) {
 
 /** Draw the state in place (js/morph.js): only what differs changes; keep what the person was typing into and where the lens was scrolled. @param {{ glide?: boolean }} [o] */
 function render(o = {}) {
+  sweepFor();
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   const belowWas = app.querySelector('.below');
@@ -381,8 +386,10 @@ function circuitFor(id, opened = false) {
   if (!circuitReads.has(id)) circuitReads.set(id, (async () => {
     const own = reached.find((c) => c.capability === id);
     if (!own && held.catalogueIds && !held.catalogueIds.includes(id)) return S.E.circuits[id] ? true : false;
-    const doc = await circuitRead(opened ? read.first : read, own ?? { capability: id }, own ? built.run : null).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
+    /** @type {any} */ let reads = null;
+    const doc = await circuitRead(opened ? read.first : read, own ?? { capability: id }, own ? built.run : null, null, (/** @type {any} */ r) => { reads = r; }).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
     D.circuits[id] = circuitFrom(id, doc);
+    if (doc && reads) scenariosInto(id, reads, own ? reads.scenarios.slice(1).map((/** @type {any} */ s) => s.body?.scenarioId) : []);
     asRead.add(id);
     absorb();
     return true;
@@ -390,8 +397,33 @@ function circuitFor(id, opened = false) {
   return /** @type {Promise<boolean>} */ (circuitReads.get(id));
 }
 
+/**
+ * A capability's scenarios, from the reads of its circuit: every scenario its scenario read lists, the one its circuit draws (by its event), the
+ * ones the kept run passed through, and its graph from the details read (none where the details read did not answer).
+ * @param {string} id @param {any} reads readCircuit's: the scenario reads and the details @param {string[]} passed
+ */
+function scenariosInto(id, reads, passed) {
+  const deck = reads.scenarios[0]?.body, details = reads.details?.body ?? null;
+  const graph = graphOfReads({ deck, details, catalogue: held.catalogue });
+  if (graph) D.graphs[id] = graph;
+  D['capability-scenarios'].capabilities[id] = scenariosOf({ deck, details, event: D.circuits[id]?.event?.id ?? null, passed });
+}
+
+/** The sweep across both designations from what the page holds now (js/sweep-of.js): the catalogue of circuits, the active catalogue, each circuit read. */
+const sweepNow = () => sweepOf({ circuits: held.catalogue, active: held.active instanceof Promise ? null : held.active ?? null, graphs: D.graphs, at: new Date().toISOString(), words: D.surface.agent.sweep });
+
+/**
+ * The sweep, where "Repair across the estate" shows (the review's panel, or the dock with no circuit open): the active catalogue is read once, then
+ * the sweep is made from what the page holds, and again as each circuit is read. A read only: it admits nothing.
+ */
+function sweepFor() {
+  if (!D || !(S.panel === 'repairs' || (!S.cap && S.repair?.open)) || held.active !== undefined) return;
+  held.active = read('/workspace/host-catalog/active').catch(() => null).then((/** @type {any} */ a) => { held.active = a; D.sweep = sweepNow(); render({ glide: false }); });
+}
+
 /** The estate again from every circuit read: what was read enters it, and the run is lit again; the person's edits and runs stay. */
 function absorb() {
+  if (D.sweep) D.sweep = sweepNow();
   D.result = resultOf(T, Object.fromEntries([...asRead].map((id) => [id, D.circuits[id]]).filter(([, c]) => !c.unread?.['/'])));
   const fresh = initial(D, { framed: true });
   const last = { ...fresh.last };

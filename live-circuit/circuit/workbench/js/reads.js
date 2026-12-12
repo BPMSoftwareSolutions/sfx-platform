@@ -12,7 +12,8 @@
  *                                   past any host capability's newer run, whose events name no execution of the estate; with no
  *                                   catalogue read, the newest run
  *   runRead(read, runId)          → { run, records, built }: the run, its records page by page with the graph each marker names, its timeline
- *   circuitRead(read, selection, run?) → the capability's document (console-documents.js capabilityDocument), from its scenario and details
+ *   circuitRead(read, selection, run?, progress?, reads?) → the capability's document (console-documents.js capabilityDocument), from its scenario
+ *                                 and details; reads receives what was read (readCircuit's scenarios and details) once all has answered
  *   catalogueRead(read)           → the catalogue's entries GET /sfx/v1/circuits lists, as it lists them
  *   reviewsRead(read)             → the reviews kept for the person, newest first (GET /sfx/v1/ontology/reviews)
  *   outputRead(read, runId)       → a run's output (GET /sfx/v1/runs/{id}/output), unwrapped
@@ -124,12 +125,13 @@ export async function runRead(read, runId) {
   return { run, records, built: timelineOf(records) };
 }
 
-/** @param {Read} read @param {{ capability: string, namespace?: string | null, scenario?: string | null, roots?: string[] }} selection @param {any} [run] @param {((doc:any, state:any)=>void) | null} [progress] */
-export async function circuitRead(read, selection, run = null, progress = null) {
+/** @param {Read} read @param {{ capability: string, namespace?: string | null, scenario?: string | null, roots?: string[] }} selection @param {any} [run] @param {((doc:any, state:any)=>void) | null} [progress] @param {((reads:any)=>void) | null} [reads] */
+export async function circuitRead(read, selection, run = null, progress = null, reads = null) {
   const result = await readCircuit(read, selection, run, progress && ((/** @type {any} */ c) => {
     if (c.complete) progress(circuitDocument(c), c);
   }));
   const doc = circuitDocument(result);
+  reads?.(result);
   progress?.(doc, { ...result, finished: true });
   return doc;
 }
