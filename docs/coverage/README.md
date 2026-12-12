@@ -111,11 +111,41 @@ The work, in order. Each item is done when its plan's gate reports no finding of
    names the selector each rule stands as; it never excuses a value. Carried: `circuit.css` 3,867 of 3,867 and `catalogue.css`
    2,003 of 2,003. Open: `lifecycle.css` (the `#lc` overlay the platform draws as the Lifecycle view), `coding-agent.css`,
    `run-analysis.css` and `experience.css`.
-4. **Every capture shot** (2,010), its console clean and nothing admitted. `tools/coverage/capture.mjs` opens the web app in the
-   inspection browser and the desktop in Electron, as `desktop/test/experience-desktop.mjs` does, with the page's reads answered from the
-   kept evidence. It reaches each screen by replaying its scene, or at its address, and shoots each theme at each width the map names.
-5. **Every panel evidenced** (53). On the first capture of each panel's surface, the capture tool drags its handle and moves it by the
-   arrow keys, hides it and brings it back, reloads and finds its size kept, and reads the variable it is sized by and any rule that
-   fixes it.
+4. **Every capture shot** (2,010), its console clean and nothing admitted. `tools/coverage/capture.mjs` opens two clients:
+   - the web app: this checkout's image (`deploy/frontend/prepare.mjs`) behind its own gateway over local HTTPS, its session answered as
+     verified;
+   - the desktop in Electron, as `desktop/test/experience-desktop.mjs` does.
+
+   The workspace is held. A read waits unanswered, and anything else the page sends is recorded as admitted, which fails the capture. It
+   reaches each screen in one of two ways:
+   - **A screen of a scene:** the scene is played through the page's own step, as its replay test plays it. The page's capture module
+     (`<page>/capture.js`, test source served from this checkout, never in the image) draws the state the beat leaves, as the page draws
+     a state. The design's estate is served at `/circuit/__design__/<name>.json`, with any reads the beat answers, such as the coding
+     agent's list of conversations.
+   - **A screen of no scene:** the screen stands at its address, or where its surface takes it. The capability experience opens the
+     run its reach names, and its reads are answered from that run's kept evidence (`experience-kept.mjs`); a read the evidence doesn't
+     keep is held. The trail's switch is crossed as a person crosses it.
+
+   Each theme is shot at each width the map names. An open dock is shot once the page has drawn into it. A failed run is run again for
+   the screens it missed with `--only`. The gate still requires every run in the ledger to have passed, so each plan ends on one clean
+   full run.
+5. **Every panel evidenced** (53). On the first capture of each panel's surface, the capture tool runs these checks:
+   - It scrolls the handle into the window's centre. A handle another panel covers is tried on a later capture.
+   - It drags the handle and moves it by the arrow keys.
+   - It hides the panel and brings it back, then reloads and finds its size kept.
+   - It reads the variable the size follows, and any rule that fixes the size.
+
+   A panel the shell holds is sized by the shell's variable (`tools/coverage/panels.mjs`): the dock is the shell's panel `agent`, and
+   the coding agent's rail and list are the shell's rail and sections. Some panels are drawn on no screen, because a screen is its
+   chapter's last beat. For each, the surface names where it is reached on its screen's capture (`reveal`), and the log says which way:
+   - **At the design's own beat on the way to that screen:**
+     - the catalogue's editor columns and diff;
+     - the Lifecycle's outline and dock;
+     - Run analysis's dock and calendar.
+   - **After one press a person makes on the screen** (no beat draws these):
+     - the Lifecycle's trial editor and its source;
+     - Run analysis's waterfall labels.
+
+   A reveal that stops drawing its panel, logs an error or admits anything fails the run.
 6. **The gates exit 0.** Each plan's last gate lines go into its record, and the owner proves the plans locally and gives the word to
    push.
