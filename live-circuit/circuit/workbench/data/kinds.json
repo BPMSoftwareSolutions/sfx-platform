@@ -1,13 +1,6 @@
 {
  "$schema": "contracts/kinds.schema.json",
- "about": "Every kind of part a scenario circuit has, as data: where it lives in a circuit document (or in the model roles), the key that names one, what it references and what goes with it when it is removed, its glyph and tone, and the actions its lens offers. Also the kinds of step, the field types, the outcome glyphs, the blank a new capability starts from, and the step templates, each the shape the estate's own capabilities use (a statement on the embodiment plan port; a call through the dispatch port; a model asked through ask-model in a compose step and a dispatch; System One asked through ask-system-one). A kind lives in a circuit, or in one of the estate's own collections (estate): a model role belongs to the capability it is asked in; the MCP catalogue's servers, the tools each listed and the estate's own MCP tooling belong to the estate, not to any capability. A kind's surface is where its changes are published: the estate unless it says the API catalogue. Nothing here names a capability but ask-model and ask-system-one, the two the estate asks models through.",
- "languages": {
-  "path": "agent/data/languages.json",
-  "uses": [
-   "json",
-   "gherkin"
-  ]
- },
+ "about": "Every kind of part a scenario circuit has, as data: where it lives in a circuit (or in one of the estate's own collections), the key that names one, what it references and what goes with it when it is removed, its glyph and tone, and its lens's actions. Also the kinds of step, the field types with the schema facets each declares, the outcome glyphs, the blank a new capability starts from, and the step templates. Every template is the shape the estate's own capabilities use: a step that composes its request and one that sends it, whole (a database read through sql-database-reader on a declared data source, never SDA's built-in SQL reader; a capability called through the generic invocation port; a model asked through ask-model; System One through ask-system-one). A kind outside the circuits (a model role, the MCP catalogue's servers and tools, the providers and their ports) names the view it is kept in. A kind's surface is where its changes go: the estate's declarations unless it says the API catalogue. Nothing here names a capability but those a template asks.",
  "kinds": {
   "capability": {
    "label": "The capability",
@@ -16,11 +9,37 @@
    "where": "",
    "many": false,
    "actions": [
+    "graph",
     "run",
+    "feature",
+    "write-step",
+    "write-outcome",
     "trace",
     "words",
+    "namespace",
+    "source",
+    "declaration",
     "domain",
     "reconcile",
+    "cleanup",
+    "changes"
+   ]
+  },
+  "scenario": {
+   "label": "The scenario",
+   "glyph": "layers",
+   "tone": "blue",
+   "where": "",
+   "many": false,
+   "rules": [
+    "steps-none"
+   ],
+   "actions": [
+    "graph",
+    "write-step",
+    "feature",
+    "write-outcome",
+    "trace",
     "cleanup",
     "changes"
    ]
@@ -32,7 +51,8 @@
    "where": "given",
    "many": false,
    "actions": [
-    "add-field"
+    "add-field",
+    "contract-id"
    ]
   },
   "field": {
@@ -50,6 +70,7 @@
    ],
    "actions": [
     "edit-field",
+    "raw",
     "exp-ask",
     "remove"
    ]
@@ -62,7 +83,9 @@
    "many": false,
    "actions": [
     "exp-event",
-    "rename-event"
+    "rename-event",
+    "contract-id",
+    "raw"
    ]
   },
   "operation": {
@@ -97,9 +120,21 @@
     {
      "kind": "beat",
      "field": "on"
+    },
+    {
+     "kind": "operation",
+     "field": "for"
     }
    ],
    "actions": [
+    "compose-request",
+    "sej",
+    "configure",
+    "raw",
+    "crossing",
+    "move-up",
+    "move-down",
+    "reread",
     "swap-model",
     "instructions",
     "exp-event",
@@ -116,6 +151,7 @@
    "many": true,
    "key": "id",
    "actions": [
+    "rebind",
     "remove"
    ]
   },
@@ -128,19 +164,11 @@
    "key": "id",
    "actions": [
     "open-circuit",
+    "take-contracts",
     "provider-role",
     "provider-identity",
     "remove"
    ]
-  },
-  "kernel": {
-   "label": "Runtime kernel",
-   "glyph": "braces",
-   "tone": "green",
-   "where": "@kernels",
-   "many": true,
-   "key": "id",
-   "actions": []
   },
   "model": {
    "label": "Inference model",
@@ -171,6 +199,10 @@
    "many": false,
    "actions": [
     "add-variant",
+    "result",
+    "terminal",
+    "contract-id",
+    "raw",
     "declare-named",
     "exp-end"
    ]
@@ -189,7 +221,10 @@
     }
    ],
    "actions": [
+    "selected-when",
+    "sej",
     "classify",
+    "raw",
     "outcome-word",
     "exp-end",
     "exp-panel",
@@ -261,6 +296,8 @@
    "glyph": "protocol",
    "tone": "violet",
    "where": "@mcp.servers",
+   "view": "mcp",
+   "author": "author-provider",
    "many": true,
    "key": "id",
    "actions": [
@@ -273,6 +310,8 @@
    "glyph": "plug",
    "tone": "violet",
    "where": "@mcp.tools",
+   "view": "mcp",
+   "author": "author-provider",
    "many": true,
    "key": "id",
    "refs": [
@@ -292,6 +331,7 @@
    "glyph": "cube",
    "tone": "blue",
    "where": "@mcp.tooling",
+   "view": "mcp",
    "many": true,
    "key": "id",
    "actions": [
@@ -299,13 +339,79 @@
     "mcp-keywords",
     "mcp-open"
    ]
+  },
+  "dependency": {
+   "label": "Provider",
+   "glyph": "cluster",
+   "tone": "violet",
+   "where": "@providers.list",
+   "view": "providers",
+   "author": "author-provider",
+   "many": true,
+   "key": "id",
+   "actions": [
+    "pv-source",
+    "pv-port",
+    "pv-port-raw",
+    "pv-credential",
+    "pv-settings",
+    "pv-host",
+    "pv-check",
+    "pv-verify",
+    "pv-open"
+   ]
+  },
+  "port": {
+   "label": "Port",
+   "glyph": "plug",
+   "tone": "blue",
+   "where": "@providers.ports",
+   "view": "providers",
+   "author": "author-provider",
+   "many": true,
+   "key": "id",
+   "refs": [
+    {
+     "field": "dependency",
+     "kind": "dependency",
+     "how": "implemented-by"
+    }
+   ],
+   "actions": [
+    "pv-entry",
+    "pv-scenario",
+    "pv-verify",
+    "pv-scaffold",
+    "pv-open",
+    "pv-refusal",
+    "pv-api"
+   ]
+  },
+  "kernel": {
+   "label": "Runtime kernel",
+   "glyph": "braces",
+   "tone": "green",
+   "where": "@kernels",
+   "many": true,
+   "key": "id",
+   "actions": []
   }
+ },
+ "languages": {
+  "path": "agent/data/languages.json",
+  "uses": [
+   "json",
+   "gherkin"
+  ]
  },
  "estate": {
   "roles": "models.roles",
   "mcp.servers": "mcp.servers",
   "mcp.tools": "mcp.tools",
-  "mcp.tooling": "mcp.tooling"
+  "mcp.tooling": "mcp.tooling",
+  "providers.list": "providers.list",
+  "providers.ports": "providers.ports",
+  "kernels": "kernels.kernels"
  },
  "opKinds": {
   "statement": {
@@ -320,6 +426,10 @@
    "word": "transformation",
    "glyph": "derive"
   },
+  "invoke-scenario": {
+   "word": "runs a scenario",
+   "glyph": "stages"
+  },
   "other": {
    "word": "platform port",
    "glyph": "layers"
@@ -328,39 +438,108 @@
  "types": {
   "string": {
    "glyph": "pilcrow",
-   "control": "text"
+   "control": "text",
+   "json": "string",
+   "facets": [
+    {
+     "id": "pattern",
+     "kind": "text"
+    },
+    {
+     "id": "maxLength",
+     "kind": "number"
+    }
+   ]
   },
   "integer": {
    "glyph": "calc",
-   "control": "number"
+   "control": "number",
+   "json": "integer",
+   "facets": [
+    {
+     "id": "minimum",
+     "kind": "number"
+    },
+    {
+     "id": "maximum",
+     "kind": "number"
+    }
+   ]
   },
   "number": {
    "glyph": "calc",
-   "control": "number"
+   "control": "number",
+   "json": "number",
+   "facets": [
+    {
+     "id": "minimum",
+     "kind": "number"
+    },
+    {
+     "id": "maximum",
+     "kind": "number"
+    }
+   ]
   },
   "boolean": {
    "glyph": "check",
-   "control": "toggle"
+   "control": "toggle",
+   "json": "boolean",
+   "facets": []
   },
   "enum": {
    "glyph": "list",
-   "control": "select"
+   "control": "select",
+   "json": "string",
+   "facets": [
+    {
+     "id": "enum",
+     "kind": "list",
+     "needed": true
+    }
+   ]
   },
   "object": {
    "glyph": "braces",
-   "control": "json"
+   "control": "json",
+   "json": "object",
+   "facets": [
+    {
+     "id": "properties",
+     "kind": "list",
+     "needed": true
+    }
+   ]
   },
   "array": {
    "glyph": "rows",
-   "control": "list"
+   "control": "list",
+   "json": "array",
+   "facets": [
+    {
+     "id": "items",
+     "kind": "type",
+     "needed": true
+    }
+   ]
   },
   "const": {
    "glyph": "pin",
-   "control": "fixed"
+   "control": "fixed",
+   "json": null,
+   "facets": [
+    {
+     "id": "const",
+     "kind": "text",
+     "needed": true
+    }
+   ]
   },
   "any": {
    "glyph": "dots",
-   "control": "json"
+   "control": "json",
+   "json": null,
+   "facets": []
   }
  },
  "outcomes": {
@@ -405,39 +584,95 @@
   "then": {
    "contract": "{id}-result.v1",
    "variants": [],
-   "named": []
-  }
+   "named": [],
+   "members": []
+  },
+  "inquiries": [],
+  "mcp": null
  },
  "steps": [
   {
-   "id": "statement",
-   "word": "Run a statement",
+   "id": "read",
+   "word": "Read the database",
    "glyph": "database",
    "needs": [
-    "name"
+    "name",
+    "source",
+    "statement"
+   ],
+   "sources": [
+    "sfx-estate-database",
+    "sfx-identity-database"
    ],
    "ops": [
     {
-     "name": "{name}",
-     "kind": "statement",
-     "slot": "{cap}-{name}-port",
-     "provider": "sda-declared-read-graph-provider.v1",
+     "name": "{name}-request",
+     "kind": "transformation",
+     "slot": "{cap}-{name}-request-port",
+     "provider": null,
      "calls": null,
      "dispatch": false,
-     "language": "sql",
-     "binding": "EXEC … @input=@input,@estate_model_pk=@estate_model_pk,@step=N'{name}';",
+     "language": "plain",
+     "request": null,
+     "for": "{name}",
+     "compose": {
+      "target": "sql-database-reader",
+      "fields": {
+       "dataSource": {
+        "value": "{source}"
+       },
+       "statement": {
+        "value": "{statement}"
+       },
+       "resultColumn": {
+        "value": "value"
+       },
+       "input": {
+        "input": ""
+       }
+      }
+     },
+     "digest": null
+    },
+    {
+     "name": "{name}",
+     "kind": "invocation",
+     "slot": "{cap}-{name}-port",
+     "provider": "ScenarioKernel.NodePlatform",
+     "calls": "sql-database-reader",
+     "dispatch": true,
+     "language": "plain",
+     "request": "{name}-request",
+     "for": null,
+     "configuration": {
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution",
+      "providerId": "ScenarioKernel.NodePlatform"
+     },
      "digest": null
     }
    ],
    "slots": [
     {
+     "id": "{cap}-{name}-request-port",
+     "platform": "sda-authority-transformation-port.v1"
+    },
+    {
      "id": "{cap}-{name}-port",
-     "platform": "sda-embodiment-plan-port.v1"
+     "platform": "generic-capability-invocation.v1"
     }
    ],
    "providers": [
     {
-     "id": "sda-declared-read-graph-provider.v1"
+     "id": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "id": "sql-database-reader"
     }
    ]
   },
@@ -450,6 +685,23 @@
    ],
    "ops": [
     {
+     "name": "{name}-request",
+     "kind": "transformation",
+     "slot": "{cap}-{name}-request-port",
+     "provider": null,
+     "calls": null,
+     "dispatch": false,
+     "language": "plain",
+     "request": null,
+     "for": "{name}",
+     "compose": {
+      "target": "{target}",
+      "fields": {},
+      "match": "input"
+     },
+     "digest": null
+    },
+    {
      "name": "{name}",
      "kind": "invocation",
      "slot": "{cap}-dispatch-port",
@@ -457,11 +709,26 @@
      "calls": "{target}",
      "dispatch": true,
      "language": "plain",
-     "binding": "{\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"executionTarget\":\"{target}\",\"lineageMode\":\"retain-nested-execution\",\"providerId\":\"ScenarioKernel.NodePlatform\"}",
+     "request": "{name}-request",
+     "for": null,
+     "configuration": {
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution",
+      "providerId": "ScenarioKernel.NodePlatform"
+     },
      "digest": null
     }
    ],
    "slots": [
+    {
+     "id": "{cap}-{name}-request-port",
+     "platform": "sda-authority-transformation-port.v1"
+    },
     {
      "id": "{cap}-dispatch-port",
      "platform": "generic-capability-invocation.v1"
@@ -493,7 +760,26 @@
      "calls": "ask-model",
      "dispatch": false,
      "language": "plain",
-     "binding": "{\"executionTarget\":\"ask-model\",\"executionNamespace\":\"sidefx:capabilities\",\"executionScenario\":\"ask-model\",\"inputType\":\"json\"}",
+     "request": null,
+     "for": "{role}",
+     "compose": {
+      "target": "ask-model",
+      "fields": {
+       "modelRequest": {
+        "fields": {
+         "instructions": {
+          "role": "instructions"
+         },
+         "material": {
+          "role": "material"
+         }
+        }
+       },
+       "modelRole": {
+        "role": "id"
+       }
+      }
+     },
      "digest": null
     },
     {
@@ -504,7 +790,18 @@
      "calls": null,
      "dispatch": true,
      "language": "plain",
-     "binding": "{\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"lineageMode\":\"retain-nested-execution\",\"providerId\":\"ScenarioKernel.NodePlatform\"}",
+     "request": "{role}-compose",
+     "for": null,
+     "configuration": {
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution",
+      "providerId": "ScenarioKernel.NodePlatform"
+     },
      "digest": null
     }
    ],
@@ -549,6 +846,35 @@
    "via": "ask-system-one",
    "ops": [
     {
+     "name": "{role}-ask",
+     "kind": "transformation",
+     "slot": "{cap}-system-one-ask-port",
+     "provider": null,
+     "calls": "ask-system-one",
+     "dispatch": false,
+     "language": "plain",
+     "request": null,
+     "for": "{role}",
+     "compose": {
+      "target": "ask-system-one",
+      "fields": {
+       "state": {
+        "json": {
+         "role": "material"
+        }
+       },
+       "questions": {
+        "fields": {
+         "{role}": {
+          "role": "instructions"
+         }
+        }
+       }
+      }
+     },
+     "digest": null
+    },
+    {
      "name": "{role}",
      "kind": "invocation",
      "slot": "{cap}-system-one-port",
@@ -556,11 +882,26 @@
      "calls": "ask-system-one",
      "dispatch": true,
      "language": "plain",
-     "binding": "{\"authoritySource\":\"DATABASE\",\"executionTarget\":\"ask-system-one\",\"lineageMode\":\"retain-nested-execution\",\"providerId\":\"ScenarioKernel.NodePlatform\"}",
+     "request": "{role}-ask",
+     "for": null,
+     "configuration": {
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution",
+      "providerId": "ScenarioKernel.NodePlatform"
+     },
      "digest": null
     }
    ],
    "slots": [
+    {
+     "id": "{cap}-system-one-ask-port",
+     "platform": "sda-authority-transformation-port.v1"
+    },
     {
      "id": "{cap}-system-one-port",
      "platform": "generic-capability-invocation.v1"
@@ -577,6 +918,7 @@
    "role": {
     "id": "{role}",
     "ops": [
+     "{role}-ask",
      "{role}"
     ],
     "via": "ask-system-one",
@@ -585,6 +927,41 @@
     "schema": "system-one-answers.v1",
     "instructions": ""
    }
+  },
+  {
+   "id": "transform",
+   "word": "Work it out",
+   "glyph": "derive",
+   "needs": [
+    "name"
+   ],
+   "ops": [
+    {
+     "name": "{name}",
+     "kind": "transformation",
+     "slot": "{cap}-{name}-port",
+     "provider": null,
+     "calls": null,
+     "dispatch": false,
+     "language": "plain",
+     "request": null,
+     "for": null,
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {}
+      }
+     },
+     "digest": null
+    }
+   ],
+   "slots": [
+    {
+     "id": "{cap}-{name}-port",
+     "platform": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "providers": []
   }
  ]
 }

@@ -133,7 +133,10 @@
     "unmatched": "unmatched",
     "folds": [
       "statement"
-    ]
+    ],
+    "targets": {
+      "sql-database-reader": "statement"
+    }
   },
   "request": {
     "object": "capability",

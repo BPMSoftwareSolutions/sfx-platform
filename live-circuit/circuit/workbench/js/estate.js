@@ -5,14 +5,13 @@
  * invocation from a pin over the step that made the call to the left edge of the chip it invoked, lit by how that execution ended. A click on a
  * chip opens its circuit for maintenance. Sizes are look.json `estate`.
  */
-import { drawCircuit, cut, glyph } from './draw.js';
+import { cut, drawCircuit, glyph } from './draw.js';
+import { kernelsOf } from '../../sej/js/kernels.js';
 import { layoutCircuit } from './layout.js';
 import { flatten, runOf } from './model.js';
-import { lightsOf } from './lights.js';
-import { esc } from '../../sej/js/draw.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
-import { kernelsOf } from '../../sej/js/kernels.js';
-
+import { esc } from '../../sej/js/draw.js';
+import { lightsOf } from './lights.js';
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
 

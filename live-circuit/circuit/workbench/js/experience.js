@@ -10,14 +10,17 @@
  * (js/panels.js). Pure: returns markup and edits.
  */
 import { cut } from './draw.js';
-import { findingsOf, itemOf, roleAt, roleOf } from './model.js';
-import { btn, choices, foot, icon, input, partOf } from './lens.js';
-import { gathered, isPanel, panelOf, readOf, reusable, valueOf } from './panels.js';
+import { findingsOf, roleAt, roleOf } from './model.js';
+import { componentOf } from './components.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
-
+import { btn, choices, foot, icon, input, partOf } from './lens.js';
+import { gathered, isPanel, panelOf, readOf, reusable, valueOf } from './panels.js';
 /** A name as the person says it: its first letter upper case, hyphens and underscores as spaces. @param {string} name */
 export const spoken = (name) => { const s = String(name ?? '').replace(/[-_]+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+
+/** A value of a result the run worked out itself (an authoring agent's simulated run), at a pointer, as words; null when it holds none there. @param {any} own @param {string} p */
+const ownValueOf = (own, p) => { const v = String(p ?? '').split('/').slice(1).reduce((/** @type {any} */ o, k) => (o == null ? undefined : o[k]), own); return v == null ? null : typeof v === 'object' ? JSON.stringify(v) : String(v); };
 
 /** Is the experience composed (derived or authored), not only declared by id? @param {any} x */
 export const composed = (x) => !!x && live(x) && x.source !== 'declared' && Array.isArray(x.inputs);
@@ -37,8 +40,9 @@ export function deriveOf(E, D, cap) {
   if (c.event?.id) events.push({ on: c.event.id, say: { doing: spoken(c.name && c.name !== c.id ? c.name : c.id) }, echo: fields.filter((/** @type {any} */ f) => f.required).map((/** @type {any} */ f) => f.name) });
   const ops = (c.operations ?? []).filter(live);
   // Each step's beat; a model role's other steps fold into the step that asks it, and a step whose beat folds (a statement) into the next that stands.
-  const beatOf = (/** @type {any} */ op) => { const platform = (c.slots ?? []).find((/** @type {any} */ s) => s.id === op.slot)?.platform; return roleAt(E, cap, op.name) ? X.derive.model : op.calls && op.kind === 'invocation' ? V.derive.call : V.derive.platforms[platform] ?? V.derive.kinds[op.kind] ?? V.derive.call; };
-  const role = (/** @type {any} */ op) => { const part = roleOf(E, cap, op.name); return part && !roleAt(E, cap, op.name) ? part.ops[part.ops.length - 1] : null; };
+  const beatOf = (/** @type {any} */ op) => { const platform = (c.slots ?? []).find((/** @type {any} */ s) => s.id === op.slot)?.platform; return roleAt(E, cap, op.name) ? X.derive.model : X.derive.targets?.[op.calls] ?? (op.calls && op.kind === 'invocation' ? V.derive.call : V.derive.platforms[platform] ?? V.derive.kinds[op.kind] ?? V.derive.call); };
+  // A step that composes another's request folds into that step, as a role's other steps fold into the step that asks it.
+  const role = (/** @type {any} */ op) => { if (op.for && ops.some((/** @type {any} */ o) => o.name === op.for)) return op.for; const part = roleOf(E, cap, op.name); return part && !roleAt(E, cap, op.name) ? part.ops[part.ops.length - 1] : null; };
   const stands = ops.filter((/** @type {any} */ op) => !role(op) && !X.derive.folds.includes(beatOf(op)));
   const next = (/** @type {number} */ i) => stands.find((/** @type {any} */ o) => ops.indexOf(o) > i)?.name ?? null;
   /** @type {any[]} */
@@ -71,7 +75,7 @@ function disc(D, beat, state) {
 }
 
 /** A value from the output, in the capability experience's value box; it says the pointer it is read from. @param {any} D @param {any} sh */
-const valueBox = (D, sh, read = true) => { const v = read ? valueOf(D, sh) : null; return `<div class="cx-val cx-as-${esc(sh.as ?? 'words')} xp-val${v != null ? ' is-read' : ''}"><span class="cx-val-label">${icon(sh.glyph)}<span>${esc(sh.label)}</span>${sh.unit ? `<span class="cx-unit">${esc(sh.unit)}</span>` : ''}</span><span class="cx-val-v${v != null ? '' : ' xp-ptr'}" title="${esc(fill(D.surface.xp.reads, { pointer: sh.value }))}">${v != null ? esc(v) : esc(sh.value).split('/').join('<wbr>/')}</span></div>`; };
+const valueBox = (D, sh, read = true, own = null) => { const v = read ? (own ? ownValueOf(own, sh.value) : valueOf(D, sh)) : null; return `<div class="cx-val cx-as-${esc(sh.as ?? 'words')} xp-val${v != null ? ' is-read' : ''}"><span class="cx-val-label">${icon(sh.glyph)}<span>${esc(sh.label)}</span>${sh.unit ? `<span class="cx-unit">${esc(sh.unit)}</span>` : ''}</span><span class="cx-val-v${v != null ? '' : ' xp-ptr'}" title="${esc(fill(D.surface.xp.reads, { pointer: sh.value }))}">${v != null ? esc(v) : esc(sh.value).split('/').join('<wbr>/')}</span></div>`; };
 
 /** A popup for a part of the preview: what it is, at full fidelity. @param {string} head @param {string} body @param {string} [foot] */
 const popOf = (head, body, foot) => `<span class="pop" role="tooltip"><b>${esc(head)}</b><span>${esc(body)}</span>${foot ? `<em>${esc(foot)}</em>` : ''}</span>`;
@@ -94,6 +98,8 @@ export function previewOf(S, D, cap, o) {
   const vals = {};
   for (const a of inputs) vals[a.field] = design ? a.hint ?? '' : String(S.form[`in-${a.field}`] ?? '').trim() || a.hint || '';
   const r = !design && S.run?.result?.cap === cap ? S.run.result : null;
+  // A capability an authoring agent built shows the figures its run worked out (js/agentview.js simulatedRunOf).
+  const own = r ? S.run?.own ?? null : null;
   const lit = o.lit ?? null;
   const on = (/** @type {string} */ t) => (lit === t ? ' is-lit' : '');
   const part = (/** @type {string} */ t, /** @type {string} */ ed, /** @type {string} */ inner, /** @type {string} */ cls) => (design ? btn(`xp:${t}`, { edit: { sel: t, ed } }, inner, `${cls}${on(t)}`) : `<div class="${cls}${on(t)}" data-xp="${esc(t)}">${inner}</div>`);
@@ -133,7 +139,7 @@ export function previewOf(S, D, cap, o) {
     const b = ev ? D.vocab.beats.find((/** @type {any} */ y) => y.id === ev.beat) : null;
     const says = ev ? `<b class="xp-say xp-say-doing">${esc(voice(ev.say.doing, vals))}</b><b class="xp-say xp-say-done">${esc(voice(ev.say.done ?? ev.say.doing, vals))}</b><b class="xp-say xp-say-failed">${esc(voice(ev.say.failed ?? W.failedSay, vals))}</b>` : `<b class="xp-say warn">${icon('finding')}${esc(W.noEvent)}</b>`;
     const sub = [ev?.child && op.calls ? fill(W.invokes, { id: op.calls }) : '', folded.length ? fill(W.folds, { ops: folded.join(', ') }) : ''].filter(Boolean).join(' · ');
-    const reveals = (ev?.shows ?? []).filter((/** @type {any} */ sh) => !isPanel(D, sh)).map((/** @type {any} */ sh) => valueBox(D, sh, design || st === 'done')).join('');
+    const reveals = (ev?.shows ?? []).filter((/** @type {any} */ sh) => !isPanel(D, sh)).map((/** @type {any} */ sh) => valueBox(D, sh, design || st === 'done', own)).join('');
     const inner = `${disc(D, ev?.beat ?? 'statement', ev ? st : 'wait')}<span class="xp-says">${says}${sub ? `<small class="xp-sub">${esc(sub)}</small>` : ''}</span>${reveals ? `<span class="xp-reveals">${reveals}</span>` : ''}${design ? popOf(ev ? fill(W.pop.beat, { label: b?.label ?? ev.beat, name: op.name }) : fill(W.pop.noBeat, { name: op.name }), ev ? fill(W.pop.beatBody, { acts: b?.acts ?? '', doing: voice(ev.say.doing, {}), done: voice(ev.say.done ?? ev.say.doing, {}), failed: voice(ev.say.failed ?? W.failedSay, {}) }) : W.noEvent) : ''}`;
     return `<li class="xp-step is-${ev ? st : 'wait'}${ev ? '' : ' is-missing'}" data-state="${ev ? st : 'wait'}"${ev?.stage ? ` data-stage="${esc(ev.stage)}"` : ''}>${part(`operation:${op.name}`, 'exp-event', inner, 'xp-beat')}</li>`;
   }).join('');
@@ -184,7 +190,7 @@ export function previewOf(S, D, cap, o) {
     const t = id === X.derive.unmatched ? 'unmatched' : `variant:${id}`;
     if (!e) return part(t, 'exp-end', `<header class="xp-end-h">${icon('finding')}<b>${esc(W.noOutcome)}</b><small>${esc(id)}</small></header>`, 'xp-end is-missing');
     const offers = (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]).filter(Boolean).map((/** @type {any} */ of) => `<span class="xp-offer">${icon(of.glyph)}<span>${esc(of.word)}</span></span>`).join('');
-    const inner = `<header class="xp-end-h">${icon(e.glyph, 'cx-end-glyph')}<b class="xp-end-say">${esc(voice(e.say, vals))}</b><small>${esc(id)}</small></header>${(e.shows ?? []).map((/** @type {any} */ sh) => (isPanel(D, sh) ? `<div class="xp-end-panel">${panelOf(D, sh, { state: design || reached === id ? 'done' : 'wait' })}</div>` : valueBox(D, sh, design || reached === id))).join('')}${offers ? `<div class="xp-offers">${offers}</div>` : ''}${design ? popOf(fill(W.pop.end, { id }), fill(W.pop.endBody, { tone: W.tones[e.tone], say: voice(e.say, {}), shows: (e.shows ?? []).map((/** @type {any} */ s) => `${s.label} ← ${s.value}`).join(', ') || '—', offers: (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || '—' })) : ''}`;
+    const inner = `<header class="xp-end-h">${icon(e.glyph, 'cx-end-glyph')}<b class="xp-end-say">${esc(voice(e.say, vals))}</b><small>${esc(id)}</small></header>${(e.shows ?? []).map((/** @type {any} */ sh) => (sh.as === 'component' ? componentOf(D, (x.components ?? []).find((/** @type {any} */ k) => k.id === sh.component), own, !design && reached === id) : isPanel(D, sh) ? `<div class="xp-end-panel">${panelOf(D, sh, { state: design || reached === id ? 'done' : 'wait' })}</div>` : valueBox(D, sh, design || reached === id, own))).join('')}${offers ? `<div class="xp-offers">${offers}</div>` : ''}${design ? popOf(fill(W.pop.end, { id }), fill(W.pop.endBody, { tone: W.tones[e.tone], say: voice(e.say, {}), shows: (e.shows ?? []).map((/** @type {any} */ s) => `${s.label} ← ${s.value}`).join(', ') || '—', offers: (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || '—' })) : ''}`;
     return part(t, 'exp-end', inner, `xp-end cx-tone-${esc(e.tone)}${reached === id ? ' is-reached' : ''}`);
   }).join('');
   const outs = `<div class="xp-col xp-col-outcomes">${head('outcomes')}<div class="xp-ends${reached ? ' has-reached' : ''}">${ends}</div></div>`;
@@ -369,8 +375,8 @@ function draftOf(S, D) {
     const say = { doing: String(f.doing ?? '').trim(), ...(String(f.done ?? '').trim() ? { done: f.done.trim() } : {}), ...(String(f.failed ?? '').trim() ? { failed: f.failed.trim() } : {}) };
     if (en.request) return { ...(en.entry ?? {}), on: en.key, say, echo: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ y) => y.name).filter((/** @type {string} */ n) => f[`echo-${n}`] === 'yes') };
     const had = en.entry?.shows ?? [];
-    const first = had.findIndex((/** @type {any} */ sh) => !isPanel(D, sh));
-    const shows = [...show(), ...had.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== first)];
+    const first = f['show-at'] === 'new' ? -1 : had.findIndex((/** @type {any} */ sh) => !isPanel(D, sh));
+    const shows = f['show-at'] === 'new' ? [...had, ...show()] : [...show(), ...had.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== first)];
     const base = en.entry ?? deriveOf(S.E, D, S.cap).events.find((/** @type {any} */ y) => y.on === en.key) ?? { on: en.key, presents: 'beat' };
     const { shows: _s, ...keep } = base;
     return { ...keep, beat: f.beat || base.beat, say, ...(shows.length ? { shows } : {}) };
@@ -378,8 +384,8 @@ function draftOf(S, D) {
   if (S.editor.id === 'exp-end') {
     const tone = f.tone || en.entry?.tone || 'partial';
     const had = en.entry?.shows ?? [];
-    const first = had.findIndex((/** @type {any} */ sh) => !isPanel(D, sh));
-    const shows = [...show(), ...had.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== first)];
+    const first = f['show-at'] === 'new' ? -1 : had.findIndex((/** @type {any} */ sh) => !isPanel(D, sh));
+    const shows = f['show-at'] === 'new' ? [...had, ...show()] : [...show(), ...had.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== first)];
     return { variant: en.key, tone, say: String(f.say ?? '').trim(), glyph: D.vocab.derive.ends[tone], ...(shows.length ? { shows } : {}), offers: Object.keys(X.offers).filter((k) => f[`offer-${k}`] === 'yes') };
   }
   if (S.editor.id === 'exp-panel') {
@@ -432,7 +438,8 @@ export function xpEditorOf(S, D) {
   const en = entryOf(S, D);
   const stray = strays(S, D);
   const strayNote = stray.length ? `<p class="ed-note warn">${icon('finding')}${esc(fill(W.stray, { names: stray.map((n) => `‹${n}›`).join(', ') }))}</p>` : '';
-  const valueFields = () => `<div class="xp-show-ed"><span class="xp-ed-h">${esc(W.value.head)}</span>${input(S, 'show-label', W.value.label, { hint: W.value.labelHint })}${input(S, 'show-value', W.value.pointer, { mono: true, hint: W.value.pointerHint })}<div class="fld"><span>${esc(W.value.as)}</span>${choices(S, 'show-as', X.values.map((/** @type {string} */ v) => ({ value: v, word: D.surface.xp.values[v] ?? v, glyph: V.shows.find((/** @type {any} */ s) => s.id === v)?.glyph })))}</div>${input(S, 'show-unit', W.value.unit, { hint: W.value.unitHint })}</div>`;
+  const valued = (en.entry?.shows ?? []).filter((/** @type {any} */ sh) => !isPanel(D, sh));
+  const valueFields = () => `<div class="xp-show-ed"><span class="xp-ed-h">${esc(W.value.head)}</span>${valued.length ? `<div class="fld"><span>${esc(W.value.which)}</span>${choices(S, 'show-at', [{ value: 'first', word: valued[0].label, glyph: 'pencil' }, { value: 'new', word: fill(W.value.another, { n: valued.length }), glyph: 'plus' }])}</div>` : ''}${input(S, 'show-label', W.value.label, { hint: W.value.labelHint })}${input(S, 'show-value', W.value.pointer, { mono: true, hint: W.value.pointerHint })}<div class="fld"><span>${esc(W.value.as)}</span>${choices(S, 'show-as', X.values.map((/** @type {string} */ v) => ({ value: v, word: D.surface.xp.values[v] ?? v, glyph: V.shows.find((/** @type {any} */ s) => s.id === v)?.glyph })))}</div>${input(S, 'show-unit', W.value.unit, { hint: W.value.unitHint })}</div>`;
   const badValue = () => { const l = String(S.form['show-label'] ?? '').trim(), p = String(S.form['show-value'] ?? '').trim(); return (!!l || !!p) && !(l && /^(\/[A-Za-z0-9_]+)+$/.test(p)); };
   let preview = '', off = false, ok = W.ok;
   switch (ed.id) {

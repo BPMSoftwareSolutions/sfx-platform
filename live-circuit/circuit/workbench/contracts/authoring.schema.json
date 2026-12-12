@@ -1,0 +1,501 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/authoring.json",
+  "title": "How a change is authored: the API capability catalogue composes, the estate only stores",
+  "description": "data/authoring.json: the catalogue's authoring capabilities Submit admits (author-capability, author-provider) and the others the design uses (trial, verify, retire, re-pin), each with what it takes and its request contract; the stages author-capability runs; the estate's one persistence contract; the completeness profile it checks before storing, each check held by the rules that stand for it (data/checks.json profile) or composed by the catalogue itself; how a capability's declaration is retained (DSL source, document, rows); the ports a composed declaration binds; and the platform bindings the estate's violation ledger holds as debt. The owner, 2026-12-07: “Option (a): the estate only stores, the catalogue composes.”",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "admit",
+    "document",
+    "namespace",
+    "catalogue",
+    "stages",
+    "store",
+    "profile",
+    "retained",
+    "ports",
+    "debt",
+    "answers",
+    "chain",
+    "providerStages"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/authoring.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "admit": {
+      "const": "POST /sfx/v1/runs",
+      "description": "The established admission operation: an authoring capability is admitted like any other, so no route is added."
+    },
+    "document": {
+      "const": "sidefx-capability-authority.v1"
+    },
+    "namespace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "catalogue": {
+      "type": "object",
+      "required": [
+        "author-capability",
+        "author-provider",
+        "trial",
+        "verify",
+        "retire",
+        "re-pin"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph",
+          "takes",
+          "request"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "takes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "request": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$"
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "compile",
+              "compose",
+              "digest",
+              "complete",
+              "store",
+              "readback"
+            ]
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "store": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "word",
+        "about"
+      ],
+      "properties": {
+        "contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "profile": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "by": {
+            "enum": [
+              "rules",
+              "composed"
+            ],
+            "description": "rules: held by the rules of data/checks.json that name it; composed: written by author-capability itself."
+          }
+        }
+      }
+    },
+    "retained": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dsl",
+        "document",
+        "rows"
+      ],
+      "properties": {
+        "dsl": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "about"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          }
+        },
+        "document": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "about"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          }
+        },
+        "rows": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "about"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          }
+        }
+      }
+    },
+    "ports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compose",
+        "invoke",
+        "return"
+      ],
+      "properties": {
+        "compose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "invoke": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "return": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "debt": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^EV-[0-9]{3}$"
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default",
+        "request",
+        "byTarget",
+        "values"
+      ],
+      "description": "Where a step's answer decides an outcome when its editor names no member: by what the step calls, else the default. {step} is the step's name. values: where, in the answer of a step that calls it, a model capability keeps the members its role was asked for, so a selection or a member the result carries reads the model's answer, not the evidence around it.",
+      "properties": {
+        "request": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "The member of a composed step's expression that holds the request it sends; the step's requestPath names it."
+        },
+        "default": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "byTarget": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "chain": {
+      "type": "array",
+      "minItems": 1,
+      "description": "A provider's pin chain, the levels author-provider composes and has the estate store, in order: what each is composed from on the provider, the levels it pins on (a level whose input or any level it pins on moved is re-pinned), and the kinds of provider it applies to (null: every kind).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "n",
+          "word",
+          "glyph",
+          "from",
+          "after",
+          "kinds",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "from": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "kind",
+                "name",
+                "source",
+                "credential",
+                "settings",
+                "ports",
+                "circuits",
+                "entries"
+              ]
+            }
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "kinds": {
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "providerStages": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What author-provider does after composing its chain: verified by the catalogue's verify, stored level by level, read back.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "verify",
+              "store",
+              "readback"
+            ]
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    }
+  }
+}

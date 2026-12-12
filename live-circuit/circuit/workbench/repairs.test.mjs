@@ -185,9 +185,13 @@ test('the Run lens draws each capability\'s fixtures, and runs none it does not 
     assert.equal(/data-t="fx:run"[^>]*disabled/.test(fx), !keeps, k);
     // Running fixtures admits nothing: with none kept, nothing runs and nothing is drawn.
     const ran = step(S, { fixtures: true }, D);
-    if (!keeps) { assert.equal(ran.fixtures, S.fixtures, k); assert.equal(ran.panel, S.panel, k); continue; }
-    assert.equal(ran.fixtures.runs.length, src.examples.length, k);
-    for (const r of ran.fixtures.runs) assert(fixturesHtmlOf(ran, D).includes(`data-fixture="${esc(r.label)}"`), `${k} ${r.label}`);
+    if (!keeps) { assert.equal(ran.run, S.run, k); assert.equal(ran.panel, S.panel, k); continue; }
+    assert.equal(ran.run.fixtures.length, src.examples.length, k);
+    for (const r of ran.run.fixtures) assert(fixturesHtmlOf(ran, D).includes(`data-fixture="${esc(r.label)}"`), `${k} ${r.label}`);
+    // The circuit lights along the first run, and a fixture's own chip lights it along its own.
+    assert.equal(ran.run.result.fixture, ran.run.fixtures[0].label, k);
+    const last = ran.run.fixtures.at(-1).label;
+    assert.equal(step(ran, { fixtures: last }, D).run.result.fixture, last, k);
   }
 });
 

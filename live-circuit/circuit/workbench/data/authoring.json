@@ -1,0 +1,365 @@
+{
+ "$schema": "contracts/authoring.schema.json",
+ "about": "How a change is authored, as the owner decided on 2026-12-07: the API capability catalogue composes a whole declaration and the estate only stores it. Submit admits the catalogue's author-capability for each capability changed and author-provider for each provider, through POST /sfx/v1/runs like any capability. A trial runs the staged declaration under a candidate, and verify, retire and re-pin are catalogue capabilities too. Nothing is authored through the estate's own writers, declared-change kinds or DSL builder. Also: the stages author-capability runs, the completeness it checks before anything is stored, the estate's one persistence contract, how each capability's declaration is retained today, and the ports a composed declaration binds.",
+ "admit": "POST /sfx/v1/runs",
+ "document": "sidefx-capability-authority.v1",
+ "namespace": "sidefx:capabilities",
+ "catalogue": {
+  "author-capability": {
+   "word": "author-capability",
+   "glyph": "cube",
+   "takes": "One capability's declaration, whole when it is new, or its changes against the declaration it was read from, keyed on that declaration's digest.",
+   "request": "author-capability-request.v1"
+  },
+  "author-provider": {
+   "word": "author-provider",
+   "glyph": "cluster",
+   "takes": "One provider's change, every level of its pin chain in order, each against its expected digest.",
+   "request": "author-provider-request.v1"
+  },
+  "trial": {
+   "word": "trial",
+   "glyph": "flask",
+   "takes": "A staged declaration, run under a candidate the way the publisher runs fixtures, while the live one stays; nothing is stored.",
+   "request": "trial-request.v1"
+  },
+  "verify": {
+   "word": "verify",
+   "glyph": "verified",
+   "takes": "A provider's port and a scenario, run against what the provider is pinned to.",
+   "request": "verify-request.v1"
+  },
+  "retire": {
+   "word": "retire",
+   "glyph": "archive",
+   "takes": "A capability or provider to take out of use, once nothing names it.",
+   "request": "retire-request.v1"
+  },
+  "re-pin": {
+   "word": "re-pin",
+   "glyph": "pin",
+   "takes": "Everything pinned above a digest that moved, re-pinned in order as one operation.",
+   "request": "re-pin-request.v1"
+  }
+ },
+ "providerStages": [
+  {
+   "id": "verify",
+   "word": "Verified",
+   "glyph": "verified",
+   "about": "The catalogue's verify runs the conformance gate and each port's scenarios against what it is pinned to, before anything is stored."
+  },
+  {
+   "id": "store",
+   "word": "Stored by the estate",
+   "glyph": "database",
+   "about": "Each level goes to the estate's one persistence contract, in order, stored as given against the digest it was read from."
+  },
+  {
+   "id": "readback",
+   "word": "Read back by its digests",
+   "glyph": "eye",
+   "about": "Each level is read back by its digest and compared with what the catalogue composed."
+  }
+ ],
+ "stages": [
+  {
+   "id": "compile",
+   "word": "Compiled and validated",
+   "glyph": "check",
+   "about": "The declaration is read against the document's contract and the estate's vocabulary: every contract a schema, every operation a port, every port a binding."
+  },
+  {
+   "id": "compose",
+   "word": "Composed whole",
+   "glyph": "layers",
+   "about": "Everything the author chose, as the author chose it, with the mechanics filled in: ids, digests and order, the step that maps the answers onto the result from what selects each outcome, and the envelope, feature, label and debt classification derived from what was authored. No choice is made here."
+  },
+  {
+   "id": "digest",
+   "word": "Digests minted",
+   "glyph": "digest",
+   "about": "The document's digest over its canonical JSON, and a digest for each contract and binding in it."
+  },
+  {
+   "id": "complete",
+   "word": "Complete",
+   "glyph": "verified",
+   "about": "Every check of the completeness profile holds. One that doesn't stops the run before anything is stored."
+  },
+  {
+   "id": "store",
+   "word": "Stored by the estate",
+   "glyph": "database",
+   "about": "The finished declaration goes to the estate's one persistence contract, stored as given against the digest it was read from. The estate composes nothing."
+  },
+  {
+   "id": "readback",
+   "word": "Read back by its digest",
+   "glyph": "eye",
+   "about": "The stored declaration is read back by its digest and compared byte for byte with what was composed."
+  }
+ ],
+ "store": {
+  "contract": "store-declaration.v1",
+  "word": "The estate's persistence contract",
+  "about": "One narrow, versioned contract: it stores a finished declaration as given, against its expected digest, and returns it by its digest. It holds no authoring logic."
+ },
+ "profile": [
+  {
+   "id": "typed-contracts",
+   "word": "Every contract typed whole",
+   "glyph": "braces",
+   "by": "rules"
+  },
+  {
+   "id": "requests-composed",
+   "word": "Every request composed",
+   "glyph": "connect",
+   "by": "rules"
+  },
+  {
+   "id": "outcomes-selected",
+   "word": "Every outcome selected",
+   "glyph": "target",
+   "by": "rules"
+  },
+  {
+   "id": "page-carried",
+   "word": "What the page reads, returned",
+   "glyph": "layout",
+   "by": "rules"
+  },
+  {
+   "id": "inquiries",
+   "word": "Three example inquiries",
+   "glyph": "chat",
+   "by": "rules"
+  },
+  {
+   "id": "mcp-flag",
+   "word": "Offered to models, or not",
+   "glyph": "protocol",
+   "by": "rules"
+  },
+  {
+   "id": "kernel-admits",
+   "word": "Its source written as the kernels read it",
+   "glyph": "braces",
+   "by": "rules"
+  },
+  {
+   "id": "feature",
+   "word": "Its feature, from given, when and then",
+   "glyph": "file",
+   "by": "composed"
+  },
+  {
+   "id": "envelope",
+   "word": "Its envelope, from its contracts and scenario",
+   "glyph": "layers",
+   "by": "composed"
+  },
+  {
+   "id": "label",
+   "word": "Its label and debt classification",
+   "glyph": "pin",
+   "by": "composed"
+  }
+ ],
+ "retained": {
+  "dsl": {
+   "word": "DSL source",
+   "glyph": "braces",
+   "about": "The estate keeps the DSL source it was last authored from. Its changes are applied to that source, read whole by its digest."
+  },
+  "document": {
+   "word": "Authority document",
+   "glyph": "file",
+   "about": "The estate keeps the authority document it was installed from. Its changes are applied to that document, read whole by its digest."
+  },
+  "rows": {
+   "word": "Declared by rows",
+   "glyph": "database",
+   "about": "The estate keeps neither a source nor a document for it, only the rows it was declared as. Its first change re-expresses it whole, proven equal to its rows, before the change is applied."
+  }
+ },
+ "answers": {
+  "default": "status",
+  "request": "dispatchRequest",
+  "byTarget": {
+   "ask-system-one": "answers.{step}"
+  },
+  "values": {
+   "ask-model": "normalizedResponse.structuredValue"
+  }
+ },
+ "chain": [
+  {
+   "id": "dependency",
+   "n": 1,
+   "word": "Its dependency",
+   "glyph": "assembly",
+   "from": [
+    "kind",
+    "source"
+   ],
+   "after": [],
+   "kinds": null,
+   "about": "A DEPENDENCY of sidefx:dependencies, per language and code first: what the provider runs, pinned to its release and its lock."
+  },
+  {
+   "id": "mechanic",
+   "n": 2,
+   "word": "Its mechanics",
+   "glyph": "stages",
+   "from": [
+    "ports"
+   ],
+   "after": [],
+   "kinds": null,
+   "about": "The platform capability each port is a mechanic of: the mechanic a circuit's slot binds, with what it takes and what it answers."
+  },
+  {
+   "id": "entries",
+   "n": 3,
+   "word": "Its entries, per language",
+   "glyph": "braces",
+   "from": [
+    "entries"
+   ],
+   "after": [
+    "dependency",
+    "mechanic"
+   ],
+   "kinds": [
+    "scraper",
+    "library",
+    "cloud"
+   ],
+   "about": "One entry for each port in each language it runs in, as the kernels' resolvers read it: the module and export, or the type, method and assembly, and its operation's program. The kernels resolve a provider through these."
+  },
+  {
+   "id": "identity",
+   "n": 4,
+   "word": "Its identity and profile",
+   "glyph": "badge",
+   "from": [
+    "kind",
+    "name"
+   ],
+   "after": [
+    "dependency",
+    "mechanic"
+   ],
+   "kinds": null,
+   "about": "The PROVIDER and its sda-provider-profile.v2 profile, the estate's own pin with its digest. No kernel resolves a provider through it; they resolve it through its entries."
+  },
+  {
+   "id": "role",
+   "n": 5,
+   "word": "Its role and label",
+   "glyph": "pin",
+   "from": [
+    "kind"
+   ],
+   "after": [
+    "identity"
+   ],
+   "kinds": null,
+   "about": "The role the topology gate requires of it, and the label of its current definition."
+  },
+  {
+   "id": "registry",
+   "n": 6,
+   "word": "Its host registry entry",
+   "glyph": "catalog",
+   "from": [
+    "entries",
+    "ports"
+   ],
+   "after": [
+    "identity",
+    "entries"
+   ],
+   "kinds": null,
+   "about": "Its entries declared in the host's provider authority, with an overlay binding routing each port's mechanic to its entry in each language."
+  },
+  {
+   "id": "ports",
+   "n": 7,
+   "word": "Its ports and authorities",
+   "glyph": "plug",
+   "from": [
+    "ports",
+    "credential",
+    "settings"
+   ],
+   "after": [
+    "identity",
+    "mechanic"
+   ],
+   "kinds": null,
+   "about": "Each port's configuration and implementation, with its provider, endpoint and credential authorities: the credential by reference only, the endpoint by the digest the catalogue mints."
+  },
+  {
+   "id": "data-source",
+   "n": 8,
+   "word": "Its data source",
+   "glyph": "database",
+   "from": [
+    "settings",
+    "credential"
+   ],
+   "after": [
+    "ports"
+   ],
+   "kinds": [
+    "estate"
+   ],
+   "about": "A DATA_SOURCE with its vault connection and command timeout, for a provider that reads a database."
+  },
+  {
+   "id": "slots",
+   "n": 9,
+   "word": "Its slots and bindings",
+   "glyph": "connect",
+   "from": [
+    "circuits"
+   ],
+   "after": [
+    "ports"
+   ],
+   "kinds": null,
+   "about": "A slot for each circuit that binds one of its ports, and the binding family that ties the slot to it."
+  },
+  {
+   "id": "model",
+   "n": 10,
+   "word": "Its model lane",
+   "glyph": "sparkle",
+   "from": [
+    "source"
+   ],
+   "after": [
+    "identity"
+   ],
+   "kinds": [
+    "model"
+   ],
+   "about": "Its MODEL_PROVIDER and MODEL_SELECTION rows of sidefx:model-providers: the model it answers with and the dialect it speaks."
+  }
+ ],
+ "ports": {
+  "compose": "sda-authority-transformation-port.v1",
+  "invoke": "generic-capability-invocation.v1",
+  "return": "sda-authority-transformation-port.v1"
+ },
+ "debt": [
+  {
+   "id": "EV-001",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "about": "SDA's built-in SQL reader. The estate's violation ledger holds every port bound to it as debt to move to sql-database-reader on a declared data source."
+  }
+ ]
+}

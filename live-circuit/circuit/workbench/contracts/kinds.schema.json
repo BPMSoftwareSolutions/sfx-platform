@@ -26,30 +26,6 @@
       "minLength": 1,
       "maxLength": 1200
     },
-    "languages": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "path",
-        "uses"
-      ],
-      "description": "Where the profiles code is drawn in are kept, relative to live-circuit/circuit (the coding agent's agent/data/languages.json, held to its contract), and the ones the workbench uses, each in colour as the agent's one editor lexer draws it (agent/js/syntax.js): JSON, in every field that takes JSON and every JSON value shown; and Gherkin, every capability's feature spec where the spec reveal draws it beside its SEJ.",
-      "properties": {
-        "path": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9-]*/data/[a-z0-9-]+\\.json$"
-        },
-        "uses": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$"
-          }
-        }
-      }
-    },
     "kinds": {
       "type": "object",
       "propertyNames": {
@@ -100,6 +76,14 @@
           },
           "many": {
             "type": "boolean"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "description": "For a kind that stands in for another on some circuits (a scenario for a capability), the checks of that other kind that still hold for it; the rest are that kind's alone and are never raised on it."
           },
           "key": {
             "type": "string",
@@ -201,6 +185,20 @@
               "api"
             ],
             "description": "The surface a change to it is published to: the estate's declarations (the default) or the API catalogue (data/experience.json surfaces)."
+          },
+          "view": {
+            "enum": [
+              "mcp",
+              "providers"
+            ],
+            "description": "For a kind in one of the estate's own collections: the view it is opened in (the MCP catalogue, or Providers)."
+          },
+          "author": {
+            "enum": [
+              "author-capability",
+              "author-provider"
+            ],
+            "description": "The API catalogue capability a change to it is admitted to (data/authoring.json): author-provider for a provider, its ports, and a registry connection and its tools, which are authored as providers; otherwise author-capability, for the capability the part belongs to."
           }
         }
       },
@@ -218,6 +216,30 @@
         "experience",
         "observe"
       ]
+    },
+    "languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "uses"
+      ],
+      "description": "Where the profiles code is drawn in are kept, relative to live-circuit/circuit (the coding agent's agent/data/languages.json, held to its contract), and the ones the workbench uses, each in colour as the agent's one editor lexer draws it (agent/js/syntax.js): JSON, in every field that takes JSON and every JSON value shown; and Gherkin, every capability's feature spec where the spec reveal draws it beside its SEJ.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*/data/[a-z0-9-]+\\.json$"
+        },
+        "uses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      }
     },
     "estate": {
       "description": "The estate's own collections, each by the path the workbench keeps it at and the path in the bundle it is read from.",
@@ -282,7 +304,9 @@
         "additionalProperties": false,
         "required": [
           "glyph",
-          "control"
+          "control",
+          "json",
+          "facets"
         ],
         "properties": {
           "glyph": {
@@ -294,6 +318,61 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 20
+          },
+          "json": {
+            "anyOf": [
+              {
+                "enum": [
+                  "string",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "object",
+                  "array"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The JSON Schema type a field of this kind is declared with; null where the kind names no type of its own (a constant, any value)."
+          },
+          "facets": {
+            "type": "array",
+            "description": "What a field of this type declares in its schema besides its type: each facet's schema keyword, how it is entered (text, a number, a list of values or names, a type) and whether the contract can't be composed without it.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind"
+              ],
+              "properties": {
+                "id": {
+                  "enum": [
+                    "pattern",
+                    "maxLength",
+                    "minimum",
+                    "maximum",
+                    "enum",
+                    "properties",
+                    "items",
+                    "const"
+                  ]
+                },
+                "kind": {
+                  "enum": [
+                    "text",
+                    "number",
+                    "list",
+                    "type"
+                  ]
+                },
+                "needed": {
+                  "type": "boolean"
+                }
+              }
+            }
           }
         }
       }
@@ -365,7 +444,9 @@
               "enum": [
                 "name",
                 "capability",
-                "role"
+                "role",
+                "source",
+                "statement"
               ]
             }
           },
@@ -437,9 +518,20 @@
                 "type": "null"
               }
             ]
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "description": "The declared data sources a read is offered, where the step reads a database."
           }
         }
-      }
+      },
+      "description": "The templates a step is added from, each the shape the estate's own capabilities use. A step that calls a capability is two: one that composes its request (a transformation on the authority transformation port, its request's fields as data in compose) and one that sends it through the generic capability invocation port, whose configuration is whole. A database is read through sql-database-reader on a declared data source, never through SDA's built-in SQL reader (EV-001 in the estate's violation ledger). Placeholders in braces are filled from what the editor asks."
     }
   }
 }

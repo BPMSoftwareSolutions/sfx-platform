@@ -6,14 +6,13 @@
  * its versions (its family's lineage, gaps marked, any two compared) and what is around it (the capabilities that call it and the ones it
  * calls), and a trace of its five levels. Every word is surface.json's or the review's own (data/review); sizes are look.json `review`.
  */
-import { drawCircuit, cut, glyph } from './draw.js';
+import { cut, drawCircuit, glyph } from './draw.js';
+import { kernelsOf } from '../../sej/js/kernels.js';
 import { layoutCircuit } from './layout.js';
-import { findingsOf, targetOf } from './model.js';
-import { btn, icon, partOf } from './lens.js';
+import { findingsOf, specFindingsOf, targetOf } from './model.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
-import { kernelsOf } from '../../sej/js/kernels.js';
-
+import { btn, icon, partOf } from './lens.js';
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
 const LEVELS = ['identity', 'affordance', 'scenario', 'execution', 'physical'];
@@ -123,6 +122,14 @@ export function drawReview(S, D) {
     rows.push({ level, top, h: Math.max(rowH, C.h), chips });
     y = top + Math.max(rowH, C.h) + L.rowGap;
   }
+  // The spec and SEJ family: each rule holding a capability's feature spec to its SEJ (data/checks.json), with every circuit it stands on.
+  {
+    const C = L.card, list = D.checks.rules.filter((/** @type {any} */ r) => r.test.spec).map((/** @type {any} */ r) => ({ r, on: Object.keys(S.E.circuits).flatMap((c) => specFindingsOf(S.E, D, c).filter((f) => f.rule === r.test.spec).map((f) => ({ c, f }))) })).filter((x) => x.on.length);
+    let x = L.pad + L.head, rowH = C.h;
+    const top = y, chips = list.map((spec) => { if (x + C.w > L.width && x > L.pad + L.head) { x = L.pad + L.head; y += C.h + L.gutter; rowH += C.h + L.gutter; } const ch = { spec, x, y, w: C.w, h: C.h }; x += C.w + L.gutter; most = Math.max(most, x - L.gutter); return ch; });
+    rows.push({ level: 'spec', top, h: Math.max(rowH, C.h), chips });
+    y = top + Math.max(rowH, C.h) + L.rowGap;
+  }
   const Wd = Math.max(most, L.pad + L.head + L.card.w) + L.pad, Hd = y - L.rowGap + L.pad;
   out.push(`<svg class="estate review" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(W.aria)}">`);
   out.push(`<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(fill(W.title, R.read))}</text>`);
@@ -131,10 +138,19 @@ export function drawReview(S, D) {
   for (const row of rows) {
     const lv = W.levels[row.level];
     out.push(`<g class="lvl"><rect class="lvl-band" x="${L.pad - 8}" y="${row.top - 8}" width="${Wd - L.pad * 2 + 16}" height="${row.h + 16}" rx="14"/>${glyph(lv.glyph, L.pad + 4, row.top + 10, 22, 'lvl-g')}<text class="lvl-w" x="${L.pad + 34}" y="${row.top + 27}">${esc(lv.word)}</text><text class="lvl-n" x="${L.pad + 4}" y="${row.top + 54}">${esc(row.chips.length ? fill(W.levelN, { n: row.chips.length }) : W.clean)}</text></g>`);
-    for (const ch of row.chips) out.push(chipOf(S, D, ch, i++));
+    // The spec and SEJ row leads to the repair agent across the estate (js/agentview.js repairsPanelOf).
+    if (row.level === 'spec') out.push(`<g class="chip rv rp-go" data-t="rv:repair-estate" data-cmd="${cmd({ repair: { estate: true } })}" tabindex="0" role="button"><rect x="${L.pad}" y="${row.top + 66}" width="${L.head - 16}" height="30" rx="9"/>${glyph('sparkle', L.pad + 8, row.top + 73, 16, 'rv-g')}<text class="chip-n" x="${L.pad + 30}" y="${row.top + 86}">${esc(cut(D.surface.agent.repair.estate, L.head - 50, 12))}</text></g>`);
+    for (const ch of row.chips) out.push(/** @type {any} */ (ch).spec ? specChipOf(S, D, ch, i++) : chipOf(S, D, ch, i++));
   }
   out.push('</svg>');
   return { svg: out.join(''), w: Wd, h: Hd };
+}
+
+/** One spec-and-SEJ rule's chip: how often it stands and on how many circuits, opening the first on the part it sits on. @param {any} S @param {any} D @param {any} ch @param {number} i */
+function specChipOf(S, D, ch, i) {
+  const C = D.look.review.card, W = D.surface.review, { r, on } = ch.spec, first = on[0], line = fill(W.specLine, { n: on.length, caps: new Set(on.map((/** @type {any} */ x) => x.c)).size });
+  const t = first.f.part.split(':')[0] === r.kind ? first.f.part : r.kind, tx = ch.x + C.inset * 2 + C.thumb, tw = ch.w - (tx - ch.x) - C.inset;
+  return `<g class="chip rv sev-${r.severity}" style="--i:${i}" data-t="spec-check:${esc(r.id)}" data-cmd="${cmd({ open: first.c, sel: t.includes(':') ? t : null })}" tabindex="0" role="button" aria-label="${esc(fill(W.chipAria, { title: r.title, line }))}">${chipBox(ch.x, ch.y, ch.w, ch.h)}<rect class="rv-thumb" x="${ch.x + C.inset}" y="${ch.y + C.inset}" width="${C.thumb}" height="${ch.h - C.inset * 2}" rx="7"/>${miniOf(S, D, first.c, ch.x + C.inset, ch.y + C.inset, C.thumb, ch.h - C.inset * 2, new Map([[t, r.severity]]))}${glyph(D.checks.severity[r.severity].glyph, tx, ch.y + 9, 17, 'rv-g')}<text class="chip-name rv-t" x="${tx + 23}" y="${ch.y + 23}">${esc(cut(r.title, tw - 23, 15))}</text><text class="chip-n" x="${tx}" y="${ch.y + 45}">${esc(cut(line, tw, 12.5))}</text><text class="chip-end rv-e" x="${tx}" y="${ch.y + 66}">${esc(cut(fill(W.repairs, { id: first.c }), tw, 13))}</text></g>`;
 }
 
 /** One check's chip. @param {any} S @param {any} D @param {any} ch @param {number} i */

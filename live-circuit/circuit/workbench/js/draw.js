@@ -7,12 +7,16 @@
 import { shortPort } from './layout.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
 import { esc } from '../../sej/js/draw.js';
-import { KERNELS, kernelPicSvg } from '../../sej/js/kernels.js';
-
+import { kernelPicSvg, KERNELS } from '../../sej/js/kernels.js';
 /** Cut text to what fits a width at a size. @param {any} s @param {number} w @param {number} size */
 export const cut = (s, w, size) => { const t = String(s ?? ''); const n = Math.max(3, Math.floor(w / (size * 0.56))); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 /** A glyph from the app's sprite. @param {string} name @param {number} x @param {number} y @param {number} s @param {string} [cls] */
 export const glyph = (name, x, y, s, cls = '') => `<use href="#i-${name}" x="${x}" y="${y}" width="${s}" height="${s}" class="gl ${cls}"/>`;
+/** A picture a part's data names by asset id (D.art, resolved by the bundle from the retained artwork) on its plate, else the glyph. @param {any} D @param {string | undefined} art @param {string} g @param {number} x @param {number} y @param {number} size */
+export const pic = (D, art, g, x, y, size) => {
+  const A = art ? D.art?.[art] : null;
+  return A ? `<rect class="art-plate p-${A.plate}" x="${x - 3}" y="${y - 3}" width="${size + 6}" height="${size + 6}" rx="7"/><image class="art-img" href="${esc(A.url)}" x="${x}" y="${y}" width="${size}" height="${size}"/>` : glyph(g, x, y, size);
+};
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
 
@@ -45,7 +49,8 @@ export function drawCircuit(lay, x) {
   const passed = (/** @type {string} */ t) => /lt-(ok|via|in|fail|current|busy|out)/.test(lights.get(t) ?? '');
   for (const w of lay.wires) {
     const lit = passed(w.from) && passed(w.to) ? ' w-lit' : '';
-    const dim = dimming && !(rel.has(w.from) && rel.has(w.to)) ? ' is-dim' : '';
+    // A circuit that played a run lights its parts at full strength whatever is selected (the owner: “the circuits should not be dimmed out”).
+    const dim = dimming && !lit && !(rel.has(w.from) && rel.has(w.to)) ? ' is-dim' : '';
     out.push(`<path class="w w-${w.kind}${lit}${dim}" d="${w.d}" data-from="${esc(w.from)}" data-to="${esc(w.to)}"/>`);
   }
   for (const p of lay.parts) out.push(partOf(p, x, { W, K, dimming, sel, rel, found, lights, cap, c }));
@@ -61,7 +66,7 @@ function partOf(p, x, o) {
   if (p.state) cls.push(`st-${p.state}`);
   if (sel === p.t) cls.push('is-sel');
   else if (rel.has(p.t)) cls.push('is-rel');
-  else if (dimming) cls.push('is-dim');
+  else if (dimming && !lights.get(p.t)) cls.push('is-dim');
   const lt = lights.get(p.t);
   if (lt) cls.push(lt);
   const sev = found.get(p.t);
@@ -70,7 +75,7 @@ function partOf(p, x, o) {
   const { x: X, y: Y, w, h } = p;
   const box = (/** @type {number} */ r, /** @type {string} */ extra = '') => g.push(`<rect class="box${extra}" x="${X}" y="${Y}" width="${w}" height="${h}" rx="${r}"/>`);
   const text = (/** @type {string} */ s, /** @type {number} */ tx, /** @type {number} */ ty, /** @type {number} */ size, /** @type {string} */ k = '', anchor = 'start') => g.push(`<text class="${k}" x="${tx}" y="${ty}" font-size="${size}" text-anchor="${anchor}">${s}</text>`);
-  let label = '';
+  let label = '', link = '';
   /** @type {any} */
   let act = { sel: p.t };
   switch (p.kind) {
@@ -146,11 +151,12 @@ function partOf(p, x, o) {
       text(esc(cut(op.name, w - 14, 10.5)), X + 7, Y + 34, 10.5, 'name');
       text(esc(cut(ok.word, w - 14, 8.5)), X + 7, Y + 46, 8.5, 'muted');
       text(esc(cut(op.calls ? fill(W.callsOp, { id: op.calls }) : shortPort(op.slot ?? '', cap), w - 14, 8)), X + 7, Y + 57, 8, 'muted');
-      label = `${K.kinds.operation.label} ${p.n} ${op.name}`;
+      if (op.each) g.push(glyph(W.eachGlyph, X + w - 38, Y + 5, 14));
+      label = `${K.kinds.operation.label} ${p.n} ${op.name}${op.each ? ` · ${fill(W.each, { limit: op.each.limit, items: '' })}` : ''}`;
       break;
     }
     case 'model': {
-      const r = p.item, m = D.models.providers.find((/** @type {any} */ q) => q.id === r.selection);
+      const r = p.item, m = (x.models ?? D.models.providers).find((/** @type {any} */ q) => q.id === r.selection);
       box(h / 2);
       g.push(glyph(m?.glyph ?? K.kinds.model.glyph, X + 6, Y + (h - 13) / 2, 13, `tone-${m?.tone ?? 'violet'}`));
       text(esc(cut(`${m?.name ?? r.selection} · ${r.id}`, w - 28, 9)), X + 23, Y + h / 2 + 3.5, 9, 'name');
@@ -180,7 +186,10 @@ function partOf(p, x, o) {
       box(h / 2, none ? ' dashed' : failure ? ' failure' : ' success');
       g.push(glyph(none ? K.outcomes.unmatched : failure ? K.outcomes.failure : K.outcomes.success, X + 7, Y + (h - 12) / 2, 12));
       text(esc(cut(v.id, w - 30, 9.5)), X + 24, Y + h / 2 + 3.5, 9.5, 'name');
-      label = `${K.kinds.variant.label} ${v.id}`;
+      const on = (x.c?.bundle?.transitions ?? []).find((/** @type {any} */ t) => t.topologyKind === 'selection' && t.selectsVariant === v.id);
+      // Where it goes on is a link to the later scenario's circuit.
+      if (on && !x.mini) link = `<g class="part cont-link" data-t="continues:${esc(v.id)}" data-cmd="${cmd({ open: on.to.scenarioId })}" tabindex="0" role="button" aria-label="${esc(fill(W.continues, { scenario: on.to.scenarioId, group: on.edgeGroupId ?? W.noGroup }))}"><rect x="${X + w - 22}" y="${Y + 2}" width="20" height="${h - 4}" rx="${(h - 4) / 2}"/>${glyph(W.continuesGlyph, X + w - 18, Y + (h - 12) / 2, 12)}</g>`;
+      label = `${K.kinds.variant.label} ${v.id}${on ? ` · ${fill(W.continues, { scenario: on.to.scenarioId, group: on.edgeGroupId ?? W.noGroup })}` : ''}`;
       break;
     }
     case 'named': {
@@ -221,5 +230,5 @@ function partOf(p, x, o) {
   if (p.state === 'added' || p.state === 'edited') g.push(`<g class="mark"><circle cx="${X + 3}" cy="${Y + 3}" r="6"/>${glyph(p.state === 'added' ? 'plus' : 'pencil', X - 2, Y - 2, 10)}</g>`);
   if (sev) g.push(`<g class="badge sev-${sev}"><circle cx="${X + w - 3}" cy="${Y + 3}" r="7"/><text x="${X + w - 3}" y="${Y + 6.5}" text-anchor="middle" font-size="10">!</text></g>`);
   const live_ = x.mini ? '' : ` data-t="${esc(p.t)}" data-cmd="${cmd(act)}" tabindex="0" role="button" aria-label="${esc(label)}"`;
-  return `<g class="${cls.join(' ')}"${live_}>${g.join('')}</g>`;
+  return `<g class="${cls.join(' ')}"${live_}>${g.join('')}</g>${link}`;
 }

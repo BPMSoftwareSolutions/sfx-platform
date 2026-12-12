@@ -4,11 +4,39 @@
  * the change set those edits stage, the checks that find what to clean up, and the run the design simulates through a circuit. Pure functions of
  * the design's data: the pages and scripts/check.mjs run the same code. Nothing here names a capability; every kind, path, rule and word is data.
  */
-import { get, live, fill } from '../../sej/js/model.js';
+import { fill, get, live } from '../../sej/js/model.js';
 import { sourceOfCircuit } from '../../sej/js/dock.js';
 import { featureFindingsOf } from '../../sej/js/feature.js';
-import { fixtureRunOf } from '../../sej/js/from-sej.js';
+import { circuitDocOfSej, fixtureRunOf } from '../../sej/js/from-sej.js';
 import { KERNELS } from '../../sej/js/kernels.js';
+import { kernelFindingsOf } from './source.js';
+import { entryFindingsOf } from './providers.js';
+/**
+ * A capability laid out as its whole scenario graph (the edit verb `graph`): every scenario a circuit of its own keyed by its id, created from its
+ * SEJ as the estate keeps it (one operation per declared operation), the root as the capability's own; each model role moved onto the scenario
+ * that holds its steps. @param {any} E the estate, changed in place @param {string} cap @param {any} D
+ */
+function graphInto(E, cap, D) {
+  const g = D.graphs?.[cap];
+  if (!g?.sej) throw new Error(`no graph with SEJ for ${cap}`);
+  for (const sc of g.scenarios) {
+    const src = g.sej[sc.id];
+    if (!src) continue;
+    const doc = circuitDocOfSej(src, { estate: true, derives: D.sej?.derives, namespace: `sidefx:capability:${cap}`, file: `data/graphs/${cap}.json` });
+    const { $schema, ...body } = doc;
+    E.circuits[sc.id] = { ...body, name: sc.id, words: { ...body.words, intent: sc.says.join(' ') }, given: { ...body.given, contract: sc.input ?? body.given.contract }, then: { ...body.then, contract: sc.outcome ?? body.then.contract }, event: { id: `${sc.id}-requested`, state: 'resolved' }, graph: cap, ...(sc.id === cap ? {} : { scenarioOf: cap }) };
+  }
+  for (const r of E.roles ?? []) if (r.capability === cap) { const to = g.scenarios.find((/** @type {any} */ sc) => r.ops.every((/** @type {string} */ n) => (E.circuits[sc.id]?.operations ?? []).some((/** @type {any} */ o) => o.name === n))); if (to) r.capability = to.id; }
+}
+
+/** A port's entries against what its provider's kind runs in: none yet, or one a resolver would refuse. @param {any} p @param {any} E @param {any} D @param {string} is */
+function entriesTest(p, E, D, is) {
+  const d = (E.providers?.list ?? []).find((/** @type {any} */ x) => x.id === p.dependency);
+  const langs = D.providers.kinds[d?.kind]?.languages ?? [];
+  if (!langs.length) return false;
+  if (is === 'missing') return !(p.entries ?? []).length;
+  return (p.entries ?? []).some((/** @type {any} */ e) => entryFindingsOf(e, D).some((x) => x.severity === 'danger'));
+}
 
 /** @param {any} v */
 export const clone = (v) => (v === undefined || v === null ? v : JSON.parse(JSON.stringify(v)));
@@ -79,6 +107,7 @@ export function blankOf(id, D) {
 export function apply(E, e, D) {
   const K = kindsOf(D);
   const next = { ...E, circuits: { ...E.circuits } };
+  if (e.verb === 'graph') { next.roles = clone(E.roles); graphInto(next, e.cap, D); return { estate: next, changes: [] }; }
   if (e.verb === 'create') {
     next.circuits[e.cap] = blankOf(e.cap, D);
     return { estate: next, changes: [{ cap: e.cap, kind: 'capability', key: e.cap, verb: 'create', field: null, before: null, after: e.cap }] };
@@ -119,6 +148,20 @@ export function apply(E, e, D) {
     if (item._state !== 'added') item._state = 'edited';
     item._edits = [...new Set([...(item._edits ?? []), e.field ?? '*'])];
     changes.push({ cap: e.cap, kind: e.kind, key: e.key ?? null, verb: 'set', field: e.field ?? null, before, after: clone(e.value) });
+    return { estate: next, changes };
+  }
+  if (e.verb === 'move') {
+    // A step moves with the steps that compose its request: they are one block, swapped with the block before or after it.
+    if (!item || !list) throw new Error(`no ${e.kind} ${e.key} in ${e.cap}`);
+    const blockOf = (/** @type {any} */ x) => [...list.filter((/** @type {any} */ y) => y.for === x[k.key] && live(y)), x];
+    const heads = list.filter((/** @type {any} */ x) => live(x) && !(x.for && list.some((/** @type {any} */ y) => y[k.key] === x.for && live(y))));
+    const at = heads.indexOf(item), to = at + (e.by < 0 ? -1 : 1);
+    if (at < 0 || to < 0 || to >= heads.length) return { estate: next, changes };
+    const order = heads.flatMap((/** @type {any} */ h, /** @type {number} */ i) => blockOf(i === at ? heads[to] : i === to ? heads[at] : h));
+    const rest = list.filter((/** @type {any} */ x) => !order.includes(x));
+    list.splice(0, list.length, ...order, ...rest);
+    if (item._state !== 'added') item._state = 'edited';
+    changes.push({ cap: e.cap, kind: e.kind, key: e.key, verb: 'move', field: 'order', before: at + 1, after: to + 1 });
     return { estate: next, changes };
   }
   if (e.verb === 'remove') {
@@ -186,6 +229,35 @@ function holds(t, item, E, cap, D) {
     return !t.unreferenced.by.some((/** @type {any} */ by) => itemsOf(E, cap, by.kind, D).filter(live).some((o) => [].concat(o[by.field] ?? []).includes(key)));
   }
   if (t.count) { const v = get(item, t.count.of); const n = Array.isArray(v) ? v.filter(live).length : 0; return n === t.count.is; }
+  if (t.same) return get(item, t.same.field) === get(item, t.same.as);
+  if (t.below) { const a = get(item, t.below.field), b = get(item, t.below.than); return a != null && b != null && a !== '' && Number(a) < Number(b); }
+  if (t.covers) { const by = get(item, t.covers.by); if (!by || typeof by !== 'object') return true; const has = get(item, t.covers.field) ?? {}; return Object.entries(by).every(([k, v]) => has[k] === v); }
+  if (t.in) { const list = get(item, t.in.list); return Array.isArray(list) && list.includes(get(item, t.in.field)); }
+  if (t.gone) { const v = get(item, t.gone.field); if (v == null || v === '') return false; return [].concat(v).some((k) => { const p = itemOf(E, cap, t.gone.kind, k, D); return !p || !live(p); }); }
+  if (t.fewer) { const v = get(item, t.fewer.of); return (Array.isArray(v) ? v.filter(live).length : 0) < t.fewer.than; }
+  if (t.unsupplied) {
+    const target = E.circuits[get(item, t.unsupplied.target) ?? ''];
+    if (!target) return false;
+    const has = Object.keys(get(item, t.unsupplied.has) ?? {});
+    return (target.given?.fields ?? []).filter(live).some((/** @type {any} */ x) => x.required && !has.includes(x.name));
+  }
+  if (t.dangling) {
+    const names = (E.circuits[cap]?.given?.fields ?? []).filter(live).map((/** @type {any} */ x) => x.name);
+    return Object.values(get(item, t.dangling.map) ?? {}).some((v) => v && typeof v === 'object' && t.dangling.from in v && v[t.dangling.from] !== '' && !names.includes(String(v[t.dangling.from]).split('.')[0]));
+  }
+  if (t.entries) return entriesTest(item, E, D, t.entries);
+  if (t.kernel) return kernelFindingsOf(E, D, cap).some((f) => t.kernel.kinds.includes(f.kind));
+  if (t.carries) {
+    // Paths of the capability's own circuit: what its page reads, against what its result carries.
+    const c = E.circuits[cap], page = c?.experience;
+    if (!page || typeof page !== 'object' || page.source === 'declared' || !live(page)) return false;
+    const names = new Set([...(get(c, t.carries.members) ?? []).filter(live).map((/** @type {any} */ m) => m.name), ...t.carries.base]);
+    // An outcome of a later scenario (one its source declares) reads that scenario's own result: its result contract's members.
+    /** @type {{ result: any, variants: string[] }[]} */
+    const later = (c.bundle?.scenarios ?? []).map((/** @type {any} */ s) => ({ result: c.bundle?.contracts?.[s.outcome?.contract?.contractId], variants: ((c.bundle?.scenarioOutcomes ?? []).find((/** @type {any} */ o) => o.scenarioId === s.scenarioId)?.variants ?? []).map((/** @type {any} */ v) => v.variantId) }));
+    const own = (/** @type {any} */ x) => { const l = x?.variant ? later.find((y) => y.variants.includes(x.variant)) : null; return l ? new Set([...Object.keys(l.result?.properties ?? {}), ...t.carries.base]) : names; };
+    return t.carries.pointers.flatMap((/** @type {string} */ p) => [].concat(get(c, p) ?? [])).filter(live).some((/** @type {any} */ x) => pointersIn(x).some((p) => !own(x).has(p.split('/')[1])));
+  }
   throw new Error(`no test ${Object.keys(t)}`);
 }
 
@@ -213,6 +285,20 @@ function unreadIn(E, cap, kind, item, field, D) {
   return at >= 0 && !!(U[`${base}/${at}/${f}`] || U[`${base}/${at}`]);
 }
 
+/** Every pointer a page reads (a value or pointer that starts at the result's root), in the order it reads them. @param {any} x @returns {string[]} */
+export function pointersIn(x) {
+  /** @type {string[]} */
+  const out = [];
+  /** @param {any} v @param {string} k */
+  const walk = (v, k) => {
+    if (typeof v === 'string') { if ((k === 'value' || k === 'pointer') && /^\/[A-Za-z]/.test(v) && !out.includes(v)) out.push(v); return; }
+    if (Array.isArray(v)) { for (const y of v) if (live(y)) walk(y, k); return; }
+    if (v && typeof v === 'object') for (const [kk, y] of Object.entries(v)) walk(y, kk);
+  };
+  walk(x, '');
+  return out;
+}
+
 /** Every finding the checks make on one circuit, each on the part it is repaired at. @param {any} E @param {string} cap @param {any} D */
 export function findingsOf(E, cap, D) {
   /** @type {any[]} */
@@ -222,6 +308,8 @@ export function findingsOf(E, cap, D) {
   for (const r of D.checks.rules) {
     const k = D.kinds.kinds[r.kind];
     if (outside(k) && !k.scope) continue;
+    // A scenario circuit is part of the capability that declares it: only the capability's checks its kind lists hold for it.
+    if (r.kind === 'capability' && c.scenarioOf && !(D.kinds.kinds.scenario?.rules ?? []).includes(r.id)) continue;
     // Where its feature spec and its SEJ disagree: each such finding on the part it sits on, or on the capability when that part is gone.
     if (r.test.spec) {
       for (const f of specFindingsOf(E, D, cap).filter((/** @type {any} */ x) => x.rule === r.test.spec)) { const [kind, ...key] = f.part.split(':'), rule = { ...r, about: fill(r.about, f.vars) }; out.push(kind === r.kind ? { rule, kind, key: key.length ? key.join(':') : null, t: f.part, vars: f.vars } : { rule, kind: r.kind, key: null, t: r.kind, vars: f.vars }); }
@@ -252,17 +340,31 @@ export function specFindingsOf(E, D, cap) {
   return /** @type {any[]} */ (specFound.get(c));
 }
 
-/** Every finding the checks make on the parts the estate keeps outside any capability (the MCP catalogue's servers, tools and entries), each on its part. @param {any} E @param {any} D */
-export function estateFindingsOf(E, D) {
+/** Every finding the checks make on the parts the estate keeps outside any capability (the MCP catalogue's, the providers'), each on its part; only one view's kinds when it is named. @param {any} E @param {any} D @param {string | null} [view] */
+export function estateFindingsOf(E, D, view = null) {
   /** @type {any[]} */
   const out = [];
   for (const r of D.checks.rules) {
     const k = D.kinds.kinds[r.kind];
-    if (!outside(k) || k.scope) continue;
+    if (!outside(k) || k.scope || (view && k.view !== view)) continue;
     const reads = fieldsOf(r.test);
     for (const item of itemsOf(E, null, r.kind, D).filter(live)) if (!reads.some((f) => unreadIn(E, null, r.kind, item, f, D)) && holds(r.test, item, E, '', D)) out.push({ rule: r, kind: r.kind, key: item[k.key], t: targetOf(r.kind, item[k.key]) });
   }
   return out;
+}
+
+/**
+ * The model providers a role can be answered by: the ones data/models.json names, and every live provider of the estate the Providers view keeps
+ * whose kind is asked through a capability (data/providers.json kinds `via`) once its source names the model it answers with.
+ * @param {any} E @param {any} D @returns {any[]}
+ */
+export function modelsOf(E, D) {
+  const known = new Set(D.models.providers.map((/** @type {any} */ m) => m.id));
+  const made = (E?.providers?.list ?? []).filter((/** @type {any} */ p) => live(p) && !known.has(p.id) && D.providers.kinds[p.kind]?.via && p.source?.model).map((/** @type {any} */ p) => {
+    const k = D.providers.kinds[p.kind];
+    return { id: p.id, name: p.name, model: p.source.model, via: k.via, dialect: p.source.dialect ?? '', glyph: k.glyph, tone: k.tone };
+  });
+  return [...D.models.providers, ...made];
 }
 
 /** The target a part is addressed by on the page. @param {string} kind @param {string | null} key */
@@ -302,7 +404,8 @@ export const roleOf = (E, cap, op) => E.roles.find((/** @type {any} */ r) => r.c
 
 /** The outcome a circuit ends at: its first declared variant of that classification, else unmatched with the code. @param {any} c @param {string} cls @param {string} code */
 function endOf(c, cls, code) {
-  const v = (c?.then?.variants ?? []).filter(live).find((/** @type {any} */ x) => x.classification === cls);
+  // An outcome declared on the workbench is reached only when something selects it; one read from the estate is selected as its declaration says.
+  const v = (c?.then?.variants ?? []).filter(live).find((/** @type {any} */ x) => x.classification === cls && (x._state !== 'added' || !!x.when));
   return v ? { id: v.id, classification: cls } : { id: code, classification: 'unmatched' };
 }
 
@@ -334,7 +437,8 @@ export function runOf(E, D, cap, key, given = {}) {
       const role = roleAt(E, cap, op.name);
       const kids = key != null ? D.run.executions.filter((/** @type {any} */ x) => x.parent === key && x.by === op.name) : [];
       const calls = kids.length ? kids.map((/** @type {any} */ x) => ({ cap: x.capability, key: x.key })) : role ? [{ cap: role.via, key: null }] : op.calls && op.kind !== 'transformation' && !roleOf(E, cap, op.name) ? [{ cap: op.calls, key: null }] : [];
-      const roleBlock = role ? findingsOf(E, cap, D).find((f) => f.kind === 'model' && f.key === role.id && f.rule.blocks) : null;
+      // A role's block is its own finding, else one on the provider it selects where the estate keeps it (a refused credential): either answers its call.
+      const roleBlock = role ? findingsOf(E, cap, D).find((f) => f.kind === 'model' && f.key === role.id && f.rule.blocks) ?? estateFindingsOf(E, D, 'providers').find((f) => f.kind === 'dependency' && f.key === role.selection && f.rule.blocks?.returns) ?? null : null;
       for (const k of calls) {
         const child = E.circuits[k.cap] ? runOf(E, D, k.cap, k.key, { returns: roleBlock?.rule.blocks.returns ?? null }) : { cap: k.cap, key: k.key, outcome: { id: R.declaredElsewhere, classification: 'success' }, steps: [], failedAt: null };
         children.push(child);

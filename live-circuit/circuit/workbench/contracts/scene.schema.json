@@ -69,7 +69,12 @@
           "mcp",
           "server",
           "tool",
-          "entry"
+          "entry",
+          "providers",
+          "dependency",
+          "port",
+          "source",
+          "agent"
         ]
       }
     },
@@ -154,11 +159,30 @@
                   "items": {
                     "$ref": "#/$defs/action"
                   }
+                },
+                "by": {
+                  "enum": [
+                    "person",
+                    "agent",
+                    "repair"
+                  ],
+                  "description": "Whose beat it is: the person (the default), who presses, types and hovers; or the authoring agent, which only takes its turns (its work, done with the engine's own edits, the workbench following it) and waits. The agent never works the person's controls. Or the repair agent (`repair`), which works the screens the way a person would, RPA-style, with a cursor of its own the person can tell apart, and leaves each repair for the person to approve."
+                },
+                "sej": {
+                  "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-edit.json",
+                  "description": "What the beat does to the SEJ sources (sej/contracts/sej-edit.schema.json), applied by applySejEdits to the scene's world: a typed step is a step edit with exactly the typed expression, a scaffold a scaffold edit, a mend a change, a binding a bind. scripts/check.mjs holds the engine's sources after each beat equal to the world these edits make."
                 }
               }
             }
           }
         }
+      }
+    },
+    "sejWorld": {
+      "type": "object",
+      "description": "The SEJ sources on the screen when the scene starts, by key (sej/contracts/sej-source.schema.json). Empty when the scene writes everything it shows.",
+      "additionalProperties": {
+        "$ref": "https://www.sidefx.io/contracts/sfx-platform/sej/sej-source.json"
       }
     }
   },
@@ -216,6 +240,10 @@
             },
             "append": {
               "type": "boolean"
+            },
+            "paste": {
+              "type": "boolean",
+              "description": "The text lands at once, as a paste does, rather than typed key by key (a whole feature file pasted in parts)."
             }
           }
         },
@@ -230,6 +258,19 @@
               "type": "integer",
               "minimum": 100,
               "maximum": 10000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn"
+          ],
+          "description": "The agent takes its next turn (reading, settling what was left open, choosing what to reuse, writing the blueprint): its own work, between what the person does, with nothing pressed. Only an agent's beat takes a turn.",
+          "properties": {
+            "turn": {
+              "const": "agent"
             }
           }
         }
@@ -248,8 +289,10 @@
             "add",
             "set",
             "remove",
-            "create"
-          ]
+            "create",
+            "graph"
+          ],
+          "description": "graph: the capability laid out as its whole scenario graph (data/graphs), every scenario a circuit of its own created from its SEJ."
         },
         "cap": {
           "type": "string",

@@ -29,7 +29,8 @@
     "xp",
     "page",
     "agent",
-    "split"
+    "split",
+    "providers"
   ],
   "properties": {
     "$schema": {
@@ -257,9 +258,29 @@
               },
               "view": {
                 "enum": [
-                  "mcp"
+                  "mcp",
+                  "providers"
                 ],
                 "description": "The view the action opens its editor in, when not the one it is pressed in: mcp, the MCP catalogue."
+              },
+              "writes": {
+                "enum": [
+                  "contracts"
+                ],
+                "description": "An action that writes the selected provider's contracts into the capability's source, as the estate keeps them, with no editor."
+              },
+              "move": {
+                "enum": [
+                  -1,
+                  1
+                ],
+                "description": "An action that moves the open part earlier (-1) or later (1) in its list, with no editor."
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 40,
+                "description": "What the expression editor opens on, when not the part open: a new step or a new outcome, written as its expression."
               }
             }
           }
@@ -289,9 +310,21 @@
       "$ref": "#/$defs/words",
       "description": "The UI/UX contract's words: the microfrontend's three parts, its run calls, the popups, the tiles, the surfaces a change is published to, and the editors that compose it."
     },
-    "page": {
+    "providers": {
       "$ref": "#/$defs/words",
-      "description": "The page's own words: what it says while it reads the run, the catalogue and the circuits; why it cannot stand; and what a run admitted on the person's word said."
+      "description": "The Providers view's words: its view, rows and cards, its lens and tiles, its editors and popups."
+    },
+    "source": {
+      "$ref": "#/$defs/words",
+      "description": "The words of a capability's source as the kernels compile it: its panel, its scenario graph, each member, the raw editors and what the kernels refuse or bound."
+    },
+    "needs": {
+      "$ref": "#/$defs/words",
+      "description": "The words of what the backend must add: the review page's list, and the needs each change set relies on."
+    },
+    "sej": {
+      "type": "object",
+      "description": "The guided SEJ editor's words: its titles, notes, members and hints, the sample values by type, what it finds, the groups the 48 operators are picked from (each operator in exactly one, checked by scripts/check.mjs), and what each operator does."
     },
     "agent": {
       "$ref": "#/$defs/words",
@@ -300,6 +333,10 @@
     "split": {
       "$ref": "#/$defs/words",
       "description": "The splitter's words (sej/js/splitter.js resizable): a panel's handle, {panel} its id, and a hidden panel."
+    },
+    "page": {
+      "$ref": "#/$defs/words",
+      "description": "The page's own words: what it says while it reads the run, the catalogue and the circuits; why it cannot stand; and what a run admitted on the person's word said."
     }
   },
   "$defs": {

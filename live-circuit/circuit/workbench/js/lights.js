@@ -8,8 +8,7 @@
  */
 import { roleAt } from './model.js';
 import { live } from '../../sej/js/model.js';
-import { kernelsOf, kernelOfProvider } from '../../sej/js/kernels.js';
-
+import { kernelOfProvider, kernelsOf } from '../../sej/js/kernels.js';
 /**
  * The dot's route through one circuit for one run.
  * @param {any} E @param {any} D @param {string} cap @param {any} r a result of runOf
@@ -32,6 +31,8 @@ export function routeOf(E, D, cap, r, opt = {}) {
     if (!op) continue;
     const t = `operation:${op.name}`;
     out.push({ t, cls: 'lt-current', stop: true, ms: s.ms });
+    // A request a contract catches at its port goes no further: the port lights failed, and the provider is never reached.
+    if (s.at === 'port') { if (op.slot) out.push({ t: `slot:${op.slot}`, cls: 'lt-fail', stop: true }); out.push({ t, cls: 'lt-fail', stop: false }); continue; }
     /** @type {string[]} */
     const via = [];
     if (op.slot && (c.slots ?? []).some((/** @type {any} */ x) => x.id === op.slot && live(x))) via.push(`slot:${op.slot}`);

@@ -9,13 +9,14 @@
  * tools it reaches through the capability that calls them. Its parts are the estate's (kinds.json server, tool, entry; a role's `tools`), so
  * every repair and setting is an edit staged in the change set like any other. Words are surface.json `mcp`, sizes look.json `mcp`.
  */
+import { estateFindingsOf, findingsOf, itemOf, itemsOf, modelsOf } from './model.js';
+import { btn, choices, foot, gherkinFileOf, icon, input, jsonIn, partOf } from './lens.js';
 import { cut, glyph } from './draw.js';
-import { estateFindingsOf, findingsOf, itemOf, itemsOf } from './model.js';
-import { btn, choices, foot, icon, input, jsonIn, partOf } from './lens.js';
-import { chipBox, miniOf } from './ontology.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
-
+import { gherkinOf, toolOfFeature } from '../../sej/js/feature.js';
+import { paintOf } from '../../agent/js/syntax.js';
+import { chipBox, miniOf } from './ontology.js';
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
 const ORDER = ['danger', 'warn', 'info'];
@@ -26,12 +27,19 @@ const hostOf = (url) => String(url ?? '').replace(/^https?:\/\//, '').split('/')
 
 // ------------------------------------------------------------------ the catalogue as staged
 
-/** The catalogue's parts as staged: its servers, their tools, the estate's own tools, and the roles that select from it. @param {any} S @param {any} D */
+/**
+ * The catalogue's parts as staged: its servers, their tools, the estate's own tools, and the roles that select from it. A capability composed on
+ * the workbench and offered to models is one of the estate's tools as soon as it is staged: its intent, its questions and its input, selectable.
+ * @param {any} S @param {any} D
+ */
 export function partsOf(S, D) {
+  const entries = itemsOf(S.E, null, 'entry', D).filter(live);
+  const offered = Object.values(S.E.circuits).filter((/** @type {any} */ c) => c.mcp === true && c.source !== 'declared' && !entries.some((/** @type {any} */ e) => e.id === c.id))
+    .map((/** @type {any} */ c) => ({ id: c.id, intent: c.words?.intent ?? '', inquiries: c.inquiries ?? [], keywords: [], roots: 1, inputs: (c.given?.fields ?? []).filter(live).length, selectable: true, excluded: false, composed: true }));
   return {
     servers: itemsOf(S.E, null, 'server', D).filter(live),
     tools: itemsOf(S.E, null, 'tool', D).filter(live),
-    entries: itemsOf(S.E, null, 'entry', D).filter(live),
+    entries: [...entries, ...offered],
     roles: (S.E.roles ?? []).filter((/** @type {any} */ r) => live(r) && r.tools),
   };
 }
@@ -67,7 +75,7 @@ const groupWord = (D, verb) => (verb === FEW ? D.surface.mcp.few : verb);
 /** Every finding on the catalogue's parts and on the roles that select from it. @param {any} S @param {any} D */
 export function mcpFindingsOf(S, D) {
   const roles = partsOf(S, D).roles;
-  return [...estateFindingsOf(S.E, D), ...[...new Set(roles.map((/** @type {any} */ r) => r.capability))].flatMap((cap) => findingsOf(S.E, cap, D).filter((f) => f.kind === 'model' && roles.some((/** @type {any} */ r) => r.id === f.key)))];
+  return [...estateFindingsOf(S.E, D, 'mcp'), ...[...new Set(roles.map((/** @type {any} */ r) => r.capability))].flatMap((cap) => findingsOf(S.E, cap, D).filter((f) => f.kind === 'model' && roles.some((/** @type {any} */ r) => r.id === f.key)))];
 }
 
 // ------------------------------------------------------------------ the estate's rule, ported
@@ -274,7 +282,7 @@ export function drawMcp(S, D) {
     for (const r of P.roles) {
       const chain = (S.E.roles ?? []).filter((/** @type {any} */ o) => live(o) && o.capability === r.capability).sort((a, b) => (a.tools ? 0 : 1) - (b.tools ? 0 : 1));
       for (const o of chain) {
-        const m = D.models.providers.find((/** @type {any} */ q) => q.id === o.selection);
+        const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === o.selection);
         const t = `model:${o.id}`, sev = worst(t), T = o.tools;
         body.push(arrow(x + 3, y + M.h / 2, x + M.arrow - 3));
         x += M.arrow;
@@ -395,12 +403,15 @@ export function mcpLensOf(S, D) {
       const at = o.order.findIndex((x) => x.e.id === e.id);
       tiles.push(tile(`en-offer:${r.id}`, { ...T.offer, value: at < 0 ? T.offer.out : fill(T.offer.value, { n: at + 1, page: Math.floor(at / r.tools.page) + 1 }), sub: S.form?.objective ? fill(T.offer.for, { objective: S.form.objective }) : T.offer.byId, tone: at >= 0 && at < r.tools.page ? 'ok' : 'plain', go: { mcp: `model:${r.id}` } }));
     }
+    // A capability offered to models is its tool, projected from its feature spec (js/feature.js toolOfFeature): the tool beside the spec.
+    const sp = S.E.circuits[e.id]?.feature;
+    if (sp) extra += `<section class="lk-reveal" data-t="mcp-tool-spec"><div class="lk-spec"><small>${icon('file')}${esc(W.toolFrom)}</small>${gherkinFileOf(D, gherkinOf(sp))}</div><div class="lk-arrow" aria-hidden="true">${icon('arrow-right')}<small>${esc(W.toolBecomes)}</small></div><div class="lk-sej"><pre class="sej-out">${paintOf(D.languages, 'json', JSON.stringify(toolOfFeature(sp), null, 2))}</pre></div></section>`;
     acts.push(act(S, D, 'mcp-examples'));
     acts.push(act(S, D, 'mcp-keywords'));
     if (S.E.circuits[e.id]) acts.push(act(S, D, 'mcp-open', { open: e.id, from: 'mcp' }));
   } else if (kind === 'model') {
     const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x));
-    const m = D.models.providers.find((/** @type {any} */ q) => q.id === r?.selection);
+    const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === r?.selection);
     const fs = of(S.sel ?? '');
     head = headOf(S, D, { glyph: m?.glyph ?? 'sparkle', title: r.id, sub: fill(W.roleSub, { model: m?.model ?? m?.name ?? r.selection, cap: r.capability }), tone: 'magenta', item: r, found: fs });
     tiles.push(tile('md-model', { ...T.model, glyph: m?.glyph ?? 'sparkle', value: m?.model ?? m?.name ?? r.selection, sub: `${m?.name ?? ''} · ${r.via}`, pop: r.instructions, go: { open: r.capability, sel: `model:${r.id}`, from: 'mcp' } }));
@@ -523,29 +534,30 @@ export function mcpEditorOf(S, D) {
 
 /** The edits an editor's commit makes, and what stays open. @param {any} S @param {any} D @returns {{ edits: any[], sel: string | null }} */
 export function mcpCommit(S, D) {
-  const ed = S.editor, f = S.form ?? {}, home = homeOf(D);
+  // Each change is staged under what it changes: a server's connection and its tools under the server, an estate tool under its capability.
+  const ed = S.editor, f = S.form ?? {};
   /** @type {any[]} */
   const edits = [];
   if (ed.id === 'mcp-reread') {
     const table = D.checks.decodings.cp1252, s = itemOf(S.E, null, 'server', ed.key, D);
     const back = (/** @type {string | null} */ x) => (x ? redecode(x, table) : null);
-    if (s.instructions && back(s.instructions) && back(s.instructions) !== s.instructions) edits.push({ verb: 'set', cap: home, kind: 'server', key: s.id, field: 'instructions', value: back(s.instructions) });
-    for (const t of partsOf(S, D).tools.filter((/** @type {any} */ x) => x.server === s.id)) if (t.description && back(t.description) && back(t.description) !== t.description) edits.push({ verb: 'set', cap: home, kind: 'tool', key: t.id, field: 'description', value: back(t.description) });
+    if (s.instructions && back(s.instructions) && back(s.instructions) !== s.instructions) edits.push({ verb: 'set', cap: s.id, kind: 'server', key: s.id, field: 'instructions', value: back(s.instructions) });
+    for (const t of partsOf(S, D).tools.filter((/** @type {any} */ x) => x.server === s.id)) if (t.description && back(t.description) && back(t.description) !== t.description) edits.push({ verb: 'set', cap: s.id, kind: 'tool', key: t.id, field: 'description', value: back(t.description) });
     return { edits, sel: S.sel };
   }
   if (ed.id === 'mcp-scenario') {
     const t = itemOf(S.E, null, 'tool', ed.key, D), s = itemOf(S.E, null, 'server', t.server, D), V = D.surface.mcp.editors['mcp-scenario'];
     const args = argsIn(f.args) ?? {};
     const sc = { id: `${s.listing}/${slug(f.title)}`, title: String(f.title).trim(), arguments: args, given: fill(V.given, { name: s.server.title ?? s.server.name ?? s.id, transport: s.endpoint.transport }), when: fill(V.when, { tool: t.name, args: JSON.stringify(args) }), then: String(f.then).trim(), expect: 0, verdict: null, held: 0, status: null, framing: null };
-    edits.push({ verb: 'set', cap: home, kind: 'tool', key: t.id, field: 'scenarios', value: [...t.scenarios, sc] });
+    edits.push({ verb: 'set', cap: t.server, kind: 'tool', key: t.id, field: 'scenarios', value: [...t.scenarios, sc] });
     return { edits, sel: `tool:${t.id}` };
   }
   if (ed.id === 'mcp-examples') {
-    edits.push({ verb: 'set', cap: home, kind: 'entry', key: ed.key, field: 'inquiries', value: ['q1', 'q2', 'q3'].map((n) => String(f[n] ?? '').trim()).filter(Boolean) });
+    edits.push({ verb: 'set', cap: ed.key, kind: 'entry', key: ed.key, field: 'inquiries', value: ['q1', 'q2', 'q3'].map((n) => String(f[n] ?? '').trim()).filter(Boolean) });
     return { edits, sel: `entry:${ed.key}` };
   }
   if (ed.id === 'mcp-keywords') {
-    edits.push({ verb: 'set', cap: home, kind: 'entry', key: ed.key, field: 'keywords', value: keywordsIn(f.keywords) });
+    edits.push({ verb: 'set', cap: ed.key, kind: 'entry', key: ed.key, field: 'keywords', value: keywordsIn(f.keywords) });
     return { edits, sel: `entry:${ed.key}` };
   }
   if (ed.id === 'mcp-tools') {
@@ -578,7 +590,7 @@ export function mcpPopupOf(S, D, t) {
     const r = roleSel(S, P);
     if (r) { const o = offerOf(S, D, r, S.form?.objective ?? ''); const at = o.order.findIndex((x) => x.e.id === e.id); rows.push([Pw.offered, at < 0 ? W.tiles.offer.out : fill(W.tiles.offer.value, { n: at + 1, page: Math.floor(at / r.tools.page) + 1 })]); }
   }
-  else if (kind === 'model') { const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x)); const m = D.models.providers.find((/** @type {any} */ q) => q.id === r?.selection); g = m?.glyph ?? 'sparkle'; rows.push([Pw.model, `${m?.name ?? ''} · ${m?.model ?? r?.selection}`], [Pw.in, r?.capability ?? ''], [Pw.instructions, cut(r?.instructions ?? '', 300, 10)]); if (r?.tools) rows.push([Pw.tools, fill(W.network.config, { from: W.from[r.tools.from], rank: W.rank[r.tools.rank], page: r.tools.page, s: (r.tools.servers ?? []).length })]); }
+  else if (kind === 'model') { const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x)); const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === r?.selection); g = m?.glyph ?? 'sparkle'; rows.push([Pw.model, `${m?.name ?? ''} · ${m?.model ?? r?.selection}`], [Pw.in, r?.capability ?? ''], [Pw.instructions, cut(r?.instructions ?? '', 300, 10)]); if (r?.tools) rows.push([Pw.tools, fill(W.network.config, { from: W.from[r.tools.from], rank: W.rank[r.tools.rank], page: r.tools.page, s: (r.tools.servers ?? []).length })]); }
   else if (kind === 'net') { title = W.network[key === 'objective' ? 'objective' : key === 'call' ? 'calls' : 'servers']; g = key === 'objective' ? 'target' : key === 'call' ? 'connect' : D.kinds.kinds.server.glyph; rows.push([Pw.about, W.network.about[key ?? '']]); }
   return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}</p>`).join('')}<em>${esc(kind === 'mc' || (kind === 'net' && key === 'call') ? Pw.openCircuit : Pw.open)}</em>`;
 }

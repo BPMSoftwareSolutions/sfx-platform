@@ -19,7 +19,9 @@
     "mcp",
     "xp",
     "agent",
-    "panels"
+    "panels",
+    "providers",
+    "source"
   ],
   "properties": {
     "$schema": {
@@ -300,11 +302,148 @@
       },
       "description": "The UI/UX contract's preview: a beat's disc (its box, its radius) and its glyph, drawn in the capability experience's classes."
     },
+    "providers": {
+      "type": "object",
+      "description": "The Providers view's sizes: its padding, title and row head, its width, the gaps, a provider's card with its operation pips, and the chip that starts a new one.",
+      "additionalProperties": false,
+      "required": [
+        "pad",
+        "title",
+        "head",
+        "width",
+        "gutter",
+        "rowGap",
+        "card",
+        "add"
+      ],
+      "properties": {
+        "pad": {
+          "type": "number"
+        },
+        "title": {
+          "type": "number"
+        },
+        "head": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "gutter": {
+          "type": "number"
+        },
+        "rowGap": {
+          "type": "number"
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "head",
+            "inset",
+            "cols",
+            "pip"
+          ],
+          "properties": {
+            "w": {
+              "type": "number"
+            },
+            "head": {
+              "type": "number"
+            },
+            "inset": {
+              "type": "number"
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pip": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "w",
+                "h",
+                "gap"
+              ],
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                },
+                "gap": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "add": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "h"
+          ],
+          "properties": {
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pad",
+        "w",
+        "h",
+        "gap",
+        "vgap"
+      ],
+      "description": "The scenario graph of a capability's source: its margin, each scenario's box and the gaps between columns and rows.",
+      "properties": {
+        "pad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "w": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "vgap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
     "agent": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "checks"
+        "checks",
+        "calls"
       ],
       "description": "The repair agent's dock (sej/js/dock.js).",
       "properties": {
@@ -312,6 +451,11 @@
           "type": "integer",
           "minimum": 1,
           "description": "How many of the checks it answers are listed before the rest are counted; a pattern card across the estate lists twice as many capabilities as chips."
+        },
+        "calls": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many of its last calls the agent's panel lists."
         }
       }
     },

@@ -1128,6 +1128,7 @@
             ]
           },
           "binding": {
+            "description": "The binding's configuration as JSON or a statement. A circuit read from the estate holds its opening, cut to what the lens and popups show, and names the whole by its digest; a step composed on the workbench holds it whole.",
             "anyOf": [
               {
                 "type": "string",
@@ -1137,8 +1138,7 @@
               {
                 "type": "null"
               }
-            ],
-            "description": "The binding's configuration as JSON or a statement. A circuit read from the estate holds its opening, cut to what the lens and popups show, and names the whole by its digest; a step composed on the workbench holds it whole."
+            ]
           },
           "digest": {
             "anyOf": [

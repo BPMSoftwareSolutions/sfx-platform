@@ -312,27 +312,22 @@ export function revealOf(S, D) {
 }
 
 /**
- * The open capability's fixtures, in its Run lens: a chip for each one the source keeps (showing its run alone once they have run), one action
- * to run them all, and each run drawn by sej-strip.js fixtureHtmlOf. A capability that keeps none says so, and nothing runs.
- * @param {any} S @param {any} D
+ * The open capability's fixtures, in its Run lens: a chip for each one the source keeps, which lights the circuit along its run once they have
+ * run; one action to write another and one to run them all with every provider mocked; and each run drawn by sej-strip.js fixtureHtmlOf. A
+ * capability that keeps none says so, and nothing runs. @param {any} S @param {any} D
  */
 export function fixturesHtmlOf(S, D) {
   const src = worldOf(S, D)[S.cap];
   if (!src) return '';
-  const W = D.surface.panels.run, F = D.surface.panels.fixture, G = J.sej.fixture.glyphs, fx = src.examples ?? [], ran = S.fixtures?.cap === S.cap ? S.fixtures : null;
+  const W = D.surface.panels.run, F = D.surface.panels.fixture, G = J.sej.fixture.glyphs, fx = src.examples ?? [], runs = S.run?.cap === S.cap ? S.run.fixtures ?? [] : [];
   const paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D.languages, l, t);
-  const chips = fx.map((/** @type {any} */ x, /** @type {number} */ i) => btn(`fx:${i}`, { fixtures: x.label }, `${icon(G.fixture)}<span>${esc(x.label)}</span>`, `chip${ran?.shown === x.label ? ' on' : ''}`, !ran)).join('');
-  const drawn = (ran?.runs ?? []).filter((/** @type {any} */ r) => !ran?.shown || r.label === ran.shown).map((/** @type {any} */ r) => fixtureHtmlOf(r, { D: engineOf(D), W: F, paint, icon, kernels: J.kernels.kernels })).join('');
-  return `<div class="fx-panel" data-t="fixtures"><h3>${icon(G.fixture)}${esc(W.fixtures)}</h3><p class="ed-note">${esc(fx.length ? F.about : W.noFixtures)}</p><div class="chips">${chips}${btn('fx:run', { fixtures: true }, `${icon('play')}<span>${esc(W.runFixtures)}</span>`, 'act primary', !fx.length)}</div>${drawn}</div>`;
+  const chips = fx.map((/** @type {any} */ x) => btn(`fx:${String(x.label).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, { fixtures: x.label }, `${icon(G.fixture)}<span>${esc(x.label)}</span>`, `chip${S.run?.result?.fixture === x.label ? ' on' : ''}`, !runs.length)).join('');
+  const drawn = runs.map((/** @type {any} */ r) => fixtureHtmlOf(r, { D: engineOf(D), W: F, paint, icon, kernels: J.kernels.kernels })).join('');
+  return `<div class="fx-panel" data-t="fixtures"><h3>${icon(G.fixture)}${esc(W.fixtures)}</h3><p class="ed-note">${esc(fx.length ? F.about : W.noFixtures)}</p><div class="chips">${chips}${btn('fx:add', { act: 'add-fixture' }, `${icon('plus')}<span>${esc(W.addFixture)}</span>`, 'act')}${btn('fx:run', { fixtures: true }, `${icon('play')}<span>${esc(W.runFixtures)}</span>`, 'act primary', !fx.length)}</div>${drawn}</div>`;
 }
 
 /**
- * Run the open capability's fixtures, in the page, from what it read: no run is admitted. which: true runs them all and shows each; a fixture's
- * label shows its run alone. A capability that keeps none runs nothing.
- * @param {any} S @param {any} T @param {any} D @param {true | string} which
+ * Each fixture the open capability's source keeps, run in the page from what it read, with every provider mocked: no run is admitted.
+ * @param {any} S @param {any} D
  */
-export function fixturesStep(S, T, D, which) {
-  const world = worldOf(S, D), runs = runsOf(world, world[S.cap]);
-  if (!runs.length) return T;
-  return { ...T, panel: 'run', editor: null, fixtures: { cap: S.cap, runs, shown: typeof which === 'string' ? which : null } };
-}
+export const fixtureRunsOf = (S, D) => { const world = worldOf(S, D); return runsOf(world, world[S.cap]); };

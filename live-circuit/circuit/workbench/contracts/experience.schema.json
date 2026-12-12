@@ -207,6 +207,13 @@
             "$ref": "#/$defs/name"
           },
           "description": "Beats whose step folds into the next step that stands as a beat, as the authored report folds its statements."
+        },
+        "targets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/name"
+          },
+          "description": "The beat of a step by the capability it calls, before its port and kind are read: a step that reads the database through its reader is a statement, and folds as one."
         }
       }
     },

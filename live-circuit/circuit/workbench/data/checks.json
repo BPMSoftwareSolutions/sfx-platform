@@ -851,6 +851,277 @@
    }
   },
   {
+   "id": "pv-no-source",
+   "kind": "dependency",
+   "level": "physical",
+   "severity": "danger",
+   "title": "Nothing says what runs",
+   "short": "No source",
+   "about": "The provider names no source: no endpoint, package, image or API, and no release it is pinned to, so there is nothing for a runtime to acquire or call.",
+   "test": {
+    "empty": "source"
+   },
+   "blocks": {},
+   "repair": {
+    "word": "Read its source",
+    "editor": "pv-source"
+   }
+  },
+  {
+   "id": "pv-no-port",
+   "kind": "dependency",
+   "level": "affordance",
+   "severity": "danger",
+   "title": "Implements no port",
+   "short": "No operation",
+   "about": "The provider implements no port, so no slot of any circuit can bind it: it offers the estate nothing yet.",
+   "test": {
+    "all": [
+     {
+      "empty": "listed"
+     },
+     {
+      "unreferenced": {
+       "kind": "dependency",
+       "by": [
+        {
+         "kind": "port",
+         "field": "dependency"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Add an operation",
+    "editor": "pv-port"
+   }
+  },
+  {
+   "id": "pv-no-credential",
+   "kind": "dependency",
+   "level": "physical",
+   "severity": "warn",
+   "title": "Says nothing of how it signs in",
+   "short": "No credential",
+   "about": "The provider names no credential: not a vault reference, not the workload's own identity, and not that it needs none.",
+   "test": {
+    "empty": "credential"
+   },
+   "repair": {
+    "word": "Say how it signs in",
+    "editor": "pv-credential"
+   }
+  },
+  {
+   "id": "pv-credential-refused",
+   "kind": "dependency",
+   "level": "execution",
+   "severity": "danger",
+   "title": "Its credential is refused",
+   "short": "Refused",
+   "about": "Its runs since the date checked were refused for the credential it sends: the secret behind its reference was revoked or has expired. A role it answers ends refused until the credential is rotated.",
+   "test": {
+    "all": [
+     {
+      "not": {
+       "empty": "observed.refused"
+      }
+     },
+     {
+      "not": {
+       "same": {
+        "field": "credential.rotated",
+        "as": "observed.at"
+       }
+      }
+     }
+    ]
+   },
+   "blocks": {
+    "returns": "PROVIDER_UNAUTHORIZED"
+   },
+   "repair": {
+    "word": "Rotate its credential",
+    "editor": "pv-credential"
+   }
+  },
+  {
+   "id": "pv-release-newer",
+   "kind": "dependency",
+   "level": "physical",
+   "severity": "warn",
+   "title": "A newer release than it is pinned to",
+   "short": "Newer release",
+   "about": "Checking found a release it is not pinned to: a fix, a newer build or a model named in place of the one it names.",
+   "test": {
+    "not": {
+     "covers": {
+      "field": "source",
+      "by": "observed.release"
+     }
+    }
+   },
+   "repair": {
+    "word": "Pin the newer release",
+    "editor": "pv-source"
+   }
+  },
+  {
+   "id": "pv-api-changed",
+   "kind": "dependency",
+   "level": "affordance",
+   "severity": "warn",
+   "title": "Its API changed since it was declared",
+   "short": "API changed",
+   "about": "The release now deployed serves an API description that differs from the one its ports were declared from.",
+   "test": {
+    "not": {
+     "covers": {
+      "field": "source",
+      "by": "observed.api"
+     }
+    }
+   },
+   "repair": {
+    "word": "Read its API again",
+    "editor": "pv-api"
+   }
+  },
+  {
+   "id": "pv-wait-short",
+   "kind": "dependency",
+   "level": "execution",
+   "severity": "warn",
+   "title": "Its pages take longer than it waits",
+   "short": "Waits too little",
+   "about": "Some pages it read showed after its longest wait, so those runs were refused as timed out.",
+   "test": {
+    "below": {
+     "field": "settings.wait",
+     "than": "observed.slowest"
+    }
+   },
+   "repair": {
+    "word": "Wait longer for a page",
+    "editor": "pv-settings"
+   }
+  },
+  {
+   "id": "pv-settings-needed",
+   "kind": "dependency",
+   "level": "physical",
+   "severity": "warn",
+   "title": "A setting the estate needs now is missing",
+   "short": "Setting needed",
+   "about": "Checking found a setting it does not hold yet, such as the bucket a new environment reads.",
+   "test": {
+    "not": {
+     "covers": {
+      "field": "settings",
+      "by": "observed.settings"
+     }
+    }
+   },
+   "repair": {
+    "word": "Set it",
+    "editor": "pv-settings"
+   }
+  },
+  {
+   "id": "pv-port-no-scenario",
+   "kind": "port",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "No scenario verifies this port",
+   "short": "Unverified",
+   "about": "Nothing has called the port and held what it answered, so a circuit that binds it binds something nothing has shown to work.",
+   "test": {
+    "empty": "scenarios"
+   },
+   "repair": {
+    "word": "Declare a scenario",
+    "editor": "pv-scenario"
+   }
+  },
+  {
+   "id": "pv-port-unverified",
+   "kind": "port",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Its scenarios have not passed since it changed",
+   "short": "Not verified",
+   "about": "Its scenarios are declared, but none has passed on what it is pinned to now.",
+   "test": {
+    "all": [
+     {
+      "not": {
+       "empty": "scenarios"
+      }
+     },
+     {
+      "not": {
+       "is": {
+        "field": "verdict",
+        "value": "PASS"
+       }
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Verify it",
+    "editor": "pv-verify"
+   }
+  },
+  {
+   "id": "pv-port-no-circuit",
+   "kind": "port",
+   "level": "identity",
+   "severity": "info",
+   "title": "No circuit exposes this port",
+   "short": "No circuit",
+   "about": "The port is declared, but no capability exposes it, so only a circuit's slot bound by hand reaches it.",
+   "test": {
+    "empty": "circuit"
+   },
+   "repair": {
+    "word": "Scaffold its circuit",
+    "editor": "pv-scaffold"
+   }
+  },
+  {
+   "id": "pv-port-unnamed-end",
+   "kind": "port",
+   "level": "execution",
+   "severity": "warn",
+   "title": "Its runs end in a way no outcome names",
+   "short": "Unnamed ending",
+   "about": "Some of its runs ended with an answer its port names no refusal for, so the circuit that exposes it ended without a declared outcome.",
+   "test": {
+    "all": [
+     {
+      "not": {
+       "empty": "observed.unmatched"
+      }
+     },
+     {
+      "not": {
+       "in": {
+        "field": "observed.unmatched.code",
+        "list": "refusals"
+       }
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Name that ending",
+    "editor": "pv-refusal"
+   }
+  },
+  {
    "id": "role-tools-unranked",
    "kind": "model",
    "level": "execution",
@@ -896,6 +1167,382 @@
    "repair": {
     "word": "Choose its tools",
     "editor": "mcp-tools"
+   }
+  },
+  {
+   "id": "field-shape-missing",
+   "kind": "field",
+   "level": "affordance",
+   "severity": "danger",
+   "profile": "typed-contracts",
+   "title": "A field whose values or shape aren't declared",
+   "short": "Shape not declared",
+   "about": "An enum lists no values, an object no members, an array no items, or a constant no value. Its request contract can't be composed whole, so the catalogue won't store it.",
+   "test": {
+    "all": [
+     {
+      "not": {
+       "empty": "_state"
+      }
+     },
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "is": {
+           "field": "type",
+           "value": "enum"
+          }
+         },
+         {
+          "empty": "schema.enum"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "is": {
+           "field": "type",
+           "value": "object"
+          }
+         },
+         {
+          "empty": "schema.properties"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "is": {
+           "field": "type",
+           "value": "array"
+          }
+         },
+         {
+          "empty": "schema.items"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "is": {
+           "field": "type",
+           "value": "const"
+          }
+         },
+         {
+          "empty": "schema.const"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "repair": {
+    "word": "Declare its shape",
+    "editor": "field"
+   }
+  },
+  {
+   "id": "outcome-unselected",
+   "kind": "variant",
+   "level": "scenario",
+   "severity": "danger",
+   "profile": "outcomes-selected",
+   "title": "Nothing selects this outcome",
+   "short": "Nothing selects it",
+   "about": "An outcome declared with nothing that selects it: no step's answer decides it, so a run can never end there, and the result has no status for it.",
+   "test": {
+    "all": [
+     {
+      "is": {
+       "field": "_state",
+       "value": "added"
+      }
+     },
+     {
+      "empty": "when"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Say what selects it",
+    "editor": "selected-when"
+   }
+  },
+  {
+   "id": "request-uncomposed",
+   "kind": "operation",
+   "level": "execution",
+   "severity": "danger",
+   "profile": "requests-composed",
+   "title": "Nothing composes the request this step sends",
+   "short": "Request not composed",
+   "about": "The step sends a request that no step before it composes, so the call it makes has nothing to carry.",
+   "test": {
+    "any": [
+     {
+      "all": [
+       {
+        "is": {
+         "field": "_state",
+         "value": "added"
+        }
+       },
+       {
+        "is": {
+         "field": "kind",
+         "value": "invocation"
+        }
+       },
+       {
+        "empty": "request"
+       }
+      ]
+     },
+     {
+      "gone": {
+       "field": "request",
+       "kind": "operation"
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Compose its request",
+    "editor": "compose-request"
+   }
+  },
+  {
+   "id": "request-lacks",
+   "kind": "operation",
+   "level": "execution",
+   "severity": "danger",
+   "profile": "requests-composed",
+   "title": "The request lacks an input its target requires",
+   "short": "Request lacks an input",
+   "about": "The capability this request is for requires an input field the request doesn't supply, so the call would be refused.",
+   "test": {
+    "unsupplied": {
+     "target": "compose.target",
+     "has": "compose.fields"
+    }
+   },
+   "repair": {
+    "word": "Supply it",
+    "editor": "compose-request"
+   }
+  },
+  {
+   "id": "request-dangling",
+   "kind": "operation",
+   "level": "execution",
+   "severity": "danger",
+   "profile": "requests-composed",
+   "title": "The request reads an input that's gone",
+   "short": "Reads a removed input",
+   "about": "The request takes a value from an input field the capability no longer has.",
+   "test": {
+    "dangling": {
+     "map": "compose.fields",
+     "from": "input"
+    }
+   },
+   "repair": {
+    "word": "Compose it again",
+    "editor": "compose-request"
+   }
+  },
+  {
+   "id": "result-uncarried",
+   "kind": "then",
+   "level": "affordance",
+   "severity": "danger",
+   "profile": "page-carried",
+   "title": "The page reads what the result doesn't carry",
+   "short": "Page reads what isn't returned",
+   "about": "Its UI/UX contract reads a value the result contract has no member for. The backend serves the frontend, so the result carries what the page reads.",
+   "test": {
+    "carries": {
+     "pointers": [
+      "experience.events",
+      "experience.outcomes"
+     ],
+     "members": "then.members",
+     "base": [
+      "status",
+      "contractId"
+     ]
+    }
+   },
+   "repair": {
+    "word": "Carry what the page reads",
+    "editor": "result"
+   }
+  },
+  {
+   "id": "inquiries-missing",
+   "kind": "capability",
+   "level": "identity",
+   "severity": "danger",
+   "profile": "inquiries",
+   "title": "Fewer than three example inquiries",
+   "short": "Inquiries missing",
+   "about": "A capability is found by its three example inquiries, the way a person would ask for it. A new one needs all three before it is stored.",
+   "test": {
+    "all": [
+     {
+      "is": {
+       "field": "_state",
+       "value": "added"
+      }
+     },
+     {
+      "fewer": {
+       "of": "inquiries",
+       "than": 3
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Write its inquiries",
+    "editor": "words"
+   }
+  },
+  {
+   "id": "mcp-undecided",
+   "kind": "capability",
+   "level": "identity",
+   "severity": "danger",
+   "profile": "mcp-flag",
+   "title": "Whether models are offered it isn't decided",
+   "short": "MCP undecided",
+   "about": "A new capability says whether models are offered it as an MCP tool. Its inquiries then have to agree with what it does.",
+   "test": {
+    "all": [
+     {
+      "is": {
+       "field": "_state",
+       "value": "added"
+      }
+     },
+     {
+      "empty": "mcp"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Decide it",
+    "editor": "words"
+   }
+  },
+  {
+   "id": "reads-sda-reader",
+   "kind": "operation",
+   "level": "execution",
+   "severity": "warn",
+   "title": "Runs its statement on SDA's built-in SQL reader",
+   "short": "On SDA's SQL reader",
+   "about": "The estate's violation ledger holds every port bound to SDA's built-in SQL reader as debt to move (EV-001). The statement moves, as declared, to a request for sql-database-reader on a declared data source.",
+   "test": {
+    "any": [
+     {
+      "is": {
+       "field": "provider",
+       "value": "sda-declared-read-graph-provider.v1"
+      }
+     },
+     {
+      "matches": {
+       "field": "binding",
+       "pattern": "sda-declared-read-graph-provider"
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Read through the SQL provider",
+    "editor": "reread"
+   }
+  },
+  {
+   "id": "kernel-refuses",
+   "kind": "capability",
+   "level": "execution",
+   "severity": "danger",
+   "profile": "kernel-admits",
+   "title": "Part of its source is written wrong",
+   "short": "Source written wrong",
+   "about": "A member of its source doesn't hold the shape the kernels read, a contract uses something that isn't JSON Schema, a transition names a scenario it doesn't declare, a selection names no variant or group, or serial and concurrent dispatch disagree with their branches. What the backend can't run yet is a need, listed with it, not this.",
+   "test": {
+    "all": [
+     {
+      "not": {
+       "empty": "_state"
+      }
+     },
+     {
+      "kernel": {
+       "kinds": [
+        "schema",
+        "endpoint",
+        "selection",
+        "dispatch"
+       ]
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Open its source",
+    "editor": "source"
+   }
+  },
+  {
+   "id": "pv-entry-missing",
+   "kind": "port",
+   "level": "physical",
+   "severity": "danger",
+   "title": "No language runs it yet",
+   "short": "No language runs it",
+   "about": "A provider that runs inside a kernel has an entry for each language it runs in: its module and export, or its type, method and assembly, and its one operation's program. Without one, no kernel can resolve the port.",
+   "test": {
+    "all": [
+     {
+      "not": {
+       "empty": "_state"
+      }
+     },
+     {
+      "entries": "missing"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Write its entry",
+    "editor": "pv-entry"
+   }
+  },
+  {
+   "id": "pv-entry-refused",
+   "kind": "port",
+   "level": "physical",
+   "severity": "danger",
+   "title": "A kernel's resolver would refuse its entry",
+   "short": "Entry refused",
+   "about": "Its entry for a language doesn't hold what that language's resolver reads: its shape, its parameters, its program's calls and arguments, or a call only another language resolves.",
+   "test": {
+    "entries": "refused"
+   },
+   "repair": {
+    "word": "Fix its entry",
+    "editor": "pv-entry"
    }
   },
   {

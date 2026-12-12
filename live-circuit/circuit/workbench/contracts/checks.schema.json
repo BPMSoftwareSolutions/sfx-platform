@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/checks.json",
   "title": "What the checks find on a circuit, and how each is repaired",
-  "description": "Every finding is a rule (data/checks.json): the kind of part it is about, its severity, its words, a test in a small grammar read by js/model.js (is, empty, count, unreferenced, all, not), what it blocks in a run (the code the call returns), and its repair: an editor that asks, or an edit that needs no choice. And the decodings a repair reads mis-decoded text again with.",
+  "description": "Every finding is a rule (data/checks.json): the kind of part it is about, its severity, its words, a test in a small grammar read by js/model.js (is, empty, count, unreferenced, same, below, covers, in, gone, fewer, unsupplied, dangling, carries, all, any, not), what it blocks in a run (the code the call returns), and its repair: an editor that asks, or an edit that needs no choice. And the decodings a repair reads mis-decoded text again with.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -209,6 +209,12 @@
             "pattern": "^[A-Z][A-Z0-9_]*$",
             "maxLength": 64,
             "description": "The code a step this finding blocks fails with, when the run reaches it."
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80,
+            "description": "The completeness check (data/authoring.json profile) this rule holds before the API catalogue's author-capability stores a declaration: a finding of it keeps the change set from being submitted."
           }
         }
       }
@@ -496,6 +502,297 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
+            "same"
+          ],
+          "description": "Two fields of the part hold the same value.",
+          "properties": {
+            "same": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "as"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "One field."
+                },
+                "as": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The other."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "below"
+          ],
+          "description": "A number of the part is below another of its numbers; false where either is missing.",
+          "properties": {
+            "below": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "than"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The number."
+                },
+                "than": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The number it is below."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "covers"
+          ],
+          "description": "An object of the part already holds every value another object of it names; true where the other is missing.",
+          "properties": {
+            "covers": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "by"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The object that holds."
+                },
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The object whose values it must hold."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "in"
+          ],
+          "description": "A value of the part is one of a list it keeps.",
+          "properties": {
+            "in": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "list"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The value."
+                },
+                "list": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The list."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gone"
+          ],
+          "description": "The part names another part of the same circuit (by a field holding its key) that is not there, or is removed; false where the field is empty.",
+          "properties": {
+            "gone": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "kind"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fewer"
+          ],
+          "description": "A list of the part holds fewer items than a number.",
+          "properties": {
+            "fewer": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "than"
+              ],
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "than": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unsupplied"
+          ],
+          "description": "The capability the part names (target) requires an input field that the map of the part (has) does not supply.",
+          "properties": {
+            "unsupplied": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target",
+                "has"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "has": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dangling"
+          ],
+          "description": "An entry of the part's map takes its value from an input field the circuit no longer has.",
+          "properties": {
+            "dangling": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "map",
+                "from"
+              ],
+              "properties": {
+                "map": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "carries"
+          ],
+          "description": "Something the capability's page reads (a value or pointer under the paths at pointers, in the capability's circuit) is not carried by its result: the first name of the pointer is neither a member of the result nor one of the base names.",
+          "properties": {
+            "carries": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pointers",
+                "members",
+                "base"
+              ],
+              "properties": {
+                "pointers": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "description": "Where in the capability's circuit the page reads its result: values and pointers under these paths."
+                },
+                "members": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "base": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
             "spec"
           ],
           "description": "Where the capability's feature spec and its SEJ disagree (js/feature.js featureFindingsOf), by the rule it names (data/sej.json feature.rules): raised on the part the disagreement sits on.",
@@ -503,6 +800,54 @@
             "spec": {
               "type": "string",
               "pattern": "^[a-z][a-z-]*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kernel"
+          ],
+          "description": "What the kernels refuse or bound in the capability's whole source (js/source.js kernelFindingsOf), of these kinds: schema, endpoint, selection, dispatch, join.",
+          "properties": {
+            "kernel": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kinds"
+              ],
+              "properties": {
+                "kinds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "enum": [
+                      "schema",
+                      "endpoint",
+                      "selection",
+                      "dispatch",
+                      "join"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entries"
+          ],
+          "description": "A port's entries, where its provider's kind runs inside a kernel: none yet (missing), or one its language's resolver would refuse (refused).",
+          "properties": {
+            "entries": {
+              "enum": [
+                "missing",
+                "refused"
+              ]
             }
           }
         }
