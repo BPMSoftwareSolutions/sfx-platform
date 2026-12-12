@@ -1,0 +1,199 @@
+/*
+ * The frontend kernel view (/circuit/agent?frontend=files|kernel|file), the coding agent design's Frontend kernel: the design's
+ * styles/frontend.css, value for value, under the view's surface (.fk-app, the view's root, which wears Maintenance's look, workbench.css's
+ * .wb-surface, and the shell's theme). Everything else is Maintenance's (workbench.css: .app .viewbar .stage .lens .tiles .chips .lk-table
+ * .sej-out) and the engine's (sej/sej.css: the strip, the reveal, the fixtures). Every size a panel has is a variable the shared splitter sets
+ * (agent/frontend/data/look.json panels); the dock is the shell's panel agent.
+ */
+@scope (.fk-app) {
+  #fk.app { --fk-dock: 400px; }
+  .fk-stage { overflow: hidden; }
+  .fk-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--fk-dock, 400px); }
+  .fk-stage > .fk-page { grid-column: 1; min-height: 0; overflow: auto; }
+  .fk-page { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 24px; }
+  .fk-page > * { flex: none; }
+  .fk-page > .lens { border-bottom: 1px solid var(--line); }
+  .fk-page h4 { display: flex; align-items: center; gap: 7px; margin: 4px 0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); }
+  .fk-page h4 .ic { width: 14px; height: 14px; }
+  .fk-page h4 small { text-transform: none; letter-spacing: 0; font-size: 11.5px; margin-left: 6px; }
+
+  /* An icon that guides on its own: the shared chip, its words kept for its popup. */
+  .fk-g { display: inline-flex; flex-wrap: nowrap; }
+  .fk-g .chip.icon-only { height: 24px; width: 24px; padding: 0; justify-content: center; border: 0; background: none; color: var(--tone, var(--ink2)); }
+  .fk-g .chip.icon-only:hover, .fk-g .chip.icon-only:focus-visible, .fk-g .chip.icon-only.is-hover { background: var(--raise); }
+  .fk-g .chip.icon-only > .chip-w { display: none; }
+  .fk-g .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); width: 300px; white-space: pre-line; }
+  .ag-dock .fk-g .chip .pop, .top-acts .fk-g .chip .pop { left: auto; right: 0; }
+  .fk-g .chip:focus-visible .pop { display: grid; }
+  .tile .pop { white-space: pre-line; }
+  .fk-marks { display: inline-flex; gap: 2px; flex-wrap: wrap; }
+  .fk-quiet { color: var(--ink3); }
+
+  /* Files */
+  .fk-folders { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .fk-folder.on { border-color: var(--blue); box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue) 40%, transparent); }
+  .fk-table td { vertical-align: middle; }
+  .fk-table td.num { text-align: right; white-space: nowrap; }
+  .fk-name, .fk-link { display: inline-flex; align-items: center; gap: 6px; font: inherit; }
+  .fk-name .ic, .fk-link .ic { width: 14px; height: 14px; color: var(--ink3); }
+  .fk-link { border: 0; background: none; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .fk-link:hover, .fk-link.is-hover { background: var(--raise); }
+  .fk-st { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 600; color: var(--tone); }
+  .fk-st .ic { width: 14px; height: 14px; }
+  .fk-plan { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); list-style: none; margin: 0; padding: 0; }
+  .fk-plan .tile, .fk-hosts .tile, .fk-loop .tile { outline: none; }
+
+  /* A file: the circuit across the top (circuit maintenance's canvas over its SEJ), its file and SEJ side by side under it, each resized */
+  .fk-filepage > .lens { padding-bottom: 10px; }
+  .fk-circuitrow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); height: var(--fk-circuit, 380px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .fk-circuitrow.has-reveal { grid-template-columns: minmax(0, 1fr) var(--fk-reveal, 460px); }
+  .fk-panes { position: relative; display: grid; grid-template-columns: var(--fk-code, 520px) minmax(0, 1fr); height: var(--fk-panes, 560px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .fk-pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; padding: 10px 12px; }
+  .fk-code { border-right: 1px solid var(--line); }
+  .fk-pane > h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 13px; flex: none; }
+  .fk-pane > h3 .ic { width: 16px; height: 16px; color: var(--ink2); }
+  .fk-pane > h3 small { color: var(--ink3); font-weight: 400; font-size: 11.5px; font-family: "JetBrains Mono", Consolas, monospace; }
+  .fk-pane > h3 .fk-g { margin-left: auto; }
+  .fk-members { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+  .fk-member { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 9px; border: 1px solid var(--line2); border-radius: 15px; background: var(--bg2); cursor: pointer; outline: none; }
+  .fk-member b { font: 600 12px/1.3 "JetBrains Mono", Consolas, monospace; }
+  .fk-member small { color: var(--ink3); font-size: 11px; }
+  .fk-member:hover, .fk-member:focus-visible, .fk-member.is-hover { border-color: var(--blue); }
+  .fk-member.is-open { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--bg2)); }
+  .fk-src { flex: none; font: 12px/1.55 "JetBrains Mono", "Cascadia Code", Consolas, monospace; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); overflow: auto; }
+  .fk-seg { display: grid; grid-template-columns: 40px minmax(0, 1fr); border-left: 3px solid transparent; }
+  .fk-seg[data-member] { border-left-color: color-mix(in srgb, var(--blue) 35%, transparent); }
+  .fk-seg.on { border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, transparent); }
+  .fk-ln { color: var(--ink3); text-align: right; padding-right: 8px; user-select: none; font-size: 11px; }
+  .fk-seg code.ca-paint, .fk-json code.ca-paint, .fk-page pre.sej-out code.ca-paint { white-space: pre; display: block; }
+  .fk-tabs { flex-wrap: wrap; margin-bottom: 8px; }
+  .fk-tabs .seg-b { font: 12px "JetBrains Mono", Consolas, monospace; padding: 4px 9px; }
+  .fk-tabs .seg-b .ic { width: 14px; height: 14px; }
+  .fk-strip.sej-strip { margin: 0 0 10px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--line)); border-radius: 10px; }
+  .fk-strip .strip-cols { grid-template-columns: minmax(0, 1fr); }
+  .fk-strip pre, .fk-strip code.ca-paint { white-space: pre-wrap; font-size: 11px; }
+  .fk-page pre.sej-out.fk-json { max-height: none; overflow: visible; }
+  .fk-circuit { background-color: var(--bg); background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px); background-size: 22px 22px; }
+  .fk-svg { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
+  .fk-svg > svg { height: 100%; width: auto; max-width: none; display: block; }
+  .fk-svg [data-t] { cursor: pointer; }
+  .fk-reveal { position: relative; min-width: 0; min-height: 0; overflow: auto; border-left: 1px solid var(--line2); background: var(--bg2); }
+  .fk-reveal .lens { padding: 10px 12px 12px; gap: 8px; }
+  .fk-reveal .lens-head .medal { width: 36px; height: 36px; } .fk-reveal .lens-title h2 { font-size: 15px; }
+  .fk-reveal h4 { margin-top: 6px; }
+  .fk-reveal pre.sej-out { max-height: 260px; }
+  .fk-q { margin: 0; font: 600 11px "JetBrains Mono", Consolas, monospace; color: var(--ink3); }
+
+  /* Parity, the file's ports before it */
+  .fk-parity { position: relative; min-height: 0; overflow: auto; height: var(--fk-parity, 680px); border: 1px solid var(--line); border-radius: 12px; }
+  .fk-exs { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .fk-ex .tb-row { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+  .fk-ex .tb-row .fk-st { margin-left: auto; }
+  .fk-ex small { color: var(--ink3); }
+  .fk-steps { display: flex; flex-wrap: wrap; gap: 3px; }
+  .fk-step { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; }
+  .fk-step .ic { width: 12px; height: 12px; }
+  .fk-step.ok { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+  .fk-step.no { color: var(--red); background: color-mix(in srgb, var(--red) 16%, transparent); }
+  .fk-diff .lens { padding: 8px 0 0; }
+  .fk-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fk-two pre.sej-out { max-height: 220px; }
+  .fk-two pre.sej-out code.ca-paint { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .fk-livebox { display: grid; gap: 8px; margin-top: 6px; }
+  .fk-live { border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); }
+  .fk-live-view { height: 460px; }
+  .fk-live-machine { height: 250px; }
+
+  .fk-fixtures { display: grid; gap: 6px; }
+  .fk-fxs { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin: 0; }
+  .fk-fx { cursor: pointer; }
+  .fk-fx .tb-row { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+  .fk-fx .tb-row .ic { width: 15px; height: 15px; color: var(--violet); flex: none; }
+  .fk-fx .tb-row .fk-st { margin-left: auto; }
+  .fk-fx small { color: var(--ink3); font-size: 11px; }
+  .fk-fx:hover, .fk-fx:focus-visible, .fk-fx.is-hover { border-color: var(--blue); }
+  .rp-item.fk-fx.is-open { border-color: var(--gold); }
+  .fk-reveal .lk-reveal { grid-template-columns: minmax(0, 1fr); }
+  .fk-reveal .lk-arrow { padding-top: 0; max-width: none; grid-auto-flow: column; justify-content: start; align-items: center; transform: none; }
+  .fk-reveal .lk-arrow .ic { transform: rotate(90deg); }
+  /* In the narrow reveal a spec row keeps its short cells whole and wraps only its last, longest one; narrower still, it scrolls sideways. */
+  .fk-reveal .lk-table { display: block; overflow-x: auto; }
+  .fk-reveal .lk-table td { overflow-wrap: normal; white-space: nowrap; }
+  .fk-reveal .lk-table td:last-child { white-space: normal; min-width: 18ch; }
+
+  /* The dock: the coding agent's, its rows in the shared repair list */
+  .fk-dock .fk-ask { font: 13px/1.45 inherit; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); resize: vertical; }
+  .fk-dock .tb-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; }
+  .fk-dock .rp-list { margin: 4px 0; }
+  .fk-turn { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; }
+  .fk-turn > .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--violet); }
+  .fk-turn > div { display: grid; gap: 3px; min-width: 0; }
+  .fk-edit { display: flex; gap: 5px; align-items: center; color: var(--ink3); font: 11px "JetBrains Mono", Consolas, monospace; }
+  .fk-edit .ic { width: 12px; height: 12px; }
+  .fk-needs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fk-needs .chip { cursor: help; color: var(--violet); border-color: color-mix(in srgb, var(--violet) 45%, var(--line2)); }
+  .fk-needs .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); }
+  .fk-replace { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .fk-replace > .ic { width: 16px; height: 16px; margin-top: 2px; color: var(--green); flex: none; }
+  .fk-replace > div { display: grid; gap: 3px; flex: 1; min-width: 0; font-size: 12.5px; }
+  .fk-replace small { color: var(--ink2); }
+  .fk-dock .rp-done { display: inline-flex; align-items: center; gap: 5px; color: var(--green); font-weight: 700; }
+
+  /* The live page (live.html): the file and its SEJ through the kernel, side by side */
+  body.fk-livepage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px; height: 100vh; background: var(--bg2); overflow: hidden; }
+  .lv-side { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 6px; min-height: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .lv-side h4, .lv-side h5 { margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+  .lv-region { min-height: 0; overflow: auto; font-size: 12.5px; }
+  .lv-region details { margin: 3px 0 3px 10px; }
+  .lv-region summary { cursor: pointer; }
+  .lv-region nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .lv-region a { color: var(--blue); }
+  .lv-region pre { max-height: 160px; overflow: auto; font-size: 11px; }
+  .lv-out { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 92px; overflow: auto; font-size: 11px; }
+  .lv-out code { color: var(--ink3); overflow-wrap: anywhere; }
+  .lv-bar { height: 10px; border-radius: 5px; background: var(--raise); overflow: hidden; }
+  .lv-bar > i { display: block; height: 100%; width: 0; background: var(--green); }
+  .lv-at { margin: 6px 0 0; font-size: 13px; }
+  .lv-fields { margin: 4px 0 0; font: 11px "JetBrains Mono", Consolas, monospace; color: var(--ink2); white-space: pre-wrap; }
+  .fk-frame { position: fixed; z-index: 5; border: 0; border-radius: 12px; background: transparent; }
+
+  @media (max-width: 1150px) {
+    .fk-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .fk-code { border-right: 0; border-bottom: 1px solid var(--line); }
+    .fk-circuitrow.has-reveal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+    .fk-stage.has-dock { grid-template-columns: minmax(0, 1fr); }
+    .fk-stage.has-dock > .ag-dock { grid-column: 1; grid-row: 2; max-height: 50vh; }
+  }
+
+  /* Mechanics, detected by rule: a tile for each, the one picked with its rules (JSON in colour) beside every place it was found, its lines lit
+     in the code; each turn's edits marked by who wrote each form. */
+  .fk-mechs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .fk-mech { min-height: 74px; }
+  .fk-mech .tile-s { overflow-wrap: anywhere; }
+  .fk-mech.tone-plain { opacity: 0.62; }
+  .fk-mech.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); opacity: 1; }
+  .fk-mechanics .rp-proof { display: flex; align-items: center; gap: 6px; }
+  .fk-mechdetail { margin-top: 10px; align-items: start; }
+  .fk-rule { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; background: var(--bg2); }
+  .fk-rule.is-found { border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+  .fk-rule h5 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font: 600 12px/1.3 "JetBrains Mono", Consolas, monospace; }
+  .fk-rule h5 .ic { width: 13px; height: 13px; }
+  .fk-rule h5 small { font-weight: 400; color: var(--ink3); font-family: inherit; }
+  .fk-rule pre.sej-out { max-height: 180px; margin: 0; }
+  .fk-dets { max-height: 520px; overflow: auto; }
+  .fk-det { display: grid; gap: 4px; }
+  .fk-det .tb-row small { color: var(--ink3); }
+  .fk-page pre.sej-out.fk-excerpt { margin: 0; max-height: 90px; }
+  .fk-became { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink3); font: 11px "JetBrains Mono", Consolas, monospace; }
+  .fk-became .ic { width: 12px; height: 12px; }
+  .fk-into { display: inline-flex; align-items: center; gap: 4px; color: var(--violet); }
+  .fk-src code.ca-paint .fk-l { display: block; min-height: 1.55em; }
+  .fk-src code.ca-paint .fk-l.is-lit { background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 3px 0 var(--gold); }
+  .fk-by { margin: 0 0 2px 17px; }
+  .fk-mtable td:first-child { white-space: nowrap; }
+  .fk-det .tb-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .fk-det .tb-row .ic { width: 14px; height: 14px; align-self: center; color: var(--blue); }
+  .fk-det .tb-row b { font: 600 12px/1.3 "JetBrains Mono", Consolas, monospace; }
+  .fk-page pre.sej-out.fk-excerpt, .fk-rule pre.sej-out { border-color: var(--line2); }
+  .fk-mechdetail h4 > span { white-space: nowrap; }
+}

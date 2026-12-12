@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/surface.json",
+  "title": "The frontend kernel view's words",
+  "description": "agent/frontend/data/surface.json: every word the Frontend kernel view draws (agent/js/frontend.js), the design's sections files, file, parity, replace, mechanics, kernel and dock, and of its shell only the view's own place in the coding agent's (here) and its two screens (views). The one shell's bar, rail and dock words are the shell's, the scene player's and the review page's are the design's own pages', and the panels' are the coding agent's (its surface split). No word is a literal in a renderer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "title",
+    "shell",
+    "files",
+    "file",
+    "parity",
+    "replace",
+    "mechanics",
+    "kernel",
+    "dock"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/surface.schema.json"
+    },
+    "title": {
+      "type": "string"
+    },
+    "shell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "here",
+        "views"
+      ],
+      "properties": {
+        "here": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "glyph",
+            "about"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "glyph": {
+              "type": "string",
+              "minLength": 1
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "views": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "glyph",
+              "about"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "files",
+                  "kernel"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "glyph": {
+                "type": "string",
+                "minLength": 1
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "object"
+    },
+    "file": {
+      "type": "object"
+    },
+    "parity": {
+      "type": "object"
+    },
+    "replace": {
+      "type": "object"
+    },
+    "mechanics": {
+      "type": "object",
+      "description": "The words of the reading by rule: the File page's mechanics lens, the Kernel screen's table of how mechanics are detected, and the marks on the dock's turns."
+    },
+    "kernel": {
+      "type": "object"
+    },
+    "dock": {
+      "type": "object"
+    }
+  }
+}

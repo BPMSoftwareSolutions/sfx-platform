@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/look.json",
+  "title": "How the frontend kernel view looks",
+  "description": "agent/frontend/data/look.json: the unit a size is said in, and the file page's five panels, each under the shared splitter's contract (sej/contracts/panels.schema.json): resizable, hidden to its edge and its size kept. The dock is the shell's panel agent; the design's scene player is its own page's.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "files",
+    "panels"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/look.schema.json"
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kb"
+      ],
+      "properties": {
+        "kb": {
+          "const": 1024
+        }
+      }
+    },
+    "panels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "selector",
+          "edge",
+          "variable",
+          "min",
+          "max",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "selector": {
+            "type": "string"
+          },
+          "edge": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^--"
+          },
+          "min": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

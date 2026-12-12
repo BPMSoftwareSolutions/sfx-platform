@@ -1,0 +1,53 @@
+{
+  "$schema": "../contracts/look.schema.json",
+  "files": {
+    "kb": 1024
+  },
+  "panels": [
+    {
+      "id": "circuit",
+      "selector": "#fk .fk-circuitrow",
+      "edge": "bottom",
+      "variable": "--fk-circuit",
+      "min": 200,
+      "max": 1200,
+      "size": 440
+    },
+    {
+      "id": "reveal",
+      "selector": "#fk .fk-reveal",
+      "edge": "left",
+      "variable": "--fk-reveal",
+      "min": 280,
+      "max": 900,
+      "size": 420
+    },
+    {
+      "id": "panes",
+      "selector": "#fk .fk-panes",
+      "edge": "bottom",
+      "variable": "--fk-panes",
+      "min": 220,
+      "max": 1400,
+      "size": 560
+    },
+    {
+      "id": "code",
+      "selector": "#fk .fk-code",
+      "edge": "right",
+      "variable": "--fk-code",
+      "min": 240,
+      "max": 1200,
+      "size": 520
+    },
+    {
+      "id": "parity",
+      "selector": "#fk .fk-parity",
+      "edge": "bottom",
+      "variable": "--fk-parity",
+      "min": 160,
+      "max": 1600,
+      "size": 680
+    }
+  ]
+}

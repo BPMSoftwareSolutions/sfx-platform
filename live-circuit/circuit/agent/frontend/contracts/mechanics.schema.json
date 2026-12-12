@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/mechanics.json",
+  "title": "How a file's mechanics are detected, by rule",
+  "description": "The mapping authority's rules (the estate's node-syntax-mappings, read by read-declaration): the parser every file is read with, the mechanics (branch, iteration, exception-handling, throw, object-construction, serialization, normalization, validation, fallback, retry, state-mutation) and the effects only a host provider may have, each with the rules that detect it in a file's syntax tree and the SEJ form each rule's match becomes, and the plain node kinds read as SEJ directly. read-code-into-circuit applies them and knows no construct of its own: the same file and the same rules give the same detections every time. A node no rule and no plain kind reads is left to the model, and the reading says so.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "parser",
+    "mechanics",
+    "effects",
+    "reads",
+    "model"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/mechanics.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "parser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "version",
+        "authority",
+        "options",
+        "says"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "options": {
+          "type": "object"
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision",
+            "digest"
+          ],
+          "description": "The mapping authority the rules are: the estate's declaration, by its id, its revision and the digest read-declaration answers it by.",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "mechanics": {
+      "type": "array",
+      "minItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "says",
+          "becomes",
+          "rules"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "branch",
+              "iteration",
+              "exception-handling",
+              "throw",
+              "object-construction",
+              "serialization",
+              "normalization",
+              "validation",
+              "fallback",
+              "retry",
+              "state-mutation"
+            ]
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "$ref": "#/$defs/slug"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What the code does, in a person's words."
+          },
+          "becomes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "description": "What it becomes in SEJ, in a person's words."
+          },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/rule"
+            }
+          }
+        }
+      }
+    },
+    "effects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "rules"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/slug",
+            "description": "An effect data/kernel.json `shapes` names: its word, glyph and what it becomes are read there."
+          },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/rule"
+            }
+          }
+        }
+      }
+    },
+    "reads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node",
+          "becomes",
+          "op"
+        ],
+        "properties": {
+          "node": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/node"
+            }
+          },
+          "becomes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "op": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/slug"
+            },
+            "description": "The SEJ operators this kind is read as, each one the kernel knows; none where it becomes a shape (a step, a member, a source) rather than an expression."
+          },
+          "fields": {
+            "type": "boolean",
+            "description": "Each key of an object an edit writes is read from this kind: a property's name, kept as the code named it."
+          }
+        }
+      },
+      "description": "Node kinds read as SEJ directly when no rule matched them: a name a path, a literal a literal, a call of a member a call of its expression."
+    },
+    "model": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "description": "What the model does in a conversion, and nothing more."
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 40
+    },
+    "node": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z]+$",
+      "description": "An ESTree node type, as the parser names it."
+    },
+    "names": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      }
+    },
+    "found": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node"
+      ],
+      "properties": {
+        "node": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "operator": {
+          "$ref": "#/$defs/names"
+        },
+        "callee": {
+          "$ref": "#/$defs/names"
+        },
+        "literal": {
+          "type": [
+            "null",
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      },
+      "description": "A node somewhere inside the one matched."
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "node",
+        "says",
+        "sej"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "node": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "description": "The node types it matches."
+        },
+        "operator": {
+          "$ref": "#/$defs/names",
+          "description": "The node's operator is one of these."
+        },
+        "callee": {
+          "$ref": "#/$defs/names",
+          "description": "A call's callee: a whole dotted name (JSON.stringify), or .method for that method on anything."
+        },
+        "new": {
+          "$ref": "#/$defs/names",
+          "description": "A new expression of one of these classes."
+        },
+        "member": {
+          "$ref": "#/$defs/names",
+          "description": "A member expression whose dotted name starts with one of these."
+        },
+        "right": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "description": "The right operand is one of these node types."
+        },
+        "first": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "description": "The first argument is one of these node types."
+        },
+        "consequent": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "description": "An if's way when its test holds is, or begins with, one of these."
+        },
+        "test": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/found"
+          },
+          "description": "Its test holds at least one of these."
+        },
+        "target": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "this",
+              "outer",
+              "outer-member",
+              "local"
+            ]
+          },
+          "description": "What it changes: a member of this, a binding an enclosing function or the module declares, a member of one, or a binding its own function declares."
+        },
+        "inside": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "description": "An enclosing node within its own function is one of these."
+        },
+        "within": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "description": "An enclosing node anywhere is one of these."
+        },
+        "statement": {
+          "type": "boolean",
+          "description": "It stands as a statement of its own."
+        },
+        "imported": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A call of a name the file imports from a module whose path ends with this."
+        },
+        "parameter": {
+          "type": "boolean",
+          "description": "A call of a parameter, or of this.<name> where the constructor was handed <name>. A parameter that defaults to an effect is that effect."
+        },
+        "recalls": {
+          "type": "boolean",
+          "description": "A call of the function it is inside, by its own name."
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sej": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "op": {
+              "$ref": "#/$defs/names",
+              "description": "One of these operators."
+            },
+            "when": {
+              "const": true,
+              "description": "A step's or an outcome's when."
+            },
+            "failure": {
+              "const": true,
+              "description": "A failure outcome the source declares."
+            },
+            "commit": {
+              "const": true,
+              "description": "A port of the source commits into the state."
+            },
+            "provider": {
+              "$ref": "#/$defs/names",
+              "description": "A step calls one of these host providers."
+            },
+            "field": {
+              "$ref": "#/$defs/names",
+              "description": "An object the SEJ composes has one of these fields."
+            },
+            "out": {
+              "const": true,
+              "description": "The module hands a port out."
+            }
+          },
+          "description": "The SEJ form its match becomes: the source it became holds at least one of these."
+        }
+      }
+    }
+  }
+}

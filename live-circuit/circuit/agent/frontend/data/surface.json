@@ -1,0 +1,203 @@
+{
+  "$schema": "../contracts/surface.schema.json",
+  "title": "The frontend kernel",
+  "shell": {
+    "here": {
+      "label": "Frontend kernel",
+      "glyph": "braces",
+      "about": "The console's own files, run as SEJ by the Node kernel's law hosted in the page."
+    },
+    "views": [
+      {
+        "id": "files",
+        "label": "Files",
+        "glyph": "folder",
+        "about": "Every file the console is built from, by folder, and how far each is on the frontend kernel."
+      },
+      {
+        "id": "kernel",
+        "label": "Kernel",
+        "glyph": "braces",
+        "about": "The frontend kernel: its loop, its host providers and their contracts, and the manifest of every source it runs."
+      }
+    ]
+  },
+  "files": {
+    "head": "The console's files",
+    "line": "{files} files · {bytes} · live-circuit/circuit, as listed {listed}",
+    "folders": "Folders",
+    "folder": "{files} files · {bytes}",
+    "states": {
+      "code": {
+        "label": "Code",
+        "glyph": "file",
+        "tone": "plain",
+        "about": "Still a file the browser runs as code."
+      },
+      "sej": {
+        "label": "SEJ, held",
+        "glyph": "check-circle",
+        "tone": "ok",
+        "about": "Its SEJ draws and does what the file did, on every parity example, through the frontend kernel in the browser."
+      },
+      "replaced": {
+        "label": "Replaced",
+        "glyph": "verified",
+        "tone": "green",
+        "about": "The file has left. Its sources are pinned by digest in the kernel's manifest."
+      },
+      "staying": {
+        "label": "Stays until its importers leave",
+        "glyph": "link",
+        "tone": "amber",
+        "about": "A helper the converted files no longer use; it leaves with the last file that imports it."
+      }
+    },
+    "cols": [
+      "File",
+      "Size",
+      "Listed",
+      "Found by rule",
+      "State"
+    ],
+    "unread": "Not read yet",
+    "unreadAbout": "The coding agent's copy holds the circuit folder's files; the others are read when their turn comes.",
+    "progress": "{done} of {files} on the kernel · {bytes} replaced",
+    "plan": "The order",
+    "planAbout": "The use cases, in the order the files move: what each one teaches the kernel, and which files go with it."
+  },
+  "file": {
+    "code": "The file",
+    "codeAbout": "The coding agent's copy, in colour, with each member the reader found and what it does.",
+    "sej": "Its SEJ",
+    "sejAbout": "The sources the agent has written, as the scene has them now. SEJ is written first; the circuit is drawn from it.",
+    "circuit": "The circuit",
+    "circuitAbout": "Drawn by the shared engine from the SEJ beside it. The frontend kernel stands over each host provider it calls.",
+    "sources": "Sources",
+    "noSej": "No SEJ yet. Ask the agent to convert the file.",
+    "ports": "Ports",
+    "portsAbout": "What the file's callers and callbacks become: a port starts a scenario on the state the kernel keeps; an out port is handed to the page.",
+    "reveal": "Its SEJ and its spec",
+    "revealAbout": "The part you clicked: its expression and its piece of the feature spec, linked.",
+    "edited": "This step's change",
+    "members": "Members",
+    "member": "lines {from}–{to}",
+    "noCircuit": "No circuit yet: it is drawn from the SEJ, once the agent has written it.",
+    "close": "Close"
+  },
+  "parity": {
+    "head": "Parity in the browser",
+    "line": "The file and its SEJ through the frontend kernel, side by side in headless Chrome, driven the same way. Kept {ran}.",
+    "run": "Run parity",
+    "revision": "Revision {n}",
+    "after": "after “{beat}”",
+    "holds": "Holds",
+    "differs": "Differs",
+    "steps": "{same} of {steps} steps the same",
+    "diff": "The first difference",
+    "file": "The file",
+    "kernel": "Through the kernel",
+    "fault": "The kernel caught it",
+    "channels": {
+      "drew": "What it drew",
+      "out": "What it handed out",
+      "timers": "Timers",
+      "fields": "Its fields"
+    },
+    "actions": {
+      "open": "Open the declaration",
+      "toggle": "Open or close a tree",
+      "more": "Show more members",
+      "json": "Open the JSON",
+      "link": "Follow a link",
+      "fire": "The timer fires",
+      "new": "Load the clock"
+    },
+    "digests": "The file sha256:{file} · the sources sha256:{sources}",
+    "live": "Try it",
+    "liveAbout": "The same declaration, live in this page: the file on the left, the SEJ through the frontend kernel on the right. Press either one.",
+    "liveClock": "The clock, live in this page on the kept run's timeline: the class on the left, the SEJ through the frontend kernel on the right, each with its own time and timers.",
+    "controls": {
+      "toggle": "Open the tree",
+      "more": "Show more",
+      "link": "Follow the first link",
+      "play": "Play",
+      "speed": "Four times faster",
+      "step": "Step a frame",
+      "seek": "Seek to where analysis ends"
+    },
+    "position": "{position} ms of {duration} · frame {index} of {frames} · {rate}×",
+    "handed": "Handed out",
+    "sideA": "The file",
+    "sideB": "SEJ, through the kernel",
+    "showDiff": "Show the first difference",
+    "runRevision": "Run parity on revision {n}",
+    "fixtures": "Its fixtures, through the kernel",
+    "fixturesHold": "{holds} of {of} end where their scenarios say, every host answer mocked",
+    "fixtureBy": "resolved by {kernel}"
+  },
+  "replace": {
+    "head": "Replace the file",
+    "says": "The file leaves; {sources} sources are pinned by digest in the kernel's manifest, and its importer reaches them through the kernel's ports.",
+    "approve": "Approve the replacement",
+    "replaced": "Replaced",
+    "manifest": "The manifest"
+  },
+  "mechanics": {
+    "head": "Mechanics, detected by rule",
+    "about": "The file is parsed into its syntax tree and every node is tested against the rules. Press a mechanic to light each line it was found on, with the rules that found it.",
+    "parsed": "{parser} {version} parsed {nodes} nodes: {found} found by rule, {plain} read plainly, {model} left to the model",
+    "pick": "Press a mechanic to light where the rules found it.",
+    "rules": "The rules",
+    "found": "Found here",
+    "foundN": "{n} found by rule",
+    "none": "Not in this file",
+    "at": "line {line}, column {col}",
+    "becomes": "Becomes",
+    "byRule": "Line {line} → {forms}",
+    "read": "Read plainly",
+    "model": "By the model",
+    "spec": "the spec's sentences",
+    "detect": "How mechanics are detected",
+    "detectLine": "{parser} {version}: the same syntax tree every time; a rule matches a node by its type and what it holds",
+    "cols": [
+      "Mechanic",
+      "What the code does",
+      "What it becomes",
+      "Rules"
+    ],
+    "plain": "Read plainly",
+    "modelDoes": "What the model does"
+  },
+  "kernel": {
+    "head": "The frontend kernel",
+    "line": "The Node kernel's law, hosted in the page: one evaluator, one loop, a closed set of host providers.",
+    "loop": "The loop",
+    "hosts": "Host providers",
+    "hostsAbout": "What only a browser can do, each a provider with its own contract. The kernel is opaque to all of it.",
+    "shapes": "What code becomes",
+    "shapesAbout": "Each effect the coding agent's reader marks, and the shape it takes on the frontend kernel.",
+    "operators": "Operators it adds",
+    "manifest": "The manifest",
+    "manifestAbout": "Every source the kernel runs, by digest, with the file it replaced.",
+    "request": "Takes",
+    "answer": "Answers",
+    "api": "Host API"
+  },
+  "dock": {
+    "title": "Coding agent",
+    "about": "The agent converts one file at a time. The reading detects every mechanic by rule and writes its SEJ form by that rule; the agent names the parts and writes the spec, draws the circuit, runs parity in the browser and proposes the replacement only when every example holds.",
+    "ask": "Ask the agent to convert a file",
+    "send": "Ask",
+    "plan": "The plan",
+    "steps": {
+      "read": "Read by rule: {found} found, {model} left to the model",
+      "sej": "Write the SEJ: {rule} forms by rule, {read} read plainly, {byModel} by the model",
+      "parity": "Run parity in the browser",
+      "replace": "Replace the file"
+    },
+    "need": "A need",
+    "done": "Done",
+    "kernelSays": "Resolved by {kernel}"
+  }
+}
