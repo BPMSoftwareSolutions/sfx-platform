@@ -18,7 +18,7 @@ What the backend must add is [the request](../request-run-analysis-backends-2026
 | --- | --- | --- |
 | 1 | The governing documents: the product contract's rows *One shell* and *Run analysis*, `AGENTS.md`, the skill, the SQL section of `docs/maintenance/README.md`, the request and this record | Done, 2026-12-10; revised 2026-12-11 |
 | 2 | The place and the page's data: the place in the shell, the page mounted with its layout, contracts and data; SQL's modules moved to `live-circuit/circuit/sql/`; `scenes.json.gz` made from the design. Tests 1, 4 and 5 | Done, 2026-12-10 |
-| 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock and the panels. Tests 2, 3, 7 and 9 | In progress: the Run document, test 2 (the `invisible` scene) |
+| 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock and the panels. Tests 2, 3, 7 and 9 | In progress: Run, Compare, Analyze, New run and the dock; test 2 passes for `invisible` and `regression` |
 | 4 | The needs, each made in order and its scene checked live | In progress: `read-run-grain` served (generation 45) |
 | 5 | The links: *Analyze* from Explorer, *Watch live in Explorer*, the coding agent's claim lines with `back` | |
 | 6 | The owner's local proof, then one push on the owner's word | |
@@ -153,6 +153,38 @@ The scenes now count 114 steps.
   run, and a click on `operation:read` and on `slot:sql-database-reader-read` reveals the SEJ beside the spec. The other
   six stay red until their documents are built.
 
+**Added since, on the same day** (the owner's commits `0e41ffc` and `48e6ec8` hold the first of it):
+
+- **The repair agent's dock** (`js/dock.js`). It is the adapter only. Its world is every circuit the page has read that
+  carries a feature spec, with every approved repair applied. It opens on the capability the open document shows. Each
+  approval names one `author-capability` run per capability it changes, composed as Maintenance composes it. Under the
+  dock's list, the shared strip shows what the last approval did.
+- **Compare and Analyze** (`js/views/compare.js`, `js/views/analyze.js`). Compare pins each run's model, made from the
+  reads a Run document makes. Runs like one come from the `runs` grain. Analyze reads its whole population through
+  `read-run-grain`, page after page until the continuation ends. A brushed window's operations are the `events` grain's
+  testimonies in that window, read whole.
+- **New run** (`js/views/newrun.js`):
+  - **Choosing what to run.** The capability comes from the circuit catalogue (`/workspace/circuits`). The declaration and
+    its input contract come from the circuit read. The models a binding can name are the `models` grain's rows.
+  - **The fork.** A fork's binding is an SEJ edit, drawn by the shared strip (`data-t="nr-strip"`). The fork runs on its
+    fixture (`forks.json`) in the dock's repaired world, through a kernel, before anything is admitted.
+  - **Submitting.** Submit sends the request exactly as the preview shows it, to `POST /workspace/runs`. It carries the
+    page's correlation ID, the idempotency key as a header and, where the form sets them, `pins.model` and
+    `pins.bindings`. Admission's answer is kept as it comes: admitted with its run, refused with its code, or no response.
+  - **Recovery.** A submission with no response is found again through `find-run-request` by its correlation.
+  - **Replay and controls.** These are runs of `replay-retained-run` and `control-run`, each answer kept with its request.
+- **Following a run.** While a Run document's run is going, the page reads its event stream after the last cursor it
+  holds. It draws the records as they arrive, and drops and counts any it already holds. *Drop the connection* lets the
+  stream go, and *Reconnect* reads it again from the last cursor. *Freeze here* draws the run as it stood while records
+  keep arriving. The stream's pacing is `look.json` `follow`.
+- **The kept evidence** answers New run as the design's admission answered. Each submission is kept by its key. A run's
+  stream is kept with the act it arrived at, and the replay folds it no sooner. Find-run-request is answered with the
+  design's request row.
+- **Test 2.** `invisible` and `regression` pass whole: the regression's New run binds `operation.3` to `deepseek-flash`, the
+  strip draws the edit, its fixture run holds through the Node kernel, and its submission is compared with the other two.
+  New run's part of `recover` passes. `blocker`, `agent`, `ssms` and `portable` wait on Check a claim, SQL Studio with the
+  agent, the Agent session and the Evidence package.
+
 **Departures from the design, recorded:**
 
 - **A chunk's stored digest is drawn as not read.** The design reads `evidence.run_trace_chunk` and compares each chunk's
@@ -165,6 +197,21 @@ The scenes now count 114 steps.
 - **The head and the state are the `runs` grain's row.** The run's capability version, on whose behalf, origin, attempt
   and state are its `runs` row from `read-run-grain`. The run read supplies only what that row lacks.
 - **The reveal paints Gherkin.** The page's look loads the `gherkin` language profile beside `json`.
+- **New run starts from the declaration.** A real run's input is not served: the run read's `probeInput` is null. The
+  model each operation ran with is not recorded either (N-09). So the form starts with an empty input, and offers a
+  binding for every operation of the declaration with none inherited. The diff against the source says *Not recorded
+  then* for both, and only the form's choices travel as `pins.bindings`. The design's experiment and saved recipes are
+  not adopted yet.
+- **Recovery reads the request row.** `find-run-request` (N-01) is read as the row `evidence.find_request` returns, with
+  its columns as `evidence.run_request` names them (`response`, `run_id`, `request_id`). That is the answer contract the
+  need names.
+- **Analyze draws what a runs row cannot carry as missing.** A row keeps neither when the run was dispatched nor its
+  attempts, so the queue's share and the retries are counted missing for every run.
+- **Compare does not compare bindings.** A run's model bindings are compared once N-09 records them.
+- **Two new needs on `read-run-grain`, made in step 4.** The `events` grain gains `elapsed`, each testimony's
+  `durationMilliseconds` in ticks, for Analyze's operations. The new `models` grain lists `[identity].inference_model`
+  for New run's bindings. It opens nothing (`sql.key` `model`) and is not offered in Explorer's list. Both are a
+  republish of the command from the API catalogue page.
 
 ## Step 4, as it stands on 2026-12-10
 

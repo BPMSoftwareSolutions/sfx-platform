@@ -111,10 +111,23 @@ async function hostCall(path, init = {}) {
 }
 /** @param {string} path @param {(kind: string, event: any) => void} on @param {AbortSignal} signal */
 const stream = async (path, on, signal) => readEventStream(await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal }), on);
-/** A run the person's word named (S.send): admitted, followed to its end, and its answer folded back in. @param {any} s */
+/**
+ * A run the person's word named (S.send), and its answer folded back in. A New run submission is the request exactly as the form shows it,
+ * answered by admission: admitted with its run, refused with its code, or no response (a call that never answered, or one the person asked
+ * to lose, whose answer the page drops). Any other is a run of the page's commands, admitted and followed to its end as Maintenance follows
+ * one. @param {any} s
+ */
 async function admit(s) {
+  if (s.as === 'run') {
+    const a = await hostCall(s.request.path, { method: s.request.method, headers: { 'content-type': 'application/json', ...s.request.headers }, body: JSON.stringify(s.request.body) }).catch(() => null);
+    const run = typeof a?.body?.runId === 'string' ? a.body.runId : null;
+    act({ admitted: { key: s.key, lost: s.lose || !a, run, request: a?.body?.requestId ?? null, deduplicated: !!a?.body?.deduplicated,
+      ...(run || !a ? {} : { code: a.code ?? `HTTP_${a.status}`, fields: Array.isArray(a.body?.fields) ? a.body.fields : [] }) } });
+    return;
+  }
   const ran = await started(hostCall, stream, hostAdmissionOf(s.id, C.catalogue.namespace, s.request)).catch((x) => ({ code: String(x?.code ?? x?.message ?? 'RUN_UNFINISHED') }));
   if (s.as === 'author') act({ authored: { cap: s.cap, ran } });
+  else act({ ran: { key: s.key, ran } });
 }
 /** The reads asked and not yet answered, by key. */
 const flying = new Set();
@@ -196,15 +209,60 @@ function abandon() {
   flying.delete(typing.key);
   typing = null;
 }
+/** The run streams followed, by their read's key, each with what lets it go. */
+const following = new Map();
+/**
+ * What a run's event stream sends after a cursor: read until records arrive and the stream has stayed quiet a moment (look.json follow.quiet),
+ * or until the run's end; a stream that closes with nothing new while the run goes on is read again after a while (follow.again). Then the
+ * run read once more, for the state it stands in. A stream that cannot be read throws, and the connection is lost.
+ * @param {any} r @param {AbortSignal} signal
+ */
+async function followLoad(r, signal) {
+  const at = `/workspace/runs/${encodeURIComponent(r.run)}`;
+  /** @type {any[]} */
+  const got = [];
+  let ended = false;
+  while (!got.length && !ended && !signal.aborted) {
+    const stop = new AbortController(), quit = () => stop.abort();
+    signal.addEventListener('abort', quit);
+    let quiet = /** @type {any} */ (0);
+    try {
+      await stream(`${at}/events/stream?after=${r.after}`, (/** @type {string} */ kind, /** @type {any} */ event) => {
+        const k = event?.kind ?? kind;
+        if (Number.isSafeInteger(event?.cursor) && event.cursor > r.after && !got.some((x) => x.cursor === event.cursor)) got.push(event);
+        if (k === 'run.exited' || k === 'end') { ended = true; quit(); return; }
+        if (got.length) { clearTimeout(quiet); quiet = setTimeout(quit, D.look.follow.quiet); }
+      }, stop.signal);
+    } catch (x) { if (!stop.signal.aborted) throw x; }
+    finally { clearTimeout(quiet); signal.removeEventListener('abort', quit); }
+    if (!got.length && !ended && !signal.aborted) {
+      const now = await bodyRead(at);
+      if (['completed', 'failed', 'canceled', 'stopped'].includes(now?.state)) ended = true;
+      else await new Promise((done) => setTimeout(done, D.look.follow.again));
+    }
+  }
+  if (signal.aborted) throw Object.assign(new Error('ABANDONED'), { code: 'ABANDONED' });
+  return { run: await bodyRead(at), events: got.sort((x, y) => x.cursor - y.cursor), graphs: [] };
+}
 /** Make every read the state names and has not answered. */
 function readAll() {
   const named = readsOf(S, D);
   if (typing && !named.some((r) => r.key === typing?.key)) abandon();
+  // A stream the state no longer follows (the connection dropped, the document closed) is let go.
+  for (const [key, abort] of following) if (!named.some((r) => r.key === key)) { abort.abort(); following.delete(key); flying.delete(key); }
   for (const r of named) {
     if (S.answers[r.key] || flying.has(r.key)) continue;
     if (r.wait != null) { afterPause(r); continue; }
     flying.add(r.key);
     // A run and a circuit are read as the console and Maintenance read them, several reads each, answered as one.
+    if (r.via === 'follow') {
+      const abort = new AbortController();
+      following.set(r.key, abort);
+      void followLoad(r, abort.signal)
+        .then((value) => ({ key: r.key, state: 'ok', value }), (x) => (abort.signal.aborted ? null : refusalOf(r, x)))
+        .then((answered) => { if (following.get(r.key) === abort) { following.delete(r.key); flying.delete(r.key); } if (answered) act({ answered }); });
+      continue;
+    }
     if (r.via) {
       void (r.via === 'run' ? runLoad(r.run) : circuitLoad(r))
         .then((value) => ({ key: r.key, state: 'ok', value }), (x) => refusalOf(r, x))

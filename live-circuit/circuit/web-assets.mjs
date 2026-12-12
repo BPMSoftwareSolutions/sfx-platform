@@ -34,7 +34,7 @@ const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file)
 const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
-const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze'];
+const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).

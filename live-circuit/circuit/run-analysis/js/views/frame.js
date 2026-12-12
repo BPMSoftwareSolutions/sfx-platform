@@ -15,13 +15,14 @@ import { explorerView } from './explorer.js';
 import { runView } from './run.js';
 import { compareView } from './compare.js';
 import { analyzeView } from './analyze.js';
+import { newrunView } from './newrun.js';
 import { treeOf } from './tree.js';
 import { inspectorOf } from './inspector.js';
 import { absence } from './absence.js';
 import { esc } from '../../../sej/js/draw.js';
 
 /** @type {Record<string, Function>} */
-const VIEWS = { explorer: explorerView, run: runView, claim: keptClaim, compare: compareView, analyze: analyzeView };
+const VIEWS = { explorer: explorerView, run: runView, claim: keptClaim, compare: compareView, analyze: analyzeView, newrun: newrunView };
 
 /** Read-only inquiry at a kept claim. Each finding names its own run and the rows it rests on.
  * @param {any} S @param {any} D @param {any} t */

@@ -99,7 +99,7 @@ function circuitFrom(id, doc) {
 
 const q0 = new URLSearchParams(location.search);
 /** What the page holds of its reads. */
-const held = /** @type {any} */ ({ catalogue: null, catalogueIds: null, reviews: null, mcp: null, failures: new Map() });
+const held = /** @type {any} */ ({ catalogue: null, catalogueIds: null, reviews: null, mcp: null, failures: new Map(), reads: new Map(), operations: new Map() });
 
 /** @type {any} */
 let D;
@@ -239,6 +239,7 @@ function stand(push) {
 /** Draw the state in place (js/morph.js): only what differs changes; keep what the person was typing into and where the lens was scrolled. @param {{ glide?: boolean }} [o] */
 function render(o = {}) {
   sweepFor();
+  operationsFor(S.cap);
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   const belowWas = app.querySelector('.below');
@@ -407,9 +408,31 @@ function circuitFor(id, opened = false) {
  */
 function scenariosInto(id, reads, passed) {
   const deck = reads.scenarios[0]?.body, details = reads.details?.body ?? null;
-  const graph = graphOfReads({ deck, details, catalogue: held.catalogue });
+  held.reads.set(id, { deck, details });
+  const operations = held.operations.get(id);
+  const graph = graphOfReads({ deck, details, catalogue: held.catalogue, operations: operations?.contractId ? operations : null });
   if (graph) D.graphs[id] = graph;
   D['capability-scenarios'].capabilities[id] = scenariosOf({ deck, details, event: D.circuits[id]?.event?.id ?? null, passed });
+}
+
+/**
+ * The operations of the circuit the person stands on, read whole once (GET /workspace/circuits/{id}/operations, the API catalogue's
+ * read-capability-operations): each scenario's operations as its execution authority declares them, so the graph draws a for-each's collection,
+ * body and bound and the scenario each call runs. Only the circuit the person opens is read this way, so reading behind the page costs no more.
+ * A read only: it admits nothing. Where it does not answer, the graph keeps what the details read gave, and its absence is drawn.
+ * @param {string | null | undefined} id
+ */
+function operationsFor(id) {
+  if (!id || !D || held.operations.has(id) || !held.reads.has(id)) return;
+  held.operations.set(id, 'reading');
+  read(`/workspace/circuits/${encodeURIComponent(id)}/operations`).then((/** @type {any} */ o) => {
+    held.operations.set(id, o);
+    const { deck, details } = held.reads.get(id);
+    const graph = graphOfReads({ deck, details, catalogue: held.catalogue, operations: o?.contractId ? o : null });
+    if (graph) D.graphs[id] = graph;
+    if (D.sweep) D.sweep = sweepNow();
+    render({ glide: false });
+  }, (/** @type {any} */ e) => { held.operations.set(id, { failed: e?.message ?? String(e) }); });
 }
 
 /** The sweep across both designations from what the page holds now (js/sweep-of.js): the catalogue of circuits, the active catalogue, each circuit read. */

@@ -42,7 +42,7 @@
           "sql": {
             "type": "object", "additionalProperties": false, "required": ["key", "idColumn", "select", "text"],
             "properties": {
-              "key": { "enum": ["run", "request", "session", "claim"], "description": "What a row opens." },
+              "key": { "enum": ["run", "request", "session", "claim", "model"], "description": "What a row opens; a model's row opens nothing, it is offered as a binding." },
               "idColumn": { "type": "string", "minLength": 1, "description": "The column holding that identity." },
               "unique": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The columns whose values together tell one row from every other: the last key a page continues after, and a row's key (joined by a colon where there are several)." },
               "reads": {

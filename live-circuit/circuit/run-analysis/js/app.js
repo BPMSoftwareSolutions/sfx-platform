@@ -22,6 +22,7 @@ import { cursorOf } from './views/run.js';
 import { repairStep, authoredStep } from './dock.js';
 import { compareReadsOf } from './views/compare.js';
 import { analyzeReadsOf } from './views/analyze.js';
+import { newrunReadsOf, newrunStep, admittedStep, ranStep, guidedOf } from './views/newrun.js';
 
 /** The read every open tab needs to draw, and the tree's. Each { key, id, path }. @param {any} S @param {any} D */
 export function readsOf(S, D) {
@@ -33,10 +34,12 @@ export function readsOf(S, D) {
   const t = activeOf(S);
   if (t?.kind === 'claim' && t.claim) add(claimRead(D, t.claim));
   // A Run document: the run with its events and graphs, the runs, requests and attempts grains' rows for it, and each circuit it reached.
-  if (t?.kind === 'run') { const R = runReadsOf(S, D, t); for (const r of [R.run, R.row, R.request, R.attempts, ...R.circuits]) add(r); }
+  if (t?.kind === 'run') { const R = runReadsOf(S, D, t); for (const r of [R.run, R.row, R.request, R.attempts, ...R.circuits]) add(r); add(followRead(S, D, t)); }
   // A comparison: each pinned run's reads, as a Run document makes them. Analyze: its population, every page, then the brushed windows' testimonies.
   if (t?.kind === 'compare') for (const r of compareReadsOf(S, D, t)) add(r);
   if (t?.kind === 'analyze') for (const r of analyzeReadsOf(S, D, t)) add(r);
+  // New run: the circuit catalogue, the source run's reads, the chosen capability's circuit, the models a binding names, a recovery's request.
+  if (t?.kind === 'newrun') for (const r of newrunReadsOf(S, D, t)) add(r);
   if (t?.kind === 'explorer') {
     const r = explorerRead(S, D, t);
     add(r);
@@ -156,6 +159,24 @@ export function runReadsOf(S, D, t) {
   return { run, row: grain('runs'), request: grain('requests'), attempts: grain('attempts'), circuits };
 }
 
+/** The states a run read answers once the run has ended. */
+const ENDED = ['completed', 'failed', 'canceled', 'stopped'];
+/** The last cursor a run's read holds. @param {any} a the run read's answer */
+const lastCursorOf = (a) => (a?.state === 'ok' ? (a.value?.events ?? []).reduce((/** @type {number} */ m, /** @type {any} */ e) => Math.max(m, e?.cursor ?? 0), 0) : 0);
+/**
+ * While a Run document's run is still going and the document follows it, the read of what arrives on the run's event stream after the last
+ * cursor the run read holds: answered once records arrive, or once the run ends, and then named again after the new last cursor. A dropped
+ * connection names none; reconnecting names it again from the last cursor held. @param {any} S @param {any} D @param {any} t
+ */
+export function followRead(S, D, t) {
+  if (!t.follow?.connected) return null;
+  const a = answerOf(S, `run:${t.run}`);
+  if (a.state !== 'ok' || ENDED.includes(a.value?.run?.state)) return null;
+  const after = lastCursorOf(a);
+  const path = `/workspace/runs/${encodeURIComponent(t.run)}/events/stream?after=${after}`;
+  return { key: `follow:${t.run}:${after}`, id: path, path, via: 'follow', run: t.run, after };
+}
+
 /**
  * A read's answer as the state keeps it: reading (asked, not answered), ok (with its value), absent (the catalogue does not publish its
  * command), refused (any other code) or departs (an answer that does not hold to its contract).
@@ -206,7 +227,7 @@ export function step(S, c, D) {
   if (c.wait != null) return { ...S, now: S.now + Math.round(c.wait * PER_S) };
   if (c.answered) return answered(S, c.answered, D);
   const t = activeOf(S);
-  if (c.form) return { ...S, form: partsTyped(S, { ...S.form, ...c.form }, c.form, D) };
+  if (c.form) return { ...S, form: guidedOf(S, D, partsTyped(S, { ...S.form, ...c.form }, c.form, D), c.form) };
   if (c.tab) return { ...S, active: c.tab, palette: null };
   if (c.close) return closeTab(S, c.close);
   if (c.open) { const O = openTab(S, c.open, D); return c.select ? { ...O, sel: c.select } : O; }
@@ -232,6 +253,9 @@ export function step(S, c, D) {
   // The repair agent's dock (js/dock.js): its commands, and what an author-capability run it named answered.
   if (c.repair) return repairStep(S, D, c.repair);
   if (c.authored) return authoredStep(S, c.authored.cap, c.authored.ran);
+  // What POST /runs answered for a New run submission, and what any other run the page admitted answered.
+  if (c.admitted) return admittedStep(S, D, c.admitted);
+  if (c.ran) return ranStep(S, c.ran);
   if (!t) return S;
   const N = kindStep(S, t, c, D);
   return c.select ? { ...N, sel: c.select } : N;
@@ -239,8 +263,28 @@ export function step(S, c, D) {
 
 /** A read answered: kept by its key, and an export carried on to its next page or finished. @param {any} S @param {any} a @param {any} D */
 function answered(S, a, D) {
-  const N = { ...S, answers: { ...S.answers, [a.key]: { state: a.state, value: a.value, code: a.code, first: a.first, ...(a.need ? { need: a.need } : {}) } } };
+  let N = { ...S, answers: { ...S.answers, [a.key]: { state: a.state, value: a.value, code: a.code, first: a.first, ...(a.need ? { need: a.need } : {}) } } };
+  if (a.key.startsWith('follow:')) N = arrived(N, a);
   return S.tabs.filter((/** @type {any} */ x) => x.exporting && !x.exporting.done).reduce((/** @type {any} */ s, /** @type {any} */ x) => exportAnswered(s, x, a, D), N);
+}
+
+/**
+ * What a run's event stream answered, folded into its run read: each record not held yet added in cursor order, each one held already dropped
+ * and counted on the documents following it, and the run as the stream's end left it. A stream that broke loses the connection, and
+ * says why. @param {any} S @param {any} a
+ */
+function arrived(S, a) {
+  const id = a.key.slice('follow:'.length, a.key.lastIndexOf(':'));
+  const k = `run:${id}`, was = S.answers[k];
+  const onTabs = (/** @type {(f: any) => any} */ f) => ({ ...S, tabs: S.tabs.map((/** @type {any} */ x) => (x.kind === 'run' && x.run === id ? { ...x, follow: f(x.follow ?? {}) } : x)) });
+  if (a.state !== 'ok') return onTabs((f) => ({ ...f, connected: false, lostAt: S.now, lostCode: a.code ?? a.state }));
+  if (was?.state !== 'ok') return S;
+  const held = new Set((was.value.events ?? []).map((/** @type {any} */ e) => e?.cursor));
+  const got = a.value?.events ?? [];
+  const fresh = got.filter((/** @type {any} */ e) => !held.has(e?.cursor));
+  const value = { ...was.value, run: a.value?.run ?? was.value.run, events: [...(was.value.events ?? []), ...fresh].sort((x, y) => (x?.cursor ?? 0) - (y?.cursor ?? 0)), graphs: [...(was.value.graphs ?? []), ...(a.value?.graphs ?? [])] };
+  const N = { ...S, answers: { ...S.answers, [k]: { ...was, value } } };
+  return { ...N, tabs: N.tabs.map((/** @type {any} */ x) => (x.kind === 'run' && x.run === id ? { ...x, follow: { ...x.follow, dupes: (x.follow?.dupes ?? 0) + (got.length - fresh.length) } } : x)) };
 }
 
 /** A command for the active document. @param {any} S @param {any} t @param {any} c @param {any} D */
@@ -248,6 +292,7 @@ function kindStep(S, t, c, D) {
   switch (t.kind) {
     case 'explorer': return explorerStep(S, t, c, D);
     case 'run': return runStep(S, t, c, D);
+    case 'newrun': return newrunStep(S, D, t, c);
     default: return withTab(S, t.id, (x) => ({ ...x, ...(c.set ?? {}) }));
   }
 }
@@ -287,7 +332,7 @@ export function openTab(S, o, D) {
   } else if (o.kind === 'analyze') {
     tab = { id, kind: 'analyze', q: o.q ?? queryOf(D, 'all'), dim: o.dim ?? 'capability', metric: 'p95', bucket: o.bucket ?? 'day', brush: null, focus: o.focus ?? null };
   } else if (o.kind === 'newrun') {
-    tab = { id, kind: 'newrun', source: o.source ?? null, cap: o.cap ?? null, mode: o.source ? 'fork' : 'current', submitted: [], view: 'form', from: o.from ?? null, within: o.within ?? null };
+    tab = { id, kind: 'newrun', source: o.source ?? null, cap: o.cap ?? null, mode: o.source ? 'fork' : 'current', submitted: [], view: 'form', from: o.from ?? null, within: o.within ?? null, seed: S.now, bindings: {}, lose: false, idem: null, controls: [] };
   } else if (o.kind === 'session') {
     tab = { id, kind: 'session', session: o.session, station: null, round: null };
   } else if (o.kind === 'object') {
@@ -341,6 +386,7 @@ function asSql(S, D, t) {
  */
 function runStep(S, t, c, D) {
   if (c.view) return withTab(S, t.id, (x) => ({ ...x, view: c.view }));
+  if (c.follow) return followStep(S, t, c.follow);
   let N = S;
   if (c.cursor !== undefined) { const k = cursorOf(S, D, t, c.cursor); N = withTab(N, t.id, (x) => ({ ...x, cursor: k, playing: c.keepPlaying ? x.playing && k != null : false })); }
   if (c.exec !== undefined) N = withTab(N, t.id, (x) => ({ ...x, exec: c.exec, part: c.part ?? null }));
@@ -352,6 +398,23 @@ function runStep(S, t, c, D) {
   if (c.zoom) return withTab(S, t.id, (x) => ({ ...x, zoom: c.zoom }));
   if (c.attempt) return withTab(S, t.id, (x) => ({ ...x, attempt: c.attempt }));
   return S;
+}
+
+/**
+ * Following a run: the connection dropped (the stream is let go, and nothing more is read) or made again (read from the last cursor held,
+ * whatever the stream answered before it broke, and how many records it sends again counted), or the drawing frozen at the last cursor
+ * held while records keep arriving, and followed again. @param {any} S @param {any} t @param {any} f
+ */
+function followStep(S, t, f) {
+  const last = lastCursorOf(answerOf(S, `run:${t.run}`));
+  let N = withTab(S, t.id, (x) => ({ ...x, follow: {
+    ...x.follow,
+    ...(f.connected === false ? { connected: false, lostAt: S.now, lostCode: null } : {}),
+    ...(f.connected === true ? { connected: true, lostAt: null, lostCode: null, resumedFrom: last, dupes: 0 } : {}),
+    ...(f.freeze === true ? { freezeAt: S.now, frozenCursor: last } : f.freeze === false ? { freezeAt: null, frozenCursor: null } : {}),
+  } }));
+  if (f.connected === true) N = { ...N, answers: Object.fromEntries(Object.entries(N.answers).filter(([k, v]) => !(k.startsWith(`follow:${t.run}:`) && /** @type {any} */ (v).state !== 'ok'))) };
+  return N;
 }
 
 /* ------------------------------------------------------------------ explorer */
@@ -537,6 +600,7 @@ export function view(S, D) { return frame(S, D); }
 export function selectCmd(name, value) {
   if (name === 'group') return { group: value };
   if (name === 'pageSize') return { pageSize: Number(value) };
+  if (name.startsWith('bind:')) return { bind: { op: name.slice(5), model: value || null } };
   return { set: { [name]: value } };
 }
 

@@ -46,11 +46,14 @@ export function inspected(S, D, t) {
   const circuits = Object.fromEntries(R.circuits.map((/** @type {any} */ r) => [r.cap, answerOf(S, r.key)]).filter(([, x]) => x.state === 'ok').map(([k, x]) => [k, x.value]));
   const rowsOf = (/** @type {any} */ r) => { const x = answerOf(S, r.key); return x.state === 'ok' ? x.value.rows : null; };
   const rows = rowsOf(R.row), req = rowsOf(R.request), att = rowsOf(R.attempts);
-  const k = JSON.stringify([R.run.key, Object.keys(circuits), !!rows, !!req, !!att]);
+  // A document frozen while it follows draws the run as it stood at the cursor it froze at; what arrives after is kept, not drawn.
+  const fc = t.follow?.frozenCursor ?? null;
+  const k = JSON.stringify([R.run.key, Object.keys(circuits), !!rows, !!req, !!att, fc]);
   const hit = CACHE.get(k);
   if (hit && hit.a === a.value) return hit.I;
   if (CACHE.size > 40) CACHE.clear();
-  const I = inspectOf(a.value, { circuits, row: rows?.[0] ?? null, request: req?.[0] ?? null, attempts: att, digest: sha256 });
+  const A = fc == null ? a.value : { ...a.value, events: (a.value.events ?? []).filter((/** @type {any} */ e) => (e?.cursor ?? 0) <= fc) };
+  const I = inspectOf(A, { circuits, row: rows?.[0] ?? null, request: req?.[0] ?? null, attempts: att, digest: sha256 });
   CACHE.set(k, { a: a.value, I });
   return I;
 }
@@ -85,7 +88,7 @@ export function runView(S, D, t) {
   const ex = I.execs.find((/** @type {any} */ x) => x.key === t.exec) ?? I.execs[0] ?? { key: 'root', i: 0, parent: null, cap: I.cap, ops: [], start: null, end: null, never: true };
   const out = [`<section class="ri" data-run="${esc(I.id)}">`];
   out.push(headOf(S, D, t, I, reads));
-  if (I.state === 'active') out.push(liveOf(S, D, t, I));
+  if (I.state === 'active' || t.follow?.lostAt != null || t.follow?.resumedFrom != null || t.follow?.freezeAt != null) out.push(liveOf(S, D, t, I));
   out.push(milestonesOf(S, D, t, I));
   out.push(timelineOf(S, D, t, I));
   const views = ['circuit', 'waterfall', 'calls', 'events', 'documents', 'raw'];
@@ -138,13 +141,25 @@ function headOf(S, D, t, I, reads) {
   </div>`;
 }
 
-/** A run still going: the last cursor read, and the gaps behind it. @param {any} S @param {any} D @param {any} t @param {any} I */
+/**
+ * Following a run still going: the connection to its event stream, the last cursor read, the gaps behind it, what reconnecting read and the
+ * records it dropped as held already, and a point to freeze the drawing at. Drop lets the stream go; Reconnect reads it again from the last
+ * cursor held. @param {any} S @param {any} D @param {any} t @param {any} I
+ */
 function liveOf(S, D, t, I) {
-  const R = D.surface.run.follow;
-  return `<div class="ri-live" data-t="live">
-    <span class="lv-h">${icon('signal')}<b>${esc(R.following)}</b></span>
+  const R = D.surface.run.follow, f = t.follow ?? {};
+  const conn = f.connected ? pill(R.connected, 'green') : pill(R.lost, 'red', f.lostCode ?? '');
+  const resumed = f.resumedFrom != null ? `<span class="lv-i">${icon('resume')}${esc(word(D, 'run.follow.resumed', { from: f.resumedFrom, got: Math.max(0, (I.last?.cursor ?? 0) - f.resumedFrom), dupes: f.dupes ?? 0 }))}</span>` : '';
+  const going = I.state === 'active';
+  return `<div class="ri-live${f.connected ? '' : ' lost'}" data-t="live">
+    <span class="lv-h">${icon(f.connected ? 'signal' : 'signal-off')}<b>${esc(f.freezeAt != null ? R.frozen : going ? R.following : R.ended)}</b></span>
+    <span class="lv-i"><span>${esc(R.connection)}</span>${conn}</span>
     <span class="lv-i"><span>${esc(R.lastRead)}</span><b>${esc(word(D, 'run.atCursor', { cursor: I.last?.cursor ?? 0 }))}</b>${when(D, S, I.last?.t ?? null, { short: true })}</span>
     <span class="lv-i"><span>${esc(R.gaps)}</span><b>${I.unread.length}</b></span>
+    ${resumed}
+    <span class="grow"></span>
+    ${f.freezeAt != null ? `<span class="lv-i">${esc(R.frozenAt)} ${when(D, S, f.freezeAt, { short: true })}</span>${btn('live:unfreeze', { follow: { freeze: false } }, `${icon('play')}<span>${esc(R.unfreeze)}</span>`, 'tb sm')}` : btn('live:freeze', { follow: { freeze: true } }, `${icon('pin')}<span>${esc(R.freeze)}</span>`, 'tb sm', { off: !going })}
+    ${f.connected ? btn('live:drop', { follow: { connected: false } }, `${icon('signal-off')}<span>${esc(R.drop)}</span>`, 'tb sm', { title: R.dropTitle, off: !going }) : btn('live:reconnect', { follow: { connected: true } }, `${icon('refresh')}<span>${esc(R.reconnect)}</span>`, 'tb sm primary')}
   </div>`;
 }
 

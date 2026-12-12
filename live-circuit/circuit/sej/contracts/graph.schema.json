@@ -103,7 +103,15 @@
           "description": "Its route: scenario-read, what the published scenario read already gives (an invoke-port by its port's platform, an invoke-scenario by targetScenarioId); declared-first, a read the API catalogue declares first (a for-each's collection, element, body and bound are only in its execution authority; sej/data/needs.json graph-operations-read)."
         },
         "targetScenarioId": {
-          "$ref": "#/$defs/id"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The scenario a call runs, as the details read, the scenario read or the operations read (read-capability-operations) gives it; null where none of them gives it: a call that runs a scenario not read, drawn as its absence (the sweep's scenario-call-unread)."
         },
         "forEach": {
           "type": "object",

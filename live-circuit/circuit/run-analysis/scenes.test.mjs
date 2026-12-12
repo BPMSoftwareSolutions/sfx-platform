@@ -1,7 +1,8 @@
 // Run analysis's scenes, replayed through the page's own step: each scene of the design, as the kept evidence holds it
 // (docs/run-analysis/design/scenes.json.gz), acted on the screen the state before each act draws, as a person's hand would: a click is the
 // clicked part's own data-cmd, a choice is the list's own data-cmd-select, a key is the command data/commands.json binds to it in the open
-// document, typing writes the field's own data-form. Each read the state names is answered from the answer kept for it; the replay types no
+// document, typing writes the field's own data-form. Each read the state names is answered from the answer kept for it (a run's stream no
+// sooner than the act it was kept at); the replay types no
 // answer, word, value or selector of its own. Where a scene admits, the page names the command in S.send and the kept answer is taken.
 // After every beat the screen holds what the design's did (the documents open, the one in front, and a Run document's run, view, execution,
 // cursor and part); every word it draws is a word the data holds; each scene ends where the design says. Every scene that draws a circuit
@@ -16,6 +17,7 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { R as D } from './js/data.js';
 import { initial, step, view, readsOf, activeOf, selectCmd } from './js/app.js';
+import { dockHtmlOf } from './js/dock.js';
 import { applySejEdits } from '../sej/js/from-sej.js';
 import { featureFindingsOf } from '../sej/js/feature.js';
 import { J } from '../sej/js/data.js';
@@ -45,6 +47,8 @@ function targetIn(html, t) {
 /** The command a key sends in the open document. @param {any} S @param {string} k */
 const keyCmd = (S, k) => D.commands.commands.find((/** @type {any} */ x) => (x.keys ?? [x.key]).includes(k) && (x.in.includes('*') || x.in.includes(activeOf(S)?.kind ?? ''))) ?? null;
 
+/** The screen a hand acts on: the page, and beside it the dock the shell holds while it is open (js/dock.js). @param {any} S */
+const screenOf = (S) => `${view(S, D)}${dockHtmlOf(S, D)}`;
 /** The shell's own targets a scene acts on: its bar's Agent toggles the dock the page draws into. @param {any} S @param {string} t */
 const shellCmd = (S, t) => (t === 'top:agent' ? { repair: { open: !S.repair?.open } } : null);
 
@@ -57,12 +61,17 @@ function replay(id) {
   const found = /** @type {string[]} */ ([]);
   // The scene's start as the design gives it (its tabs, zone and the tab in front), at its clock.
   let S = initial(D, sc.start.tabs, ticksOf(sc.start.now));
+  let seq = 0;
   const fold = () => {
+    const waiting = new Set();
     for (let round = 0; round < 12; round += 1) {
-      const fresh = readsOf(S, D).filter((r) => !S.answers[r.key]);
+      const fresh = readsOf(S, D).filter((r) => !S.answers[r.key] && !waiting.has(r.key));
       if (!fresh.length) return;
       for (const r of fresh) {
         const a = sc.answers[r.key];
+        // A run's stream answers once the design's run went past the cursor: no sooner than the act its answer was kept at. A stream still
+        // waiting when the scene ends departs from nothing.
+        if (r.via === 'follow' && (!a || a.at > seq)) { waiting.add(r.key); continue; }
         if (!a) found.push(`${id}: the page reads ${r.key.slice(0, 120)}, which the design never answered`);
         S = step(S, { answered: { key: r.key, ...(a ?? { state: 'refused', code: 'NOT_KEPT' }) } }, D);
       }
@@ -71,9 +80,10 @@ function replay(id) {
   fold();
   const beats = /** @type {any[]} */ ([]);
   for (const b of sc.beats) {
-    const before = view(S, D);
+    const before = screenOf(S);
     for (const a of b.do) {
-      const html = view(S, D);
+      seq += 1;
+      const html = screenOf(S);
       /** @type {any} */
       let c = null;
       if (a.clock != null) c = { wait: a.clock };
@@ -98,10 +108,19 @@ function replay(id) {
         if (!t?.field) found.push(`${id} ${b.id}: nothing to type into at ${a.type}`);
         else c = { form: { [t.field]: a.append ? `${String(S.form[t.field] ?? '')}${a.text}` : a.text } };
       }
-      if (c) S = step(S, c, D);
+      if (c) {
+        S = step(S, c, D);
+        // A submission the page names is answered as admission answered the design's (kept by its key); a send nothing kept stays unanswered.
+        for (const x of S.send.filter((/** @type {any} */ y) => y.as === 'run')) {
+          const k = sc.answers[x.key];
+          if (!k) { found.push(`${id} ${b.id}: the page submits ${x.key}, which the design never submitted`); continue; }
+          const { id: _, ...a } = k;
+          S = step(S, { admitted: { key: x.key, ...a } }, D);
+        }
+      }
       fold();
     }
-    const after = view(S, D);
+    const after = screenOf(S);
     beats.push({ b, S, before, after });
     const t = activeOf(S), f = b.facts;
     if (JSON.stringify(S.tabs.map((/** @type {any} */ x) => x.kind)) !== JSON.stringify(f.tabs)) found.push(`${id} ${b.id}: the documents open are ${S.tabs.map((/** @type {any} */ x) => x.kind).join(', ')}, the design's ${f.tabs.join(', ')}`);

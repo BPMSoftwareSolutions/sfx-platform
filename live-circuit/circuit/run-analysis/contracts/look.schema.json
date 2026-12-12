@@ -4,7 +4,7 @@
   "description": "Pane sizes and their least, the zones times are shown in, where the profiles code is drawn in are kept, the clock's step per command, the explorer's page, the waterfall's and the timeline's sizes, the analysis chart's sizes, how many result rows show, the tones each kind of thing takes, which tree branches start open, and how the scene player is paced (data/look.json).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "languages", "layout", "panels", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "compare", "results", "tones", "tree", "player"],
+  "required": ["$schema", "about", "languages", "layout", "panels", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "compare", "follow", "results", "tones", "tree", "player"],
   "properties": {
     "$schema": { "const": "contracts/look.schema.json" },
     "about": { "type": "string", "minLength": 1 },
@@ -84,6 +84,7 @@
     "timeline": { "type": "object", "additionalProperties": false, "required": ["height", "marks"], "properties": { "height": { "type": "number", "minimum": 1 }, "marks": { "type": "integer", "minimum": 1 } } },
     "analyze": { "type": "object", "additionalProperties": false, "required": ["buckets", "bar", "gap", "height"], "properties": { "buckets": { "type": "integer", "minimum": 1 }, "bar": { "type": "number", "minimum": 1 }, "gap": { "type": "number", "minimum": 0 }, "height": { "type": "number", "minimum": 1 } } },
     "compare": { "type": "object", "additionalProperties": false, "required": ["similar"], "description": "Compare: how many runs like a pinned one it offers to pin beside it, the most recent first.", "properties": { "similar": { "type": "integer", "minimum": 1 } } },
+    "follow": { "type": "object", "additionalProperties": false, "required": ["quiet", "again"], "description": "Following a run's event stream, in milliseconds: how long the stream stays quiet after records arrive before they are drawn, and how long the page waits before reading a stream that closed with nothing new while the run goes on.", "properties": { "quiet": { "type": "integer", "minimum": 0 }, "again": { "type": "integer", "minimum": 0 } } },
     "results": { "type": "object", "additionalProperties": false, "required": ["rowsShown", "cellMax"], "properties": { "rowsShown": { "type": "integer", "minimum": 1 }, "cellMax": { "type": "integer", "minimum": 1 } } },
     "tones": {
       "type": "object", "additionalProperties": false,

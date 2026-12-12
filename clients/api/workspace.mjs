@@ -305,6 +305,14 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     if (path === '/workspace/hosted-execution/profile') return forward('/sfx/v1/hosted-execution/profile');
     // The active pointer selects the complete catalogue. No client-supplied digest or principal.
     if (path === '/workspace/host-catalog/active') return forward('/sfx/v1/host-catalog/active');
+    // A capability as the estate declares it, as the API capability catalogue's commands answer them by their routes: its feature spec
+    // (read-capability-feature), its operations whole with each port's configuration and each input's schema (read-capability-operations),
+    // and its fixtures (read-capability-fixtures). Only the capability's ID leaves in its place, and nothing of the client's query.
+    const declared = /^\/workspace\/circuits\/([a-z0-9][a-z0-9.:_-]{0,199})\/(feature|operations|fixtures)$/.exec(path);
+    if (declared) {
+      if (url.search) return Response.json({ error: 'CAPABILITY_DECLARATION_QUERY_INVALID' }, { status: 400 });
+      return forward(`/sfx/v1/circuits/${declared[1]}/${declared[2]}`);
+    }
     // The estate's scenario graphs, a page of capabilities at a time, as the API capability catalogue's command answers them by its
     // route (read-estate-scenario-graphs): every capability of the current model with its scenarios and their operations by kind. Only
     // the cursor, the last capability's ID, leaves in its place.

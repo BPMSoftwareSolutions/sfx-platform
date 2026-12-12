@@ -809,6 +809,64 @@
         "type",
         "day"
       ]
+    },
+    "models": {
+      "word": "Models",
+      "one": "model",
+      "glyph": "plug",
+      "about": "One row per inference model the identity database registers: the models a run's operation can be bound to (New run's bindings). Not offered as a list of its own.",
+      "columns": [
+        {
+          "id": "at",
+          "word": "Registered",
+          "kind": "time",
+          "width": 232,
+          "sql": "m.registered_at",
+          "show": true
+        },
+        {
+          "id": "model",
+          "word": "Model",
+          "kind": "text",
+          "width": 180,
+          "sql": "m.model_id",
+          "show": true
+        },
+        {
+          "id": "provider",
+          "word": "Provider",
+          "kind": "text",
+          "width": 140,
+          "sql": "m.provider_id",
+          "show": true
+        },
+        {
+          "id": "version",
+          "word": "Version",
+          "kind": "text",
+          "width": 110,
+          "sql": "m.declared_version",
+          "show": true
+        }
+      ],
+      "sql": {
+        "key": "model",
+        "idColumn": "model",
+        "unique": [
+          "model"
+        ],
+        "select": [
+          "SELECT m.registered_at, m.model_id, m.provider_id, m.declared_version",
+          "  FROM [identity].inference_model AS m"
+        ],
+        "text": [
+          "m.model_id",
+          "m.provider_id"
+        ]
+      },
+      "groups": [
+        "provider"
+      ]
     }
   }
 }
