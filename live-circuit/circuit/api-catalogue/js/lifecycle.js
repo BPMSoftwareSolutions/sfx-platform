@@ -24,6 +24,7 @@ import { fill } from '../../sej/js/model.js';
 import { problems } from '../../contract-check.js';
 import { sha256 } from './sha256.js';
 import { publishedOf } from './engineering-runs.js';
+import { kernelOfProvider } from '../../sej/js/kernels.js';
 
 // ------------------------------------------------------------------ what the Lifecycle is
 
@@ -366,8 +367,9 @@ export function viewOf(D, S) {
       if (x.light === 'prior') continue;
       const op = d.circuits[s.cap].operations.find((/** @type {any} */ o) => o.name === x.stage);
       for (const p of x.calls) {
-        const a = 'operation:' + op.name, b = 'slot:' + op.slot, c = 'provider:' + p;
-        for (const [from, to] of [[a, b], [b, c], [c, b], [b, a]]) route.push({ from, to });
+        // Out through the port to the provider, into the runtime kernel that runs it, and back.
+        const a = 'operation:' + op.name, b = 'slot:' + op.slot, c = 'provider:' + p, k = 'kernel:' + kernelOfProvider(D.engine.kernels, p, null)?.kernel;
+        for (const [from, to] of [[a, b], [b, c], [c, k], [k, c], [c, b], [b, a]]) route.push({ from, to });
       }
     }
   // What this step did to the expressions of the circuit it builds or updates, on the screen at every such step, without a click: the one

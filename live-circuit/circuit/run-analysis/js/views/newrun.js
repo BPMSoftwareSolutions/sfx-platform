@@ -224,6 +224,12 @@ function pinnedKernel(S, t) {
   const pin = String(S.form[`nr:kernel:${t.id}`] ?? '').trim().toLowerCase();
   return pin ? J.kernels.kernels.find((/** @type {any} */ k) => k.id === pin || k.word.toLowerCase() === pin)?.id ?? null : null;
 }
+/**
+ * The kernel a fork runs on, as a real run is resolved: the one the form pins, else the one its providers' profiles select, else none, so the
+ * first the host keeps. Its circuit stands its providers under it and its fixture run is resolved through it (decision 17).
+ * @param {any} S @param {any} t @param {string[]} providers
+ */
+const forkKernel = (S, t, providers) => pinnedKernel(S, t) ?? providers.map((p) => J.kernels.profiles?.[p]?.kernel).find(Boolean) ?? null;
 
 /** @param {any} S @param {any} D @param {any} t */
 export function newrunView(S, D, t) {
@@ -263,7 +269,7 @@ export function newrunView(S, D, t) {
   // Preview: the request exactly, the circuit, the obligations, the evidence to capture.
   out.push(`<h4>${icon('envelope')}${esc(N.request)} <code title="${esc(sub.digest)}">${esc(sub.digest.slice(0, 19))}</code></h4><pre class="jv mono">${jsonHtml(D.languages, sub.request)}</pre>`);
   if (sub.c) {
-    const lay = layoutCircuit(sub.c, [], D.cm.look.layout, { edit: false });
+    const lay = layoutCircuit(sub.c, [], D.cm.look.layout, { edit: false, kernels: J.kernels, kernel: forkKernel(S, t, (sub.c.providers ?? []).map((/** @type {any} */ p) => p.id)) });
     out.push(`<div class="nr-circuit">${drawCircuit(lay, { D: D.cm, c: sub.c, cap: sub.cap, mini: true })}</div><p class="muted">${esc(word(D, 'newrun.obligations', { ops: (sub.c.operations ?? []).length, providers: (sub.c.providers ?? []).length }))}</p><p class="muted">${icon('rows')}${esc(N.captures)}</p>`);
   }
   out.push(forkOf(S, D, t, sub));
@@ -297,7 +303,7 @@ function forkOf(S, D, t, sub) {
   const ops = sub.src.execs[0]?.ops ?? [];
   const testified = Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, o.state]));
   // Resolved through a kernel, as a real run is: the one the form pins, else the one its providers' profiles select, else the first the host keeps.
-  const kernel = pinnedKernel(S, t) ?? source.steps.map((/** @type {any} */ s) => J.kernels.profiles?.[s.provider]?.kernel).find(Boolean);
+  const kernel = forkKernel(S, t, source.steps.map((/** @type {any} */ s) => s.provider)) ?? undefined;
   // It holds only at a declared outcome: the one the source run's evidence testifies it returned, else the fixture's own.
   const ended = sub.src.execs[0]?.outcome?.variant;
   const expect = ended && (source.outcomes ?? []).some((/** @type {any} */ o) => o.id === ended) ? { outcome: ended } : F.fixture.expect;

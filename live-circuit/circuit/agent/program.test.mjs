@@ -134,7 +134,11 @@ test("the built line draws the circuit as Maintenance's engine lays it out and d
     // Maintenance's own commands are left off its parts; each part opens, under the line, what it holds (a relation under the line's key).
     // With no console art read, no emblem.
     const c = { ...R.circuit, emblem: null, providers: R.circuit.providers.map((/** @type {any} */ p) => ({ ...p, emblem: null })) };
-    const lay = layoutCircuit(c, R.roles, MW.look.layout, { edit: false });
+    // Every provider stands under the runtime kernel that runs it (decision 25): the program's run kernel is its language's, else the first the
+    // host keeps, and no profile names another.
+    const kernel = J.kernels.kernels.find((/** @type {any} */ k) => k.language === P.language)?.id ?? J.kernels.kernels[0].id;
+    const lay = layoutCircuit(c, R.roles, MW.look.layout, { edit: false, kernels: J.kernels, kernel });
+    if (c.providers.length) assert(lay.parts.some((/** @type {any} */ x) => x.t === `kernel:${kernel}`), `${lang}: its providers stand under ${kernel}`);
     const want = drawCircuit(lay, { D: cm.D, c, cap: P.built.cap, lights: new Map(), lit: false }).replace(/ data-cmd="[^"]*"/g, '');
     assert(html.replace(/ data-cmd="[^"]*"/g, '').includes(want), `${lang}: the circuit is Maintenance's drawing of revision ${l.object.revision}`);
     assert(!html.includes(KEY), `${lang}: every part's command names the line it is drawn in`);

@@ -11,6 +11,7 @@
 import { drawCircuit } from '../../workbench/js/draw.js';
 import { layoutCircuit } from '../../workbench/js/layout.js';
 import { lightsOf } from '../../workbench/js/lights.js';
+import { kernelsOf } from '../../sej/js/kernels.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
 import { btn, icon } from '../../workbench/js/lens.js';
@@ -149,10 +150,13 @@ function relatedOf(c, sel) {
 /** A command's circuit as drawn now, lit by its last try, by the circuit maintenance design's engine. @param {any} S @param {any} D */
 export function circuitOf(S, D) {
   const c = S.E.circuits[S.cap];
-  const lay = layoutCircuit(c, [], D.engine.look.layout, { edit: false });
+  // Every provider stands under the runtime kernel that runs it, drawn and lit with the same kernels (decision 17): the engine's, with a
+  // profile for each provider whose port declares an entry in a language.
+  const K = { kernels: kernelsOf(S.E.providers?.ports, D.engine.kernels) };
+  const lay = layoutCircuit(c, [], D.engine.look.layout, { edit: false, ...K });
   const r = S.run?.cap === S.cap ? S.run.result : null;
   const E = { ...S.E, roles: [] };
-  const lights = r ? lightsOf(E, D.engine, S.cap, r, null) : new Map();
+  const lights = r ? lightsOf(E, D.engine, S.cap, r, null, K) : new Map();
   const observed = r ? fill(D.engine.surface.circuit.observed, { id: r.outcome.id, n: r.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length, of: r.steps.length }) : null;
   const svg = drawCircuit(lay, { D: D.engine, c, cap: S.cap, sel: S.sel, related: S.sel ? relatedOf(c, S.sel) : new Set(), findings: new Map(), lights, observed });
   return { lay, svg, lights };

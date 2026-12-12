@@ -10,7 +10,8 @@
 // on the dock's screen. A step on a target data/commands.json `builds` names carries SEJ edits, applied to the scene's SEJ world, and
 // New run draws the shared engine's strip of them. Every fixture run a step draws names a kernel of sej/data/kernels.json, and holds at
 // the outcome it expects (data-holds="true"), with the page saying its values are synthetic. No scene ends with a classified input read
-// by a model step outside sha256 or redact.
+// by a model step outside sha256 or redact. Every run circuit a screen draws stands each provider under the runtime kernel that runs it, the
+// one its profile names, else the run's (sej/js/kernels.js kernelOfProvider; the plan's decision 17), wired up to it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -21,6 +22,7 @@ import { dockHtmlOf } from './js/dock.js';
 import { applySejEdits } from '../sej/js/from-sej.js';
 import { featureFindingsOf } from '../sej/js/feature.js';
 import { J } from '../sej/js/data.js';
+import { kernelOfProvider } from '../sej/js/kernels.js';
 import { ticksOf } from './js/time.js';
 
 const kept = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/run-analysis/design/scenes.json.gz', import.meta.url))).toString());
@@ -132,6 +134,21 @@ function replay(id) {
   return { sc, S, beats, found };
 }
 
+/**
+ * Each provider the run circuit on a screen draws, with the kernel that runs it (its profile's, else the run's: Node while the evidence
+ * names none) and whether the circuit stands it there, lit done where the run went through the provider. @param {string} html
+ */
+function standing(html) {
+  const at = html.indexOf('class="cx-canvas"');
+  if (at < 0) return [];
+  const svg = html.slice(at, html.indexOf('</svg>', at));
+  return [...svg.matchAll(/<g class="part k-provider([^"]*)" data-t="provider:([^"]+)"/g)].map(([, cls, p]) => {
+    const kernel = kernelOfProvider(J.kernels, unesc(p), null)?.kernel;
+    const k = kernel ? new RegExp(`<g class="part k-kernel([^"]*)" data-t="kernel:${reEsc(kernel)}"`).exec(svg) : null;
+    return { provider: unesc(p), kernel, held: !!k && (!cls.split(' ').includes('lt-via') || k[1].split(' ').includes('lt-ok')), lit: cls.split(' ').includes('lt-via') };
+  });
+}
+
 const RUNS = new Map(Object.keys(kept.scenes).map((id) => [id, replay(id)]));
 
 for (const [id, R] of RUNS) {
@@ -159,6 +176,9 @@ for (const [id, R] of RUNS) {
       assert.ok(x.after.includes('data-t="nr-strip"'), `${x.b.id}: New run draws the engine's strip`);
     }
   });
+  test(`${id}: every run circuit it draws stands each provider under the runtime kernel that runs it`, () => {
+    for (const x of R.beats) for (const s of standing(x.after)) assert.ok(s.held, `${x.b.id}: ${s.provider} stands under kernel:${s.kernel}${s.lit ? ', lit done where the run went through it' : ''}`);
+  });
   test(`${id}: every fixture run it draws resolves through a kernel and holds at the outcome it expects`, () => {
     const kernels = new Set(J.kernels.kernels.map((/** @type {any} */ k) => k.id));
     for (const x of R.beats) {
@@ -177,3 +197,9 @@ for (const [id, R] of RUNS) {
     }
   });
 }
+
+test('the scenes draw run circuits with providers, some the run went through, so each is held to the kernel that runs it', () => {
+  const all = [...RUNS.values()].flatMap((R) => R.beats.flatMap((/** @type {any} */ x) => standing(x.after)));
+  assert.ok(all.length > 0, 'no screen of any scene draws a run circuit with a provider');
+  assert.ok(all.some((x) => x.lit), 'no screen of any scene draws a provider the run went through');
+});

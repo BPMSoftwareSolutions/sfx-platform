@@ -20,6 +20,7 @@
  */
 import { recordsOf, timelineOf } from '../../experience-timeline.js';
 import { ticksOf } from './time.js';
+import { kernelOfProvider } from '../../sej/js/kernels.js';
 
 /** The union of intervals, as covered length. @param {(number | null)[][]} xs */
 export function covered(xs) {
@@ -160,9 +161,11 @@ export function inspectOf(A, o = {}) {
  * The lights a run's execution gives its circuit, at a cursor (all of it when null): the input from admission, each operation as its
  * testimony says (passed green, failed or refused red, unknown amber), what it went through violet, the event busy until the outcome, and
  * the outcome it reached. Class names are Maintenance's (workbench/js/lights.js), and lt-unknown for a testimony no read holds.
- * @param {any} I @param {any} ex @param {any} c @param {number | null} upTo @returns {Map<string, string>}
+ * Each provider a step reached lights the runtime kernel that runs it (its profile's, else the run's), done, and it stays lit.
+ * @param {any} I @param {any} ex @param {any} c @param {number | null} upTo @param {any} [kernels] the kernels the circuit is drawn with
+ * @param {string | null} [kernel] the run's kernel: the first of kernels while the evidence records none @returns {Map<string, string>}
  */
-export function lightsOfExec(I, ex, c, upTo) {
+export function lightsOfExec(I, ex, c, upTo, kernels = null, kernel = null) {
   /** @type {Map<string, string>} */
   const m = new Map();
   const at = (/** @type {number | null} */ cur) => upTo == null || (cur != null && cur <= upTo);
@@ -179,7 +182,12 @@ export function lightsOfExec(I, ex, c, upTo) {
     if (!at(o.cursor)) { if (current == null && upTo != null) current = t; continue; }
     if (o.slot) m.set(`slot:${o.slot}`, 'lt-via');
     const d = c?.operations?.find((/** @type {any} */ x) => x.name === o.name);
-    for (const p of [d?.provider, d?.calls]) if (p && (c.providers ?? []).some((/** @type {any} */ x) => x.id === p)) m.set(`provider:${p}`, 'lt-via');
+    for (const p of [d?.provider, d?.calls]) if (p && (c.providers ?? []).some((/** @type {any} */ x) => x.id === p)) {
+      m.set(`provider:${p}`, 'lt-via');
+      // The call went on into the runtime kernel that runs the provider, lit with what it did.
+      const k = kernels ? kernelOfProvider(kernels, p, kernel)?.kernel : null;
+      if (k) m.set(`kernel:${k}`, 'lt-ok');
+    }
     m.set(t, o.state === 'ok' ? 'lt-ok' : 'lt-fail');
   }
   if (current) m.set(current, 'lt-current');

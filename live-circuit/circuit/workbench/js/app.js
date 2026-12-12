@@ -289,7 +289,8 @@ function foundOf(S, D) {
 export function circuitOf(S, D) {
   const c = S.E.circuits[S.cap];
   const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === S.cap);
-  const lay = layoutCircuit(c, roles, D.look.layout, { edit: true });
+  // Drawn with the kernels its lights use: the engine's, with a profile for each provider whose port declares an entry in a language.
+  const lay = layoutCircuit(c, roles, D.look.layout, { edit: true, kernels: kernelsOf(S.E.providers?.ports) });
   const last = S.last[S.cap];
   const lights = last ? lightsOf(S.E, D, S.cap, last, null) : new Map();
   const W = D.surface.circuit;
@@ -390,3 +391,4 @@ function editorWrap(S, D) {
 import { editorOf as lensEditor } from './lens.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
+import { kernelsOf } from '../../sej/js/kernels.js';

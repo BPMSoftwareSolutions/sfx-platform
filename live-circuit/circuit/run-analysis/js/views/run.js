@@ -25,6 +25,7 @@ import { drawCircuit } from '../../../workbench/js/draw.js';
 import { specOfPart, featureFindingsOf } from '../../../sej/js/feature.js';
 import { linkedRevealHtmlOf } from '../../../sej/js/sej-strip.js';
 import { J } from '../../../sej/js/data.js';
+import { kernelOfProvider } from '../../../sej/js/kernels.js';
 import { paintOf } from '../../../agent/js/syntax.js';
 import { sha256 } from '../../../api-catalogue/js/sha256.js';
 import { esc } from '../../../sej/js/draw.js';
@@ -224,8 +225,10 @@ function circuitOf(S, D, t, I, ex, reads) {
     out.push(`<div class="cx-missing">${icon('decl-gone', 'big')}<div><h3>${esc(R.noDeclaration)}</h3><p>${esc(R.noDeclarationBody)}</p>${ca.state === 'ok' ? '' : absence(D, { ...ca, id: cr?.id, key: cr?.key })}</div></div>${observedTree(S, D, t, ex)}`);
     return out.join('');
   }
-  const lay = layoutCircuit(c, [], D.cm.look.layout, { edit: false });
-  const lights = lightsOfExec(I, ex, c, t.cursor);
+  // Every provider stands under the runtime kernel that runs it (decision 17): the run's is the first of the engine's kernels, Node, where the
+  // estate's runs execute, while the run's evidence records none.
+  const lay = layoutCircuit(c, [], D.cm.look.layout, { edit: false, kernels: J.kernels });
+  const lights = lightsOfExec(I, ex, c, t.cursor, J.kernels);
   const sel = t.part && lay.parts.some((/** @type {any} */ p) => p.t === t.part) ? t.part : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
   const svg = drawCircuit(lay, { D: D.cm, c, cap: ex.cap, sel, related, lights, lit: true });
@@ -301,6 +304,11 @@ function lensOf(S, D, t, I, ex, c, sel) {
   } else if (kind === 'then' || kind === 'variant' || kind === 'unmatched') {
     rows.push(linked(sejSection(D, t, R, sel, [], 'outcome')));
     rows.push(section(R.selectedOutcome, fmt(ex.outcome ?? { variant: null, note: R.noOutcomeYet }), ex.outcome?.disposition === 'completed' ? 'green' : 'red'));
+  } else if (kind === 'kernel') {
+    // A kernel holds no expression: the lens names it, its runtime and the providers it runs.
+    const k = J.kernels.kernels.find((/** @type {any} */ x) => x.id === name), runs = (c.providers ?? []).filter((/** @type {any} */ p) => kernelOfProvider(J.kernels, p.id, null)?.kernel === name);
+    rows.push(section(word(D, 'run.lens.sejH', { part: sel }), `<p class="muted">${esc(word(D, 'run.lens.sejNone', { part: sel }))} ${esc(R.sejBy.kernel)}</p>`, 'gold'));
+    rows.push(section(R.kernelH, fmt({ kernel: k?.word ?? name, runtime: k?.runtime ?? null, providers: runs.map((/** @type {any} */ p) => p.id) }), 'green'));
   } else if (kind === 'event') {
     rows.push(section(R.eventH, fmt({ started: ex.start != null ? iso7(ex.start) : null, ended: ex.end != null ? iso7(ex.end) : null, attempt: I.attempts?.length ?? null, queue: dur(I.queue) }), 'blue'));
   } else {

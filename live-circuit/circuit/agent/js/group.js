@@ -16,6 +16,7 @@
  */
 import { fill } from './parts.js';
 import { esc } from '../../sej/js/draw.js';
+import { kernelsAt } from './program.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -79,10 +80,12 @@ export function groupSvg(ctx, R, n, Ps, o = {}) {
   const chip = (/** @type {string} */ id) => {
     const P = Ps[id], pn = pins[id], Rv = P.built.revisions[String(pn)];
     const c = resolved(Rv.circuit, CM.emblems ?? {});
-    const lay = CM.layoutCircuit(c, Rv.roles, CM.D.look.layout, { edit: false });
+    // Each chip stands its providers under their kernels: its program's run kernel at its pin, every other program of the group profiled under its own.
+    const K = kernelsAt(ctx, P, pn, Object.values(Ps).filter((/** @type {any} */ Q) => Q !== P));
+    const lay = CM.layoutCircuit(c, Rv.roles, CM.D.look.layout, { edit: false, ...K });
     const bodyW = Math.min(L.chip.most, Math.max(L.chip.least, (lay.w / lay.h) * L.chip.body));
     const runs = Object.values(Rv.runs), same = runs.filter((/** @type {any} */ r) => r.parity.same).length;
-    return { id, P, pn, Rv, c, lay, w: bodyW + L.chip.inset * 2, h: L.chip.head + L.chip.body + L.chip.foot, same, of: runs.length, x: 0, y: 0 };
+    return { id, P, pn, Rv, c, lay, K, w: bodyW + L.chip.inset * 2, h: L.chip.head + L.chip.body + L.chip.foot, same, of: runs.length, x: 0, y: 0 };
   };
   // The circuits the code enters, in a column, in the reading's order; the shared ones to their right.
   const order = (/** @type {string} */ id) => { const e = Ps[id].entry, i = reading.entries.findIndex((/** @type {any} */ x) => x.member === `${e.class}.${e.member}`); return i < 0 ? reading.entries.length : i; };
@@ -134,7 +137,7 @@ export function groupSvg(ctx, R, n, Ps, o = {}) {
       const nested = b ? run.nested?.[b.by] : null;
       if (nested) {
         const E = { circuits: { [c.P.built.cap]: c.Rv.circuit }, roles: c.Rv.roles };
-        lights = CM.lightsOf(E, CM.D, c.P.built.cap, { steps: nested.steps.map((/** @type {any} */ s) => ({ op: s.op, result: s.result })), outcome: nested.outcome ?? { id: null, classification: 'unmatched' } }, null);
+        lights = CM.lightsOf(E, CM.D, c.P.built.cap, { steps: nested.steps.map((/** @type {any} */ s) => ({ op: s.op, result: s.result })), outcome: nested.outcome ?? { id: null, classification: 'unmatched' } }, null, c.K);
         end = nested.outcome?.classification ?? 'success';
         said = fill(W.nested, { id: nested.outcome?.id ?? '', by: b?.by ?? '' });
       } else { end = 'idle'; said = W.idle; }

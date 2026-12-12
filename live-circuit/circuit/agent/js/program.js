@@ -39,6 +39,7 @@ import { fixtureHtmlOf, linkedRevealHtmlOf, stripHtmlOf, stripOfSources } from '
 import * as declaration from '../../sej/js/declaration.js';
 import { preview } from '../../sej/js/sej.js';
 import { reach } from './operators.js';
+import { KERNELS } from '../../sej/js/kernels.js';
 
 export const PROGRAM_KINDS = new Set(['code', 'construct', 'call', 'sej', 'blueprint', 'built', 'parity', 'live']);
 /** What selects an outcome, and what maps every answer onto the result, as Maintenance's declaration says them (the latter once the engine keeps it). */
@@ -149,10 +150,22 @@ const lastSource = (P) => P.revisions[P.revisions.length - 1].source ?? null;
  * (sej/data/kernels.json). @param {any} ctx @param {any} P the program the source is of, or null @param {any} src
  */
 export const kernelOf = (ctx, P, src) => {
-  const K = ctx.cm.x.kernels;
+  const K = ctx.cm?.x?.kernels ?? KERNELS;
   return K.profiles[src.id]?.kernel ?? K.kernels.find((/** @type {any} */ k) => k.language === P?.language)?.id
     ?? (src.steps ?? []).map((/** @type {any} */ s) => K.profiles[s.provider]?.kernel).find(Boolean) ?? K.kernels[0].id;
 };
+/**
+ * The kernels a program's circuit is drawn and lit with, and the kernel it runs on at a revision, as its fixtures are resolved there (kernelOf
+ * over its source): every other program of its reading the page has read (others, where the caller gives them) is profiled under its own
+ * kernel, so a program bound as a provider of another stands under its own language's kernel in the caller's circuit (decision 25).
+ * @param {any} ctx @param {any} P @param {number} n @param {any[]} [others]
+ * @returns {{ kernels: any, kernel: string | null }}
+ */
+export function kernelsAt(ctx, P, n, others = (ctx.programs?.() ?? []).filter((/** @type {any} */ Q) => Q.programId !== P.programId && P.repo && Q.repo === P.repo)) {
+  const K = ctx.cm?.x?.kernels ?? KERNELS, profiles = { ...(K.profiles ?? {}) }, src = sourceAt(P, n);
+  for (const Q of others) { const s = lastSource(Q); if (s && !profiles[s.id]) profiles[s.id] = { kernel: kernelOf(ctx, Q, s) }; }
+  return { kernels: { ...K, profiles }, kernel: src ? kernelOf(ctx, P, src) : K.kernels[0]?.id ?? null };
+}
 /**
  * The world a fixture runs in: every program of the same reading the page has read, at its last revision, by the capability its source is
  * of, so a request a step sends to another circuit of the group is held to what that circuit takes. The capability operator reaches the same programs.
@@ -290,7 +303,8 @@ function previewView(ctx, P, step, n) {
  */
 function circuitSvg(ctx, P, n, o = {}) {
   const R = builtAt(P, n), E = ctx.cm, c = resolved(R.circuit, E.emblems);
-  const lay = E.layoutCircuit(c, R.roles, E.D.look.layout, { edit: false });
+  // Every provider stands under the kernel that runs it: the program's run kernel at this revision, or its own profile's (decision 25).
+  const lay = E.layoutCircuit(c, R.roles, E.D.look.layout, { edit: false, ...kernelsAt(ctx, P, n) });
   const sel = o.sel && lay.parts.some((/** @type {any} */ x) => x.t === o.sel) ? o.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
   const svg = E.drawCircuit(lay, { D: E.D, c, cap: P.built.cap, sel, related, lights: o.lights ?? new Map(), lit: false, observed: o.observed ?? null });
@@ -318,14 +332,14 @@ const liveLines = (turn, P, ex) => (turn?.lines ?? []).filter((/** @type {any} *
  * @returns {{ lights: Map<string, string>, ended: boolean, current: string | null, done: number, said: number }}
  */
 export function liveAt(ctx, n, ex) {
-  const { P, cm } = ctx, { E, r, R } = runOf(P, n, ex), cap = P.built.cap;
+  const { P, cm } = ctx, { E, r, R } = runOf(P, n, ex), cap = P.built.cap, K = kernelsAt(ctx, P, n);
   const lines = liveLines(ctx.turn, P, ex);
   const said = new Set(lines.filter((/** @type {any} */ l) => l.object.step).map((/** @type {any} */ l) => l.object.step));
   if (!ctx.turn || lines.some((/** @type {any} */ l) => !l.object.step && l.kind !== 'show')) {
-    const lights = cm.lightsOf(E, cm.D, cap, r, null);
+    const lights = cm.lightsOf(E, cm.D, cap, r, null, K);
     return { lights, ended: true, current: null, done: [...lights].filter(([t, c]) => t.startsWith('operation:') && (c === 'lt-ok' || c === 'lt-fail')).length, said: said.size };
   }
-  const route = cm.routeOf(E, cm.D, cap, r);
+  const route = cm.routeOf(E, cm.D, cap, r, K);
   const busy = ctx.turn.state === 'running' || ctx.turn.state === 'stopping';
   // The step under way: the first after the last one said that the turn tells, not a step that only composes another's call.
   const composes = new Set(R.roles.flatMap((/** @type {any} */ x) => x.ops.slice(0, -1)));
@@ -338,7 +352,7 @@ export function liveAt(ctx, n, ex) {
     const out = route.slice(from, to < 0 ? undefined : to).map((x, i) => ({ x, i: from + i })).filter(({ x }) => x.cls === 'lt-via').at(-1);
     upTo = out ? out.i : from;
   } else if (said.size) upTo = Math.max(...[...said].map((s) => route.findIndex((x) => x.t === `operation:${s}` && (x.cls === 'lt-ok' || x.cls === 'lt-fail'))));
-  const lights = cm.lightsOf(E, cm.D, cap, r, Math.max(0, upTo));
+  const lights = cm.lightsOf(E, cm.D, cap, r, Math.max(0, upTo), K);
   return { lights, ended: false, current, done: [...lights].filter(([t, c]) => t.startsWith('operation:') && (c === 'lt-ok' || c === 'lt-fail')).length, said: said.size };
 }
 

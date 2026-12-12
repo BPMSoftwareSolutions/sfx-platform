@@ -19,6 +19,7 @@ import { codeOf, editOf, paintOf } from '../../agent/js/syntax.js';
 import { endedRun, main, numbered, openWord, placeOf, providersOf, runOf, standingOf, useOf, visible } from './lifecycle.js';
 import { publishedOf } from './engineering-runs.js';
 import { fold } from './lifecycle-fold.js';
+import { kernelOfProvider } from '../../sej/js/kernels.js';
 
 /** A part the person presses, with what it says on hover. @param {string} t @param {any} c @param {string} inner @param {string} cls @param {string} [said] @param {boolean} [off] */
 const press = (t, c, inner, cls, said, off) => {
@@ -36,7 +37,7 @@ const facts = (xs) => xs.map((x) => `<div class="lc-fact">${icon(x.glyph)}<div><
 
 const layouts = new WeakMap(), minis = new Map();
 /** A circuit laid out by the engine, once. @param {any} D @param {any} c */
-const laid = (D, c) => { if (!layouts.has(c)) layouts.set(c, layoutCircuit(c, [], D.engine.look.layout, { edit: false })); return layouts.get(c); };
+const laid = (D, c) => { if (!layouts.has(c)) layouts.set(c, layoutCircuit(c, [], D.engine.look.layout, { edit: false, kernels: D.engine.kernels })); return layouts.get(c); };
 /** The outcome the run ended at, where it has ended. @param {any} D @param {any} S */
 const outcomeOf = (D, S) => (endedRun(D, S.L) ? runOf(D, S.L).end.outcome : null);
 /** The width the Lifecycle's circuit folds to: the canvas the page measured, else its columns. @param {any} D @param {any} S */
@@ -57,7 +58,15 @@ function blueprint(D, S, id, small = false) {
     for (const x of steps) {
       const op = c.operations.find((/** @type {any} */ o) => o.name === x.stage);
       lights.set('operation:' + x.stage, /** @type {any} */ ({ held: 'lt-fail', busy: 'lt-current', prior: 'lt-via' })[x.light] || 'lt-ok');
-      if (x.light !== 'prior') { lights.set('slot:' + op.slot, 'lt-via'); for (const p of x.calls) lights.set('provider:' + p, 'lt-via'); }
+      if (x.light !== 'prior') {
+        lights.set('slot:' + op.slot, 'lt-via');
+        for (const p of x.calls) {
+          lights.set('provider:' + p, 'lt-via');
+          // The call goes on into the kernel that runs the provider, busy while the step is, then lit with what it did.
+          const k = kernelOfProvider(D.engine.kernels, p, null)?.kernel;
+          if (k) lights.set('kernel:' + k, /** @type {any} */ ({ held: 'lt-fail', busy: 'lt-busy' })[x.light] || 'lt-ok');
+        }
+      }
     }
     if (endedRun(D, s)) {
       const outcome = runOf(D, s).end.outcome, failed = c.then.variants.find((/** @type {any} */ v) => v.id === outcome)?.classification === 'failure', cls = failed ? 'lt-out-fail' : 'lt-out-ok';

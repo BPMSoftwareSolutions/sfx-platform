@@ -600,7 +600,8 @@
         "other": "It depends on a provider and works nothing out.",
         "named": "It runs the named transformation {id}, which the authority file keeps, so no expression is written here.",
         "outcome": "An outcome is selected by what the steps answered, and the declaration keeps no expression for it.",
-        "boundary": "It names what goes in or comes out and works nothing out."
+        "boundary": "It names what goes in or comes out and works nothing out.",
+        "kernel": "A runtime kernel runs the calls of the providers under it, so it holds no expression of its own."
       },
       "observedH": "What was observed",
       "started": "Started",
@@ -619,6 +620,7 @@
       "trace": "Its trace",
       "eventH": "The run event",
       "providerH": "Bound provider",
+      "kernelH": "Runtime kernel",
       "close": "Close the lens",
       "stored": "Stored",
       "recomputed": "Recomputed",
