@@ -4,9 +4,10 @@ Dated record, from 2026-12-10. It is kept as each step lands. The current guide 
 [the run analysis skill](../implementation-skills/run-analysis/README.md), and the
 [product contract](../sla/product-contract.md) governs through its row *Run analysis*.
 
-Run analysis is adopted from the sfx-website run analysis design at `dad04987`, and its explorer's enhancements (the
-search box's suggestions and the date and time picker) at `bfd5b173`. The design was read once, as the specification, and
-written into sfx-platform's own source. From then on those files are sfx-platform's, changed in
+Run analysis is adopted from the sfx-website run analysis design: first as it stood on 2026-12-10, with its explorer's
+enhancements (the search box's suggestions and the date and time picker) later that day, then its revision of
+2026-12-11 (below). Each adoption commit's message names the design commit it was read at; no file does. The design was
+read once, as the specification, and written into sfx-platform's own source. From then on those files are sfx-platform's, changed in
 place. Nothing in sfx-platform reads, imports, links or pins sfx-website.
 
 What the backend must add is [the request](../request-run-analysis-backends-2026-12-10.md).
@@ -15,12 +16,50 @@ What the backend must add is [the request](../request-run-analysis-backends-2026
 
 | Step | What | State |
 | --- | --- | --- |
-| 1 | The governing documents: the product contract's rows *One shell* and *Run analysis*, `AGENTS.md`, the skill, the SQL section of `docs/maintenance/README.md`, the request and this record | Done, 2026-12-10 |
+| 1 | The governing documents: the product contract's rows *One shell* and *Run analysis*, `AGENTS.md`, the skill, the SQL section of `docs/maintenance/README.md`, the request and this record | Done, 2026-12-10; revised 2026-12-11 |
 | 2 | The place and the page's data: the place in the shell, the page mounted with its layout, contracts and data; SQL's modules moved to `live-circuit/circuit/sql/`; `scenes.json.gz` made from the design. Tests 1, 4 and 5 | Done, 2026-12-10 |
-| 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package. Tests 2 and 3 | |
+| 3 | The documents from the kept evidence: Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock and the panels. Tests 2, 3, 7 and 9 | |
 | 4 | The needs, each made in order and its scene checked live | In progress: `read-run-grain` served (generation 45) |
 | 5 | The links: *Analyze* from Explorer, *Watch live in Explorer*, the coding agent's claim lines with `back` | |
 | 6 | The owner's local proof, then one push on the owner's word | |
+
+## The revision of 2026-12-11
+
+The design gained, and the plan with it:
+
+- a click on any part of any circuit a scene draws reveals its feature spec beside its SEJ (decisions 10 and 11);
+- spec findings on every run circuit's side panel;
+- a fork's binding as an SEJ edit, drawn as the shared strip, and the fork's fixture run on a synthetic fixture
+  (`forks.json`), every call resolved through a kernel, before anything is admitted (decision 12);
+- the repair agent's dock on every view, and the regression's and the recover scene's chapter `repair`
+  (decision 13);
+- twelve resizable panels (decision 14);
+- two absences the fixture run draws, recorded as needs (decision 15), and classified data (decision 16).
+
+The scenes now count 114 steps.
+
+### Step 1, revised
+
+- **The product contract's row** *Run analysis* says what the plan says, as written. The row *One shell* already holds
+  `run-analysis`.
+- **`AGENTS.md`** says the page's reveals, findings, strips, fixture runs, dock and splitters are the shared engine's,
+  and that the page keeps only the dock's adapter.
+- **The skill** gains the engine's table, the reveal and findings, the fork's strip and fixture run, the dock, the
+  panels, classified data, the new tests and their costs. The documentation and skill indexes say so.
+- **The request** gains the build's two new needs: a model binding's contracts, and a capability's result contract
+  kept whole.
+- **`docs/maintenance/README.md`** already says the SQL workspace is shared, with sessions, transactions, plans, Parse
+  and the agent its own.
+
+### Where the platform departs from the plan
+
+- **The dock is the shell's panel `agent`.** The plan (decision 13) has the page draw the dock beside its body, in
+  `.ra-stage`, with the shell's container left empty. The product contract's row *One shell* governs, and says the
+  dock is the shell's panel `agent` beside the page, on every place, which every page draws into through its own
+  adapter. Run analysis does the same, as Maintenance and the API catalogue do: `mountShell`'s `dock` hands the
+  page the dock's body, and `js/dock.js` draws the engine's dock there. What the plan asks of it holds: one dock,
+  toggled by the bar's **Agent** (Ctrl J), beside the body and never over it, open as the person moves between places,
+  and resized by the shell's handle (`shell/data/panels.json` `agent`: `--dock-w`, 240 to 900 px, first 340).
 
 ## Step 2, as it stands on 2026-12-10
 

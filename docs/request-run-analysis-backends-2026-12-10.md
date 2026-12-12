@@ -1,6 +1,6 @@
 # Request: what Run analysis needs behind it
 
-Dated record, 2026-12-10. Run analysis (`/circuit/run-analysis`) is built from the run analysis design
+Dated record, 2026-12-10, revised 2026-12-11. Run analysis (`/circuit/run-analysis`) is built from the run analysis design
 ([the record](run-analysis/README.md), [the skill](implementation-skills/run-analysis/README.md)). It runs in the
 browser and the desktop app.
 
@@ -35,6 +35,8 @@ place. Nothing exists today that shapes this request: the design's screens decid
 | The build's (`trace-events`) | Every event of every run listed | The identity database | A trace's events read in SQL. A trace is kept Brotli-compressed, and `evidence.brotli_decompress` is a procedure, so `read-run-grain` answers the events grain as not held until a statement can read them |
 | The build's | A run replayed from what it retained | The catalogue | `replay-retained-run` |
 | The build's | A run controlled while it runs | The catalogue, and the kernel at the operation boundary | `control-run`, with a kernel change |
+| The build's | A model binding's contracts | The catalogue | Each model a binding names, with what it takes and answers |
+| The build's | A capability's result contract kept whole | The estate's declaration | The schema stored by name and digest, returned by the declaration read |
 
 The design's register says *Estate* for N-01, N-04 to N-07, N-10 and N-11. Its own proposed objects are objects of the
 identity database, and the product contract gives runs, evidence, identity and durable conversations to the identity
@@ -205,10 +207,11 @@ it, and runs only the probes the model asks for, through `execute-estate-sql`.
   said.
 - **Accepted:** the scene *Work like SSMS*.
 
-## The build's three additions
+## The build's additions
 
 The design lists, replays and controls from its own engine, so its register names no need for these. The screens need
-them.
+them. The last two were added on 2026-12-11: a fork's fixture run draws both absences in the engine's words, and
+neither stops the run.
 
 ### `read-run-grain`: every grain listed, by route (catalogue)
 
@@ -244,13 +247,36 @@ them.
 - **Asked of sfx-api:** the kernel carries the control out at the run's next operation boundary, and writes its effect
   to the run's events.
 
+### A model binding's contracts (catalogue)
+
+- **What the page draws without it:** a fork's fixture run binds an operation to a model that is not a capability in the
+  dock's world (`gpt-5-mini` before the bind, `deepseek-flash` after it, for `operation.3` of
+  `generate-executive-financial-report-v13`). Nothing declares what such a model takes, so the run draws
+  *no contract* for that request (the engine's `panels.fixture.noContract`).
+- **The need:** each model a binding can name (N-09 pins them) is offered with the contract of what it takes and the
+  contract of what it answers.
+- **Answer:** the binding's offer carries both contracts, by name and digest.
+- **Accepted:** with both served, the fork's fixture run holds its request to the model's contract with no change to the
+  page. The engine already holds every contract the world declares.
+
+### A capability's result contract kept whole (estate declaration)
+
+- **What the page draws without it:** the estate keeps a capability's result contract by its name only
+  (`then.contract`, such as `generate-executive-financial-report-v13-result.v1`), never its schema. So no source in the
+  world declares what it answers, and the fixture run draws *no answer contract* on every call (the engine's
+  `panels.fixture.noAnswer`).
+- **The need:** the estate keeps each capability's result contract whole, stored by name and digest as the catalogue
+  authors it, and the declaration read the page makes returns it.
+- **Accepted:** with it served, each mocked answer is held to its provider's result contract with no change to the page.
+
 ## Order
 
 Each need is made in this order, each unlocking a scene's live check:
 
 1. `read-run-grain`: *Find the invisible run*.
 2. N-08 and N-12: *Work like SSMS*.
-3. N-01, N-09, `replay-retained-run` and `control-run`: *Recover an uncertain submission* and *Explain a regression*.
+3. N-01, N-09, `replay-retained-run` and `control-run`: *Recover an uncertain submission* and *Explain a regression*. A
+   model binding's contracts go with N-09; a capability's result contract kept whole goes with them.
 4. N-03 to N-07: *Challenge the blocker*.
 5. N-11: *Follow the authoring agent*.
 6. N-02 and N-10: *Prove portability*.

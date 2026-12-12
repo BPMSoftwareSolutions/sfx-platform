@@ -39,6 +39,15 @@ without leaving SideFX for a database console, and without losing the original e
 
   The rules and the palette are `workbench.css`'s (Maintenance's rule 6). `run-analysis/code-in-colour.test.mjs`
   holds this.
+- **One SEJ engine.** Every strip, linked reveal, fixture run, finding, repair, dock and splitter is
+  `live-circuit/circuit/sej/`'s, imported. The page keeps no copy, adds no file to `sej/` and changes none there. Of the
+  dock it keeps only its adapter (`run-analysis/js/dock.js`). What only a kept run holds stays the page's, small and
+  named (below).
+- **Author nothing.** Run analysis changes no capability. A fork's binding is shown as an SEJ edit and admitted as a
+  run with `pins.bindings`, never through `author-capability`. Only the repair agent's dock authors: a repair the
+  person approves there admits `author-capability`, once per capability it changes.
+- **No frozen panels.** Every panel resizes: the three of the workspace by the page's own splitters, the rest by the
+  shared one (below).
 
 ## The place
 
@@ -124,6 +133,123 @@ not held and no declaration.
 - **Attempts** (N-02) and **live follow**, resuming from the last cursor after a drop and deduplicating by identity.
 - **Links both ways.** Explorer's Runs level rows and its Captured evidence panel have *Analyze*
   (`/circuit/run-analysis?run=<id>`). The Run document has *Watch live in Explorer*.
+
+### SEJ and the feature spec, on every circuit
+
+The page imports these from `live-circuit/circuit/sej/` and has no code of its own for any of them:
+
+| What the page draws | The engine's |
+| --- | --- |
+| A fork's binding as an SEJ edit, applied to its source | `applySejEdits` |
+| The strip of that edit: its change, spec lines and telemetry lines | `stripOfWorld`, `stripHtmlOf` |
+| A clicked part's spec beside its SEJ | `specOfPart`, `linkedRevealHtmlOf` |
+| A fork's fixture run, resolved through a kernel | `fixtureRunOf` with `{ kernels, kernel, world }`, `fixtureHtmlOf`, `sej/data/kernels.json` |
+| A circuit's spec findings, at their levels | `featureFindingsOf`, `sej/data/sej.json` `feature.rules` |
+| The repair agent's world, dock and estate view | `worldOfCircuits`, `dockViewOf`, `dockHtmlOf`, `estateViewOf`, `estateHtmlOf`, `patternOf`, `stableOf`, `draftOf`, `varsOf`, `wordsOf`, `rid`, `repairPlanOf`, `stripOfSources` |
+| A classified input read by a model, and its repair | `classified-to-model`, raised by `featureFindingsOf`; the `redact` recipe |
+| Every panel inside a document | `resizable` |
+
+The words of the strip, the fixture panel, the reveal, the findings and the dock are the engine's, kept in
+Maintenance's surface (`panels.strip`, `panels.feature`, `panels.fixture`, `feature.rules`, `agent.repair`).
+`run-analysis/data/surface.json` copies none of them. Two sets are the page's own: `newrun.fixtureSynthetic` and
+`newrun.fixtureKernel`, which the fixture panel reads only where Maintenance's `panels.fixture` keeps no word of its
+own.
+
+What only a kept run holds is the page's own, in `js/views/run.js`:
+
+- **`sejSection`:** what the clicked part's step held in the run's historical declaration, in colour, with *On this
+  run it answered* and the value the run testified. Where it held no expression, it says so and what the part is
+  instead (`run.lens.sejBy`); where the declaration kept only the start of a binding, it shows it as far as it goes
+  (`run.lens.sejPartial`). It is drawn inside `linkedRevealHtmlOf`, never instead of it.
+- **`sourceOfCircuit`:** the run's capability as a bare SEJ source, read from the declaration the Run document draws,
+  for the side panel's findings only. It is not the dock's `sourceOfCircuit(E, D, cap)`.
+- **`findingsOf`:** the side panel's block, headed `run.specFindings`, each finding at its level, or `run.specHolds`.
+
+**The reveal.** On every circuit the Run document draws, the root's and every nested execution's, a click on any part
+opens the lens with its SEJ beside its piece of the capability's feature spec (`specOfPart`). The part asked of the
+spec follows the design's `lensOf`: `given` as `field:`; a field, an operation, a variant or `then` as itself;
+`unmatched` as `then`; a slot, a provider or a model as the operation bound through it. A capability with no spec kept
+draws the SEJ alone.
+
+**The findings.** The circuit's side panel (`.cx-side`), under the unmatched evidence, raises `featureFindingsOf`: red
+at level `block`, amber otherwise, or *The spec and the SEJ agree.* A finding stops nothing here, because this page
+submits only runs of what the estate already holds. Its repair is the dock's.
+
+### A fork's binding, its strip and its fixture run
+
+`data/commands.json` `builds` names the targets whose act builds or updates a circuit: `nr:bind:`, a binding chosen in
+New run. When the person chooses one on a fork:
+
+1. **The edit** `{ source, bind: { step, provider } }` is applied with `applySejEdits`, so the source's spec stays in
+   step: its providers table names the new provider and the spec it is held to.
+2. **The strip:** New run's preview draws the engine's strip of the source before and after every binding the form
+   changes.
+3. **The fixture run** (`.nr-fixtures`, `data-t="nr:fixtures"`, `newrun.fixtureOf`) runs the fork before anything is
+   admitted, in the page, and `fixtureHtmlOf` draws it:
+   - its source is the dock's repaired world's, read whole, with the form's bindings laid over it;
+   - its given and answers are `run-analysis/data/forks.json` `forks[<capability>]`, under
+     `contracts/forks.schema.json`: `{ run, answered, fixture }`, the mocks verbatim, a call's execution status drawn
+     beside its answer (`nr:testimony`) and never written into it, a call the source run never made answered by the
+     fork's own data and marked `made-up`;
+   - its kernel is the form's pin (`nr:kernel:<tab>`), else the profile of the first step's provider in
+     `sej/data/kernels.json`, else the engine's default. Every call is resolved through a kernel;
+   - it holds only at the declared outcome it expects (`expect.outcome`), never at a refusal;
+   - `newrun.fixtureSynthetic` (`nr:synthetic`) says the values are synthetic, no provider is called and no run is
+     admitted;
+   - a model binding's missing contract and a missing answer contract are drawn as the engine words them
+     (`panels.fixture.noContract`, `panels.fixture.noAnswer`). Both are needs on the backend, in the request.
+4. **Admission:** Submit admits the run through `POST /runs` with `pins.bindings`. Nothing is authored.
+
+### The repair agent's dock
+
+The dock is the shell's panel `agent`, toggled by the bar's **Agent** (Ctrl J), kept open as the person moves between
+places. Run analysis draws into the body the shell hands it (`mountShell` `dock`), as Maintenance and the API
+catalogue do, through its adapter `run-analysis/js/dock.js`:
+
+- **Its world** (`repairWorldOf`): every circuit the page has read that has a kept feature spec, as its SEJ source with
+  its spec (`worldOfCircuits`), then every edit of every repair the person approved (`applySejEdits`). A fork's
+  fixture run takes its source from the same world.
+- **The capability it opens on:** the one the person visited or inspected in the dock; else the Run document's run's,
+  Compare's last run's, or New run's (its form's, else its source run's). With none, it opens on nothing.
+- **Its commands** (`{ repair: … }` through the page's `step`): `open`, `estate`, `visit`, `inspect`, `start`,
+  `approve`, `approveRule`, `auto`, `pilot`, `pause`. Each approval keeps a learned example. Under the dock's list,
+  the shared strip shows what the last approval did (`rp-strip`).
+- **Authoring:** an approval changes the world in the page at once, and admits `author-capability` with the approved
+  edits, once per capability they change.
+- **The agent's beats:** a scene beat with `by: "repair"` goes through the same `step`, and the page draws the agent's
+  cursor (`.ghost.is-agent`).
+
+### Panels
+
+Twelve panels resize:
+
+| Panel | Selector | Edge | Variable | By |
+| --- | --- | --- | --- | --- |
+| The object tree | the page's left pane | right | `layout.left` | the page's splitter (`data-split="left"`) |
+| The inspector | the page's right pane | left | `layout.right` | the page's splitter (`data-split="right"`) |
+| The results | under SQL Studio's editor | top | `layout.results` | the SQL workspace's splitter (`data-split="results"`) |
+| The circuit's side panel | `.cx-side` | left | `--cx-side` | `resizable` |
+| The circuit and its lens | `.cx` | bottom | `--cx-h` | `resizable` |
+| The waterfall's names | `.wf-lab` | right | `--wf-label` | `resizable` |
+| The SQL agent | `.sq-agent` | left | `--sq-agent` | `resizable` |
+| New run's preview | `.nr-side` | left | `--nr-side` | `resizable` |
+| The preview's circuit | `.nr-circuit` | bottom | `--nr-circuit` | `resizable` |
+| The authoring blueprint | `.ses-auth` | right | `--ses-auth` | `resizable` |
+| The repair agent's dock | `.ag-dock` | left | `--dock-w` | the shell's (`shell/data/panels.json` `agent`) |
+| The calendar | `.dtp-cal` | right | `--dtp-cal` | `resizable` |
+
+The nine declared are `look.json` `panels`, under `sej/contracts/panels.schema.json`, read from the data and never
+typed. After every redraw the page calls `resizable` for each, keyed `ra-panels`, and the browser keeps their sizes.
+The stylesheet sizes each only through its variable. The three of the workspace are the page's state, so an
+investigation keeps them and a deep link restores them.
+
+### Classified data
+
+- The fork's fixture holds synthetic values only. `forks.json` holds no personal data, and New run says so above the
+  run.
+- A classified input sent to a model is a finding here too (`classified-to-model`), in the side panel and the dock.
+  It stops nothing on this page, and its repair is the dock's `redact` recipe, approved by the person.
+- No scene ends with a classified input reaching a model unredacted. The scene replay holds it.
 
 ### SQL Studio is the API catalogue's workspace
 
@@ -256,6 +382,10 @@ A read that has not answered is drawn as its absence: its command, its code and 
 | *Run pinned revision*, *Fork and run*, *Run current* | the capability, through `POST /runs`, with a `correlationId` the page mints and, for a fork, `pins.bindings` per operation |
 | *Replay* | `replay-retained-run` |
 | Cancel, Stop, Pause, Resume, Retry, *Run from checkpoint* | `control-run` |
+| A repair or a pattern approved in the repair agent's dock | `author-capability`, once per capability it changes |
+
+*Play recording* moves the evidence cursor and admits nothing. Neither do choosing a binding, a fork's strip and its
+fixture run, a click that reveals a part's spec, opening the dock, its repairs and proofs, or resizing a panel.
 
 - **Replay** evaluates each step against what the run retained, with the kernels' own evaluator. It contacts no
   provider, and creates no run of the capability it replays. Its answer is the replay record: each step, whether it had
@@ -278,20 +408,27 @@ live-circuit/circuit/
   run-analysis/
     registry.json
     contracts/                      surface, look, commands, grains, claims; grain-answer, run-claim, investigation,
-                                    package and authoring-session, the answers its reads give
-    data/                           surface.json  look.json  commands.json  grains.json  claims.json
+                                    package and authoring-session, the answers its reads give; forks, whose entry is
+                                    sej/contracts/sej-source.schema.json's examples item. look's `panels` refers to
+                                    sej/contracts/panels.schema.json, and commands keeps `builds`
+    data/                           surface.json  look.json  commands.json  grains.json  claims.json  forks.json
     js/
       app.js                        the state and the one step
       page.js                       the controller: mounts, reads, admits, keys, addresses
-      views/                        explorer, run, claim, session, newrun, analyze, compare, package, tree, inspector
-      runs.js  claims.js            the grain model and the claim rules, over the reads' answers
-    scenes.test.mjs  contracts.test.mjs  guard.test.mjs
+      dock.js                       the dock's adapter: the world, the state, the handler
+      views/                        explorer, run, claim, session, newrun, analyze, compare, package, tree, inspector;
+                                    run.js holds sejSection, sourceOfCircuit and findingsOf, newrun.js the fork's
+                                    strip and fixture run
+      runs.js  claims.js  when.js   the grain model, the claim rules and the picker's arithmetic
+    scenes.test.mjs  contracts.test.mjs  guard.test.mjs  reveal.test.mjs  dock.test.mjs  code-in-colour.test.mjs
   sql/                              the one SQL workspace: sql.js, sql-draw.js, sql-text.js, sql-grid.js, sql-agent.js,
                                     contracts/sql-draft.schema.json
   sql-agent.test.mjs
   api-catalogue/data/consumers/run-analysis.json   its needs, in the API catalogue's Consumers view
 clients/api/workspace.mjs           the reads
-docs/run-analysis/design/           scenes.json.gz and scene.schema.json: test evidence, never served
+docs/run-analysis/design/           scenes.json.gz and scene.schema.json: test evidence, never served. Each scene's
+                                    steps, the reads each makes and the design's answers, the feature specs those
+                                    reads return, each scene's `sejWorld` and each beat's `sej` edits and `by`
 ```
 
 The page is served by `web-assets.mjs` from its registry, prepared by `deploy/frontend/prepare.mjs`, checked by
@@ -331,7 +468,13 @@ All are driven by the contracts, the data and the kept evidence. None types an e
 2. `run-analysis/scenes.test.mjs` replays the seven scenes through the page's own `step`, each act held to the screen
    the state before it draws. Each read a step makes is answered from the answer kept for that step in
    `docs/run-analysis/design/scenes.json.gz`. Where a scene admits, the replay takes the kept answer and the page admits
-   the command. Each scene ends where the design says, and every word it draws is in `surface.json`.
+   the command. Each scene ends where the design says, and every word it draws is in `surface.json` or the engine's
+   words. A step on a target `commands.json` `builds` names carries `sej` edits, applied with `applySejEdits` to the
+   scene's `sejWorld`, and New run draws the engine's strip of them. Every scene that draws a circuit has a step whose
+   click on a part reveals its SEJ inside `linkedRevealHtmlOf`. A beat with `by: "repair"` goes through the same step
+   and draws the agent's cursor. Every fixture run a step draws names a kernel of `sej/data/kernels.json`, each call
+   the kernel that resolved it, ends at the declared outcome it expects (`data-holds="true"`), and the step draws
+   `nr:synthetic`. No scene ends with a `pii` or `phi` input read by a model step outside `sha256` or `redact`.
 3. `sql-agent.test.mjs` runs the harness on the recorded rounds, with the kept answers for `describe-sql-statement` and
    the probes. Each round holds or fails exactly the checks the design finds.
 4. `run-analysis/guard.test.mjs` fails when a page module holds a capability ID, table, column, run ID or a word of two
@@ -340,6 +483,15 @@ All are driven by the contracts, the data and the kept evidence. None types an e
    Parse's request.
 6. Explorer's tests pass, apart from the *Analyze* link. The shell's tests take the new place, and both apps are
    recorded again with `tools/live-circuit/parity-record.mjs`.
+7. `run-analysis/reveal.test.mjs`, from the kept circuits and specs: every part of every circuit a scene reaches (`add`
+   parts aside) draws `sejSection` with no hole, an expression in colour where its step holds one, and otherwise that
+   it holds none and why.
+8. The shared engine's `sej/sej.test.mjs` holds the page's nine declared panels: each is drawn by a view, and
+   `run-analysis.css` sizes it only by its variable.
+9. `run-analysis/dock.test.mjs`, over every step of every scene: each repair the dock draws is `repairOf`'s, its JSON in
+   colour, and each proof is `proveRepair`'s; every repair approved as a pattern clears its finding, and none whose
+   proof fails is applied; autopilot is offered only on a stable pattern; `look.json` `panels` declares `.ag-dock`,
+   and every view draws the dock when it is open.
 
 ## What it costs
 
@@ -356,7 +508,14 @@ All are driven by the contracts, the data and the kept evidence. None types an e
 | A query | One run of `execute-estate-sql` per execution | What the person runs |
 | The SQL agent | Per round: one `ask-model` run, one `describe-sql-statement` per statement, one probe run per probe the model asks | The rounds until a draft holds |
 | A claim, a finding, a save, a package | One run each. A package is kept once, by digest | What it holds |
-| The kept evidence | `scenes.json.gz`: 7 scenes, 95 beats and 26 answers, 70,570 bytes gzipped (579,981 raw) at design `bfd5b173`, as [the record](../../run-analysis/README.md) measured it | The design's scenes |
+| A capability's feature spec | One read per capability a document draws, with each provider spec it names, through Maintenance's cache | The capabilities drawn |
+| A part's reveal, the side panel's findings | Computed in the page from the declaration and spec already read; no read, no run | The capability's size |
+| A fork's strip and fixture run | Computed in the page on each binding change, on the dock's world and `forks.json`; a kernel's resolution is read from `kernels.json`, never run; no read, no run | The capability's size |
+| The dock's world | Made once from the circuits and specs already read, then each approved repair's edits applied in the page; no read | The circuits the page has read |
+| The dock on one capability, and the estate view | Findings, repairs, proofs and the plan computed when it opens; no read, no run | The capabilities in the world |
+| An approved repair or pattern | One `author-capability` admission per capability it changes | The capabilities repaired |
+| A panel resized | Nothing but the browser's own storage (`ra-panels`), or the investigation's layout for the three of the workspace | Nothing |
+| The kept evidence | `scenes.json.gz`, as [the record](../../run-analysis/README.md) measured it | The design's scenes |
 
 Opening and reading admit no run, start no reader job and poll nothing. A grain read answers a page and a count, never
 the history.

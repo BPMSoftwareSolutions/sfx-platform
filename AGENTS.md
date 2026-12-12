@@ -85,8 +85,9 @@ through the declarations that provide it and their results. Never require a sepa
   [coding agent skill](docs/implementation-skills/coding-agent/README.md) before working on it.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the
-  console's evidence model. Neither is built twice. Read the
-  [run analysis skill](docs/implementation-skills/run-analysis/README.md) before working on it.
+  console's evidence model. Its spec reveals, findings, strips, fixture runs, the repair agent's dock and splitters
+  are the shared SEJ engine's (`live-circuit/circuit/sej/`); the page keeps only the dock's adapter. None of these is
+  built twice. Read the [run analysis skill](docs/implementation-skills/run-analysis/README.md) before working on it.
 - Both clients draw every page inside [one shell](docs/app-parity/README.md) (`live-circuit/circuit/shell.js`)
   from one navigation (`live-circuit/circuit/shell/data/navigation.json`). A page never draws a bar,
   left nav or section panel of its own. The desktop opens each page at its address in its own window
