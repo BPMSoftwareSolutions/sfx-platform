@@ -11,7 +11,7 @@
 // contract by its capability's digest, and an authored one is never derived over.
 //   derive(document, M) → { contract }: document under console/contracts/capability.schema.json; M the model
 //   (experience-data.js model), whose graphs give each capability's scenarios and whose runs say which operations made calls
-import { circuitOf, endsOf, spoken, emblemOf, executionsOf, named } from './experience-data.js';
+import { circuitOf, endsOf, findingOf, spoken, emblemOf, executionsOf, named } from './experience-data.js';
 import { capabilityDocument } from './console-documents.js';
 import { graphOfReads } from './workbench/js/graph-of.js';
 import { executionGraph, executedScenarios } from './nested-execution.js';
@@ -87,17 +87,22 @@ export function derive(cap, M) {
   const K = M.kinds, place = K.derive.operations;
   const calls = new Set(executionsOf(M, cap.id).flatMap(({ x }) => x.operations.filter(o => o.role === 'call').map(o => o.id)));
   const ops = circuitOf(M, cap), graph = M.graphs?.get(cap.id);
-  // A scenario an invoke-scenario runs folds under it, and under what that one folds into.
+  // A scenario an invoke-scenario runs folds under it, and under what that one folds into. A chain of them that comes back to a
+  // scenario it has passed (a scenario that runs itself, or two that run each other) folds nothing: each stands as its own beat.
   const enters = new Map(ops.filter(o => o.does === 'invoke-scenario' && o.runs).map(o => [o.runs, o]));
-  const host = o => { let h = enters.get(o.scenario), n = 0; while (h && enters.get(h.scenario) && n++ < ops.length) h = enters.get(h.scenario); return h === o ? null : h; };
+  const host = o => {
+    const seen = new Set([o.scenario]);
+    let h = enters.get(o.scenario);
+    while (h && enters.has(h.scenario)) { if (seen.has(h.scenario)) return null; seen.add(h.scenario); h = enters.get(h.scenario); }
+    return h && h !== o ? h : null;
+  };
   const steps = ops.map(o => {
-    const call = calls.has(o.name), rule = place[o.does], into = host(o);
-    const unplaced = (o.does === 'invoke-port' && !o.port) || (o.does === 'invoke-scenario' && !o.runs) || (o.does === 'for-each' && !o.body);
+    const call = calls.has(o.name), rule = place[o.does], into = host(o), finding = findingOf(K, o);
     const beat = o.does === 'invoke-port' ? (call ? K.derive.call : K.derive.platforms[o.platform] ?? K.derive.kinds[o.kind] ?? rule.beat) : rule.beat;
     return {
       operation: o.name, beat, say: { doing: spoken(o.name), done: spoken(o.name) }, ...(into ? { presents: 'folded', into: into.name } : { presents: 'beat' }),
       ...(call ? { child: { as: K.derive.child } } : {}), ...(o.runs ? { enters: o.runs } : {}), ...(o.does === 'for-each' ? { repeats: { bound: o.bound ?? null } } : {}),
-      ...(unplaced && rule.unplaced ? { finding: rule.unplaced } : {}),
+      ...(finding ? { finding } : {}),
     };
   });
   const tone = c => K.tones[c === 'success' ? 'success' : 'failure'];

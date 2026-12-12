@@ -508,6 +508,10 @@
         "id": "control-run",
         "as": "control",
         "need": "build"
+      },
+      {
+        "id": "author-capability",
+        "as": "author"
       }
     ]
   }

@@ -1,0 +1,4315 @@
+{
+ "about": "The three pages statement.sql answered over the stub of check-localdb.sql (made-up rows that cover every operation kind, read whole and in part, a capability with no scenario, one with an unresolved input and one of an older model). Stub output, for the statement check and the sweep test only; never an estate answer.",
+ "pages": [
+  {
+   "next": "z-097",
+   "model": 7,
+   "capabilities": [
+    {
+     "id": "a-calls",
+     "namespace": "sidefx:capabilities",
+     "digest": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+     "scenarios": [
+      {
+       "id": "a-calls",
+       "digest": "4cf6829aa93728e8f3c97df913fb1bfa95fe5810e2933a05943f8312a98d9cf2",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "a-calls.bound",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        },
+        {
+         "id": "a-calls.unbound",
+         "kind": "invoke-port",
+         "port": null,
+         "target": null
+        },
+        {
+         "id": "a-calls.enters",
+         "kind": "invoke-scenario",
+         "port": null,
+         "target": "a-calls-sub"
+        },
+        {
+         "id": "a-calls.enters-unread",
+         "kind": "invoke-scenario",
+         "port": null,
+         "target": null
+        },
+        {
+         "id": "a-calls.each",
+         "kind": "for-each",
+         "port": null,
+         "target": null
+        },
+        {
+         "id": "a-calls.project",
+         "kind": "project-state",
+         "port": null,
+         "target": null
+        }
+       ]
+      },
+      {
+       "id": "a-calls-sub",
+       "digest": "f0a6a676e824d8ca9a75001020738009d616d4417f0a1b0c306022d38e1a06c8",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "a-calls.sub-call",
+         "kind": "invoke-port",
+         "port": "a-calls-sub-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "b-no-scenario",
+     "namespace": "sidefx:platform-capabilities",
+     "digest": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+     "scenarios": []
+    },
+    {
+     "id": "c-unresolved",
+     "namespace": "sidefx:capabilities",
+     "digest": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
+     "scenarios": [
+      {
+       "id": "c-unresolved",
+       "digest": "e0b9a8799f32453a478c9122f8b83cee68e16db18f493ac81bc1d474594b5df4",
+       "event": true,
+       "unresolved": 1,
+       "operations": [
+        {
+         "id": "c-unresolved.call",
+         "kind": "invoke-port",
+         "port": "c-unresolved-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-001",
+     "namespace": "sidefx:capabilities",
+     "digest": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+     "scenarios": [
+      {
+       "id": "z-001",
+       "digest": "e8bc163c82eee18733288c7d4ac636db3a6deb013ef2d37b68322be20edc45cc",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-002",
+     "namespace": "sidefx:capabilities",
+     "digest": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+     "scenarios": [
+      {
+       "id": "z-002",
+       "digest": "ad328846aa18b32a335816374511cac1063c704b8c57999e51da9f908290a7a4",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-003",
+     "namespace": "sidefx:capabilities",
+     "digest": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+     "scenarios": [
+      {
+       "id": "z-003",
+       "digest": "41242b9fae56fad4e6e77dfe33cb18d1c3fc583f988cf25ef9f2d9be0d440bbb",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-004",
+     "namespace": "sidefx:capabilities",
+     "digest": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+     "scenarios": [
+      {
+       "id": "z-004",
+       "digest": "5b840157e7e86aef3b3fd0fc24f3add34d3e7f210370d429475ed1bcd3e7fca2",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-005",
+     "namespace": "sidefx:capabilities",
+     "digest": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+     "scenarios": [
+      {
+       "id": "z-005",
+       "digest": "3b96fc064fa874a80a132bda60bebf54efbc780a358fdcae4fbbd7e12b66b630",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-006",
+     "namespace": "sidefx:capabilities",
+     "digest": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+     "scenarios": [
+      {
+       "id": "z-006",
+       "digest": "71e7690959239ca065841eba3ebb281072baa78ba0bb31079b9acb4a009a9fe3",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-007",
+     "namespace": "sidefx:capabilities",
+     "digest": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+     "scenarios": [
+      {
+       "id": "z-007",
+       "digest": "13d28fed9becbe6637ef6b017fbefef73b2b907e25eb00396f7c2675623e87f6",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-008",
+     "namespace": "sidefx:capabilities",
+     "digest": "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",
+     "scenarios": [
+      {
+       "id": "z-008",
+       "digest": "1cb7637b6957ac5d6f6cdec745554afd3cd1537bb6e7a8e74d41c2ea58b89e97",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-009",
+     "namespace": "sidefx:capabilities",
+     "digest": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",
+     "scenarios": [
+      {
+       "id": "z-009",
+       "digest": "e72d310dbb213f4c2e34da28935b38905332ee3628a04df2dd13859fd769c6c5",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-010",
+     "namespace": "sidefx:capabilities",
+     "digest": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
+     "scenarios": [
+      {
+       "id": "z-010",
+       "digest": "d34beeb70cddcc1f973ab468a4f7467557065a2fc1b9c118e728035b25d38af0",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-011",
+     "namespace": "sidefx:capabilities",
+     "digest": "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",
+     "scenarios": [
+      {
+       "id": "z-011",
+       "digest": "568db421693629b25e9eb5597365e4e862638d29dcc0bb03f4085ebf2d5afd6b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-012",
+     "namespace": "sidefx:capabilities",
+     "digest": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+     "scenarios": [
+      {
+       "id": "z-012",
+       "digest": "ff521c8648fd7f877700f8236f9dbc46b0f5e930184e620fd8499acb27bc5762",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-013",
+     "namespace": "sidefx:capabilities",
+     "digest": "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",
+     "scenarios": [
+      {
+       "id": "z-013",
+       "digest": "1d7aaccdd2031472c25d8c4d757864058f2782c66d59e315bd4bb4c3002f6f9a",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-014",
+     "namespace": "sidefx:capabilities",
+     "digest": "8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61",
+     "scenarios": [
+      {
+       "id": "z-014",
+       "digest": "8c3456a7506c79f20e11e94f29cd381fec2faaf4e82b7f77b59150657556b322",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-015",
+     "namespace": "sidefx:capabilities",
+     "digest": "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
+     "scenarios": [
+      {
+       "id": "z-015",
+       "digest": "40ba25ddfe4dad6bdf0898a0da4490a30b945da8f15ed6df7a9b51d2519bc69f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-016",
+     "namespace": "sidefx:capabilities",
+     "digest": "b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9",
+     "scenarios": [
+      {
+       "id": "z-016",
+       "digest": "85a7efae94754e0aa9218b40ef885e2af469a8e3b87adc3ded3416837be3a02d",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-017",
+     "namespace": "sidefx:capabilities",
+     "digest": "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",
+     "scenarios": [
+      {
+       "id": "z-017",
+       "digest": "b80f9ab9154962dc272e28b3927aa8748c29f64015d1316b1f2de7b549382d8e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-018",
+     "namespace": "sidefx:capabilities",
+     "digest": "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",
+     "scenarios": [
+      {
+       "id": "z-018",
+       "digest": "802f83fa8e5d7f74044cd9f9e98b13d7aca785f09a201ea2af3157824fa84c56",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-019",
+     "namespace": "sidefx:capabilities",
+     "digest": "9400f1b21cb527d7fa3d3eabba93557a18ebe7a2ca4e471cfe5e4c5b4ca7f767",
+     "scenarios": [
+      {
+       "id": "z-019",
+       "digest": "d1b56903519d59ee51d6c8b774dbe80ebb66e6331361bf7e7786597b8a19d9cb",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-020",
+     "namespace": "sidefx:capabilities",
+     "digest": "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
+     "scenarios": [
+      {
+       "id": "z-020",
+       "digest": "c9f9b435ea28e08508a8cde57592bc1c430a6eafc4fdcdd0c981d4e58201046e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-021",
+     "namespace": "sidefx:capabilities",
+     "digest": "6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",
+     "scenarios": [
+      {
+       "id": "z-021",
+       "digest": "ec59dfc2f1a7cc0d5086701d438f37bc7ac0775b9fa9811cd2f50df710f91211",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-022",
+     "namespace": "sidefx:capabilities",
+     "digest": "785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09",
+     "scenarios": [
+      {
+       "id": "z-022",
+       "digest": "f4f7b3d7e1dcdcb61d7894dce87d2217fbf1071e4402c8f28e3765f239e397b1",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-023",
+     "namespace": "sidefx:capabilities",
+     "digest": "535fa30d7e25dd8a49f1536779734ec8286108d115da5045d77f3b4185d8f790",
+     "scenarios": [
+      {
+       "id": "z-023",
+       "digest": "10166c04ba9c4b64370abfaa0f6074df0308289b5089b4b589248e1918c09789",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-024",
+     "namespace": "sidefx:capabilities",
+     "digest": "c2356069e9d1e79ca924378153cfbbfb4d4416b1f99d41a2940bfdb66c5319db",
+     "scenarios": [
+      {
+       "id": "z-024",
+       "digest": "eefefd2b42ee468b46da4597e68fd6f69d89b0caeca05ca96b5014abef6b5cdd",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-025",
+     "namespace": "sidefx:capabilities",
+     "digest": "b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569",
+     "scenarios": [
+      {
+       "id": "z-025",
+       "digest": "1082e1f98805fd1761c78e996f1fb246f887cb266d0c401412e003b4ad0bccbb",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-026",
+     "namespace": "sidefx:capabilities",
+     "digest": "5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",
+     "scenarios": [
+      {
+       "id": "z-026",
+       "digest": "a50e89d9b4a30675be087310e18ae8d73336cea80e15ca00d969b5f2f04078db",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-027",
+     "namespace": "sidefx:capabilities",
+     "digest": "670671cd97404156226e507973f2ab8330d3022ca96e0c93bdbdb320c41adcaf",
+     "scenarios": [
+      {
+       "id": "z-027",
+       "digest": "34caa08d10f6242ebb86248e76636164bd1445adbb6d198aa22040396f7aec28",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-028",
+     "namespace": "sidefx:capabilities",
+     "digest": "59e19706d51d39f66711c2653cd7eb1291c94d9b55eb14bda74ce4dc636d015a",
+     "scenarios": [
+      {
+       "id": "z-028",
+       "digest": "9214e01cd5376a072dd28ec4072143ed305878eb7b6b1c4b9db51a56e7c3f026",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-029",
+     "namespace": "sidefx:capabilities",
+     "digest": "35135aaa6cc23891b40cb3f378c53a17a1127210ce60e125ccf03efcfdaec458",
+     "scenarios": [
+      {
+       "id": "z-029",
+       "digest": "f69b7cff7c8477dbc61139566527f15cf42a0ca5cd8c81a409dbc45ae94e4622",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-030",
+     "namespace": "sidefx:capabilities",
+     "digest": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
+     "scenarios": [
+      {
+       "id": "z-030",
+       "digest": "71887144a16bdf3185604be1dabb427fe611eaa17b7c02d2d023a5bff2233752",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-031",
+     "namespace": "sidefx:capabilities",
+     "digest": "eb1e33e8a81b697b75855af6bfcdbcbf7cbbde9f94962ceaec1ed8af21f5a50f",
+     "scenarios": [
+      {
+       "id": "z-031",
+       "digest": "62760e02e295d95c44a38f61cd70b829b4db0a8041d930c735ed5daec64689ae",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-032",
+     "namespace": "sidefx:capabilities",
+     "digest": "e29c9c180c6279b0b02abd6a1801c7c04082cf486ec027aa13515e4f3884bb6b",
+     "scenarios": [
+      {
+       "id": "z-032",
+       "digest": "eaf5bf2337958ea5df1b7e2da9d9a9ea7d31ff7e22b9bd286155dfe947648b88",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-033",
+     "namespace": "sidefx:capabilities",
+     "digest": "c6f3ac57944a531490cd39902d0f777715fd005efac9a30622d5f5205e7f6894",
+     "scenarios": [
+      {
+       "id": "z-033",
+       "digest": "c7c8cc34db8a0f1dbbe4f0999cff527df1b8ee34a428adc7d339dc6a8a9545c9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-034",
+     "namespace": "sidefx:capabilities",
+     "digest": "86e50149658661312a9e0b35558d84f6c6d3da797f552a9657fe0558ca40cdef",
+     "scenarios": [
+      {
+       "id": "z-034",
+       "digest": "7a2f4edf5e60c6da4e5480fdf9b8bc42f3b52a9aad357dcc200047717f842d10",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-035",
+     "namespace": "sidefx:capabilities",
+     "digest": "9f14025af0065b30e47e23ebb3b491d39ae8ed17d33739e5ff3827ffb3634953",
+     "scenarios": [
+      {
+       "id": "z-035",
+       "digest": "9c4e93a7858eabe54dcd0cc04cd53b055ab4d427d3ae10ec696a1896ee94a25f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-036",
+     "namespace": "sidefx:capabilities",
+     "digest": "76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",
+     "scenarios": [
+      {
+       "id": "z-036",
+       "digest": "b38c6cc02e99f0f86c3ee0fe8d27b6c579446df6428aa223d068c95cb54a6bef",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-037",
+     "namespace": "sidefx:capabilities",
+     "digest": "7a61b53701befdae0eeeffaecc73f14e20b537bb0f8b91ad7c2936dc63562b25",
+     "scenarios": [
+      {
+       "id": "z-037",
+       "digest": "c778f9fc27778af0cd8aafffb81cb9711132bd7502274fee855d3cc0f719386e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-038",
+     "namespace": "sidefx:capabilities",
+     "digest": "aea92132c4cbeb263e6ac2bf6c183b5d81737f179f21efdc5863739672f0f470",
+     "scenarios": [
+      {
+       "id": "z-038",
+       "digest": "e5e7f1971c3cd57088566d21256ed2ef8e99f6add2342414af6d5c554c5891e9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-039",
+     "namespace": "sidefx:capabilities",
+     "digest": "0b918943df0962bc7a1824c0555a389347b4febdc7cf9d1254406d80ce44e3f9",
+     "scenarios": [
+      {
+       "id": "z-039",
+       "digest": "04fef246e154d72ecfb77aa88ff1ff09be463491befcc78c46a42dc3dfa737d9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-040",
+     "namespace": "sidefx:capabilities",
+     "digest": "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
+     "scenarios": [
+      {
+       "id": "z-040",
+       "digest": "d091f2afe988afd4cea4181b84eaaf780749aed70cbca513c7f900a4fb986b99",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-041",
+     "namespace": "sidefx:capabilities",
+     "digest": "3d914f9348c9cc0ff8a79716700b9fcd4d2f3e711608004eb8f138bcba7f14d9",
+     "scenarios": [
+      {
+       "id": "z-041",
+       "digest": "892595dfa0c9256d917dd6390705a533afe90496f4f168d766e57bfb2c878410",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-042",
+     "namespace": "sidefx:capabilities",
+     "digest": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+     "scenarios": [
+      {
+       "id": "z-042",
+       "digest": "e903fcd0a7b9e8f14bd1ad2540112430d3ab460037058c2487a0514f4c679159",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-043",
+     "namespace": "sidefx:capabilities",
+     "digest": "44cb730c420480a0477b505ae68af508fb90f96cf0ec54c6ad16949dd427f13a",
+     "scenarios": [
+      {
+       "id": "z-043",
+       "digest": "81c08a914833f316fcda2dddd685290576be984bdb569c138d027ed9847cb2f1",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-044",
+     "namespace": "sidefx:capabilities",
+     "digest": "71ee45a3c0db9a9865f7313dd3372cf60dca6479d46261f3542eb9346e4a04d6",
+     "scenarios": [
+      {
+       "id": "z-044",
+       "digest": "54840cbfa85acbb70397898e7d17231ee7ec556b02a5f708aef573253c97a07b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-045",
+     "namespace": "sidefx:capabilities",
+     "digest": "811786ad1ae74adfdd20dd0372abaaebc6246e343aebd01da0bfc4c02bf0106c",
+     "scenarios": [
+      {
+       "id": "z-045",
+       "digest": "8213fc398644e15fcca0c438179e3ed99219320dd00812f6c838175707790a6a",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-046",
+     "namespace": "sidefx:capabilities",
+     "digest": "25fc0e7096fc653718202dc30b0c580b8ab87eac11a700cba03a7c021bc35b0c",
+     "scenarios": [
+      {
+       "id": "z-046",
+       "digest": "964fc2760333f7500d772d1bcbf8e9b74a33794693bc4bcdaecefb08cf2beee2",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-047",
+     "namespace": "sidefx:capabilities",
+     "digest": "31489056e0916d59fe3add79e63f095af3ffb81604691f21cad442a85c7be617",
+     "scenarios": [
+      {
+       "id": "z-047",
+       "digest": "56f67cfc3ae69dc23fd5d7663c3e5e5699a0af99a110945b9ca64fc3b989732d",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-048",
+     "namespace": "sidefx:capabilities",
+     "digest": "98010bd9270f9b100b6214a21754fd33bdc8d41b2bc9f9dd16ff54d3c34ffd71",
+     "scenarios": [
+      {
+       "id": "z-048",
+       "digest": "e9db1e9c4bd3cef3e66071fb6f893f67e2986e8ecb047fff3b7afaf7adea8ff2",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-049",
+     "namespace": "sidefx:capabilities",
+     "digest": "0e17daca5f3e175f448bacace3bc0da47d0655a74c8dd0dc497a3afbdad95f1f",
+     "scenarios": [
+      {
+       "id": "z-049",
+       "digest": "a220fe0c0cf7ad64919a7266e8d947950078a518515caa291f2bc1c46a045c67",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-050",
+     "namespace": "sidefx:capabilities",
+     "digest": "1a6562590ef19d1045d06c4055742d38288e9e6dcd71ccde5cee80f1d5a774eb",
+     "scenarios": [
+      {
+       "id": "z-050",
+       "digest": "15c13c2d328676b485cf14bd9b41397525f01d128d5da88c96d45f291c4de056",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-051",
+     "namespace": "sidefx:capabilities",
+     "digest": "031b4af5197ec30a926f48cf40e11a7dbc470048a21e4003b7a3c07c5dab1baa",
+     "scenarios": [
+      {
+       "id": "z-051",
+       "digest": "bc861c3bbe1e8eb466d890ddb20b7b1d769f8e1df889ca9edd7202a29130b851",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-052",
+     "namespace": "sidefx:capabilities",
+     "digest": "41cfc0d1f2d127b04555b7246d84019b4d27710a3f3aff6e7764375b1e06e05d",
+     "scenarios": [
+      {
+       "id": "z-052",
+       "digest": "76a8e78eb83ce07b456a51324bbeeba00fe8dadd4688c643bcda71bf1b5ab3f9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-053",
+     "namespace": "sidefx:capabilities",
+     "digest": "2858dcd1057d3eae7f7d5f782167e24b61153c01551450a628cee722509f6529",
+     "scenarios": [
+      {
+       "id": "z-053",
+       "digest": "d73e931a7ea42d564e76f252e60726bf7a62d4ddb327147b9585fdadc7511bfd",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-054",
+     "namespace": "sidefx:capabilities",
+     "digest": "2fca346db656187102ce806ac732e06a62df0dbb2829e511a770556d398e1a6e",
+     "scenarios": [
+      {
+       "id": "z-054",
+       "digest": "7b3025770baad3b489a819282b9c3bd7e1f37e42ada83bde4370ef25efdb58a7",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-055",
+     "namespace": "sidefx:capabilities",
+     "digest": "02d20bbd7e394ad5999a4cebabac9619732c343a4cac99470c03e23ba2bdc2bc",
+     "scenarios": [
+      {
+       "id": "z-055",
+       "digest": "93e352d3834e4554af5789dd1b686b0a216ce002b7724467f7664397d87c8e51",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-056",
+     "namespace": "sidefx:capabilities",
+     "digest": "7688b6ef52555962d008fff894223582c484517cea7da49ee67800adc7fc8866",
+     "scenarios": [
+      {
+       "id": "z-056",
+       "digest": "00a1853cfdeafcb23eb008168ab845744efd7f87cd7741d36d5ccfd35fd64f35",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-057",
+     "namespace": "sidefx:capabilities",
+     "digest": "c837649cce43f2729138e72cc315207057ac82599a59be72765a477f22d14a54",
+     "scenarios": [
+      {
+       "id": "z-057",
+       "digest": "ce3e8df6ab5fd5e8599bd1c63dafd07967d1ceff5445c47afe0c14d5179467ea",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-058",
+     "namespace": "sidefx:capabilities",
+     "digest": "6208ef0f7750c111548cf90b6ea1d0d0a66f6bff40dbef07cb45ec436263c7d6",
+     "scenarios": [
+      {
+       "id": "z-058",
+       "digest": "ff50bfe1ff449f70ced4791cad4c519836c3149d3e604d2fab90ecdc29b293d9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-059",
+     "namespace": "sidefx:capabilities",
+     "digest": "3e1e967e9b793e908f8eae83c74dba9bcccce6a5535b4b462bd9994537bfe15c",
+     "scenarios": [
+      {
+       "id": "z-059",
+       "digest": "6b0bcabb8dbb35de06f765d2fbf93e9916c1fd65298671db08b9bb9979b372b5",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-060",
+     "namespace": "sidefx:capabilities",
+     "digest": "39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",
+     "scenarios": [
+      {
+       "id": "z-060",
+       "digest": "b165d7267598f60c158d37bfd6ab06efc45f6f56a5f26625735ff3d9fc6a2812",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-061",
+     "namespace": "sidefx:capabilities",
+     "digest": "d029fa3a95e174a19934857f535eb9427d967218a36ea014b70ad704bc6c8d1c",
+     "scenarios": [
+      {
+       "id": "z-061",
+       "digest": "58c398ea6f61aa74b655214b5fdc26ca9caf07a8b524065a2a3b4c9f27cd8746",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-062",
+     "namespace": "sidefx:capabilities",
+     "digest": "81b8a03f97e8787c53fe1a86bda042b6f0de9b0ec9c09357e107c99ba4d6948a",
+     "scenarios": [
+      {
+       "id": "z-062",
+       "digest": "3ebb72751bad46c478effe5fe0d8ba3f5730dfa346a14b5e306e4cd2d8ce4091",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-063",
+     "namespace": "sidefx:capabilities",
+     "digest": "da4ea2a5506f2693eae190d9360a1f31793c98a1adade51d93533a6f520ace1c",
+     "scenarios": [
+      {
+       "id": "z-063",
+       "digest": "442f91979856a6dcc4f6efaf3701ac1329cd2d91e1e7f8cb4cbef664d3828946",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-064",
+     "namespace": "sidefx:capabilities",
+     "digest": "a68b412c4282555f15546cf6e1fc42893b7e07f271557ceb021821098dd66c1b",
+     "scenarios": [
+      {
+       "id": "z-064",
+       "digest": "0bc2897691394fcde697f59af42ef3259f7982c81913fccae829e338f2bb889c",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-065",
+     "namespace": "sidefx:capabilities",
+     "digest": "108c995b953c8a35561103e2014cf828eb654a99e310f87fab94c2f4b7d2a04f",
+     "scenarios": [
+      {
+       "id": "z-065",
+       "digest": "b8c060f11fe958e844d03cd536afdebc89391b9dec3c91ae1dd33e779cb4662e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-066",
+     "namespace": "sidefx:capabilities",
+     "digest": "3ada92f28b4ceda38562ebf047c6ff05400d4c572352a1142eedfef67d21e662",
+     "scenarios": [
+      {
+       "id": "z-066",
+       "digest": "fd96cb9d61bf82b055b58905d9533d5a27e1259af0eb22ba86b2629f6575f7f0",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-067",
+     "namespace": "sidefx:capabilities",
+     "digest": "49d180ecf56132819571bf39d9b7b342522a2ac6d23c1418d3338251bfe469c8",
+     "scenarios": [
+      {
+       "id": "z-067",
+       "digest": "729d00b2db0c6cf277bae1a980a443e684dc542d31186f41d5d743dfaa165b13",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-068",
+     "namespace": "sidefx:capabilities",
+     "digest": "a21855da08cb102d1d217c53dc5824a3a795c1c1a44e971bf01ab9da3a2acbbf",
+     "scenarios": [
+      {
+       "id": "z-068",
+       "digest": "e62ba78c3e3d9023aa51c584e8d076066ab0535d23dfb2f29bca0e099901c1f9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-069",
+     "namespace": "sidefx:capabilities",
+     "digest": "c75cb66ae28d8ebc6eded002c28a8ba0d06d3a78c6b5cbf9b2ade051f0775ac4",
+     "scenarios": [
+      {
+       "id": "z-069",
+       "digest": "dba45006a4ea44dc55fbbf88c23ed4d2e85be8dcb63d346c374f077823e50455",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-070",
+     "namespace": "sidefx:capabilities",
+     "digest": "ff5a1ae012afa5d4c889c50ad427aaf545d31a4fac04ffc1c4d03d403ba4250a",
+     "scenarios": [
+      {
+       "id": "z-070",
+       "digest": "fd29d272e0eaabf88875654fba17e20bc51f2753ecef863c1a81aef566405b0b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-071",
+     "namespace": "sidefx:capabilities",
+     "digest": "7f2253d7e228b22a08bda1f09c516f6fead81df6536eb02fa991a34bb38d9be8",
+     "scenarios": [
+      {
+       "id": "z-071",
+       "digest": "f94655178542dc85aabe2a7900dddb446964b78299a14f0e21c3da3b10697b88",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-072",
+     "namespace": "sidefx:capabilities",
+     "digest": "8722616204217eddb39e7df969e0698aed8e599ba62ed2de1ce49b03ade0fede",
+     "scenarios": [
+      {
+       "id": "z-072",
+       "digest": "e0d53d4fcd9d94b2438c27ff0ff45d8c6acdd74e5d43c47c66342e213337930b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-073",
+     "namespace": "sidefx:capabilities",
+     "digest": "96061e92f58e4bdcdee73df36183fe3ac64747c81c26f6c83aada8d2aabb1864",
+     "scenarios": [
+      {
+       "id": "z-073",
+       "digest": "1f33727576c5972c1c605519da6958a0b05d03290fa106add54f2c0cfa92c448",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-074",
+     "namespace": "sidefx:capabilities",
+     "digest": "eb624dbe56eb6620ae62080c10a273cab73ae8eca98ab17b731446a31c79393a",
+     "scenarios": [
+      {
+       "id": "z-074",
+       "digest": "3c583620082cb0b144102bbeb6556bb6e13b4ead785d62202764722cf6e24aee",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-075",
+     "namespace": "sidefx:capabilities",
+     "digest": "f369cb89fc627e668987007d121ed1eacdc01db9e28f8bb26f358b7d8c4f08ac",
+     "scenarios": [
+      {
+       "id": "z-075",
+       "digest": "962f85da1c5bb1a8fb9950960f61b0908865d12031eafba371be899424c2be3b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-076",
+     "namespace": "sidefx:capabilities",
+     "digest": "f74efabef12ea619e30b79bddef89cffa9dda494761681ca862cff2871a85980",
+     "scenarios": [
+      {
+       "id": "z-076",
+       "digest": "70b5946ccf802c4c36b8dfae3c81dddb926fd6477b5268dd1d4520337391bb3e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-077",
+     "namespace": "sidefx:capabilities",
+     "digest": "a88a7902cb4ef697ba0b6759c50e8c10297ff58f942243de19b984841bfe1f73",
+     "scenarios": [
+      {
+       "id": "z-077",
+       "digest": "c0de8d61d65b6b99855a961c9d0dc9efa5e8e60cc29ead68e4822a0358f0ecfe",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-078",
+     "namespace": "sidefx:capabilities",
+     "digest": "349c41201b62db851192665c504b350ff98c6b45fb62a8a2161f78b6534d8de9",
+     "scenarios": [
+      {
+       "id": "z-078",
+       "digest": "885b9fd9370ece5a456c9f2ac0c8a2e2dc9b175d444a9e34e10d2bc1ce6d4791",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-079",
+     "namespace": "sidefx:capabilities",
+     "digest": "98a3ab7c340e8a033e7b37b6ef9428751581760af67bbab2b9e05d4964a8874a",
+     "scenarios": [
+      {
+       "id": "z-079",
+       "digest": "dd439ddec7e4902a60f406124c542805b7809ae328c303ee4eddd6cd0718ee70",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-080",
+     "namespace": "sidefx:capabilities",
+     "digest": "48449a14a4ff7d79bb7a1b6f3d488eba397c36ef25634c111b49baf362511afc",
+     "scenarios": [
+      {
+       "id": "z-080",
+       "digest": "d5209575bb9d933277bb7a3fa1ce14e91488ff2dc9ef9c26e0aa86c7e3409d90",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-081",
+     "namespace": "sidefx:capabilities",
+     "digest": "5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",
+     "scenarios": [
+      {
+       "id": "z-081",
+       "digest": "add25a570d4811bffcf02b652dc73fd8f8549316cffb96559683d0882e9e6bb9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-082",
+     "namespace": "sidefx:capabilities",
+     "digest": "a46e37632fa6ca51a13fe39a567b3c23b28c2f47d8af6be9bd63e030e214ba38",
+     "scenarios": [
+      {
+       "id": "z-082",
+       "digest": "7ba54cac7fd2402959539fccbc066d23ff94fca245390d16d9113bc8d59a3d2a",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-083",
+     "namespace": "sidefx:capabilities",
+     "digest": "bbb965ab0c80d6538cf2184babad2a564a010376712012bd07b0af92dcd3097d",
+     "scenarios": [
+      {
+       "id": "z-083",
+       "digest": "7f67bc19db6b1dadc4b5a23e388d037e961bd41c4be05525297505cc56f9479f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-084",
+     "namespace": "sidefx:capabilities",
+     "digest": "44c8031cb036a7350d8b9b8603af662a4b9cdbd2f96e8d5de5af435c9c35da69",
+     "scenarios": [
+      {
+       "id": "z-084",
+       "digest": "c770553baae2239563f5f3816177704654e3ff111650fda17e5ba64d0ca9b1c1",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-085",
+     "namespace": "sidefx:capabilities",
+     "digest": "b4944c6ff08dc6f43da2e9c824669b7d927dd1fa976fadc7b456881f51bf5ccc",
+     "scenarios": [
+      {
+       "id": "z-085",
+       "digest": "3d459f5e12e8856967d0d37e752b54c2d209b687ae3d865a6ad2f189d745528b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-086",
+     "namespace": "sidefx:capabilities",
+     "digest": "434c9b5ae514646bbd91b50032ca579efec8f22bf0b4aac12e65997c418e0dd6",
+     "scenarios": [
+      {
+       "id": "z-086",
+       "digest": "3ecdc302331098a4e376f5303b7357daca6708f763aecf0b5fd3e1660c9112c9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-087",
+     "namespace": "sidefx:capabilities",
+     "digest": "bdd2d3af3a5a1213497d4f1f7bfcda898274fe9cb5401bbc0190885664708fc2",
+     "scenarios": [
+      {
+       "id": "z-087",
+       "digest": "911e2e741878936e0c7f7fb952a9addcda59407e5a6900ee77abb8ea49fde7d0",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-088",
+     "namespace": "sidefx:capabilities",
+     "digest": "8b940be7fb78aaa6b6567dd7a3987996947460df1c668e698eb92ca77e425349",
+     "scenarios": [
+      {
+       "id": "z-088",
+       "digest": "1dfae156a06bdb54f4cce8353958495e30a8a4744ccb5346f7fc2ccd13eabc4e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-089",
+     "namespace": "sidefx:capabilities",
+     "digest": "cd70bea023f752a0564abb6ed08d42c1440f2e33e29914e55e0be1595e24f45a",
+     "scenarios": [
+      {
+       "id": "z-089",
+       "digest": "2d9758716e088c040e8a35776311cda8c3bb182898e4718afa36e4d397ae9667",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-090",
+     "namespace": "sidefx:capabilities",
+     "digest": "69f59c273b6e669ac32a6dd5e1b2cb63333d8b004f9696447aee2d422ce63763",
+     "scenarios": [
+      {
+       "id": "z-090",
+       "digest": "4463e0dfc67959527798685c8be8e2d6599c059d380b0039dcfc9aab9fe89967",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-091",
+     "namespace": "sidefx:capabilities",
+     "digest": "1da51b8d8ff98f6a48f80ae79fe3ca6c26e1abb7b7d125259255d6d2b875ea08",
+     "scenarios": [
+      {
+       "id": "z-091",
+       "digest": "0a439f6e99e14ccba4da03e156afaabe49dbe54bba2a874bd404d9d43c2bc315",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-092",
+     "namespace": "sidefx:capabilities",
+     "digest": "8241649609f88ccd2a0a5b233a07a538ec313ff6adf695aa44a969dbca39f67d",
+     "scenarios": [
+      {
+       "id": "z-092",
+       "digest": "964f0760564cbe0d71a95f6169f13960d9c75b6025be19d06dab55b0c53fa203",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-093",
+     "namespace": "sidefx:capabilities",
+     "digest": "6e4001871c0cf27c7634ef1dc478408f642410fd3a444e2a88e301f5c4a35a4d",
+     "scenarios": [
+      {
+       "id": "z-093",
+       "digest": "865c375eecd6763530db71ccc1753d67a71265246db28f0f7163e039dded3528",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-094",
+     "namespace": "sidefx:capabilities",
+     "digest": "e3d6c4d4599e00882384ca981ee287ed961fa5f3828e2adb5e9ea890ab0d0525",
+     "scenarios": [
+      {
+       "id": "z-094",
+       "digest": "95d7a7bd3b9a4571e763e410a305e87082e2e8c031748c711686f727faef7f0c",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-095",
+     "namespace": "sidefx:capabilities",
+     "digest": "ad48ff99415b2f007dc35b7eb553fd1eb35ebfa2f2f308acd9488eeb86f71fa8",
+     "scenarios": [
+      {
+       "id": "z-095",
+       "digest": "17e3f04f369c3505d000b9dc200106ba7ca8fbea92fd6a84d675c1ee426f1a8b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-096",
+     "namespace": "sidefx:capabilities",
+     "digest": "7b1a278f5abe8e9da907fc9c29dfd432d60dc76e17b0fabab659d2a508bc65c4",
+     "scenarios": [
+      {
+       "id": "z-096",
+       "digest": "919015fdbec8045525a57ac9c9031477a9e0824e3cd92da7b0ee1b8cff8d49b2",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-097",
+     "namespace": "sidefx:capabilities",
+     "digest": "d6d824abba4afde81129c71dea75b8100e96338da5f416d2f69088f1960cb091",
+     "scenarios": [
+      {
+       "id": "z-097",
+       "digest": "0f0a356149d1465d1b1122be860a0027b30fd65ccc6ff26a3f3453baf384564c",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "next": "z-197",
+   "model": 7,
+   "capabilities": [
+    {
+     "id": "z-098",
+     "namespace": "sidefx:capabilities",
+     "digest": "29db0c6782dbd5000559ef4d9e953e300e2b479eed26d887ef3f92b921c06a67",
+     "scenarios": [
+      {
+       "id": "z-098",
+       "digest": "4b1ba41f7b6986ee27c6abf2f3e6c4498146b7c2aef44afb00aeb903f75c055b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-099",
+     "namespace": "sidefx:capabilities",
+     "digest": "8c1f1046219ddd216a023f792356ddf127fce372a72ec9b4cdac989ee5b0b455",
+     "scenarios": [
+      {
+       "id": "z-099",
+       "digest": "a6283fb33f9a6943cb8f755139b29b9eaa803696262f5f816f52b84d1c80246e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-100",
+     "namespace": "sidefx:capabilities",
+     "digest": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
+     "scenarios": [
+      {
+       "id": "z-100",
+       "digest": "aa0da3a0bb6a4f9ffbeeaae0ea0db110abe934b00267f4d2181a37b824e885f3",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-101",
+     "namespace": "sidefx:capabilities",
+     "digest": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44",
+     "scenarios": [
+      {
+       "id": "z-101",
+       "digest": "ed05e6822fd98a15dbf8f5518203bf98f182f0093956c9e12d14e645f733fc8f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-102",
+     "namespace": "sidefx:capabilities",
+     "digest": "37834f2f25762f23e1f74a531cbe445db73d6765ebe60878a7dfbecd7d4af6e1",
+     "scenarios": [
+      {
+       "id": "z-102",
+       "digest": "8edb51415fc3d6e92735ac67e3d4e3c13a06390af2d471d162ea7f012356772e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-103",
+     "namespace": "sidefx:capabilities",
+     "digest": "454f63ac30c8322997ef025edff6abd23e0dbe7b8a3d5126a894e4a168c1b59b",
+     "scenarios": [
+      {
+       "id": "z-103",
+       "digest": "1e67d3bca21b24864a7529a656d90b88468d55e44d779ba802146671c8a64fb3",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-104",
+     "namespace": "sidefx:capabilities",
+     "digest": "5ef6fdf32513aa7cd11f72beccf132b9224d33f271471fff402742887a171edf",
+     "scenarios": [
+      {
+       "id": "z-104",
+       "digest": "49dc60640326c01a97b5184e0a1097690783e96de4bcdcf7085e74e23e24af43",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-105",
+     "namespace": "sidefx:capabilities",
+     "digest": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860",
+     "scenarios": [
+      {
+       "id": "z-105",
+       "digest": "a1426fd9d6b041b372687f94701486b91dbcba5023cb8a7ca58ada584e863690",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-106",
+     "namespace": "sidefx:capabilities",
+     "digest": "482d9673cfee5de391f97fde4d1c84f9f8d6f2cf0784fcffb958b4032de7236c",
+     "scenarios": [
+      {
+       "id": "z-106",
+       "digest": "cd069d88d084d3e65e8944677675ee377ff994f61ab8619684d1ca865859e77f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-107",
+     "namespace": "sidefx:capabilities",
+     "digest": "3346f2bbf6c34bd2dbe28bd1bb657d0e9c37392a1d5ec9929e6a5df4763ddc2d",
+     "scenarios": [
+      {
+       "id": "z-107",
+       "digest": "2bab7b76269698d503df3b8809e6b339be558f58f895788fcf52bdc651709b4e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-108",
+     "namespace": "sidefx:capabilities",
+     "digest": "9537f32ec7599e1ae953af6c9f929fe747ff9dadf79a9beff1f304c550173011",
+     "scenarios": [
+      {
+       "id": "z-108",
+       "digest": "d85e388626525dcaf06cbb86473423a0e33d6bb9422b582b7ee4676ed9342312",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-109",
+     "namespace": "sidefx:capabilities",
+     "digest": "0fd42b3f73c448b34940b339f87d07adf116b05c0227aad72e8f0ee90533e699",
+     "scenarios": [
+      {
+       "id": "z-109",
+       "digest": "618db118fd8bbe3d45a8f534081515f9e4128a5c2ec6d194235c9aabad22a3e3",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-110",
+     "namespace": "sidefx:capabilities",
+     "digest": "9bdb2af6799204a299c603994b8e400e4b1fd625efdb74066cc869fee42c9df3",
+     "scenarios": [
+      {
+       "id": "z-110",
+       "digest": "9646ec2a6c77dbd9df0c68ce1df521c8577d702466af734d5a6cef0575845e28",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-111",
+     "namespace": "sidefx:capabilities",
+     "digest": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+     "scenarios": [
+      {
+       "id": "z-111",
+       "digest": "73a665b0233b5a8fbdb5d7369d2a45e586bac7807f8d56e5d85d96c9056c1310",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-112",
+     "namespace": "sidefx:capabilities",
+     "digest": "b1556dea32e9d0cdbfed038fd7787275775ea40939c146a64e205bcb349ad02f",
+     "scenarios": [
+      {
+       "id": "z-112",
+       "digest": "47b81c790bad8bf6b24fac1227b64e2430fe098465e96d62cd322c967a489233",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-113",
+     "namespace": "sidefx:capabilities",
+     "digest": "6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb",
+     "scenarios": [
+      {
+       "id": "z-113",
+       "digest": "a8821a50941e8e93a51bd59b3f5c5be079a53ec8098b776f84f267fadb349253",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-114",
+     "namespace": "sidefx:capabilities",
+     "digest": "9f1f9dce319c4700ef28ec8c53bd3cc8e6abe64c68385479ab89215806a5bdd6",
+     "scenarios": [
+      {
+       "id": "z-114",
+       "digest": "c122482c54b6c55182d96040cacf9ba4017871f8f5e34c1ba3762f5e5d12f99e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-115",
+     "namespace": "sidefx:capabilities",
+     "digest": "28dae7c8bde2f3ca608f86d0e16a214dee74c74bee011cdfdd46bc04b655bc14",
+     "scenarios": [
+      {
+       "id": "z-115",
+       "digest": "eec32036784aef1c68a04e40a36e3b3df03d0fab3c8e8be701ca53c2350f3428",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-116",
+     "namespace": "sidefx:capabilities",
+     "digest": "e5b861a6d8a966dfca7e7341cd3eb6be9901688d547a72ebed0b1f5e14f3d08d",
+     "scenarios": [
+      {
+       "id": "z-116",
+       "digest": "f145f2e9d3124917378f75f998aabfeb037451d7a8f4f51e78147b1ec4e9afa8",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-117",
+     "namespace": "sidefx:capabilities",
+     "digest": "2ac878b0e2180616993b4b6aa71e61166fdc86c28d47e359d0ee537eb11d46d3",
+     "scenarios": [
+      {
+       "id": "z-117",
+       "digest": "c049fc81c357e2f6a85c5f8cde9a2e29fa4401ab673ff5e3b2eed4fc6ab5b603",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-118",
+     "namespace": "sidefx:capabilities",
+     "digest": "85daaf6f7055cd5736287faed9603d712920092c4f8fd0097ec3b650bf27530e",
+     "scenarios": [
+      {
+       "id": "z-118",
+       "digest": "3e30fcda1369f363a2abced69e9216f481126daa185f681c17b0d3120531c9d4",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-119",
+     "namespace": "sidefx:capabilities",
+     "digest": "3038bfb575bee6a0e61945eff8784835bb2c720634e42734678c083994b7f018",
+     "scenarios": [
+      {
+       "id": "z-119",
+       "digest": "82acce7f38ee7603a553092778538882bafd31341f7590a5be776a0ed10d53f6",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-120",
+     "namespace": "sidefx:capabilities",
+     "digest": "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
+     "scenarios": [
+      {
+       "id": "z-120",
+       "digest": "8698653ae799a709574dc5664fd709e164122e0cbf1471c25811c84728f42d5d",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-121",
+     "namespace": "sidefx:capabilities",
+     "digest": "89aa1e580023722db67646e8149eb246c748e180e34a1cf679ab0b41a416d904",
+     "scenarios": [
+      {
+       "id": "z-121",
+       "digest": "5c1ab2eedb18d1c995caa0e43879f84c352da589322a8d1d427c6d603034540e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-122",
+     "namespace": "sidefx:capabilities",
+     "digest": "1be00341082e25c4e251ca6713e767f7131a2823b0052caf9c9b006ec512f6cb",
+     "scenarios": [
+      {
+       "id": "z-122",
+       "digest": "fdde5c37fd14c32b6f52836546e1300ea7d622325ad09888cb8f691295958ba2",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-123",
+     "namespace": "sidefx:capabilities",
+     "digest": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3",
+     "scenarios": [
+      {
+       "id": "z-123",
+       "digest": "a9dcdc7159d1a9daae0ccc718f5dbc2bb1c61e38873abc8074b374473d4d00b9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-124",
+     "namespace": "sidefx:capabilities",
+     "digest": "6affdae3b3c1aa6aa7689e9b6a7b3225a636aa1ac0025f490cca1285ceaf1487",
+     "scenarios": [
+      {
+       "id": "z-124",
+       "digest": "e0230b77b1c146ed9a33e99b2fd327f70fe49f886c55b76e53b4c60011bcc88b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-125",
+     "namespace": "sidefx:capabilities",
+     "digest": "0f8ef3377b30fc47f96b48247f463a726a802f62f3faa03d56403751d2f66c67",
+     "scenarios": [
+      {
+       "id": "z-125",
+       "digest": "0fbdcb0d040fd92a53f58c4e4f3301c9251a1e74678dc05fb3fe4dbf86818a63",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-126",
+     "namespace": "sidefx:capabilities",
+     "digest": "65a699905c02619370bcf9207f5a477c3d67130ca71ec6f750e07fe8d510b084",
+     "scenarios": [
+      {
+       "id": "z-126",
+       "digest": "22da742462229a08ccb2babd59fea0fa48d6bdfdc70912e8215f9b1794f40656",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-127",
+     "namespace": "sidefx:capabilities",
+     "digest": "922c7954216ccfe7a61def609305ce1dc7c67e225f873f256d30d7a8ee4f404c",
+     "scenarios": [
+      {
+       "id": "z-127",
+       "digest": "2967d32ece46496a071a4f80a491fa70b01d0af5b5102f56f977ae6d367f1236",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-128",
+     "namespace": "sidefx:capabilities",
+     "digest": "2747b7c718564ba5f066f0523b03e17f6a496b06851333d2d59ab6d863225848",
+     "scenarios": [
+      {
+       "id": "z-128",
+       "digest": "654adde0e010d4e080bbfdb7dc5b282587fb19d274f72e81683870f86d2c2ea6",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-129",
+     "namespace": "sidefx:capabilities",
+     "digest": "6566230e3a3ce3774c1bbc7c18b590ae0f457bbcd511e90e3e7dca2a02e7addc",
+     "scenarios": [
+      {
+       "id": "z-129",
+       "digest": "458dbf5994209251b5e9cd8447789906009c93811b45ea0064cf6eba0a9a7eb8",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-130",
+     "namespace": "sidefx:capabilities",
+     "digest": "38d66d9692ac590000a91b03a88da1c88d51fab2b78f63171f553ecc551a0c6f",
+     "scenarios": [
+      {
+       "id": "z-130",
+       "digest": "928914e55dfd196e025c7617e3d324eb2e13560c04a91f4cbc9b6dd84353e7db",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-131",
+     "namespace": "sidefx:capabilities",
+     "digest": "eeca91fd439b6d5e827e8fda7fee35046f2def93508637483f6be8a2df7a4392",
+     "scenarios": [
+      {
+       "id": "z-131",
+       "digest": "11f663b489b5b14835e6755cdab420976ea6b7378ca55684bba1562d9a8a8710",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-132",
+     "namespace": "sidefx:capabilities",
+     "digest": "dbb1ded63bc70732626c5dfe6c7f50ced3d560e970f30b15335ac290358748f6",
+     "scenarios": [
+      {
+       "id": "z-132",
+       "digest": "b4257186323fae8a0d5b8f5f5122a5e1a50f63049e591d89cafa42742e37f915",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-133",
+     "namespace": "sidefx:capabilities",
+     "digest": "d2f483672c0239f6d7dd3c9ecee6deacbcd59185855625902a8b1c1a3bd67440",
+     "scenarios": [
+      {
+       "id": "z-133",
+       "digest": "dfed6e219cd728d84282fa34cf633af6c6ba966b3755254500de0c71786f4c4b",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-134",
+     "namespace": "sidefx:capabilities",
+     "digest": "5d389f5e2e34c6b0bad96581c22cee0be36dcf627cd73af4d4cccacd9ef40cc3",
+     "scenarios": [
+      {
+       "id": "z-134",
+       "digest": "650db736381ed929cc336e4a1069a7701cede1c930f7146125e70c92c0c9c7c5",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-135",
+     "namespace": "sidefx:capabilities",
+     "digest": "13671077b66a29874a2578b5240319092ef2a1043228e433e9b006b5e53e7513",
+     "scenarios": [
+      {
+       "id": "z-135",
+       "digest": "7605f5963a8c2a807b55c578005a1559483b24a071734807ecf6e1454358ee68",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-136",
+     "namespace": "sidefx:capabilities",
+     "digest": "36ebe205bcdfc499a25e6923f4450fa8d48196ceb4fa0ce077d9d8ec4a36926d",
+     "scenarios": [
+      {
+       "id": "z-136",
+       "digest": "d506196f611e0b6805ddf520240768ffd671db6d2eaba509d9ad17437f92188c",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-137",
+     "namespace": "sidefx:capabilities",
+     "digest": "d80eae6e96d148b3b2abbbc6760077b66c4ea071f847dab573d507a32c4d99a5",
+     "scenarios": [
+      {
+       "id": "z-137",
+       "digest": "bc2f11ed9825a86ea3422de37acce584b13b64969743df87c79daea9d39554e7",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-138",
+     "namespace": "sidefx:capabilities",
+     "digest": "d6a4031733610bb080d0bfa794fcc9dbdcff74834aeaab7c6b927e21e9754037",
+     "scenarios": [
+      {
+       "id": "z-138",
+       "digest": "7606de3cabaf4832a00e10b6a2069a66701032729175001f4dd2cd69a14a2144",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-139",
+     "namespace": "sidefx:capabilities",
+     "digest": "8d27ba37c5d810106b55f3fd6cdb35842007e88754184bfc0e6035f9bcede633",
+     "scenarios": [
+      {
+       "id": "z-139",
+       "digest": "55908ad6709445b0a29c0d899e2371f5eccff6c8e3545bd0ecefc2d4cab3138f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-140",
+     "namespace": "sidefx:capabilities",
+     "digest": "dbae772db29058a88f9bd830e957c695347c41b6162a7eb9a9ea13def34be56b",
+     "scenarios": [
+      {
+       "id": "z-140",
+       "digest": "1240df3c6f61febef20d52fb02a605dd06473207ec0c6bb07ef21817e8bf4594",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-141",
+     "namespace": "sidefx:capabilities",
+     "digest": "2c7d5490e6050836f8f2f0d496b1c8d6a38d4ffac2b898e6e77751bdcd20ebf5",
+     "scenarios": [
+      {
+       "id": "z-141",
+       "digest": "8af92394a9a6f1522134a851e8a0bb4782a24675969e5df55bf28d3a6611d66a",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-142",
+     "namespace": "sidefx:capabilities",
+     "digest": "d4ee9f58e5860574ca98e3b4839391e7a356328d4bd6afecefc2381df5f5b41b",
+     "scenarios": [
+      {
+       "id": "z-142",
+       "digest": "7ddfa7d2f3f3fa8cf2e3bac352bb79eb7ade30b0340ed06b9259fb48c952fb26",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-143",
+     "namespace": "sidefx:capabilities",
+     "digest": "d6f0c71ef0c88e45e4b3a2118fcb83b0def392d759c901e9d755d0e879028727",
+     "scenarios": [
+      {
+       "id": "z-143",
+       "digest": "5c190c4e829bc4fb17ba88b3d69cdbc899d477c83e4ae0ebb3aeff1d74709040",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-144",
+     "namespace": "sidefx:capabilities",
+     "digest": "5ec1a0c99d428601ce42b407ae9c675e0836a8ba591c8ca6e2a2cf5563d97ff0",
+     "scenarios": [
+      {
+       "id": "z-144",
+       "digest": "608d65e0a6559d5398a9296565157cb72cf978139948e91a5fb59b72a4af2700",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-145",
+     "namespace": "sidefx:capabilities",
+     "digest": "be47addbcb8f60566a3d7fd5a36f8195798e2848b368195d9a5d20e007c59a0c",
+     "scenarios": [
+      {
+       "id": "z-145",
+       "digest": "c742abc6f501d8ad173dcf3a0b3a589df8e3c5a0b4815bf42249b2f78825a7ca",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-146",
+     "namespace": "sidefx:capabilities",
+     "digest": "0a5b046d07f6f971b7776de682f57c5b9cdc8fa060db7ef59de82e721c8098f4",
+     "scenarios": [
+      {
+       "id": "z-146",
+       "digest": "89465bd30cfa3d37229efeb60b35a99406fdb6da58fce7b495b6be2efd762100",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-147",
+     "namespace": "sidefx:capabilities",
+     "digest": "1d28c120568c10e19b9d8abe8b66d0983fa3d2e11ee7751aca50f83c6f4a43aa",
+     "scenarios": [
+      {
+       "id": "z-147",
+       "digest": "c4b474c82a8b4abfd873206a85d447311d0cc2cf2ae3f787ae9d2026e5891af3",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-148",
+     "namespace": "sidefx:capabilities",
+     "digest": "ec2e990b934dde55cb87300629cedfc21b15cd28bbcf77d8bbdc55359d7689da",
+     "scenarios": [
+      {
+       "id": "z-148",
+       "digest": "048619abbf2a86340e6aefac020ffa098c13e301696dc1e50270459e31188a69",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-149",
+     "namespace": "sidefx:capabilities",
+     "digest": "05ada863a4cf9660fd8c68e2295f1d35b2264815f5b605003d6625bd9e0492cf",
+     "scenarios": [
+      {
+       "id": "z-149",
+       "digest": "50cc0242adf2c19222bb9107d78fb15590adb47064d6a6dcff555a471b9c6e94",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-150",
+     "namespace": "sidefx:capabilities",
+     "digest": "9ae2bdd7beedc2e766c6b76585530e16925115707dc7a06ab5ee4aa2776b2c7b",
+     "scenarios": [
+      {
+       "id": "z-150",
+       "digest": "e0307cc3686004c4f05920967fc780693a595927e238339bca0840d738351109",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-151",
+     "namespace": "sidefx:capabilities",
+     "digest": "8e612bd1f5d132a339575b8dafb7842c64614e56bcf3d5ab65a0bc4b34329407",
+     "scenarios": [
+      {
+       "id": "z-151",
+       "digest": "187a83450c0a92f2cd94fd3efa2a279fb3cad693a3fb796c65c45af44567e1cc",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-152",
+     "namespace": "sidefx:capabilities",
+     "digest": "043066daf2109523a7490d4bfad4766da5719950a2b5f96d192fc0537e84f32a",
+     "scenarios": [
+      {
+       "id": "z-152",
+       "digest": "130ce76eb3f652d144a38e48216c2c64af1b06d110ee3ecb5afdc0875c9a9eb9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-153",
+     "namespace": "sidefx:capabilities",
+     "digest": "620c9c332101a5bae955c66ae72268fbcd3972766179522c8deede6a249addb7",
+     "scenarios": [
+      {
+       "id": "z-153",
+       "digest": "386197e87dfacfa3f5078732d640f458194f4512afa83725ac48ced996288677",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-154",
+     "namespace": "sidefx:capabilities",
+     "digest": "1d0ebea552eb43d0b1e1561f6de8ae92e3de7f1abec52399244d1caed7dbdfa6",
+     "scenarios": [
+      {
+       "id": "z-154",
+       "digest": "ebd7484dda53999586e69fd50e284ae52bb20f54ecc0821cea12466f44126544",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-155",
+     "namespace": "sidefx:capabilities",
+     "digest": "210e3b160c355818509425b9d9e9fd3ea2e287f2c43a13e5be8817140db0b9e6",
+     "scenarios": [
+      {
+       "id": "z-155",
+       "digest": "65b66ed50eb8d818d1fc9856f9f5848a9cb4249294b59cb06f74d26b087982f2",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-156",
+     "namespace": "sidefx:capabilities",
+     "digest": "0fecf9247f3ddc84db8a804fa3065c013baf6b7c2458c2ba2bf56c2e1d42ddd4",
+     "scenarios": [
+      {
+       "id": "z-156",
+       "digest": "e01bcb9f168c7ffe3b42278e195c6141b1611fa0f607a0158854421d8628eea8",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-157",
+     "namespace": "sidefx:capabilities",
+     "digest": "c75de23d89df36ba921287616ee8edb4c986e328a78e033e57c1e5e2b59c838e",
+     "scenarios": [
+      {
+       "id": "z-157",
+       "digest": "7a17f52f97f333eb10abcd69b55c75fb90da7fb77f1aed6dabcced8438fffdb0",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-158",
+     "namespace": "sidefx:capabilities",
+     "digest": "7ed8f0f3b707956d9fb1e889e11153e0aa0a854983081d262fbe5eede32da7ca",
+     "scenarios": [
+      {
+       "id": "z-158",
+       "digest": "eabde150edb77fe5ab43eb6553fc2e3db8fe434d01cb86d1ac2b7b11db2db7f2",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-159",
+     "namespace": "sidefx:capabilities",
+     "digest": "ff2ccb6ba423d356bd549ed4bfb76e96976a0dcde05a09996a1cdb9f83422ec4",
+     "scenarios": [
+      {
+       "id": "z-159",
+       "digest": "8d4054227a47982ed86866ebdb9d82b2ac642cc960fcb7c16c4adc1114a6be87",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-160",
+     "namespace": "sidefx:capabilities",
+     "digest": "a512db2741cd20693e4b16f19891e72b9ff12cead72761fc5e92d2aaf34740c1",
+     "scenarios": [
+      {
+       "id": "z-160",
+       "digest": "6d54b9b1a5276ba30cd20ab05b0ae8bf1a3219132bc9786417ec8b475fd84fc6",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-161",
+     "namespace": "sidefx:capabilities",
+     "digest": "bb668ca95563216088b98a62557fa1e26802563f3919ac78ae30533bb9ed422c",
+     "scenarios": [
+      {
+       "id": "z-161",
+       "digest": "30d843908abcdccd8583c063681ed0b22c5cc24a9ed79f9e7b94eb212773e9bf",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-162",
+     "namespace": "sidefx:capabilities",
+     "digest": "79d6eaa2676189eb927f2e16a70091474078e2117c3fc607d35cdc6b591ef355",
+     "scenarios": [
+      {
+       "id": "z-162",
+       "digest": "c71bd7a3defbc56cd6498b51f5c078f819128eb264dcd32dcf31afbaebde433f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-163",
+     "namespace": "sidefx:capabilities",
+     "digest": "3d3286f7cd19074f04e514b0c6c237e757513fb32820698b790e1dec801d947a",
+     "scenarios": [
+      {
+       "id": "z-163",
+       "digest": "1afbef427509539cc9148450184393a9cd4ac334650dea7a8802f60fa5c41c80",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-164",
+     "namespace": "sidefx:capabilities",
+     "digest": "3f9807cb9ae9fb6c30942af6139909d27753a5e03fe5a5c6e93b014f5b17366f",
+     "scenarios": [
+      {
+       "id": "z-164",
+       "digest": "bf9fc762884217c3e0122eabc53bfbdf222d6da6f62a1f372f94fe2cfea17421",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-165",
+     "namespace": "sidefx:capabilities",
+     "digest": "bc52dd634277c4a34a2d6210994a9a5e2ab6d33bb4a3a8963410e00ca6c15a02",
+     "scenarios": [
+      {
+       "id": "z-165",
+       "digest": "ee666c2518c0c330803fd483f311a7d730227d37da39af850fa656262a044a3e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-166",
+     "namespace": "sidefx:capabilities",
+     "digest": "e0f05da93a0f5a86a3be5fc0e301606513c9f7e59dac2357348aa0f2f47db984",
+     "scenarios": [
+      {
+       "id": "z-166",
+       "digest": "591bb1f7f14cbbb04ed495c137a0254a3170284ece08369250a727aeace56461",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-167",
+     "namespace": "sidefx:capabilities",
+     "digest": "73d3f1ba062585bce51f77d70a26be88c44b55d70f81b8bd7e2ded030ca4454a",
+     "scenarios": [
+      {
+       "id": "z-167",
+       "digest": "8429df3fda39c597f1ba9cd00f523d4ed64f2b9c4ed8465edee41d962ca7b674",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-168",
+     "namespace": "sidefx:capabilities",
+     "digest": "80c3cd40fa35f9088b8741bd8be6153de05f661cfeeb4625ffbf5f4a6c3c02c4",
+     "scenarios": [
+      {
+       "id": "z-168",
+       "digest": "09339f7ad017faedc62bb785e906327ca8be431f2fa311075b669d3416e24594",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-169",
+     "namespace": "sidefx:capabilities",
+     "digest": "f57e5cb1f4532c008183057ecc94283801fcb5afe2d1c190e3dfd38c4da08042",
+     "scenarios": [
+      {
+       "id": "z-169",
+       "digest": "de74016e5980049aa951ff5e6712108e1c7a50d728e9595c42da5da475481b68",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-170",
+     "namespace": "sidefx:capabilities",
+     "digest": "734d0759cdb4e0d0a35e4fd73749aee287e4fdcc8648b71a8d6ed591b7d4cb3f",
+     "scenarios": [
+      {
+       "id": "z-170",
+       "digest": "d34377c8f23acc4cf639d8d44035a20fcf0b2945015068ae98496d86b986a8ce",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-171",
+     "namespace": "sidefx:capabilities",
+     "digest": "284de502c9847342318c17d474733ef468fbdbe252cddf6e4b4be0676706d9d0",
+     "scenarios": [
+      {
+       "id": "z-171",
+       "digest": "6e02c935ed36f04981ae4a41b98754291b2ddf5ef35abb10d7de81eb8c39ec36",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-172",
+     "namespace": "sidefx:capabilities",
+     "digest": "68519a9eca55c68c72658a2a1716aac3788c289859d46d6f5c3f14760fa37c9e",
+     "scenarios": [
+      {
+       "id": "z-172",
+       "digest": "490e29d4da9658149bd6fc224e1a389fe1e37136f57362d48805e285c0341c2d",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-173",
+     "namespace": "sidefx:capabilities",
+     "digest": "4a8596a7790b5ca9e067da401c018b3206befbcf95c38121854d1a0158e7678a",
+     "scenarios": [
+      {
+       "id": "z-173",
+       "digest": "601c0e3f425c8a989dbc3d373b87e98b82c4a8a2f5856ad02e0834fd2894a661",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-174",
+     "namespace": "sidefx:capabilities",
+     "digest": "41e521adf8ae7a0f419ee06e1d9fb794162369237b46f64bf5b2b9969b0bcd2e",
+     "scenarios": [
+      {
+       "id": "z-174",
+       "digest": "5d8203763cc11b686be033ae284e9c5f26e2e3cfba295a550f45477898ec4f84",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-175",
+     "namespace": "sidefx:capabilities",
+     "digest": "dac53c17c250fd4d4d81eaf6d88435676dac1f3f3896441e277af839bf50ed8a",
+     "scenarios": [
+      {
+       "id": "z-175",
+       "digest": "e705087770b6a550e05d09691c1420686caefbdf8acd48740447af204a42d466",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-176",
+     "namespace": "sidefx:capabilities",
+     "digest": "cba28b89eb859497f544956d64cf2ecf29b76fe2ef7175b33ea59e64293a4461",
+     "scenarios": [
+      {
+       "id": "z-176",
+       "digest": "65d9a1daa23d44b40bb68da31e03ecb205c34a67ebb0a024ac6e5a16236ba6a1",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-177",
+     "namespace": "sidefx:capabilities",
+     "digest": "8cd2510271575d8430c05368315a87b9c4784c7389a47496080c1e615a2a00b6",
+     "scenarios": [
+      {
+       "id": "z-177",
+       "digest": "5b26ab5e0512aee8ebb9dc9fd19c86b5de0de74352b42de4a105fd84510c7cb0",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-178",
+     "namespace": "sidefx:capabilities",
+     "digest": "01d54579da446ae1e75cda808cd188438834fa6249b151269db0f9123c9ddc61",
+     "scenarios": [
+      {
+       "id": "z-178",
+       "digest": "83b21931e796e4a725768230712705163f01f28d0eaf6574a564c3d36bb63470",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-179",
+     "namespace": "sidefx:capabilities",
+     "digest": "3068430da9e4b7a674184035643d9e19af3dc7483e31cc03b35f75268401df77",
+     "scenarios": [
+      {
+       "id": "z-179",
+       "digest": "f8016d2e68ec81afe9d750db24f4feab79700774caa8e41fda55e61fe71a86f6",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-180",
+     "namespace": "sidefx:capabilities",
+     "digest": "7b69759630f869f2723875f873935fed29d2d12b10ef763c1c33b8e0004cb405",
+     "scenarios": [
+      {
+       "id": "z-180",
+       "digest": "fe89018c69481e5c9fb4f8ec979f3386ba6116b34e1ffb50e8de425173243d0e",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-181",
+     "namespace": "sidefx:capabilities",
+     "digest": "580811fa95269f3ecd4f22d176e079d36093573680b6ef66fa341e687a15b5da",
+     "scenarios": [
+      {
+       "id": "z-181",
+       "digest": "600e3769060111d8e1eb4bff4f034ab04e1909681971fca00c05dee4ab374eb4",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-182",
+     "namespace": "sidefx:capabilities",
+     "digest": "bfa7634640c53da7cb5e9c39031128c4e583399f936896f27f999f1d58d7b37e",
+     "scenarios": [
+      {
+       "id": "z-182",
+       "digest": "4b954076b6d5989100404d2a0126b5e216039a2c9a18397dbc2505f7edbb35a8",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-183",
+     "namespace": "sidefx:capabilities",
+     "digest": "b8aed072d29403ece56ae9641638ddd50d420f950bde0eefc092ee8879554141",
+     "scenarios": [
+      {
+       "id": "z-183",
+       "digest": "21159c0f4e46c06a095e587fa66df300b09f63081a896b0fade7822aa2ffe2f1",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-184",
+     "namespace": "sidefx:capabilities",
+     "digest": "52f11620e397f867b7d9f19e48caeb64658356a6b5d17138c00dd9feaf5d7ad6",
+     "scenarios": [
+      {
+       "id": "z-184",
+       "digest": "48f0ac882dcf2294cb4f5ee6ab125fce66e7f93c0346d1ccb8b75b678f75db9f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-185",
+     "namespace": "sidefx:capabilities",
+     "digest": "61a229bae1e90331edd986b6bbbe617f7035de88a5bf7c018c3add6c762a6e8d",
+     "scenarios": [
+      {
+       "id": "z-185",
+       "digest": "e6145f6e9c70f099e2c84080c8c35fdcbeaf2f32f52fd42a14aa30e1549121b9",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-186",
+     "namespace": "sidefx:capabilities",
+     "digest": "2811745d7b8d8874f6e653d176cefdd19e05e920ce389b9b7e83e5b2dfa546c7",
+     "scenarios": [
+      {
+       "id": "z-186",
+       "digest": "5ec93119779432225d37a1e4f1c3422692383328b2a8cb39efc9168cea156a4c",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-187",
+     "namespace": "sidefx:capabilities",
+     "digest": "38b2d03f3256502b1e9db02b2d12aa27a46033ffe6d8c0ef0f2cf6b1530be9d8",
+     "scenarios": [
+      {
+       "id": "z-187",
+       "digest": "18710db2e36735757f963f02f7b20b867ac5dcedfe3011a8fa0f6da5a520004f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-188",
+     "namespace": "sidefx:capabilities",
+     "digest": "d6061bbee6cf13bd73765faaea7cdd0af1323e4b125342ac346047f7c4bda1fc",
+     "scenarios": [
+      {
+       "id": "z-188",
+       "digest": "54b5cc90fcbfd91f2359dcd3900905f020d1858d3759f862ae3553efe5e14d1f",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-189",
+     "namespace": "sidefx:capabilities",
+     "digest": "7045d16ae7f043ec25774a0a85d6f479e5bb019e9c5a1584bc76736d116b8f33",
+     "scenarios": [
+      {
+       "id": "z-189",
+       "digest": "0bb5f87cc81eee87be8a93c76e403d722a217938991eff1685e063adc79dfc4a",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-190",
+     "namespace": "sidefx:capabilities",
+     "digest": "2397346b45823e070f6fc72ac94c0a999d234c472479f0e26b30cdf5942db854",
+     "scenarios": [
+      {
+       "id": "z-190",
+       "digest": "217c8be6fe99f5e9bf7e80441426a0bdb1bf74f84997d81b50a7d0bcaaddfcf7",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-191",
+     "namespace": "sidefx:capabilities",
+     "digest": "70260742c2952154c84e2ea9f68b1a7397f49b6d343da1ed284093c0bd72c742",
+     "scenarios": [
+      {
+       "id": "z-191",
+       "digest": "e86eee4e5648e1cec31d7b027221f33a625f4d9a1af2460b585c3b54294f3016",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-192",
+     "namespace": "sidefx:capabilities",
+     "digest": "eb3be230bbd2844b1f5d8f2e4fab9ffba8ab22cfeeb69c4c1361993ba4f377b9",
+     "scenarios": [
+      {
+       "id": "z-192",
+       "digest": "93a8c339cfdc83a62910ad8340bf0b6158a2f057dcb562dcafcd4c2c53804497",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-193",
+     "namespace": "sidefx:capabilities",
+     "digest": "684fe39f03758de6a882ae61fa62312b67e5b1e665928cbf3dc3d8f4f53e3562",
+     "scenarios": [
+      {
+       "id": "z-193",
+       "digest": "9a21eecf4727f08a8f95f027c9c7ff725cfee32bb38e59d0a01cac7a45c323a4",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-194",
+     "namespace": "sidefx:capabilities",
+     "digest": "7559ca4a957c8c82ba04781cd66a68d6022229fca0e8e88d8e487c96ee4446d0",
+     "scenarios": [
+      {
+       "id": "z-194",
+       "digest": "d25bcdcea42cb8d1060d3f86aae04fb3e90754598c0ce8e5f79ad212f799f4f3",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-195",
+     "namespace": "sidefx:capabilities",
+     "digest": "1dfacb2ea5a03e0a915999e03b5a56196f1b1664d2f768d1b7eff60ac059789d",
+     "scenarios": [
+      {
+       "id": "z-195",
+       "digest": "b69486dae7e3eeb4541d3f361beac58b5211c5683e5cfdfadb562a87ee18b6d4",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-196",
+     "namespace": "sidefx:capabilities",
+     "digest": "b4bbe448fde336bb6a7d7d765f36d3327c772b845e7b54c8282aa08c9775ddd7",
+     "scenarios": [
+      {
+       "id": "z-196",
+       "digest": "f9b5838a05955c29b43014356ee5f154de67bde6ba885f70139e5a374d309c2d",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-197",
+     "namespace": "sidefx:capabilities",
+     "digest": "8bcbb4c131df56f7c79066016241cc4bdf4e58db55c4f674e88b22365bd2e2ad",
+     "scenarios": [
+      {
+       "id": "z-197",
+       "digest": "4629ccf9ca73602f53c1e783bb7d25a418869535aac06aa9bdf6e8a353171610",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "next": null,
+   "model": 7,
+   "capabilities": [
+    {
+     "id": "z-198",
+     "namespace": "sidefx:capabilities",
+     "digest": "a4e00d7e6aa82111575438c5e5d3e63269d4c475c718b2389f6d02932c47f8a6",
+     "scenarios": [
+      {
+       "id": "z-198",
+       "digest": "d99c3af8295de9f364dbc521a7d596c8466958329f63eb9e6643b285000a1e03",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-199",
+     "namespace": "sidefx:capabilities",
+     "digest": "5a39cadd1b007093db50744797c7a04a34f73b35ed444704206705b02597d6fd",
+     "scenarios": [
+      {
+       "id": "z-199",
+       "digest": "7ec254e6c5f7a25202ac36010a44bce358cd3b97ce35090863e3fa7552a40a28",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "z-200",
+     "namespace": "sidefx:capabilities",
+     "digest": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+     "scenarios": [
+      {
+       "id": "z-200",
+       "digest": "32dedd8fa469a266bfde23ebe67e4fa76b72525a076d5c31479e201312ac3f23",
+       "event": true,
+       "unresolved": 0,
+       "operations": [
+        {
+         "id": "z.call",
+         "kind": "invoke-port",
+         "port": "a-calls-bound-port",
+         "target": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

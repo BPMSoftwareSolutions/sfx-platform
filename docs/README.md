@@ -52,7 +52,8 @@ Not current behavior until an owner implements and verifies them:
 [Python source to capability specification](python-source-capability-authoring.md),
 [GCP integration plan](gcp-integration/implementation-plan.md), its [realization](gcp-integration/realization.md) and its [provider verticals](gcp-integration/provider-verticals.md),
 [run-circuit performance strategy](run-circuit-performance/README.md#implementation-strategy),
-[home page design](home-page-design.md).
+[home page design](home-page-design.md),
+[the estate's scenario graphs read](capability-experience/estate-scenario-graphs/README.md), a declaration prepared for the API capability catalogue and not yet published (2026-12-12).
 
 ## Dated records
 

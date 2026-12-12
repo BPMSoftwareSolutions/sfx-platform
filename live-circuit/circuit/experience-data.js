@@ -84,6 +84,11 @@ export function endsOf(M, cap, only) {
   return { contract: [...new Set(ends.map(s => s.outcome).filter(Boolean))].join(', ') || cap.then.contract, variants };
 }
 const scenariosOf = (g, only) => only ? only.map(id => g.scenarios.find(s => s.id === id)).filter(Boolean) : g.scenarios;
+// The finding an operation of a circuit carries (kinds.json derive.operations unplaced), or null: one the read cannot place whole,
+// an invoke-port bound to no port, an invoke-scenario whose target the read does not publish, a for-each whose body it does not.
+// Derive gives its step this finding, and the sweep counts it by this same rule.
+export const findingOf = (K, o) => ((o.does === 'invoke-port' && !o.port) || (o.does === 'invoke-scenario' && !o.runs) || (o.does === 'for-each' && !o.body))
+  ? K.derive.operations[o.does]?.unplaced ?? null : null;
 // An operation's name made words, for a derived contract: the estate's name, spaced and capitalized.
 export const spoken = name => (String(name).charAt(0).toUpperCase() + String(name).slice(1)).replace(/-/g, ' ');
 // A capability's artwork: its document's emblem, else none.

@@ -19,6 +19,9 @@ import { queryOf, readOf, pageOf, catalogueRead, searchOf, ROLLING } from './run
 import { partsOf, textOf, midnight, addDays, addMonths, typedPart, steppedPart } from './when.js';
 import { frame } from './views/frame.js';
 import { cursorOf } from './views/run.js';
+import { repairStep, authoredStep } from './dock.js';
+import { compareReadsOf } from './views/compare.js';
+import { analyzeReadsOf } from './views/analyze.js';
 
 /** The read every open tab needs to draw, and the tree's. Each { key, id, path }. @param {any} S @param {any} D */
 export function readsOf(S, D) {
@@ -31,6 +34,9 @@ export function readsOf(S, D) {
   if (t?.kind === 'claim' && t.claim) add(claimRead(D, t.claim));
   // A Run document: the run with its events and graphs, the runs, requests and attempts grains' rows for it, and each circuit it reached.
   if (t?.kind === 'run') { const R = runReadsOf(S, D, t); for (const r of [R.run, R.row, R.request, R.attempts, ...R.circuits]) add(r); }
+  // A comparison: each pinned run's reads, as a Run document makes them. Analyze: its population, every page, then the brushed windows' testimonies.
+  if (t?.kind === 'compare') for (const r of compareReadsOf(S, D, t)) add(r);
+  if (t?.kind === 'analyze') for (const r of analyzeReadsOf(S, D, t)) add(r);
   if (t?.kind === 'explorer') {
     const r = explorerRead(S, D, t);
     add(r);
@@ -223,6 +229,9 @@ export function step(S, c, D) {
   if ('select' in c && Object.keys(c).length === 1) return { ...S, sel: c.select };
   if (c.note) return { ...S, inv: { ...S.inv, notes: [...S.inv.notes, { at: S.now, text: S.form[c.note] ?? '' }] }, form: { ...S.form, [c.note]: '' } };
   if (c.asSql) return asSql(S, D, t);
+  // The repair agent's dock (js/dock.js): its commands, and what an author-capability run it named answered.
+  if (c.repair) return repairStep(S, D, c.repair);
+  if (c.authored) return authoredStep(S, c.authored.cap, c.authored.ran);
   if (!t) return S;
   const N = kindStep(S, t, c, D);
   return c.select ? { ...N, sel: c.select } : N;

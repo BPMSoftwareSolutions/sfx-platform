@@ -88,7 +88,7 @@
    "$ref": "#/$defs/set"
   },
   "sweep": {
-   "description": "What experience-sweep.mjs says of the two designations it sweeps (the estate's catalogue of circuits and the API catalogue): each designation and how much of it is drawn, every finding by class with its route, what is not drawn and every alignment problem. {names} are filled by the sweep; catalogue names the API catalogue's designation, operations and capabilities what a class counts.",
+   "description": "What experience-sweep.mjs says: the two designations as their lists count them (Maintenance's workbench/js/sweep-of.js), every operation of the estate placed by its kind from the estate's scenario graphs read where it is published (or why it is not counted yet), each finding by class with its route, and each authored contract held to its capability's whole scenario graph. {names} are filled by the sweep.",
    "$ref": "#/$defs/set"
   },
   "dock": {

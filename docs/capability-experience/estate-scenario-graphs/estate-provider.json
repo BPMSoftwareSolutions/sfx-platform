@@ -1,0 +1,35 @@
+{
+ "providerId": "sda-declared-read-graph-provider.v1",
+ "name": "Declared Read Graph Provider (query runner)",
+ "declarationProfile": "sda-platform-capability-catalog.v1",
+ "effectClassification": "effect",
+ "factory": true,
+ "module": "languages/typescript/runtimes/node/semantic-execution-graph-declared-read-provider.mjs",
+ "export": "createDeclaredReadProvider",
+ "capabilities": [
+  {
+   "capabilityId": "sda-embodiment-plan-port.v1",
+   "kind": "graph-profile",
+   "projectionTarget": "csharp",
+   "status": "ADMITTED",
+   "implementationRef": "languages/csharp/src/ScenarioKernel.Adapters/Graph/SemanticExecutionGraphDeclaredReadProvider.cs",
+   "conformanceRef": "languages/csharp/tests/ScenarioKernel.ConformanceTests/SemanticExecutionGraphExecutionProviderTests.cs"
+  },
+  {
+   "capabilityId": "sda-embodiment-plan-port.v1",
+   "kind": "graph-profile",
+   "projectionTarget": "node",
+   "status": "ADMITTED",
+   "implementationRef": "languages/typescript/runtimes/node/semantic-execution-graph-declared-read-provider.mjs",
+   "conformanceRef": "languages/typescript/runtimes/node/canonical-graph-host-invariance.conformance.test.mjs"
+  },
+  {
+   "capabilityId": "sda-embodiment-plan-port.v1",
+   "kind": "graph-profile",
+   "projectionTarget": "python",
+   "status": "ADMITTED",
+   "implementationRef": "languages/python/src/scenario_kernel/adapters/semantic_execution_graph_declared_read_provider.py",
+   "conformanceRef": "languages/python/tests/conformance/test_semantic_execution_graph_execution.py"
+  }
+ ]
+}

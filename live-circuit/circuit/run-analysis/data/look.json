@@ -27,6 +27,7 @@
   "waterfall": { "label": 260, "row": 22, "minBar": 2, "ticks": 8 },
   "timeline": { "height": 34, "marks": 12 },
   "analyze": { "buckets": 40, "bar": 24, "gap": 4, "height": 140 },
+  "compare": { "similar": 8 },
   "results": { "rowsShown": 200, "cellMax": 120 },
   "tones": {
     "input": "gold", "execution": "blue", "provider": "violet", "model": "magenta", "outcome": "green", "failure": "red", "unmatched": "amber", "observation": "cyan",

@@ -1128,7 +1128,11 @@
     "all": "All",
     "statusRows": "{n} runs",
     "remove": "Remove",
-    "brushHint": "Drag across buckets, or pick one, to see what contributed."
+    "brushHint": "Drag across buckets, or pick one, to see what contributed.",
+    "reading": "Reading the whole selection: {n} runs so far.",
+    "readingOps": "Reading what each operation testified in the two windows: {n} so far.",
+    "noOps": "None of the {n} testimonies in the two windows names an operation of its run's own capability.",
+    "barTitle": "{at}: {v} (n {n}, missing {missing})"
   },
   "newrun": {
     "fixtureOf": "The run {run} forks",
@@ -1763,7 +1767,8 @@
       "keep-run-investigation": "The investigation is kept as a new version once it is.",
       "keep-evidence-package": "The package is kept whole under its digest once it is.",
       "replay-retained-run": "The run is replayed from what it retained once it is.",
-      "control-run": "A run is controlled while it runs once it is."
+      "control-run": "A run is controlled while it runs once it is.",
+      "author-capability": "A repair approved in the dock is written into its capability's declaration once it is."
     },
     "exported": "Exported {rows} rows as {format}; the database counts {matched}.",
     "exportFailed": "The export stopped: {command} answered {code}.",

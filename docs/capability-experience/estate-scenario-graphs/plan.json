@@ -1,0 +1,992 @@
+{
+ "read-estate-scenario-graphs": {
+  "new": {
+   "id": "read-estate-scenario-graphs",
+   "method": "GET",
+   "path": "/estate-model/scenario-graphs",
+   "meaning": "Read the estate's scenario graphs, a page of capabilities at a time.",
+   "routeMeaning": "Every capability of the estate's current model, 100 a page by its ID: its namespace and definition digest, every scenario its current version lists with its definition digest, whether it has an event and how many input contracts or execution authorities it leaves unresolved, and each operation of the scenario in order by its ID, kind, the port it is bound through and the scenario it runs. Identity and digest only. next is the last capability of the page, sent back as ?after=<next>, or null on the last page. A cursor that is no capability's ID answers ESTATE_SCENARIO_GRAPHS_CURSOR_INVALID.",
+   "output": "estate-scenario-graphs.v1",
+   "telemetry": "estate.model.scenario-graphs",
+   "routeInput": "{\"after\":\"$query.after\"}",
+   "ports": "[{\"name\":\"prepare\",\"platform\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"dataSource\":{\"op\":\"literal\",\"value\":\"sfx-estate-database\"},\"statement\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"after\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"matches\",\"value\":{\"op\":\"path\",\"path\":\"after\"},\"pattern\":\"^[a-z0-9][a-z0-9.:_-]{0,199}$\"},\"else\":{\"op\":\"literal\",\"value\":true}},\"then\":{\"op\":\"literal\",\"value\":\"SET NOCOUNT ON;\\n-- The estate's scenario graphs, a page of capabilities at a time (read-estate-scenario-graphs, estate-scenario-graphs.v1): every\\n-- capability of the current model, by its ID, after the cursor; its namespace and definition digest; every scenario its current\\n-- version lists, with its definition digest, whether it has an event, and how many input contracts or execution authorities it\\n-- leaves unresolved; and each operation of the scenario's execution authority in order, by its ID, kind, the port it is bound\\n-- through and the scenario it runs. Identity and digest only. The page's keys are found first, into a narrow table, and only then\\n-- are their scenarios and operations drawn, so no wide join waits on a memory grant.\\nDECLARE @after nvarchar(200) = JSON_VALUE(@input, '$.after');\\nDECLARE @page int = 100;\\nDECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1);\\nDECLARE @caps TABLE(\\n    capability_pk bigint NOT NULL PRIMARY KEY,\\n    capability_id nvarchar(200) COLLATE Latin1_General_100_BIN2 NOT NULL UNIQUE,\\n    namespace_id nvarchar(200) COLLATE Latin1_General_100_BIN2 NOT NULL,\\n    version_pk bigint NOT NULL,\\n    digest varbinary(32) NULL);\\nINSERT @caps(capability_pk, capability_id, namespace_id, version_pk, digest)\\nSELECT TOP (@page + 1) c.capability_pk, c.capability_id, n.namespace_id, ec.capability_version_pk, CONVERT(varbinary(32), v.definition_digest)\\nFROM model.estate_capability ec\\nJOIN model.capability c ON c.capability_pk = ec.capability_pk\\nJOIN model.identity_namespace n ON n.namespace_pk = c.namespace_pk\\nJOIN model.capability_version v ON v.capability_version_pk = ec.capability_version_pk\\nWHERE ec.estate_model_pk = @model AND (@after IS NULL OR c.capability_id > @after COLLATE Latin1_General_100_BIN2)\\nORDER BY c.capability_id;\\nDECLARE @more bit = CASE WHEN (SELECT COUNT(*) FROM @caps) > @page THEN 1 ELSE 0 END;\\nIF @more = 1 DELETE FROM @caps WHERE capability_id = (SELECT MAX(capability_id) FROM @caps);\\nDECLARE @last nvarchar(200) = (SELECT MAX(capability_id) FROM @caps);\\nDECLARE @scenarios TABLE(\\n    capability_pk bigint NOT NULL,\\n    scenario_version_pk bigint NOT NULL,\\n    scenario_id nvarchar(200) COLLATE Latin1_General_100_BIN2 NOT NULL,\\n    digest varbinary(32) NULL,\\n    authority_version_pk bigint NULL,\\n    has_event bit NOT NULL,\\n    unresolved int NOT NULL,\\n    PRIMARY KEY(capability_pk, scenario_version_pk));\\nINSERT @scenarios(capability_pk, scenario_version_pk, scenario_id, digest, authority_version_pk, has_event, unresolved)\\nSELECT k.capability_pk, cs.scenario_version_pk, s.scenario_id, CONVERT(varbinary(32), sv.definition_digest), e.execution_authority_version_pk,\\n    CASE WHEN e.execution_authority_version_pk IS NULL THEN 0 ELSE 1 END,\\n    (SELECT COUNT(*) FROM model.scenario_input si WHERE si.scenario_version_pk = cs.scenario_version_pk AND si.contract_reference_state = N'UNRESOLVED')\\n      + CASE WHEN e.authority_reference_state = N'UNRESOLVED' THEN 1 ELSE 0 END\\nFROM @caps k\\nJOIN model.capability_scenario cs ON cs.capability_version_pk = k.version_pk\\nJOIN model.scenario s ON s.scenario_pk = cs.scenario_pk\\nJOIN model.scenario_version sv ON sv.scenario_version_pk = cs.scenario_version_pk\\nOUTER APPLY (SELECT TOP (1) x.execution_authority_version_pk, x.authority_reference_state FROM model.scenario_event x\\n             WHERE x.scenario_version_pk = cs.scenario_version_pk ORDER BY x.execution_authority_version_pk) e;\\nDECLARE @operations TABLE(\\n    authority_version_pk bigint NOT NULL,\\n    ordinal int NOT NULL,\\n    operation_id nvarchar(400) COLLATE Latin1_General_100_BIN2 NOT NULL,\\n    operation_kind nvarchar(60) COLLATE Latin1_General_100_BIN2 NOT NULL,\\n    port_id nvarchar(400) COLLATE Latin1_General_100_BIN2 NULL,\\n    target_id nvarchar(200) COLLATE Latin1_General_100_BIN2 NULL);\\nINSERT @operations(authority_version_pk, ordinal, operation_id, operation_kind, port_id, target_id)\\nSELECT eo.execution_authority_version_pk, eo.ordinal, eo.operation_id, eo.operation_kind,\\n    (SELECT TOP (1) p.port_id FROM model.operation_port_invocation opi\\n       JOIN model.port_version pv ON pv.port_version_pk = opi.port_version_pk JOIN model.port p ON p.port_pk = pv.port_pk\\n     WHERE opi.execution_operation_pk = eo.execution_operation_pk ORDER BY opi.port_version_pk),\\n    (SELECT TOP (1) ts.scenario_id FROM model.operation_scenario_invocation osi\\n       JOIN model.scenario_version tv ON tv.scenario_version_pk = osi.target_scenario_version_pk JOIN model.scenario ts ON ts.scenario_pk = tv.scenario_pk\\n     WHERE osi.execution_operation_pk = eo.execution_operation_pk ORDER BY osi.target_scenario_version_pk)\\nFROM model.execution_operation eo\\nWHERE eo.execution_authority_version_pk IN (SELECT DISTINCT authority_version_pk FROM @scenarios WHERE authority_version_pk IS NOT NULL);\\nSELECT (SELECT CASE WHEN @more = 1 THEN @last END AS next, @model AS model,\\n    JSON_QUERY(COALESCE((\\n        SELECT k.capability_id AS id, k.namespace_id AS namespace, LOWER(CONVERT(varchar(64), k.digest, 2)) AS digest,\\n            JSON_QUERY(COALESCE((\\n                SELECT x.scenario_id AS id, LOWER(CONVERT(varchar(64), x.digest, 2)) AS digest, x.has_event AS event, x.unresolved,\\n                    JSON_QUERY(COALESCE((\\n                        SELECT o.operation_id AS id, o.operation_kind AS kind, o.port_id AS port, o.target_id AS target\\n                        FROM @operations o WHERE o.authority_version_pk = x.authority_version_pk\\n                        ORDER BY o.ordinal FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS operations\\n                FROM @scenarios x WHERE x.capability_pk = k.capability_pk\\n                ORDER BY x.scenario_id FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS scenarios\\n        FROM @caps k ORDER BY k.capability_id\\n        FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS capabilities\\n    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES) AS value;\"},\"else\":{\"op\":\"literal\",\"value\":\"SET NOCOUNT ON;\\nSELECT N'{\\\"status\\\":\\\"INVALID\\\"}' AS value;\"}},\"resultColumn\":{\"op\":\"literal\",\"value\":\"value\"},\"input\":{\"op\":\"object\",\"fields\":{\"after\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"after\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"path\",\"path\":\"after\"},\"else\":{\"op\":\"literal\",\"value\":null}}}}}}}}}},{\"name\":\"read\",\"platform\":\"generic-capability-invocation.v1\",\"configuration\":{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}},{\"name\":\"answer\",\"platform\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"let\",\"bindings\":{\"page\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"result.value\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"lookup\",\"value\":{\"op\":\"try-parse-json\",\"value\":{\"op\":\"path\",\"path\":\"result.value\"},\"stripBom\":true},\"path\":{\"op\":\"literal\",\"value\":\"value\"}},\"else\":{\"op\":\"path\",\"path\":\"result.value\"}}},\"value\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"status\",\"from\":\"page\"},\"right\":{\"op\":\"literal\",\"value\":\"INVALID\"}},\"then\":{\"op\":\"object\",\"fields\":{\"code\":{\"op\":\"literal\",\"value\":\"ESTATE_SCENARIO_GRAPHS_CURSOR_INVALID\"},\"message\":{\"op\":\"literal\",\"value\":\"ESTATE_SCENARIO_GRAPHS_CURSOR_INVALID\"}}},\"else\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"\",\"from\":\"page\"}},\"right\":{\"op\":\"literal\",\"value\":\"object\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"capabilities\",\"from\":\"page\"}},\"right\":{\"op\":\"literal\",\"value\":\"array\"}},\"then\":{\"op\":\"literal\",\"value\":true},\"else\":{\"op\":\"literal\",\"value\":false}},\"else\":{\"op\":\"literal\",\"value\":false}},\"then\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"estate-scenario-graphs.v1\"},\"model\":{\"op\":\"path\",\"path\":\"model\",\"from\":\"page\"},\"next\":{\"op\":\"path\",\"path\":\"next\",\"from\":\"page\"},\"capabilities\":{\"op\":\"path\",\"path\":\"capabilities\",\"from\":\"page\"}}},\"else\":{\"op\":\"object\",\"fields\":{\"code\":{\"op\":\"literal\",\"value\":\"ESTATE_SCENARIO_GRAPHS_UNAVAILABLE\"},\"message\":{\"op\":\"literal\",\"value\":\"ESTATE_SCENARIO_GRAPHS_UNAVAILABLE\"}}}}}}}}]"
+  },
+  "fixtures": []
+ },
+ "read-estate-scenario-graphs-fixture": {
+  "new": {
+   "id": "read-estate-scenario-graphs-fixture",
+   "meaning": "The fixture twin of read-estate-scenario-graphs: its prepare and answer steps as the command declares them, and its sql-database-reader call answered by a retained page, so its fixture runs on the kernel with the reader mocked and ends at the page.",
+   "output": "estate-scenario-graphs.v1",
+   "telemetry": "estate.model.scenario-graphs.fixture",
+   "ports": "[{\"name\":\"prepare\",\"platform\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"dataSource\":{\"op\":\"literal\",\"value\":\"sfx-estate-database\"},\"statement\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"after\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"matches\",\"value\":{\"op\":\"path\",\"path\":\"after\"},\"pattern\":\"^[a-z0-9][a-z0-9.:_-]{0,199}$\"},\"else\":{\"op\":\"literal\",\"value\":true}},\"then\":{\"op\":\"literal\",\"value\":\"SET NOCOUNT ON;\\n-- The estate's scenario graphs, a page of capabilities at a time (read-estate-scenario-graphs, estate-scenario-graphs.v1): every\\n-- capability of the current model, by its ID, after the cursor; its namespace and definition digest; every scenario its current\\n-- version lists, with its definition digest, whether it has an event, and how many input contracts or execution authorities it\\n-- leaves unresolved; and each operation of the scenario's execution authority in order, by its ID, kind, the port it is bound\\n-- through and the scenario it runs. Identity and digest only. The page's keys are found first, into a narrow table, and only then\\n-- are their scenarios and operations drawn, so no wide join waits on a memory grant.\\nDECLARE @after nvarchar(200) = JSON_VALUE(@input, '$.after');\\nDECLARE @page int = 100;\\nDECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1);\\nDECLARE @caps TABLE(\\n    capability_pk bigint NOT NULL PRIMARY KEY,\\n    capability_id nvarchar(200) COLLATE Latin1_General_100_BIN2 NOT NULL UNIQUE,\\n    namespace_id nvarchar(200) COLLATE Latin1_General_100_BIN2 NOT NULL,\\n    version_pk bigint NOT NULL,\\n    digest varbinary(32) NULL);\\nINSERT @caps(capability_pk, capability_id, namespace_id, version_pk, digest)\\nSELECT TOP (@page + 1) c.capability_pk, c.capability_id, n.namespace_id, ec.capability_version_pk, CONVERT(varbinary(32), v.definition_digest)\\nFROM model.estate_capability ec\\nJOIN model.capability c ON c.capability_pk = ec.capability_pk\\nJOIN model.identity_namespace n ON n.namespace_pk = c.namespace_pk\\nJOIN model.capability_version v ON v.capability_version_pk = ec.capability_version_pk\\nWHERE ec.estate_model_pk = @model AND (@after IS NULL OR c.capability_id > @after COLLATE Latin1_General_100_BIN2)\\nORDER BY c.capability_id;\\nDECLARE @more bit = CASE WHEN (SELECT COUNT(*) FROM @caps) > @page THEN 1 ELSE 0 END;\\nIF @more = 1 DELETE FROM @caps WHERE capability_id = (SELECT MAX(capability_id) FROM @caps);\\nDECLARE @last nvarchar(200) = (SELECT MAX(capability_id) FROM @caps);\\nDECLARE @scenarios TABLE(\\n    capability_pk bigint NOT NULL,\\n    scenario_version_pk bigint NOT NULL,\\n    scenario_id nvarchar(200) COLLATE Latin1_General_100_BIN2 NOT NULL,\\n    digest varbinary(32) NULL,\\n    authority_version_pk bigint NULL,\\n    has_event bit NOT NULL,\\n    unresolved int NOT NULL,\\n    PRIMARY KEY(capability_pk, scenario_version_pk));\\nINSERT @scenarios(capability_pk, scenario_version_pk, scenario_id, digest, authority_version_pk, has_event, unresolved)\\nSELECT k.capability_pk, cs.scenario_version_pk, s.scenario_id, CONVERT(varbinary(32), sv.definition_digest), e.execution_authority_version_pk,\\n    CASE WHEN e.execution_authority_version_pk IS NULL THEN 0 ELSE 1 END,\\n    (SELECT COUNT(*) FROM model.scenario_input si WHERE si.scenario_version_pk = cs.scenario_version_pk AND si.contract_reference_state = N'UNRESOLVED')\\n      + CASE WHEN e.authority_reference_state = N'UNRESOLVED' THEN 1 ELSE 0 END\\nFROM @caps k\\nJOIN model.capability_scenario cs ON cs.capability_version_pk = k.version_pk\\nJOIN model.scenario s ON s.scenario_pk = cs.scenario_pk\\nJOIN model.scenario_version sv ON sv.scenario_version_pk = cs.scenario_version_pk\\nOUTER APPLY (SELECT TOP (1) x.execution_authority_version_pk, x.authority_reference_state FROM model.scenario_event x\\n             WHERE x.scenario_version_pk = cs.scenario_version_pk ORDER BY x.execution_authority_version_pk) e;\\nDECLARE @operations TABLE(\\n    authority_version_pk bigint NOT NULL,\\n    ordinal int NOT NULL,\\n    operation_id nvarchar(400) COLLATE Latin1_General_100_BIN2 NOT NULL,\\n    operation_kind nvarchar(60) COLLATE Latin1_General_100_BIN2 NOT NULL,\\n    port_id nvarchar(400) COLLATE Latin1_General_100_BIN2 NULL,\\n    target_id nvarchar(200) COLLATE Latin1_General_100_BIN2 NULL);\\nINSERT @operations(authority_version_pk, ordinal, operation_id, operation_kind, port_id, target_id)\\nSELECT eo.execution_authority_version_pk, eo.ordinal, eo.operation_id, eo.operation_kind,\\n    (SELECT TOP (1) p.port_id FROM model.operation_port_invocation opi\\n       JOIN model.port_version pv ON pv.port_version_pk = opi.port_version_pk JOIN model.port p ON p.port_pk = pv.port_pk\\n     WHERE opi.execution_operation_pk = eo.execution_operation_pk ORDER BY opi.port_version_pk),\\n    (SELECT TOP (1) ts.scenario_id FROM model.operation_scenario_invocation osi\\n       JOIN model.scenario_version tv ON tv.scenario_version_pk = osi.target_scenario_version_pk JOIN model.scenario ts ON ts.scenario_pk = tv.scenario_pk\\n     WHERE osi.execution_operation_pk = eo.execution_operation_pk ORDER BY osi.target_scenario_version_pk)\\nFROM model.execution_operation eo\\nWHERE eo.execution_authority_version_pk IN (SELECT DISTINCT authority_version_pk FROM @scenarios WHERE authority_version_pk IS NOT NULL);\\nSELECT (SELECT CASE WHEN @more = 1 THEN @last END AS next, @model AS model,\\n    JSON_QUERY(COALESCE((\\n        SELECT k.capability_id AS id, k.namespace_id AS namespace, LOWER(CONVERT(varchar(64), k.digest, 2)) AS digest,\\n            JSON_QUERY(COALESCE((\\n                SELECT x.scenario_id AS id, LOWER(CONVERT(varchar(64), x.digest, 2)) AS digest, x.has_event AS event, x.unresolved,\\n                    JSON_QUERY(COALESCE((\\n                        SELECT o.operation_id AS id, o.operation_kind AS kind, o.port_id AS port, o.target_id AS target\\n                        FROM @operations o WHERE o.authority_version_pk = x.authority_version_pk\\n                        ORDER BY o.ordinal FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS operations\\n                FROM @scenarios x WHERE x.capability_pk = k.capability_pk\\n                ORDER BY x.scenario_id FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS scenarios\\n        FROM @caps k ORDER BY k.capability_id\\n        FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS capabilities\\n    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES) AS value;\"},\"else\":{\"op\":\"literal\",\"value\":\"SET NOCOUNT ON;\\nSELECT N'{\\\"status\\\":\\\"INVALID\\\"}' AS value;\"}},\"resultColumn\":{\"op\":\"literal\",\"value\":\"value\"},\"input\":{\"op\":\"object\",\"fields\":{\"after\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"after\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"path\",\"path\":\"after\"},\"else\":{\"op\":\"literal\",\"value\":null}}}}}}}}}},{\"name\":\"read\",\"platform\":\"sda-embodiment-plan-port.v1\",\"configuration\":{\"statement\":\"SELECT N'{\\\"executionTarget\\\":\\\"sql-database-reader\\\",\\\"result\\\":{\\\"value\\\":\\\"{\\\\\\\"next\\\\\\\":null,\\\\\\\"model\\\\\\\":34,\\\\\\\"capabilities\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"analyze-financial-position\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"analyze-financial-position\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"71f5fcb100457f8bbd8c8d2011c576acbfe9c1c45d9c5919e709e3ccc831e5b0\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"analyze-financial-position.prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"analyze-financial-position-prepare-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"analyze-financial-position.score\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"analyze-financial-position-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"analyze-financial-position.analyze\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"analyze-financial-position-analyze-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"c126323dc4c2a19249fe3d80bb77872a73b4fb5a60de3ff5545e40b7ee8005a8\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change.request\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"apply-declared-change-request\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change.data-source\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"apply-declared-change-data-source\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change.credential-request\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"apply-declared-change-credential-request\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change.credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"apply-declared-change-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change.credential-assign\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"apply-declared-change-credential-assign\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change.execute\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"apply-declared-change-execute\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"apply-declared-change.result\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"apply-declared-change-result\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"6830faaa9d2e3fbcdadc05977fd9e4a474cdf64dc11996cdb716bc266d6c8418\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.vault\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-vault\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.open\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-open\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.compose\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-compose\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.exchange\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-exchange\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.answer-vault\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-answer-vault\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.answer-credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-answer-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.answer-open\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-answer-open\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-model.normalize\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-model-normalize\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"31c9176e17356720e00e30607393707579a88d5ed4095a74f2a5d20712d4347d\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.vault\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-vault\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.open\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-open\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.compose\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-compose\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.exchange\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-exchange\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.answer-vault\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-answer-vault\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.answer-credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-answer-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.answer-open\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-answer-open\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"ask-system-one.answer\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"ask-system-one-answer\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"deliver-estate-artifact\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"deliver-estate-artifact\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"250bbff07e07747f01d73069a2bb4c54025ec6036832741df2fe30ec0ab59aad\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"deliver-estate-artifact.build\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"artifact-output-build-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"deliver-estate-artifact.deliver\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"artifact-output-deliver-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"download-artifact\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"download-artifact\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"552424e420808fd726a70a2cac049cfbecc19f56ac72758b044fbdccffa60fb9\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"download-artifact.prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"download-artifact-prepare-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"download-artifact.deliver\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"download-artifact-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"download-artifact.return\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"download-artifact-return-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"fetch-finance15-module\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"fetch-finance15-module\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"7e0bd5d3ddd39885b23db610d934fa6ef2fd45c63f6837f4dcda9cf834987047\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"fetch-finance15-module.prepare-credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"fetch-finance15-module-prepare-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"fetch-finance15-module.bind-credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"fetch-finance15-module-bind-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"fetch-finance15-module.prepare-request\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"fetch-finance15-module-prepare-request\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"fetch-finance15-module.exchange\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"fetch-finance15-module-exchange\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"fetch-finance15-module.result\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"fetch-finance15-module-result\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"611a2d4814d334825183dacab63b412d3e9f8067091827943e6eb64cc07dfabf\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-prepare-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.analyze\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.identify\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-identify-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.scrape\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.compose\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-compose-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.compose-model\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-compose-model-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.model\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-model-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.review\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-review-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.review-compose-model\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-compose-model-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.review-model\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-model-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.render\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-render-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.validate\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-validate-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.validate-rules\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-validate-rules-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.finish\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-finish-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.retain\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.deliver-prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-deliver-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.deliver\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"generate-executive-financial-report.return\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"generate-executive-financial-report-return-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"http-exchange\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"http-exchange\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"00d08ae0f2ba0647ecccdf50c33af79ccecc780f631416e601d6007ed520e58b\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"http-exchange.credential-request\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"http-exchange-credential-request\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"http-exchange.credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"http-exchange-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"http-exchange.assign\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"http-exchange-assign\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"http-exchange.exchange\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"http-exchange-exchange\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"http-exchange.return\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"http-exchange-return\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"a410c8312ee902f3b5640aa18456d61db89cb214ec3ad269efe298e78aebd541\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-prepare-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.fetch-financial-data\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.keep-financial-data\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-keep-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.fetch-statistics\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.keep-statistics\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-keep-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.read-statements\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.keep-statements\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-keep-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.scrape-price\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.keep-price\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-keep-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.scrape-key-statistics\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"normalize-financial-position.return\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"normalize-financial-position-return-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"read-dsl-authoring-fingerprint\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"read-dsl-authoring-fingerprint\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"60efbb6e493f9278a4e9d26e940c56330fd34b15b8b50065547711d52bef9aca\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"read-dsl-authoring-fingerprint.read\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"read-dsl-authoring-fingerprint-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"7f2770b557884027bb1a4c9065ee07cd4d4531aea2fd14c2b1da288c42fdd2c4\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements.prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"read-yahoo-financial-statements-prepare-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements.scrape-balance-sheet\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"read-yahoo-financial-statements-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements.keep-balance-sheet\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"read-yahoo-financial-statements-keep-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements.scrape-financials\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"read-yahoo-financial-statements-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements.keep-financials\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"read-yahoo-financial-statements-keep-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements.scrape-cash-flow\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"read-yahoo-financial-statements-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"read-yahoo-financial-statements.return\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"read-yahoo-financial-statements-return-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d93846668f93110ee1bbfca90ddb8f3492cb39a75d2767ec834770b924c3cc5\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.prepare-catalogue\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-prepare-catalogue\\\\\\\",\\\\\\\"target\\\\\\\":null}]},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3-deterministic-summary\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"b243db16135ae5d4a72a105b7a3b9674f6192a47afc62d91d27cb52189869ac7\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.finalize-deterministic\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-scenario\\\\\\\",\\\\\\\"port\\\\\\\":null,\\\\\\\"target\\\\\\\":\\\\\\\"finalize-objective-result-deterministic\\\\\\\"}]},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3-finish\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"fbd09f449275698597126e9e64b26b4815a646a04246f07a1caa3ce8ea96e24b\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.remember-prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-remember-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.remember\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-finish-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.record-prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-record-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.record\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-finish-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.return\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-return-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3-model-summary\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"4ad626527f4118fd1689d45dfe781ad3f44bd95ec001996bad2c1edbf3cea06d\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.prepare-summary\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-scenario\\\\\\\",\\\\\\\"port\\\\\\\":null,\\\\\\\"target\\\\\\\":\\\\\\\"prepare-objective-result-summary\\\\\\\"},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.compose-summary\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"compose-governed-model-invocation-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.summarize\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"summarize-results-model-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.return-result\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-scenario\\\\\\\",\\\\\\\"port\\\\\\\":null,\\\\\\\"target\\\\\\\":\\\\\\\"finalize-objective-result-summary\\\\\\\"}]},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3-routed\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"52740bc10019b24035ad2540fc8e7ed17036f8d11b5b21a59fbd3d3fbf0f6745\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.routed-fly\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-routed-fly\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.routed-vault\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-routed-vault\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.routed-credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-routed-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.routed-open\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-routed-open\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.routed-reply\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-routed-reply\\\\\\\",\\\\\\\"target\\\\\\\":null}]},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3-turn\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"948145a180acbd9769c88c5e35dc71d8935d98f710c680967a255355f4954539\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.compose\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-compose-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.select\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.prepare-variation\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-prepare-variation-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.compose-model\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-compose-model-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.model\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-model-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.decide\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-decide-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.act\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.observe\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-observe-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.retain\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"request-capability-from-objective-v3.route\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"request-capability-from-objective-v3-route-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"score-financial-performance\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"score-financial-performance\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"865572209c20b88235c1ca413134d0abdb12647ae218b43ab194021128d3d355\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"score-financial-performance.prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"score-financial-performance-prepare-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"score-financial-performance.normalize\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"score-financial-performance-dispatch-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"score-financial-performance.return\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"score-financial-performance-return-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]},{\\\\\\\"id\\\\\\\":\\\\\\\"scrape-web-page\\\\\\\",\\\\\\\"namespace\\\\\\\":\\\\\\\"sidefx:capabilities\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d\\\\\\\",\\\\\\\"scenarios\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"scrape-web-page\\\\\\\",\\\\\\\"digest\\\\\\\":\\\\\\\"8b0d71d9cc1510eba5260bf7c16e0a5bf5fc9f664cb2569f07e545105e84c22f\\\\\\\",\\\\\\\"event\\\\\\\":true,\\\\\\\"unresolved\\\\\\\":0,\\\\\\\"operations\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"scrape-web-page.prepare\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"scrape-web-page-prepare-port\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"scrape-web-page.prepare-credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"scrape-web-page-prepare-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"scrape-web-page.bind-credential\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"scrape-web-page-bind-credential\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"scrape-web-page.prepare-request\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"scrape-web-page-prepare-request\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"scrape-web-page.exchange\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"scrape-web-page-exchange\\\\\\\",\\\\\\\"target\\\\\\\":null},{\\\\\\\"id\\\\\\\":\\\\\\\"scrape-web-page.extract\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"invoke-port\\\\\\\",\\\\\\\"port\\\\\\\":\\\\\\\"scrape-web-page-extract-port\\\\\\\",\\\\\\\"target\\\\\\\":null}]}]}]}\\\"}}' AS value\",\"resultColumn\":\"value\",\"providerId\":\"sda-declared-read-graph-provider.v1\",\"estateProvider\":{\"providerId\":\"sda-declared-read-graph-provider.v1\",\"name\":\"Declared Read Graph Provider (query runner)\",\"declarationProfile\":\"sda-platform-capability-catalog.v1\",\"effectClassification\":\"effect\",\"factory\":true,\"module\":\"languages/typescript/runtimes/node/semantic-execution-graph-declared-read-provider.mjs\",\"export\":\"createDeclaredReadProvider\",\"capabilities\":[{\"capabilityId\":\"sda-embodiment-plan-port.v1\",\"kind\":\"graph-profile\",\"projectionTarget\":\"csharp\",\"status\":\"ADMITTED\",\"implementationRef\":\"languages/csharp/src/ScenarioKernel.Adapters/Graph/SemanticExecutionGraphDeclaredReadProvider.cs\",\"conformanceRef\":\"languages/csharp/tests/ScenarioKernel.ConformanceTests/SemanticExecutionGraphExecutionProviderTests.cs\"},{\"capabilityId\":\"sda-embodiment-plan-port.v1\",\"kind\":\"graph-profile\",\"projectionTarget\":\"node\",\"status\":\"ADMITTED\",\"implementationRef\":\"languages/typescript/runtimes/node/semantic-execution-graph-declared-read-provider.mjs\",\"conformanceRef\":\"languages/typescript/runtimes/node/canonical-graph-host-invariance.conformance.test.mjs\"},{\"capabilityId\":\"sda-embodiment-plan-port.v1\",\"kind\":\"graph-profile\",\"projectionTarget\":\"python\",\"status\":\"ADMITTED\",\"implementationRef\":\"languages/python/src/scenario_kernel/adapters/semantic_execution_graph_declared_read_provider.py\",\"conformanceRef\":\"languages/python/tests/conformance/test_semantic_execution_graph_execution.py\"}]}}},{\"name\":\"answer\",\"platform\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"let\",\"bindings\":{\"page\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"result.value\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"lookup\",\"value\":{\"op\":\"try-parse-json\",\"value\":{\"op\":\"path\",\"path\":\"result.value\"},\"stripBom\":true},\"path\":{\"op\":\"literal\",\"value\":\"value\"}},\"else\":{\"op\":\"path\",\"path\":\"result.value\"}}},\"value\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"status\",\"from\":\"page\"},\"right\":{\"op\":\"literal\",\"value\":\"INVALID\"}},\"then\":{\"op\":\"object\",\"fields\":{\"code\":{\"op\":\"literal\",\"value\":\"ESTATE_SCENARIO_GRAPHS_CURSOR_INVALID\"},\"message\":{\"op\":\"literal\",\"value\":\"ESTATE_SCENARIO_GRAPHS_CURSOR_INVALID\"}}},\"else\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"\",\"from\":\"page\"}},\"right\":{\"op\":\"literal\",\"value\":\"object\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"capabilities\",\"from\":\"page\"}},\"right\":{\"op\":\"literal\",\"value\":\"array\"}},\"then\":{\"op\":\"literal\",\"value\":true},\"else\":{\"op\":\"literal\",\"value\":false}},\"else\":{\"op\":\"literal\",\"value\":false}},\"then\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"estate-scenario-graphs.v1\"},\"model\":{\"op\":\"path\",\"path\":\"model\",\"from\":\"page\"},\"next\":{\"op\":\"path\",\"path\":\"next\",\"from\":\"page\"},\"capabilities\":{\"op\":\"path\",\"path\":\"capabilities\",\"from\":\"page\"}}},\"else\":{\"op\":\"object\",\"fields\":{\"code\":{\"op\":\"literal\",\"value\":\"ESTATE_SCENARIO_GRAPHS_UNAVAILABLE\"},\"message\":{\"op\":\"literal\",\"value\":\"ESTATE_SCENARIO_GRAPHS_UNAVAILABLE\"}}}}}}}}]"
+  },
+  "fixtures": [
+   {
+    "input": {},
+    "expected": {
+     "contractId": "estate-scenario-graphs.v1",
+     "model": 34,
+     "next": null,
+     "capabilities": [
+      {
+       "id": "analyze-financial-position",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "analyze-financial-position",
+         "digest": "71f5fcb100457f8bbd8c8d2011c576acbfe9c1c45d9c5919e709e3ccc831e5b0",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "analyze-financial-position.prepare",
+           "kind": "invoke-port",
+           "port": "analyze-financial-position-prepare-port",
+           "target": null
+          },
+          {
+           "id": "analyze-financial-position.score",
+           "kind": "invoke-port",
+           "port": "analyze-financial-position-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "analyze-financial-position.analyze",
+           "kind": "invoke-port",
+           "port": "analyze-financial-position-analyze-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "apply-declared-change",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "apply-declared-change",
+         "digest": "c126323dc4c2a19249fe3d80bb77872a73b4fb5a60de3ff5545e40b7ee8005a8",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "apply-declared-change.request",
+           "kind": "invoke-port",
+           "port": "apply-declared-change-request",
+           "target": null
+          },
+          {
+           "id": "apply-declared-change.data-source",
+           "kind": "invoke-port",
+           "port": "apply-declared-change-data-source",
+           "target": null
+          },
+          {
+           "id": "apply-declared-change.credential-request",
+           "kind": "invoke-port",
+           "port": "apply-declared-change-credential-request",
+           "target": null
+          },
+          {
+           "id": "apply-declared-change.credential",
+           "kind": "invoke-port",
+           "port": "apply-declared-change-credential",
+           "target": null
+          },
+          {
+           "id": "apply-declared-change.credential-assign",
+           "kind": "invoke-port",
+           "port": "apply-declared-change-credential-assign",
+           "target": null
+          },
+          {
+           "id": "apply-declared-change.execute",
+           "kind": "invoke-port",
+           "port": "apply-declared-change-execute",
+           "target": null
+          },
+          {
+           "id": "apply-declared-change.result",
+           "kind": "invoke-port",
+           "port": "apply-declared-change-result",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "ask-model",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "ask-model",
+         "digest": "6830faaa9d2e3fbcdadc05977fd9e4a474cdf64dc11996cdb716bc266d6c8418",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "ask-model.vault",
+           "kind": "invoke-port",
+           "port": "ask-model-vault",
+           "target": null
+          },
+          {
+           "id": "ask-model.credential",
+           "kind": "invoke-port",
+           "port": "ask-model-credential",
+           "target": null
+          },
+          {
+           "id": "ask-model.open",
+           "kind": "invoke-port",
+           "port": "ask-model-open",
+           "target": null
+          },
+          {
+           "id": "ask-model.compose",
+           "kind": "invoke-port",
+           "port": "ask-model-compose",
+           "target": null
+          },
+          {
+           "id": "ask-model.exchange",
+           "kind": "invoke-port",
+           "port": "ask-model-exchange",
+           "target": null
+          },
+          {
+           "id": "ask-model.answer-vault",
+           "kind": "invoke-port",
+           "port": "ask-model-answer-vault",
+           "target": null
+          },
+          {
+           "id": "ask-model.answer-credential",
+           "kind": "invoke-port",
+           "port": "ask-model-answer-credential",
+           "target": null
+          },
+          {
+           "id": "ask-model.answer-open",
+           "kind": "invoke-port",
+           "port": "ask-model-answer-open",
+           "target": null
+          },
+          {
+           "id": "ask-model.normalize",
+           "kind": "invoke-port",
+           "port": "ask-model-normalize",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "ask-system-one",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "ask-system-one",
+         "digest": "31c9176e17356720e00e30607393707579a88d5ed4095a74f2a5d20712d4347d",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "ask-system-one.vault",
+           "kind": "invoke-port",
+           "port": "ask-system-one-vault",
+           "target": null
+          },
+          {
+           "id": "ask-system-one.credential",
+           "kind": "invoke-port",
+           "port": "ask-system-one-credential",
+           "target": null
+          },
+          {
+           "id": "ask-system-one.open",
+           "kind": "invoke-port",
+           "port": "ask-system-one-open",
+           "target": null
+          },
+          {
+           "id": "ask-system-one.compose",
+           "kind": "invoke-port",
+           "port": "ask-system-one-compose",
+           "target": null
+          },
+          {
+           "id": "ask-system-one.exchange",
+           "kind": "invoke-port",
+           "port": "ask-system-one-exchange",
+           "target": null
+          },
+          {
+           "id": "ask-system-one.answer-vault",
+           "kind": "invoke-port",
+           "port": "ask-system-one-answer-vault",
+           "target": null
+          },
+          {
+           "id": "ask-system-one.answer-credential",
+           "kind": "invoke-port",
+           "port": "ask-system-one-answer-credential",
+           "target": null
+          },
+          {
+           "id": "ask-system-one.answer-open",
+           "kind": "invoke-port",
+           "port": "ask-system-one-answer-open",
+           "target": null
+          },
+          {
+           "id": "ask-system-one.answer",
+           "kind": "invoke-port",
+           "port": "ask-system-one-answer",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "deliver-estate-artifact",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "deliver-estate-artifact",
+         "digest": "250bbff07e07747f01d73069a2bb4c54025ec6036832741df2fe30ec0ab59aad",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "deliver-estate-artifact.build",
+           "kind": "invoke-port",
+           "port": "artifact-output-build-port",
+           "target": null
+          },
+          {
+           "id": "deliver-estate-artifact.deliver",
+           "kind": "invoke-port",
+           "port": "artifact-output-deliver-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "download-artifact",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "download-artifact",
+         "digest": "552424e420808fd726a70a2cac049cfbecc19f56ac72758b044fbdccffa60fb9",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "download-artifact.prepare",
+           "kind": "invoke-port",
+           "port": "download-artifact-prepare-port",
+           "target": null
+          },
+          {
+           "id": "download-artifact.deliver",
+           "kind": "invoke-port",
+           "port": "download-artifact-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "download-artifact.return",
+           "kind": "invoke-port",
+           "port": "download-artifact-return-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "fetch-finance15-module",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "fetch-finance15-module",
+         "digest": "7e0bd5d3ddd39885b23db610d934fa6ef2fd45c63f6837f4dcda9cf834987047",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "fetch-finance15-module.prepare-credential",
+           "kind": "invoke-port",
+           "port": "fetch-finance15-module-prepare-credential",
+           "target": null
+          },
+          {
+           "id": "fetch-finance15-module.bind-credential",
+           "kind": "invoke-port",
+           "port": "fetch-finance15-module-bind-credential",
+           "target": null
+          },
+          {
+           "id": "fetch-finance15-module.prepare-request",
+           "kind": "invoke-port",
+           "port": "fetch-finance15-module-prepare-request",
+           "target": null
+          },
+          {
+           "id": "fetch-finance15-module.exchange",
+           "kind": "invoke-port",
+           "port": "fetch-finance15-module-exchange",
+           "target": null
+          },
+          {
+           "id": "fetch-finance15-module.result",
+           "kind": "invoke-port",
+           "port": "fetch-finance15-module-result",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "generate-executive-financial-report",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "generate-executive-financial-report",
+         "digest": "611a2d4814d334825183dacab63b412d3e9f8067091827943e6eb64cc07dfabf",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "generate-executive-financial-report.prepare",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-prepare-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.analyze",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.identify",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-identify-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.scrape",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.compose",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-compose-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.compose-model",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-compose-model-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.model",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-model-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.review",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-review-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.review-compose-model",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-compose-model-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.review-model",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-model-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.render",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-render-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.validate",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-validate-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.validate-rules",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-validate-rules-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.finish",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-finish-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.retain",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.deliver-prepare",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-deliver-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.deliver",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "generate-executive-financial-report.return",
+           "kind": "invoke-port",
+           "port": "generate-executive-financial-report-return-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "http-exchange",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "http-exchange",
+         "digest": "00d08ae0f2ba0647ecccdf50c33af79ccecc780f631416e601d6007ed520e58b",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "http-exchange.credential-request",
+           "kind": "invoke-port",
+           "port": "http-exchange-credential-request",
+           "target": null
+          },
+          {
+           "id": "http-exchange.credential",
+           "kind": "invoke-port",
+           "port": "http-exchange-credential",
+           "target": null
+          },
+          {
+           "id": "http-exchange.assign",
+           "kind": "invoke-port",
+           "port": "http-exchange-assign",
+           "target": null
+          },
+          {
+           "id": "http-exchange.exchange",
+           "kind": "invoke-port",
+           "port": "http-exchange-exchange",
+           "target": null
+          },
+          {
+           "id": "http-exchange.return",
+           "kind": "invoke-port",
+           "port": "http-exchange-return",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "normalize-financial-position",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "normalize-financial-position",
+         "digest": "a410c8312ee902f3b5640aa18456d61db89cb214ec3ad269efe298e78aebd541",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "normalize-financial-position.prepare",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-prepare-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.fetch-financial-data",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.keep-financial-data",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-keep-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.fetch-statistics",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.keep-statistics",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-keep-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.read-statements",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.keep-statements",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-keep-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.scrape-price",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.keep-price",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-keep-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.scrape-key-statistics",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "normalize-financial-position.return",
+           "kind": "invoke-port",
+           "port": "normalize-financial-position-return-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "read-dsl-authoring-fingerprint",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "read-dsl-authoring-fingerprint",
+         "digest": "60efbb6e493f9278a4e9d26e940c56330fd34b15b8b50065547711d52bef9aca",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "read-dsl-authoring-fingerprint.read",
+           "kind": "invoke-port",
+           "port": "read-dsl-authoring-fingerprint-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "read-yahoo-financial-statements",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "read-yahoo-financial-statements",
+         "digest": "7f2770b557884027bb1a4c9065ee07cd4d4531aea2fd14c2b1da288c42fdd2c4",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "read-yahoo-financial-statements.prepare",
+           "kind": "invoke-port",
+           "port": "read-yahoo-financial-statements-prepare-port",
+           "target": null
+          },
+          {
+           "id": "read-yahoo-financial-statements.scrape-balance-sheet",
+           "kind": "invoke-port",
+           "port": "read-yahoo-financial-statements-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "read-yahoo-financial-statements.keep-balance-sheet",
+           "kind": "invoke-port",
+           "port": "read-yahoo-financial-statements-keep-port",
+           "target": null
+          },
+          {
+           "id": "read-yahoo-financial-statements.scrape-financials",
+           "kind": "invoke-port",
+           "port": "read-yahoo-financial-statements-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "read-yahoo-financial-statements.keep-financials",
+           "kind": "invoke-port",
+           "port": "read-yahoo-financial-statements-keep-port",
+           "target": null
+          },
+          {
+           "id": "read-yahoo-financial-statements.scrape-cash-flow",
+           "kind": "invoke-port",
+           "port": "read-yahoo-financial-statements-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "read-yahoo-financial-statements.return",
+           "kind": "invoke-port",
+           "port": "read-yahoo-financial-statements-return-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "request-capability-from-objective-v3",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "request-capability-from-objective-v3",
+         "digest": "8d93846668f93110ee1bbfca90ddb8f3492cb39a75d2767ec834770b924c3cc5",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "request-capability-from-objective-v3.prepare-catalogue",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-prepare-catalogue",
+           "target": null
+          }
+         ]
+        },
+        {
+         "id": "request-capability-from-objective-v3-deterministic-summary",
+         "digest": "b243db16135ae5d4a72a105b7a3b9674f6192a47afc62d91d27cb52189869ac7",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "request-capability-from-objective-v3.finalize-deterministic",
+           "kind": "invoke-scenario",
+           "port": null,
+           "target": "finalize-objective-result-deterministic"
+          }
+         ]
+        },
+        {
+         "id": "request-capability-from-objective-v3-finish",
+         "digest": "fbd09f449275698597126e9e64b26b4815a646a04246f07a1caa3ce8ea96e24b",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "request-capability-from-objective-v3.remember-prepare",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-remember-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.remember",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-finish-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.record-prepare",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-record-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.record",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-finish-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.return",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-return-port",
+           "target": null
+          }
+         ]
+        },
+        {
+         "id": "request-capability-from-objective-v3-model-summary",
+         "digest": "4ad626527f4118fd1689d45dfe781ad3f44bd95ec001996bad2c1edbf3cea06d",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "request-capability-from-objective-v3.prepare-summary",
+           "kind": "invoke-scenario",
+           "port": null,
+           "target": "prepare-objective-result-summary"
+          },
+          {
+           "id": "request-capability-from-objective-v3.compose-summary",
+           "kind": "invoke-port",
+           "port": "compose-governed-model-invocation-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.summarize",
+           "kind": "invoke-port",
+           "port": "summarize-results-model-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.return-result",
+           "kind": "invoke-scenario",
+           "port": null,
+           "target": "finalize-objective-result-summary"
+          }
+         ]
+        },
+        {
+         "id": "request-capability-from-objective-v3-routed",
+         "digest": "52740bc10019b24035ad2540fc8e7ed17036f8d11b5b21a59fbd3d3fbf0f6745",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "request-capability-from-objective-v3.routed-fly",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-routed-fly",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.routed-vault",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-routed-vault",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.routed-credential",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-routed-credential",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.routed-open",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-routed-open",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.routed-reply",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-routed-reply",
+           "target": null
+          }
+         ]
+        },
+        {
+         "id": "request-capability-from-objective-v3-turn",
+         "digest": "948145a180acbd9769c88c5e35dc71d8935d98f710c680967a255355f4954539",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "request-capability-from-objective-v3.compose",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-compose-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.select",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.prepare-variation",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-prepare-variation-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.compose-model",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-compose-model-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.model",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-model-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.decide",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-decide-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.act",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.observe",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-observe-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.retain",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "request-capability-from-objective-v3.route",
+           "kind": "invoke-port",
+           "port": "request-capability-from-objective-v3-route-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "score-financial-performance",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "score-financial-performance",
+         "digest": "865572209c20b88235c1ca413134d0abdb12647ae218b43ab194021128d3d355",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "score-financial-performance.prepare",
+           "kind": "invoke-port",
+           "port": "score-financial-performance-prepare-port",
+           "target": null
+          },
+          {
+           "id": "score-financial-performance.normalize",
+           "kind": "invoke-port",
+           "port": "score-financial-performance-dispatch-port",
+           "target": null
+          },
+          {
+           "id": "score-financial-performance.return",
+           "kind": "invoke-port",
+           "port": "score-financial-performance-return-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "scrape-web-page",
+       "namespace": "sidefx:capabilities",
+       "digest": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+       "scenarios": [
+        {
+         "id": "scrape-web-page",
+         "digest": "8b0d71d9cc1510eba5260bf7c16e0a5bf5fc9f664cb2569f07e545105e84c22f",
+         "event": true,
+         "unresolved": 0,
+         "operations": [
+          {
+           "id": "scrape-web-page.prepare",
+           "kind": "invoke-port",
+           "port": "scrape-web-page-prepare-port",
+           "target": null
+          },
+          {
+           "id": "scrape-web-page.prepare-credential",
+           "kind": "invoke-port",
+           "port": "scrape-web-page-prepare-credential",
+           "target": null
+          },
+          {
+           "id": "scrape-web-page.bind-credential",
+           "kind": "invoke-port",
+           "port": "scrape-web-page-bind-credential",
+           "target": null
+          },
+          {
+           "id": "scrape-web-page.prepare-request",
+           "kind": "invoke-port",
+           "port": "scrape-web-page-prepare-request",
+           "target": null
+          },
+          {
+           "id": "scrape-web-page.exchange",
+           "kind": "invoke-port",
+           "port": "scrape-web-page-exchange",
+           "target": null
+          },
+          {
+           "id": "scrape-web-page.extract",
+           "kind": "invoke-port",
+           "port": "scrape-web-page-extract-port",
+           "target": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

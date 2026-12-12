@@ -20,12 +20,14 @@ import { conversationSteps } from '../../agent/js/links.js';
 import { morph } from '../../workbench/js/morph.js';
 import { paced, eventsRead, circuitRead } from '../../workbench/js/reads.js';
 import { circuitOf } from '../../workbench/js/circuit-of.js';
-import { inlineGraph, graphsRead } from '../../observe-panel.js';
+import { inlineGraph, graphsRead, readEventStream } from '../../observe-panel.js';
+import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { framing, setBox, wholeOf } from '../../workbench/js/camera.js';
 import { problems } from '../../contract-check.js';
 import { R as D, answers as answerContracts } from './data.js';
 import { initial, step, view, readsOf, activeOf, titleOf, selectCmd } from './app.js';
 import { EPOCH_MS, PER_MS } from './time.js';
+import { dockHtmlOf } from './dock.js';
 
 const C = D.commands;
 const PLACE = 'run-analysis';
@@ -67,7 +69,11 @@ const back = here.searchParams.get('back');
 
 // ------------------------------------------------------------------ the shell, then the page's frame, before any read
 
-const shell = mountShell({ place: PLACE, steps: conversationSteps(back, navigation), subject: null, reload: () => location.reload() });
+/** The dock's body while the shell's dock is open (its panel `agent`): the page draws the repair agent's dock there (js/dock.js). */
+let dockBody = /** @type {HTMLElement | null} */ (null);
+let ready = false;
+const shell = mountShell({ place: PLACE, steps: conversationSteps(back, navigation), subject: null, reload: () => location.reload(),
+  dock: (/** @type {HTMLElement | null} */ body) => { dockBody = body; if (ready) { followDock(); draw(); } } });
 const surface = document.createElement('div');
 surface.className = 'wb-surface ra-surface';
 surface.innerHTML = '<div class="ra-root" aria-busy="true"></div>';
@@ -78,6 +84,13 @@ const root = /** @type {HTMLElement} */ (surface.querySelector('.ra-root'));
 /** @type {any} */
 let S = initial(D, startOf(here.searchParams), nowTicks());
 if (surface.clientWidth && surface.clientWidth < D.look.layout.narrowBelow) S = step(S, { narrow: true }, D);
+ready = true;
+followDock();
+
+/** Whether the dock is open is the shell's: the state follows it. */
+function followDock() { const open = !!dockBody; if (!!S.repair?.open !== open) S = step(S, { repair: { open } }, D); }
+/** The dock, drawn into the body the shell handed the page while it is open. */
+function drawDock() { if (dockBody) morph(dockBody, dockHtmlOf(S, D)); }
 
 // ------------------------------------------------------------------ reads
 
@@ -89,6 +102,20 @@ async function call(path, signal) {
   return { status: r.status, body, code: body?.code ?? body?.error?.code ?? (typeof body?.error === 'string' ? body.error : null) };
 }
 const read = paced(call, 2);
+/** A call that admits: POST /runs, then the run followed as Maintenance follows one (workbench/js/runs.js started). @param {string} path @param {any} [init] */
+async function hostCall(path, init = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', ...init, headers: { accept: 'application/json', ...init.headers } });
+  let body = null;
+  try { body = await r.json(); } catch { /* a body that is no JSON says nothing more than its status */ }
+  return { status: r.status, body, code: body?.code ?? body?.error?.code ?? (typeof body?.error === 'string' ? body.error : null) };
+}
+/** @param {string} path @param {(kind: string, event: any) => void} on @param {AbortSignal} signal */
+const stream = async (path, on, signal) => readEventStream(await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal }), on);
+/** A run the person's word named (S.send): admitted, followed to its end, and its answer folded back in. @param {any} s */
+async function admit(s) {
+  const ran = await started(hostCall, stream, hostAdmissionOf(s.id, C.catalogue.namespace, s.request)).catch((x) => ({ code: String(x?.code ?? x?.message ?? 'RUN_UNFINISHED') }));
+  if (s.as === 'author') act({ authored: { cap: s.cap, ran } });
+}
 /** The reads asked and not yet answered, by key. */
 const flying = new Set();
 /**
@@ -200,6 +227,7 @@ function draw() {
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form && root.contains(a) ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   morph(root, view(S, D));
+  drawDock();
   root.removeAttribute('aria-busy');
   if (focus) {
     const el = /** @type {HTMLInputElement | null} */ (root.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
@@ -249,9 +277,12 @@ function camCommand(k) {
 function act(c) {
   if (!c) return;
   if (c.cam) { camCommand(c.cam); return; }
+  // The dock opens and closes as the shell's panel: the shell tells the page, and the state follows (followDock).
+  if (c.repair?.open !== undefined && Object.keys(c.repair).length === 1) { const want = c.repair.open === 'toggle' ? !shell.docked() : !!c.repair.open; if (want !== shell.docked()) shell.command('agent'); return; }
   const was = S;
   S = step(S, c, D);
   for (const fx of S.fx) carry(fx);
+  for (const s of S.send) void admit(s);
   if (c.detach) {
     const x = S.tabs.find((/** @type {any} */ y) => y.id === c.detach);
     if (x?.detached) { const q = addressOf(x); if (back) q.set('back', back); window.open(`${location.pathname}${q.size ? `?${q}` : ''}`, `ra-${x.id}`); }
@@ -316,13 +347,13 @@ document.addEventListener('click', (ev) => {
     if (side && activeOf(S)?.pick?.side !== side) { act({ pick: { side } }); return; }
     if (!el && activeOf(S)?.pick && !at.closest?.('.dtp, .when')) { act({ pick: null }); return; }
   }
-  if (!el || /** @type {any} */ (el).disabled || !root.contains(el)) return;
+  if (!el || /** @type {any} */ (el).disabled || !(root.contains(el) || dockBody?.contains(el))) return;
   if (el.tagName === 'SUMMARY') ev.preventDefault();
   act(JSON.parse(el.dataset.cmd ?? '{}'));
 });
-root.addEventListener('input', (ev) => {
+document.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
-  if (el.dataset.form) act({ form: { [el.dataset.form]: el.value } });
+  if (el.dataset.form && (root.contains(el) || dockBody?.contains(el))) act({ form: { [el.dataset.form]: el.value } });
 });
 root.addEventListener('change', (ev) => {
   const el = /** @type {HTMLSelectElement} */ (ev.target);

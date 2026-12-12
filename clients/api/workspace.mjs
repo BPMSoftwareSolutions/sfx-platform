@@ -305,6 +305,15 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     if (path === '/workspace/hosted-execution/profile') return forward('/sfx/v1/hosted-execution/profile');
     // The active pointer selects the complete catalogue. No client-supplied digest or principal.
     if (path === '/workspace/host-catalog/active') return forward('/sfx/v1/host-catalog/active');
+    // The estate's scenario graphs, a page of capabilities at a time, as the API capability catalogue's command answers them by its
+    // route (read-estate-scenario-graphs): every capability of the current model with its scenarios and their operations by kind. Only
+    // the cursor, the last capability's ID, leaves in its place.
+    if (path === '/workspace/estate-model/scenario-graphs') {
+      const given = new URLSearchParams(url.search), after = given.get('after');
+      if ([...given.keys()].some(k => k !== 'after') || given.getAll('after').length > 1 || (after != null && !/^[a-z0-9][a-z0-9.:_-]{0,199}$/.test(after)))
+        return Response.json({ error: 'ESTATE_SCENARIO_GRAPHS_QUERY_INVALID' }, { status: 400 });
+      return forward('/sfx/v1/estate-model/scenario-graphs' + (after ? '?' + new URLSearchParams({ after }) : ''));
+    }
     // The person's conversations with the coding agent, as the API capability catalogue's commands answer them by their
     // routes: every one of the person's conversations (list-agent-conversations), one whole (read-agent-conversation),
     // and the one live stream (follow-agent-conversations), which carries every occurrence of the open conversation and

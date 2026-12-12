@@ -588,6 +588,14 @@
           "width": 160,
           "sql": "JSON_VALUE(e.payload, '$.cellId')",
           "show": true
+        },
+        {
+          "id": "elapsed",
+          "word": "Elapsed",
+          "kind": "span",
+          "width": 100,
+          "sql": "TRY_CONVERT(bigint, ROUND(TRY_CONVERT(float, JSON_VALUE(e.payload, '$.durationMilliseconds')) * 10000, 0))",
+          "show": true
         }
       ],
       "sql": {
