@@ -1358,3 +1358,182 @@ SEJ beside its spec, the fixtures, and approvals kept across a reload). What is 
   the engine.
 - The rest of `sej.test.mjs`, from the plan's Tests list.
 - The owner's first look: Maintenance in both clients.
+
+## Specs, the dock, the Lifecycle and security, 2026-12-11
+
+Adopted from sfx-website `5bc7d284` (`docs/api-catalogue-maintenance-integration.md`): the API catalogue maintenance design at that
+revision, on the shared SEJ engine above. The design's bundle at the pin is `docs/maintenance/design/api-catalogue.json.gz` (24 scenes),
+and the Lifecycle's is `docs/maintenance/design/lifecycle.json.gz`.
+
+### What was built
+
+- **The data and contracts at `5bc7d284`.**
+  - `data/sej/` holds the design's SEJ sources whole. `open-pull-request` is gone, and `triage-support-ticket` stays in the tests.
+  - The consumer document and its contract carry each declaration's `fixturesFrom`, `pasted` and `repairs`. A declaration's source stays in
+    `data/sej/`.
+  - `flow`, `kinds`, `look`, `scene` and `surface` were taken by patch, each on the base the adoption map names.
+  - `security.json` and its contract were added without the design's example members.
+  - The 49 feature specs are `data/features/*.feature`. The registry lists them, `data.js` reads each as text through `featureOfGherkin`, and
+    `web-assets.mjs` serves them as `text/plain`.
+- **Every command and capability carries its spec** (decision 11):
+  - a lens heads with its spec's description;
+  - a clicked part reveals its piece of the spec beside its SEJ;
+  - every lens and the change set raise where a spec and its SEJ disagree (`featureFindingsOf`).
+- **Authoring spec first** (decision 12). A new capability's first edit is its spec, which scaffolds its first SEJ. Its expressions are
+  pasted or typed and resolved one at a time. Its fixtures run virtually, each resolved to the kernel that would run it, and are drawn
+  by the engine's `fixtureHtmlOf`. It is bound into the command's call step through its port. The editor reads each source with the SEJ edits
+  the person approved applied (`declare.js` `declAt`), so what is authored is what was approved.
+- **The repair agent's dock in the shell** (decision 13). `js/dock.js` is the page's adapter to the engine's dock. The page hands it to
+  `mountShell({ dock })` and draws `dockHtmlOf` into the body the shell gives it, so the dock is the shell's panel `agent` (`--dock-w`). Agent
+  on the bar and Ctrl J open the same dock, and the state follows the shell. The dock's SEJ edits, the sources a scene creates, what it
+  learned, its repairs and the Lifecycle's applied repairs are kept in `sessionStorage['sfx.api-catalogue.repairs']` (`vault.js`
+  `keptEditsOf`), never a secret's value.
+- **Security, the vault** (decision 15), at `?area=credentials`, drawn by `js/vault.js` from `list-credential-references`.
+  - Opening a secret reads `read-credential-uses` and admits nothing.
+  - Each admission carries its request whole at the input's root, on the person's word only:
+    - *Seal it*: `store-engineering-credential`, `{ reference, value }`;
+    - *Rotate it*: `rotate-credential`, `{ reference, value, ifMatch }`;
+    - *Grant it*: `grant-credential`, `{ reference, scope }`;
+    - *Revoke it*: `revoke-credential`, `{ reference, ifMatch }`;
+    - *Run it*: the declaration's `run.input`;
+    - the agent's turn that asks for a value: `read-credential-non-disclosure`, answered by its refusal.
+  - **The masked field alone holds a value while it is typed.** It is drawn with no value (`data-typed-only`), the page steps only whether
+    something is typed in it (`secretTyped`), and a drawing in place keeps what was typed (`workbench/js/morph.js`). As *Seal it* or
+    *Rotate it* is pressed, the page reads the value from the field into the request and empties the field. A value goes nowhere else.
+  - The credentials projection carries each reference's `etag`, `sealed`, `rotatedAt`, `revokedAt` and `scope`. `engineering-runs.js` reads
+    each vault command's done statuses.
+  - The area's absence and its capabilities are drawn by `areas.js` `absentTile` and `capTile`, as every engineering area's are.
+- **Classified data** (decision 16). A field's class is declared in its schema, and a model step never reads a classified value unredacted.
+- **The Lifecycle view** (decision 14), at `?view=lifecycle` with `sel` and `run`: the capability foundation design's lifecycle on the
+  page's own state.
+  - `js/lifecycle.js` answers it and `js/lifecycle-draw.js` draws it, both pure. Its documents are `data/lifecycle/`: the lifecycle, its use
+    cases, needs, kinds, words and look, each circuit it draws, its SEJ world and specs, and the places of its sibling designs in the shell.
+  - A run is a `capability-lifecycle` run's output as the run output read answers it, held to `contracts/lifecycle-run.schema.json`. None is
+    kept, so with no run read, readiness is dark and each state says which receipt lights it.
+  - A provider's standing is read: served where the estate lists it or the active generation names it. A recorded standing stands only until
+    those reads answer, and is said to be unread until then.
+  - *Run it* admits `capability-lifecycle` on the person's word, and only where a published read serves it. Until then it is off.
+  - Everything SEJ is the engine's: each fixture is run resolved through a kernel, and the strip, the spec, its findings and the world the dock
+    reads are the engine's. The dock is the shell's, through `js/dock.js`.
+- **The desktop serves every file of the app's as the web types it.** Its server took a file's type from its own list of extensions,
+  which had no `.feature`, so the desktop answered every spec with 404 and the page never stood. It now takes the type the web's asset
+  map gives (`desktop/src/server.mjs`), and keeps its own list for its own files.
+
+### Where the platform departs from the design
+
+- **Foundations are not published in a manifest** (decision 7 not taken). AGENTS.md verifies a foundation through the declarations that
+  provide it and their results, and never requires a separate manifest entry. It also forbids a change to `publish-host-capabilities` and asking
+  sfx-api for host work. So no section 7 was added to the engineering request. A foundation stands as its commands' activation receipt says
+  (`consumer.js` `foundationEvidence`), as before.
+- **Store names stay the platform's**, and the design's `store-credential` feature is `store-engineering-credential`, the command the
+  platform's table names.
+- **`kinds.json` keeps the template circuit** the live publication sends. The design's `kinds.art` is dropped: art is `data/art.json`.
+- **`look.json` bundles the engine's panels**, and the dock's panel `agent` is sized by the shell (`shell.css`, `--dock-w`). The page draws no
+  dock of its own.
+- **`security.json` keeps no example secret, scene or classified capability.** Those, and the triage capability, stay in the tests.
+- **The engineering reference pattern was widened** to take the estate's `vault:` references beside the host's own.
+- **The vault's admissions are real runs.** The design's simulated step is reached only by the tests. Opening a secret admits no
+  `read-credential-non-disclosure`, which the design reads per secret, because opening admits nothing.
+- **The masked field never draws its value.** The design draws the field with the typed text as its value, from the form, so a value
+  being typed was in the page's markup and its state. The platform's field holds it alone, as above. The scenes' replay still types into
+  the form, and only the tests replay.
+- **The classify editor is the platform's.** The scenes reach it through the design's classes, translated by the test helper
+  `replay.mjs`.
+- **The scene contract keeps no copy of the engine's contracts.** A beat's edits and a scene's world are held to the engine's `sej-edit` and
+  `sej-source` by the tests.
+- **`spec-audit.schema.json` is the tests'.** The page draws no audit.
+- **The design's declare scenes end with a fixture that does not hold.** Each of the seven ends with its command keeping its template's
+  placeholder example (*An example request*, which gives nothing). Once the capability is bound into the call step, that run is caught at
+  its request. The design's check never runs it against the bound capability. The platform publishes no such fixture: on the live catalogue,
+  a command made asks for each of the consumer's fixtures and its expected answer, and stages nothing until each is given. So the
+  authoring test holds the consumer's fixtures on the evaluator, never the placeholder.
+- **The Lifecycle:**
+  - **The dock is the shell's** (panel `agent`, `--dock-w`), not the design's own `.ag-dock` with `--lc-dock`.
+  - **The trail, view bar and Agent are the page's top bar and crumbs.** The view contract drops `trail`, `viewbar`, `dock` and `player`.
+  - **No scene player and no travel animation.** The scenes are replayed only in the tests, so nothing synthetic ships.
+  - **A sibling design's screen is never framed.** A beat from another design opens a panel linking to that design's place in the shell
+    (`sources.json` `places`). Nothing reads sfx-website.
+  - **A readiness state's click selects it**, and its receipt opens from its lens tile, as every chip selects before it opens.
+  - **Dialogs sit beside the view**, in a sticky column, not over it, so the view and the dialog both stay resizable panels.
+  - **The view contract is adapted.** A blueprint is where the page keeps the circuit (`data/lifecycle/circuits/`). A status, `served`, and
+    the detail, part and trial dialogs are drawn from the page's state, not carried in the view.
+  - **The run and scene contracts make `$schema` optional.** A run is what the run output read answers, not a kept document, and the
+    platform keeps no scenes.
+  - **The circuit contract is the design's newer circuit-maintenance contract**, and `sources.json` drops `open`.
+  - **A spec resolves from a `data/sej` source, then `data/lifecycle/features`, then `data/features`.**
+  - **The fold width is measured from the drawing**, falling back to the look's columns.
+  - **The specify stage is the stage whose request reads `subject.source`**, so the code holds no stage of its own.
+  - **A need in another design resolves through `needs.json` `shared`**, or where the platform keeps that design's needs: a consumer
+    document at its place, or the place's own registry.
+  - **The tests' replay reaches a target the page draws only after another press through that press first.** The design's own step
+    changes its state directly.
+  - **`deploy/frontend/prepare.mjs` takes assets three folders deep**, for `data/lifecycle/circuits/`. Frontend run 48907673109 on
+    `1b37071` failed without it: "Invalid frontend asset: /circuit/api-catalogue/data/lifecycle/circuits/append-run-trace-chunks.json".
+
+### Tests
+
+- **Every suite.** Circuit tests: 655 of 658 pass. The desktop frame tests pass 8 of 8, and the desktop's host checks
+  (`test/verify.mjs`) pass. The frontend publication tests pass 19 of 20. The one that fails is the coding agent's work in flight:
+  `agent/js/program.js` imports `./operators.js` before the web's asset map lists it.
+- **Three tests are red, each until what it holds is aligned:**
+  - **`sej/sej.test.mjs`, the kept sources against Maintenance's circuit contract.** That contract is 56 members behind the design's at
+    `5bc7d284`. Maintenance's part of the shared engine plan takes it.
+  - **`agent/scenes.test.mjs`, the repair scene, twice.** The coding agent plan at `5bc7d284` is being taken.
+- **The API catalogue's own pass 140 of 140.**
+  - `scenes.test.mjs` (18) replays each of the 24 scenes beat by beat on the page's own step. Its panel test leaves the panels the
+    Lifecycle's look declares to the Lifecycle's test, and holds them, like every other panel, to their CSS sizing.
+  - `lifecycle.test.mjs` (9) holds the Lifecycle from its contracts, its documents and the design's bundle. Each of 13 mutations was
+    caught.
+  - `authoring.test.mjs` (5) holds every source to at least one fixture that ends at a success, so none proves itself by a failure alone.
+    Every fixture the page keeps or a consumer makes ends as it expects when the engine runs it, its kernel and each call's resolution
+    named, and nothing caught. A success turned to a failure was caught.
+  - `security.test.mjs` (7). A value a scene types is, once sealed, nowhere. While it is typed, the screen holds none of it: this test was
+    red until the masked field stopped drawing its value. Every vault request holds its command's request contract.
+  - `spec.test.mjs` (2) and `sej.test.mjs` (8): each spec round-trips, and each part's reveal carries its piece of the spec.
+- **`sej/sej.test.mjs` (11)** now holds the plan's Tests list: the registry's documents hold their contracts; each spec round-trips and
+  `formatGherkin` is idempotent; every fixture of every kept source holds through a kernel, each call with its resolution; optional inputs;
+  the repairs, the dock and the estate are the plan's, and each auto repair holds; `classified-to-model` is raised at its rule's level, and
+  the redact repair clears it. A changed expectation was caught.
+- **`workbench/morph.test.mjs` (7).** A field only the typing holds keeps what was typed through a drawing in place, and never as markup.
+  It was red until `morph.js` left such a field's value alone.
+- **`desktop/test/frame.test.mjs` (8).** Every file of the app's that the web serves, the desktop serves at its address and as the web
+  types it. It was red: the 56 feature specs answered 404 in the desktop, and every other file's type lacked the web's charset.
+
+### Verification
+
+Signed in to staging, from this checkout: the web app from this checkout's image, served by its own gateway over HTTPS on 127.0.0.1, and
+the desktop app. Both walks went the same way:
+
+- **No request but reads was sent, and no page error was raised.**
+- **The catalogue** opens with Agent on the bar: "findings: 5 · the pointer names 54@3c4779c6".
+- **A command** (`publish-api-content`) opens to its circuit. A clicked operation reveals its piece of the spec beside its SEJ: "In its
+  feature spec at /providers/0, And it calls its providers", then what the step holds.
+- **Ctrl J** opens the dock on *Repair across the estate*: "27 kept capabilities, read beside the catalogue's 27 entries. 0 findings
+  repaired here, and 17 still stand". Its edge drags from 340 to 463 px.
+- **The Consumers' need lens** opens on a served need. A need that names a store opens at its address.
+- **Author it** opens the spec-first editor, with its five tabs: the feature spec, the expressions, the fixtures, the checks and the
+  binding. Before a spec is pasted, the fixtures tab draws no run.
+- **Estimate** says it is reading `read-gcp-platform`.
+- **Security** opens on the vault: no reference is drawn, and the classified data's eight chips are drawn. A capability's classes open
+  on its fields.
+- **Typing a secret into *Add a secret*, key by key:** the field holds it, and it is in neither the page's markup, the session or local
+  storage, nor the address. The field carries no value attribute, and *Seal it* comes on. After Cancel, the value is nowhere.
+  Nothing was sealed.
+- **The Lifecycle** opens with Agent on the bar and no run read.
+
+The desktop walk first found the 56 feature specs refused by the desktop's own server, so the page never stood. With the fix above, it
+stands as the web's does. Not yet checked on sidefx-web-staging: frontend run 48907673109 on `1b37071` failed on the asset rule, so
+staging still serves `98174d4`.
+
+### Still to do
+
+- **Desktop and sidefx-web-staging.** The frontend redeploys once the owner pushes this tree with `prepare.mjs`. Then the walk is made on
+  staging and in the desktop app, and both apps are recorded for parity.
+- **`capability-lifecycle`**, declared, published and activated through the catalogue. Until then the Lifecycle's *Run it* is off.
+- **The Lifecycle follows no running run's stream.** Only an ended run is read, through the run output read. Its specs come from kept
+  data, not the read-declaration read. Only its dock takes typed words.
+- **Real kernel runs for the catalogue's refusal-only fixtures.** The authoring test runs each fixture on the engine's evaluator, resolved
+  to the kernel that would run it. It now holds every source to at least one fixture that ends at a success, so none proves itself by a
+  refusal alone. Running each through a kernel with its data mocked is the next step.
+- **Maintenance's circuit contract at `5bc7d284`.** It is 56 members behind the design's, so `sej/sej.test.mjs` stays red on the kept
+  sources until it is taken.
