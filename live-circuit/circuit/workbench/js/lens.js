@@ -14,6 +14,7 @@ import { fieldOf } from './submission.js';
 import { editOf, valuesOf } from '../../agent/js/syntax.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
+import { KERNELS, kernelOfProvider } from '../../sej/js/kernels.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review?.vocabulary.sets ?? []) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -111,7 +112,20 @@ function tilesOf(S, D, kind, key) {
       if (item.fixture) t.push(['prov-fixture', { value: W.fixture, tone: 'warn', pop: W.fixtureAbout }]);
       t.push(['prov-ops', { value: String(bound.length), sub: bound.map((o) => o.name).join(', ') || W.none, tone: bound.length ? 'plain' : 'warn', go: bound[0] ? { sel: `operation:${bound[0].name}` } : undefined }]);
       t.push(['prov-id', { value: item.id, sub: item.name }]);
+      // The kernel that runs it (sej/js/kernels.js): its profile's, else the run's own, which invokes it through the generic capability invocation.
+      { const run = live(item) ? kernelOfProvider(KERNELS, key) : null, rk = run && KERNELS.kernels.find((/** @type {any} */ k) => k.id === run.kernel);
+        if (rk) t.push([run.through === 'profile' ? 'prov-profile' : 'prov-kernel', { value: rk.word, sub: rk.runtime, glyph: rk.glyph, tone: rk.tone, pop: JSON.stringify({ kernel: run.kernel, through: run.through }, null, 1), go: { sel: `kernel:${rk.id}` } }]); }
       if (E.circuits[key]) t.push(['prov-circuit', { value: E.circuits[key].name, sub: W.openCircuit, go: { open: key }, tone: 'violet' }]);
+      break;
+    }
+    case 'kernel': {
+      // A kernel of this circuit: its runtime, the providers it runs (those its profile names and, for the run's own kernel, every provider with
+      // no profile, which it invokes through the generic capability invocation) and what it ran on the last run.
+      const users = (c.providers ?? []).filter(live).filter((/** @type {any} */ p) => kernelOfProvider(KERNELS, p.id)?.kernel === key);
+      t.push(['kernel-runtime', { value: item.runtime, sub: item.word, glyph: item.glyph, tone: item.tone }]);
+      t.push(['kernel-providers', { value: String(users.length), sub: users.map((/** @type {any} */ p) => p.id).join(', ') || W.none, go: users[0] ? { sel: `provider:${users[0].id}` } : undefined }]);
+      const ran = (S.last?.[cap]?.steps ?? []).filter((/** @type {any} */ x) => x.result !== 'skip').map((/** @type {any} */ x) => ({ x, op: ops.find((o) => o.name === x.op) })).filter((/** @type {any} */ r) => r.op && users.some((/** @type {any} */ p) => p.id === r.op.provider || p.id === r.op.calls));
+      if (ran.length) t.push(['kernel-resolved', { value: String(ran.length), sub: ran.map((/** @type {any} */ r) => `${r.op.name} → ${r.op.calls ?? r.op.provider}`).join(' · '), tone: ran.every((/** @type {any} */ r) => r.x.result === 'ok') ? 'ok' : 'warn', pop: JSON.stringify(ran.map((/** @type {any} */ r) => ({ step: r.op.name, provider: r.op.calls ?? r.op.provider, through: kernelOfProvider(KERNELS, r.op.calls ?? r.op.provider)?.through, result: r.x.result })), null, 1), go: { sel: `operation:${ran[0].op.name}` } }]);
       break;
     }
     case 'model': {

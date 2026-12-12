@@ -132,6 +132,15 @@
     "remove"
    ]
   },
+  "kernel": {
+   "label": "Runtime kernel",
+   "glyph": "braces",
+   "tone": "green",
+   "where": "@kernels",
+   "many": true,
+   "key": "id",
+   "actions": []
+  },
   "model": {
    "label": "Inference model",
    "glyph": "sparkle",

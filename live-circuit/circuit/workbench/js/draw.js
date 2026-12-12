@@ -7,6 +7,7 @@
 import { shortPort } from './layout.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
 import { esc } from '../../sej/js/draw.js';
+import { KERNELS, kernelPicSvg } from '../../sej/js/kernels.js';
 
 /** Cut text to what fits a width at a size. @param {any} s @param {number} w @param {number} size */
 export const cut = (s, w, size) => { const t = String(s ?? ''); const n = Math.max(3, Math.floor(w / (size * 0.56))); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
@@ -101,8 +102,22 @@ function partOf(p, x, o) {
       else g.push(glyph(capProv ? K.kinds.capability.glyph : K.kinds.provider.glyph, X + 12, Y + 22, 18));
       text(esc(cut(pr.name ?? pr.id, w - 50, 10.5)), X + 38, Y + 31, 10.5, 'name');
       text(esc(cut(capProv ? fill(W.opens, { id: pr.id }) : pr.via ? fill(W.through, { id: pr.via }) : pr.id, w - 50, 8.5)), X + 38, Y + 43, 8.5, 'muted');
+      // The mark of the kernel that runs it, as the layout assigned it (sej/js/kernels.js kernelOfProvider).
+      { const kern = p.kernel && (x.kernels ?? KERNELS).kernels.find((/** @type {any} */ k) => k.id === p.kernel); if (kern) g.push(kernelPicSvg(kern, X + w - 26, Y + h - 24, 15) || glyph(kern.glyph, X + w - 26, Y + h - 24, 15, `tone-${kern.tone}`)); }
       if (!pr.role) text(esc(W.noRole), X + 10, Y + h - 8, 8, 'warn');
       label = `${capProv ? W.capabilityProvider : W.declaredProvider} ${pr.name ?? pr.id}`;
+      break;
+    }
+    case 'kernel': {
+      // The runtime kernel that runs the providers under it: its language's mark, its word, its runtime and how many providers it runs.
+      const k = p.item;
+      box(10);
+      g.push(kernelPicSvg(k, X + 12, Y + (h - 28) / 2, 28) || glyph(k.glyph, X + 12, Y + (h - 28) / 2, 28, `tone-${k.tone}`));
+      text(esc(W.kernel), X + 52, Y + 15, 7.5, 'cap-h');
+      text(esc(cut(k.word, w - 90, 12)), X + 52, Y + 31, 12, 'name');
+      text(esc(cut(k.runtime, w - 62, 8.5)), X + 52, Y + 45, 8.5, 'muted');
+      text(esc(`×${p.count}`), X + w - 10, Y + 15, 9, 'count', 'end');
+      label = `${K.kinds.kernel.label} ${k.word} ${k.runtime}`;
       break;
     }
     case 'slot': {

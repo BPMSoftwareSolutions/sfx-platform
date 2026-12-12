@@ -8,6 +8,7 @@ import { get, live, fill } from '../../sej/js/model.js';
 import { sourceOfCircuit } from '../../sej/js/dock.js';
 import { featureFindingsOf } from '../../sej/js/feature.js';
 import { fixtureRunOf } from '../../sej/js/from-sej.js';
+import { KERNELS } from '../../sej/js/kernels.js';
 
 /** @param {any} v */
 export const clone = (v) => (v === undefined || v === null ? v : JSON.parse(JSON.stringify(v)));
@@ -33,8 +34,8 @@ export function estateOf(D) {
 const kindsOf = (D) => D.kinds.kinds;
 /** A kind that lives in one of the estate's own collections (`@path`), not in a circuit. @param {any} k */
 export const outside = (k) => typeof k?.where === 'string' && k.where.startsWith('@');
-/** The collection of an outside kind. @param {any} E @param {any} k @returns {any[]} */
-const collectionOf = (E, k) => get(E, k.where.slice(1)) ?? [];
+/** The collection of an outside kind: the runtime kernels (`@kernels`) are the engine's (sej/data/kernels.json) where the estate keeps none. @param {any} E @param {any} k @returns {any[]} */
+const collectionOf = (E, k) => get(E, k.where.slice(1)) ?? (k.where === '@kernels' ? E.kernels?.kernels ?? KERNELS.kernels : []);
 /** Is an item of an outside kind in a capability's scope? One with no scope belongs to the estate, not to any capability. @param {any} k @param {any} i @param {string | null} cap */
 const inScope = (k, i, cap) => !k.scope || i[k.scope] === cap;
 

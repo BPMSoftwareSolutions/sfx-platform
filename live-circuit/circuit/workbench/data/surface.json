@@ -95,6 +95,7 @@
     "page": "Page {page} / {pages} · declared order",
     "listedProvider": "LISTED PROVIDER",
     "undeclaredProvider": "NOT DECLARED",
+    "kernel": "RUNTIME KERNEL",
     "through": "through {id}"
   },
   "lights": {
@@ -381,6 +382,31 @@
       "prov-fixture": {
         "word": "Fixture",
         "glyph": "flask"
+      },
+      "prov-kernel": {
+        "word": "Runs on",
+        "glyph": "braces",
+        "about": "The kernel that runs this provider. It has no profile of its own, so the run's kernel invokes it through the generic capability invocation."
+      },
+      "prov-profile": {
+        "word": "Its profile",
+        "glyph": "braces",
+        "about": "The profile that designates the kernel its code runs in: the entry fields that kernel reads, the host overlay that binds it, and the digest of the code."
+      },
+      "kernel-runtime": {
+        "word": "Runtime",
+        "glyph": "braces",
+        "about": "The runtime this kernel runs the code in."
+      },
+      "kernel-providers": {
+        "word": "Runs",
+        "glyph": "cluster",
+        "about": "The providers of this circuit this kernel runs: those whose profiles name it, and, for the run's own kernel, every provider with no profile, which it invokes through the generic capability invocation."
+      },
+      "kernel-resolved": {
+        "word": "Resolved on the run",
+        "glyph": "route",
+        "about": "What the kernel resolved on the last run: each provider it ran, and how it reached it."
       },
       "variant-word": {
         "word": "Vocabulary",

@@ -6,6 +6,7 @@
  * workbench lays a circuit out again after every edit, so an added part takes its place and a removed one stays drawn as a ghost.
  */
 import { live } from '../../sej/js/model.js';
+import { KERNELS, kernelOfProvider } from '../../sej/js/kernels.js';
 
 /** @typedef {{ t: string, kind: string, key: string | null, x: number, y: number, w: number, h: number, state?: string | null, item?: any }} Part */
 /** @typedef {{ from: string, to: string, d: string, tone: string, kind: string }} Wire */
@@ -48,7 +49,10 @@ function spread(items, w, gap, lo, hi) {
  * @param {any} c the circuit, as staged
  * @param {any[]} roles its model roles
  * @param {any} L look.json layout
- * @param {{ edit?: boolean }} [o]
+ * @param {{ edit?: boolean, kernels?: any, kernel?: string | null }} [o] kernels: the runtime kernels and each provider's profile (sej/js/kernels.js
+ *   kernelsOf; the engine's sej/data/kernels.json where none is given). Every provider is wired to the kernel that runs it (kernelOfProvider):
+ *   the one its profile names, else the run's kernel (kernel, else the first the host keeps), and the kernels stand in a row of their own over
+ *   the providers (the shared plan's decision 11). No circuit is laid out without them.
  */
 export function layoutCircuit(c, roles, L, o = {}) {
   const edit = o.edit ?? true;
@@ -77,10 +81,15 @@ export function layoutCircuit(c, roles, L, o = {}) {
   }
   const provs = c.providers ?? [], slots = c.slots ?? [];
   const span = (/** @type {number} */ n, /** @type {number} */ w, /** @type {number} */ g) => n * w + Math.max(0, n - 1) * g;
-  const midW = Math.max(laneW, span(provs.length, L.provider.w, L.provider.gap), span(slots.length, L.slot.w, L.slot.gap), L.middle.least);
+  // The kernels that run the providers, one for each, in the order the providers first name them: a provider's profile's, else the run's.
+  const KS = o.kernels ?? KERNELS;
+  const kernelOf = (/** @type {string} */ id) => kernelOfProvider(KS, id, o.kernel)?.kernel ?? null;
+  const kernelIds = [...new Set(provs.filter(live).map((/** @type {any} */ p) => kernelOf(p.id)).filter(Boolean))];
+  const kernelBand = kernelIds.length ? L.kernel.h + L.kernel.rise : 0;
+  const midW = Math.max(laneW, span(provs.length, L.provider.w, L.provider.gap), span(slots.length, L.slot.w, L.slot.gap), span(kernelIds.length, L.kernel.w, L.kernel.gap), L.middle.least);
   const mx = P + L.given.w + L.gap, W = mx + midW + L.gap + L.then.w + P;
 
-  const provY = TOP + L.middle.top, slotY = provY + L.provider.h + L.slot.rise, eventY = slotY + L.slot.h + L.event.rise;
+  const kernelY = TOP + L.middle.top, provY = kernelY + kernelBand, slotY = provY + L.provider.h + L.slot.rise, eventY = slotY + L.slot.h + L.event.rise;
   const laneY = eventY + L.event.h + L.lane.rise, laneX = mx + (midW - laneW) / 2;
   const opY = laneY + L.lane.head + L.lane.pad;
 
@@ -127,9 +136,23 @@ export function layoutCircuit(c, roles, L, o = {}) {
   /** @type {Record<string, Part>} */
   const provAt = {};
   for (const it of provItems) {
-    const part = { t: `provider:${it.p.id}`, kind: 'provider', key: it.p.id, x: /** @type {any} */ (it).x, y: provY, w: L.provider.w, h: L.provider.h, state: it.p._state ?? null, item: it.p, count: it.count };
+    const runs = live(it.p) ? kernelOfProvider(KS, it.p.id, o.kernel) : null;
+    const part = { t: `provider:${it.p.id}`, kind: 'provider', key: it.p.id, x: /** @type {any} */ (it).x, y: provY, w: L.provider.w, h: L.provider.h, state: it.p._state ?? null, item: it.p, count: it.count, kernel: runs?.kernel ?? null, through: runs?.through ?? null };
     parts.push(part);
     provAt[it.p.id] = part;
+  }
+  // The kernels, in a row over the providers, each over the providers it runs.
+  /** @type {Record<string, Part>} */
+  const kernelAt = {};
+  const kernelItems = kernelIds.map((/** @type {string} */ id, i) => {
+    const users = provs.filter((/** @type {any} */ p) => live(p) && kernelOf(p.id) === id);
+    return { id, users, want: users.length ? users.reduce((a, /** @type {any} */ p) => a + centre(provAt[p.id]), 0) / users.length : mx + midW + i };
+  });
+  spread(kernelItems, L.kernel.w, L.kernel.gap, mx, mx + midW);
+  for (const it of kernelItems) {
+    const part = { t: `kernel:${it.id}`, kind: 'kernel', key: it.id, x: /** @type {any} */ (it).x, y: kernelY, w: L.kernel.w, h: L.kernel.h, state: null, item: KS.kernels.find((/** @type {any} */ k) => k.id === it.id), count: it.users.length };
+    parts.push(part);
+    kernelAt[it.id] = part;
   }
 
   // The event, over the lane.
@@ -214,6 +237,11 @@ export function layoutCircuit(c, roles, L, o = {}) {
   for (const p of provs.filter((x) => x.via && !ops.some((op) => serves(op, x.id)))) {
     const to = provAt[p.id];
     for (const s of slots.filter((x) => x.platform === p.via).map((x) => slotAt[x.id]).slice(0, 1)) wires.push({ from: s.t, to: to.t, tone: 'call', kind: 'listed', d: route([[centre(s), s.y], [centre(s), to.y + to.h + L.slot.rise / 2], [centre(to), to.y + to.h + L.slot.rise / 2], [centre(to), to.y + to.h]], R) });
+  }
+  // A wire from each provider up to the kernel that runs it.
+  for (const p of provs.filter(live)) {
+    const k = kernelAt[kernelOf(p.id) ?? ''], pa = provAt[p.id];
+    if (k && pa) wires.push({ from: pa.t, to: k.t, tone: 'kernel', kind: 'kernel', d: route([[centre(pa), pa.y], [centre(pa), k.y + k.h + L.kernel.rise / 2], [centre(k), k.y + k.h + L.kernel.rise / 2], [centre(k), k.y + k.h]], R) });
   }
   for (const part of parts.filter((q) => q.kind === 'model')) {
     const role = part.item, a = opAt[role.ops[role.ops.length - 1]];
