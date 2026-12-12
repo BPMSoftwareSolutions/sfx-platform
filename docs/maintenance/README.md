@@ -1536,3 +1536,64 @@ Then checked on sidefx-web-staging release `914a189`, deployed by frontend run 4
   refusal alone. Running each through a kernel with its data mocked is the next step.
 - **Maintenance's circuit contract at `5bc7d284`.** It is 56 members behind the design's, so `sej/sej.test.mjs` stays red on the kept
   sources until it is taken.
+
+## Scenarios, the graph and the sweep, 2026-12-11
+
+Maintenance at sfx-website `5bc7d284`, decisions 9 and 10 of the shared engine plan, on the engine above.
+
+### What was built
+
+- **Every scenario a capability lists** (decision 9).
+  - The reader keeps the scenario a step runs: `console-documents.js` keeps `targetScenarioId`, and the console's capability contract
+    admits it. `workbench/js/circuit-of.js` draws such a step as `invoke-scenario` calling its target.
+  - `workbench/js/graph-of.js` makes each capability's scenario graph and its list of scenarios from the reads: the scenario read and the
+    details read. The boundary, the lens's scenario chip and head, the estate chip and the crumbs carry the design's scenario words.
+  - Maintenance's circuit contract holds every member the design added since `5a9a315e`.
+  - The engine gains `returnOf` (`sej/js/declaration.js`), as the design has it.
+- **The sweep across both designations** (decision 10).
+  - `workbench/js/sweep-of.js` makes it from `/workspace/circuits` and, once *Repair across the estate* first shows,
+    `/workspace/host-catalog/active`. Each finding is a class of `sej/data/repairs.json` with its route and its landing.
+  - The classes the reader settles are drawn settled, because this page's reader reads their field.
+  - Where no read counts a designation's operations, the dock says so (`estateUncounted`), never 0.
+  - `workbench/data/needs.json` keeps only the need a class waits on: `operations-whole-read`.
+
+### Where the platform departs from the design
+
+- **No whole graph.** The design lays it out from each scenario's SEJ, which no read serves. The graph is made from the reads without SEJ,
+  and the chip says the whole graph is not read yet.
+- **A scenario of another capability** that a step runs is listed, not drawn in the graph. Its facts are its own capability's.
+- **The sweep counts only what the reads count.** The operation classes count the circuits the page has read. Per-designation operations
+  by kind, what sits behind a boundary, `unbound` and `worked` are left out, because no read gives them.
+- **`needs.json` keeps only what a class waits on.** The design's file also names kernel and host needs. A need is met by more
+  declarations, never by a change to the API host, the kernel or their images, so none of those is kept.
+- **Provider profiles are not taken.** The design's `kernels.json` profiles only the coding agent design's sample programs.
+- **The graph and sweep contracts' `format` is a pattern**, because the platform's contract checker takes no `format`.
+
+### Tests
+
+- **Circuit tests: 705 of 709 pass.** The four that fail are the coding agent's repair scene (see its record). `sej/sej.test.mjs` passes
+  11 of 11, its kept sources now holding Maintenance's circuit contract.
+- **`workbench/graph.test.mjs` (7) and `workbench/sweep.test.mjs` (8)** hold the graph and the sweep to retained reads from staging
+  (`docs/maintenance/evidence/2026-12-11/maintenance-graph/reads.json.gz`, GET only, holding no session or secret). They were written after
+  the code, so eight mutations were made to check them: five went uncaught at first, and the tests were strengthened until all but one
+  were caught. The one left, counting a capability without a boundary by "no root and no scenario" instead of "no root or no scenario",
+  cannot be told apart on these reads: the 68 capabilities with no root are exactly the 68 with no scenario.
+- **The frontend publication tests** pass 20 of 20, and the desktop frame tests 8 of 8.
+
+### Verification
+
+On a local gateway serving this tree's image, signed in to staging, on `?run=7e027bd6…` (`request-capability-from-objective-v3`):
+the boundary reads "One of its 9 scenarios"; the lens's chip lists the nine and marks those the run passed through; *Repair across the
+estate* draws all five classes, the reader's two settled; the designations read 761, 106 and generation 54 with 60 capabilities and 39
+routes. 72 reads, no write and no page error. Without `?run=`, the page says "No retained run to stand on": none of the newest 20 runs is
+of a capability the estate lists, as before this change. Not yet checked in the desktop app or on sidefx-web-staging.
+
+### Still to do
+
+- **A read of each scenario's SEJ and fixtures**, a declaration. It opens the whole graph, the design's `scenarios` scene and nested
+  fixture runs.
+- **`read-capability-operations`**, a catalogue read of a for-each's collection, element, body and bound (`operations-whole-read`).
+- **An estate-wide count of operations by kind**, so every operation is placed by its kind.
+- **Worked repairs**, from `author-capability` with fixtures run through a kernel. Until then the author-route classes have nothing to
+  approve.
+- **The design's `scenarios` and `sweep` scenes are not replayed.** Maintenance's design bundle is still at `5a9a315e`.
