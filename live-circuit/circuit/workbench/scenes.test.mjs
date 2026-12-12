@@ -130,7 +130,10 @@ test('no frozen panels: every panel data/look.json declares is drawn on a screen
   const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
   const out = [];
   for (const p of W.look.panels) {
-    const axis = p.edge === 'left' || p.edge === 'right' ? 'width' : 'height', last = p.selector.split(/\s*[>+~ ]\s*/).at(-1).replace(/:[\w-]+(\([^)]*\))?/g, '').match(/^[\w-]*(\.[\w-]+)?/)[0];
+    // The panel's own part of its selector: its last compound's element, class or attribute (`.below > [data-t="source-panel"]` is the
+    // attribute), which every rule that sizes it ends in.
+    const axis = p.edge === 'left' || p.edge === 'right' ? 'width' : 'height', last = p.selector.split(/\s*[>+~ ]\s*/).at(-1).replace(/:[\w-]+(\([^)]*\))?/g, '').match(/^[\w-]*(\.[\w-]+|\[[^\]]+\])?/)[0];
+    if (!last) { out.push(`the panel ${p.id}'s selector names no element, class or attribute to find its rules by: ${p.selector}`); continue; }
     if (!rules.some((r) => r.body.includes(`var(${p.variable}`))) out.push(`no rule sizes the panel ${p.id} by ${p.variable}`);
     for (const r of rules) for (const s of r.sel.split(',')) if (s.trim().split(/\s*[>+~ ]\s*/).at(-1).replace(/:[\w-]+(\([^)]*\))?/g, '').endsWith(last.replace(/^[\w-]*(?=\.)/, ''))) for (const [, prop, v] of r.body.matchAll(/(?:^|;)\s*((?:max-)?(?:width|height))\s*:\s*([^;]+)/g)) if (prop.endsWith(axis) && /\d(px|vh|vw|%)/.test(v) && !v.includes('var(')) out.push(`${s.trim()} gives the panel ${p.id} a ${prop} of its own: ${v.trim()}`);
   }
