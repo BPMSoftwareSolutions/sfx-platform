@@ -2192,7 +2192,15 @@ and `2c63512`. The commit after them makes it stand on the live page and draws i
 | source | 18 of 20 | `need:keywords` |
 | sweep | 8 of 20 | `sweep-open:scenario-call-unread` |
 
-Eleven of the 17 scenes play whole. Each of the six that stop does so at a departure above.
+Eleven of the 17 scenes play whole. Each of the six that stop does so at a departure above. The shared engine plan's gate, at
+`8aa2f80`:
+
+```
+sej-engine: 335/431 beats held, 0/108 screens captured, 609 findings (run 1, beat 107, capture 482, panel 8, contract 10, style 1)
+sej-engine: not complete
+```
+
+It held 36 at `2ba0162`. No screen is captured yet, so the plan isn't complete.
 
 ### Still to do
 

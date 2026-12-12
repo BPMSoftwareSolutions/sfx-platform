@@ -3,19 +3,19 @@
  "plan": "sej-engine",
  "map": "sha256:2d0343b5f22b441f7e3d2f080af228aa44229a5dad03a96c06349de846edabe8",
  "platform": {
-  "commit": "2ba01624cdf8",
-  "at": "2026-12-12T17:01:42.169Z"
+  "commit": "8aa2f801ad38",
+  "at": "2026-12-12T18:03:11.371Z"
  },
  "runs": [
   {
    "id": "maintenance-scenes",
    "tool": "live-circuit/circuit/workbench/scenes.test.mjs",
    "client": "node",
-   "started": "2026-12-12T16:59:35.344Z",
-   "ended": "2026-12-12T16:59:37.595Z",
+   "started": "2026-12-12T18:00:07.483Z",
+   "ended": "2026-12-12T18:03:10.983Z",
    "log": {
     "path": ".coverage/sej-engine/maintenance-scenes.log",
-    "sha256": "a12393c8ea464653d06f2c6b2185def5925700f046a247d7c5c4c054ecedb113"
+    "sha256": "f0bd8cbaca0f291d081e292c36feec286b3a87639a345179ca512460a7a9f902"
    },
    "passed": false
   }
@@ -36,14 +36,626 @@
    "hooks": {
     "top:new": "found"
    },
-   "view": "sha256:ee97568cbe4c5d5e1ab08e2e347a217d299e4a061a85951577dc9f953665b027"
+   "view": "sha256:4eeb767439345210696feb1b04bc31e492aed3248a43bc965ffd048266f8469c"
   },
   "circuit-maintenance/compose/start/paste": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "input:feature": "missing"
-   }
+    "input:feature": "found"
+   },
+   "view": "sha256:dc904255bfc65de2af51ceb3109caf9612d3b7387cbe66fc23a3e13f75962b16"
+  },
+  "circuit-maintenance/compose/start/name": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:d401df1ab1708ac5d02709eac0fa1ec15310cc0907d1634a81a6c912765d3cb9"
+  },
+  "circuit-maintenance/compose/start/lacks": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:cleanup": "found"
+   },
+   "view": "sha256:39e8097ab8dbe2a4b0d049e376364955b8c94038c57207c8c7777afe4253bbf3"
+  },
+  "circuit-maintenance/compose/input/ticker": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "field:ticker": "found",
+    "act:edit-field": "found",
+    "input:f-pattern": "found",
+    "input:description": "found",
+    "ok": "found"
+   },
+   "view": "sha256:d49a20695dce227d088d240473725ec7f89fa7c1063526b84608daf9d19e10ca"
+  },
+  "circuit-maintenance/compose/input/event": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "event": "found"
+   },
+   "view": "sha256:2d6adaac19e73700830e22b825e70dc5c908e4355127e709f08801d210e79dcd"
+  },
+  "circuit-maintenance/compose/steps/prepare": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:prepare-request": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:d3cfee67936be10d483c8cb7bf6fc9e289466bd5c4ece11d496ea1c3082135e5"
+  },
+  "circuit-maintenance/compose/steps/analyze-request": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:analyze-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:91a7f951b33034c004d2652884f30d3be378d96aea56432688fbf7f6cc3108ed"
+  },
+  "circuit-maintenance/compose/steps/binding": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:analyze": "found",
+    "tile:op-binding": "found"
+   },
+   "view": "sha256:e86868d89858aee9031062e445ca475777c35d748aeec48f672d19a75035062d"
+  },
+  "circuit-maintenance/compose/steps/explain": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:explain-position-request": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found",
+    "model:explain-position": "found",
+    "act:swap-model": "found",
+    "use:typesafe-ai": "found",
+    "use:openai": "found"
+   },
+   "view": "sha256:ebabca3ec560f61a2d399622ee8ff0114a2499210c6f0eaca2c684f9c17f5f9c"
+  },
+  "circuit-maintenance/compose/steps/explain-instructions": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:instructions": "found",
+    "input:instructions": "found",
+    "input:schema": "found",
+    "ok": "found"
+   },
+   "view": "sha256:5d24c2cc68c6477dcd3ae546891d0827c3583b86ed17b1d6b2a1446bc8a12551"
+  },
+  "circuit-maintenance/compose/steps/judge": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:grounding-check-request": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found",
+    "model:grounding-check": "found",
+    "act:swap-model": "found",
+    "use:typesafe-ai": "found"
+   },
+   "view": "sha256:fcb0cda501b71c7eb2beb407acf10e327433cc773fd73f982caff885b439a027"
+  },
+  "circuit-maintenance/compose/steps/judge-question": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:instructions": "found",
+    "input:instructions": "found",
+    "ok": "found"
+   },
+   "view": "sha256:bc9d38f8c5f648721305e59faee879b4d3ce011a45c3935f66fbf2f936b2dcaa"
+  },
+  "circuit-maintenance/compose/outcomes/explained": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:EXPLAINED": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:789d4083476a4a942061d619152184869f1b3cb442d4db00affc69f3cec02cea"
+  },
+  "circuit-maintenance/compose/outcomes/failures": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:NOT_GROUNDED": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:9c0c3640caf2df676978771ea9315d4b21e195d6c31fb8db333ed07eb110af7c"
+  },
+  "circuit-maintenance/compose/outcomes/explained-sej": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:EXPLAINED": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found",
+    "variant:NOT_GROUNDED": "found"
+   },
+   "view": "sha256:9c0c3640caf2df676978771ea9315d4b21e195d6c31fb8db333ed07eb110af7c"
+  },
+  "circuit-maintenance/compose/outcomes/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:EXPLAINED": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:4d7f76ee484294c95262861aa9cf0b01f2875c6320261e80e0db94e4b1e09d92"
+  },
+  "circuit-maintenance/compose/words/promise": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:words": "found",
+    "input:promise": "found",
+    "input:intent": "found",
+    "input:outcome": "found",
+    "input:inquiry-1": "found",
+    "input:inquiry-2": "found",
+    "input:inquiry-3": "found",
+    "opt:mcp:yes": "found",
+    "ok": "found"
+   },
+   "view": "sha256:a1f8ee92b01607970c588aebfc5b49f0db0e3b969b4730d19549dd2adc97188b"
+  },
+  "circuit-maintenance/compose/words/domain": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:domain": "found",
+    "opt:domain:financial": "found",
+    "ok": "found"
+   },
+   "view": "sha256:0243cb087478f3f445241104e8dc6090588436b8a7b0a2b5d171ff014cffcdc4"
+  },
+  "circuit-maintenance/compose/experience/experience": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "experience": "found",
+    "act:derive": "found",
+    "ok": "found"
+   },
+   "view": "sha256:1c89e2efa5d865cefca00c287d7c7bff8efffdade65c695c07d96f7cb4aed5b1"
+  },
+  "circuit-maintenance/compose/experience/ask": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "xp:field:ticker": "found",
+    "input:hint": "found",
+    "input:help": "found",
+    "ok": "found"
+   },
+   "view": "sha256:d4e06f669bade01d6a4d620fd9c508bb99c5554355006127c9df59194f9b808a"
+  },
+  "circuit-maintenance/compose/experience/request": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "xp:event": "found",
+    "input:doing": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2b15bf90d98cb647d72582d770e5c009bdba96e15e0950854635030b5ee43a5e"
+  },
+  "circuit-maintenance/compose/experience/analyze-view": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "xp:operation:analyze": "found",
+    "opt:beat:analyze": "found",
+    "input:doing": "found",
+    "input:done": "found",
+    "input:failed": "found",
+    "ok": "found"
+   },
+   "view": "sha256:1457d5c0823a4833c5abb18583cda84b6f98714cfc62b556eac08e409e7b84cd"
+  },
+  "circuit-maintenance/compose/experience/analyze-score": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:exp-panel": "found",
+    "pick:fpa-score": "found",
+    "ok": "found",
+    "pick:grade": "found"
+   },
+   "view": "sha256:f77bb3cd3a8a412373209eb2eb498549e3f98ed0f53d33c453497c2dcf24c851"
+  },
+  "circuit-maintenance/compose/experience/analyze-gauge": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:exp-panel": "found",
+    "pick:fpa-score-gauge": "found",
+    "ok": "found",
+    "pick:the-scorecard-s-profile": "found",
+    "opt:form:meters": "found",
+    "opt:form:radar": "found"
+   },
+   "view": "sha256:c7a83c176837619e5691758e2a09758e2aeba122de229f5f306c15c8c6c72f54"
+  },
+  "circuit-maintenance/compose/experience/analyze-valuation": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:exp-panel": "found",
+    "pick:from-market-cap-to-enterprise-value": "found",
+    "ok": "found",
+    "pick:valuation-multiples": "found",
+    "pick:valuation": "found",
+    "pick:financial-health-checks-against-their-rules": "found"
+   },
+   "view": "sha256:61c15ea7c3d922266aa7f4d4555b3b4c5a0bd12cf1e0f0846372647c484b66d3"
+  },
+  "circuit-maintenance/compose/experience/sources": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "experience": "found",
+    "act:exp-region": "found",
+    "input:label": "found",
+    "gather:fetch-finance15-module": "found",
+    "gather:read-yahoo-financial-statements": "found",
+    "gather:scrape-web-page": "found",
+    "ok": "found"
+   },
+   "view": "sha256:9618318be43a1690f8795ed58a0c81b98a8a731b3568363c1a6bb94b4afd0b45"
+  },
+  "circuit-maintenance/compose/experience/sources-panels": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:exp-panel": "found",
+    "pick:how-revenue-becomes-cash": "found",
+    "ok": "found",
+    "pick:margins": "found",
+    "pick:where-analysts-put-the-price": "found",
+    "pick:growth-and-returns": "found",
+    "pick:what-the-analysts-say": "found"
+   },
+   "view": "sha256:8c3022c84873d5da3650414a4b0e6b301711c6a0124d13762e0064b272ede9d1"
+  },
+  "circuit-maintenance/compose/experience/explain-view": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "xp:operation:explain-position": "found",
+    "opt:beat:write": "found",
+    "input:doing": "found",
+    "input:done": "found",
+    "ok": "found",
+    "act:exp-panel": "found",
+    "pick:model": "found",
+    "pick:tokens-out": "found",
+    "pick:the-analyst-s-commentary": "found",
+    "opt:wide:yes": "found"
+   },
+   "view": "sha256:c518384438105acfd2e7bc7af8aa9fbd1987435aa7e14c5c638840a706c57bd5"
+  },
+  "circuit-maintenance/compose/experience/judge-view": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "xp:operation:grounding-check": "found",
+    "opt:beat:check": "found",
+    "input:doing": "found",
+    "input:done": "found",
+    "input:failed": "found",
+    "input:show-label": "found",
+    "input:show-value": "found",
+    "opt:show-as:number": "found",
+    "input:show-unit": "found",
+    "ok": "found"
+   },
+   "view": "sha256:8b6155111731009acf08e51ee94cbd6495a2f6e68da3ab21b5d1ae24dd17d99c"
+  },
+  "circuit-maintenance/compose/experience/explained-view": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "xp:variant:EXPLAINED": "found",
+    "input:say": "found",
+    "input:show-label": "found",
+    "input:show-value": "found",
+    "opt:show-as:document": "found",
+    "offer:copy": "found",
+    "ok": "found"
+   },
+   "view": "sha256:a5de198765e9428445ac813aeb8c89cff2ea730fefb4fb542f7eaf7658b12c73"
+  },
+  "circuit-maintenance/compose/experience/not-grounded-view": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "xp:variant:NOT_GROUNDED": "found",
+    "input:say": "found",
+    "ok": "found"
+   },
+   "view": "sha256:cc8336a338646eea7ce1cc87999b8156d003502b9f766e6d6b02a5b5227fbe82"
+  },
+  "circuit-maintenance/compose/experience/no-evidence": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:NO_EVIDENCE": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:72e8b2fde7224023e4045e2b4e36abadaa32e87194eda102312618aaeec6b495"
+  },
+  "circuit-maintenance/compose/experience/no-evidence-sej": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:NO_EVIDENCE": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:72e8b2fde7224023e4045e2b4e36abadaa32e87194eda102312618aaeec6b495"
+  },
+  "circuit-maintenance/compose/experience/no-evidence-view": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:exp-end": "found",
+    "input:say": "found",
+    "ok": "found"
+   },
+   "view": "sha256:f99a66dda8e052fddfbae34c5f8010b146f2e4e88e40f66e94d1ac098c61c24f"
+  },
+  "circuit-maintenance/compose/experience/carried": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "then": "found",
+    "finding:result-uncarried": "found",
+    "ok": "found"
+   },
+   "view": "sha256:bfda806cfe2845b387316199a4fda3522fea2e7b2bd64d77551850915191af61"
+  },
+  "circuit-maintenance/compose/experience/whole": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "experience": "found",
+    "wire:admit": "found",
+    "xp:panel:analyze:2": "found",
+    "xp:region:sources-consulted": "found"
+   },
+   "view": "sha256:084473c5efb1d9307bae17484ed26c25efe54a0a46aa1e5bd70255a08fb37790"
+  },
+  "circuit-maintenance/compose/change/horizon-before": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:analyze-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:09988aafb854ef350c9d39fcf559cc2b2cc2d80385764854b06d1578817b1bf6"
+  },
+  "circuit-maintenance/compose/change/horizon-goes": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "field:horizon": "found",
+    "act:remove": "found",
+    "ok": "found"
+   },
+   "view": "sha256:da2a33038e01b9aea14a2475a5ee6f470b20dac564bab415d5270227737c6050"
+  },
+  "circuit-maintenance/compose/change/horizon-after": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:analyze-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:a1d347a3c47b038dbe44b1dc4ae841e5b248ae13347872e5b7d0cb6210f5982c"
+  },
+  "circuit-maintenance/compose/change/prepare-before": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:grounding-check-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:274edaf455ade42ebca799442e9b36f440288d26934e38b627e8a7a6ce8ae4ef"
+  },
+  "circuit-maintenance/compose/change/prepare-goes": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:prepare": "found",
+    "act:remove": "found",
+    "ok": "found"
+   },
+   "view": "sha256:941d65b4fa26a79e9d3ee4f8657b13cb967f4f3ca20de5bd8abc57482de213a8"
+  },
+  "circuit-maintenance/compose/change/prepare-after": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:grounding-check-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:20e7df3f77436e945aa06fa7a61236589ad7e0e17285fd590956aaa57153674e"
+  },
+  "circuit-maintenance/compose/change/tidy": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:cleanup": "found",
+    "fix:all": "found"
+   },
+   "view": "sha256:a37c403814bb800a289b73fdc5b5a9b06e927cae4cd08657029c7ba8b3a6ef21"
+  },
+  "circuit-maintenance/compose/run/go": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "input:in-ticker": "found",
+    "run:go": "found",
+    "xp:panel:analyze:2": "found",
+    "xp:region:sources-consulted": "found",
+    "xp:panel:explain-position:2": "found"
+   },
+   "view": "sha256:a646714a7ef470ea4d0ae37b7ec282f61e7c607424f821506c366fedc664ef55"
+  },
+  "circuit-maintenance/compose/run/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:analyze-financial-position": "found",
+    "act:take-contracts": "found",
+    "provider:ask-model": "found",
+    "provider:ask-system-one": "found"
+   },
+   "view": "sha256:9e6e0b89e928fdb538645e191f176b3983921075a2484f45a452fcb8d9c1d516"
+  },
+  "circuit-maintenance/compose/run/fx-explained": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:explained": "found",
+    "ok": "found"
+   },
+   "view": "sha256:cd40ef1aa894ed0f60dd36cc8f730ebe11df431dc0cbadb875db95a12b6c883a"
+  },
+  "circuit-maintenance/compose/run/fx-not-grounded": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:not-grounded": "found",
+    "ok": "found"
+   },
+   "view": "sha256:428c55b1e03cff6e5aa9fd20245380a9f761894b2e7e2b33551ac5f8c8f454dc"
+  },
+  "circuit-maintenance/compose/run/fx-no-evidence": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:no-evidence": "found",
+    "ok": "found"
+   },
+   "view": "sha256:8da18562d59ef2bcff816e9ff86d66ada283ad070f51b3907474004351e63eba"
+  },
+  "circuit-maintenance/compose/run/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:0d62c08bc112697414949c6de4e88a9376892f93961e9a32e0cc33b44df78da1"
+  },
+  "circuit-maintenance/compose/run/fx-failure": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:no-evidence": "found"
+   },
+   "view": "sha256:81ffd683bf8af155b3f650d99e7e1b05e093d8ae1c4e80773632c163b3e86607"
+  },
+  "circuit-maintenance/compose/declare/changes": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "cs-surface:api": "found"
+   },
+   "view": "sha256:177bc04a020ee92e82f6a3252c402418717e0b8f426f36732bb5910d390c2042"
+  },
+  "circuit-maintenance/compose/declare/declaration": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "cs-declaration:explain-financial-position": "found",
+    "declaration:explain-financial-position": "found"
+   },
+   "view": "sha256:f82a8f6cc2af42a59a1e0da331e0bf6044d92aad53f71997f8c09c24d8b45cd6"
+  },
+  "circuit-maintenance/compose/declare/submitted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found",
+    "rc-stage:readback": "found"
+   },
+   "view": "sha256:76f8de5669d100c6e55b9db33f35960939ac3776fc8cac8e414ee90279f33d84"
   },
   "circuit-maintenance/kernels/start/new": {
    "run": "maintenance-scenes",
@@ -51,13 +663,139 @@
    "hooks": {
     "top:new": "found"
    },
-   "view": "sha256:ee97568cbe4c5d5e1ab08e2e347a217d299e4a061a85951577dc9f953665b027"
+   "view": "sha256:4eeb767439345210696feb1b04bc31e492aed3248a43bc965ffd048266f8469c"
   },
   "circuit-maintenance/kernels/start/paste": {
    "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:feature": "found"
+   },
+   "view": "sha256:e101e2f95cb3e12d5e7128e6096c3e7f19822a56c7d11c738bdd46b6d995ab14"
+  },
+  "circuit-maintenance/kernels/start/name": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:47793f216abb08ed632ad0a0435b949bbb45b50723cb5955b2d68121f652a4b8"
+  },
+  "circuit-maintenance/kernels/input/ticket": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "field:subject": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:f5f37ab8e8a92e7ff4d203b178e5f9cda5bbccb9f31381ad0a1fdd6d7209163a"
+  },
+  "circuit-maintenance/kernels/steps/triage": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:triage-request": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:518f40d3c44babf162eaf0e2cca54a0065f44c260cc5dc8b70e141dbf30b5212"
+  },
+  "circuit-maintenance/kernels/steps/late-fee": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:late-fee-request": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:c666bea0c8fddb093ff5162f1bdd5ce92eb2f74c955e3c95ca56e78c6a992180"
+  },
+  "circuit-maintenance/kernels/steps/reorder": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:reorder-request": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2745e76614101a985997a9b45422ef0e23f19937d3c93401bc1d9ab2abf82709"
+  },
+  "circuit-maintenance/kernels/steps/credit": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:credit-request": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:a70e51712f0434854a3d3e38a7f29bf563705789d10988516c428a667cfdeda7"
+  },
+  "circuit-maintenance/kernels/outcomes/priority": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:PRIORITY_ACCOUNT": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:3a61242cf3407facd498746df7c62799bf2a0b860d3f75fa6ddd66cc9d4bca8a"
+  },
+  "circuit-maintenance/kernels/outcomes/standard": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:STANDARD": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:fc0c96466a6420894fbda2da742a7e78418c351fa2ca3b61cd75640ac7a2ee8d"
+  },
+  "circuit-maintenance/kernels/outcomes/words": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:words": "found",
+    "input:promise": "found",
+    "input:intent": "found",
+    "input:outcome": "found",
+    "input:inquiry-1": "found",
+    "input:inquiry-2": "found",
+    "input:inquiry-3": "found",
+    "opt:mcp:yes": "found",
+    "ok": "found",
+    "act:domain": "found",
+    "opt:domain:composition": "found"
+   },
+   "view": "sha256:c5341815030353775bf5fe39496337edba8d5726e72ddd6539b0a42d42fa455b"
+  },
+  "circuit-maintenance/kernels/profiles/topology": {
+   "run": "maintenance-scenes",
    "held": false,
    "hooks": {
-    "input:feature": "missing"
+    "capability": "found",
+    "kernel:node": "found",
+    "kernel:csharp": "found",
+    "kernel:java": "missing",
+    "kernel:python": "missing"
    }
   },
   "circuit-maintenance/mcp/catalogue/open-mcp": {
@@ -66,7 +804,7 @@
    "hooks": {
     "view:mcp": "found"
    },
-   "view": "sha256:e4baeca1234ba90bca1c50b4551e2ad2409cc3999dde7a40175a31625f00d74d"
+   "view": "sha256:0d52da014826e58135f4e5a0020d7146c8f9a475d1af63b215aaff32a591e71e"
   },
   "circuit-maintenance/mcp/catalogue/overview": {
    "run": "maintenance-scenes",
@@ -74,7 +812,7 @@
    "hooks": {
     "tile:ov-found": "found"
    },
-   "view": "sha256:e4baeca1234ba90bca1c50b4551e2ad2409cc3999dde7a40175a31625f00d74d"
+   "view": "sha256:0d52da014826e58135f4e5a0020d7146c8f9a475d1af63b215aaff32a591e71e"
   },
   "circuit-maintenance/mcp/catalogue/connected": {
    "run": "maintenance-scenes",
@@ -82,7 +820,7 @@
    "hooks": {
     "stage:connections": "found"
    },
-   "view": "sha256:3c2ec371392f289345c62d39e4e02c935172733406d289c295f8db07743ec864"
+   "view": "sha256:5ef3b2114a74dde5726e5da1938e5e7da375fb4a44169a5cd0614d67c9f114d8"
   },
   "circuit-maintenance/mcp/server/nws": {
    "run": "maintenance-scenes",
@@ -90,7 +828,7 @@
    "hooks": {
     "server:mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0": "found"
    },
-   "view": "sha256:47f0445e945e4f9bb95f4f4b54e4c627c2aebf780865e07a565afe73b1e5e274"
+   "view": "sha256:ff3a25ffd3af48f22c69114bebac21d6fdb58342cf4d74428353b4f1f039681c"
   },
   "circuit-maintenance/mcp/server/reread": {
    "run": "maintenance-scenes",
@@ -98,7 +836,7 @@
    "hooks": {
     "act:mcp-reread": "found"
    },
-   "view": "sha256:c87112ca0029a87de78bfafe5e31da8eecbeef2a4cab8324b4a52995b6dafff9"
+   "view": "sha256:771416123b6825be7cdc07952c97a3593f6a5384776534a34cd8dd496f7f885f"
   },
   "circuit-maintenance/mcp/server/reread-done": {
    "run": "maintenance-scenes",
@@ -106,7 +844,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:d40a9c387a4deb3276042ee56ac140beb0127d3026816359de9044ab17e0d23f"
+   "view": "sha256:4ab6b0096b1bcc2d85cb3f9703cfe1ab42b5c5887c8200462261689650946d8e"
   },
   "circuit-maintenance/mcp/verify/geocode": {
    "run": "maintenance-scenes",
@@ -114,7 +852,7 @@
    "hooks": {
     "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#geocode": "found"
    },
-   "view": "sha256:af5645f315783d0aa94e1eaadaa2e0ca095c181793c6bb484849c50ba7609fd0"
+   "view": "sha256:b041104b9d0d5af479056fbce27e53f9018b56eb292e15788d3e29de0e926dfb"
   },
   "circuit-maintenance/mcp/verify/scenario": {
    "run": "maintenance-scenes",
@@ -125,7 +863,7 @@
     "input:args": "found",
     "input:then": "found"
    },
-   "view": "sha256:7e667ff95da318a9973604dd3ea0b8438056d0ffacd803e7880a8d621ae8f093"
+   "view": "sha256:60b28c1d4a2d65af77a7e6b380d6bf77e8d45730f1bf8da357103e78e35b1f82"
   },
   "circuit-maintenance/mcp/verify/declared": {
    "run": "maintenance-scenes",
@@ -133,7 +871,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:643967a8e0b19b1a3020f0a3ad21dfef1ab2e64e0fa378d84abbc5c56f89cb9f"
+   "view": "sha256:a484d351bbf88a63b236503e9fb8d945f895a0f779a0c06af48d90fc16798148"
   },
   "circuit-maintenance/mcp/choose/role": {
    "run": "maintenance-scenes",
@@ -141,7 +879,7 @@
    "hooks": {
     "model:objective-selection": "found"
    },
-   "view": "sha256:31693a8aa501266830bfcf704d5da49bad790fdd0855334e09d20d1b3f2482fa"
+   "view": "sha256:1ba41781ad9fe389a1b1ee2a64f5a237925c439b4a8ff97be7558fc697ca4dc8"
   },
   "circuit-maintenance/mcp/choose/try": {
    "run": "maintenance-scenes",
@@ -149,7 +887,7 @@
    "hooks": {
     "input:objective": "found"
    },
-   "view": "sha256:a5a924cf3e87424ebadaa0312af6c56d150cd9a94064742c810ab4bbbcf93ab4"
+   "view": "sha256:82f8bd585a2acf2001b73000a3a8a6ec9a694ac02ee4b2dd70281c5822d4aed5"
   },
   "circuit-maintenance/mcp/choose/call-tool": {
    "run": "maintenance-scenes",
@@ -157,7 +895,7 @@
    "hooks": {
     "tile:try-call": "found"
    },
-   "view": "sha256:c767b5525210cd25eab9e3754e7e7810719208d18bbe088753a67440f90f6cb2"
+   "view": "sha256:2ce0ce87a22e985c103282861b627855e992fa1895bca76bdc01b6f1b8d55d93"
   },
   "circuit-maintenance/mcp/choose/keywords": {
    "run": "maintenance-scenes",
@@ -167,7 +905,7 @@
     "input:keywords": "found",
     "ok": "found"
    },
-   "view": "sha256:980c014394c82212e0ca8f24ade25759679ee9e6d1ba1e0c049a40dcb61baeef"
+   "view": "sha256:d7b0df420aeacfc3fd426e678c2f228e86bdaec62155a4337a142118ac4dab4a"
   },
   "circuit-maintenance/mcp/choose/ranked": {
    "run": "maintenance-scenes",
@@ -175,7 +913,7 @@
    "hooks": {
     "tile:en-offer:objective-selection": "found"
    },
-   "view": "sha256:e5b3b4229eeca3b1c0fe12583e210446c256c48515ec89a2d5bb1ad05686c2c3"
+   "view": "sha256:636b03df432de11d7fbbd431c8e7e71dd805ebddb975c1154decf17681ae1a1c"
   },
   "circuit-maintenance/mcp/choose/servers": {
    "run": "maintenance-scenes",
@@ -185,7 +923,7 @@
     "opt:srv:us-weather-forecast-alerts:yes": "found",
     "opt:srv:nws-weather-mcp-server:yes": "found"
    },
-   "view": "sha256:c1adb221e3b08548aefcc5ba10f918e632f6520a4060eabfb05a834214bce264"
+   "view": "sha256:f67dcfa81b45341a8111f4638c992d8c4977c90ed70570a5fbbd6e201146ed4e"
   },
   "circuit-maintenance/mcp/choose/named": {
    "run": "maintenance-scenes",
@@ -193,7 +931,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:be6d6c6c098d7608e11dccb0e42fbfa07c5358c1de586553410213962af3f3ea"
+   "view": "sha256:cdc3c09efbe5e960edda7f30b3e6c08f090a994801c892e804ea02fff43e309b"
   },
   "circuit-maintenance/mcp/call/forecast": {
    "run": "maintenance-scenes",
@@ -201,7 +939,7 @@
    "hooks": {
     "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_forecast": "found"
    },
-   "view": "sha256:9dbd6b0360514e5f07bceec9a8e6ea540cc2e6e1b0bec86162fc5e6d3a29c026"
+   "view": "sha256:8ce7e28dbd1e38f324771af506a41401e1271c97dc6521fcc4b45fd340aded31"
   },
   "circuit-maintenance/mcp/call/go": {
    "run": "maintenance-scenes",
@@ -209,15 +947,32 @@
    "hooks": {
     "act:mcp-call": "found"
    },
-   "view": "sha256:f4f6d01e715472f525b12d05ecb5fdfb434da8db5d94492288a8da2794af054a"
+   "view": "sha256:18a4ad0a91f203b4799b1401f6d824cd4ca2e6058a2448e8d7853e2f8a9ff750"
   },
   "circuit-maintenance/mcp/call/reveal-lift": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "operation:lift": "found",
-    "reveal-spec": "missing"
-   }
+    "reveal-spec": "found"
+   },
+   "view": "sha256:980d141c92ebb63183e120818b45d843c9d76f1412b3962545d602bb97394db3"
+  },
+  "circuit-maintenance/mcp/submit/changes": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found"
+   },
+   "view": "sha256:25f9c661797f8a1a2d3db0f63d2c50f0d6776bd069d651a9435e5871e2823064"
+  },
+  "circuit-maintenance/mcp/submit/submitted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "changes:submit": "found"
+   },
+   "view": "sha256:2e4646d60018830725672454385bb795e157ff805a3869689f18128a3bd5e16c"
   },
   "circuit-maintenance/ontology/review/open-review": {
    "run": "maintenance-scenes",
@@ -225,7 +980,7 @@
    "hooks": {
     "view:review": "found"
    },
-   "view": "sha256:124ab74c3da8bbb5a2d0f4105dc8393782bf308f5657e439ba6cbd7f63255c89"
+   "view": "sha256:2abbb68ef6bef4d2e8d9cddd28947e97ef0f26fb0a8a7a3acbfd4d1e1207b054"
   },
   "circuit-maintenance/ontology/review/overview": {
    "run": "maintenance-scenes",
@@ -234,57 +989,1513 @@
     "tile:rv-found": "found",
     "tile:rv-trend": "found"
    },
-   "view": "sha256:f6433bf75e207996d630504357cd53313dc334c9ad08125272025ae85c5d903d"
+   "view": "sha256:29ca79f0a77e7204211c322c3f060df323c7ae090ed825b303ebf04237ad972b"
   },
   "circuit-maintenance/ontology/review/spec": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "spec-check:spec-outcome-unsaid": "missing",
-    "spec-check:spec-field-unsaid": "missing"
-   }
+    "spec-check:spec-outcome-unsaid": "found",
+    "spec-check:spec-field-unsaid": "found"
+   },
+   "view": "sha256:29ca79f0a77e7204211c322c3f060df323c7ae090ed825b303ebf04237ad972b"
+  },
+  "circuit-maintenance/ontology/review/template": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "check:template-text": "found"
+   },
+   "view": "sha256:04e726ac11c11aa8903e97edfa4f8b2265cbf5313a66ba62986fa050512e6575"
+  },
+  "circuit-maintenance/ontology/repair/open-list": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:where:list-providers": "found"
+   },
+   "view": "sha256:a3f9621961d01cb2c8f34288b0f90362aaa5e1f481ca9266516d561487f072c4"
+  },
+  "circuit-maintenance/ontology/repair/words": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:words": "found",
+    "input:promise": "found",
+    "input:intent": "found",
+    "input:outcome": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2cc3e264a51dcb08786df7fdd6b54733ca907ce5ba674e1568f3f0f2f97399ea"
+  },
+  "circuit-maintenance/ontology/repair/fixture": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:fixture-166-provider": "found"
+   },
+   "view": "sha256:4d7d3e68d9eafe8ba081b39e4674a53c7b13a2e826b5a3d0ce2c5fc184d8b972"
+  },
+  "circuit-maintenance/ontology/repair/role": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:provider-role": "found",
+    "opt:role:fixture": "found",
+    "ok": "found"
+   },
+   "view": "sha256:34726df59f67f3c2eb8f2451b0f326bec508b84a23d7fb21bf9bb0c4ebe43722"
+  },
+  "circuit-maintenance/ontology/repair/trace": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found",
+    "act:trace": "found"
+   },
+   "view": "sha256:820d254e3249551b63643e0f9821b665c20dcf1f38041317a3a218ce55814140"
+  },
+  "circuit-maintenance/ontology/repair/execution": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "level:execution": "found"
+   },
+   "view": "sha256:0a5f63d132b31290f8f11fb02d9feb0cbf31a145ce4087019938a23c377d8535"
+  },
+  "circuit-maintenance/ontology/versions/garbled": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:review": "found",
+    "check:garbled-text": "found"
+   },
+   "view": "sha256:ccffc37b7177f50e26a38333bf4454b3655c7a9e0a3ef58c3d02e529d2358f08"
+  },
+  "circuit-maintenance/ontology/versions/open-v14": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:where:generate-executive-financial-report-v14": "found"
+   },
+   "view": "sha256:1d85b880f1374149a5a408dfc9a112b1db989a534a73a81a753facdcee7bcf2c"
+  },
+  "circuit-maintenance/ontology/versions/fix-words": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:words": "found",
+    "input:promise": "found",
+    "input:intent": "found",
+    "ok": "found"
+   },
+   "view": "sha256:0af0251c6017110384a572007fa96df1c11affd21ce6c73ae09bec4b61ea2077"
+  },
+  "circuit-maintenance/ontology/versions/reveal-step": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:operation.3": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:9971782961adc94b8b6e647b63f18cc9aed809901711eea04456afdd7343f895"
+  },
+  "circuit-maintenance/ontology/versions/lineage": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found",
+    "tile:cap-versions": "found"
+   },
+   "view": "sha256:a26d4e83897f25d1cde49d45ebbf0df66f7e0dbeb818e9f14258cebe0545756d"
+  },
+  "circuit-maintenance/ontology/versions/compare": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ver:generate-executive-financial-report-v4": "found"
+   },
+   "view": "sha256:250f057e47fbb98f38a3f9a82b7e86da6bb6f46245abcdf63ab4e3fc7bb79ff8"
+  },
+  "circuit-maintenance/ontology/versions/reconcile": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:reconcile": "found",
+    "opt:disposition:version": "found",
+    "ok": "found"
+   },
+   "view": "sha256:7fdc519be6465fb4b39b71407775d4b914919b99aea8bcef6cdfec7bfe6d6ced"
+  },
+  "circuit-maintenance/ontology/around/relationships": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:review": "found",
+    "check:relationships-unpublished": "found"
+   },
+   "view": "sha256:a1e9c6836bdeacddac3aaabccbea6f6463cf42b00ee9e6b01fc3a346825f0384"
+  },
+  "circuit-maintenance/ontology/around/callers": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:where:sql-database-reader": "found"
+   },
+   "view": "sha256:df36af9522b8794c4f13e35f713f59478bc1015b8a935378ac7970b3891630ed"
+  },
+  "circuit-maintenance/ontology/around/caller": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "nb:accept-worker-handoff": "found"
+   },
+   "view": "sha256:df36af9522b8794c4f13e35f713f59478bc1015b8a935378ac7970b3891630ed"
+  },
+  "circuit-maintenance/ontology/submit/changes": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found"
+   },
+   "view": "sha256:8f1ed104861ddfa7579681d663532751b860fdfd1c9a13b150fe38ad2567a8a8"
+  },
+  "circuit-maintenance/ontology/submit/keep": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "keep:promise-template:block": "found",
+    "keep:text-garbled:warn": "found",
+    "keep:provider-no-role:warn": "found"
+   },
+   "view": "sha256:7c3adb379faef0f247cd26c7f405ac74900740d9d2b1d9edf9de673b8d033a44"
+  },
+  "circuit-maintenance/ontology/submit/submitted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "changes:submit": "found"
+   },
+   "view": "sha256:cbfbc94f3dea00bdf135468c4a786348128f58c393c68cf7d03122c1fa3a390d"
   },
   "circuit-maintenance/provider-cloud/create/open": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "view:providers": "missing"
-   }
+    "view:providers": "found"
+   },
+   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+  },
+  "circuit-maintenance/provider-cloud/create/new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "add-pv:cloud": "found",
+    "input:id": "found",
+    "input:name": "found",
+    "ok": "found"
+   },
+   "view": "sha256:90907170b6a49cf9081198a9aa2da19511dd385e8138bf86c0c770b02659bed4"
+  },
+  "circuit-maintenance/provider-cloud/create/source": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-source": "found",
+    "input:api": "found",
+    "input:client": "found",
+    "input:version": "found",
+    "input:project": "found",
+    "ok": "found"
+   },
+   "view": "sha256:a114fa0ca61d08c2962c038fc9db8ce8da71380f91165d2780caab2e6e37938b"
+  },
+  "circuit-maintenance/provider-cloud/create/credential": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-credential": "found",
+    "input:account": "found",
+    "ok": "found"
+   },
+   "view": "sha256:f618aa3abbe8efb46b098a5c25c9ad0a4ca6b42ef742c02743cdd7ae6c768dd2"
+  },
+  "circuit-maintenance/provider-cloud/create/settings": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:pv-settings": "found",
+    "input:development": "found",
+    "ok": "found"
+   },
+   "view": "sha256:cfe554bf33696b89aeaaeaf9c6d8449640cb7d06c419b2d7b3c6b2b922e1c403"
+  },
+  "circuit-maintenance/provider-cloud/create/port": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-port": "found",
+    "opt:offer:read-object": "found",
+    "ok": "found"
+   },
+   "view": "sha256:e9e737c23552c55137d62a3a561a2290a2502e9fe631cde5ed33ee63568bf1bf"
+  },
+  "circuit-maintenance/provider-cloud/create/entry": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-entry-missing": "found",
+    "opt:language:node": "found",
+    "ok": "found"
+   },
+   "view": "sha256:b4bbe03f9f419edb97207bf4e7747e422a4b480cba2d0486f29bba80e8f66e51"
+  },
+  "circuit-maintenance/provider-cloud/create/scenario": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-scenario": "found",
+    "input:title": "found",
+    "input:args": "found",
+    "input:then": "found",
+    "ok": "found"
+   },
+   "view": "sha256:0dfa7b0517413338ada09983c12cf31af3ace60a5c47bf32a177c10a7c89ef31"
+  },
+  "circuit-maintenance/provider-cloud/create/verify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2520874c1c11c4efd4967980c5af511e046d2a2757f22bb8aea5b1d6495cc7e4"
+  },
+  "circuit-maintenance/provider-cloud/create/scaffold": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-circuit": "found",
+    "feature-gherkin": "found",
+    "ok": "found"
+   },
+   "view": "sha256:4d92cb45459fee99a1f80a9128e0b2b98eafec848808d59c2ca68569d0c4d98b"
+  },
+  "circuit-maintenance/provider-cloud/create/scaffold-request": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:read-object-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:59b0bad289dafd65f2c480f6dcebaf2b32eb2c844045d15fef318bd25d22f01e"
+  },
+  "circuit-maintenance/provider-cloud/create/scaffold-selects": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:READ": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found",
+    "variant:OBJECT_NOT_FOUND": "found"
+   },
+   "view": "sha256:6a0fdceb28adb65b67fd67ea23179ace07199c72bd4780b49e63c39c4459be47"
+  },
+  "circuit-maintenance/provider-cloud/create/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:READ": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:3394c1847c54f052bbb0a9db3c87a086afa471a821b9f5d244268358239b6c02"
+  },
+  "circuit-maintenance/provider-cloud/create/run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "input:in-bucket": "found",
+    "input:in-object": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:ae98bf1b5d48f7cefd89a9abb4304948a8b10ed6e42cdd8ff50eaf7d585c88a7"
+  },
+  "circuit-maintenance/provider-cloud/create/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:cloud-storage-read-object": "found",
+    "act:take-contracts": "found"
+   },
+   "view": "sha256:31c6cb6281f44f6b2248ac4b540e406d3ba26c29ff848a4723a1387174aef05c"
+  },
+  "circuit-maintenance/provider-cloud/create/fx-read": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:reads-a-kept-image": "found",
+    "ok": "found"
+   },
+   "view": "sha256:fd85d8e1c66fda21bed82db17783429035e56d788fea541bd5932b189a7f45fe"
+  },
+  "circuit-maintenance/provider-cloud/create/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:af8c0fb20637d163a02c6cebf6cf0abec506f141434f635bd4c3b1dd1b3d27c8"
+  },
+  "circuit-maintenance/provider-cloud/create/submit": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:3c39277fbbe56d16f31d9a43fe2314e9bbcec888125aa1a4e284d27d4491b5f8"
+  },
+  "circuit-maintenance/provider-cloud/maintain/check": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:cloud-storage": "found",
+    "act:pv-check": "found"
+   },
+   "view": "sha256:4a9c2b8018c27bd2f9171c20849f62d7e55c6e854162b4093ad4c67f7e6b7620"
+  },
+  "circuit-maintenance/provider-cloud/maintain/bucket": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-settings-needed": "found",
+    "ok": "found"
+   },
+   "view": "sha256:280665bde8cad127fa9a6823764f1f1326cee4638051769c5262caad6bcb25e2"
+  },
+  "circuit-maintenance/provider-cloud/maintain/pin": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-release-newer": "found",
+    "ok": "found"
+   },
+   "view": "sha256:f4ed83a1283a0dfca3507e0847706401c0af42e7fbf2f70c4574bace588cc835"
+  },
+  "circuit-maintenance/provider-cloud/maintain/reverify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "port:cloud-storage-read-object-port.v1": "found",
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:9d614b69fa1138feabe26b9cf3c23ba02505d2ee802378be9f5efc6ad07e8f3e"
+  },
+  "circuit-maintenance/provider-cloud/maintain/done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:179d63f2e264a24a8a3d2efecd4d13ca9a2b5cf7691b47af8f7c104e4229a14f"
   },
   "circuit-maintenance/provider-library/create/open": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "view:providers": "missing"
-   }
+    "view:providers": "found"
+   },
+   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+  },
+  "circuit-maintenance/provider-library/create/new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "add-pv:library": "found",
+    "input:id": "found",
+    "input:name": "found",
+    "ok": "found"
+   },
+   "view": "sha256:0c2837147eaa6860a78c60c71647f3dbcfa35ce0d0596e55c9ef9c6b8e8b9599"
+  },
+  "circuit-maintenance/provider-library/create/source": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-source": "found",
+    "input:package": "found",
+    "input:version": "found",
+    "opt:runtime:cpython-3.12": "found",
+    "ok": "found"
+   },
+   "view": "sha256:e9cc805e6f7e95fb546e5cba36e0a5feac069309b03abd46e36bde8bc56476a2"
+  },
+  "circuit-maintenance/provider-library/create/port": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-port": "found",
+    "opt:offer:irr": "found",
+    "ok": "found"
+   },
+   "view": "sha256:320bc430d71fbd44da89c3e92acffd7010bbeb53290f719bff67dff732e05012"
+  },
+  "circuit-maintenance/provider-library/create/entry": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-entry-missing": "found",
+    "opt:language:python": "found",
+    "ok": "found"
+   },
+   "view": "sha256:131bf0856b4fe4b4c5b111ad588cb957a613fba1e7510f381c13fd6dc8a21b4c"
+  },
+  "circuit-maintenance/provider-library/create/scenario": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-scenario": "found",
+    "input:title": "found",
+    "input:args": "found",
+    "input:then": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2b2af020d69c8c06ece227b89a7532c3a3a477f6a077062fcea2b4cf56a28644"
+  },
+  "circuit-maintenance/provider-library/create/verify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2eb1945ef86b74f54c4c034da489f0102a4c8850bb6983559161d3cd19af5f14"
+  },
+  "circuit-maintenance/provider-library/create/scaffold": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-circuit": "found",
+    "feature-gherkin": "found",
+    "ok": "found"
+   },
+   "view": "sha256:31c4f6e5be7f42dc6eb78c0cda48faa24342c78330cc1ad45078006ca6f52767"
+  },
+  "circuit-maintenance/provider-library/create/scaffold-request": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:irr-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:4135422d0f4b31758a8c19c00cb32f1fda4b235095d497941ba13d0314b68228"
+  },
+  "circuit-maintenance/provider-library/create/scaffold-selects": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:COMPUTED": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found",
+    "variant:NOT_COMPUTED": "found"
+   },
+   "view": "sha256:3d232cb1ba115eea3b18f0915604be1bb95e072d644067446a9887000a61dbb3"
+  },
+  "circuit-maintenance/provider-library/create/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:COMPUTED": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:1002838c4c49fb87c7d1215d698058cc362aeaecaab1c99f31bd2c32b758b3c0"
+  },
+  "circuit-maintenance/provider-library/create/run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "input:in-values": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:153dc67068c3903b9b52a4d927e719343d6b232c3e99136d96956cdb21d99352"
+  },
+  "circuit-maintenance/provider-library/create/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:numpy-financial-irr": "found",
+    "act:take-contracts": "found"
+   },
+   "view": "sha256:ec2aa85e746e7bcc74d0324f779b2240fef0c555c602aa480007ebef9c1be3e3"
+  },
+  "circuit-maintenance/provider-library/create/fx-irr": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:a-rate-from-a-short-series": "found",
+    "ok": "found"
+   },
+   "view": "sha256:a8561eb15ff74f7ca4f34d3d466c014d0ae5477f724e63c3616807e8aa9ca229"
+  },
+  "circuit-maintenance/provider-library/create/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:21bdd17f43d0d15cf5fda3e2289c937284924c448346e3e045fdb1cfe8291312"
+  },
+  "circuit-maintenance/provider-library/create/submit": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:5107626c5df42992f6edfdcb16e713e0c8f353d7d7e7490c84069ab5114156ea"
+  },
+  "circuit-maintenance/provider-library/maintain/check": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:numpy-financial": "found",
+    "act:pv-check": "found"
+   },
+   "view": "sha256:0fb279068b5debad9386cac303c47cf9610d58b7cd36d367e3a897339aaf0432"
+  },
+  "circuit-maintenance/provider-library/maintain/unnamed": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "port:numpy-financial-irr-port.v1": "found"
+   },
+   "view": "sha256:c0e91dce44f96545f9c5c866e5dd9c051e0eda4582b8aca2603ff6ba767e6a08"
+  },
+  "circuit-maintenance/provider-library/maintain/unnamed-selects": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:pv-open": "found",
+    "variant:COMPUTED": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found",
+    "variant:NOT_COMPUTED": "found"
+   },
+   "view": "sha256:7de80dc0f3b6adf6c486270cfa974d85b03b01319b7957362b4e4a7cd4dc14bb"
+  },
+  "circuit-maintenance/provider-library/maintain/refusal": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:numpy-financial": "found",
+    "port:numpy-financial-irr-port.v1": "found",
+    "finding:pv-port-unnamed-end": "found",
+    "ok": "found"
+   },
+   "view": "sha256:8a926392d62be0ec3dbc9747a6416b4f60adc0e5d0650810dc15912a1793adc5"
+  },
+  "circuit-maintenance/provider-library/maintain/refusal-selects": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:pv-open": "found",
+    "variant:NO_RATE": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:76a07174afdc8e59bb780fccb3953a7cf1788b0c20ce708057404a591cb9e4b2"
+  },
+  "circuit-maintenance/provider-library/maintain/lock": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:numpy-financial": "found",
+    "finding:pv-release-newer": "found",
+    "ok": "found"
+   },
+   "view": "sha256:9b2f6939baa82f4dd1d93c89e2e73effaccf8727a3cbf0ebb5aa6a645d001309"
+  },
+  "circuit-maintenance/provider-library/maintain/reverify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "port:numpy-financial-irr-port.v1": "found",
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:cc7751a33ae08eab0572b5959a25fae5cdaa06195544330e2933e32bdec7b58f"
+  },
+  "circuit-maintenance/provider-library/maintain/done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:4452018a4712a23cea92f24123f4d7210515452138a051ddbcef0d4469d74cc6"
   },
   "circuit-maintenance/provider-model/create/open": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "view:providers": "missing"
-   }
+    "view:providers": "found"
+   },
+   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+  },
+  "circuit-maintenance/provider-model/create/new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "add-pv:model": "found"
+   },
+   "view": "sha256:059c10984e235377287e507f3383444d92fb4749ed3cc1cb9c9b6f239263dc1b"
+  },
+  "circuit-maintenance/provider-model/create/name": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:id": "found",
+    "input:name": "found",
+    "ok": "found"
+   },
+   "view": "sha256:5205eb96b23683e8e423fad5f1024711014c1eb48be673ea739a76d25c9a0c08"
+  },
+  "circuit-maintenance/provider-model/create/source": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-source": "found"
+   },
+   "view": "sha256:0b4bc4d4887308ca78ac2be21fbab10450f37e4975db0956e444bfac55f8e83f"
+  },
+  "circuit-maintenance/provider-model/create/endpoint": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:endpoint": "found"
+   },
+   "view": "sha256:3d2bcb495f31445778df6ca2783b91c082e9a29958bab2b75e758282bccfe1ac"
+  },
+  "circuit-maintenance/provider-model/create/dialect": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "opt:dialect:openai-chat-completions": "found",
+    "input:model": "found",
+    "ok": "found"
+   },
+   "view": "sha256:3e9e8db05c265c003782188a129064003b7c9eaa0f40ad3b546a5e3be14974b4"
+  },
+  "circuit-maintenance/provider-model/create/credential": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-credential": "found"
+   },
+   "view": "sha256:8d53624772baf1f24b4adbd383c0899b0dd0c40c3e00d5cd8d9155b7ac7d08ac"
+  },
+  "circuit-maintenance/provider-model/create/vault": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "opt:store:vault": "found",
+    "input:ref": "found",
+    "input:header": "found",
+    "ok": "found"
+   },
+   "view": "sha256:b49b1abd73662f8d2b3e0d53b615727dba546402b275e497c67dad9a48c169dc"
+  },
+  "circuit-maintenance/provider-model/create/port": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "port:mistral-chat-completions": "found"
+   },
+   "view": "sha256:22a90a02bdb6e37f7cdfcea9718e08d1772098bed3de4a55beb47cb63837796b"
+  },
+  "circuit-maintenance/provider-model/create/scenario": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-scenario": "found",
+    "input:title": "found",
+    "input:args": "found",
+    "input:then": "found",
+    "ok": "found"
+   },
+   "view": "sha256:67ff883c79f41dec97b39ed862e9c62c25a59dd4535ce16bcb82f0d08dd11608"
+  },
+  "circuit-maintenance/provider-model/create/verify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:1fec0e7457a07d47f04dca0054946a8785f0ee903b660074160fde5ff97b8328"
+  },
+  "circuit-maintenance/provider-model/create/circuit": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:pv-open": "found"
+   },
+   "view": "sha256:127b44f1821b307b518573294ba7acb06b957c4e97ffe5ed7e687d843a461953"
+  },
+  "circuit-maintenance/provider-model/create/reveal-return": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "then": "found"
+   },
+   "view": "sha256:5a59ebebf9dae0a64b0c8682cc187f7896ef7ac5faea6b1839d771a8a81b926a"
+  },
+  "circuit-maintenance/provider-model/create/roles": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:mistral": "found"
+   },
+   "view": "sha256:5618b5bda66c5cff76a7a89176c9bf51475529fbb8471f7d786f1f6046f2229a"
+  },
+  "circuit-maintenance/provider-model/create/role": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:role:objective-turn": "found"
+   },
+   "view": "sha256:4b468a7f66f671ed6b9cfb79394e2432661b9d69a8320979f990a968c50a7c97"
+  },
+  "circuit-maintenance/provider-model/create/role-declared": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "role-declared": "found"
+   },
+   "view": "sha256:4b468a7f66f671ed6b9cfb79394e2432661b9d69a8320979f990a968c50a7c97"
+  },
+  "circuit-maintenance/provider-model/create/swap": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:swap-model": "found",
+    "use:mistral": "found",
+    "ok": "found"
+   },
+   "view": "sha256:1ec4059f3dbfb469f5cd4d90cf527d31ec98777358836bf108d02dddcae6e9fe"
+  },
+  "circuit-maintenance/provider-model/create/swap-declared": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "role-declared": "found"
+   },
+   "view": "sha256:1ec4059f3dbfb469f5cd4d90cf527d31ec98777358836bf108d02dddcae6e9fe"
+  },
+  "circuit-maintenance/provider-model/create/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:model": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:bfe97ab300c3fc54527a5bc220336b965375dcfb36ea03eeb32b954715cfd287"
+  },
+  "circuit-maintenance/provider-model/create/run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:09d72f2718a851b3c665e079a6ce767fac05c86a24fe25594fdf00d929096330"
+  },
+  "circuit-maintenance/provider-model/create/submit": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:b0617cb56dc48c46f9e58af854dece3ce24edf6734a6e325124f4232edfa247e"
+  },
+  "circuit-maintenance/provider-model/maintain/check": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:mistral": "found",
+    "act:pv-check": "found"
+   },
+   "view": "sha256:3d5732c5f6bdce4c3b4bf9fd1687a27858e8a4610fdf64cae2867d4cbd3a8426"
+  },
+  "circuit-maintenance/provider-model/maintain/refused": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "tile:role:objective-turn": "found",
+    "top:run": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:57f6ddf469968827175b19f73d4d8c6dc20549ddd3b6b1bdcd81643c07cf453f"
+  },
+  "circuit-maintenance/provider-model/maintain/rotate": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:mistral": "found",
+    "finding:pv-credential-refused": "found",
+    "ok": "found"
+   },
+   "view": "sha256:8828cdc8a57dbcdea483a390d6e040776f95006bda2f5f0b3f117263030550f7"
+  },
+  "circuit-maintenance/provider-model/maintain/pin": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-release-newer": "found",
+    "ok": "found"
+   },
+   "view": "sha256:a7198d37f6ed19febecb00d53186654bd39b848d6fa82c8e9861ce58cafb7cca"
+  },
+  "circuit-maintenance/provider-model/maintain/reverify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "port:mistral-chat-completions": "found",
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:aed05bd8ccea2afee7bba172f34700bc8ec4f775c497f5106473dbc0c2b34ddf"
+  },
+  "circuit-maintenance/provider-model/maintain/answers": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "dependency:mistral": "found",
+    "tile:role:objective-turn": "found",
+    "top:run": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:4d3e226800e2e0e707f5887069675c141f1c3d836dd155ad1f7c5d5a6e6fd4eb"
+  },
+  "circuit-maintenance/provider-model/maintain/done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:cb9988520570fe0920ff38e41ee5f08a3a7a0d81388424fe7004653f767261e1"
   },
   "circuit-maintenance/provider-scraper/create/open": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "view:providers": "missing"
-   }
+    "view:providers": "found"
+   },
+   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+  },
+  "circuit-maintenance/provider-scraper/create/new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "add-pv:scraper": "found",
+    "input:id": "found",
+    "input:name": "found",
+    "ok": "found"
+   },
+   "view": "sha256:d7d3fb3bdb8e2f5ab4d7ee355e4ed5051856a277315eef587a2e6a76cffe116b"
+  },
+  "circuit-maintenance/provider-scraper/create/source": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-source": "found",
+    "input:package": "found",
+    "input:version": "found"
+   },
+   "view": "sha256:8970ca1ca2402a8bfa806c29656835ca22e658041a9f822fe155fa39fe62909d"
+  },
+  "circuit-maintenance/provider-scraper/create/setting": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:39d187f033487e73a1617def6e3747a66515924b1b7e99b68c2762a87cf164af"
+  },
+  "circuit-maintenance/provider-scraper/create/credential": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-credential": "found",
+    "opt:store:vault": "found",
+    "input:ref": "found",
+    "input:header": "found",
+    "ok": "found"
+   },
+   "view": "sha256:751eccb40e3b48095423582ed5fab21791d8cf6def0620799614463a0eb59044"
+  },
+  "circuit-maintenance/provider-scraper/create/port": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-port": "found",
+    "opt:offer:render": "found",
+    "ok": "found"
+   },
+   "view": "sha256:99e4b5fd94c5681664adf69e9736c1b645725f883f5fc93f054e304410aa6653"
+  },
+  "circuit-maintenance/provider-scraper/create/entry": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-entry-missing": "found",
+    "opt:language:node": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2651a5533cb5a90a53e6686817b7c9be031e37f5a59512c1af93e0551bf8ca4f"
+  },
+  "circuit-maintenance/provider-scraper/create/scenario": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-scenario": "found",
+    "input:title": "found",
+    "input:args": "found",
+    "input:then": "found",
+    "ok": "found"
+   },
+   "view": "sha256:6f81a50d5af4f519ef8271af6f879effd41174b4d245c8a4a8b8d5d7f9650f25"
+  },
+  "circuit-maintenance/provider-scraper/create/verify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:a07ff752909f323af11944c69f10ce1b0963e717fd7015bbb43ffa9d534b2058"
+  },
+  "circuit-maintenance/provider-scraper/create/scaffold": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-circuit": "found",
+    "feature-gherkin": "found",
+    "ok": "found"
+   },
+   "view": "sha256:c014a7caabd9c899691780cb87604051670a3ae53f1cedb830f46511102aed48"
+  },
+  "circuit-maintenance/provider-scraper/create/scaffold-request": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:render-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:6d10e0f6364ba81d22177d81e3f54e40355ff214fb476255783b84282679c68d"
+  },
+  "circuit-maintenance/provider-scraper/create/scaffold-selects": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:NAVIGATION_TIMEOUT": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found",
+    "variant:RENDERED": "found"
+   },
+   "view": "sha256:f0f22a0d51a22d4413e7aab298809289343564551a2b5e3cf70748adeaa49f32"
+  },
+  "circuit-maintenance/provider-scraper/create/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:RENDERED": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:f0f22a0d51a22d4413e7aab298809289343564551a2b5e3cf70748adeaa49f32"
+  },
+  "circuit-maintenance/provider-scraper/create/run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "input:in-url": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:aacb15c9a11403037f1a2fac395496b20b7c5c67714c6052864118e37b2e20d0"
+  },
+  "circuit-maintenance/provider-scraper/create/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:headless-browser-render": "found",
+    "act:take-contracts": "found"
+   },
+   "view": "sha256:2b0dba34750135c57a4ad1f1e778ce829cbe25b71aa5468624aa66dc51c3e2eb"
+  },
+  "circuit-maintenance/provider-scraper/create/fx-render": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:renders-a-page-that-builds-itself": "found",
+    "ok": "found"
+   },
+   "view": "sha256:3071729387599c0f8e3809e997cd42c43286d8a7af9219c725915ef5df4bc545"
+  },
+  "circuit-maintenance/provider-scraper/create/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:9c85d83fa2f9635493dd4ae480dca1ac87cee2c3a0d4a4380e59c487c7ed260a"
+  },
+  "circuit-maintenance/provider-scraper/create/submit": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:7cf203464b3aaadbf112ccac3c5c9ee81fc9b9fb09e506707597acecd6a8a1c8"
+  },
+  "circuit-maintenance/provider-scraper/maintain/check": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:headless-browser": "found",
+    "act:pv-check": "found"
+   },
+   "view": "sha256:60bdc6987e9e00aa2c1fcad1e278b6cb8282b3a6aa37790fb7bc47f99da21c8f"
+  },
+  "circuit-maintenance/provider-scraper/maintain/slow": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-wait-short": "found"
+   },
+   "view": "sha256:7d71e4771f7c23c6d8ff677aa39726f76193c4b131f090aaf899008bd533017e"
+  },
+  "circuit-maintenance/provider-scraper/maintain/wait": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:wait": "found",
+    "ok": "found"
+   },
+   "view": "sha256:5066e25532680662ab2a582b8300f926d089d31faf04ace8dedb3345739231e9"
+  },
+  "circuit-maintenance/provider-scraper/maintain/pin": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-release-newer": "found",
+    "ok": "found"
+   },
+   "view": "sha256:d918e09c30604964369aaf2a7527b025c6ad24f2199e35077aabaee4b7929fef"
+  },
+  "circuit-maintenance/provider-scraper/maintain/reverify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "port:headless-browser-render-port.v1": "found",
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:cfd24f328d6acaaeb45d2a56e4e33c9fa2d713af3157a68f06247a950ada8130"
+  },
+  "circuit-maintenance/provider-scraper/maintain/done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:325263cf8956f00c8e39f576510e697a4abc606ef9ed9f87b8e2b0318ca7fd80"
   },
   "circuit-maintenance/provider-service/create/open": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "view:providers": "missing"
-   }
+    "view:providers": "found"
+   },
+   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+  },
+  "circuit-maintenance/provider-service/create/new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "add-pv:service": "found",
+    "input:id": "found",
+    "input:name": "found",
+    "ok": "found"
+   },
+   "view": "sha256:590b52cf424744d936d905b349d879f635f54df51392c8ffff2618da3955cfa9"
+  },
+  "circuit-maintenance/provider-service/create/source": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-source": "found",
+    "input:image": "found",
+    "input:version": "found",
+    "input:address": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2ef5985b5b19532c57fdb36b1f2706c0017d9ea2aa0ed253de37c62af3fccf74"
+  },
+  "circuit-maintenance/provider-service/create/credential": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-credential": "found",
+    "opt:store:none": "found",
+    "ok": "found"
+   },
+   "view": "sha256:11bb7527d66af22c35c2bfb5a6cf12f5a6ab3ba1b8e82312ec1372dcdef9ba0e"
+  },
+  "circuit-maintenance/provider-service/create/port": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-no-port": "found",
+    "opt:offer:last-session": "found",
+    "ok": "found"
+   },
+   "view": "sha256:8d486b49b022a7dc645ac66ba119d24fa9f47b29f91bd6ff3dfff19eb056585f"
+  },
+  "circuit-maintenance/provider-service/create/scenario": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-scenario": "found",
+    "input:title": "found",
+    "input:args": "found",
+    "input:then": "found",
+    "ok": "found"
+   },
+   "view": "sha256:77f2f93cf2514e60315274e5a5ded64618f5a464e92da233a3fc03f69085e491"
+  },
+  "circuit-maintenance/provider-service/create/verify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:9d1ba34e965eb7b941b4d8b853b8d4c25d6372f2f644092de56644385a484618"
+  },
+  "circuit-maintenance/provider-service/create/scaffold": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "finding:pv-port-no-circuit": "found",
+    "feature-gherkin": "found",
+    "ok": "found"
+   },
+   "view": "sha256:eb4777a714472e95f3d3ac220fa13cf40d083d19aba714d7b1185180b37514d1"
+  },
+  "circuit-maintenance/provider-service/create/scaffold-request": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:last-session-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:8f64c270082b29a21de2a7db7e1fc3d00c1b991caed281cc98a6c0571ccc7443"
+  },
+  "circuit-maintenance/provider-service/create/scaffold-selects": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:ANSWERED": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found",
+    "variant:MARKET_UNKNOWN": "found"
+   },
+   "view": "sha256:2bc7ba735fb3982bca572993e38819e81ab73f3f7796e540abade50b70b30c33"
+  },
+  "circuit-maintenance/provider-service/create/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:ANSWERED": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:480839410e6511ebffd82e3d6d53f68e06d7ccf7351a31eed17bae7767a8696d"
+  },
+  "circuit-maintenance/provider-service/create/run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "input:in-market": "found",
+    "input:in-before": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:bd1a8bb5ede64316d261bb26f742848fd457408b0f1392ed110ca47f031f51aa"
+  },
+  "circuit-maintenance/provider-service/create/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:market-calendar-last-session": "found",
+    "act:take-contracts": "found"
+   },
+   "view": "sha256:fa87cd0a7219430cc6e93c3811a4e713fd4726562a5838b5405d7395979d3ded"
+  },
+  "circuit-maintenance/provider-service/create/fx-last-session": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:the-session-before-thanksgiving": "found",
+    "ok": "found"
+   },
+   "view": "sha256:e32247142af506cb85e8458faf44c43f0b7e2592df1c8ed6d0256c33dbb71624"
+  },
+  "circuit-maintenance/provider-service/create/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:ba5610ce9667e0f433070990e5f68e825f7db063b97c8edd63b5a9e5b1786bf2"
+  },
+  "circuit-maintenance/provider-service/create/submit": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:98a0b53291027b7b62b3de907c3f51a41abdd70adb9ea3b24ce87485053fd4de"
+  },
+  "circuit-maintenance/provider-service/maintain/check": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:market-calendar": "found",
+    "act:pv-check": "found"
+   },
+   "view": "sha256:e3d4e25f66ee70b759b5bf64d48c48bacc54022b6f9f6c68792c62947fdc3ae1"
+  },
+  "circuit-maintenance/provider-service/maintain/carries-before": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "port:market-calendar-last-session-port.v1": "found",
+    "act:pv-open": "found",
+    "then": "found",
+    "then-carries": "found"
+   },
+   "view": "sha256:1eceaf162e99b38ec2a6b11726d3daac9f09f18225f1322e5e20cd450170fc0f"
+  },
+  "circuit-maintenance/provider-service/maintain/api": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "dependency:market-calendar": "found",
+    "finding:pv-api-changed": "found"
+   },
+   "view": "sha256:7f2436829466d5edb6d51c631b840518f023a12dc1c9483baf963e57e24aa698"
+  },
+  "circuit-maintenance/provider-service/maintain/take": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:e6196df2c69663f0c099f9f0b2d7e61efb5230171e58173cd8917ee24fa55ea3"
+  },
+  "circuit-maintenance/provider-service/maintain/carries-after": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "port:market-calendar-last-session-port.v1": "found",
+    "act:pv-open": "found",
+    "then": "found",
+    "then-carries": "found"
+   },
+   "view": "sha256:7e7535314c9a010fab756ad119da9e0493d835693e597b4ea9966a15ed96613c"
+  },
+  "circuit-maintenance/provider-service/maintain/reverify": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:providers": "found",
+    "port:market-calendar-last-session-port.v1": "found",
+    "finding:pv-port-unverified": "found",
+    "ok": "found"
+   },
+   "view": "sha256:0da9bf6d03b03d40003de3c431441b5d68b2630ed50d4905a7323a91f729f915"
+  },
+  "circuit-maintenance/provider-service/maintain/done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:458e5502c72c379acfde11fd3694dcb6dcfee0c261d436542310792ef47eb0de"
   },
   "circuit-maintenance/repair-estate/plan/review": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "view:review": "found",
-    "rv:repair-estate": "missing"
+    "rv:repair-estate": "found"
+   },
+   "view": "sha256:2abbb68ef6bef4d2e8d9cddd28947e97ef0f26fb0a8a7a3acbfd4d1e1207b054"
+  },
+  "circuit-maintenance/repair-estate/plan/open": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rv:repair-estate": "found",
+    "rp-rule:outcome-by-status": "found"
+   },
+   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+  },
+  "circuit-maintenance/repair-estate/auto/approve-all": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp-card:outcome-by-status": "found",
+    "rp-auto:outcome-by-status": "found"
+   },
+   "view": "sha256:99926f91748eefdc8c94dda2fb23c11308ed6574d295c8b00589ae88996374b5"
+  },
+  "circuit-maintenance/repair-estate/auto/working": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp-cap:ask-system-one": "found",
+    "rp-cap:call-mcp-tool": "found",
+    "rp-cap:connect-mcp-server": "found",
+    "rp-rule:outcome-by-status": "found"
+   },
+   "view": "sha256:0ca4cf0fcc56232e7d9d028ea8134a06e6a0c2658ba08507e799d5666d740613"
+  },
+  "circuit-maintenance/repair-estate/learn/first": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:rp-accept-worker-handoff:outcome-unsaid:.outcomes.0": "found",
+    "rp-approve:accept-worker-handoff:outcome-unsaid:.outcomes.0": "found"
+   },
+   "view": "sha256:58a9788f1cb3848650bf4bd315f067d5f4afafd5cd19d80f5dcef52e30237e4c"
+  },
+  "circuit-maintenance/repair-estate/learn/second": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:rp-accept-worker-handoff:outcome-unsaid:.outcomes.1": "found",
+    "rp-approve:accept-worker-handoff:outcome-unsaid:.outcomes.1": "found"
+   },
+   "view": "sha256:13398a3ca3c1a5591e79d55488ce0821dbbab3d3a79ceb95f11179b1e7b9fe60"
+  },
+  "circuit-maintenance/repair-estate/learn/pilot": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp-card:outcome-unsaid": "found",
+    "rp-pilot:outcome-unsaid": "found",
+    "rp-digest": "found"
+   },
+   "view": "sha256:b4843bf41d398ebe64a116e5d2f7df8738ce33d4fd182f5aff2fbadbb610ab00"
+  },
+  "circuit-maintenance/repair-estate/held/queue": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp:accept-worker-handoff:field-unsaid:.input.fields.0": "found",
+    "rp:analyze-financial-position:scenario-unproved:.scenarios.0": "found",
+    "rp-blocked": "found"
+   },
+   "view": "sha256:b4843bf41d398ebe64a116e5d2f7df8738ce33d4fd182f5aff2fbadbb610ab00"
+  },
+  "circuit-maintenance/repair-estate/held/pause": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp-pause:outcome-unsaid": "found"
+   },
+   "view": "sha256:9fb36d41c3ab90266e1a4ae41255f7ee62ebf8c2ab0d98ec517c2361d90912f0"
+  },
+  "circuit-maintenance/repair-estate/held/submitted": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
    }
   },
   "circuit-maintenance/repair/ask/open": {
@@ -293,15 +2504,273 @@
    "hooks": {
     "chip:fetch-finance15-module": "found"
    },
-   "view": "sha256:5e1fc3bd9eb81307368bf7a470cf62b5ea888f436499590eedd378c16c816031"
+   "view": "sha256:f6de38571282eca3cb5d6aa9a05ab7fa05d992ddc88a05e9d7c15936ccbe6862"
   },
   "circuit-maintenance/repair/ask/agent": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "top:agent": "found",
-    "rp:fetch-finance15-module:outcome-by-status:.outcomes.0": "missing"
-   }
+    "rp:fetch-finance15-module:outcome-by-status:.outcomes.0": "found"
+   },
+   "view": "sha256:19e411484f8b46c4f7541e81c34c44887faf42f4ec581ec1114aa3174a36dca4"
+  },
+  "circuit-maintenance/repair/select/fetched": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp-open:fetch-finance15-module:outcome-by-status:.outcomes.0": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:2d6f5de81b25f680b4ab6db70218caef0de59f5534e14c2fc29b2b2e33e07aa6"
+  },
+  "circuit-maintenance/repair/select/failed": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp-open:fetch-finance15-module:outcome-by-status:.outcomes.1": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:13eaf1a6d126ac8bb88b7f9fe017fcd69f29a92e24ca74beebf5b66f5e55f47f"
+  },
+  "circuit-maintenance/repair/select/selections-ok": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp:fetch-finance15-module:outcome-by-status:.outcomes.1": "found",
+    "rp-approve-rule:outcome-by-status": "found"
+   },
+   "view": "sha256:7d36a2171c841767587e3d0750165e856548e9e37fc99cf3c2af79ea60555021"
+  },
+  "circuit-maintenance/repair/words/fetched-words": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:rp-fetch-finance15-module:outcome-unsaid:.outcomes.0": "found",
+    "rp-approve:fetch-finance15-module:outcome-unsaid:.outcomes.0": "found"
+   },
+   "view": "sha256:5c82c5cb5346a3b6aa534d93bb46cc7f63d83ae8190151acbb160aa03195846d"
+  },
+  "circuit-maintenance/repair/words/failed-words": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:rp-fetch-finance15-module:outcome-unsaid:.outcomes.1": "found",
+    "rp-approve:fetch-finance15-module:outcome-unsaid:.outcomes.1": "found"
+   },
+   "view": "sha256:a87cc65e6aaee8db493af1439b5cc33b8c4830a0f256dffd0d77b87094ec3a29"
+  },
+  "circuit-maintenance/repair/words/fields": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:rp-fetch-finance15-module:field-unsaid:.input.fields.0": "found",
+    "rp-approve:fetch-finance15-module:field-unsaid:.input.fields.0": "found",
+    "input:rp-fetch-finance15-module:field-unsaid:.input.fields.1": "found",
+    "rp-approve:fetch-finance15-module:field-unsaid:.input.fields.1": "found"
+   },
+   "view": "sha256:d1044b0b7303684dbcb03221adbb31faac0ab9f99a46251939ce0684c319cf58"
+  },
+  "circuit-maintenance/repair/words/provider-words": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:rp-fetch-finance15-module:provider-unsaid:.providers.0": "found",
+    "rp-approve:fetch-finance15-module:provider-unsaid:.providers.0": "found",
+    "rp:fetch-finance15-module:scenario-unproved:.scenarios.0": "found"
+   },
+   "view": "sha256:8f9409686006c161f214c4ee3d60c0e7742a3711c20b918057bf93e971d1a465"
+  },
+  "circuit-maintenance/repair/circuit/stale": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rp-fix:label-stale": "found"
+   },
+   "view": "sha256:2758d6273cbf89559ed14ac74b33a8bf1e09c3ac99a670e0dc19ec04ab7517dc"
+  },
+  "circuit-maintenance/repair/circuit/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:FETCHED": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:7db6915ee2e4dfb92fcd5038bff13abcf5ef0c599137418cc286cff779586a20"
+  },
+  "circuit-maintenance/repair/submit/submitted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:4bdb8c3763a248c0d349556a5dadb34c7f88db4dd07944cac8ef8c7ed23e7f13"
+  },
+  "circuit-maintenance/scenarios/whole/open": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found"
+   },
+   "view": "sha256:acb7f791dbe9e99136bda17d5e46e6ed5c3f90177c9a6b5011d46287f5fef6d7"
+  },
+  "circuit-maintenance/scenarios/whole/graph": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "act:graph": "found"
+   },
+   "view": "sha256:c06a4d5c1eeb86a398e7fe7b3847351aaad57b14f9a88eccd75f8dba5449e523"
+  },
+  "circuit-maintenance/scenarios/whole/turns": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "graph:request-capability-from-objective-v3-turn": "found",
+    "graph:request-capability-from-objective-v3-finish": "found"
+   },
+   "view": "sha256:c06a4d5c1eeb86a398e7fe7b3847351aaad57b14f9a88eccd75f8dba5449e523"
+  },
+  "circuit-maintenance/scenarios/whole/unreached": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "graph:request-capability-from-objective-v3-routed": "found"
+   },
+   "view": "sha256:c06a4d5c1eeb86a398e7fe7b3847351aaad57b14f9a88eccd75f8dba5449e523"
+  },
+  "circuit-maintenance/scenarios/whole/aligns": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "graph-aligns": "found"
+   },
+   "view": "sha256:c06a4d5c1eeb86a398e7fe7b3847351aaad57b14f9a88eccd75f8dba5449e523"
+  },
+  "circuit-maintenance/scenarios/runs/summary": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "graph:request-capability-from-objective-v3-model-summary": "found"
+   },
+   "view": "sha256:e73e817b9d81f7329ad00bccbb57f69a002c5b8a1383c86a3120b77cc60c3643"
+  },
+  "circuit-maintenance/scenarios/runs/prepare": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:prepare-summary": "found",
+    "graph-facts": "found"
+   },
+   "view": "sha256:c9a49f99b1424d565ffd5f2a311fadc0296872da3f94f7a6f39d50872da265b0"
+  },
+  "circuit-maintenance/scenarios/runs/follow": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "follow:prepare-objective-result-summary": "found"
+   },
+   "view": "sha256:288b08483120ea04fd61dd9aa2036c424fca7b9f003baa577cb8b4041f46d916"
+  },
+  "circuit-maintenance/scenarios/runs/back": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:1": "found",
+    "capability": "found",
+    "act:graph": "found",
+    "graph:run": "found"
+   },
+   "view": "sha256:4d6f57ab0a7b35e34d2b462f356826949b29ec9e3608b2d2f86453109b10ffc2"
+  },
+  "circuit-maintenance/scenarios/runs/held": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "graph-held": "found",
+    "nested:finalize-objective-result-summary": "found"
+   },
+   "view": "sha256:4d6f57ab0a7b35e34d2b462f356826949b29ec9e3608b2d2f86453109b10ffc2"
+  },
+  "circuit-maintenance/scenarios/each/tool": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:catalogue": "found",
+    "cat:call-mcp-tool": "found"
+   },
+   "view": "sha256:43084046de644124e6ad7e9b8c0d14d2fccdb756ebfa4886553288f517b8536f"
+  },
+  "circuit-maintenance/scenarios/each/exchange": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:exchange": "found",
+    "graph-facts": "found"
+   },
+   "view": "sha256:19b65c29d20873358ec7819c5e2806d21697c339b3de012aaf9c42d5c555dbc0"
+  },
+  "circuit-maintenance/scenarios/each/need": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "need:operations-whole-read": "found"
+   },
+   "view": "sha256:19b65c29d20873358ec7819c5e2806d21697c339b3de012aaf9c42d5c555dbc0"
+  },
+  "circuit-maintenance/scenarios/each/each-step": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "graph-sej": "found"
+   },
+   "view": "sha256:19b65c29d20873358ec7819c5e2806d21697c339b3de012aaf9c42d5c555dbc0"
+  },
+  "circuit-maintenance/scenarios/each/each-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:graph": "found",
+    "graph:run": "found"
+   },
+   "view": "sha256:9f1d8249bcc1f7ce97816fac1afa9f6e05b9b3e76331279df456881c7934b6dc"
+  },
+  "circuit-maintenance/scenarios/each/answered": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "graph-held": "found"
+   },
+   "view": "sha256:9f1d8249bcc1f7ce97816fac1afa9f6e05b9b3e76331279df456881c7934b6dc"
+  },
+  "circuit-maintenance/scenarios/complete/all": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found",
+    "capability": "found",
+    "act:graph": "found",
+    "graph:all": "found"
+   },
+   "view": "sha256:d888611ecedcb466c821f3093127a4ba52cf8a1974b250d7fb770f05e4e22176"
+  },
+  "circuit-maintenance/scenarios/complete/done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "graph-held": "found"
+   },
+   "view": "sha256:d888611ecedcb466c821f3093127a4ba52cf8a1974b250d7fb770f05e4e22176"
   },
   "circuit-maintenance/sej/start/new": {
    "run": "maintenance-scenes",
@@ -309,13 +2778,190 @@
    "hooks": {
     "top:new": "found"
    },
-   "view": "sha256:ee97568cbe4c5d5e1ab08e2e347a217d299e4a061a85951577dc9f953665b027"
+   "view": "sha256:4eeb767439345210696feb1b04bc31e492aed3248a43bc965ffd048266f8469c"
   },
   "circuit-maintenance/sej/start/paste": {
    "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:feature": "found"
+   },
+   "view": "sha256:0ba27e0ac75a4940ad9156f0823b20d905a24ab7f6f7146856e305f7c243e89e"
+  },
+  "circuit-maintenance/sej/start/name": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:19347074530dbe0f31849156899dcb7ab57ada46144e2e0def697d85ecf379dc"
+  },
+  "circuit-maintenance/sej/input/ticker": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "field:ticker": "found",
+    "act:edit-field": "found",
+    "input:f-pattern": "found",
+    "input:description": "found",
+    "ok": "found"
+   },
+   "view": "sha256:b5293c0ac6aa55ac3db5a03717b44ffbc2fb70b81892c17db56bace7eb58abd2"
+  },
+  "circuit-maintenance/sej/steps/read": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:read-statements-request": "found",
+    "act:sej": "found"
+   },
+   "view": "sha256:a45df21d891eebe9398852fdbb60ea6aba6543f2ee5621e7789ca920299e59ad"
+  },
+  "circuit-maintenance/sej/steps/request": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:127e345c8e1c20ebc75a865543755d119a8b12c85f5747c52204db9afd39ccdb"
+  },
+  "circuit-maintenance/sej/steps/share": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:write-step": "found",
+    "input:stepName": "found",
+    "input:sej": "found"
+   },
+   "view": "sha256:487b1d7e14e3fe1c2461fabfc627defa4019ce306204440b36494c071cc69d47"
+  },
+  "circuit-maintenance/sej/steps/preview": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:sejInput": "found",
+    "sej-result": "found"
+   },
+   "view": "sha256:0bd39aa82b9a3176f539e0ec5f947e0ca2115a6d6209131eb5bcd5ab4d7cf0f0"
+  },
+  "circuit-maintenance/sej/steps/kept": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:22dc9d8b8b0591c3b17555e084d6b4283c403312d852895b6f79b5dcb31f174a"
+  },
+  "circuit-maintenance/sej/outcomes/light-add": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:CAPITAL_LIGHT": "found",
+    "act:sej": "found"
+   },
+   "view": "sha256:bb0c4b9eca3e9274e3cc6d20948ab35122a5f70654196e4da363aa175feaec28"
+  },
+  "circuit-maintenance/sej/outcomes/light": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:4b75be7a7a161a38ca6a9b91aa36f4db4e0cb9d6792d6b103c6b8725258f1b13"
+  },
+  "circuit-maintenance/sej/outcomes/heavy-add": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:CAPITAL_HEAVY": "found",
+    "act:sej": "found"
+   },
+   "view": "sha256:c00475c182a904c3563aab8ad0117b55d1931a21532a104b08cf1bd097482e20"
+  },
+  "circuit-maintenance/sej/outcomes/heavy": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:4588f10542be78a059931bc0d2d1ee2b6fbe3046db653686ee1c2c5a80dc430d"
+  },
+  "circuit-maintenance/sej/outcomes/none-add": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:NO_STATEMENTS": "found",
+    "act:sej": "found"
+   },
+   "view": "sha256:fc348d2ff0781b6ff8c7c99c57fd37d45f1b4b6db6cbb95b13ac457c1baf1d4d"
+  },
+  "circuit-maintenance/sej/outcomes/none": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:83d16448ae463817627e86af22e97ef3178275407ce299208227ad93a74e4dfb"
+  },
+  "circuit-maintenance/sej/outcomes/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:CAPITAL_LIGHT": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:1d3551430b09bad9117d7e2e1872d491096ecb1c1521076d603c62d884e7432c"
+  },
+  "circuit-maintenance/sej/outcomes/spec-view": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:feature": "found",
+    "feature-document": "found"
+   },
+   "view": "sha256:2c95eff575ac7077494ee4462c347dba0b566ddb14a9eee33e382331251666e8"
+  },
+  "circuit-maintenance/sej/words/promise": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:words": "found",
+    "input:promise": "found",
+    "input:intent": "found",
+    "input:outcome": "found",
+    "input:inquiry-1": "found",
+    "input:inquiry-2": "found",
+    "input:inquiry-3": "found",
+    "opt:mcp:yes": "found",
+    "ok": "found",
+    "act:domain": "found",
+    "opt:domain:financial": "found"
+   },
+   "view": "sha256:96dac4108adc65ce862b04760404b7d58047b35fcaae201826938816ab1a58b8"
+  },
+  "circuit-maintenance/sej/run/run": {
+   "run": "maintenance-scenes",
    "held": false,
    "hooks": {
-    "input:feature": "missing"
+    "top:run": "found",
+    "input:in-ticker": "found",
+    "run:go": "found",
+    "run-worked": "missing",
+    "run-result": "missing"
    }
   },
   "circuit-maintenance/source/open/open": {
@@ -324,22 +2970,288 @@
    "hooks": {
     "chip:analyze-financial-position": "found"
    },
-   "view": "sha256:acdc0c7857f14f0bfa77f0f435b8abe11ab9aa78d0ec901e79bd6f91472e0e49"
+   "view": "sha256:3a80c7d52ef564e892da2cf5b4d861ae5c1ef3d08809babe72512910ac32444f"
   },
   "circuit-maintenance/source/open/source": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "capability": "found",
-    "act:source": "missing"
+    "act:source": "found"
+   },
+   "view": "sha256:afc3497a22d9f9fc1a7820b8e842c100dc5d276930852d4931430f948289c66b"
+  },
+  "circuit-maintenance/source/open/scenario": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "src-edit:scenarios": "found",
+    "input:json": "found",
+    "ok": "found",
+    "scenario:analyze-peers": "found"
+   },
+   "view": "sha256:c255aec73f63be60251d5d5d4d587b79ac68888e7d2e13488c80a65aa0c378e0"
+  },
+  "circuit-maintenance/source/open/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found",
+    "capability": "found",
+    "act:source": "found",
+    "src-edit:contracts": "found",
+    "input:json": "found",
+    "ok": "found"
+   },
+   "view": "sha256:27e847761f79d0ba56174912346a606e6545235188597be9b357f4c8b347f218"
+  },
+  "circuit-maintenance/source/topology/each": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "src-edit:executionAuthorities": "found",
+    "input:json": "found",
+    "ok": "found",
+    "scenario:analyze-peers": "found"
+   },
+   "view": "sha256:8d561f70e72f469e5f4fff1731080c008f6a39c8d4b2f3619a21a1cfbacb8f53"
+  },
+  "circuit-maintenance/source/topology/select": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found",
+    "capability": "found",
+    "act:source": "found",
+    "src-edit:transitions": "found",
+    "input:json": "found",
+    "ok": "found"
+   },
+   "view": "sha256:f323bf1cc18048cac7d516385d8c79af482d0758b9b7efa4f556cca93705b506"
+  },
+  "circuit-maintenance/source/topology/group": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "src-edit:edgeGroups": "found",
+    "input:json": "found",
+    "ok": "found",
+    "src-edit:transitions": "found"
+   },
+   "view": "sha256:072e91eacaa2e1e843a4cce57c599dd41cf0f31bf6a978e9b02aaf563615f3fa"
+  },
+  "circuit-maintenance/source/expressions/named": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "src-tx-new": "found",
+    "input:txId": "found"
+   },
+   "view": "sha256:dda8087af3ed5cbf741452173f509124ed9629d49f99063a530d6c9c1f69fdee"
+  },
+  "circuit-maintenance/source/expressions/field": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:sejKey": "found",
+    "sej-add:fields": "found"
+   },
+   "view": "sha256:24a9dc7755de1d3de9483fbda4b768198647776c17613ca6065dd2cacff1189e"
+  },
+  "circuit-maintenance/source/expressions/map": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sej-op:map": "found",
+    "input:sej@fields/tickers@as": "found",
+    "sej-go:fields/tickers/from": "found",
+    "sej-op:path": "found",
+    "input:sej@fields/tickers/from@path": "found",
+    "sej-up": "found",
+    "sej-go:fields/tickers/value": "found",
+    "input:sej@fields/tickers/value@from": "found",
+    "input:sej@fields/tickers/value@path": "found"
+   },
+   "view": "sha256:da34cd16b8fb7cbf25c07c8de81eb144f402e7aad5db95abaf23cdc102bb1956"
+  },
+  "circuit-maintenance/source/expressions/preview": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:sejInput": "found",
+    "sej-result": "found"
+   },
+   "view": "sha256:ebb26eb762b22a1377c4a1afe3d3e30d9417f90258c082b175349ec6b8620d70"
+  },
+  "circuit-maintenance/source/expressions/saved": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "ok": "found"
+   },
+   "view": "sha256:cc62db926c6d31f01f9565f09c3ab1436ee987bb4f0708d68bfcdd24dffb2e7d"
+  },
+  "circuit-maintenance/source/parts/keyword": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "field:scenarioCount": "found",
+    "act:raw": "found",
+    "input:json": "found",
+    "ok": "found"
+   },
+   "view": "sha256:f2998d6ff7e444f2a074c3ac04b6208fb22d84e081c3b0168854af10b49f857d"
+  },
+  "circuit-maintenance/source/parts/step-ends": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:analyze": "found",
+    "act:raw": "found",
+    "input:json": "found",
+    "ok": "found"
+   },
+   "view": "sha256:06dbad7dba3d128e085dee721907059ea73055a978b0f88e7acd534466ccbb5b"
+  },
+  "circuit-maintenance/source/parts/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:analyze": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:06dbad7dba3d128e085dee721907059ea73055a978b0f88e7acd534466ccbb5b"
+  },
+  "circuit-maintenance/source/parts/select-validated": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found",
+    "variant:VALIDATED": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:e4608a52702dae6c1737d1c1bffed54f24c78a775587a510f1d8e5e2536e9a97"
+  },
+  "circuit-maintenance/source/parts/fx-kept": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "ok": "found"
+   },
+   "view": "sha256:8a36532373b7f2a6d0a0e88e9943d22443bb31a0b70dae20fce4579276b3f865"
+  },
+  "circuit-maintenance/source/parts/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:c22b2ee7d9e0097e6483b97775d9f721c5764d3243c439e442e3bc934d93061c"
+  },
+  "circuit-maintenance/source/submit/changes": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "top:changes": "found",
+    "need:keywords": "missing"
    }
   },
   "circuit-maintenance/sweep/both/review": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "view:review": "found",
-    "rv:repair-estate": "missing"
+    "rv:repair-estate": "found"
+   },
+   "view": "sha256:2abbb68ef6bef4d2e8d9cddd28947e97ef0f26fb0a8a7a3acbfd4d1e1207b054"
+  },
+  "circuit-maintenance/sweep/both/counts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rv:repair-estate": "found",
+    "sweep-des:sidefx:capabilities": "found",
+    "sweep-des:sidefx:platform-capabilities": "found",
+    "sweep-des:api-catalogue": "found"
+   },
+   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+  },
+  "circuit-maintenance/sweep/both/placed": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-kind:invoke-port": "found",
+    "sweep-kind:invoke-scenario": "found"
+   },
+   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+  },
+  "circuit-maintenance/sweep/both/classes": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-class:boundary-unpublished": "found",
+    "sweep-route:boundary-unpublished": "found",
+    "sweep-route:scenario-call-unread": "found"
+   },
+   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+  },
+  "circuit-maintenance/sweep/unreadable/state": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-class:boundary-unpublished": "found",
+    "sweep-ex:boundary-unpublished:semver-satisfies-port.v1": "found",
+    "sweep-ex:boundary-unpublished:author-canonical-feature": "found"
+   },
+   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+  },
+  "circuit-maintenance/sweep/unreadable/authored": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-open:boundary-unpublished": "found",
+    "sweep-spec:boundary-unpublished": "found",
+    "sweep-before:boundary-unpublished": "found",
+    "sweep-after:boundary-unpublished": "found"
+   },
+   "view": "sha256:8996a093ee836c2b668c891d4824468dc012d584f5283d48ac5e2149f97a9c06"
+  },
+  "circuit-maintenance/sweep/unreadable/proved": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-fixture:boundary-unpublished:1": "found",
+    "sweep-proof:boundary-unpublished": "found"
+   },
+   "view": "sha256:8996a093ee836c2b668c891d4824468dc012d584f5283d48ac5e2149f97a9c06"
+  },
+  "circuit-maintenance/sweep/unreadable/stored": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-approve:boundary-unpublished": "found",
+    "sweep-lands:boundary-unpublished": "found"
+   },
+   "view": "sha256:0a4ff150b45c2a5bfd05cdc8fd5138ca56e81bc33678a78ca08b3b8fda3d7684"
+  },
+  "circuit-maintenance/sweep/read/target": {
+   "run": "maintenance-scenes",
+   "held": false,
+   "hooks": {
+    "sweep-open:scenario-call-unread": "missing",
+    "sweep-read-after:scenario-call-unread": "missing",
+    "sweep-drawn:scenario-call-unread": "missing"
    }
   },
   "circuit-maintenance/troubleshoot/find/estate": {
@@ -348,7 +3260,7 @@
    "hooks": {
     "chip:request-capability-from-objective-v3": "found"
    },
-   "view": "sha256:d08f5c6a2cd33d3141009b066bae52b4c631394cdce5b0f511badc76b5900dc6"
+   "view": "sha256:f5b1b9c8f2a28f89f8b3b998abefde26b5a2b167b14fa549253fe67b3803bbd0"
   },
   "circuit-maintenance/troubleshoot/find/ask-model": {
    "run": "maintenance-scenes",
@@ -356,7 +3268,7 @@
    "hooks": {
     "chip:ask-model": "found"
    },
-   "view": "sha256:d08f5c6a2cd33d3141009b066bae52b4c631394cdce5b0f511badc76b5900dc6"
+   "view": "sha256:f5b1b9c8f2a28f89f8b3b998abefde26b5a2b167b14fa549253fe67b3803bbd0"
   },
   "circuit-maintenance/troubleshoot/find/open-report": {
    "run": "maintenance-scenes",
@@ -364,7 +3276,7 @@
    "hooks": {
     "chip:generate-executive-financial-report": "found"
    },
-   "view": "sha256:d689b8d1f5844f06f304398299a53529e3e8be90673eb144cab5e8d43e505bac"
+   "view": "sha256:7d4574a76317efd5c7092412dc5c9c1bdd8bf76b43d35f40eb93929b5ccceaa5"
   },
   "circuit-maintenance/troubleshoot/diagnose/step": {
    "run": "maintenance-scenes",
@@ -372,7 +3284,7 @@
    "hooks": {
     "operation:model": "found"
    },
-   "view": "sha256:b8344a91af4e2bde9b4836471e33791a030804ea8fa09991cc456873216cdeab"
+   "view": "sha256:9788f4ade4d0ddc92749b0905f7f1b256c9f98861ad9dc252a7eea207db366a3"
   },
   "circuit-maintenance/troubleshoot/diagnose/model": {
    "run": "maintenance-scenes",
@@ -380,7 +3292,7 @@
    "hooks": {
     "tile:op-model": "found"
    },
-   "view": "sha256:a1e5effcf9fc7b3f7e69d41ee10f7e6dbda47d34afbb3678e533e9ac137244eb"
+   "view": "sha256:9f21238f074399e8d6491b8b20b283e993bb8bd651ea571634aa767bb8b99569"
   },
   "circuit-maintenance/troubleshoot/diagnose/schema": {
    "run": "maintenance-scenes",
@@ -388,7 +3300,7 @@
    "hooks": {
     "tile:model-schema": "found"
    },
-   "view": "sha256:a1e5effcf9fc7b3f7e69d41ee10f7e6dbda47d34afbb3678e533e9ac137244eb"
+   "view": "sha256:9f21238f074399e8d6491b8b20b283e993bb8bd651ea571634aa767bb8b99569"
   },
   "circuit-maintenance/troubleshoot/repair/instructions": {
    "run": "maintenance-scenes",
@@ -396,7 +3308,7 @@
    "hooks": {
     "act:instructions": "found"
    },
-   "view": "sha256:8fcc52df0f2ca3015827de91214ae59020d47b42b3044936110819f454c4ef69"
+   "view": "sha256:fb971876282bddcc59bf868d719027c5b64685be697dec1a094422ea1d0d9d7d"
   },
   "circuit-maintenance/troubleshoot/repair/say-json": {
    "run": "maintenance-scenes",
@@ -404,7 +3316,7 @@
    "hooks": {
     "input:instructions": "found"
    },
-   "view": "sha256:ee9587d41a9f3d2b4443c8cadf336faad670dba528f6977f7ebd59206051d42e"
+   "view": "sha256:e6bf9195cbaad8e7786dc631ae8707ae144cc0c4efed46cdfa79431df33a20b1"
   },
   "circuit-maintenance/troubleshoot/repair/name-schema": {
    "run": "maintenance-scenes",
@@ -413,7 +3325,7 @@
     "input:schema": "found",
     "ok": "found"
    },
-   "view": "sha256:89514ed848014fe307c89ce00eace8955bc457747685f53381a024167567eb5c"
+   "view": "sha256:b674ce268ce664d5b9df7c9f8777c0f46519703cbd2bf6b24891555f9a03a881"
   },
   "circuit-maintenance/troubleshoot/repair/to-ask-model": {
    "run": "maintenance-scenes",
@@ -422,7 +3334,7 @@
     "provider:ask-model": "found",
     "tile:prov-circuit": "found"
    },
-   "view": "sha256:36f98be44c9234401f5304cbafcef948e2b90aab431e22a16dde9501bba55c7d"
+   "view": "sha256:9726972cb51d23a6bc292dac25d618571618dcee209103dad27632bf7fd26245"
   },
   "circuit-maintenance/troubleshoot/repair/then": {
    "run": "maintenance-scenes",
@@ -430,21 +3342,102 @@
    "hooks": {
     "then": "found"
    },
-   "view": "sha256:efb9a3938b6b2830e95db51bd722bf86d20902b748abe40ff51e6c1aefd0ea55"
+   "view": "sha256:8463795c63e4ba7203be0025c52a8dcad1697b3bfce95c2252584f5b11c7bd86"
   },
   "circuit-maintenance/troubleshoot/repair/declare": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "capability": "found",
-    "act:write-outcome": "missing",
-    "input:outcomeId": "missing",
-    "opt:classification:success": "missing",
-    "input:sej": "missing",
-    "input:sejInput": "missing",
-    "ok": "missing",
-    "opt:classification:failure": "missing"
-   }
+    "act:write-outcome": "found",
+    "input:outcomeId": "found",
+    "opt:classification:success": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "ok": "found",
+    "opt:classification:failure": "found"
+   },
+   "view": "sha256:e7ac089436229c2d32227da8845306e48969c8d0f017e1f6c3f3b9f27f579724"
+  },
+  "circuit-maintenance/troubleshoot/repair/declare-selected": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "then": "found",
+    "then-selects": "found",
+    "variant:RESPONSE_FORMAT_NOT_SATISFIED": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:c2a6cb132422e44c5ba375f2cf7f8890993a290fc5ede798950e47144dd1395b"
+  },
+  "circuit-maintenance/troubleshoot/repair/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:RESPONSE_FORMAT_NOT_SATISFIED": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:c2a6cb132422e44c5ba375f2cf7f8890993a290fc5ede798950e47144dd1395b"
+  },
+  "circuit-maintenance/troubleshoot/clean/back": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found"
+   },
+   "view": "sha256:6e208bff408cdd91e2bf001638a61c3c50ffceef10fcb95a6942ef561305240d"
+  },
+  "circuit-maintenance/troubleshoot/clean/cleanup": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:cleanup": "found"
+   },
+   "view": "sha256:d2a168e37c03ce81f4a3cbd2dd88df584262cb840050d38d1d075c877917d804"
+  },
+  "circuit-maintenance/troubleshoot/clean/fix": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fix:all": "found"
+   },
+   "view": "sha256:b9d5707c606b13df0d3ec8eeb01beb68cc0cee8075da05bb82fc9e4d74d45e91"
+  },
+  "circuit-maintenance/troubleshoot/run/input": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "input:in-ticker": "found"
+   },
+   "view": "sha256:45970a26ae15f474cea2248a4bf111f2234d753532057c91da6f9902b7ec65aa"
+  },
+  "circuit-maintenance/troubleshoot/run/go": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "run:go": "found"
+   },
+   "view": "sha256:6389ca694eaf8461e60ba466760aab26389f7704fd4b5ae65a9c189d065ecd85"
+  },
+  "circuit-maintenance/troubleshoot/submit/changes": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found"
+   },
+   "view": "sha256:d8caefab28b74aeebb6df55f0ac717e3a67d2b49fe91db10ea3604291e6f74d2"
+  },
+  "circuit-maintenance/troubleshoot/submit/submitted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "changes:submit": "found"
+   },
+   "view": "sha256:1f09d49ada150ebe2eb752f92ba5edac8900d128e421b20162923fdf8a5bbedd"
   }
  },
  "captures": {},
