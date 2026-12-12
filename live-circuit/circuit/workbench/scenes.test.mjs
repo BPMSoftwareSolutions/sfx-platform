@@ -35,8 +35,12 @@ const bad = /undefined|NaN|\[object |\{[a-zA-Z][a-zA-Z0-9.]*\}/;
 const panelSeen = new Map((W.look.panels ?? []).map((/** @type {any} */ p) => [p.id, false]));
 const panelTokens = (/** @type {string} */ sel) => sel.replace(/:not\([^)]*\)/g, '').split(/\s*[>+~ ]\s*/).filter(Boolean).map((c) => ({ classes: [...c.matchAll(/\.([\w-]+)/g)].map((m) => m[1]), attrs: [...c.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]) }));
 const seePanels = (/** @type {string} */ html) => { for (const p of W.look.panels ?? []) if (!panelSeen.get(p.id) && panelTokens(p.selector).every((c) => c.attrs.every((a) => html.includes(a)) && (!c.classes.length || [...html.matchAll(/class="([^"]*)"/g)].some((m) => c.classes.every((k) => m[1].split(/\s+/).includes(k)))))) panelSeen.set(p.id, true); };
-// A box's text is the person's, and its example says how to write it: only the screen's own words must be filled.
+// A box's text is the person's, and its example says how to write it; a string inside JSON drawn as code (a binding, a declaration) is data:
+// an expression's format template holds its {names} by design, and so does the same template in the expression editor's tree (as the
+// design's scripts/check.mjs reads them). Only the screen's own words must be filled.
 const typed = (/** @type {string} */ h) => h
+  .replace(/&quot;(?:[^&<]|&(?!quot;))*?&quot;/g, '&quot;&quot;')
+  .replace(/(class="sej-at"(?:(?!<\/button>)[\s\S])*?<code>)[^<]*(<\/code>)/g, '$1$2')
   .replace(/<input data-t="[^"]*" data-form="[^"]*"[^>]*>/g, (t) => t.replace(/ (value|placeholder)="[^"]*"/g, ''))
   .replace(/(<textarea data-t="[^"]*" data-form="[^"]*"[^>]*?) placeholder="[^"]*">[^<]*<\/textarea>/g, '$1></textarea>');
 

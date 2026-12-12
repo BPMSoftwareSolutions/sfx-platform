@@ -59,11 +59,12 @@ export function estateOf(D) {
 }
 
 /**
- * The kernels and each provider's profile, as Maintenance holds them: the engine's kernels (sej/data/kernels.json); each profile the estate keeps
- * (D.kernels.profiles, which the live page reads none of yet); and, for any other provider, one from its port's entry in a kernel's language
- * (sej/js/kernels.js kernelsOf). A provider with none is run by the run's kernel. @param {any} E the estate, or null @param {any} D
+ * The kernels and each provider's profile, as Maintenance holds them: the kernels the estate keeps (D.kernels.kernels), else the engine's, the
+ * runtime kernel's Node, Python and C# (sej/data/kernels.json); each profile the estate keeps (D.kernels.profiles); and, for any other provider,
+ * one from its port's entry in a kernel's language (sej/js/kernels.js kernelsOf). A provider with none is run by the run's kernel. The live page
+ * reads neither yet, so it holds the engine's kernels and no profile. @param {any} E the estate, or null @param {any} D
  */
-export const kernelsHeld = (E, D) => kernelsOf(E?.providers?.ports, D.kernels?.profiles ? { ...KERNELS, profiles: { ...KERNELS.profiles, ...D.kernels.profiles } } : KERNELS);
+export const kernelsHeld = (E, D) => kernelsOf(E?.providers?.ports, D.kernels ? { ...KERNELS, kernels: D.kernels.kernels ?? KERNELS.kernels, profiles: { ...KERNELS.profiles, ...(D.kernels.profiles ?? {}) } } : KERNELS);
 
 /** The kinds of part, as data. @param {any} D */
 const kindsOf = (D) => D.kinds.kinds;
@@ -461,6 +462,12 @@ export function runOf(E, D, cap, key, given = {}) {
   else outcome = endOf(c, 'success', R.unmatchedCode);
   return { cap, key, steps, failedAt, code, outcome };
 }
+
+/**
+ * The capabilities whose approved repairs are still to be authored: approved in the repair agent's dock (S.repair.sources), not yet answered as
+ * authored, and not yet sent with a change set. Submit sends them with the change set; Author them sends them alone. @param {any} S @returns {string[]}
+ */
+export const toAuthorOf = (S) => Object.keys(S.repair?.sources ?? {}).filter((cap) => !S.repair?.answers?.[cap]?.ok && S.repair?.sent?.[cap] == null);
 
 /** Every execution a run reached, flat, in the order the run reached them. @param {any} run @returns {any[]} */
 export function flatten(run) {

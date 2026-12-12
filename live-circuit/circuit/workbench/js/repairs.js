@@ -34,7 +34,7 @@ import { J } from '../../sej/js/data.js';
 import { esc } from '../../sej/js/draw.js';
 import { fill, live } from '../../sej/js/model.js';
 import { paintOf } from '../../agent/js/syntax.js';
-import { findingsOf } from './model.js';
+import { findingsOf, toAuthorOf } from './model.js';
 import { btn, icon } from './lens.js';
 import { RUNS } from './runs.js';
 import * as dock from '../../sej/js/dock.js';
@@ -55,6 +55,21 @@ export function worldOf(S, D) {
   const by = /** @type {WeakMap<any, Record<string, any>>} */ (worlds.get(S.E));
   if (!by.has(held)) by.set(held, { ...base, ...Object.fromEntries(Object.entries(held).filter(([k]) => k in base)) });
   return /** @type {Record<string, any>} */ (by.get(held));
+}
+
+/**
+ * How many parts of its capability's declaration an approval changes, as author-capability is sent them: each step whose expression it changed,
+ * each outcome whose selection it changed or added, each input it added. What it changed in the spec alone goes nowhere yet (specNotSent).
+ * @param {any} S @param {any} D @param {string} cap
+ */
+export function approvedChangesOf(S, D, cap) {
+  worldOf(S, D);
+  const was = bases.get(S.E)?.[cap], now = S.repair?.sources?.[cap];
+  if (!was || !now) return 0;
+  const same = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) === JSON.stringify(b);
+  return now.steps.filter((/** @type {any} */ s) => s.expression && !same(was.steps.find((/** @type {any} */ x) => x.name === s.name)?.expression, s.expression)).length
+    + now.outcomes.filter((/** @type {any} */ o) => !same(was.outcomes.find((/** @type {any} */ x) => x.id === o.id)?.when, o.when)).length
+    + now.given.filter((/** @type {any} */ g) => !was.given.some((/** @type {any} */ x) => x.name === g.name)).length;
 }
 
 /** Why a capability's spec isn't read, or null where its source holds one. @param {any} S @param {any} D */
@@ -79,14 +94,17 @@ const base = (S, D) => {
     blocked: (/** @type {string} */ k) => !!S.E.circuits[k] && findingsOf(S.E, k, D).some((f) => f.rule.severity === 'danger') };
 };
 /**
- * Where the sweep stands: a class whose route is the reader (sej/data/repairs.json routes) is settled, for this page's reader is that reader and
- * reads its field (js/graph-of.js: every scenario a capability lists, and the scenario each step runs); the rest are where the person took them.
- * @param {any} R
+ * Where the sweep stands. On the page's own sweep (js/sweep-of.js, made from this page's reads) a class whose route is the reader
+ * (sej/data/repairs.json routes) is settled already, for this page's reader is that reader and reads its field (js/graph-of.js: every scenario a
+ * capability lists, and the scenario each step runs). On a sweep read elsewhere (the design's estate, in a replay) it settles when the person
+ * reads it. The rest are where the person took them.
+ * @param {any} R @param {any} D
  */
-const sweepStateOf = (R) => ({ ...(R?.sweep ?? {}), read: { ...Object.fromEntries(J.repairs.classes.filter((/** @type {any} */ c) => c.route === 'read').map((/** @type {any} */ c) => [c.class, true])), ...(R?.sweep?.read ?? {}) } });
+const sweepStateOf = (R, D) => (D.sweep?.read?.tool !== D.surface.agent.sweep.tool ? (R?.sweep ?? {})
+  : { ...(R?.sweep ?? {}), read: { ...Object.fromEntries(J.repairs.classes.filter((/** @type {any} */ c) => c.route === 'read').map((/** @type {any} */ c) => [c.class, true])), ...(R?.sweep?.read ?? {}) } });
 
 /** What the dock is given, from this page's data and state: the sweep across both designations where the page has read it (D.sweep). @param {any} S @param {any} D */
-const dockOf = (S, D) => ({ ...base(S, D), state: { ...(S.repair ?? {}), sweep: sweepStateOf(S.repair) }, plan: planOf(S, D),
+const dockOf = (S, D) => ({ ...base(S, D), state: { ...(S.repair ?? {}), sweep: sweepStateOf(S.repair, D) }, plan: planOf(S, D),
   sweep: D.sweep ?? null, classes: J.repairs.classes, kernels: J.kernels, designation: (/** @type {string} */ k) => S.E.circuits[k]?.namespace ?? null });
 
 /** The helpers the dock draws with: this page's words, colour, icons and buttons. @param {any} S @param {any} D */
@@ -228,14 +246,14 @@ export function authoredHtmlOf(S, D) {
   if (!caps.length) return '';
   const paint = (/** @type {string} */ t) => paintOf(D.languages, 'json', t);
   const rows = caps.map((cap) => {
-    const q = authorRequestOf(S, D, cap), a = S.repair?.answers?.[cap];
-    const said = a ? `<p class="ed-note" data-t="rp-answer:${esc(cap)}">${icon(a.ok ? 'check-circle' : 'alert')}${esc(fill(W.answers[a.ok ? a.status : 'other'] ?? W.answers.other, { cap, digest: a.digest ?? '', code: a.code ?? '' }))}${a.missing.length ? ` ${esc(fill(W.missing, { missing: a.missing.join(', ') }))}` : ''}</p>` : '';
+    const q = authorRequestOf(S, D, cap), a = S.repair?.answers?.[cap], sent = S.repair?.sent?.[cap];
+    const said = sent != null && !a ? `<p class="ed-note ok" data-t="rp-sent:${esc(cap)}">${icon('check-circle')}${esc(fill(W.sent, { cap, id: String(sent).padStart(4, '0') }))}</p>` : a ? `<p class="ed-note" data-t="rp-answer:${esc(cap)}">${icon(a.ok ? 'check-circle' : 'alert')}${esc(fill(W.answers[a.ok ? a.status : 'other'] ?? W.answers.other, { cap, digest: a.digest ?? '', code: a.code ?? '' }))}${a.missing.length ? ` ${esc(fill(W.missing, { missing: a.missing.join(', ') }))}` : ''}</p>` : '';
     const body = 'why' in q ? `<p class="ed-note">${icon('alert')}${esc(q.why)}</p>` : `<pre class="sej-out" data-t="rp-declaration:${esc(cap)}">${paint(JSON.stringify(q.request, null, 2))}</pre>`;
     // What the person approved in the spec alone has nowhere to go yet: the declaration author-capability composes carries no spec.
     const spec = JSON.stringify(S.repair.sources[cap]?.feature ?? null) !== JSON.stringify(bases.get(S.E)?.[cap]?.feature ?? null) ? `<p class="ed-note" data-t="rp-spec-unsent:${esc(cap)}">${icon('alert')}${esc(fill(W.specNotSent, { cap }))}</p>` : '';
     return `<li class="cs-cap" data-t="rp-authored:${esc(cap)}"><h4>${icon(D.kinds.kinds.capability.glyph)}${esc(cap)}</h4>${body}${spec}${said}</li>`;
   }).join('');
-  const ready = caps.some((cap) => !('why' in authorRequestOf(S, D, cap)) && !S.repair?.answers?.[cap]?.ok);
+  const ready = toAuthorOf(S).some((cap) => !('why' in authorRequestOf(S, D, cap)));
   return `<section class="lens panel" data-t="rp-authored" aria-label="${esc(W.authored)}"><header class="lens-head tone-violet"><span class="medal">${icon('sparkle')}</span><div class="lens-title"><h2>${esc(W.authored)}</h2><p>${esc(fill(W.authoredSub, { n: caps.length }))}</p></div><div class="chips">${btn('rp-author', { repair: { author: true } }, `${icon('publish')}<span>${esc(W.author)}</span>`, 'act primary', !ready || !!S.repair?.authoring)}</div></header><ul class="cs-list">${rows}</ul></section>`;
 }
 

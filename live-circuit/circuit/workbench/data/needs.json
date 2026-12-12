@@ -1,6 +1,6 @@
 {
   "$schema": "contracts/needs.schema.json",
-  "about": "What Maintenance waits on, each a declaration made in the API catalogue: the need a class of the repair agent’s sweep waits on (sej/data/repairs.json classes need), with what it calls for. A need is met by more declarations, never by a change to the API host, the kernel or their images.",
+  "about": "What Maintenance waits on, each a declaration made in the API catalogue: the need a class of the repair agent’s sweep waits on (sej/data/repairs.json classes need), and what a capability authored here relies on (js/needs.js, drawn in its change set), with what it calls for. A need is met by more declarations, never by a change to the API host, the kernel or their images.",
   "jsonSchema": [
     "$schema",
     "$id",
@@ -67,6 +67,13 @@
     }
   },
   "needs": [
+    {
+      "id": "keywords",
+      "kind": "catalogue",
+      "detect": "keyword",
+      "word": "Every JSON Schema keyword",
+      "what": "The kernels' contract admission accepts 44 keywords of JSON Schema and refuses a contract that uses another. A contract that needs one is met by declarations: the capability checks what it takes in a step of its own language, with the validator the estate declares as its dependency, never by a change to the kernel or its image."
+    },
     {
       "id": "operations-whole-read",
       "kind": "catalogue",

@@ -12,8 +12,11 @@ import { screenOf } from './replay.mjs';
 import { playScene } from '../../../tools/coverage/evidence.mjs';
 
 const bad = /undefined|NaN|\[object |\{[a-zA-Z][a-zA-Z0-9.]*\}/;
-// A box's text is the person's: only the screen's own words must be filled (as scenes.test.mjs reads them).
+// A box's text is the person's, and a string inside JSON drawn as code is data: only the screen's own words must be filled (as
+// scenes.test.mjs reads them).
 const typed = (/** @type {string} */ h) => h
+  .replace(/&quot;(?:[^&<]|&(?!quot;))*?&quot;/g, '&quot;&quot;')
+  .replace(/(class="sej-at"(?:(?!<\/button>)[\s\S])*?<code>)[^<]*(<\/code>)/g, '$1$2')
   .replace(/<input data-t="[^"]*" data-form="[^"]*"[^>]*>/g, (t) => t.replace(/ (value|placeholder)="[^"]*"/g, ''))
   .replace(/(<textarea data-t="[^"]*" data-form="[^"]*"[^>]*?) placeholder="[^"]*">[^<]*<\/textarea>/g, '$1></textarea>');
 

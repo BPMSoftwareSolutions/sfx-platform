@@ -30,7 +30,7 @@ import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
 import { morph } from './morph.js';
 import { loadEngine } from './panels.js';
-import { findingsOf } from './model.js';
+import { findingsOf, toAuthorOf } from './model.js';
 import { clearedOf } from './ontology.js';
 import { changeSetOf, answerOf, settled, submitAdmission } from './submission.js';
 import { paced, newestRun, newestEstateRun, runsOf, runRead, circuitRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
@@ -44,6 +44,7 @@ import { modelsOf, MODELS_CAPABILITY } from './models-of.js';
 import { reviewOf } from './review-of.js';
 import { RUNS, admissionOf, hostAdmissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
 import { authorRequestOf, authoredAnswerOf, dockHtmlOf, keptRepairOf } from './repairs.js';
+import { agentDockOf } from './agentview.js';
 import { fill } from '../../sej/js/model.js';
 import { resizable } from '../../sej/js/splitter.js';
 
@@ -265,11 +266,11 @@ function render(o = {}) {
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', surface.classList.contains('is-expanded'));
 }
 
-/** The dock, drawn in place into the body the shell handed the page, with the workbench's look. */
+/** The dock, drawn in place into the body the shell handed the page, with the workbench's look: the authoring agent's while it builds, else the repair agent's. */
 function drawDock() {
   if (!dockBody) return;
   if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
-  morph(dockSurface, dockHtmlOf(S, D));
+  morph(dockSurface, agentDockOf(S, D) || dockHtmlOf(S, D));
 }
 // The dock opened or closed in the shell (its Agent, Ctrl J, its close): the state follows it, and the toolbar's Agent with it.
 docked = () => { const open = !!dockBody; if (!!S.repair?.open !== open) S = { ...S, repair: { ...S.repair, open } }; render({ glide: false }); };
@@ -528,14 +529,16 @@ async function runIt() {
 /**
  * Submit: the change set the staged changes make (js/submission.js), admitted on the person's word as the estate's governed change
  * (submit-ontology-change-set), followed to its end and its answer drawn in the change set. Only what the estate committed leaves the change
- * set, its parts settled; what it held, and what its change set has no field for, stays kept in the tab as it was.
+ * set, its parts settled; what it held, and what its change set has no field for, stays kept in the tab as it was. The approved repairs go with it:
+ * once the change set is answered, each capability's is authored as Author them authors it.
  */
 async function submitIt() {
+  const approved = toAuthorOf(S).length > 0;
   const caps = [...new Set(S.changes.map((/** @type {any} */ ch) => ch.cap))];
   const blocking = caps.flatMap((cap) => findingsOf(S.E, cap, D).filter((/** @type {any} */ f) => f.rule.severity === 'danger')).length;
   const Wc = W.surface.panels.changes;
   const { changeSet, sent, kept: left } = changeSetOf(S.changes, { serial: S.serial, day: new Date(), cleared: clearedOf(S, D), keep: S.keep, blocking, run: D.run?.id ?? null, words: Wc, by: 'sfx-platform Maintenance' });
-  if (!changeSet) return toast(fill(P.submitNone, { n: left.length }));
+  if (!changeSet) return approved ? authorIt() : toast(fill(P.submitNone, { n: left.length }));
   const n = sent.length;
   S = { ...S, panel: 'changes', editor: null, submitted: null };
   toast(fill(P.submitting, { id: changeSet.id, n }));
@@ -547,6 +550,7 @@ async function submitIt() {
   S = { ...S, ...settledNow, panel: 'changes', submitted: { ...a, id: changeSet.id, run: r.runId ?? null, sent, kept: left, n }, toast: word };
   keep(S);
   render({ glide: false });
+  if (approved) await authorIt();
 }
 
 /**
@@ -555,7 +559,7 @@ async function submitIt() {
  * never sent.
  */
 async function authorIt() {
-  const R = W.surface.agent.repair, caps = Object.keys(S.repair?.sources ?? {}).filter((cap) => !S.repair?.answers?.[cap]?.ok);
+  const R = W.surface.agent.repair, caps = toAuthorOf(S);
   S = { ...S, panel: 'changes', editor: null, repair: { ...S.repair, authoring: true } };
   for (const cap of caps) {
     const q = authorRequestOf(S, D, cap);

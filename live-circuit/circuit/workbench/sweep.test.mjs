@@ -115,10 +115,15 @@ test('a capability is counted without a boundary where the catalogue of circuits
     ops.filter((/** @type {any} */ o) => takesPort.has(o.kind) && !o.port).length);
 });
 
-test('the needs Maintenance keeps are the ones a class of the sweep waits on, each of a kind it words, and no other', () => {
-  // A need is kept only where something on the page waits on it; any other would ship a need nothing draws.
+test('the needs Maintenance keeps are the ones a class of the sweep waits on or a change set draws, each of a kind it words, and no other', async () => {
+  // A need is kept only where something on the page draws it: a class of the sweep waits on it, or the change set draws it where what is
+  // authored relies on it (js/needs.js), as a scene of the circuit maintenance design shows (its hook need:<id>, which scenes.test.mjs holds is
+  // drawn). Any other would ship a need nothing draws.
   const waits = new Set(classes.map((/** @type {any} */ c) => c.need).filter(Boolean));
   assert(waits.size, 'no class waits on a need');
-  assert.deepEqual(W.needs.needs.map((/** @type {any} */ n) => n.id).sort(), [...waits].sort());
+  const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/workbench.json.gz', import.meta.url))).toString('utf8'));
+  const shown = new Set([...JSON.stringify(design.scenes).matchAll(/"need:([a-z0-9-]+)"/g)].map((m) => m[1]));
+  for (const n of W.needs.needs) assert(waits.has(n.id) || shown.has(n.id), `${n.id}: no class of the sweep waits on it, and no scene shows the change set drawing it`);
+  for (const id of waits) assert(W.needs.needs.some((/** @type {any} */ n) => n.id === id), `${id}: a class waits on it, and it isn't kept`);
   assert.deepEqual(Object.keys(W.needs.kinds).sort(), [...new Set(W.needs.needs.map((/** @type {any} */ n) => n.kind))].sort());
 });
