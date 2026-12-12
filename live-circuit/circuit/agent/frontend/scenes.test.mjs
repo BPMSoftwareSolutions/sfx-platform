@@ -1,0 +1,233 @@
+// Test 4 of the frontend kernel plan (docs/frontend-kernel/README.md): both scenes of the frontend kernel design, replayed beat by beat
+// against the Frontend kernel view (agent/js/frontend.js), as the kept evidence holds them (docs/frontend-kernel/design/scenes.json.gz:
+// each scene's beats and SEJ edits, the reading of the files, the rules and each edit's form trace; never served). Each beat begins as
+// the view begins it (its SEJ edits land), then each act is held to the screen the state before it draws (the view and, while it is
+// open, the shell's dock beside it): every part it presses or rests on is drawn and enabled, and the shell's Agent is the dock's panel.
+// Nothing is answered by a model and nothing is admitted: the reading and the rules are the kept ones, parity is kernel/parity/, and the
+// fixtures run through node-page for real. After every beat the view draws exactly the targets the view's targets() gives (the shared
+// strip's own landmarks aside), every word it draws is a word of agent/frontend/data/surface.json or the data (a word the surface lacks
+// is drawn as ‹its path›, and found), and no screen draws undefined, NaN or an unfilled {name}. Each scene ends with parity run and held
+// on its last revision and the file replaced; every source carries its feature spec, in step with its SEJ; every circuit stands node-page
+// over each host provider, wired to it once; and every outcome of every source is reached by a fixture holding through both runners.
+// The kept scenes are the plan's coverage map's (docs/coverage/frontend-kernel.json), each the document its digest names, and each beat
+// names the hooks the map names. Run with SFX_COVERAGE=frontend-kernel, each beat is written to the plan's ledger
+// (tools/coverage/evidence.mjs): held, each hook found or missing on the screen before its act, and the view's digest.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { W, contracts } from '../js/data.js';
+import { engineOf } from '../js/program.js';
+import * as F from '../js/frontend.js';
+import { W as MW } from '../../workbench/js/data.js';
+import { layoutCircuit } from '../../workbench/js/layout.js';
+import { drawCircuit, glyph, cut } from '../../workbench/js/draw.js';
+import { routeOf, lightsOf } from '../../workbench/js/lights.js';
+import { J } from '../../sej/js/data.js';
+import { featureFindingsOf } from '../../sej/js/feature.js';
+import { kernelOfProvider } from '../../sej/js/kernels.js';
+import { fixtureRun } from '../../kernel/js/kernel.js';
+import { navigation } from '../../shell-data.js';
+import { problems } from '../../contract-check.js';
+import { hooksOf, playScene, recorder } from '../../../../tools/coverage/evidence.mjs';
+import { digestOf } from '../../../../tools/coverage/coverage.mjs';
+
+const at = (/** @type {string} */ p) => new URL(p, import.meta.url);
+const json = async (/** @type {string} */ p) => JSON.parse(await readFile(at(p), 'utf8'));
+const text = async (/** @type {string} */ p) => (await readFile(at(p), 'utf8')).replace(/\r\n/g, '\n');
+const sha = (/** @type {string} */ s) => `sha256:${createHash('sha256').update(s).digest('hex')}`;
+
+// The view's data as the page reads it (page.js frontendRead): the engine, then every document kernel/registry.json lists, by what it is.
+const consoleRegistry = await json('../../console/registry.json');
+const cm = engineOf(MW, { layoutCircuit, drawCircuit, glyph, cut, routeOf, lightsOf, emblems: consoleRegistry.emblems ?? {}, J });
+const reg = await json('../../kernel/registry.json');
+const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `../../kernel/${d.file}`);
+const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
+const modules = await byId('module');
+const base = {
+  W, cm, kernel: await json(files('kernel')[0]), inventory: await json(files('inventory')[0]), uses: await json(files('uses')[0]), modules,
+  sources: await byId('source'), parity: await byId('parity'), fixtures: await byId('fixtures'),
+  digests: { kernel: sha(await text('../../kernel/js/kernel.js')), hosts: sha(await text('../../kernel/js/hosts.js')) },
+};
+// With the kept evidence: the reading, the rules, the scenes, each edit's form trace and the needs; and each module's file as it is kept.
+const kept = JSON.parse(gunzipSync(await readFile(at('../../../../docs/frontend-kernel/design/scenes.json.gz'))).toString('utf8'));
+const code = Object.fromEntries(await Promise.all(Object.values(modules).map(async (/** @type {any} */ m) => [m.file, await text(`../../${m.copy}`)])));
+const D = F.dataOf({ ...base, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs });
+
+// The words the view names by their keys: every property its module reads (a word looked up by a value of the data, such as an action's
+// own name, falls back to that value as the module says).
+const NAMES = new Set([...(await text('../js/frontend.js')).matchAll(/\.([A-Za-z_$][\w$]*)/g)].map((m) => m[1]));
+/**
+ * The view's words, each read through: a word the module names that the surface doesn't hold is drawn as ‹its path›, so a screen that
+ * draws one is found.
+ * @param {any} o @param {string} path
+ * @returns {any}
+ */
+const said = (o, path) => new Proxy(o, {
+  get(t, k) {
+    if (typeof k === 'symbol' || k === 'toJSON' || k === 'then') return t[k];
+    if (!(k in t)) return !Array.isArray(t) && NAMES.has(k) ? `‹${path}.${k}›` : undefined;
+    const v = t[k];
+    return v && typeof v === 'object' ? said(v, `${path}.${k}`) : v;
+  },
+});
+D.surface = said(D.surface, 'surface');
+const unavailable = D.surface.dock.unavailable;
+
+// The plan's coverage map, and its scenes.
+const MAP = await json('../../../../docs/coverage/frontend-kernel.json');
+const LISTED = MAP.scenes.filter((/** @type {any} */ s) => s.design === 'frontend-kernel');
+const rec = recorder({ id: 'frontend-kernel-scenes', tool: 'live-circuit/circuit/agent/frontend/scenes.test.mjs' });
+
+/** The shell's Agent: the dock's panel, which the shell's bar draws. */
+const AGENT = navigation.dock.panel;
+/** The screen a state draws: the view, and the shell's dock beside it while it is open. @param {any} S */
+const screenOf = (S) => F.viewHtml(D, S) + (S.dock ? F.dockHtml(D, S, { unavailable }) : '');
+/** A part drawn: its data-t, and whether it is disabled. @param {string} html @param {string} t */
+const partIn = (html, t) => {
+  const m = new RegExp(`<[a-z]+\\b[^>]*\\bdata-t="${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"[^>]*>`).exec(html);
+  return m ? { disabled: /\sdisabled(\s|=|>|$)/.test(m[0]) } : null;
+};
+/** The screen without what is the shared engine's own: the strip it draws, with its landmarks. @param {string} html */
+function withoutStrip(html) {
+  let out = html;
+  for (let i = out.indexOf('<section class="sej-strip'); i >= 0; i = out.indexOf('<section class="sej-strip')) {
+    let depth = 0, j = i;
+    for (const m of out.slice(i).matchAll(/<(\/?)section\b/g)) { depth += m[1] ? -1 : 1; if (!depth) { j = i + /** @type {number} */ (m.index) + '</section>'.length; break; } }
+    out = out.slice(0, i) + out.slice(j);
+  }
+  return out;
+}
+// The marks the shared engine draws in its own drawings (its strip, reveal and fixture runs), read from its modules: each mark it writes
+// whole, and the start of each it writes from a value. They are the engine's, held by its own tests, and no target of the view's.
+const ENGINE = { whole: new Set(), starts: /** @type {string[]} */ ([]) };
+for (const f of (await readdir(at('../../sej/js/'))).filter((x) => x.endsWith('.js'))) for (const [, mark, from] of (await text(`../../sej/js/${f}`)).matchAll(/data-t="([^"$]*)(\$\{)?/g)) if (mark) { if (from) ENGINE.starts.push(mark); else ENGINE.whole.add(mark); }
+const engines = (/** @type {string} */ t) => ENGINE.whole.has(t) || ENGINE.starts.some((x) => t.startsWith(x));
+/** Every target the view draws. @param {string} html */
+const drawnOf = (html) => new Set([...html.matchAll(/data-t="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).filter((t) => !engines(t)));
+// What a screen draws is clean when every word is filled: code drawn in colour is the file's or the SEJ's own text, and is data; the
+// shared strip's words and the answers it runs are the shared engine's (Maintenance's words, held by its own tests).
+const bad = /‹[^›]+›|undefined|NaN|\[object |\{[a-zA-Z][a-zA-Z0-9.]*\}/;
+const words = (/** @type {string} */ h) => withoutStrip(h).replace(/<(pre|code)\b[^>]*>[\s\S]*?<\/\1>/g, '');
+
+/**
+ * A scene played through the view's own step: each beat begins first (its SEJ edits land), then each act, held to the screen before it.
+ * @param {string} id
+ */
+function played(id) {
+  const scene = kept.scenes[id];
+  const beats = F.beatsOf(scene);
+  let k = 0;
+  const begun = { ...scene, chapters: scene.chapters.map((/** @type {any} */ ch) => ({ ...ch, beats: ch.beats.map((/** @type {any} */ b) => ({ ...b, do: [{ begin: k++ }, ...(b.do ?? [])] })) })) };
+  const r = playScene({
+    design: 'frontend-kernel',
+    scene: begun,
+    start: () => F.initial(D, { scene: id }),
+    screen: screenOf,
+    act: (S, a, html) => {
+      if (a.begin != null) return F.begin(D, S, a.begin);
+      const t = a.click ?? a.hover ?? a.type;
+      if (!t) return S;
+      if (t !== AGENT) {
+        const p = partIn(html, t);
+        if (!p) throw new Error(`nothing to press at ${t}`);
+        if (p.disabled && !a.hover) throw new Error(`${t} is disabled`);
+      }
+      if (a.click) return F.apply(D, S, a.click);
+      if (a.type) return F.typeIn(S, a.type, a.text);
+      return S;
+    },
+    found: (html, h) => h === AGENT || !!partIn(html, h),
+    clean: (html) => { const w = words(html), m = bad.exec(w); return m ? `“${w.slice(Math.max(0, m.index - 60), m.index + 30).replace(/\s+/g, ' ')}”` : null; },
+  });
+  return { ...r, evidence: r.beats, scene, beats };
+}
+
+const PLAYED = new Map(Object.keys(kept.scenes).map((id) => [id, played(id)]));
+for (const [id, p] of PLAYED) {
+  for (const b of p.evidence) rec?.beat(b.id, { held: b.held, hooks: b.hooks, ...(b.view ? { view: b.view } : {}) });
+  rec?.say(`scene ${id}: ${p.evidence.filter((b) => b.held).length}/${p.beats.length} beats held${p.stopped ? `, stopped at ${p.stopped}` : ''}`);
+}
+/** A scene played whole, or why it was not. @param {string} id */
+function whole(id) {
+  const p = /** @type {any} */ (PLAYED.get(id));
+  assert.equal(p.stopped, null, `${id} plays ${p.evidence.filter((/** @type {any} */ b) => b.held).length} of its ${p.beats.length} beats`);
+  return p;
+}
+/** The module a scene converts. @param {string} id */
+const moduleOfScene = (id) => /** @type {any} */ (Object.values(D.modules).find((/** @type {any} */ m) => m.scene === id));
+
+test('the kept scenes are the map\'s, each the document its digest names, every beat naming the hooks the map names', () => {
+  assert.deepEqual(LISTED.map((/** @type {any} */ s) => s.id.slice('frontend-kernel/'.length)).sort(), Object.keys(kept.scenes).sort());
+  for (const s of LISTED) {
+    const id = s.id.slice('frontend-kernel/'.length), scene = kept.scenes[id];
+    assert.equal(digestOf(scene), s.digest, `${s.id} is another document than the map's`);
+    const mapped = s.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => [b.id, b.hooks]));
+    const ours = scene.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => [`${s.id}/${c.id}/${b.id}`, [...new Set((b.do ?? []).flatMap(hooksOf))]]));
+    assert.deepEqual(ours, mapped);
+  }
+});
+
+test('every kept scene holds the view\'s scene contract', () => {
+  const C = contracts.get('frontend/contracts/scene.schema.json');
+  assert(C, 'the agent registers no scene contract');
+  // A kept scene names the design's contract; the view's is the same grammar under the platform's name.
+  for (const [id, scene] of Object.entries(kept.scenes)) assert.deepEqual(problems(C, { ...scene, $schema: C.properties.$schema.const }), [], id);
+});
+
+for (const id of Object.keys(kept.scenes)) {
+  test(`${id}: every beat plays on a clean screen, every part it presses drawn and enabled`, () => {
+    const p = /** @type {any} */ (PLAYED.get(id));
+    assert.deepEqual(p.stopped ? [`${p.evidence.filter((/** @type {any} */ b) => b.held).length}/${p.beats.length} beats play; it stops at ${p.stopped}`] : [], []);
+  });
+
+  test(`${id}: after every beat the view draws exactly the targets targets() gives`, () => {
+    const p = whole(id), out = [];
+    for (const b of p.beats) {
+      const S = p.after[b.id], drawn = drawnOf(screenOf(S)), want = new Set([...F.targets(D, S)].filter((t) => t !== AGENT));
+      const extra = [...drawn].filter((t) => !want.has(t)), lack = [...want].filter((t) => !drawn.has(t));
+      if (extra.length || lack.length) out.push(`${b.id}: draws ${extra.join(', ') || 'nothing more'}; lacks ${lack.join(', ') || 'nothing'}`);
+    }
+    assert.deepEqual(out, []);
+  });
+
+  test(`${id}: it ends with parity held on its last revision and the file replaced`, () => {
+    const { S } = whole(id), m = moduleOfScene(id), last = m.revisions.at(-1);
+    assert(S.approved, 'the file is not replaced');
+    assert.equal(S.parity, last.n, 'parity did not run on the last revision');
+    const kept = m.parity.revisions.find((/** @type {any} */ r) => r.n === last.n);
+    assert(kept?.holds && kept.examples.every((/** @type {any} */ e) => e.steps.every((/** @type {any} */ s) => s.same)), 'its last revision does not hold');
+  });
+
+  test(`${id}: every source carries its spec in step with its SEJ, and stands node-page over each host provider, wired once`, () => {
+    const { S } = whole(id), m = moduleOfScene(id), node = D.kernel.kernel.id, out = [];
+    for (const src0 of Object.values(F.sourcesAt(D, S))) {
+      const src = { ...src0, examples: m.fixtures.filter((/** @type {any} */ f) => f.source === src0.id).map((/** @type {any} */ f) => ({ label: f.label, given: F.givenOf(m, f), answers: f.answers, expect: f.expect })) };
+      for (const f of featureFindingsOf(src.feature, src)) out.push(`${src.id}: its spec and SEJ disagree, ${f.rule}`);
+      const { lay } = F.circuitOf(D, src0);
+      const hosts = new Set((src0.steps ?? []).filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider));
+      for (const h of hosts) {
+        const k = kernelOfProvider(D.X.kernels, h, null);
+        if (k?.kernel !== node || k.through !== 'profile') out.push(`${src.id}: ${h} stands under ${k?.kernel} by ${k?.through}, not ${node} by its profile`);
+        if (!lay.parts.some((/** @type {any} */ x) => x.t === `provider:${h}`)) out.push(`${src.id}: its circuit draws no ${h}`);
+        const wires = lay.wires.filter((/** @type {any} */ w) => w.kind === 'kernel' && [w.from, w.to].includes(`provider:${h}`) && [w.from, w.to].includes(`kernel:${node}`)).length;
+        if (wires !== 1) out.push(`${src.id}: ${h} has ${wires} wires to ${node}, not one`);
+      }
+    }
+    assert.deepEqual(out, []);
+  });
+
+  test(`${id}: every outcome of every source is reached by a fixture holding through the fixture law and node-page alike`, async () => {
+    const { S } = whole(id), m = moduleOfScene(id), node = D.kernel.kernel.id, sources = F.sourcesAt(D, S), out = [];
+    const shown = F.fixtureRuns(D, S), world = F.runnable(D, sources);
+    for (const src of Object.values(sources)) for (const o of /** @type {any} */ (src).outcomes) if (!shown.some((x) => x.key === `${/** @type {any} */ (src).id}#${o.id}`)) out.push(`no fixture reaches ${/** @type {any} */ (src).id}#${o.id}`);
+    for (const x of shown) {
+      if (!x.run?.holds) { out.push(`"${x.f.label}" does not hold by the fixture law: ${x.run?.outcome}`); continue; }
+      if (!x.run.steps.filter((/** @type {any} */ s) => s.provider && !s.skipped).every((/** @type {any} */ s) => s.resolution?.kernel === node)) out.push(`"${x.f.label}" has a call not resolved by ${node}`);
+      const k = await fixtureRun(world[x.f.source], { ...x.f, given: F.givenOf(m, x.f) }, { contractsOf: (/** @type {string} */ p) => D.kernel.contracts[p] ?? { request: null, answer: null }, resolutionOf: (/** @type {string} */ p) => D.kernel.profiles[p] ?? null, world });
+      if (!k.holds || k.outcome !== x.run.outcome) out.push(`"${x.f.label}" ends at ${k.outcome} through node-page, ${x.run.outcome} by the fixture law`);
+    }
+    assert.deepEqual(out, []);
+  });
+}

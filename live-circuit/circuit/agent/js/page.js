@@ -680,6 +680,53 @@ function drawFrontend() {
     const want = frontend.addressOf(fk.S), now = `${location.pathname}${location.search}`;
     if (want !== now) history.pushState(null, '', want);
   }
+  placeLive();
+}
+// Try it: the kernel's live page (kernel/live.html) in a frame of its own, standing over the file page's live pane and clipped to the part
+// of it the page shows, so a redraw of the view never reloads it. Each live control pressed since it opened is posted to it in order; it is
+// opened afresh on another module or theme, or when the presses don't continue what it has.
+/** @type {HTMLIFrameElement | null} */
+let liveFrame = null;
+let liveSrc = '';
+/** @type {string[]} */
+let livePosted = [];
+function placeLive() {
+  const box = /** @type {HTMLElement | null} */ (fk ? root.querySelector('.fk-live') : null);
+  if (!box) { if (liveFrame) { liveFrame.hidden = true; liveFrame.removeAttribute('src'); liveSrc = ''; livePosted = []; } return; }
+  if (!liveFrame) {
+    liveFrame = document.createElement('iframe');
+    liveFrame.className = 'fk-frame';
+    liveFrame.title = W.frontend.parity.live;
+    document.body.append(liveFrame);
+  }
+  const r = box.getBoundingClientRect();
+  let top = r.top, bottom = r.bottom, left = r.left, right = r.right;
+  for (let p = box.parentElement; p && p !== document.body; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if (o === 'auto' || o === 'scroll' || o === 'hidden') { const c = p.getBoundingClientRect(); top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom); left = Math.max(left, c.left); right = Math.min(right, c.right); }
+  }
+  Object.assign(liveFrame.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, clipPath: `inset(${Math.max(0, top - r.top)}px ${Math.max(0, r.right - right)}px ${Math.max(0, r.bottom - bottom)}px ${Math.max(0, left - r.left)}px)` });
+  liveFrame.hidden = bottom <= top || right <= left;
+  const lives = /** @type {string[]} */ (fk?.S.lives ?? []);
+  const src = `/circuit/kernel/live.html?module=${encodeURIComponent(/** @type {string} */ (box.dataset.live))}&theme=${surface.dataset.theme ?? 'dark'}`;
+  if (src !== liveSrc || livePosted.length > lives.length || livePosted.some((x, i) => x !== lives[i])) { liveSrc = src; livePosted = []; liveFrame.src = src; }
+  void postLives();
+}
+let posting = 0;
+async function postLives() {
+  const token = ++posting, frame = liveFrame;
+  const ready = () => { try { return frame?.contentDocument?.body?.dataset.ready === '1'; } catch { return false; } };
+  for (let waited = 0; !ready() && waited < W.frontendLook.live.frameLoad; waited += 150) await new Promise((ok) => setTimeout(ok, 150));
+  for (const c of /** @type {string[]} */ (fk?.S.lives ?? []).slice(livePosted.length)) {
+    if (token !== posting || frame !== liveFrame) return;
+    frame?.contentWindow?.postMessage({ control: c }, location.origin);
+    livePosted.push(c);
+  }
+}
+if (FRONTEND) {
+  new ResizeObserver(() => placeLive()).observe(root);
+  root.addEventListener('scroll', () => placeLive(), true);
+  window.addEventListener('resize', () => placeLive());
 }
 /** A press on the view or in its dock: a target the screen draws now goes to the view's one step; Agent opens and closes the shell's dock. @param {Event} e */
 function frontendClick(e) {

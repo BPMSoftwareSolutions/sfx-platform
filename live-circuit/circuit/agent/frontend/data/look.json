@@ -7,6 +7,9 @@
     "view": "xml",
     "machine": "json"
   },
+  "live": {
+    "frameLoad": 6000
+  },
   "panels": [
     {
       "id": "circuit",

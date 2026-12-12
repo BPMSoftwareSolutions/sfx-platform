@@ -130,6 +130,7 @@
     "handed": "Handed out",
     "sideA": "The file",
     "sideB": "SEJ, through the kernel",
+    "sources": "{n} sources",
     "showDiff": "Show the first difference",
     "runRevision": "Run parity on revision {n}",
     "fixtures": "Its fixtures, through the kernel",

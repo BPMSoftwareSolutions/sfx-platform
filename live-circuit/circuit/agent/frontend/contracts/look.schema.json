@@ -2,13 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/look.json",
   "title": "How the frontend kernel view looks",
-  "description": "agent/frontend/data/look.json: the unit a size is said in, the language a parting is painted in for each kind of original (a view draws markup, a machine answers values), and the file page's five panels, each under the shared splitter's contract (sej/contracts/panels.schema.json): resizable, hidden to its edge and its size kept. The dock is the shell's panel agent; the design's scene player is its own page's.",
+  "description": "agent/frontend/data/look.json: the unit a size is said in, the language a parting is painted in for each kind of original (a view draws markup, a machine answers values), how long the live pane waits for its page to load (the design's player.frameLoad), and the file page's five panels, each under the shared splitter's contract (sej/contracts/panels.schema.json): resizable, hidden to its edge and its size kept. The dock is the shell's panel agent; the design's scene player is its own page's.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "$schema",
     "files",
     "parting",
+    "live",
     "panels"
   ],
   "properties": {
@@ -42,6 +43,20 @@
         "machine": {
           "type": "string",
           "description": "A language of agent/data/languages.json."
+        }
+      }
+    },
+    "live": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frameLoad"
+      ],
+      "properties": {
+        "frameLoad": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Milliseconds the live pane waits for kernel/live.html to say it is ready before it posts the presses."
         }
       }
     },

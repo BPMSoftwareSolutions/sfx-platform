@@ -106,6 +106,42 @@ export function verify(map, ledger, o = {}) {
     // Sized by its own variable: the design's, or the shell's where the platform's rules put the panel in the shell (panels.mjs).
     if (rules.panel.includes('variable') && (e.variable !== variableOf(p) || e.fixed)) add('panel', key, e.fixed ? 'has a fixed size' : `is sized by ${e.variable}, not ${variableOf(p)}`);
   }
+  // The runtime kernels every circuit stands over its providers, where the map names them (the design's verifier at a4bee991): each
+  // capture on a surface that draws circuits records its providers and their kernels, each provider under one kernel of the document and
+  // wired to it once, by the rule; and each such surface has a capture that draws a provider.
+  if (map.kernels && rules.kernels) {
+    const K = map.kernels;
+    const kernelIds = new Set(K.kernels.map((/** @type {any} */ k) => k.id));
+    const drawsCircuits = new Set(K.surfaces);
+    /** @type {Set<string>} */
+    const seen = new Set();
+    for (const c of map.captures) {
+      const e = (ledger.captures || {})[c.id];
+      if (!e) continue;
+      const surf = screenSurface.get(c.screen);
+      if (!e.kernels) {
+        if (drawsCircuits.has(surf) && rules.kernels.includes('recorded')) add('capture', c.id, 'records no providers and kernels, on a surface that draws circuits');
+        continue;
+      }
+      const run = e.kernels.run ?? K.run;
+      if (e.kernels.providers.length) seen.add(surf);
+      for (const p of e.kernels.providers) {
+        const where = `${c.id} ${p.id}`;
+        if (rules.kernels.includes('wired')) {
+          if (!p.kernel) add('kernel', where, 'stands under no runtime kernel');
+          else if (!kernelIds.has(p.kernel)) add('kernel', where, `stands under ${p.kernel}, which is no kernel of the document`);
+          if (p.wires !== 1) add('kernel', where, `has ${p.wires} wires to a kernel, not one`);
+        }
+        if (rules.kernels.includes('rule') && p.kernel) {
+          const own = K.profiles[p.id];
+          if (!p.through) add('kernel', where, 'says no way its kernel runs it');
+          else if (own && (p.kernel !== own || p.through !== 'profile')) add('kernel', where, `stands under ${p.kernel} by ${p.through}; its profile names ${own}`);
+          else if (!own && p.through === 'generic-capability-invocation' && p.kernel !== run) add('kernel', where, `stands under ${p.kernel} by the generic capability invocation; the run's kernel is ${run}`);
+        }
+      }
+    }
+    if (rules.kernels.includes('seen')) for (const sid of K.surfaces) if (!seen.has(sid)) add('kernels', sid, 'a provider drawn under its kernel has no evidence');
+  }
   const takenKeys = { contracts: new Set(map.adopted.contracts.map((/** @type {any} */ x) => `${x.design}/${x.name}`)), styles: new Set(map.adopted.styles.map((/** @type {any} */ x) => `${x.design}/${x.name}`)) };
   for (const key of takenKeys.contracts) {
     const e = (ledger.contracts || {})[key];

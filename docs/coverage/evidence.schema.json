@@ -73,7 +73,31 @@
               "log": { "$ref": "#/$defs/file" }
             }
           },
-          "admitted": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Every run the page admitted while the screen was reached and captured. Reaching a screen admits nothing: scenes are answered from the kept evidence." }
+          "admitted": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Every run the page admitted while the screen was reached and captured. Reaching a screen admits nothing: scenes are answered from the kept evidence." },
+          "kernels": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["run", "providers"],
+            "properties": {
+              "run": { "anyOf": [{ "$ref": "#/$defs/slug" }, { "type": "null" }], "description": "The kernel the run the screen shows names, when it names one." },
+              "providers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "kernel", "through", "wires"],
+                  "properties": {
+                    "id": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The provider, as the circuit names it." },
+                    "kernel": { "anyOf": [{ "$ref": "#/$defs/slug" }, { "type": "null" }], "description": "The kernel it stands under, read from the drawing; null when it stands under none." },
+                    "through": { "anyOf": [{ "enum": ["profile", "generic-capability-invocation"] }, { "type": "null" }], "description": "How that kernel runs it: by its profile, or by the generic capability invocation." },
+                    "wires": { "type": "integer", "minimum": 0, "description": "How many wires join it to a kernel in the drawing: exactly one is the rule." }
+                  }
+                },
+                "description": "Every provider the screen draws (on the alignment page, every operation that calls one names it), read from the drawing the page made."
+              }
+            },
+            "description": "The providers the screen draws and the kernel each stands under. Required on every capture of a screen on a surface that draws circuits."
+          }
         }
       },
       "description": "By capture id."

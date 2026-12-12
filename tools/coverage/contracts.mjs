@@ -23,8 +23,10 @@ const CIRCUIT = path.join(ROOT, 'live-circuit/circuit');
 /**
  * Where each design's contracts live in the platform: the page whose contracts folder keeps them, and the name each one became where it is
  * not the design's own. The capability foundation's contracts are the API catalogue's Lifecycle (lifecycle-<name>); the coding agent's
- * repo and code-runs are its repository and code-run.
- * @type {Record<string, { home: string, as?: (name: string) => string }>}
+ * repo and code-runs are its repository and code-run. The frontend kernel's are kept in two places: the kernel's own (its kernel, modules,
+ * parity, fixtures, view, inventory and uses) and the coding agent's Frontend kernel view's (its words, look, rules and scenes), each
+ * contract in the one that holds a file by its name.
+ * @type {Record<string, { home: string | string[], as?: (name: string) => string }>}
  */
 export const BECAME = {
   'circuit-maintenance': { home: 'sej' },
@@ -33,13 +35,16 @@ export const BECAME = {
   'coding-agent': { home: 'agent', as: (n) => ({ repo: 'repository', 'code-runs': 'code-run' })[n] ?? n },
   'run-analysis': { home: 'run-analysis' },
   'capability-experience': { home: 'experience' },
+  'frontend-kernel': { home: ['kernel', 'agent/frontend'] },
 };
 
 /** The platform contract a design contract became, from the repository's root. @param {string} design @param {string} name */
 export function fileOf(design, name) {
   const b = BECAME[design];
   if (!b) throw new Error(`no page is named to keep ${design}'s contracts`);
-  return `live-circuit/circuit/${b.home}/contracts/${(b.as ?? ((/** @type {string} */ n) => n))(name)}.schema.json`;
+  const at = (/** @type {string} */ home) => `live-circuit/circuit/${home}/contracts/${(b.as ?? ((/** @type {string} */ n) => n))(name)}.schema.json`;
+  const homes = Array.isArray(b.home) ? b.home : [b.home];
+  return at(homes.find((h) => existsSync(path.join(ROOT, at(h)))) ?? homes[0]);
 }
 
 const json = (/** @type {string} */ p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -56,7 +61,8 @@ export function registries() {
     for (const file of ['registry.json', ...(r.documents ?? []).map((/** @type {any} */ d) => d.file)]) {
       const doc = json(path.join(home, file));
       if (typeof doc?.$schema !== 'string') continue;
-      const k = rel(path.join(home, doc.$schema));
+      // A document names its contract from its page (contracts/x.schema.json), or from its own folder (../contracts/x.schema.json).
+      const own = path.join(home, doc.$schema), k = rel(existsSync(own) ? own : path.join(home, path.dirname(file), doc.$schema));
       documents.set(k, [...(documents.get(k) ?? []), { file: rel(path.join(home, file)), doc }]);
     }
   }

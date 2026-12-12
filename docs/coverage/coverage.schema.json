@@ -46,6 +46,7 @@
           "page": { "type": "string", "maxLength": 200 },
           "stylesheet": { "type": "string", "maxLength": 200 },
           "reach": { "type": "string", "maxLength": 300 },
+          "circuits": { "type": "boolean", "description": "The surface draws circuits, held to the kernels rule." },
           "panels": { "type": "array", "items": { "$ref": "#/$defs/panel" }, "description": "Every declared panel the surface draws: each is evidenced drawn with its handle and sized by its variable." },
           "screens": { "type": "integer", "minimum": 0, "description": "How many screens play on it." }
         }
@@ -144,6 +145,36 @@
         "styles": { "type": "array", "items": { "$ref": "#/$defs/taken" }, "description": "Each design stylesheet the plan takes value for value." }
       }
     },
+    "kernels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["design", "file", "digest", "rule", "kernels", "profiles", "run", "surfaces"],
+      "properties": {
+        "design": { "$ref": "#/$defs/slug" },
+        "file": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*\\.json$" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "rule": { "type": "string", "minLength": 1, "maxLength": 800, "description": "The rule in words, as the verifier holds it." },
+        "kernels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "word", "runtime"],
+            "properties": {
+              "id": { "$ref": "#/$defs/slug" },
+              "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "runtime": { "type": "string", "minLength": 1, "maxLength": 80 }
+            }
+          },
+          "description": "Every runtime kernel a provider may stand under, in the document's order."
+        },
+        "profiles": { "type": "object", "propertyNames": { "type": "string", "minLength": 1, "maxLength": 200 }, "additionalProperties": { "$ref": "#/$defs/slug" }, "description": "Each provider the document profiles, and the kernel its profile names. A provider whose port declares its entries' language is profiled by it when the circuit is drawn, and stands under that language's kernel through its profile." },
+        "run": { "$ref": "#/$defs/slug", "description": "The kernel a provider with no profile stands under when the run names none: the document's first." },
+        "surfaces": { "type": "array", "items": { "$ref": "#/$defs/slug" }, "description": "The surfaces that draw circuits. Every capture of a screen on one records the providers it draws and their kernels, and each has at least one capture that draws a provider." }
+      },
+      "description": "What every circuit the plan's surfaces draw must stand: the runtime kernel over each provider, wired to it (the shared engine's decision 11)."
+    },
     "evidence": {
       "type": "object",
       "additionalProperties": false,
@@ -153,7 +184,8 @@
         "capture": { "$ref": "#/$defs/kinds" },
         "panel": { "$ref": "#/$defs/kinds" },
         "contract": { "$ref": "#/$defs/kinds" },
-        "style": { "$ref": "#/$defs/kinds" }
+        "style": { "$ref": "#/$defs/kinds" },
+        "kernels": { "$ref": "#/$defs/kinds" }
       },
       "description": "What the ledger must hold for each kind of item: the verifier reads these, so the rules are data."
     },
@@ -172,7 +204,8 @@
         "captures": { "type": "integer", "minimum": 1 },
         "panels": { "type": "integer", "minimum": 0 },
         "contracts": { "type": "integer", "minimum": 0 },
-        "styles": { "type": "integer", "minimum": 0 }
+        "styles": { "type": "integer", "minimum": 0 },
+        "kernels": { "type": "integer", "minimum": 0, "description": "Captures that record the providers they draw and the kernel each stands under." }
       }
     }
   },
@@ -185,7 +218,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "enum": ["replay", "hooks", "screenshot", "console", "nothing-admitted", "handle", "variable", "held", "carried"] }
+      "items": { "enum": ["replay", "hooks", "screenshot", "console", "nothing-admitted", "handle", "variable", "held", "carried", "recorded", "wired", "rule", "seen"] }
     },
     "panel": {
       "type": "object",

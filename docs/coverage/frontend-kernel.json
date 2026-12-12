@@ -1,0 +1,1551 @@
+{
+  "$schema": "../contracts/coverage.draft.schema.json",
+  "plan": {
+    "id": "frontend-kernel",
+    "title": "The frontend kernel",
+    "dependsOn": [
+      "sej-engine",
+      "coding-agent"
+    ],
+    "about": "The console's own files run as SEJ on node-page, the Node kernel's law hosted in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected by rule in its syntax tree, each rule writing its SEJ form and the model only naming the parts and writing the spec. Each file is held to its original by parity in a real browser and by fixtures through the kernel, then replaced, pinned by digest. Frontend kernel, a view of the coding agent's place, shows every file, each file's page and the kernel; the conversion is a coding agent conversation in the one dock."
+  },
+  "designs": [
+    {
+      "id": "frontend-kernel",
+      "scenes": 2,
+      "digest": "sha256:04844e79ac9cb7ace55da248ae269b9da15b7c0063a9d8183c6f0d439a24780a"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "frontend-kernel",
+      "title": "Frontend kernel, a view of the coding agent's place",
+      "address": "/circuit/agent?frontend=files",
+      "page": "live-circuit/circuit/agent/js/frontend.js",
+      "stylesheet": "live-circuit/circuit/agent/frontend.css",
+      "reach": "In the coding agent's place, Frontend kernel opens Files (frontend=files), Kernel (frontend=kernel) and a file's page (frontend=file&file=<path>). The conversion is a coding agent conversation in the one dock: Agent in the bar (Ctrl J).",
+      "circuits": true,
+      "panels": [
+        {
+          "id": "circuit",
+          "selector": "#fk .fk-circuitrow",
+          "edge": "bottom",
+          "variable": "--fk-circuit",
+          "min": 200,
+          "max": 1200,
+          "size": 440
+        },
+        {
+          "id": "reveal",
+          "selector": "#fk .fk-reveal",
+          "edge": "left",
+          "variable": "--fk-reveal",
+          "min": 280,
+          "max": 900,
+          "size": 420
+        },
+        {
+          "id": "panes",
+          "selector": "#fk .fk-panes",
+          "edge": "bottom",
+          "variable": "--fk-panes",
+          "min": 220,
+          "max": 1400,
+          "size": 560
+        },
+        {
+          "id": "code",
+          "selector": "#fk .fk-code",
+          "edge": "right",
+          "variable": "--fk-code",
+          "min": 240,
+          "max": 1200,
+          "size": 520
+        },
+        {
+          "id": "parity",
+          "selector": "#fk .fk-parity",
+          "edge": "bottom",
+          "variable": "--fk-parity",
+          "min": 160,
+          "max": 1600,
+          "size": 680
+        },
+        {
+          "id": "agent",
+          "selector": ".pp-shell-dock:not(:empty)",
+          "edge": "left",
+          "variable": "--dock-w",
+          "min": 240,
+          "max": 900,
+          "size": 340
+        }
+      ],
+      "screens": 18
+    }
+  ],
+  "scenes": [
+    {
+      "id": "frontend-kernel/navigation",
+      "design": "frontend-kernel",
+      "title": "A view becomes SEJ",
+      "surface": "frontend-kernel",
+      "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+      "digest": "sha256:ce421c87a68b6e1c7a8ed231a49122be77448c5524df5b3bc80f814eaec4a80c",
+      "chapters": [
+        {
+          "id": "file",
+          "title": "The file",
+          "screen": "frontend-kernel/navigation/file",
+          "beats": [
+            {
+              "id": "frontend-kernel/navigation/file/files",
+              "hooks": [
+                "folder:circuit",
+                "folder:workbench"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/file/open",
+              "hooks": [
+                "folder:circuit",
+                "file:circuit/navigation.js",
+                "member:renderDetail"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/file/detect",
+              "hooks": [
+                "mech:iteration"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/file/ask",
+              "hooks": [
+                "agent",
+                "input:ask",
+                "ask:go"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "sej",
+          "title": "SEJ first",
+          "screen": "frontend-kernel/navigation/sej",
+          "beats": [
+            {
+              "id": "frontend-kernel/navigation/sej/skeleton",
+              "by": "agent",
+              "hooks": [
+                "member:renderDetail"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "frontend-kernel/navigation/sej/identity",
+              "by": "agent",
+              "hooks": [
+                "member:renderDetail"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "frontend-kernel/navigation/sej/links",
+              "by": "agent",
+              "hooks": [
+                "member:relatedLinks",
+                "member:targetLink"
+              ],
+              "keys": [],
+              "sej": 3
+            },
+            {
+              "id": "frontend-kernel/navigation/sej/findings",
+              "by": "agent",
+              "hooks": [
+                "member:renderDetail"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "frontend-kernel/navigation/sej/tree",
+              "by": "agent",
+              "hooks": [
+                "member:authorityTree"
+              ],
+              "keys": [],
+              "sej": 2
+            },
+            {
+              "id": "frontend-kernel/navigation/sej/view",
+              "by": "agent",
+              "hooks": [
+                "part:provider:embody"
+              ],
+              "keys": [],
+              "sej": 7
+            },
+            {
+              "id": "frontend-kernel/navigation/sej/ports",
+              "by": "agent",
+              "hooks": [
+                "source:navigation-tree-toggle"
+              ],
+              "keys": [],
+              "sej": 3
+            },
+            {
+              "id": "frontend-kernel/navigation/sej/reveal",
+              "hooks": [
+                "source:navigation-detail",
+                "part:provider:embody"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "parity",
+          "title": "The same page, both ways",
+          "screen": "frontend-kernel/navigation/parity",
+          "beats": [
+            {
+              "id": "frontend-kernel/navigation/parity/first-run",
+              "by": "agent",
+              "hooks": [
+                "parity:run"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/parity/why",
+              "hooks": [
+                "parity:diff"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/parity/mend",
+              "by": "agent",
+              "hooks": [
+                "need:frontend-operators"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "frontend-kernel/navigation/parity/second-run",
+              "by": "agent",
+              "hooks": [
+                "parity:run"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/parity/fixtures",
+              "by": "agent",
+              "hooks": [
+                "fixture:navigation-detail#NOT_DRAWN"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/parity/try",
+              "hooks": [
+                "live:toggle",
+                "live:more",
+                "live:link"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "replace",
+          "title": "The file leaves",
+          "screen": "frontend-kernel/navigation/replace",
+          "beats": [
+            {
+              "id": "frontend-kernel/navigation/replace/propose",
+              "by": "agent",
+              "hooks": [
+                "approve:replace"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/replace/approve",
+              "hooks": [
+                "approve:replace"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/navigation/replace/done",
+              "by": "agent",
+              "hooks": [
+                "view:files",
+                "file:circuit/navigation.js"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend-kernel/playback-clock",
+      "design": "frontend-kernel",
+      "title": "Time becomes SEJ",
+      "surface": "frontend-kernel",
+      "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+      "digest": "sha256:ff427cbbdae0ae0972008503e9bf802378457b53ede4ffff6001275ed0860f88",
+      "chapters": [
+        {
+          "id": "file",
+          "title": "The file",
+          "screen": "frontend-kernel/playback-clock/file",
+          "beats": [
+            {
+              "id": "frontend-kernel/playback-clock/file/open",
+              "hooks": [
+                "folder:circuit",
+                "file:circuit/playback-clock.js",
+                "member:PlaybackClock"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/playback-clock/file/detect",
+              "hooks": [
+                "mech:state-mutation"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/playback-clock/file/ask",
+              "hooks": [
+                "agent",
+                "input:ask",
+                "ask:go"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "sej",
+          "title": "SEJ first",
+          "screen": "frontend-kernel/playback-clock/sej",
+          "beats": [
+            {
+              "id": "frontend-kernel/playback-clock/sej/state",
+              "by": "agent",
+              "hooks": [
+                "member:PlaybackClock"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "frontend-kernel/playback-clock/sej/tick",
+              "by": "agent",
+              "hooks": [
+                "part:provider:clock"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "frontend-kernel/playback-clock/sej/resume-pause",
+              "by": "agent",
+              "hooks": [
+                "source:playback-clock-pause"
+              ],
+              "keys": [],
+              "sej": 2
+            },
+            {
+              "id": "frontend-kernel/playback-clock/sej/speed-next",
+              "by": "agent",
+              "hooks": [
+                "source:playback-clock-speed"
+              ],
+              "keys": [],
+              "sej": 3
+            },
+            {
+              "id": "frontend-kernel/playback-clock/sej/seek-gap",
+              "by": "agent",
+              "hooks": [
+                "source:playback-clock-seek"
+              ],
+              "keys": [],
+              "sej": 2
+            },
+            {
+              "id": "frontend-kernel/playback-clock/sej/reveal",
+              "hooks": [
+                "source:playback-clock-tick",
+                "part:provider:clock"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "parity",
+          "title": "The same clock, both ways",
+          "screen": "frontend-kernel/playback-clock/parity",
+          "beats": [
+            {
+              "id": "frontend-kernel/playback-clock/parity/first-run",
+              "by": "agent",
+              "hooks": [
+                "parity:run"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/playback-clock/parity/why",
+              "hooks": [
+                "parity:diff"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/playback-clock/parity/mend",
+              "by": "agent",
+              "hooks": [
+                "need:sej-fraction"
+              ],
+              "keys": [],
+              "sej": 3
+            },
+            {
+              "id": "frontend-kernel/playback-clock/parity/second-run",
+              "by": "agent",
+              "hooks": [
+                "parity:run"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/playback-clock/parity/fixtures",
+              "by": "agent",
+              "hooks": [
+                "fixture:playback-clock-speed#INVALID_RATE"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/playback-clock/parity/try",
+              "hooks": [
+                "live:play",
+                "live:speed",
+                "live:step",
+                "live:seek"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "replace",
+          "title": "The file leaves",
+          "screen": "frontend-kernel/playback-clock/replace",
+          "beats": [
+            {
+              "id": "frontend-kernel/playback-clock/replace/propose",
+              "by": "agent",
+              "hooks": [
+                "approve:replace"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/playback-clock/replace/approve",
+              "hooks": [
+                "approve:replace"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/playback-clock/replace/done",
+              "by": "agent",
+              "hooks": [
+                "view:kernel",
+                "host:clock"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "frontend-kernel/navigation/file",
+      "design": "frontend-kernel",
+      "title": "A view becomes SEJ: The file",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/navigation",
+      "beat": "frontend-kernel/navigation/file/ask",
+      "captures": [
+        "frontend-kernel/navigation/file@web-dark-1600",
+        "frontend-kernel/navigation/file@web-light-1600",
+        "frontend-kernel/navigation/file@desktop-dark-1600",
+        "frontend-kernel/navigation/file@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/navigation/sej",
+      "design": "frontend-kernel",
+      "title": "A view becomes SEJ: SEJ first",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/navigation",
+      "beat": "frontend-kernel/navigation/sej/reveal",
+      "captures": [
+        "frontend-kernel/navigation/sej@web-dark-1600",
+        "frontend-kernel/navigation/sej@web-light-1600",
+        "frontend-kernel/navigation/sej@desktop-dark-1600",
+        "frontend-kernel/navigation/sej@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/navigation/parity",
+      "design": "frontend-kernel",
+      "title": "A view becomes SEJ: The same page, both ways",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/navigation",
+      "beat": "frontend-kernel/navigation/parity/try",
+      "captures": [
+        "frontend-kernel/navigation/parity@web-dark-1600",
+        "frontend-kernel/navigation/parity@web-light-1600",
+        "frontend-kernel/navigation/parity@desktop-dark-1600",
+        "frontend-kernel/navigation/parity@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/navigation/replace",
+      "design": "frontend-kernel",
+      "title": "A view becomes SEJ: The file leaves",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/navigation",
+      "beat": "frontend-kernel/navigation/replace/done",
+      "captures": [
+        "frontend-kernel/navigation/replace@web-dark-1600",
+        "frontend-kernel/navigation/replace@web-light-1600",
+        "frontend-kernel/navigation/replace@desktop-dark-1600",
+        "frontend-kernel/navigation/replace@desktop-light-1600",
+        "frontend-kernel/navigation/replace@web-dark-390",
+        "frontend-kernel/navigation/replace@web-light-390"
+      ]
+    },
+    {
+      "id": "frontend-kernel/playback-clock/file",
+      "design": "frontend-kernel",
+      "title": "Time becomes SEJ: The file",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/playback-clock",
+      "beat": "frontend-kernel/playback-clock/file/ask",
+      "captures": [
+        "frontend-kernel/playback-clock/file@web-dark-1600",
+        "frontend-kernel/playback-clock/file@web-light-1600",
+        "frontend-kernel/playback-clock/file@desktop-dark-1600",
+        "frontend-kernel/playback-clock/file@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/playback-clock/sej",
+      "design": "frontend-kernel",
+      "title": "Time becomes SEJ: SEJ first",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/playback-clock",
+      "beat": "frontend-kernel/playback-clock/sej/reveal",
+      "captures": [
+        "frontend-kernel/playback-clock/sej@web-dark-1600",
+        "frontend-kernel/playback-clock/sej@web-light-1600",
+        "frontend-kernel/playback-clock/sej@desktop-dark-1600",
+        "frontend-kernel/playback-clock/sej@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/playback-clock/parity",
+      "design": "frontend-kernel",
+      "title": "Time becomes SEJ: The same clock, both ways",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/playback-clock",
+      "beat": "frontend-kernel/playback-clock/parity/try",
+      "captures": [
+        "frontend-kernel/playback-clock/parity@web-dark-1600",
+        "frontend-kernel/playback-clock/parity@web-light-1600",
+        "frontend-kernel/playback-clock/parity@desktop-dark-1600",
+        "frontend-kernel/playback-clock/parity@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/playback-clock/replace",
+      "design": "frontend-kernel",
+      "title": "Time becomes SEJ: The file leaves",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/playback-clock",
+      "beat": "frontend-kernel/playback-clock/replace/done",
+      "captures": [
+        "frontend-kernel/playback-clock/replace@web-dark-1600",
+        "frontend-kernel/playback-clock/replace@web-light-1600",
+        "frontend-kernel/playback-clock/replace@desktop-dark-1600",
+        "frontend-kernel/playback-clock/replace@desktop-light-1600",
+        "frontend-kernel/playback-clock/replace@web-dark-390",
+        "frontend-kernel/playback-clock/replace@web-light-390"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/circuit",
+      "design": "frontend-kernel",
+      "title": "Files: the The console folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=circuit",
+      "reach": "Frontend kernel opens on Files; the The console folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/circuit@web-dark-1600",
+        "frontend-kernel/files/circuit@web-light-1600",
+        "frontend-kernel/files/circuit@desktop-dark-1600",
+        "frontend-kernel/files/circuit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/agent",
+      "design": "frontend-kernel",
+      "title": "Files: the The coding agent folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=agent",
+      "reach": "Frontend kernel opens on Files; the The coding agent folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/agent@web-dark-1600",
+        "frontend-kernel/files/agent@web-light-1600",
+        "frontend-kernel/files/agent@desktop-dark-1600",
+        "frontend-kernel/files/agent@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/api-catalogue",
+      "design": "frontend-kernel",
+      "title": "Files: the API catalogue folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=api-catalogue",
+      "reach": "Frontend kernel opens on Files; the API catalogue folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/api-catalogue@web-dark-1600",
+        "frontend-kernel/files/api-catalogue@web-light-1600",
+        "frontend-kernel/files/api-catalogue@desktop-dark-1600",
+        "frontend-kernel/files/api-catalogue@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/assets",
+      "design": "frontend-kernel",
+      "title": "Files: the Assets folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=assets",
+      "reach": "Frontend kernel opens on Files; the Assets folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/assets@web-dark-1600",
+        "frontend-kernel/files/assets@web-light-1600",
+        "frontend-kernel/files/assets@desktop-dark-1600",
+        "frontend-kernel/files/assets@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis",
+      "design": "frontend-kernel",
+      "title": "Files: the Run analysis folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=run-analysis",
+      "reach": "Frontend kernel opens on Files; the Run analysis folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/run-analysis@web-dark-1600",
+        "frontend-kernel/files/run-analysis@web-light-1600",
+        "frontend-kernel/files/run-analysis@desktop-dark-1600",
+        "frontend-kernel/files/run-analysis@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis-views",
+      "design": "frontend-kernel",
+      "title": "Files: the Run analysis views folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=run-analysis-views",
+      "reach": "Frontend kernel opens on Files; the Run analysis views folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/run-analysis-views@web-dark-1600",
+        "frontend-kernel/files/run-analysis-views@web-light-1600",
+        "frontend-kernel/files/run-analysis-views@desktop-dark-1600",
+        "frontend-kernel/files/run-analysis-views@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/sej",
+      "design": "frontend-kernel",
+      "title": "Files: the The SEJ engine folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=sej",
+      "reach": "Frontend kernel opens on Files; the The SEJ engine folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/sej@web-dark-1600",
+        "frontend-kernel/files/sej@web-light-1600",
+        "frontend-kernel/files/sej@desktop-dark-1600",
+        "frontend-kernel/files/sej@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/sql",
+      "design": "frontend-kernel",
+      "title": "Files: the SQL folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=sql",
+      "reach": "Frontend kernel opens on Files; the SQL folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/sql@web-dark-1600",
+        "frontend-kernel/files/sql@web-light-1600",
+        "frontend-kernel/files/sql@desktop-dark-1600",
+        "frontend-kernel/files/sql@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/files/workbench",
+      "design": "frontend-kernel",
+      "title": "Files: the Maintenance workbench folder, each file's mechanics found by rule, its state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder=workbench",
+      "reach": "Frontend kernel opens on Files; the Maintenance workbench folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
+      "captures": [
+        "frontend-kernel/files/workbench@web-dark-1600",
+        "frontend-kernel/files/workbench@web-light-1600",
+        "frontend-kernel/files/workbench@desktop-dark-1600",
+        "frontend-kernel/files/workbench@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/kernel",
+      "design": "frontend-kernel",
+      "title": "Kernel: its loop, its host providers and their contracts, how mechanics are detected, what code becomes, its operators and its manifest",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=kernel",
+      "reach": "Frontend kernel, then Kernel: the loop, the thirteen host providers each with its request and answer, every mechanic with its rules and what it becomes, the kinds read plainly and what the model does, what each effect becomes, the two operators, and every source the manifest pins.",
+      "captures": [
+        "frontend-kernel/kernel@web-dark-1600",
+        "frontend-kernel/kernel@web-light-1600",
+        "frontend-kernel/kernel@desktop-dark-1600",
+        "frontend-kernel/kernel@desktop-light-1600"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "id": "frontend-kernel/navigation/file@web-dark-1600",
+      "screen": "frontend-kernel/navigation/file",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/file@web-light-1600",
+      "screen": "frontend-kernel/navigation/file",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/file@desktop-dark-1600",
+      "screen": "frontend-kernel/navigation/file",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/file@desktop-light-1600",
+      "screen": "frontend-kernel/navigation/file",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/sej@web-dark-1600",
+      "screen": "frontend-kernel/navigation/sej",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/sej@web-light-1600",
+      "screen": "frontend-kernel/navigation/sej",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/sej@desktop-dark-1600",
+      "screen": "frontend-kernel/navigation/sej",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/sej@desktop-light-1600",
+      "screen": "frontend-kernel/navigation/sej",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/parity@web-dark-1600",
+      "screen": "frontend-kernel/navigation/parity",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/parity@web-light-1600",
+      "screen": "frontend-kernel/navigation/parity",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/parity@desktop-dark-1600",
+      "screen": "frontend-kernel/navigation/parity",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/parity@desktop-light-1600",
+      "screen": "frontend-kernel/navigation/parity",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/replace@web-dark-1600",
+      "screen": "frontend-kernel/navigation/replace",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/replace@web-light-1600",
+      "screen": "frontend-kernel/navigation/replace",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/replace@desktop-dark-1600",
+      "screen": "frontend-kernel/navigation/replace",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/replace@desktop-light-1600",
+      "screen": "frontend-kernel/navigation/replace",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/file@web-dark-1600",
+      "screen": "frontend-kernel/playback-clock/file",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/file@web-light-1600",
+      "screen": "frontend-kernel/playback-clock/file",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/file@desktop-dark-1600",
+      "screen": "frontend-kernel/playback-clock/file",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/file@desktop-light-1600",
+      "screen": "frontend-kernel/playback-clock/file",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/sej@web-dark-1600",
+      "screen": "frontend-kernel/playback-clock/sej",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/sej@web-light-1600",
+      "screen": "frontend-kernel/playback-clock/sej",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/sej@desktop-dark-1600",
+      "screen": "frontend-kernel/playback-clock/sej",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/sej@desktop-light-1600",
+      "screen": "frontend-kernel/playback-clock/sej",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/parity@web-dark-1600",
+      "screen": "frontend-kernel/playback-clock/parity",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/parity@web-light-1600",
+      "screen": "frontend-kernel/playback-clock/parity",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/parity@desktop-dark-1600",
+      "screen": "frontend-kernel/playback-clock/parity",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/parity@desktop-light-1600",
+      "screen": "frontend-kernel/playback-clock/parity",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/replace@web-dark-1600",
+      "screen": "frontend-kernel/playback-clock/replace",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/replace@web-light-1600",
+      "screen": "frontend-kernel/playback-clock/replace",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/replace@desktop-dark-1600",
+      "screen": "frontend-kernel/playback-clock/replace",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/playback-clock/replace@desktop-light-1600",
+      "screen": "frontend-kernel/playback-clock/replace",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/circuit@web-dark-1600",
+      "screen": "frontend-kernel/files/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/circuit@web-light-1600",
+      "screen": "frontend-kernel/files/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/circuit@desktop-dark-1600",
+      "screen": "frontend-kernel/files/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/circuit@desktop-light-1600",
+      "screen": "frontend-kernel/files/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/agent@web-dark-1600",
+      "screen": "frontend-kernel/files/agent",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/agent@web-light-1600",
+      "screen": "frontend-kernel/files/agent",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/agent@desktop-dark-1600",
+      "screen": "frontend-kernel/files/agent",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/agent@desktop-light-1600",
+      "screen": "frontend-kernel/files/agent",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/api-catalogue@web-dark-1600",
+      "screen": "frontend-kernel/files/api-catalogue",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/api-catalogue@web-light-1600",
+      "screen": "frontend-kernel/files/api-catalogue",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/api-catalogue@desktop-dark-1600",
+      "screen": "frontend-kernel/files/api-catalogue",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/api-catalogue@desktop-light-1600",
+      "screen": "frontend-kernel/files/api-catalogue",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/assets@web-dark-1600",
+      "screen": "frontend-kernel/files/assets",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/assets@web-light-1600",
+      "screen": "frontend-kernel/files/assets",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/assets@desktop-dark-1600",
+      "screen": "frontend-kernel/files/assets",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/assets@desktop-light-1600",
+      "screen": "frontend-kernel/files/assets",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis@web-dark-1600",
+      "screen": "frontend-kernel/files/run-analysis",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis@web-light-1600",
+      "screen": "frontend-kernel/files/run-analysis",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis@desktop-dark-1600",
+      "screen": "frontend-kernel/files/run-analysis",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis@desktop-light-1600",
+      "screen": "frontend-kernel/files/run-analysis",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis-views@web-dark-1600",
+      "screen": "frontend-kernel/files/run-analysis-views",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis-views@web-light-1600",
+      "screen": "frontend-kernel/files/run-analysis-views",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis-views@desktop-dark-1600",
+      "screen": "frontend-kernel/files/run-analysis-views",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/run-analysis-views@desktop-light-1600",
+      "screen": "frontend-kernel/files/run-analysis-views",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/sej@web-dark-1600",
+      "screen": "frontend-kernel/files/sej",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/sej@web-light-1600",
+      "screen": "frontend-kernel/files/sej",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/sej@desktop-dark-1600",
+      "screen": "frontend-kernel/files/sej",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/sej@desktop-light-1600",
+      "screen": "frontend-kernel/files/sej",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/sql@web-dark-1600",
+      "screen": "frontend-kernel/files/sql",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/sql@web-light-1600",
+      "screen": "frontend-kernel/files/sql",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/sql@desktop-dark-1600",
+      "screen": "frontend-kernel/files/sql",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/sql@desktop-light-1600",
+      "screen": "frontend-kernel/files/sql",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/workbench@web-dark-1600",
+      "screen": "frontend-kernel/files/workbench",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/workbench@web-light-1600",
+      "screen": "frontend-kernel/files/workbench",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/workbench@desktop-dark-1600",
+      "screen": "frontend-kernel/files/workbench",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/files/workbench@desktop-light-1600",
+      "screen": "frontend-kernel/files/workbench",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/kernel@web-dark-1600",
+      "screen": "frontend-kernel/kernel",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/kernel@web-light-1600",
+      "screen": "frontend-kernel/kernel",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/kernel@desktop-dark-1600",
+      "screen": "frontend-kernel/kernel",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/kernel@desktop-light-1600",
+      "screen": "frontend-kernel/kernel",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/navigation/replace@web-dark-390",
+      "screen": "frontend-kernel/navigation/replace",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/navigation/replace@web-light-390",
+      "screen": "frontend-kernel/navigation/replace",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/playback-clock/replace@web-dark-390",
+      "screen": "frontend-kernel/playback-clock/replace",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/playback-clock/replace@web-light-390",
+      "screen": "frontend-kernel/playback-clock/replace",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "adopted": {
+    "contracts": [
+      {
+        "design": "frontend-kernel",
+        "name": "kernel",
+        "digest": "sha256:630b3fb0074a063ea5bf41c6f59568b2f451eb665c8be20df952a3fae291b69f"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "mechanics",
+        "digest": "sha256:060a3509c6faff32bc0bcc06f98cf362c8e29fc5cdc81a13e9bc204947a5b8e5"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "module",
+        "digest": "sha256:c0bdbee76073402e29a33182683f375036b9abe27cfe1c26d5d965c897269781"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "parity",
+        "digest": "sha256:6cc50b14d9a175855e4910591d2ed61ea9a4cd8a0a52671720b5b361da768b14"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "fixtures",
+        "digest": "sha256:ca5f3ee3fbaab0ca09629119599bc2571065e3eaee6af9830002c6dd13e4900f"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "view",
+        "digest": "sha256:6648e632ee890fe59549a60d716f42db3bad868a972670889a41d3db6a58de4f"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "inventory",
+        "digest": "sha256:050db0a60d1f1927fbcac9efad08c6648bae9021acfdcd49333613ed7d83e196"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "uses",
+        "digest": "sha256:5ce6f2bd1aa6e2d28941ca3373fa7adc8c66985bd96f8ae6a620cf84de61963a"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "surface",
+        "digest": "sha256:fc4979b47242057dbefa15a09eb5a84dbfaf6a6a570f001e32d5e7a0c842cad7"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "look",
+        "digest": "sha256:4e9b75e8c518566cd929c4f8c97d166f30a9f408123acf15367836b6ae583c60"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "scene",
+        "digest": "sha256:4c84912a5090958cd76e0ec848644b3553c7e85da5fac6567a9549d0e5564d84"
+      }
+    ],
+    "styles": [
+      {
+        "design": "frontend-kernel",
+        "name": "styles/frontend.css",
+        "digest": "sha256:42019e602b861ec08cfeb8cc72cc02c62c0fa1cb2d6cc5d059656da1aa0c5e13"
+      }
+    ]
+  },
+  "kernels": {
+    "design": "frontend-kernel",
+    "file": "data/kernels.json",
+    "digest": "sha256:aeaa7c9a74de120d0d6910d1dca9fd3060517d014248105119016c0a32564520",
+    "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
+    "kernels": [
+      {
+        "id": "node",
+        "word": "Node",
+        "runtime": "Node 20.19.0"
+      },
+      {
+        "id": "csharp",
+        "word": ".NET",
+        "runtime": ".NET 10.0.6"
+      },
+      {
+        "id": "java",
+        "word": "Java",
+        "runtime": "Java 21.0.12"
+      },
+      {
+        "id": "python",
+        "word": "Python",
+        "runtime": "Python 3.12.10"
+      },
+      {
+        "id": "node-page",
+        "word": "Node · page",
+        "runtime": "Node kernel law, in the page"
+      }
+    ],
+    "profiles": {
+      "triage-ticket": "node",
+      "invoice-late-fee": "csharp",
+      "stock-reorder": "java",
+      "earnings-quality": "python",
+      "embody": "node-page",
+      "measure": "node-page",
+      "clock": "node-page",
+      "timer": "node-page",
+      "chance": "node-page",
+      "keep": "node-page",
+      "address": "node-page",
+      "exchange": "node-page",
+      "stream": "node-page",
+      "clipboard": "node-page",
+      "download": "node-page",
+      "print": "node-page",
+      "file": "node-page"
+    },
+    "run": "node",
+    "surfaces": [
+      "frontend-kernel"
+    ]
+  },
+  "evidence": {
+    "beat": [
+      "replay",
+      "hooks"
+    ],
+    "capture": [
+      "screenshot",
+      "console",
+      "nothing-admitted"
+    ],
+    "panel": [
+      "handle",
+      "variable"
+    ],
+    "contract": [
+      "held"
+    ],
+    "style": [
+      "carried"
+    ],
+    "kernels": [
+      "recorded",
+      "wired",
+      "rule",
+      "seen"
+    ]
+  },
+  "totals": {
+    "scenes": 2,
+    "chapters": 8,
+    "beats": 39,
+    "sej": 14,
+    "agent": 24,
+    "hooks": 39,
+    "screens": 18,
+    "captures": 76,
+    "panels": 6,
+    "contracts": 11,
+    "styles": 1,
+    "kernels": 76
+  }
+}

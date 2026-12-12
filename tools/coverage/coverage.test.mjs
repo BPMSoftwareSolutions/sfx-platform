@@ -11,18 +11,25 @@ import { variableOf } from './panels.mjs';
 
 const DOCS = path.join(ROOT, 'docs/coverage');
 const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.schema.json')).map((f) => f.slice(0, -5));
-// The digest each plan's coverage section names for its map (sfx-website 5172b181, docs/<plan>-integration.md).
+// The digest each plan's coverage section names for its map (sfx-website 5172b181, docs/<plan>-integration.md; the frontend kernel's at a4bee991).
 const NAMED = {
   'sej-engine': 'sha256:2d0343b5',
   'api-catalogue-maintenance': 'sha256:3b338980',
   'coding-agent': 'sha256:96214003',
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',
+  'frontend-kernel': 'sha256:0cca0a9e',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';
 const file = (/** @type {string} */ p) => ({ path: p, sha256: zero });
 
+/** A capture's providers on a surface that draws circuits, as the capture tool reads them: the map's first profiled provider under the kernel its profile names, wired once. @param {any} map @param {string} surface */
+const kernelsOf = (map, surface) => {
+  if (!map.kernels?.surfaces.includes(surface)) return {};
+  const [id, kernel] = Object.entries(map.kernels.profiles)[0];
+  return { kernels: { run: null, providers: [{ id, kernel, through: 'profile', wires: 1 }] } };
+};
 /** A ledger that evidences every item of a map, as the tools would. @param {any} map */
 function whole(map) {
   const beats = map.scenes.flatMap((/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats));
@@ -31,7 +38,7 @@ function whole(map) {
   return collect(map, [{
     run: { id: 'all', tool: 'every tool', client: 'node', started: at, ended: at, log: file('.coverage/x/all.log'), passed: true },
     beats: Object.fromEntries(beats.map((/** @type {any} */ b) => [b.id, { run: 'all', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])) }])),
-    captures: Object.fromEntries(map.captures.map((/** @type {any} */ c) => [c.id, { run: 'all', screenshot: file(`.coverage/x/${c.id.replace(/[/@]/g, '_')}.png`), console: { errors: 0, warnings: 0, log: file('.coverage/x/c.log') }, admitted: [] }])),
+    captures: Object.fromEntries(map.captures.map((/** @type {any} */ c) => [c.id, { run: 'all', screenshot: file(`.coverage/x/${c.id.replace(/[/@]/g, '_')}.png`), console: { errors: 0, warnings: 0, log: file('.coverage/x/c.log') }, admitted: [], ...kernelsOf(map, surfaceOf.get(screenOf.get(c.id))) }])),
     panels: Object.fromEntries(map.surfaces.flatMap((/** @type {any} */ s) => s.panels.map((/** @type {any} */ p) => [`${s.id}/${p.id}`, { capture: map.captures.find((/** @type {any} */ c) => surfaceOf.get(screenOf.get(c.id)) === s.id)?.id ?? map.captures[0].id, handle: true, variable: variableOf(p), fixed: false }]))),
     contracts: Object.fromEntries(map.adopted.contracts.map((/** @type {any} */ x) => [`${x.design}/${x.name}`, { file: 'live-circuit/circuit/x.schema.json', held: true, documents: 1 }])),
     styles: Object.fromEntries(map.adopted.styles.map((/** @type {any} */ x) => [`${x.design}/${x.name}`, { file: 'live-circuit/circuit/x.css', carried: true }])),
@@ -91,6 +98,15 @@ for (const p of Object.keys(NAMED)) test(`${p}: a ledger evidencing every item i
   assert.deepEqual(gap((l) => { l.map = `sha256:${zero}`; }), [{ kind: 'ledger', id: `sha256:${zero}`, problem: 'was made against another map' }]);
   const s = map.surfaces.find((/** @type {any} */ x) => x.panels.length);
   if (s) assert.deepEqual(gap((l) => { l.panels[`${s.id}/${s.panels[0].id}`].fixed = true; }), [{ kind: 'panel', id: `${s.id}/${s.panels[0].id}`, problem: 'has a fixed size' }]);
+  // Where the map names the kernels: a capture on a circuit surface that records none, a provider wired twice, and one under another kernel than its profile's.
+  const k = map.kernels && map.captures.find((/** @type {any} */ x) => full.captures[x.id].kernels);
+  if (k) {
+    const [id, own] = Object.entries(map.kernels.profiles)[0], other = map.kernels.kernels.find((/** @type {any} */ x) => x.id !== own).id;
+    assert.deepEqual(gap((l) => { delete l.captures[k.id].kernels; }), [{ kind: 'capture', id: k.id, problem: 'records no providers and kernels, on a surface that draws circuits' }]);
+    assert.deepEqual(gap((l) => { l.captures[k.id].kernels.providers[0].wires = 2; }), [{ kind: 'kernel', id: `${k.id} ${id}`, problem: 'has 2 wires to a kernel, not one' }]);
+    assert.deepEqual(gap((l) => { l.captures[k.id].kernels.providers[0].kernel = other; }), [{ kind: 'kernel', id: `${k.id} ${id}`, problem: `stands under ${other} by profile; its profile names ${own}` }]);
+    assert.deepEqual(gap((l) => { for (const x of Object.values(l.captures)) /** @type {any} */ (x).kernels &&= { run: null, providers: [] }; }), map.kernels.surfaces.map((/** @type {string} */ sid) => ({ kind: 'kernels', id: sid, problem: 'a provider drawn under its kernel has no evidence' })));
+  }
   // With a root, every file is read and held to its digest: none of the made-up files is there.
   assert(verify(map, full, { root: ROOT }).findings.some((f) => f.kind === 'run' && /is not there/.test(f.problem)));
 });
