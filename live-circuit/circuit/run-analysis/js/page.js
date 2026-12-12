@@ -28,6 +28,7 @@ import { R as D, answers as answerContracts } from './data.js';
 import { initial, step, view, readsOf, activeOf, titleOf, selectCmd } from './app.js';
 import { EPOCH_MS, PER_MS } from './time.js';
 import { dockHtmlOf } from './dock.js';
+import { resizable } from '../../sej/js/splitter.js';
 
 const C = D.commands;
 const PLACE = 'run-analysis';
@@ -285,6 +286,10 @@ function draw() {
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form && root.contains(a) ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   morph(root, view(S, D));
+  // Every panel inside a document is the person's to size, hide and bring back (look.json panels, the splitter the designs share), each
+  // named in the surface's words; the repair agent's dock is the shell's, which sizes it.
+  const P = D.surface.panel;
+  for (const p of D.look.panels) resizable(root, [p], { key: 'ra-panels', words: { handle: P.handle.replace('{panel}', P.names[p.id] ?? p.id), collapsed: P.collapsed } });
   drawDock();
   root.removeAttribute('aria-busy');
   if (focus) {

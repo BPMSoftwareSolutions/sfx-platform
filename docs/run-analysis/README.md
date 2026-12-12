@@ -213,6 +213,43 @@ The scenes now count 114 steps.
   package holds no query, because SQL Studio does not run in this page yet. `ssms` waits on SQL Studio, the object
   document and the SQL agent.
 
+**SQL Studio, added later on 2026-12-12:**
+
+- **The SQL tab** (`js/views/sql.js`) runs on the shared SQL workspace's `sql/sql-studio.js`. F5 runs `execute-estate-sql`
+  on the tab's named session, sending each batch with the line it starts on. That request is N-08's revision
+  (`contracts/sql-studio.schema.json`). The tab draws:
+  - the session and its transaction;
+  - results, and messages under SQL Server's own header;
+  - the plan, the workspace's sessions and the history.
+
+  A refused run is drawn with its code. The diagram editor draws the FROM clause and its joins. Changing a join's kind, or
+  adding a suggested join, changes only those words of the statement.
+- **The object document** (`js/views/object.js`) reads `read-estate-sql-object`. *Script* opens the object's script in a
+  new SQL tab. A table's keys and indexes are a proposed revision of that read (`contracts/estate-sql-object.schema.json`),
+  not yet requested. Until the read answers them, the page says they are not read.
+- **The SQL agent** (`js/views/sqlagent.js`, `sql/sql-agent.js`). Each round is one `ask-model` run. The harness
+  describes each statement the round drafts through `describe-sql-statement` (N-12). It runs the round's probes through
+  `execute-estate-sql`. It holds the reply to its checks:
+  - the draft contract;
+  - read only;
+  - every name binds;
+  - joins on keys;
+  - lineage;
+  - shape;
+  - for a repair, the least change.
+
+  A round that holds ends the loop.
+- **The scene test** answers every run the page starts from the kept evidence: an F5, a probe, a describe, a round, a
+  rerun and a package. A run the design never ran is a finding. The scene contract keeps these answers as a fourth form.
+- **The kept evidence, remade at `5172b181`:** 7 scenes, 119 beats and 182 answers, 321,309 bytes gzipped. It answers each
+  run as the design's world ran it.
+- **Test 2.** Every scene passes whole: 52 of 52. The gate reads `run-analysis: 119/119 beats held`.
+- **The panels.** The page calls the shared splitter after every draw, naming each panel in its own words. The SQL agent's
+  panel resizes once the stylesheet reads `--sq-agent`.
+- **Not drawn yet:**
+  - Cancel. The page learns a run's id only when the run answers, and `cancel-estate-sql` needs that id.
+  - A session's locks. No read serves them.
+
 **Departures in the investigation:**
 
 - **A package holds what the page read.** The design packs every row its world holds for each cited run. The platform packs

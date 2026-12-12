@@ -152,7 +152,7 @@
       }
     },
     "answer": {
-      "description": "A read answered, as the page's state keeps it, or a New run submission answered as admission answered the design's.",
+      "description": "A read answered, as the page's state keeps it, a New run submission answered as admission answered the design's, or any other run the page started answered as the design's run answered.",
       "anyOf": [
         {
           "type": "object", "additionalProperties": false, "required": ["id", "state"],
@@ -180,6 +180,17 @@
         {
           "type": "object", "additionalProperties": false, "required": ["id", "lost"],
           "properties": { "id": { "const": "POST /runs" }, "lost": { "const": true } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["id", "ran"],
+          "description": "Any other run the page started on the person's word (an F5, a rerun, a kept package, an agent's round and the describes and probes its harness runs), answered as the design's run answered: its output in the command's contract (contracts/sql-studio.schema.json for execute-estate-sql, describe-sql-statement and ask-model's turn), or the code it was refused with.",
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "description": "The command the run is." },
+            "ran": {
+              "type": "object", "additionalProperties": false, "required": ["runId"],
+              "properties": { "runId": { "type": "string", "minLength": 1 }, "output": { "type": "object" }, "code": { "type": "string" } }
+            }
+          }
         }
       ]
     }
