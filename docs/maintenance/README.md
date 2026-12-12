@@ -212,8 +212,10 @@ from its runs before it was built ([the request](../request-maintenance-backends
 
 ## Evidence
 
-- `design/`: the designs' bundles at the adopted revision: `workbench.json.gz`, `api-catalogue.json.gz` and
-  `review.json.gz`. The scene replays and the review tie-out read them. Neither client serves them.
+- `design/`: the designs' bundles at the adopted revision: `workbench.json.gz`, `api-catalogue.json.gz`, `lifecycle.json.gz` and
+  `review.json.gz`. The scene replays and the review tie-out read them. `engine.json.gz` is the shared SEJ engine's design evidence,
+  which `sej/sej.test.mjs` reads ([its section](#the-engines-own-evidence-the-rest-of-its-tests-and-maintenances-panels-2026-12-12)).
+  Neither client serves them.
 - `evidence/2026-12-07/`, each read from api-staging with the saved `sfx login` session through the client's
   workspace adapter. Every read was a GET, and nothing was admitted.
   - `run-8de5b103/`: the run, its events and its graphs.
@@ -1702,3 +1704,111 @@ member where the served twin differs from its command. On generation 55, 14 memb
 - the activation's events 5085 to 5095: the twin's admission, its delivery and its captured graph;
 - generation 55's active read;
 - `predict.mjs` and `twin-drift.mjs`.
+
+## The engine's own evidence, the rest of its tests and Maintenance's panels, 2026-12-12
+
+The shared engine plan at sfx-website `5bc7d284` (`docs/sej-engine-integration.md`, unchanged there since `72ec4e04`), taken to the
+end of its own scope. The engine's code was already at that revision, with the departures recorded above. Two things were not:
+
+- The plan's Tests list was held over the API catalogue's sources and scenes alone. The engine design's own scenes, graphs and sweep
+  were in no test, so the nested scenario runs of decision 9 and the worked repairs of decision 10 were never run.
+- Maintenance's lens was a frozen panel (`max-height: 44vh`), and Maintenance declared no panel at all (decision 7).
+
+### What was built
+
+- **The engine's design evidence**, `design/engine.json.gz`. It is the circuit maintenance design at `5bc7d284`, read from git at that
+  revision, never from a working tree:
+  - the 11 scenes that author (`data/sej.json` `authors`), each as the SEJ world it starts with and each beat's edits: 317 beats, 91
+    of them with edits;
+  - the 7 scenario graphs, with each scenario's SEJ and fixtures;
+  - the sweep, and the classes, routes and landings it is held to;
+  - the 63 canonical feature specs.
+
+  Only `sej/sej.test.mjs` reads it. Neither client serves it. No script in this repository reads sfx-website (see `2be1909`), so it was
+  made by a scratch script from `git show 5bc7d284:designs/circuit-maintenance/…`.
+- **The rest of the plan's Tests**, in `sej/sej.test.mjs`. The worlds it holds the dock and the classified-data rule over are now the
+  kept sources, every world the API catalogue's scenes pass through, every world the engine design's scenes pass through and every
+  scenario graph. Six tests were added:
+  - every scene's edits apply, and after each beat every source they touched carries its spec in step with its SEJ (`featureOfSource`);
+  - every scenario graph holds `sej/contracts/graph.schema.json`, each scenario resolves into a circuit as the estate keeps it
+    (`circuitDocOfSej` with `estate`), and every fixture reaches its declared outcome through a kernel. Each scenario a step runs is
+    executed through the same kernel, never answered by the fixture. That is OV3's ten fixtures and `call-mcp-tool`'s for-each;
+  - the sweep holds `sej/contracts/sweep.schema.json`, every class it finds has one route and one landing, and every author-route
+    class's worked repair (`sweepRepairOf`) holds on its fixtures through a kernel;
+  - an optional input is required by no call made to its capability in a fixture run, and its Gherkin type cell reads back as optional;
+  - a rule whose findings are all repaired, each repair applied as the dock applies it, keeps its row (`rp-done:<rule>`) with what was done;
+  - no kept source, kept spec, scene world or dock view names a credential by anything but a reference, and no value a scene types is
+    kept anywhere, the engine design's evidence included.
+- **Maintenance's panels** (decision 7).
+  - `workbench/data/look.json` declares `panels` under the engine's panels contract, bundled into
+    `workbench/contracts/look.schema.json`:
+    - the lens beneath the canvas: `.stage > .below`, its top edge, `--below-h`, 120 to 1,200 px, first 380;
+    - the experience board in the lens: `.below .xp-board`, its bottom edge, `--xp-h`, 160 to 2,000 px, first 900.
+  - `workbench/js/page.js` runs `resizable` after every redraw. Sizes are kept in `localStorage['cm-panels']`, and the handle's words
+    are `surface.split`.
+  - `workbench.css` sizes each panel by its variable. The lens's `max-height: 44vh` is gone, and so is the rule that lifted it for the
+    experience page.
+
+### Where the platform departs from the design
+
+- **Maintenance declares no `agent` panel.** The design's dock is `.stage > .ag-dock`. The platform's dock is the shell's panel `agent`.
+- **No strip or source panel.** The design's `strip` (`.below > .sej-strip`) and `source` (`.below > [data-t="source-panel"]`) panels
+  belong to its authoring screens. Maintenance draws neither beneath its canvas, so neither is declared. The strips the platform draws
+  are in the dock.
+- **No review page width.** The design's review page (`.rv`) is a page of its own. Maintenance's ontology review is a view in the same
+  stage, so the lens is its panel.
+- **The reference rule is held over what the platform keeps.** The design's OV3 graph mocks its `routed-credential` step's answer as
+  `{"credential": "reference only"}`. That is a placeholder, neither a secret's value nor a reference, and the design's own check never
+  walks its graphs. The platform keeps no graph, so the rule is held over its own sources and specs, the API catalogue's scene worlds
+  and the dock over each. The engine design's evidence is held only for a value a scene types.
+- **Still no carrier step on a fixture.** The design's carrier case is Run Analysis's fork fixture. It holds only after that plan's
+  feature specs and its repair chapter, so it is that plan's to hold.
+
+### Tests
+
+- **`sej/sej.test.mjs`: 17 of 17.** The new tests were written after the engine, so ten mutations were made in a scratch copy of the
+  tree. Each was caught:
+  - `applySejEdits` no longer brings a touched source's spec back in step;
+  - a step that runs a scenario is answered by the fixture;
+  - a nested run goes through another kernel;
+  - a worked sweep repair writes no fixture;
+  - what a capability takes requires its optional inputs;
+  - the Gherkin type cell drops `(optional)`;
+  - a rule whose findings are all repaired loses its row;
+  - a kept fixture names its credential by a value;
+  - a kept fixture keeps a value a scene types;
+  - the lens's `max-height: 44vh` comes back (caught by the panel test below).
+- **`workbench/scenes.test.mjs`** gains *no frozen panels*. Every panel the look declares is drawn on a screen the four scenes pass
+  through, and sized by its variable alone. It was red until the panels were declared.
+- **Every suite.** Circuit tests: 712 of 720 pass. Eight fail, none of them in this work:
+  - the coding agent's repair scene, four, as before;
+  - the experience export, four: its kept exports no longer match, because the capability experience's data is being changed in this
+    checkout by that work, in flight (the digests of `experience/data/kinds.json` and of the authored OV3 contract).
+
+  The frontend publication tests pass 20 of 20, and the desktop frame tests 8 of 8.
+
+### Verification
+
+Signed in to staging, on `?run=321bffd5-2dc3-7ed3-c468-1eaba69bf3b1` (`request-capability-from-objective-v3`). Checked in the web app from
+this checkout's image, served by its own gateway over HTTPS on 127.0.0.1, and in the desktop app from this checkout. Both went the same
+way:
+
+- The lens opens at 380 px, with its handle on its top edge, titled in the splitter's words.
+- Dragged up 150 px, it is 530. ArrowUp on the focused handle makes it 546.
+- A double click hides it, with its handle still in reach. Enter brings it back at 546.
+- A click on a part redraws the page: still one handle, still 546.
+- After a reload it is 546, kept as `{"lens":{"size":546}}`.
+- Dark and light both hold it.
+- No request but reads was sent, and no page error was raised.
+
+Run `321bffd5`'s UI/UX contract draws no experience board, so the board's handle is held by the scene replay alone. Nothing was
+deployed. The plan's order of work ends with the owner's local proof, then one push on the owner's word.
+
+### Still to do
+
+- **Everything the sections above leave to declarations, unchanged.** That is a read that serves a capability's feature spec, and
+  `author-capability` keeping it; input types, bindings and fixtures in a read; a read of each scenario's SEJ and fixtures;
+  `read-capability-operations`; an estate-wide count of operations by kind; and worked repairs authored through `author-capability`.
+- **Run Analysis's dock and panels** are its own plan's (decisions 13 and 14), which is being taken in this checkout.
+- **A carrier step on a fixture**, with Run Analysis's fork fixture.
+- **The owner's local proof, then one push.**

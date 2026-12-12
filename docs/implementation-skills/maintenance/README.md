@@ -64,7 +64,9 @@ of the page's own. Each design's `prototype.js` became its page controller
 - admits a run only on the person's word.
 
 Both pages stand framed: the shell draws the brand, the theme and the switch between views. Neither page draws a
-bar, rail or theme of its own.
+bar, rail or theme of its own. No panel is frozen: each page declares its panels in its look data (`panels`, the engine's panels
+contract) and runs the engine's `resizable` over them after every redraw. Maintenance's are the lens beneath the canvas and the
+experience board in it. The repair agent's dock is the shell's panel, never the page's.
 
 | Page | Address query | Change set |
 | --- | --- | --- |
@@ -212,7 +214,8 @@ bar, rail or theme of its own.
 
 Each scene of both designs replays against the page's own step:
 
-- Maintenance's troubleshoot, compose, ontology and mcp (`workbench/scenes.test.mjs`);
+- Maintenance's troubleshoot, compose, ontology and mcp (`workbench/scenes.test.mjs`), where every panel the page declares is drawn on
+  some screen and sized by its variable alone;
 - the catalogue's twenty-four: catalogue, retire, scale, sql, ssms, engineering, estimate, scaled-up, scaled-down, real-prices, the four
   agent scenes, which chain, the seven declare scenes, pii, vault and vault-agent (`api-catalogue/scenes.test.mjs`, the screens drawn
   as the page draws them with the shell's dock, by the test helper `api-catalogue/replay.mjs`). Every panel is drawn on some screen and
@@ -220,6 +223,11 @@ Each scene of both designs replays against the page's own step:
 
 Each consumer document is held by `api-catalogue/consumer.test.mjs`: every need made one way, every step it is seen at, every store's
 objects, and every command the coding agent calls (`agent/data/commands.json`) one of its makes.
+
+The engine itself is held by `sej/sej.test.mjs`, over every kept source and every world a scene passes through: the API catalogue's,
+and the engine design's own scenes and scenario graphs (`docs/maintenance/design/engine.json.gz`). It holds the vectors, the contracts,
+the spec kept in step after every edit, every fixture and nested scenario run through a kernel, the sweep's routes and worked repairs,
+optional inputs, the dock and estate views, and that nothing names a credential but by its reference.
 
 What SEJ creates, and how each scene's edits build it, is `api-catalogue/sej.test.mjs`. Authoring spec first is
 `api-catalogue/authoring.test.mjs`: every feature spec reads back as its own Gherkin, and every source proves itself by a fixture that
