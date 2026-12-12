@@ -2,80 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/lifecycle-view.json",
   "title": "The Lifecycle view as api-catalogue/js/lifecycle.js viewOf answers it, held in the tests",
-  "description": "js/view.js viewOf(state): the trail, the view bar, what is open, the canvas's rows and every chip on them (its kind, words, glyph or artwork, light, standing, the circuit blueprint it holds, where it links and its popup's facts), the open circuit with the parts the run has lit and the route it took along the drawing's own wires, the estate view's chips as the run invokes them, the lens (a few big tiles and its actions), the open dialog and the scene player. Every word in it comes from surface.json or the data, every glyph from kinds.json. scripts/check.mjs holds it at every beat of every scene, and the view's data-driven test draws it from this contract's example. The build draws the same view from the same data. Draft: the design's, never shipped.",
+  "description": "js/lifecycle.js viewOf(D, S): what is open, the canvas's rows and every chip on them (its kind, words, glyph or artwork, light, standing, the circuit blueprint it holds, where it links and its popup's facts), the open circuit with the parts the run has lit and the route it took along the drawing's own wires, the estate view's chips as the run invokes them, the lens (a few big tiles and its actions, Run it among them) and the open dialog. Every word in it comes from the Lifecycle's surface or the data, every glyph from its kinds. The capability foundation design's view contract at sfx-website 5bc7d284, on the page: its trail, view bar and dock are the shell's (app.js, js/dock.js), and it has no scene player; a blueprint is where the page keeps the circuit. lifecycle.test.mjs holds it at every beat of every scene.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "trail",
-    "viewbar",
     "open",
     "canvas",
     "circuit",
     "estate",
     "lens",
     "dialog",
-    "strip",
-    "player"
+    "strip"
   ],
   "properties": {
-    "trail": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "word",
-          "target"
-        ],
-        "properties": {
-          "word": {
-            "$ref": "#/$defs/text"
-          },
-          "glyph": {
-            "$ref": "#/$defs/glyph"
-          },
-          "target": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/target"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "viewbar": {
-      "type": "array",
-      "minItems": 2,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "word",
-          "glyph",
-          "chosen"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/$defs/id"
-          },
-          "word": {
-            "$ref": "#/$defs/text"
-          },
-          "glyph": {
-            "$ref": "#/$defs/glyph"
-          },
-          "chosen": {
-            "type": "boolean"
-          }
-        }
-      }
-    },
     "open": {
       "anyOf": [
         {
@@ -879,114 +818,6 @@
           }
         }
       ]
-    },
-    "dock": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "key",
-        "estate"
-      ],
-      "description": "The repair agent's dock, open from the top bar on every view (circuit maintenance's js/dock.js): the capability it's on, or the estate's pattern cards. Absent while it's closed.",
-      "properties": {
-        "key": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/id"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "estate": {
-          "type": "boolean"
-        }
-      }
-    },
-    "player": {
-      "anyOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "scene",
-            "chapters",
-            "chapter",
-            "beat",
-            "at",
-            "of",
-            "say"
-          ],
-          "description": "Where the scene stands: its chapters, the beat reached and the line said there. The scene player (js/player.js, circuit maintenance's player) draws from the scene itself and keeps its own play, speed, captions and Your turn.",
-          "properties": {
-            "scene": {
-              "$ref": "#/$defs/id"
-            },
-            "chapters": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "id",
-                  "title",
-                  "beats"
-                ],
-                "properties": {
-                  "id": {
-                    "$ref": "#/$defs/id"
-                  },
-                  "title": {
-                    "$ref": "#/$defs/text"
-                  },
-                  "beats": {
-                    "type": "integer",
-                    "minimum": 1
-                  }
-                }
-              }
-            },
-            "chapter": {
-              "$ref": "#/$defs/id"
-            },
-            "beat": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/id"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "at": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "of": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "say": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 400
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          }
-        }
-      ]
     }
   },
   "$defs": {
@@ -1074,7 +905,7 @@
     },
     "blueprint": {
       "type": "string",
-      "pattern": "^designs/[a-z0-9-]+/data/(circuits|estate)/[a-z0-9.-]+\\.json$",
+      "pattern": "^data/lifecycle/circuits/[a-z0-9.-]+\\.json$",
       "maxLength": 200,
       "description": "The circuit it draws, where that circuit is kept."
     },
@@ -3129,45 +2960,6 @@
   },
   "examples": [
     {
-      "trail": [
-        {
-          "word": "SideFX",
-          "glyph": "brand",
-          "target": null
-        },
-        {
-          "word": "API catalogue maintenance",
-          "target": "view:catalogue"
-        },
-        {
-          "word": "Lifecycle",
-          "target": "view:lifecycle"
-        },
-        {
-          "word": "Finish an unanswered question",
-          "target": null
-        }
-      ],
-      "viewbar": [
-        {
-          "id": "catalogue",
-          "word": "The catalogue",
-          "glyph": "catalog",
-          "chosen": false
-        },
-        {
-          "id": "consumers",
-          "word": "Consumers",
-          "glyph": "product-mark",
-          "chosen": false
-        },
-        {
-          "id": "lifecycle",
-          "word": "Lifecycle",
-          "glyph": "stages",
-          "chosen": true
-        }
-      ],
       "open": {
         "kind": "state",
         "id": "fulfilled"
@@ -3239,7 +3031,7 @@
       },
       "circuit": {
         "id": "capability-lifecycle",
-        "blueprint": "designs/capability-foundation/data/circuits/capability-lifecycle.json",
+        "blueprint": "data/lifecycle/circuits/capability-lifecycle.json",
         "at": "fulfill",
         "lit": [
           {
@@ -3300,22 +3092,7 @@
         ]
       },
       "dialog": null,
-      "strip": null,
-      "player": {
-        "scene": "lease",
-        "chapters": [
-          {
-            "id": "held",
-            "title": "Ready, and not done",
-            "beats": 2
-          }
-        ],
-        "chapter": "held",
-        "beat": "unfulfilled",
-        "at": 2,
-        "of": 2,
-        "say": "Fulfilled stays dark. The engineer asked about a lease, and the conversation still has no answer."
-      }
+      "strip": null
     }
   ]
 }

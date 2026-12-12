@@ -11,7 +11,10 @@
   "live",
   "stream",
   "circuit",
-  "projects"
+  "projects",
+  "spec",
+  "agent",
+  "panels"
  ],
  "properties": {
   "lane": {
@@ -102,6 +105,93 @@
       ]
      },
      "description": "The colours a project takes, in order: the shell's wb-pc-<colour>."
+    }
+   }
+  },
+  "spec": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "indent"
+   ],
+   "description": "A feature spec's outline: how far each level is indented, in pixels.",
+   "properties": {
+    "indent": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "agent": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "chips"
+   ],
+   "description": "The repair agent's dock across the estate: at most how many of a pattern's capabilities its card shows as chips.",
+   "properties": {
+    "chips": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "panels": {
+   "$ref": "#/$defs/panels",
+   "description": "Every panel the page draws, resized, hidden and brought back by the splitter the designs share (sej/js/splitter.js, held by sej/contracts/panels.schema.json, bundled here): the conversation. The rail, the list and the dock are the shell's (shell/data/panels.json). No panel is frozen."
+  }
+ },
+ "$defs": {
+  "panels": {
+   "title": "The panels a design's view can resize",
+   "description": "Every panel and sidebar a design draws, as data the shared splitter reads (sej/js/splitter.js resizable): which element, which edge is dragged, the CSS variable the layout reads its size from, and its least, greatest and first size in pixels. No panel is frozen. The owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize. Our designs should never suggest such a rigid interface.”",
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "selector",
+     "edge",
+     "variable",
+     "min",
+     "max",
+     "size"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "selector": {
+      "type": "string",
+      "minLength": 1
+     },
+     "edge": {
+      "enum": [
+       "left",
+       "right",
+       "top",
+       "bottom"
+      ]
+     },
+     "variable": {
+      "type": "string",
+      "pattern": "^--[a-z][a-z0-9-]*$"
+     },
+     "min": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "max": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 1
+     }
     }
    }
   }

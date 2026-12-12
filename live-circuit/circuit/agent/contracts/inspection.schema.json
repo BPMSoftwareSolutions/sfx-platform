@@ -49,7 +49,10 @@
     "properties": { "relation": { "$ref": "#/$defs/key" }, "value": { "type": "string" }, "label": { "$ref": "#/$defs/word" } }
    } } } },
    { "type": "object", "additionalProperties": false, "required": ["claim"], "properties": { "claim": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,80}$" }, "run": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,80}$" } } },
-   { "type": "object", "additionalProperties": false, "required": ["capability"], "properties": { "capability": { "$ref": "#/$defs/word" }, "part": { "$ref": "#/$defs/word" } } }
+   { "type": "object", "additionalProperties": false, "required": ["capability"], "properties": { "capability": { "$ref": "#/$defs/word" }, "part": { "$ref": "#/$defs/word" } } },
+   { "type": "object", "additionalProperties": false, "required": ["spec"], "description": "A capability's feature spec, drawn by the one SEJ engine: its outline, its feature file and its findings over its fixture runs (js/program.js specHtml). The SEJ source it is of, held by sej/contracts/sej-source.schema.json.", "properties": { "spec": { "type": "object", "required": ["id","feature"] } } },
+   { "type": "object", "additionalProperties": false, "required": ["fixtures"], "description": "A capability's fixtures, each run through its kernel with every provider mocked (js/program.js fixturesHtml). The SEJ source they are of, held by sej/contracts/sej-source.schema.json.", "properties": { "fixtures": { "type": "object", "required": ["id","examples"] } } },
+   { "type": "object", "additionalProperties": false, "required": ["strip"], "description": "What changed from one SEJ source to another, previewed on every example: the shared strip (js/program.js stripHtml). The two sources, before and after, each held by sej/contracts/sej-source.schema.json.", "properties": { "strip": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "object", "required": ["id"] } } } }
   ] } }
  }
 }

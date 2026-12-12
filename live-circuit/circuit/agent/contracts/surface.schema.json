@@ -20,7 +20,11 @@
   "side",
   "projects",
   "repo",
-  "reuse"
+  "reuse",
+  "spec",
+  "split",
+  "repair",
+  "fixture"
  ],
  "properties": {
   "$schema": {
@@ -493,7 +497,8 @@
     "reading",
     "refused",
     "blueprint",
-    "how"
+    "how",
+    "reveal"
    ],
    "properties": {
     "languages": {
@@ -731,7 +736,9 @@
       "after",
       "besideWord",
       "whole",
-      "worked"
+      "worked",
+      "preview",
+      "input"
      ],
      "properties": {
       "code": {
@@ -756,6 +763,53 @@
        "$ref": "#/$defs/words"
       },
       "worked": {
+       "$ref": "#/$defs/words"
+      },
+      "preview": {
+       "$ref": "#/$defs/words"
+      },
+      "input": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "reveal": {
+     "description": "What a part of a drawn circuit holds, revealed when it is clicked: the expression it holds, run on the program's example, beside the piece of the feature spec it comes from (js/program.js revealOf)",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "sends",
+      "none",
+      "preview",
+      "notRun",
+      "selects",
+      "result",
+      "unread"
+     ],
+     "properties": {
+      "title": {
+       "$ref": "#/$defs/words"
+      },
+      "sends": {
+       "$ref": "#/$defs/words"
+      },
+      "none": {
+       "$ref": "#/$defs/words"
+      },
+      "preview": {
+       "$ref": "#/$defs/words"
+      },
+      "notRun": {
+       "$ref": "#/$defs/words"
+      },
+      "selects": {
+       "$ref": "#/$defs/words"
+      },
+      "result": {
+       "$ref": "#/$defs/words"
+      },
+      "unread": {
        "$ref": "#/$defs/words"
       }
      }
@@ -1252,7 +1306,8 @@
       "reused",
       "calledBy",
       "titleNone",
-      "subNone"
+      "subNone",
+      "sej"
      ],
      "properties": {
       "aria": {
@@ -1334,6 +1389,9 @@
        "$ref": "#/$defs/words"
       },
       "subNone": {
+       "$ref": "#/$defs/words"
+      },
+      "sej": {
        "$ref": "#/$defs/words"
       }
      }
@@ -1950,7 +2008,6 @@
       "repository",
       "repositoryValue",
       "against",
-      "branch",
       "files",
       "filesValue",
       "tests",
@@ -1968,9 +2025,6 @@
        "$ref": "#/$defs/words"
       },
       "against": {
-       "$ref": "#/$defs/words"
-      },
-      "branch": {
        "$ref": "#/$defs/words"
       },
       "files": {
@@ -1998,6 +2052,214 @@
        "$ref": "#/$defs/words"
       }
      }
+    }
+   }
+  },
+  "spec": {
+   "description": "The glyph of each kind of entry of a feature spec's outline (sej/js/feature.js structureOfGherkin) and of each level of a finding (sej/data/sej.json feature.rules), each a glyph of the app's sprite.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "outline",
+    "finding"
+   ],
+   "properties": {
+    "outline": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "feature",
+      "background",
+      "scenario",
+      "level",
+      "rule",
+      "examples",
+      "table"
+     ],
+     "properties": {
+      "feature": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      },
+      "background": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      },
+      "scenario": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      },
+      "level": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      },
+      "rule": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      },
+      "examples": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      },
+      "table": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      }
+     }
+    },
+    "finding": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "block",
+      "warn"
+     ],
+     "properties": {
+      "block": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      },
+      "warn": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "glyph"
+       ],
+       "properties": {
+        "glyph": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "split": {
+   "description": "The splitter's words on every panel the page declares (look.json panels, sej/js/splitter.js resizable): its handle and a panel hidden",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "handle",
+    "collapsed"
+   ],
+   "properties": {
+    "handle": {
+     "$ref": "#/$defs/words"
+    },
+    "collapsed": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "repair": {
+   "description": "What the conversation is sent when the person approves a repair of a program not yet declared (js/repairs.js mendOf): the turn writes it at the program's next revision. The edits follow it, as a block of code.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "mend"
+   ],
+   "properties": {
+    "mend": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "fixture": {
+   "description": "Above every fixtures level, that its values are synthetic; and the kernel that resolved each run and each call's resolution (sej/js/sej-strip.js fixtureHtmlOf), beside the shared engine's fixture words",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "synthetic",
+    "kernel",
+    "resolves",
+    "through"
+   ],
+   "properties": {
+    "synthetic": {
+     "$ref": "#/$defs/words"
+    },
+    "kernel": {
+     "$ref": "#/$defs/words"
+    },
+    "resolves": {
+     "$ref": "#/$defs/words"
+    },
+    "through": {
+     "$ref": "#/$defs/words"
     }
    }
   }

@@ -39,11 +39,12 @@ export async function startDesktopHost({ platform, ui, getConnection, ready = as
         || !timingSafeEqual(Buffer.from(cookie), Buffer.from(secret))) return send(res, 403, { error: 'DESKTOP_SESSION_REQUIRED' });
       const url = new URL(req.url, origin);
       route = url.pathname;
-      let root, file;
+      // type: a file the web serves (web-assets.mjs) is typed as the web types it; the desktop's own files by their extension.
+      let root, file, type;
       if (url.pathname === '/' && req.method === 'GET') { res.writeHead(302, { location: '/circuit/explorer', 'cache-control': 'no-store' }); return res.end(); }
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
-        file = CIRCUIT_FILES.get(url.pathname)?.[0];
+        [file, type] = CIRCUIT_FILES.get(url.pathname) ?? [];
         if (!file) return send(res, 404, { error: 'NOT_FOUND' });
         if (file === 'explorer.html') res.setHeader('content-security-policy', policy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
       } else if (url.pathname === '/desktop/catalog.json') {
@@ -53,7 +54,7 @@ export async function startDesktopHost({ platform, ui, getConnection, ready = as
       }
       if (root && req.method === 'GET') {
         const absolute = path.resolve(root, file), relative = path.relative(root, absolute);
-        if (!relative || relative.startsWith('..') || path.isAbsolute(relative) || !types[path.extname(file)]) return send(res, 404, { error: 'NOT_FOUND' });
+        if (!relative || relative.startsWith('..') || path.isAbsolute(relative) || !(type ??= types[path.extname(file)])) return send(res, 404, { error: 'NOT_FOUND' });
         let body;
         try {
           const actual = await realpath(absolute), inside = path.relative(await realpath(root), actual);
@@ -61,7 +62,7 @@ export async function startDesktopHost({ platform, ui, getConnection, ready = as
           body = await readFile(actual);
         } catch { return send(res, 404, { error: 'NOT_FOUND' }); }
         if (root !== ui && file === 'place.html') body = Buffer.from(body.toString().replace('</head>', places + '</head>'));
-        res.writeHead(200, { 'content-type': types[path.extname(file)], 'cache-control': 'no-store' }); res.end(body); return;
+        res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); return;
       }
       if (!url.pathname.startsWith('/api/desktop/projects') && !routeAllowed(req.method,url.pathname)) return send(res,501,{error:'SERVICE_NOT_IMPLEMENTED'});
       let body;

@@ -100,7 +100,7 @@
     "path",
     "commit"
    ],
-   "description": "Where the code lives, as the person attached it: the repository, the folder in it, and the commit. A change goes back there as a pull request, and nowhere else.",
+   "description": "Where the code lives, as the person attached it: the repository, the folder in it, and the commit. A change is written back there, and nowhere else.",
    "properties": {
     "repository": {
      "type": "string",

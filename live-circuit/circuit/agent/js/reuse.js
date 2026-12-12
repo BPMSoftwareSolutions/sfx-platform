@@ -3,7 +3,7 @@
  * What a line about a codebase whose functions become capabilities opens onto, as the coding agent design draws it, the
  * platform's own: the graph of files the code the person starts from imports, and every function of them weighed by what it does (the
  * vocabulary's effects and verdicts, agent/data/transform.json); the functions a capability stands in for, replaced by calls of their
- * capabilities; and the codebase's own tests, run on its code as it was and as replaced; and the pull request that proposes the change
+ * capabilities; and the codebase's own tests, run on its code as it was and as replaced; and the change, written into the repository
  * where the code lives. Icons are the guides: each verdict, effect and module is drawn by its glyph, and says what it stands for in a popup
  * on hover or keyboard focus.
  *
@@ -176,13 +176,13 @@ export function reuseNode(o, ctx) {
           ],
         };
       }
-      // The pull request on the repository the files came from: the change, the pins, the module that runs them and the tests.
+      // The change written into the repository the files came from: the change, the pins, the module that runs them and the tests.
       const P = W.proposal, ran = typeof X.tests === 'string' ? ctx.read('code-run', X.tests) : null;
       const ok = (/** @type {any[]} */ xs) => xs.filter((y) => y.ok).length;
       const replaced = ran?.tests ? fill(W.tests.of, { ok: ok(ran.tests.replaced), n: ran.tests.replaced.length }) : '';
       const members = X.changes.map((/** @type {any} */ c) => `${icon(capGlyph, 'wb-i-xs')} ${esc(fill(P.member, { member: nameOf(c.member), file: base(c.file), cap: c.capability, revision: c.revision }))}`);
       return {
-        body: `<p class="ca-p"><b>${esc(X.pullRequest.title)}</b></p>${kv([[P.repository, fill(P.repositoryValue, X.repository)], [P.against, X.repository.commit], [P.branch, X.pullRequest.branch],
+        body: `<p class="ca-p"><b>${esc(X.change.title)}</b></p>${kv([[P.repository, fill(P.repositoryValue, X.repository)], [P.against, X.repository.commit],
           [P.files, fill(P.filesValue, { changed: changedFiles.map(base).join(', '), added: X.added.map((/** @type {any} */ a) => base(a.path)).join(', ') })], ...(replaced ? /** @type {[string, string][]} */ ([[P.tests, fill(P.testsValue, { replaced })]]) : [])])}${p(P.body)}${ul(members)}`,
         more: [
           rel('change', P.change, () => reuseNode({ ...o, kind: 'replace' }, ctx) ?? { body: '', more: [] }),

@@ -701,6 +701,18 @@
        "minimum": 1
       },
       "description": "The revision of each program of the same repository a call binds, pinned: the nested run is that program's circuit at that revision."
+     },
+     "source": {
+      "type": "object",
+      "required": [
+       "id",
+       "given",
+       "steps",
+       "outcomes",
+       "examples",
+       "feature"
+      ],
+      "description": "The program at this revision as its SEJ source, held by live-circuit/circuit/sej/contracts/sej-source.schema.json: what it is given, its steps, its outcomes, its examples as fixtures each naming the outcome it holds at (expect.outcome), and the canonical feature spec it begins from (feature), kept in step at every revision. The page draws its spec, the reveal of each part, its fixtures, its findings and every strip with live-circuit/circuit/sej/; the reading answers it, the page never derives it."
      }
     },
     "anyOf": [

@@ -21,7 +21,8 @@
  *   step(S, cmd, W) → { S, send }   one command, as a click, a keystroke or the clock sends it; `send` lists the commands to admit, in
  *                                   order, each { command, request }
  *   viewOf(S, W)                    what the screen draws, as data (contracts/view.schema.json)
- *   render(S, W) → { html, wanted } the screen, as markup, and the outputs it needs and the page has not asked for: { as, run }, each a
+ *   render(S, W) → { html, agent, wanted }   the screen, as markup, the repair agent's dock drawn into the shell's panel while it is open
+ *                                   (js/repairs.js agentHtml), and the outputs it needs and the page has not asked for: { as, run }, each a
  *                                   run whose output is a program, a repository reading, a code run or a proposal a line opened or shown
  *                                   names (as: program | repository | code-run | proposal), or the digest of a declaration a line pins,
  *                                   opened (as: declaration, read with read-declaration)
@@ -36,10 +37,14 @@
  *
  * Code is drawn in colour (js/syntax.js): a fenced block in a line's words, and everything a line about an attached code file or repository
  * opens onto (js/program.js, js/repo.js, js/group.js, js/reuse.js), which W.cm, Maintenance's engine, draws once the page has loaded it.
+ * A circuit drawn in a node is a button on every part: a part opened reveals, under the node, what it holds beside its spec (program.js
+ * revealOf). The repair agent's commands (`repair`) are js/repairs.js's: a repair approved on a program not yet declared is sent to the
+ * conversation as the person's message, so its turn writes it at the next revision; the words typed into a repair (rp-<id>) are the dock's.
  */
 import { wordsOf, codeOf, textOf, valuesOf } from './syntax.js';
 import { icon, fill, guide, said as saidHtml } from './parts.js';
-import { PROGRAM_KINDS, programNode, withProgram } from './program.js';
+import { PROGRAM_KINDS, KEY, programNode, withProgram } from './program.js';
+import { agentHtml, repairStep, wantedOf as dockWanted } from './repairs.js';
 import { REPO_KINDS, repoNode, programsAt, programsWait } from './repo.js';
 import { REUSE_KINDS, reuseNode } from './reuse.js';
 import { groupSvg, revisionAt } from './group.js';
@@ -321,6 +326,16 @@ export function step(S, c, W) {
   // The page stamps the person's word and an admission's news with the time it came at.
   if (c.now != null) S = { ...S, now: Number(c.now) };
   const TURNS = turnsOf(W);
+  // A word the person writes for a repair (the dock's draft fields) is the dock's, never the composer's.
+  if (c.form && Object.keys(c.form).some((k) => k.startsWith('rp-'))) return { S: { ...S, repair: { ...(S.repair ?? {}), form: { ...(S.repair?.form ?? {}), ...c.form } } } };
+  if (c.repair) {
+    // A repair approved on a program not yet declared is the person's message to its conversation: the turn writes it at the next revision.
+    // It is drawn once the stream or the conversation's read holds it, as the dock's word, never the composer's.
+    const r = repairStep(S, W, c.repair), id = r.S.conv?.conversationId;
+    if (!r.mend || !id) return { S: r.S };
+    const text = `${fill(W.surface.repair.mend, { caps: r.mend.caps })}\n\`\`\`${valuesOf(W.languages.languages)}\n${JSON.stringify(r.mend.edits, null, 2)}\n\`\`\``;
+    return { S: r.S, send: [{ command: 'send-agent-message', request: { conversationId: id, messageId: String(c.messageId), text, attach: null, as: busyOf(lastOf(r.S)) ? 'steer' : 'turn', about: null } }] };
+  }
   if (c.form && 'project' in c.form) return { S: { ...S, naming: String(c.form.project) } };
   if (c.form) return { S: withScreen(S, (s) => ({ ...s, draft: String(c.form.prompt ?? s.draft) })) };
   if (c.newProject) return { S: { ...S, menu: 'project-new', naming: '' } };
@@ -636,7 +651,10 @@ const runLink = (W, run) => `<a class="ca-run" href="/circuit/explorer?run=${esc
  * js/inspect.js drawNode). @param {any} node @param {string} key @param {Set<string>} open @returns {string}
  */
 function drawNode(node, key, open) {
-  return `${node.body}${node.more.map((/** @type {any} */ r) => { const k = `${key}/${r.id}`, on = open.has(k); return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(r.word)}</span>`, on ? drawNode(r.node(), k, open) : '', on, 'ca-rel'); }).join('')}`;
+  // A circuit drawn in the node: each part opens, under the node, what it holds (js/program.js revealOf); its commands name the node's key.
+  const part = `${key}/part:`;
+  const reveals = node.reveal ? [...open].filter((k) => k.startsWith(part) && !k.slice(part.length).includes('/')).map((k) => { const r = node.reveal(k.slice(part.length)); return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(r.word)}</span>`, r.body, true, 'ca-rel'); }).join('') : '';
+  return `${node.body.split(KEY).join(key)}${reveals}${node.more.map((/** @type {any} */ r) => { const k = `${key}/${r.id}`, on = open.has(k); return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(r.word)}</span>`, on ? drawNode(r.node(), k, open) : '', on, 'ca-rel'); }).join('')}`;
 }
 
 /** @typedef {{ as: string, run: string }} Wanted */
@@ -661,7 +679,9 @@ function ctxOf(S, W, turn, key, wanted) {
     if (o?.state === 'refused') return { body: `${saidHtml(fill(program ? Pw.refused : I.refused, { code: o.code ?? '' }))}<p class="ca-circuit-to">${btn(`reread:${key ?? run}`, { reread: run }, `${icon('refresh', 'wb-i-xs')}<span>${esc(W.surface.circuit.again)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</p>`, more: [] };
     return { body: saidHtml(program ? Pw.reading : I.reading), more: [] };
   };
-  return { W, L: W.languages.languages, cm: W.cm ?? null, turn, key, read, wait };
+  /** Every program the page has read: the world a fixture runs in and the capability operator reaches. */
+  const programs = () => Object.values(S.outputs).filter((/** @type {any} */ o) => o.as === 'program' && o.state === 'read').map((/** @type {any} */ o) => o.doc);
+  return { W, L: W.languages.languages, cm: W.cm ?? null, turn, key, read, wait, programs };
 }
 
 /**
@@ -883,7 +903,9 @@ export function render(S, W, separate = false) {
   const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';
   const body = V.page ? projectPage(S, W, V, wanted) : `<div class="wb-thread" data-t="thread">${thread}</div>`;
   const html = `<div class="ca-app"><div class="wb-main${V.empty ? ' ca-empty' : ''}${V.page ? ' ca-on-page' : ''}" data-wb-route="${V.page ? 'project' : 'conversation'}" data-link="${V.link}"><div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>${top}<div class="wb-view" id="wb-view" tabindex="-1">${said}${body}</div>${dock(W, V)}</div></div>`;
-  return { html, wanted };
+  for (const w of dockWanted(S)) if (!wanted.some((x) => x.run === w.run)) wanted.push(w);
+  // The dock is worked out only when it is drawn: its proofs run every fixture.
+  return { html, get agent() { return agentHtml(S, W); }, wanted };
 }
 
 /** The screen. @param {any} S @param {any} W */

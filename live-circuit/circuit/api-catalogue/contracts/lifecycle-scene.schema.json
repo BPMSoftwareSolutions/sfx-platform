@@ -6,7 +6,6 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "$schema",
     "id",
     "use",
     "short",
@@ -18,7 +17,10 @@
   ],
   "properties": {
     "$schema": {
-      "const": "contracts/lifecycle-scene.schema.json"
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The contract the scene names where its design keeps it; the platform keeps no scene, and its tests hold each to this contract whatever it names."
     },
     "id": {
       "$ref": "#/$defs/id"

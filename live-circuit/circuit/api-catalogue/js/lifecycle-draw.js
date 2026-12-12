@@ -17,6 +17,7 @@ import { specOfPart } from '../../sej/js/feature.js';
 import { circuitDocOfSej } from '../../sej/js/from-sej.js';
 import { codeOf, editOf, paintOf } from '../../agent/js/syntax.js';
 import { endedRun, main, numbered, openWord, placeOf, providersOf, runOf, standingOf, useOf, visible } from './lifecycle.js';
+import { publishedOf } from './engineering-runs.js';
 import { fold } from './lifecycle-fold.js';
 
 /** A part the person presses, with what it says on hover. @param {string} t @param {any} c @param {string} inner @param {string} cls @param {string} [said] @param {boolean} [off] */
@@ -36,6 +37,8 @@ const facts = (xs) => xs.map((x) => `<div class="lc-fact">${icon(x.glyph)}<div><
 const layouts = new WeakMap(), minis = new Map();
 /** A circuit laid out by the engine, once. @param {any} D @param {any} c */
 const laid = (D, c) => { if (!layouts.has(c)) layouts.set(c, layoutCircuit(c, [], D.engine.look.layout, { edit: false })); return layouts.get(c); };
+/** The outcome the run ended at, where it has ended. @param {any} D @param {any} S */
+const outcomeOf = (D, S) => (endedRun(D, S.L) ? runOf(D, S.L).end.outcome : null);
 /** The width the Lifecycle's circuit folds to: the canvas the page measured, else its columns. @param {any} D @param {any} S */
 const widthOf = (D, S) => { const F = D.lifecycle.look.fold; return S.L.width ?? F.columns * F.width + (F.columns - 1) * F.gap + 2 * F.pad; };
 
@@ -73,7 +76,7 @@ function blueprint(D, S, id, small = false) {
 
 /** The run's invocations, each beneath the one that called it, each with its own circuit's picture. @param {any} D @param {any} S @param {any} v */
 function tree(D, S, v) {
-  const d = D.lifecycle, K = d.kinds, s = S.L, u = useOf(D, s), chips = v.estate.chips, ordered = /** @type {any[]} */ ([]);
+  const d = D.lifecycle, K = d.kinds, s = S.L, u = useOf(D, s), chips = v.estate?.chips ?? [], ordered = /** @type {any[]} */ ([]);
   if (!chips.length) return `<p class="lc-none">${icon('gap')}<span>${esc(D.surface.lifecycle.noRun)}</span></p>`;
   const visit = (/** @type {string | null} */ parent) => { for (const x of chips.filter((/** @type {any} */ y) => y.parent === parent)) { ordered.push(x); visit(x.key); } };
   visit(null);
@@ -94,8 +97,8 @@ function tree(D, S, v) {
 
 /** The request the circuit is given and the outcomes it can end in, and what the run last observed. @param {any} D @param {any} S @param {any} v */
 function boundary(D, S, v) {
-  const d = D.lifecycle, F = d.surface.lens, c = d.circuits[main(D)], s = S.L, last = visible(D, s).at(-1), outcome = v.status;
-  const point = v.estate.chips.map((/** @type {any} */ x) => x.work?.checkpoint || x.work?.resume).find(Boolean);
+  const d = D.lifecycle, F = d.surface.lens, c = d.circuits[main(D)], s = S.L, last = visible(D, s).at(-1), outcome = outcomeOf(D, S);
+  const point = (v.estate?.chips ?? []).map((/** @type {any} */ x) => x.work?.checkpoint || x.work?.resume).find(Boolean);
   const result = c.then.variants.map((/** @type {any} */ x) => part('part:variant:' + x.id, x.classification === 'failure' ? 'alert' : 'check-circle', x.id, x.id === outcome ? 'reached ' + (x.classification === 'failure' ? 'held' : 'done') : 'off')).join('');
   return `<div class="lc-boundary">${part('part:given', 'input-mark', F.retained)}${part('part:event', 'bolt', c.event.id)}<div>${result}</div></div><div class="lc-observation">${icon('eye')}<span>${esc(last?.observed || (s.run ? d.surface.empty.ready : D.surface.lifecycle.noRun))}</span>${point ? part('checkpoint', 'pin', point.id || point.checkpoint) : ''}</div>`;
 }
@@ -117,13 +120,13 @@ function row(D, S, r) {
     const context = f.context.map((/** @type {any} */ item, /** @type {number} */ i) => part('context:' + f.id + ':' + i, item.glyph, item.word + ' · ' + (item.ref || item.detail), 'lc-context', `<span>${esc(item.word)}<small>${esc(item.ref || F.host)}</small></span>`)).join('');
     return `<section class="lc-lane" data-lane="${esc(f.id)}"><h4>${icon(f.glyph)}${esc(f.brief)}</h4><div class="lc-providers">${chips}</div>${context ? `<div class="lc-related">${context}</div>` : ''}</section>`;
   }).join('');
-  return `<section class="lc-row" data-row="${esc(r.id)}"><h3 title="${esc(r.sub)}">${icon(r.glyph)}${esc(r.word)}</h3><div class="lc-guides">${cards}</div>${more}</section>`;
+  return `<section class="lc-row" data-row="${esc(r.id)}"><h3 title="${esc(d.surface.rows[r.id].sub)}">${icon(r.glyph)}${esc(r.word)}</h3><div class="lc-guides">${cards}</div>${more}</section>`;
 }
 
 /** The lens on what is open: its words, its actions (Run it among them) and its tiles. @param {any} D @param {any} S @param {any} v */
 function lens(D, S, v) {
   const x = v.lens, u = useOf(D, S.L);
-  const acts = x.actions.map((/** @type {any} */ a) => press(a.target, a.target === 'lc-run' ? { lcRun: u.id } : { lc: a.target }, `${icon(a.glyph)}<span>${esc(a.word)}</span>`, a.primary ? 'act primary' : 'act', a.word, a.off)).join('');
+  const acts = x.actions.map((/** @type {any} */ a) => press(a.target, a.target === 'lc-run' ? { lcRun: u.id } : { lc: a.target }, `${icon(a.glyph)}<span>${esc(a.word)}</span>`, a.primary ? 'act primary' : 'act', a.word, !!a.disabled)).join('');
   const tiles = x.tiles.map((/** @type {any} */ t) => part(t.target, t.glyph, said(t.popup), 'lc-guide tone-' + t.tone, `<span>${esc(t.word)}</span>`)).join('');
   return `<aside class="lc-lens"><header>${icon(x.glyph)}<strong>${esc(x.word)}</strong>${acts}</header><p>${esc(x.about)}</p><div class="lc-tiles">${tiles}</div></aside>`;
 }
@@ -138,9 +141,17 @@ const linked = (D, cap, p, html) => linkedRevealHtmlOf(D.lifecycle.specs[cap] ? 
 /** The dialog open over the view, with its own close. @param {any} D @param {any} S @param {any} v */
 function dialog(D, S, v) {
   const d = D.lifecycle, W = d.surface, F = W.lens, A = W.verbs, z = v.dialog, s = S.L;
-  if (!z) return '';
   const frame = (/** @type {string} */ x) => part('frame:' + x, 'external', openWord(W, x));
   const shell = (/** @type {string} */ title, /** @type {string} */ body, editor = false) => `<section class="lc-dialog${editor ? ' is-editor' : ''}" role="dialog" aria-label="${esc(title)}" data-t="lc-dialog"><header><strong>${esc(title)}</strong>${tool('dismiss', 'x', A.close)}</header><div class="lc-dialog-body">${body}</div></section>`;
+  // The page's own: a lens tile's facts, a part of a circuit, and a revision tried, as the design's mount drew them.
+  const m = s.modal ?? '';
+  if (m.startsWith('detail:')) { const t = v.lens.tiles.find((/** @type {any} */ x) => x.target === m); return t ? shell(t.word, facts(t.popup.facts)) : ''; }
+  if (m === 'part' && s.part) return shell(s.part.title, /^(operation|variant|provider|field):|^event$/.test(s.part.title) ? linked(D, s.cap, s.part.title, codeOf(D.languages, s.part.value)) : codeOf(D.languages, s.part.value));
+  if (m === 'trial' && s.trial) {
+    const t = s.trial, note = t.said === 'stored' ? W.toasts.stored + ' ' + t.why : t.said === 'invalid' ? W.toasts.invalid + ' ' + t.why : t.said === 'draft' ? W.empty.draft : W.empty.original;
+    return shell(A.trial + ' · ' + t.id, `${editOf(D.languages, 'json', S.form?.['lc-trial'] ?? t.text, `data-form="lc-trial" data-t="input:lc-trial" aria-label="${esc(A.trial)}"`)}<p role="status">${esc(note)}</p>${part('store', 'check', A.store, 'act primary')}${part('reset', 'undo', A.reset, 'act')}`, true);
+  }
+  if (!z) return '';
   if (z.is === 'sej') return shell(F.sej + ' · ' + z.word, z.sources.map(frame).join('') + linked(D, z.reveal.cap, z.reveal.part, stripOf(D, z.view)));
   // The spec authoring begins from: its Gherkin in colour beside its outline, then the SEJ scaffolded from it and the circuit that SEJ draws.
   if (z.is === 'spec') {
@@ -151,16 +162,12 @@ function dialog(D, S, v) {
     const Wf = D.engine.surface.panels.fixture;
     return shell(F.fixtures + ' · ' + z.word, `<p>${esc(Wf.about)}</p><p class="fx-synthetic">${icon(D.engine.sej.fixture.glyphs.fixture)}${esc(F.fixturesSynthetic)}</p>${z.runs.map((/** @type {any} */ x) => fixtureHtmlOf(x.run, { ...ink(D), W: Wf, kernels: D.engine.kernels.kernels })).join('')}`);
   }
-  if (z.is === 'decision') return shell(z.question, `${part('act:wrong', 'revision', z.wrong)}${part('act:right', 'resume', z.right)}${z.reason ? `<p>${esc(z.choice === 'right' ? W.toasts.right : W.toasts.refused)} ${esc(z.reason)}</p>${z.choice === 'right' ? part('act:resume', 'resume', A.resume, 'primary') : ''}` : ''}`);
+  if (z.is === 'decision') return shell(z.question, `${part('act:wrong', 'revision', z.wrong)}${part('act:right', 'resume', z.right)}${z.reason ? `<p>${esc(s.choice === 'right' ? W.toasts.right : W.toasts.refused)} ${esc(z.reason)}</p>${s.choice === 'right' ? part('act:resume', 'resume', A.resume, 'primary') : ''}` : ''}`);
   if (z.is === 'receipt') {
-    const rows = [['run', z.run], ['stage', z.stage], ['basis', z.basis.source], ['observed', z.observed], ...Object.entries(z.resolution), ['digest', z.digest]];
+    const run = d.runs[z.run], step = visible(D, s).find((x) => x.receipt?.id === z.id);
+    const resolution = run?.work.find((/** @type {any} */ w) => w.resolution && run.stages.find((/** @type {any} */ y) => y.receipt?.id === z.id)?.invoked.includes(w.key))?.resolution ?? {};
+    const rows = [['run', z.run], ['stage', z.stage], ['basis', z.basis.source], ['observed', step?.observed ?? ''], ...Object.entries(resolution), ['digest', z.digest]];
     return shell(z.receipt, facts(rows.map(([k, value]) => ({ word: F[k] ?? k, value, glyph: 'receipt' }))) + (z.previous ? part('receipt:' + z.previous, 'history', F.previous + ' · ' + z.previous) : `<p>${esc(W.empty.previous)}</p>`));
-  }
-  if (z.is === 'detail') return shell(z.word, facts(z.facts));
-  if (z.is === 'part') return shell(z.title, z.linked ? linked(D, s.cap, z.title, codeOf(D.languages, z.value)) : codeOf(D.languages, z.value));
-  if (z.is === 'trial') {
-    const note = z.said === 'stored' ? W.toasts.stored + ' ' + z.why : z.said === 'invalid' ? W.toasts.invalid + ' ' + z.why : z.said === 'draft' ? W.empty.draft : W.empty.original;
-    return shell(A.trial + ' · ' + z.id, `${editOf(D.languages, 'json', z.text, `data-form="lc-trial" data-t="input:lc-trial" aria-label="${esc(A.trial)}"`)}<p role="status">${esc(note)}</p>${part('store', 'check', A.store, 'act primary')}${part('reset', 'undo', A.reset, 'act')}`, true);
   }
   return '';
 }
@@ -179,11 +186,13 @@ function frame(D, S) {
  */
 export function drawLifecycle(S, D, v) {
   const d = D.lifecycle, W = d.surface, A = W.verbs, s = S.L, root = main(D), u = useOf(D, s), [, states, ...rows] = v.canvas.rows;
-  const status = v.status ?? (s.run ? D.surface.lifecycle.running : D.surface.lifecycle.noRunShort);
+  const status = outcomeOf(D, S) ?? (s.run ? D.surface.lifecycle.running : D.surface.lifecycle.noRunShort);
+  // Until capability-lifecycle is served, its circuit is drawn marked as the backend must add it.
+  const add = publishedOf(S, D, root) ? '' : `<span class="lc-mark tone-${esc(d.kinds.standings.add.tone)}">${icon(d.kinds.standings.add.glyph)}<span>${esc(d.kinds.standings.add.word)}</span></span>`;
   // The Lifecycle's own circuit, its operations lit with how far the run went (data-light, the chip's light).
   const lightOf = Object.fromEntries(v.canvas.rows[0].chips.map((/** @type {any} */ x) => [x.id, x.light]));
   const svg = s.estate ? '' : blueprint(D, S, s.cap).replace(/data-t="operation:([^"]+)" data-cmd="([^"]*)"/g, (m, id) => (s.cap === root && !s.full && lightOf[id] ? `${m} data-light="${esc(lightOf[id])}"` : m));
-  const head = `<header class="lc-head"><b>${esc(s.cap)}</b><em>${esc(status)}</em><small>${esc(numbered(W, u.subject))}</small>${part('home', d.kinds.kinds.stage.glyph, A.back, 'act')}${part('estate', 'network', A.estate, 'act' + (s.estate ? ' on' : ''))}${d.circuits[s.cap] ? tool('trial:' + s.cap, 'flask', A.trial) : ''}${tool('minus', 'zoom-out', A.zoomOut)}${tool('plus', 'zoom-in', A.zoomIn)}${tool('fit', 'fit', A.fit)}${s.cap === root && !s.estate ? part('full', 'expand', s.full ? A.overview : A.full, 'act') : ''}${runOf(D, s) ? part('save', 'download', A.save, 'act') : ''}</header>`;
+  const head = `<header class="lc-head"><b>${esc(s.cap)}</b>${s.cap === root ? add : ''}<em>${esc(status)}</em><small>${esc(numbered(W, u.subject))}</small>${part('home', d.kinds.kinds.stage.glyph, A.back, 'act')}${part('estate', 'network', A.estate, 'act' + (s.estate ? ' on' : ''))}${d.circuits[s.cap] ? tool('trial:' + s.cap, 'flask', A.trial) : ''}${tool('minus', 'zoom-out', A.zoomOut)}${tool('plus', 'zoom-in', A.zoomIn)}${tool('fit', 'fit', A.fit)}${s.cap === root && !s.estate ? part('full', 'expand', s.full ? A.overview : A.full, 'act') : ''}${runOf(D, s) ? part('save', 'download', A.save, 'act') : ''}</header>`;
   const drawing = `<div class="lc-drawing${s.estate ? ' is-invocations' : s.cap === root && !s.full ? ' is-folded' : ''}" style="--lc-zoom:${Math.round(s.zoom * 100)}%"${s.cap === root && !s.estate ? ' data-row="circuit"' : ''}>${s.estate ? tree(D, S, v) : svg}</div>`;
   const canvas = `<div class="lc-canvas">${head}${s.cap === root ? boundary(D, S, v) : ''}${drawing}</div>`;
   const strip = v.strip ? `<section class="lc-strip">${stripOf(D, v.strip.view)}${part('sej:' + v.strip.work, 'expand', d.surface.lens.stripAll, 'act')}</section>` : '';

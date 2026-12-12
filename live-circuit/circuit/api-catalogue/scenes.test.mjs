@@ -343,7 +343,9 @@ test('every screen of every scene: the way to the agent; in the dock, each repai
 
 test('no frozen panels: every panel data/look.json declares is drawn on a screen the scenes pass through, and sized by its variable alone', async () => {
   for (const id of D.story.scenes) played(id);
-  assert.deepEqual([...panelSeen].filter(([, seen]) => !seen).map(([id]) => id), [], 'drawn on no screen the scenes pass through');
+  // A panel sized by a variable the Lifecycle's own look declares is drawn on the Lifecycle's screens, which lifecycle.test.mjs replays.
+  const lifecycles = new Set((A.lifecycle?.look?.panels ?? []).map((/** @type {any} */ p) => p.variable));
+  assert.deepEqual([...panelSeen].filter(([id, seen]) => !seen && !lifecycles.has(D.look.panels.find((/** @type {any} */ p) => p.id === id).variable)).map(([id]) => id), [], 'drawn on no screen the scenes pass through');
   // The page's stylesheet, and the shell's, which sizes the dock (the shell's panel agent) by the same variable.
   const css = (await Promise.all(['../api-catalogue.css', '../shell.css'].map((f) => readFile(new URL(f, import.meta.url), 'utf8')))).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));

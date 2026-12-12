@@ -16,6 +16,12 @@
  * The open command and the part are in the address (open, sel); the change set is kept in
  * the tab's session storage (sfx.api-catalogue.changes).
  *
+ * The Lifecycle (view=lifecycle, js/lifecycle.js drawn by js/lifecycle-draw.js) is a tab of its own: the part open is in the address (sel),
+ * and a run it names (run) is read through the run output read, held to the lifecycle run contract and opened at its end. Standings are
+ * read from the estate's catalogue and the active generation the page already reads. Run it admits capability-lifecycle on the person's
+ * word, only where a published read serves it; otherwise it says it is not available yet, with what it calls for. The dock on it is the
+ * shell's, reading the Lifecycle's world (js/dock.js).
+ *
  * Below the catalogue, the engineering it runs on (js/areas.js), each area drawn from the reads data/commands.json names, read behind the
  * page one at a time after the host and the circuits (js/engineering-of.js): what a read does not answer is drawn as its absence, its
  * command and why. Opening an object reads it whole. Only the person's word admits a run (js/engineering-runs.js): Preflight or Plan, Apply
@@ -80,10 +86,13 @@ import { areaIdsOf, engineeringParts, commandOf, objectLoaded, pricesOf, pricesP
 import { admissionOf as engAdmissionOf, loadRequestOf, publishedOf, ranOf, requestOf } from './engineering-runs.js';
 import { scaleChange } from './gcp.js';
 import { resizable } from '../../sej/js/splitter.js';
-import { isVault, requestOf as vaultRequestOf, usesReadOf } from './vault.js';
+import { isVault, keptEditsOf, requestOf as vaultRequestOf, usesReadOf } from './vault.js';
 import { dockHtmlOf } from './dock.js';
 import { declOf } from './declare.js';
 import { admissionOf as capAdmissionOf } from '../../workbench/js/runs.js';
+import { problems } from '../../contract-check.js';
+import { evidenceOf, main as lcMain, useOf as lcUseOf } from './lifecycle.js';
+import { connect as lcConnect } from './lifecycle-fold.js';
 
 const KEPT = 'sfx.api-catalogue.changes';
 const KEPT_ENG = 'sfx.api-catalogue.engineering';
@@ -283,6 +292,8 @@ function at(S0) {
   if (q.get('view') === 'sql') return step(T, { sql: D.engineering.databases.some((/** @type {any} */ d) => d.id === q.get('db')) ? q.get('db') : true }, D);
   const consumer = q.get('consumer');
   if (consumer && Object.hasOwn(D.consumers, consumer)) return step(T, { consumer, sel }, D);
+  // The Lifecycle: the part open (sel), its run read once the page stands (run: js/lifecycle.js, lcReadRun).
+  if (q.get('view') === 'lifecycle' && T.L) return step(step(T, { go: 'lifecycle' }, D), sel ? { lc: sel } : {}, D);
   if (open && T.E.circuits[open]) T = step(T, { open }, D);
   else if (area && Object.hasOwn(D.kinds.areas, area) && areaIdsOf(D).includes(area)) T = step(T, { area }, D);
   if (sel) T = step(T, { sel }, D);
@@ -300,6 +311,12 @@ function addressOf(S) {
   if (S.view === 'circuit' && S.cap) q.set('open', S.cap);
   if (S.view === 'area' && S.area) q.set('area', S.area);
   if (S.view === 'consumer' && S.consumer) q.set('consumer', S.consumer);
+  if (S.view === 'lifecycle') {
+    q.set('view', 'lifecycle');
+    if (S.L.open !== `use:${D.lifecycle.uses.uses[0].id}`) q.set('sel', S.L.open);
+    if (S.L.runId) q.set('run', S.L.runId);
+    return `${ADDRESS}?${q}`;
+  }
   if (S.sel) q.set('sel', S.sel);
   const s = q.toString();
   return ADDRESS + (s ? `?${s}` : '');
@@ -320,8 +337,8 @@ function keep(S) {
   try {
     // What the dock and the vault changed, kept until it is authored: SEJ edits, the commands' sources and what the agent learned, never a
     // secret's value (the form, where a value is typed, is never kept).
-    const edits = S.V?.edits ?? [], sources = S.sources ?? {}, learned = S.R?.learned ?? [];
-    if (edits.length || Object.keys(sources).length || learned.length) sessionStorage.setItem(KEPT_DOCK, JSON.stringify({ edits, sources, learned, items: S.R?.items ?? {} }));
+    const k = keptEditsOf(S);
+    if (k) sessionStorage.setItem(KEPT_DOCK, JSON.stringify(k));
     else sessionStorage.removeItem(KEPT_DOCK);
   } catch { /* a session that keeps nothing loses the repairs at a reload, never sooner */ }
   try {
@@ -337,7 +354,7 @@ function kept(S) {
   } catch { /* nothing kept */ }
   try {
     const k = JSON.parse(sessionStorage.getItem(KEPT_DOCK) ?? 'null');
-    if (k) S = { ...S, V: { ...S.V, edits: k.edits ?? [] }, sources: { ...S.sources, ...k.sources }, R: { ...S.R, learned: k.learned ?? [], items: k.items ?? {} } };
+    if (k) S = { ...S, V: { ...S.V, edits: k.edits ?? [] }, sources: { ...S.sources, ...k.sources }, R: { ...S.R, learned: k.learned ?? [], items: k.items ?? {} }, ...(S.L ? { L: { ...S.L, applied: k.applied ?? [] } } : {}) };
   } catch { /* nothing kept */ }
   try {
     const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
@@ -365,6 +382,13 @@ function render(o = {}) {
   // An editor opened scrolls into view; one that is always part of its lens (data-inline: the estimate's choices and settings) does not.
   const editorWas = !!app.querySelector('.editor:not([data-inline])');
   morph(app, view(S, D));
+  // The Lifecycle folds its circuit to the width it is drawn at, and links each invocation to the one that called it once they are measured.
+  if (S.view === 'lifecycle') {
+    const w = app.querySelector('.stage.v-lifecycle .lc-drawing')?.clientWidth;
+    if (w && Math.abs(w - (S.L.width ?? 0)) > 8) { S = { ...S, L: { ...S.L, width: w } }; morph(app, view(S, D)); }
+    const tree = /** @type {HTMLElement | null} */ (app.querySelector('.stage.v-lifecycle .lc-tree'));
+    if (tree) lcConnect(tree);
+  }
   // Every panel is the person's to size, hide and bring back (data/look.json panels, the splitter the designs share); SQL keeps its own.
   resizable(app, D.look.panels, { key: 'ac-panels', words: D.surface.panels });
   drawDock();
@@ -528,6 +552,9 @@ async function dispatch(c) {
   if (c.apply) return engApply(c.apply);
   // The vault's writes and the agent's read of a value admit their commands on the person's word; Run admits the capability.
   if (c.vaultRun) return vaultRunIt(c.vaultRun);
+  // The Lifecycle's Run it admits capability-lifecycle on the person's word; Save evidence keeps the run read, as far as it has gone.
+  if (c.lcRun) return lcRunIt(c.lcRun);
+  if (c.lc === 'save') return lcSave();
   if (vaultRequestOf(S, D, c)) return vaultAdmit(c);
   advance(c);
 }
@@ -542,7 +569,7 @@ function advance(c) {
   sqlFx('after');
   redock();
   if (was.view !== S.view) intro();
-  stand(was.view !== S.view || was.cap !== S.cap || was.area !== S.area || was.sel !== S.sel);
+  stand(was.view !== S.view || was.cap !== S.cap || was.area !== S.area || was.sel !== S.sel || was.L?.open !== S.L?.open);
   const { kind, key } = partOf(S.sel);
   if (S.view === 'area' && kind === 'obj' && key && S.sel !== was.sel) void openObject(key);
   readOpenTab();
@@ -556,8 +583,10 @@ function advance(c) {
  * simulated here: a command not published yet is said so, and nothing changes. @param {any} c
  */
 async function vaultAdmit(c) {
-  const q = /** @type {{ command: string, request: any }} */ (vaultRequestOf(S, D, c));
-  if ('value' in q.request) { S = { ...S, form: { ...S.form, secret: '' } }; render({ glide: false }); }
+  // The value is read from the masked field as it is sent, and the field is emptied at once: nothing else ever held it (vault.js masked).
+  const field = /** @type {HTMLInputElement | null} */ (document.querySelector('[data-typed-only]'));
+  const q = /** @type {{ command: string, request: any }} */ (vaultRequestOf(S, D, c, field?.value ?? ''));
+  if ('value' in q.request) { if (field) field.value = ''; S = { ...S, form: { ...S.form, secretTyped: false } }; render({ glide: false }); }
   if (!q.command || !publishedOf(S, D, q.command)) return toast(fill('value' in q.request ? R.unsent : R.notYet, { command: q.command ?? '', why: commandOf(A, q.command)?.why ?? '' }));
   const ran = await engRun(q);
   if (!ran.ok) return toast(ran.answer ? fill(A.surface.engineering.toasts.refused, { full: q.request.reference, code: ran.code }) : unrun(q, ran));
@@ -620,6 +649,52 @@ async function authorIt(id) {
   } finally {
     S = { ...S, authoring: false };
   }
+}
+
+// ------------------------------------------------------------------ the Lifecycle: its runs read, and Run it
+
+const LCW = A.surface.lifecycle;
+/** What capability-lifecycle is given: each field of its circuit's given, from the use case's request, else the use case's own. @param {any} u */
+const lcGivenOf = (u) => Object.fromEntries(D.lifecycle.circuits[lcMain(D)].given.fields.map((/** @type {any} */ f) => [f.name, u.request[f.name] ?? u[f.name] ?? null]));
+/**
+ * A capability-lifecycle run's output taken in: held to the run contract (contracts/lifecycle-run.schema.json) and opened at its last
+ * invocation; an output that is not a lifecycle run is said so, and nothing changes. @param {string} runId @param {any} output
+ */
+function lcTake(runId, output) {
+  const off = output && typeof output === 'object' ? problems(D.lifecycle.contracts.run, output) : [String(output)];
+  if (off.length) return toast(fill(LCW.runUnread, { run: runId.slice(0, 8), why: off.slice(0, 3).join(' · ') }));
+  D.lifecycle.runs[output.id] = output;
+  advance({ lcThrough: { run: output.id, execution: output.executions.at(-1).key, runId } });
+}
+/** The run an address names (run=), read through the run output read: a read, it admits nothing. @param {string} runId */
+async function lcReadRun(runId) {
+  toast(fill(LCW.reading, { run: runId.slice(0, 8) }));
+  const out = await read(`/workspace/runs/${encodeURIComponent(runId)}/output`).then((b) => b?.output ?? b, (e) => ({ unread: /** @type {Error} */ (e).message }));
+  if (!out || out.unread) return toast(fill(LCW.runUnread, { run: runId.slice(0, 8), why: out?.unread ?? '—' }));
+  lcTake(runId, out);
+}
+/**
+ * Run it: capability-lifecycle admitted on the person's word with the use case's request and subject, only where a published read serves it,
+ * followed to its answer and opened; otherwise said not available yet, with what it calls for. @param {string} use
+ */
+async function lcRunIt(use) {
+  const root = lcMain(D), u = D.lifecycle.uses.uses.find((/** @type {any} */ x) => x.id === use) ?? lcUseOf(D, S.L), fields = D.lifecycle.circuits[root].given.fields.map((/** @type {any} */ f) => f.name).join(', ');
+  if (!publishedOf(S, D, root)) return toast(fill(LCW.notServed, { command: root, fields }));
+  if (S.lcRunning) return;
+  S = { ...S, lcRunning: true };
+  try {
+    toast(fill(LCW.admitting, { command: root }));
+    const r = await started(call, stream, capAdmissionOf(root, D.commands.namespace, null, lcGivenOf(u)), (/** @type {string} */ runId) => toast(fill(LCW.following, { command: root, run: runId.slice(0, 8) })));
+    if (!r.runId || !r.output) return toast(fill(LCW.failed, { command: root, code: r.code ?? 'RUN_UNFINISHED' }));
+    lcTake(r.runId, r.output);
+  } finally {
+    S = { ...S, lcRunning: false };
+  }
+}
+/** Save evidence: the run read, as far as it has gone, downloaded. */
+function lcSave() {
+  const out = evidenceOf(D, S);
+  if (out) download({ name: `${out.run}.json`, type: 'application/json', text: JSON.stringify(out, null, 2) });
 }
 
 /** The object SQL's open tab shows, read whole where its source is not read yet. */
@@ -857,6 +932,23 @@ app.addEventListener('keydown', (ev) => {
   const el = /** @type {HTMLElement} */ (ev.target);
   if ((ev.key === 'Enter' || ev.key === ' ') && el.matches?.('[role="button"][data-cmd]:not(button)')) { ev.preventDefault(); void dispatch(JSON.parse(el.dataset.cmd ?? '{}')); }
 });
+// The dock is the shell's, beside the page: its presses and the words typed into it go to the one step, as Maintenance's do.
+dockSurface.addEventListener('click', (ev) => {
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
+  if (!el || /** @type {any} */ (el).disabled) return;
+  void dispatch(JSON.parse(el.dataset.cmd ?? '{}'));
+});
+/**
+ * What a field steps into the form: its value, or, for a field only the typing holds (a secret's masked field, vault.js), whether something
+ * is typed in it, never what. @param {HTMLInputElement} el
+ */
+const typedFormOf = (el) => (el.hasAttribute('data-typed-only') ? { secretTyped: el.value.length > 0 } : { [/** @type {string} */ (el.dataset.form)]: el.value });
+dockSurface.addEventListener('input', (ev) => {
+  const el = /** @type {HTMLInputElement} */ (ev.target);
+  if (!el.dataset.form) return;
+  S = step(S, { form: typedFormOf(el) }, D);
+  render({ glide: false });
+});
 /** The shell's sheet, palette or a dialog over the page: its keys are its own. */
 const overlaid = () => !!document.querySelector('[data-pp-overlay]:not([hidden]), dialog[open]');
 // SQL's keys first, before the shell's (a capture on the window): only for a key pressed in the page, or with nothing focused.
@@ -873,7 +965,7 @@ app.addEventListener('input', (ev) => {
   if (el.dataset.ui) { void dispatch({ ui: { [el.dataset.ui]: Number(el.value) } }); return; }
   if (!el.dataset.form) return;
   if (el.matches('.sx-ta')) { typeSql(/** @type {any} */ (el), /** @type {InputEvent} */ (ev)); return; }
-  S = step(S, { form: { [el.dataset.form]: el.value } }, D);
+  S = step(S, { form: typedFormOf(el) }, D);
   render({ glide: false });
 });
 /** A part's popup: in SQL only an object's, in Object Explorer. @param {Element | null} el */
@@ -1312,6 +1404,9 @@ try {
   render({ glide: false });
   app.removeAttribute('aria-busy');
   stand(false);
+  // A Lifecycle run the address names, read once the page stands.
+  const lcRun = new URLSearchParams(location.search).get('run');
+  if (S.view === 'lifecycle' && lcRun) void lcReadRun(lcRun);
   // The rest of the lineage, read in the background and drawn as it arrives.
   void (async () => {
     for (let i = 4; i < rows.length; i += 8) {

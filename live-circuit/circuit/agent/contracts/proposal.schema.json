@@ -1,13 +1,13 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "A codebase's functions replaced by calls of their capabilities, proposed where the code lives",
- "description": "What propose-repository-change answers (agent-proposal.v1), on the person's word: each member replaced (its head kept, its body a call of the capability that stands in for it, pinned at its revision and digest), the module that runs each capability in the code's own process and the pins beside it, every file as replaced, and the pull request on the repository the code came from, against the commit it was read at. A line about the replacement or the proposal names this run in object.proposal; the page reads it once, when the line is opened or shown.",
+ "description": "What propose-repository-change answers (agent-proposal.v1), on the person's word: each member replaced (its head kept, its body a call of the capability that stands in for it, pinned at its revision and digest), the module that runs each capability in the code's own process and the pins beside it, every file as replaced, and the change written into the repository the code came from, against the commit it was read at. A line about the replacement or the proposal names this run in object.proposal; the page reads it once, when the line is opened or shown.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "contractId",
   "repository",
-  "pullRequest",
+  "change",
   "changes",
   "files",
   "added",
@@ -41,31 +41,18 @@
     }
    }
   },
-  "pullRequest": {
+  "change": {
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "branch",
-    "title",
-    "address"
+    "title"
    ],
+   "description": "The change written into the repository the code came from, against the commit it was read at, on the person's word: its title.",
    "properties": {
-    "branch": {
-     "type": "string",
-     "pattern": "^[a-z0-9][a-z0-9/._-]*$"
-    },
     "title": {
      "type": "string",
      "minLength": 1,
      "maxLength": 8000
-    },
-    "address": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^https://",
-     "description": "The pull request's address once it is open."
     }
    }
   },

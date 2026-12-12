@@ -33,7 +33,8 @@ function patch(a, b) {
   const value = field ? /** @type {HTMLInputElement} */ (eb).value : null;
   patchAttrs(ea, eb);
   if (!eb.hasAttribute('data-preserve-children')) patchChildren(ea, eb);
-  if (!field) return;
+  // A field only the typing holds (data-typed-only, a secret's masked field) keeps what was typed: its drawing never carries it.
+  if (!field || eb.hasAttribute('data-typed-only')) return;
   if (/** @type {HTMLInputElement} */ (ea).value !== value) /** @type {HTMLInputElement} */ (ea).value = /** @type {string} */ (value);
   if (ea instanceof HTMLInputElement && ea.checked !== /** @type {HTMLInputElement} */ (eb).checked) ea.checked = /** @type {HTMLInputElement} */ (eb).checked;
 }

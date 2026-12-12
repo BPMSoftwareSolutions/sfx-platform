@@ -207,8 +207,17 @@ export function drawVault(S, D) {
 
 /** An action of the vault. @param {any} D @param {string} id @param {any} c @param {{ primary?: boolean, off?: boolean }} [o] */
 const act = (D, id, c, o = {}) => { const A = D.surface.security.actions[id]; return btn(`act:${id}`, c, `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `act${o.primary ? ' primary' : ''}`, !!o.off); };
-/** A masked field a value is typed into once: never shown, never kept after it is sent. @param {any} S @param {any} W */
-const masked = (S, W) => `<label class="fld"><span>${esc(W.value)}</span><input type="password" data-t="input:secret" data-form="secret" value="${esc(S.form?.secret ?? '')}" class="mono" placeholder="${esc(W.valueHint)}" autocomplete="new-password" spellcheck="false"></label>`;
+/**
+ * A masked field a value is typed into once: the field alone holds it (data-typed-only: the page steps only whether something is typed, and
+ * a drawing in place keeps what was typed, workbench/js/morph.js), so no drawing carries it, and it is never kept after it is sent.
+ * @param {any} W
+ */
+const masked = (W) => `<label class="fld"><span>${esc(W.value)}</span><input type="password" data-t="input:secret" data-form="secret" data-typed-only class="mono" placeholder="${esc(W.valueHint)}" autocomplete="new-password" spellcheck="false"></label>`;
+/**
+ * Whether a value is typed into the masked field: on the page, only that it is (secretTyped, stepped from the field); in a scene's replay,
+ * the value it types. @param {any} f
+ */
+export const typedOf = (f) => !!f?.secretTyped || String(f?.secret ?? '').length > 0;
 /** A value no read has answered yet: said as not read. @param {any} D */
 const notRead = (D) => D.surface.catalogue.unread;
 
@@ -285,8 +294,8 @@ function vaultEditorOf(S, D) {
   const foot = (/** @type {string} */ t, /** @type {any} */ c, /** @type {boolean} */ off) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn(t, c, `${icon(E.glyph)}<span>${esc(E.ok)}</span>`, 'act primary', off)}</div>`;
   const body = [`<h3>${icon(E.glyph)}${esc(fill(E.title, { ref: key ?? '', cap: key ?? '', version: x?.version ?? 0 }))}</h3><p class="ed-note">${icon(S.editor.vault === 'classify' ? 'shield' : 'eye-off')}${esc(fill(E.note, { ref: key ?? '', etag: x?.etag ?? '' }))}</p>`];
   const ref = String(f.vref ?? '').trim(), okRef = new RegExp(D.security.reference.pattern).test(ref) && !secretOf(S, D, ref);
-  if (S.editor.vault === 'add') body.push(`<label class="fld"><span>${esc(E.reference)}</span><input data-t="input:vref" data-form="vref" value="${esc(f.vref ?? '')}" class="mono" spellcheck="false"></label>`, masked(S, E), foot('seal', { vaultSeal: true }, !okRef || !String(f.secret ?? '').length));
-  if (S.editor.vault === 'rotate') body.push(masked(S, E), foot('store', { vaultStore: key }, !String(f.secret ?? '').length));
+  if (S.editor.vault === 'add') body.push(`<label class="fld"><span>${esc(E.reference)}</span><input data-t="input:vref" data-form="vref" value="${esc(f.vref ?? '')}" class="mono" spellcheck="false"></label>`, masked(E), foot('seal', { vaultSeal: true }, !okRef || !typedOf(f)));
+  if (S.editor.vault === 'rotate') body.push(masked(E), foot('store', { vaultStore: key }, !typedOf(f)));
   if (S.editor.vault === 'grant') body.push(`<div class="fld"><span>${esc(E.scope)}</span><div class="opts">${[...D.security.providers, ...declsOf(D).map((/** @type {any} */ d) => d.id)].map((id) => btn(`opt:scope:${id}`, { opt: { name: `scope:${id}`, value: f[`scope:${id}`] === 'yes' ? 'no' : 'yes' } }, `${icon(D.security.providers.includes(id) ? 'plug' : 'cube')}<span>${esc(id)}</span>`, `opt${f[`scope:${id}`] === 'yes' ? ' on' : ''}`)).join('')}</div></div>`, foot('grant', { vaultGrant: key }, !Object.entries(f).some(([k, v]) => k.startsWith('scope:') && v === 'yes')));
   if (S.editor.vault === 'revoke') body.push(findingsList(D, vaultFindingsOf({ ...S, V: { ...V(S), secrets: { ...V(S).secrets, [key]: { ...V(S).secrets[key], revoked: 'now' } } } }, D).filter((y) => y.ref === key)), foot('revoke', { vaultRevoke: key }, false));
   if (S.editor.vault === 'classify') {
@@ -321,12 +330,13 @@ function turnsOf(S, D) {
 
 /**
  * The command the page admits for a vault command, and its request, or null where it admits none. A value goes only into the request that
- * stores or rotates it, never anywhere else; a write carries the ETag it read. @param {any} S @param {any} D @param {any} c
+ * stores or rotates it, never anywhere else; a write carries the ETag it read. The page hands it the value from the masked field as it sends
+ * (`value`); a scene's replay has typed it into the form. @param {any} S @param {any} D @param {any} c @param {string} [value]
  */
-export function requestOf(S, D, c) {
+export function requestOf(S, D, c, value = String(S.form?.secret ?? '')) {
   const C = D.security.capabilities, by = (/** @type {RegExp} */ re) => C.find((/** @type {string} */ id) => re.test(id));
-  if (c.vaultSeal) return { command: by(/^store-/), request: { reference: String(S.form?.vref ?? '').trim(), value: String(S.form?.secret ?? '') } };
-  if (c.vaultStore) return { command: by(/^rotate-/), request: { reference: c.vaultStore, value: String(S.form?.secret ?? ''), ifMatch: secretOf(S, D, c.vaultStore)?.etag ?? '' } };
+  if (c.vaultSeal) return { command: by(/^store-/), request: { reference: String(S.form?.vref ?? '').trim(), value } };
+  if (c.vaultStore) return { command: by(/^rotate-/), request: { reference: c.vaultStore, value, ifMatch: secretOf(S, D, c.vaultStore)?.etag ?? '' } };
   if (c.vaultGrant) { const x = secretOf(S, D, c.vaultGrant); return { command: by(/^grant-/), request: { reference: c.vaultGrant, scope: [...new Set([...(Array.isArray(x?.scope) ? x.scope : []), ...Object.entries(S.form ?? {}).filter(([k, y]) => k.startsWith('scope:') && y === 'yes').map(([k]) => k.slice(6))])] } }; }
   if (c.vaultRevoke) return { command: by(/^revoke-/), request: { reference: c.vaultRevoke, ifMatch: secretOf(S, D, c.vaultRevoke)?.etag ?? '' } };
   if (c.vaultTurn) { const A = agentOf(S, D), t = A?.turns[c.vaultTurn - 1]; return t?.kind === 'read-value' && A?.reference ? { command: D.security.refusal.by, request: { reference: A.reference } } : null; }
@@ -389,6 +399,10 @@ export function vaultStep(S, c, D) {
 
 /**
  * What the tab keeps of the vault's and the dock's work in its session storage, until it is authored: the SEJ edits, the commands' sources and
- * what the agent learned. Never a secret's value: the form a value is typed into is not kept. @param {any} S
+ * what the agent learned, the repairs it opened, and the Lifecycle's applied repairs. Never a secret's value: the form a value is typed into is
+ * not kept. Null when there is nothing to keep. @param {any} S
  */
-export const keptEditsOf = (S) => ({ edits: V(S).edits, sources: S.sources ?? {}, learned: S.R?.learned ?? [], items: S.R?.items ?? {} });
+export const keptEditsOf = (S) => {
+  const k = { edits: V(S).edits, sources: S.sources ?? {}, learned: S.R?.learned ?? [], items: S.R?.items ?? {}, applied: S.L?.applied ?? [] };
+  return k.edits.length || Object.keys(k.sources).length || k.learned.length || k.applied.length ? k : null;
+};

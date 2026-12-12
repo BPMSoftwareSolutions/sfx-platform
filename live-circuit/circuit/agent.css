@@ -144,7 +144,7 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .wb-send .wb-i{stroke-width:2.3}
 .wb-send:disabled{opacity:.22;cursor:default}
 .wb-send:not(:disabled):hover{transform:scale(1.07);box-shadow:0 6px 20px -4px rgba(255,255,255,.3)}
-.wb-thread{position:relative;max-width:800px;margin:0 auto;padding:30px 28px 36px;display:flex;flex-direction:column;gap:34px}
+.wb-thread{position:relative;max-width:var(--thread-w,800px);margin:0 auto;padding:30px 28px 36px;display:flex;flex-direction:column;gap:34px}
 .wb-turn{display:flex;flex-direction:column;gap:22px;scroll-margin-top:16px}
 .wb-turn[data-wb-phase="superseded"] .wb-msg-user,.wb-turn[data-wb-phase="cancelled"] .wb-msg-user{opacity:.72}
 .wb-msg-user{align-self:flex-end;max-width:min(82%,620px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;animation:wb-rise .45s var(--ease) backwards}

@@ -91,8 +91,15 @@ test('the desktop serves every page and file at the address the web serves it', 
     // The desktop adds its own places' bodies to the place page, and nothing else to any page.
     assert.equal(body.replace(/<script type="module" src="\/desktop\/places\.mjs"><\/script><link rel="stylesheet" href="\/desktop\/places\.css">/, ''), source, address);
   }
-  for (const [address, [file]] of [...CIRCUIT_FILES].filter(([a]) => /\.(js|css|json)$/.test(a)).slice(0, 40))
-    assert.equal((await get(address)).status, 200, address + ' ' + file);
+  // Every file of the app's the web serves, at its address and as the web types it: a page that reads one (a feature spec, an image) reads
+  // the same in both.
+  const files = [...CIRCUIT_FILES].filter(([a]) => a.startsWith('/circuit/') && /\.[a-z0-9]+$/i.test(a)), unlike = [];
+  for (const [address, [file, type]] of files) {
+    const r = await get(address); await r.arrayBuffer();
+    if (r.status !== 200 || r.headers.get('content-type') !== type) unlike.push(`${address} (${file}): ${r.status} ${r.headers.get('content-type')}`);
+  }
+  assert(files.length, 'the web serves no file');
+  assert.deepEqual(unlike, []);
   assert.equal((await get('/')).headers.get('location'), '/circuit/explorer');
   assert.equal((await get('/circuit/not-a-page')).status, 404);
   assert.match(await (await get('/circuit/workspace')).text(), /src="\/desktop\/places\.mjs"/);

@@ -886,5 +886,17 @@
     ]
    }
   ]
- }
+ },
+ "builds": [
+  "code",
+  "repo",
+  "call",
+  "sej",
+  "built",
+  "group",
+  "bind",
+  "capability",
+  "selection",
+  "blueprint"
+ ]
 }

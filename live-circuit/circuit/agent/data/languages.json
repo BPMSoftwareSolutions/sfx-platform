@@ -2,7 +2,7 @@
  "$schema": "contracts/languages.schema.json",
  "about": "The languages the coding agent draws code in, the platform's own. Every block of code and every JSON value the conversation shows is drawn in colour by the app's one editor lexer (js/source-syntax.js) in the editor's palette (wb-ls-syn-<role>, agent.css), in the profile that names it: a file in the profile whose extensions list its own, a fenced block in the profile whose fences name it, and a value as JSON. Java, Gherkin, YAML, XML and SQL are the sfx-website app's own editor profiles; JSON, JavaScript (Node), Python, C# and the decision list (sej-decisions) are the coding agent design's drafts under the app's profile contract. Each was adopted value for value at the design revision `adopted` names, and is the platform's own from then on.",
  "adopted": {
-  "revision": "b7a9d7ba3e3a7406e3feb33b7422f61879068d4d"
+  "revision": "5bc7d2841eaa3d2026a621f1d37f04477c186165"
  },
  "languages": {
   "java": {

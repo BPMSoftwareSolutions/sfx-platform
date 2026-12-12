@@ -21,6 +21,7 @@ import { layoutCircuit } from '../workbench/js/layout.js';
 import { drawCircuit, glyph, cut } from '../workbench/js/draw.js';
 import { routeOf, lightsOf } from '../workbench/js/lights.js';
 import { engineOf } from './js/program.js';
+import { J } from '../sej/js/data.js';
 import { initial, read, listed, linked, lost, apply, step, render, observe, keyCmd, listOf, outputRead } from './js/app.js';
 
 const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
@@ -31,7 +32,7 @@ test('the replay covers every Consumers use case and its design steps in order',
     assert.deepEqual(evidence.scenes[c.id].beats.map((/** @type {any} */ b) => b.id), c.beats, c.id);
   }
 });
-const WX = { ...W, cm: engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf, glyph, cut }) };
+const WX = { ...W, cm: engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf, glyph, cut, J }) };
 /** Each output a run answers in the evidence, with the contract it is held to. */
 const OUTPUTS = /** @type {Record<string, { docs: Record<string, any>, contract: string }>} */ ({
   program: { docs: evidence.programs, contract: 'contracts/program.schema.json' },

@@ -16,7 +16,8 @@
   "verdicts",
   "extract",
   "operators",
-  "adopted"
+  "adopted",
+  "builds"
  ],
  "properties": {
   "$schema": {
@@ -425,6 +426,16 @@
    "type": "string",
    "pattern": "^[0-9a-f]{8,40}$",
    "description": "The design revision the vocabulary was adopted at, value for value."
+  },
+  "builds": {
+   "description": "The kinds of a line's object that build or update a circuit: a beat in which a line of one of these kinds lands carries the SEJ edits it makes (scenes.test.mjs holds every such beat to them).",
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z][a-z-]*$"
+   }
   }
  }
 }

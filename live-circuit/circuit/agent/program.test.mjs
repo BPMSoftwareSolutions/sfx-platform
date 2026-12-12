@@ -15,7 +15,8 @@ import { W as MW } from '../workbench/js/data.js';
 import { layoutCircuit } from '../workbench/js/layout.js';
 import { drawCircuit } from '../workbench/js/draw.js';
 import { routeOf, lightsOf } from '../workbench/js/lights.js';
-import { PROGRAM_KINDS, engineOf, liveAt } from './js/program.js';
+import { PROGRAM_KINDS, engineOf, liveAt, KEY } from './js/program.js';
+import { J } from '../sej/js/data.js';
 import { initial, read, step, view, viewOf, programsWanted, programReading, programRead, programFailed, programOf } from './js/app.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 import { fill } from './js/parts.js';
@@ -26,7 +27,7 @@ const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/cod
 const design = { revision: evidence.revision, scenes: Object.fromEntries(Object.entries(evidence.code).map(([lang, /** @type {any} */ c]) => [lang,
   { program: evidence.programs[c.programRun], programRun: c.programRun, conversation: evidence.scenes[c.scene].final[c.conversationId], evidence }])) };
 const css = await readFile(new URL('../agent.css', import.meta.url), 'utf8');
-const cm = engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf });
+const cm = engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf, J });
 const WX = { ...W, cm };
 const LANGS = new Set(Object.keys(W.languages.languages));
 const blocks = (/** @type {string} */ html) => [...html.matchAll(/<pre\b[^>]*>/g)].map((m) => /data-language="([^"]+)"/.exec(m[0])?.[1] ?? null);
@@ -130,10 +131,18 @@ test("the built line draws the circuit as Maintenance's engine lays it out and d
     const { key, l } = programLines(s.conversation).find(({ l }) => l.object.kind === 'built') ?? assert.fail(`${lang} has a built line`);
     const R = P.built.revisions[String(l.object.revision)];
     const html = view(step(S, { open: key }, WX).S, WX);
-    // Its parts send the conversation no command: Maintenance's own commands are left off them. With no console art read, no emblem.
+    // Maintenance's own commands are left off its parts; each part opens, under the line, what it holds (a relation under the line's key).
+    // With no console art read, no emblem.
     const c = { ...R.circuit, emblem: null, providers: R.circuit.providers.map((/** @type {any} */ p) => ({ ...p, emblem: null })) };
-    const want = drawCircuit(layoutCircuit(c, R.roles, MW.look.layout, { edit: false }), { D: cm.D, c, cap: P.built.cap, lights: new Map(), lit: false }).replace(/ data-cmd="[^"]*"/g, '');
-    assert(html.includes(want), `${lang}: the circuit is Maintenance's drawing of revision ${l.object.revision}`);
+    const lay = layoutCircuit(c, R.roles, MW.look.layout, { edit: false });
+    const want = drawCircuit(lay, { D: cm.D, c, cap: P.built.cap, lights: new Map(), lit: false }).replace(/ data-cmd="[^"]*"/g, '');
+    assert(html.replace(/ data-cmd="[^"]*"/g, '').includes(want), `${lang}: the circuit is Maintenance's drawing of revision ${l.object.revision}`);
+    assert(!html.includes(KEY), `${lang}: every part's command names the line it is drawn in`);
+    for (const part of lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add')) {
+      const cmd = new RegExp(`data-t="${part.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" data-cmd="([^"]*)"`).exec(html)?.[1];
+      assert(cmd, `${lang}: ${part.t} is a button`);
+      assert.deepEqual(JSON.parse(cmd.replace(/&quot;/g, '"').replace(/&amp;/g, '&')), { open: `${key}/part:${part.t}` }, `${lang}: ${part.t} reveals what it holds under the line`);
+    }
     for (const op of R.circuit.operations) assert(html.includes(op.name), `${lang}: ${op.name} is drawn`);
   }
 });

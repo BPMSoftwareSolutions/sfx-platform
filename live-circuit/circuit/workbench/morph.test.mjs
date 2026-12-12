@@ -43,4 +43,10 @@ test('a field keeps the value its new drawing gives it', async (t) => {
   await t.test('a field typed into keeps its value', async () => {
     assert.deepEqual(await drawn(page, '<input data-form="filter" value="">', "field.value = 'usp'", '<input data-form="filter" value="usp">'), { kept: true, value: 'usp' });
   });
+  await t.test('a field only the typing holds (data-typed-only) keeps what was typed, though its drawing gives it nothing, and never as markup', async () => {
+    const field = '<input type="password" data-form="secret" data-typed-only>', typed = 'k3y';
+    const got = await drawn(page, field, `field.value = '${typed}'`, field);
+    const markup = await page.evaluate(() => document.getElementById('app').innerHTML);
+    assert.deepEqual({ ...got, inMarkup: markup.includes(typed) }, { kept: true, value: typed, inMarkup: false });
+  });
 });

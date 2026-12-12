@@ -1,7 +1,7 @@
 {
  "$schema": "contracts/look.schema.json",
  "lane": { "pad": 12, "w": 156, "h": 58, "gap": 36, "out": 26, "outGap": 8, "outW": 112 },
- "about": "The coding agent's timings, so none is a literal in the code: how often a working turn's clock is redrawn (the design's look.live.tick), and how long the page waits before it follows the stream again after a drop, doubling each time up to the most, and how often a working turn's open circuit is looked at again for events its run's stream sent since. A new project takes the next of the projects' colours.",
+ "about": "The coding agent's timings, so none is a literal in the code: how often a working turn's clock is redrawn (the design's look.live.tick), and how long the page waits before it follows the stream again after a drop, doubling each time up to the most, and how often a working turn's open circuit is looked at again for events its run's stream sent since. A new project takes the next of the projects' colours. A feature spec's outline indents each level by spec.indent; a pattern card across the estate shows at most agent.chips of its capabilities; and the conversation is a panel the person resizes, hides and brings back (panels, the one splitter, sej/js/splitter.js): the rail, the list and the dock are the shell's (shell/data/panels.json).",
  "live": {
   "tick": 250
  },
@@ -20,5 +20,22 @@
    "indigo",
    "orchid"
   ]
- }
+ },
+ "spec": {
+  "indent": 12
+ },
+ "agent": {
+  "chips": 6
+ },
+ "panels": [
+  {
+   "id": "conversation",
+   "selector": ".wb-thread",
+   "edge": "right",
+   "variable": "--thread-w",
+   "min": 480,
+   "max": 1400,
+   "size": 800
+  }
+ ]
 }

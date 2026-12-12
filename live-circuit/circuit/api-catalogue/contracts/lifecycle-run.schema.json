@@ -6,7 +6,6 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "$schema",
     "id",
     "use",
     "digest",
@@ -19,7 +18,10 @@
   ],
   "properties": {
     "$schema": {
-      "const": "contracts/lifecycle-run.schema.json"
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "A run as the run output read answers it: the contract its producer names, which the page does not rely on (it holds the run to this contract whatever it names)."
     },
     "id": {
       "$ref": "#/$defs/id"

@@ -1,7 +1,10 @@
 // @ts-check
-// A run may report several observations. Only the one pinned by this line can supply its relations.
-import { icon, p, rel, waiting } from './parts.js';
+// A run may report several observations. Only the one pinned by this line can supply its relations. A capability's feature spec, its
+// fixtures and what changed from one of its sources to another are drawn by the one SEJ engine, as a program's are (js/program.js
+// specHtml, fixturesHtml, stripHtml), from the SEJ source the observation carries; until the engine has come in, the fact says it reads.
+import { icon, p, rel, said, waiting } from './parts.js';
 import { textOf } from './syntax.js';
+import { fixturesHtml, runsOf, specHtml, stripHtml } from './program.js';
 import { destination } from './links.js';
 import { esc } from '../../sej/js/draw.js';
 
@@ -32,6 +35,17 @@ export function inspectionNode(ctx, line, back) {
   const entry = matches?.[0];
   if (matches?.length !== 1 || ['kind', 'id', 'revision', 'digest'].some(k => entry[k] !== o[k])) return waiting(I.mismatch);
 
+  /**
+   * A fact the one SEJ engine draws: its world is the source itself and every program the page has read, so a request to another circuit is
+   * held to what that circuit takes. @param {any} f
+   */
+  function sejFact(f) {
+    if (!ctx.cm?.x) return said(ctx.W.surface.program.reading);
+    if (f.strip) return stripHtml(ctx, [f.strip]);
+    const src = f.spec ?? f.fixtures, world = { ...Object.fromEntries((ctx.programs?.() ?? []).map((/** @type {any} */ Q) => Q.revisions.at(-1).source).filter(Boolean).map((/** @type {any} */ x) => [x.id, x])), [src.id]: src };
+    const runs = runsOf(ctx, src, null, world);
+    return f.spec ? specHtml(ctx, src, runs, world) : fixturesHtml(ctx, runs);
+  }
   /** @param {any} node @param {string} key @returns {any} */
   function draw(node, key) {
     const ids = new Set(node.relations.map((/** @type {any} */ r) => r.id));
@@ -39,6 +53,7 @@ export function inspectionNode(ctx, line, back) {
     /** @param {any[]} facts @returns {string} */
     const body = facts => facts.map(f => {
       if (f.lane) return laneOf(ctx.W.look.lane, f.lane);
+      if (f.spec || f.fixtures || f.strip) return sejFact(f);
       if ('text' in f) return p(f.text);
       if ('quote' in f) return `<blockquote class="ca-quote">${esc(f.quote)}<cite>${esc(f.source)}</cite></blockquote>`;
       if ('code' in f) return Object.hasOwn(ctx.L, f.language) ? textOf(ctx.L, f.language, f.code) : `<pre class="ca-code">${esc(f.code)}</pre>`;

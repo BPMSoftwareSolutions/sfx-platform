@@ -26,6 +26,7 @@
 import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
 import { morph, paintOnce } from '../../workbench/js/morph.js';
+import { resizable } from '../../sej/js/splitter.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
@@ -47,7 +48,12 @@ function keptScreen(id, p = null) {
 
 // ------------------------------------------------------------------ the shell, then the page's frame, before any read
 
-const shell = mountShell({ place: 'agent', subject: null, list: { current: at, said: W.surface.page.listReading }, reload: () => location.reload() });
+// The repair agent's dock is the shell's panel `agent`: the body it hands the page as it opens is drawn with js/repairs.js agentHtml, and the
+// state's dock (S.repair.open) follows it, as the API catalogue's and Maintenance's do.
+let dockBody = /** @type {HTMLElement | null} */ (null);
+let docked = () => {};
+const shell = mountShell({ place: 'agent', subject: null, list: { current: at, said: W.surface.page.listReading }, reload: () => location.reload(),
+  dock: (/** @type {HTMLElement | null} */ body) => { dockBody = body; docked(); } });
 const surface = document.createElement('div');
 surface.className = 'ca-surface';
 surface.innerHTML = '<div class="ca-root" aria-busy="true"></div>';
@@ -56,6 +62,10 @@ theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; themed();
 /** A run's circuits are drawn in Maintenance's styles, which take the shell's theme on their own surface. */
 function themed() { for (const el of surface.querySelectorAll('.ca-circuit, .ca-bp')) /** @type {HTMLElement} */ (el).dataset.theme = surface.dataset.theme ?? 'dark'; }
 const root = /** @type {HTMLElement} */ (surface.querySelector('.ca-root'));
+/** The dock's surface, drawn into the body the shell hands the page, with the Workbench's look and the shell's theme. */
+const dockSurface = document.createElement('div');
+dockSurface.className = 'ca-surface ca-dock-surface';
+theme.follow((/** @type {string} */ t) => { dockSurface.dataset.theme = t; });
 
 let S = initial(at, keptScreen(at, project), Date.now(), project);
 /** The files the person attached, by digest: their bytes go with keep-agent-attachment, never into the state. @type {Map<string, File>} */
@@ -108,6 +118,9 @@ function draw() {
   const before = anchorEl?.getBoundingClientRect().top ?? null;
   const drawn = render(S, cm ? { ...W, cm } : W, true);
   morph(root, drawn.html);
+  // The conversation is a panel the person resizes, hides and brings back (look.json panels), again after each redraw.
+  resizable(root, W.look.panels, { key: 'ca-panels', words: W.surface.split });
+  drawDock(drawn);
   for (const box of root.querySelectorAll('.ca-circuit[data-preserve-children]')) {
     const run = box.getAttribute('data-t')?.slice('circuit:'.length);
     const svg = run && S.circuits[run]?.svg;
@@ -156,6 +169,31 @@ function draw() {
   if (drawn.wanted.length) queueMicrotask(() => { for (const w of drawn.wanted) wantOutput(w.as, w.run); });
   addressed();
 }
+
+/** The dock, drawn in place into the body the shell handed the page, while it is open; the engine comes in as it opens. @param {{ agent: string }} drawn */
+function drawDock(drawn) {
+  if (S.repair?.open && !cm) void loadEngine();
+  if (!dockBody) return;
+  if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
+  morph(dockSurface, drawn.agent);
+}
+// The dock opened or closed in the shell (its Agent, its keys, its close): the state follows it.
+docked = () => { if (!!S.repair?.open === !!dockBody) return; S = step(S, { repair: { open: !!dockBody } }, W).S; draw(); };
+/** The shell's dock kept in step with the state's: a repair's close, or the estate's repairs opened. */
+const redock = () => { if (!!S.repair?.open !== shell.docked()) shell.command('agent'); };
+// The dock's presses and the words typed into it go to the one step, as the page's own do; an approval is the person's word.
+dockSurface.addEventListener('click', (e) => {
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-cmd]'));
+  if (!el || /** @type {any} */ (el).disabled) return;
+  const cmd = JSON.parse(el.dataset.cmd ?? '{}');
+  if (cmd.repair) cmd.messageId = crypto.randomUUID();
+  act(cmd);
+  redock();
+});
+dockSurface.addEventListener('input', (e) => {
+  const el = /** @type {HTMLInputElement} */ (e.target);
+  if (el.dataset.form?.startsWith('rp-')) act({ form: { [el.dataset.form]: el.value } });
+});
 
 /** The address the page stands at: a project's page, a conversation, or a new one; a project made opens its page in place. */
 let shownAt = `${at ?? ''}|${project ?? ''}`;
@@ -207,16 +245,22 @@ function nextOutput() {
  * An output, read from the run a line's object names, or a declaration by the digest a line pins, and held to the contract of what it is;
  * Maintenance's engine is loaded beside the first program. A read only: it admits nothing. @param {string} as @param {string} run
  */
+/**
+ * Maintenance's engine and the one SEJ engine's data (sej/js/data.js J), loaded once: beside the first program or inspection read, or as the
+ * dock opens. A load only: it admits nothing.
+ */
+function loadEngine() {
+  programEngine ??= Promise.all([import('./program.js'), import('../../workbench/js/layout.js'), import('../../workbench/js/draw.js'),
+    import('../../workbench/js/lights.js'), import('../../workbench/js/data.js'), import('../../sej/js/data.js'), emblemsRead()])
+    .then(([p, l, d, li, data, sej, emblems]) => p.engineOf(data.W, { layoutCircuit: l.layoutCircuit, drawCircuit: d.drawCircuit, glyph: d.glyph, cut: d.cut, routeOf: li.routeOf, lightsOf: li.lightsOf, emblems, J: sej.J }));
+  return programEngine.then((x) => { if (!cm) { cm = x; draw(); } return x; }, () => { programEngine = null; return null; });
+}
 async function readOutput(as, run) {
-  if (as === 'program') {
-    programEngine ??= Promise.all([import('./program.js'), import('../../workbench/js/layout.js'), import('../../workbench/js/draw.js'),
-      import('../../workbench/js/lights.js'), import('../../workbench/js/data.js'), emblemsRead()])
-      .then(([p, l, d, li, data, emblems]) => p.engineOf(data.W, { layoutCircuit: l.layoutCircuit, drawCircuit: d.drawCircuit, glyph: d.glyph, cut: d.cut, routeOf: li.routeOf, lightsOf: li.lightsOf, emblems }));
-  }
-  const [engineLoaded, r] = await Promise.all([as === 'program' ? /** @type {Promise<any>} */ (programEngine).catch(() => null) : Promise.resolve(cm),
+  const engined = as === 'program' || as === 'inspection';
+  const [engineLoaded, r] = await Promise.all([engined ? loadEngine() : Promise.resolve(cm),
     call(OUTPUT_PATH(as, run)).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }))]);
   if (S.outputs[run]?.state !== 'reading') return;
-  if (as === 'program' && !engineLoaded) { programEngine = null; S = outputFailed(S, run, as, 'ENGINE_UNAVAILABLE'); return draw(); }
+  if (as === 'program' && !engineLoaded) { S = outputFailed(S, run, as, 'ENGINE_UNAVAILABLE'); return draw(); }
   if (engineLoaded) cm = engineLoaded;
   if (r.status !== 200) { S = outputFailed(S, run, as, failureOf(r).code); return draw(); }
   const doc = as === 'declaration' ? r.body : programOf(r.body);
@@ -539,7 +583,8 @@ document.addEventListener('keydown', (e) => {
   const b = keyCmd(S, W, k, inComposer ? 'composer' : 'page');
   if (!b) return;
   // The page's own keys never take a key from another field, or from the shell's overlays.
-  if (!inComposer && /** @type {HTMLElement} */ (e.target).closest?.('input, textarea, select, .pp-app [role="dialog"]')) return;
+  // A panel's handle keeps its own keys.
+  if (!inComposer && /** @type {HTMLElement} */ (e.target).closest?.('input, textarea, select, .split-handle, .pp-app [role="dialog"]')) return;
   e.preventDefault();
   const cmd = { ...b.cmd };
   if (cmd.send) cmd.messageId = crypto.randomUUID();

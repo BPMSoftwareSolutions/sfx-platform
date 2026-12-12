@@ -223,7 +223,19 @@
    "after": "Revision {n}",
    "besideWord": "Beside the code, at revision {n}",
    "whole": "The whole SEJ at revision {n}",
-   "worked": "What it works out on {example}"
+   "worked": "What it works out on {example}",
+   "preview": "Run on {example}",
+   "input": "Given"
+  },
+  "reveal": {
+   "title": "{part} exists because of this expression",
+   "sends": "{step} sends what {request} composes",
+   "none": "No expression became {part}, so it holds none.",
+   "preview": "Run on {example}, it answers",
+   "notRun": "The run on {example} never reached it, so it answers nothing there.",
+   "selects": "The expression the code became, which selects this outcome when it answers true",
+   "result": "The expression the code became, which maps every answer onto the capability's result",
+   "unread": "The expression that maps every answer onto {part} is not available yet."
   },
   "built": {
    "aria": "The circuit of {cap} at revision {n}",
@@ -356,7 +368,8 @@
    "reused": "From {member}",
    "calledBy": "Called by {by}",
    "titleNone": "{repo} · {n} capabilities",
-   "subNone": "r{revision} · {rule} of {total} constructs read by rule ({percent}%) · each works data out alone, with no provider"
+   "subNone": "r{revision} · {rule} of {total} constructs read by rule ({percent}%) · each works data out alone, with no provider",
+   "sej": "The SEJ of all {n} circuits, each run on its example"
   },
   "repo": {
    "zip": "Zip",
@@ -512,7 +525,6 @@
    "repository": "Repository",
    "repositoryValue": "{repository} › {path}",
    "against": "Against",
-   "branch": "Branch",
    "files": "Files",
    "filesValue": "{changed} changed · {added} added",
    "tests": "Tests",
@@ -522,5 +534,22 @@
    "change": "The change, function by function",
    "tests_": "The tests on the replaced code"
   }
+ },
+ "spec": {
+  "outline": { "feature": { "glyph": "target" }, "background": { "glyph": "target" }, "scenario": { "glyph": "fixture" }, "level": { "glyph": "target" }, "rule": { "glyph": "target" }, "examples": { "glyph": "target" }, "table": { "glyph": "contract" } },
+  "finding": { "block": { "glyph": "refused" }, "warn": { "glyph": "alert" } }
+ },
+ "split": {
+  "handle": "Drag to resize the {panel} panel · arrow keys move it · double click or Enter hides it and brings it back",
+  "collapsed": "Hidden: double click or Enter to bring it back"
+ },
+ "repair": {
+  "mend": "The repair agent proved these repairs and I approved them. Write them into {caps} at the next revision:"
+ },
+ "fixture": {
+  "synthetic": "Synthetic values only: no fixture holds a real person's data, and a classified field reaches a model only redacted.",
+  "kernel": "Resolved through the {kernel} kernel, as a real run is: only the providers' answers are the fixture's.",
+  "resolves": "The {kernel} kernel resolves {entry}, loaded by {digest}; the fixture answers in place of its code.",
+  "through": "The {kernel} kernel resolves it through {via}; the fixture answers in place of the provider."
  }
 }

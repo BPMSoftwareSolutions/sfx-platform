@@ -78,6 +78,21 @@ test('typed secrets: once sealed, a value is nowhere: not in the state, the sess
   assert.deepEqual(found, []);
 });
 
+test('typed secrets: while a value is being typed, the masked field alone holds it: the screen drawn then holds none of it', () => {
+  const found = [], drawn = [];
+  for (const id of D.story.scenes) {
+    const { scene, states } = played(id);
+    states.forEach(({ b, S }, i) => {
+      if (!typed.has(S.form?.secret)) return;
+      const html = screenOf(S, D, stripAt(D, scene, i));
+      drawn.push(html.includes('data-t="input:secret"'));
+      for (const v of typed) if (html.includes(v)) found.push(`${id} ${b.id}: the screen holds a value it typed`);
+    });
+  }
+  assert(drawn.some(Boolean), 'no scene draws the masked field while a value is typed in it');
+  assert.deepEqual(found, []);
+});
+
 test('every credential the data names is a reference that holds the reference pattern, and no data file keeps a value a scene types', async () => {
   const bad = [];
   /** @param {any} x @param {string} at */

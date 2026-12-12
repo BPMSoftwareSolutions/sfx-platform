@@ -8,18 +8,41 @@
  * line names answered (contracts/program.schema.json); nothing is worked out here that the program does not hold, and nothing is typed. A
  * circuit is never faded: a selected part and the run's lights mark their parts, and every other part stays at full strength.
  *
+ * Every capability begins from the canonical feature spec the reading answers with it (revisions[].source.feature), and everything about the
+ * spec and the SEJ is drawn by the one SEJ engine (live-circuit/circuit/sej/), never here: the spec's outline, its feature file and its
+ * findings (sej/js/feature.js), a part's piece of the spec revealed beside the SEJ it holds (sej-strip.js linkedRevealHtmlOf), each fixture run
+ * with every provider mocked and resolved through a kernel (from-sej.js fixtureRunOf, sej-strip.js fixtureHtmlOf), and the strip wherever a
+ * line compares two revisions (sej-strip.js stripOfSources, stripHtmlOf). The words are Maintenance's (its surface panels) where the page keeps
+ * none, and agent/data/surface.json's where it does.
+ *
  * Maintenance's engine comes in with the context (ctx.cm, engineOf), so the page loads it only once a program is read. Pure.
  *
  *   PROGRAM_KINDS                   the kinds of object this module answers for
- *   engineOf(MW, m)                 Maintenance's documents (workbench/js/data.js W) and its layout, drawing and lights, as ctx.cm
- *   programNode(o, ctx)             { body, more } for a line's object; ctx: { P, L, W, cm, turn, read(as, run), wait(run) }
+ *   engineOf(MW, m)                 Maintenance's documents (workbench/js/data.js W) and its layout, drawing and lights, and the one SEJ
+ *                                   engine's data (m.J, sej/js/data.js), as ctx.cm
+ *   programNode(o, ctx)             { body, more, reveal? } for a line's object; ctx: { P, L, W, cm, turn, read(as, run), wait(run), programs() };
+ *                                   reveal(t), where the node draws a circuit: what a part of it holds, opened under the node
  *   withProgram(ctx, P)             the context a program's parts are drawn in: the program, and the run whose output is what its code
  *                                   returned (observed names it), read through ctx.read
  *   liveAt(ctx, n, example)         how far the live run has gone, as the turn has said it: { lights, ended, current, done, said }
+ *   KEY                             where a part's command names the key of the node its circuit is drawn in (filled in as the node is drawn)
+ *   sourceAt(P, n)                  the program's SEJ source at a revision, its feature spec with it
+ *   kernelOf(ctx, P, src)           the kernel a source's fixtures are resolved through
+ *   runsOf(ctx, src, P, world)      each fixture of a source run through its kernel, every provider mocked
+ *   specHtml / fixturesHtml / findingsHtml / stripHtml / sejSheet   the levels the shared engine draws, as js/repo.js and js/inspection.js draw them too
  */
-import { codeOf, textOf, inlineOf, sourceOf, languageOf, valuesOf, specificationOf } from './syntax.js';
+import { codeOf, textOf, inlineOf, sourceOf, languageOf, valuesOf, specificationOf, paintOf } from './syntax.js';
+import { featureFindingsOf, gherkinOf, specOfPart, structureOfGherkin } from '../../sej/js/feature.js';
+import { fixtureRunOf } from '../../sej/js/from-sej.js';
+import { fixtureHtmlOf, linkedRevealHtmlOf, stripHtmlOf, stripOfSources } from '../../sej/js/sej-strip.js';
+import * as declaration from '../../sej/js/declaration.js';
+import { preview } from '../../sej/js/sej.js';
+import { reach } from './operators.js';
 
 export const PROGRAM_KINDS = new Set(['code', 'construct', 'call', 'sej', 'blueprint', 'built', 'parity', 'live']);
+/** What selects an outcome, and what maps every answer onto the result, as Maintenance's declaration says them (the latter once the engine keeps it). */
+const { configurationOf, selectsOf } = declaration;
+const returnOf = /** @type {((c: any) => any) | undefined} */ (/** @type {any} */ (declaration).returnOf);
 
 /** @param {any} s */
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -57,7 +80,13 @@ const howOf = (H, v) => (!v ? [] : /** @type {[string, string][]} */ ([
  * resolves a provider's emblem (workbench/js/circuit-of.js); glyph and cut: draw.js's, a glyph of the sprite and a name cut to its width.
  * @param {any} MW workbench/js/data.js W @param {{ layoutCircuit: Function, drawCircuit: Function, routeOf: Function, lightsOf: Function, glyph?: Function, cut?: Function, emblems?: Record<string, string> }} m
  */
-export const engineOf = (MW, m) => ({ D: { kinds: MW.kinds, surface: { circuit: MW.surface.circuit }, look: { layout: MW.look.layout, art: MW.look.art, estate: MW.look.estate }, models: { providers: [] } }, emblems: {}, ...m });
+export const engineOf = (MW, m) => ({ D: { kinds: MW.kinds, surface: { circuit: MW.surface.circuit }, look: { layout: MW.look.layout, art: MW.look.art, estate: MW.look.estate }, models: { providers: [] } }, emblems: {}, ...m, x: m.J ? sejOf(MW, m.J) : null });
+/**
+ * What the one SEJ engine draws with on this page (J: sej/js/data.js): how a circuit is drawn from SEJ, the kernels' operators and the repair
+ * recipes (D), the kernels a fixture run is resolved through, and Maintenance's words for the strip, the spec, the fixtures, the reveal and the
+ * repair agent; the namespace a composed request names is Maintenance's. @param {any} MW @param {any} J
+ */
+const sejOf = (MW, J) => ({ D: { sej: J.sej, kernel: { sej: J.operators.sej }, repairs: J.repairs, surface: { panels: MW.surface.panels } }, kernels: J.kernels, words: MW.surface.panels, repair: MW.surface.agent.repair, authoring: { namespace: MW.kinds.blank.namespace } });
 
 /**
  * A program's circuit with each emblem resolved as Maintenance resolves one: the console's art for its ID, else none, so its kind's glyph is
@@ -105,29 +134,146 @@ const entryOf = (ctx, e) => {
 /** The program's file path: its path inside a repository, else its name. @param {any} P */
 const pathOf = (P) => P.file.path ?? P.file.name;
 
-/** Every node of an SEJ expression, through lets, objects and lists too, each with its pointer. @param {any} x @param {string} [at] @returns {{ ptr: string, node: any }[]} */
-function sejNodes(x, at = '') {
-  if (!x || typeof x !== 'object') return [];
-  if (Array.isArray(x)) return x.flatMap((y, i) => sejNodes(y, `${at}/${i}`));
-  const here = typeof x.op === 'string' ? [{ ptr: at || '/', node: x }] : [];
-  return [...here, ...Object.entries(x).filter(([k]) => k !== 'op').flatMap(([k, v]) => sejNodes(v, `${at}/${k}`))];
+// ------------------------------------------------------------------ its feature spec, its fixtures and where the two disagree (the one SEJ engine)
+
+/** How the one SEJ engine draws here: its data, the words it is handed, the app's colours and icons. @param {any} ctx @param {any} W */
+const drawWith = (ctx, W) => ({ D: ctx.cm.x.D, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(ctx.L, l, t), icon: (/** @type {string} */ g) => icon(g, 'wb-i-xs') });
+/** The program's SEJ source at a revision, its feature spec with it, as the reading answers it; else at its last revision. @param {any} P @param {number} n */
+export const sourceAt = (P, n) => revOf(P, n).source ?? P.revisions[P.revisions.length - 1].source ?? null;
+/** The program's SEJ source at its last revision. @param {any} P */
+const lastSource = (P) => P.revisions[P.revisions.length - 1].source ?? null;
+/**
+ * The kernel a source's fixtures are resolved through, as a real run is: the one the estate's profile of its capability selects; else the one
+ * the reading's language is (the kernel the code itself runs on); else the one its profiled providers run on; else the first the host keeps
+ * (sej/data/kernels.json). @param {any} ctx @param {any} P the program the source is of, or null @param {any} src
+ */
+export const kernelOf = (ctx, P, src) => {
+  const K = ctx.cm.x.kernels;
+  return K.profiles[src.id]?.kernel ?? K.kernels.find((/** @type {any} */ k) => k.language === P?.language)?.id
+    ?? (src.steps ?? []).map((/** @type {any} */ s) => K.profiles[s.provider]?.kernel).find(Boolean) ?? K.kernels[0].id;
+};
+/**
+ * The world a fixture runs in: every program of the same reading the page has read, at its last revision, by the capability its source is
+ * of, so a request a step sends to another circuit of the group is held to what that circuit takes. The capability operator reaches the same programs.
+ * @param {any} ctx @param {any} P
+ */
+export function worldOf(ctx, P) {
+  const read = (ctx.programs?.() ?? []).filter((/** @type {any} */ Q) => Q.programId === P?.programId || (P?.repo && Q.repo === P.repo));
+  const all = P && !read.some((/** @type {any} */ Q) => Q.programId === P.programId) ? [P, ...read] : read;
+  reach(Object.fromEntries(all.map((/** @type {any} */ Q) => [Q.programId, Q])));
+  return Object.fromEntries(all.map((/** @type {any} */ Q) => lastSource(Q)).filter(Boolean).map((/** @type {any} */ s) => [s.id, s]));
+}
+/**
+ * Each fixture of a source, run in the page through its kernel with every provider mocked by its answer: a real execution that holds only at
+ * the declared outcome it names (expect.outcome). Nothing is admitted. @param {any} ctx @param {any} src @param {any} P @param {Record<string, any>} [world]
+ */
+export const runsOf = (ctx, src, P, world = worldOf(ctx, P)) => (src?.examples ?? []).map((/** @type {any} */ e) => fixtureRunOf(src, e, { world, kernels: ctx.cm.x.kernels, kernel: kernelOf(ctx, P, src) }));
+/** Each fixture run drawn with the kernel that resolved it and each call with its resolution, under the words that its values are synthetic. @param {any} ctx @param {any[]} runs */
+export const fixturesHtml = (ctx, runs) => {
+  const W = ctx.cm.x.words.fixture, F = { ...W, ...ctx.W.surface.fixture };
+  return `<div class="ca-bp" data-t="fixtures">${p(ctx.W.surface.fixture.synthetic, 'ca-quiet')}${runs.map((r) => fixtureHtmlOf(r, { ...drawWith(ctx, F), kernels: ctx.cm.x.kernels.kernels })).join('')}</div>`;
+};
+/**
+ * Where a source's feature spec and its SEJ disagree, each finding with its rule's level and words (sej/data/sej.json feature.rules,
+ * Maintenance's panels.feature.rules); the specs a finding reads are every source of the world's. @param {any} ctx @param {any} src @param {any[]} runs @param {Record<string, any>} world
+ */
+export function findingsOf(ctx, src, runs, world) {
+  const specs = Object.fromEntries(Object.values(world).filter((/** @type {any} */ s) => s?.feature).map((/** @type {any} */ s) => [s.id, s.feature]));
+  return src?.feature ? featureFindingsOf(src.feature, src, { runs: Object.fromEntries(runs.map((r) => [r.label, r])), specs }) : [];
+}
+/** @param {any} ctx @param {any} src @param {any[]} runs @param {Record<string, any>} world */
+export function findingsHtml(ctx, src, runs, world) {
+  const L = ctx.cm.x.D.sej.feature.rules, G = ctx.W.surface.spec.finding, R = ctx.cm.x.words.feature.rules;
+  return ul(findingsOf(ctx, src, runs, world).map((f) => `${icon(G[L[f.rule].level].glyph)} <span class="${L[f.rule].level === 'block' ? 'ca-warn' : 'ca-quiet'}" data-finding="${esc(f.rule)}" data-level="${esc(L[f.rule].level)}">${esc(fill(R[f.rule], f.vars))}</span>`), 'ca-findings');
+}
+/** A source's feature spec: its id, its outline, the feature file in colour, and where it and the SEJ disagree. @param {any} ctx @param {any} src @param {any[]} runs @param {Record<string, any>} world */
+export function specHtml(ctx, src, runs, world) {
+  const text = gherkinOf(src.feature), G = ctx.W.surface.spec.outline, indent = ctx.W.look.spec.indent;
+  const outline = ul(structureOfGherkin(text).map((x) => `<span style="padding-left:${x.depth * indent}px">${icon(G[x.kind].glyph)} ${esc(x.title)} <span class="ca-quiet">${x.line}</span></span>`), 'ca-outline');
+  return `<div class="ca-bp" data-t="spec"><p class="ca-p"><b>${esc(ctx.cm.x.words.feature.title)}</b> · <code>${esc(src.feature.id)}</code></p>${outline}${codeOf(ctx.L, text, specificationOf(ctx.L))}${findingsHtml(ctx, src, runs, world)}</div>`;
+}
+/** What changed from one source to another, previewed on every example: the one strip, drawn for each pair. @param {any} ctx @param {[any, any][]} pairs */
+export const stripHtml = (ctx, pairs) => `<div class="ca-bp"><section class="sej-strip" data-t="strip" aria-label="${esc(ctx.cm.x.words.strip.title)}">${pairs.map(([b, a]) => stripHtmlOf(stripOfSources(b, a, { D: ctx.cm.x.D }), drawWith(ctx, ctx.cm.x.words.strip))).join('')}</section></div>`;
+/** A program's spec level at a revision, its fixtures run in the same world. @param {any} ctx @param {any} P @param {number} n */
+const specLevel = (ctx, P, n) => { const src = sourceAt(P, n), world = worldOf(ctx, P); return src?.feature ? specHtml(ctx, src, runsOf(ctx, src, P, world), world) : p(ctx.W.surface.program.sej.missing, 'ca-quiet'); };
+/** A program's fixtures level at a revision. @param {any} ctx @param {any} P @param {number} n */
+const fixturesLevel = (ctx, P, n) => fixturesHtml(ctx, runsOf(ctx, sourceAt(P, n), P));
+/** Where a program's spec and its SEJ disagree at a revision, once the engine has come in; nothing before. @param {any} ctx @param {any} P @param {number} n */
+const findingsAt = (ctx, P, n) => { const src = ctx.cm?.x ? sourceAt(P, n) : null; if (!src?.feature) return ''; const world = worldOf(ctx, P); return findingsHtml(ctx, src, runsOf(ctx, src, P, world), world); };
+
+/** The place in a command where the key of the node a circuit is drawn in goes: the page fills it in as it draws the node. */
+export const KEY = '@@KEY@@';
+
+/**
+ * What a part of a drawn circuit holds, revealed when it is clicked: the SEJ it holds, in colour, run on the program's example with what it
+ * answers; or, where it holds none, that it holds none; beside it, linked, the piece of the feature spec it comes from. Generic for every
+ * circuit: a step holds the expression it works out (a composing step, the request it composes), the binding of a step and its provider hold
+ * what is sent, a model the step it serves, an outcome what selects it, the result what maps every answer onto it, and no other part holds
+ * one. Nothing here names a program, a step or a capability.
+ * @param {any} ctx @param {any} P @param {number} n @param {string} t the part's target, as the drawing names it (operation:x, slot:x, variant:x, then)
+ * @returns {{ word: string, body: string, expressions: number }}
+ */
+export function revealOf(ctx, P, n, t) {
+  const W = ctx.W.surface.program.reveal, cap = P.built.cap, R = builtAt(P, n), c = R.circuit, X = ctx.cm.x;
+  const ex = exampleOf(P, P.run), run = R.runs[ex.id];
+  const E = { circuits: { [cap]: c }, roles: R.roles };
+  const [kind, id = ''] = [t.split(':')[0], t.split(':').slice(1).join(':')];
+  const ops = c.operations;
+  const scope = { input: { ...ex.given, ...(run.answers ?? {}), ...(run.values ?? {}) } };
+  /** @type {{ label: string, expr: any, says?: string, value: any, reached: boolean, unread?: boolean }[]} */
+  const held = [];
+  /** The expression a step works out. @param {any} op */
+  const exprOf = (op) => (op.compose ? configurationOf(E, X, cap, op).expression : op.configuration?.expression ?? null);
+  /** @param {any} x @param {any} fallback */
+  const value = (x, fallback) => { const r = preview(x, scope); return 'value' in r ? r.value ?? fallback : fallback; };
+  /** @param {any} op */
+  const ofStep = (op) => {
+    const q = op.request ? ops.find((/** @type {any} */ x) => x.name === op.request) : null;
+    const [from, label] = exprOf(op) ? [op, op.name] : q && exprOf(q) ? [q, fill(W.sends, { step: op.name, request: q.name })] : [null, ''];
+    if (!from || held.some((h) => h.label === label)) return;
+    const done = run.admitted && from.name in run.values;
+    held.push({ label, expr: exprOf(from), value: done ? value(exprOf(from), run.values[from.name]) : null, reached: done });
+  };
+  if (kind === 'operation') ops.filter((/** @type {any} */ o) => o.name === id).forEach(ofStep);
+  else if (kind === 'slot') ops.filter((/** @type {any} */ o) => o.slot === id).forEach(ofStep);
+  else if (kind === 'provider') ops.filter((/** @type {any} */ o) => o.provider === id || o.calls === id).forEach(ofStep);
+  else if (kind === 'model') (R.roles.find((/** @type {any} */ r) => r.id === id)?.ops ?? []).forEach((/** @type {string} */ name) => ops.filter((/** @type {any} */ o) => o.name === name).forEach(ofStep));
+  else if (kind === 'variant') {
+    const v = c.then.variants.find((/** @type {any} */ x) => x.id === id);
+    if (v?.when) held.push({ label: id, says: W.selects, expr: selectsOf(v.when), value: run.admitted ? value(selectsOf(v.when), null) : null, reached: run.admitted });
+  } else if (kind === 'then') held.push({ label: c.then.contract, says: W.result, expr: returnOf ? returnOf(c) : null, value: returnOf && run.result != null ? value(returnOf(c), run.result) : null, reached: run.result != null, unread: !returnOf });
+  const part = t.replace(':', ' ');
+  const sej = held.length
+    ? held.map((h) => `<p class="ca-p"><code>${esc(h.label)}</code>${h.says ? ` <span class="ca-quiet">${esc(h.says)}</span>` : ''}</p>${h.unread ? p(fill(W.unread, { part }), 'ca-quiet') : `${codeOf(ctx.L, h.expr)}<p class="ca-p ca-quiet">${esc(fill(h.reached ? W.preview : W.notRun, { example: ex.label }))}</p>${h.reached ? codeOf(ctx.L, h.value) : ''}`}`).join('')
+    : p(fill(W.none, { part }), 'ca-quiet');
+  // Beside it, linked, the piece of its feature spec the part comes from: a slot or a model is the step it serves, the input the spec's event.
+  const of = kind === 'slot' ? `operation:${ops.find((/** @type {any} */ o) => o.slot === id)?.name}` : kind === 'model' ? `operation:${R.roles.find((/** @type {any} */ r) => r.id === id)?.ops.at(-1)}` : kind === 'given' ? 'event' : t;
+  const spec = sourceAt(P, n)?.feature ?? null;
+  const body = `<div class="ca-bp">${linkedRevealHtmlOf(spec ? specOfPart(spec, of, { requestSuffix: X.D.sej.derives.requestSuffix }) : null, sej, drawWith(ctx, X.words.feature))}</div>`;
+  return { word: fill(W.title, { part }), body, expressions: held.length };
 }
 
-/** The pointers of the smallest parts where b differs from a, through lets, objects and lists. @param {any} a @param {any} b @param {string} [at] @returns {string[]} */
-export function changesOf(a, b, at = '') {
-  if (JSON.stringify(a) === JSON.stringify(b)) return [];
-  const obj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
-  if (!obj(a) || !obj(b) || a.op !== b.op) return [at || '/'];
-  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
-  return keys.flatMap((k) => changesOf(a[k], b[k], `${at}/${k}`));
+/**
+ * Every step of a circuit's SEJ at a revision, whole and in colour, each with what it works out on the program's own example (the program's
+ * own run, as the reading answered it). @param {any} ctx @param {any} P @param {number} n
+ */
+export function sejSheet(ctx, P, n) {
+  const W = ctx.W.surface.program.sej, r = revOf(P, n), ex = exampleOf(P, P.run), run = builtAt(P, n).runs[ex.id];
+  return `<p class="ca-p"><b>${esc(fill(W.sej, { n }))}</b> · <code>${esc(P.programId)}</code></p>${Object.entries(r.sej).map(([step, x]) => `<p class="ca-p"><code>${esc(step)}</code></p>${codeOf(ctx.L, x)}<p class="ca-p ca-quiet">${esc(fill(W.preview, { example: ex.label }))}</p>${codeOf(ctx.L, run?.values?.[step] ?? null)}`).join('')}`;
+}
+/** A step's SEJ run on the program's own example: what it is given, and what it works out. @param {any} ctx @param {any} P @param {string} step @param {number} n */
+function previewView(ctx, P, step, n) {
+  const W = ctx.W.surface.program.sej, ex = exampleOf(P, P.run);
+  return `<p class="ca-p"><b>${esc(fill(W.preview, { example: ex.label }))}</b></p>${kv([[W.input, { html: inlineOf(ctx.L, ex.given) }]])}<div class="ca-ba"><div><b>${esc(fill(W.after, { n }))}</b>${codeOf(ctx.L, builtAt(P, n).runs[ex.id]?.values?.[step] ?? null)}</div></div>`;
 }
 
 // ------------------------------------------------------------------ the circuit, drawn and lit
 
 /**
  * The circuit at a revision as Maintenance draws it, a part selected or the run's lights on it. Never faded: a selection and the run's lights
- * mark their parts and leave every other part at full strength (lit: false), so the whole circuit reads while the run plays. Its parts send the
- * conversation no command.
+ * mark their parts and leave every other part at full strength (lit: false), so the whole circuit reads while the run plays. Every part is a
+ * button that reveals what it holds (revealOf): its command opens a relation of the node the circuit is drawn in, under the node's key (KEY,
+ * filled in as the node is drawn); nothing else of the drawing sends the conversation a command.
  * @param {any} ctx @param {any} P @param {number} n @param {{ sel?: string | null, lights?: Map<string, string> | null, observed?: string | null }} [o] observed: what the strip says of the run
  */
 function circuitSvg(ctx, P, n, o = {}) {
@@ -136,7 +282,9 @@ function circuitSvg(ctx, P, n, o = {}) {
   const sel = o.sel && lay.parts.some((/** @type {any} */ x) => x.t === o.sel) ? o.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
   const svg = E.drawCircuit(lay, { D: E.D, c, cap: P.built.cap, sel, related, lights: o.lights ?? new Map(), lit: false, observed: o.observed ?? null });
-  return `<div class="ca-bp wb-surface" role="figure" aria-label="${esc(fill(ctx.W.surface.program.built.aria, { cap: P.built.cap, n }))}">${String(svg).replace(/ data-cmd="[^"]*"/g, '')}</div>`;
+  const parts = new Map(lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add').map((/** @type {any} */ x) => [esc(x.t), x.t]));
+  const buttons = String(svg).replace(/data-t="([^"]*)" data-cmd="[^"]*"/g, (m, t) => (parts.has(t) ? `data-t="${t}" data-cmd="${esc(JSON.stringify({ open: `${KEY}/part:${parts.get(t)}` }))}"` : m)).replace(/ data-cmd="(?![^"]*@@KEY@@)[^"]*"/g, '');
+  return `<div class="ca-bp wb-surface" data-circuit="${esc(P.programId)}:${n}" role="figure" aria-label="${esc(fill(ctx.W.surface.program.built.aria, { cap: P.built.cap, n }))}">${buttons}</div>`;
 }
 
 /** The run on an example as Maintenance's live circuit reads it. @param {any} P @param {number} n @param {string} ex */
@@ -251,11 +399,6 @@ function resultCard(P, run, ex) {
   return `<div class="wb-result ca-message${ok ? '' : ' is-warn'}"><div class="wb-result-ico">${icon(ok ? 'check-circle' : 'alert', 'wb-i-sm')}</div><div><div class="wb-result-t">${esc(fill(o?.say ?? run.outcome?.id ?? '', ex.given))}</div><div class="wb-result-m"><code>${esc(run.outcome?.id ?? '')}</code>${shows}</div></div></div>`;
 }
 
-/**
- * A part of a program a line names: the first answer, and its relations, each opening one level more.
- * @param {any} o the line's object @param {{ P: any, L: any, W: any, cm: any, turn: any }} ctx
- * @returns {{ body: string, more: { id: string, word: string, node: () => any }[] } | null}
- */
 /** An argument of a declared program's instruction as a line shows it: a literal its JSON, a path its scope's name, a list its items. @param {any} x @returns {string} */
 const argOf = (x) => (x?.op === 'literal' ? JSON.stringify(x.value) : x?.op === 'path' ? (x.from && x.from !== 'scope' ? `${x.from}.${x.path}` : x.path)
   : x?.op === 'array' ? `[${(x.items ?? []).map(argOf).join(', ')}]` : JSON.stringify(x));
@@ -272,8 +415,24 @@ function declaresView(W, X) {
     + (needs.length ? `${p(fill(W.needs, { n: needs.length }))}${ul(needs)}` : '');
 }
 
+/**
+ * A part of a program a line names: the first answer, and its relations, each opening one level more; where the answer draws a circuit, what
+ * each of its parts holds (reveal), drawn by the shared engine once SEJ's engine has come in with the context.
+ * @param {any} o the line's object @param {{ P: any, L: any, W: any, cm: any, turn: any }} ctx
+ * @returns {{ body: string, more: { id: string, word: string, node: () => any }[], reveal?: (t: string) => { word: string, body: string, expressions: number } } | null}
+ */
 export function programNode(o, ctx) {
+  const r = programNodeOf(o, ctx);
+  const at = /data-circuit="[^"]*:(\d+)"/.exec(r?.body ?? '');
+  if (!r || !at || !ctx.cm?.x) return r;
+  const n = Number(at[1]);
+  return { ...r, reveal: (/** @type {string} */ t) => revealOf(ctx, ctx.P, n, t) };
+}
+
+/** @param {any} o @param {any} ctx */
+function programNodeOf(o, ctx) {
   const P = ctx.P, L = ctx.L, W = ctx.W.surface.program, n = revisionOf(P, o), obs = observedOf(ctx, P), runtime = obs?.runtime ?? '';
+  const X = ctx.cm?.x ?? null;
   const T = ctx.W.transform ?? { kinds: {} };
   const last = P.revisions[P.revisions.length - 1].n;
   switch (o.kind) {
@@ -284,6 +443,7 @@ export function programNode(o, ctx) {
           ...(P.provenance ? /** @type {[string, string][]} */ ([[W.how.read, fill(W.how.reading, P.provenance.derived)], [W.how.words, P.provenance.inferred ? fill(W.how.wordsBy, P.provenance.inferred) : W.how.wordsDerived]]) : []),
           ...(P.declares ? /** @type {[string, string][]} */ ([[W.declares.word, fill(W.declares.state[P.declares.status] ?? P.declares.status, { dependency: P.declares.dependency, n: P.declares.faults.length })]]) : [])])}${P.observed && !currentOf(P) ? p(W.code.stale, 'ca-warn') : ''}${codeView(ctx, P)}`,
         more: [
+          ...(X && sourceAt(P, 1) ? [rel('spec', X.words.feature.title, () => ({ body: specLevel(ctx, P, 1), more: [] }))] : []),
           ...(P.declares ? [rel('declares', P.declares.status === 'DERIVED' ? fill(W.declares.open, { n: P.declares.program.length }) : W.declares.why, () => ({ body: declaresView(W.declares, P.declares), more: [] }))] : []),
           rel('constructs', fill(W.code.constructs, { n: P.constructs.length }), () => ({ body: ul(P.constructs.map((/** @type {any} */ c) => `<code>${esc(spanOf(c.lines))}</code> <span class="ca-quiet ca-kind" title="${esc(T.kinds[c.kind]?.says ?? '')}">${esc(c.kind)}</span> ${esc(c.says)} <span class="ca-quiet">→ ${esc(c.becomes.part)}</span>`)), more: [] })),
           ...(obs ? [rel('ran', fill(W.code.ran, { runtime, n: P.examples.length }), () => ({ body: `<table class="ca-table"><thead><tr><th>${esc(W.code.example)}</th><th>${esc(W.code.returned)}</th></tr></thead><tbody>${P.examples.map((/** @type {any} */ x) => { const r = obs.results?.[x.id]; return `<tr><td>${esc(x.label)}</td><td>${!r ? '' : 'raised' in r ? esc(fill(W.code.raised, r)) : inlineOf(L, r.returned)}</td></tr>`; }).join('')}</tbody></table>`, more: [] }))] : []),
@@ -321,11 +481,14 @@ export function programNode(o, ctx) {
     case 'sej': {
       const step = o.step ?? Object.keys(revOf(P, n).sej)[0];
       const r = revOf(P, n), x = r.sej[step], ex = exampleOf(P, P.run), run = ex ? builtAt(P, n).runs[ex.id] : undefined;
-      const before = o.base ? revOf(P, o.base).sej[step] : null, ptrs = before ? changesOf(before, x) : [];
+      const before = o.base ? revOf(P, o.base).sej[step] : null;
+      // Two revisions compared are the strip of one against the other, run on every example; one revision is each construct beside the SEJ it
+      // became, and what that SEJ works out on the program's own example.
+      const a = before && X ? sourceAt(P, o.base) : null, b = before && X ? sourceAt(P, n) : null;
       return {
-        body: before
-          ? `${p(r.note)}${ptrs.map((q) => `<p class="ca-p"><code>${esc(q)}</code></p><div class="ca-ba"><div><b>${esc(fill(W.sej.before, { n: o.base }))}</b>${codeOf(L, pointer(before, q) ?? null)}</div><div><b>${esc(fill(W.sej.after, { n }))}</b>${codeOf(L, pointer(x, q) ?? null)}</div></div>`).join('')}`
-          : `${p(r.note)}${besideView(ctx, P, step, n)}`,
+        body: a && b
+          ? `${p(r.note)}${stripHtml(ctx, [[a, b]])}`
+          : `${p(r.note)}${besideView(ctx, P, step, n)}${previewView(ctx, P, step, n)}`,
         more: [
           ...(before ? [rel('beside', fill(W.sej.besideWord, { n }), () => ({ body: besideView(ctx, P, step, n), more: [] }))] : []),
           rel('whole', fill(W.sej.whole, { n }), () => ({ body: codeOf(L, x ?? null), more: [] })),
@@ -351,8 +514,9 @@ export function programNode(o, ctx) {
         body: `${circuitSvg(ctx, P, n)}${kv([...(P.entry.trigger ? /** @type {[string, string][]} */ ([[B.entry, entryOf(ctx, P.entry)]]) : []),
           ...(P.entry.params?.length ? /** @type {[string, string][]} */ ([[B.takes, P.entry.params.join(', ')]]) : []),
           ...(P.entry.hands ? /** @type {[string, string][]} */ ([[B.hands, Object.entries(P.entry.hands).map(([k, v]) => fill(B.hand, { param: k, as: v })).join(', ')]]) : []),
-          [B.fields, (c.given?.fields ?? []).map((/** @type {any} */ x) => x.name).join(', ') || '—'], [B.steps, c.operations.map((/** @type {any} */ x) => x.name).join(' → ')], [B.providers, (c.providers ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—'], [B.models, R.roles.map((/** @type {any} */ x) => `${x.id} · ${x.selection}`).join(', ') || '—'], [B.outcomes, (c.then?.variants ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—']])}`,
+          [B.fields, (c.given?.fields ?? []).map((/** @type {any} */ x) => x.name).join(', ') || '—'], [B.steps, c.operations.map((/** @type {any} */ x) => x.name).join(' → ')], [B.providers, (c.providers ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—'], [B.models, R.roles.map((/** @type {any} */ x) => `${x.id} · ${x.selection}`).join(', ') || '—'], [B.outcomes, (c.then?.variants ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—']])}${findingsAt(ctx, P, n)}`,
         more: [
+          ...(X && sourceAt(P, n)?.feature ? [rel('spec', X.words.feature.title, () => ({ body: specLevel(ctx, P, n), more: [] }))] : []),
           rel('edits', fill(B.edits, { n: P.built.layout.reduce((/** @type {number} */ a, /** @type {any} */ g) => a + g.edits, 0) }), () => ({ body: ul(P.built.layout.filter((/** @type {any} */ g) => g.edits).map((/** @type {any} */ g) => esc(fill(B.edit, { where: g.where, n: g.edits })))), more: [] })),
           rel('request', B.request, () => ({ body: codeOf(L, P.built.request), more: [] })),
           rel('result', B.result, () => ({ body: codeOf(L, P.built.result), more: [] })),
@@ -364,7 +528,8 @@ export function programNode(o, ctx) {
       const runs = builtAt(P, n).runs;
       return {
         body: `${p(fill(W.parity.against, { runtime, n }))}${parityTable(ctx, P, n)}`,
-        more: P.examples.filter((/** @type {any} */ x) => runs[x.id]).map((/** @type {any} */ x) => rel(x.id, fill(runs[x.id].parity.same ? W.parity.sameWord : W.parity.differsWord, { label: x.label }), () => exampleNode(ctx, P, n, x))),
+        more: [...(X && sourceAt(P, n)?.examples?.length ? [rel('fixtures', X.words.fixture.title, () => ({ body: fixturesLevel(ctx, P, n), more: [] }))] : []),
+          ...P.examples.filter((/** @type {any} */ x) => runs[x.id]).map((/** @type {any} */ x) => rel(x.id, fill(runs[x.id].parity.same ? W.parity.sameWord : W.parity.differsWord, { label: x.label }), () => exampleNode(ctx, P, n, x)))],
       };
     }
     case 'live': {

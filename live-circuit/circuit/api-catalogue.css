@@ -821,3 +821,4 @@ body.is-expanded .stage.has-below > .below { display: none; }
   .stage.v-lifecycle .lc-tree { padding: 6px; }
   .stage.v-lifecycle .lc-spec { grid-template-columns: 1fr; }
 }
+.stage.v-lifecycle .lc-mark { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--tone, var(--amber)); color: var(--tone, var(--amber)); font-size: 12px; }

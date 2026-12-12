@@ -254,7 +254,7 @@ export function viewOf(D, S) {
   const usedBy = (/** @type {any} */ x) => new Set(x.runs.flatMap((/** @type {string} */ k) => d.runs[k]?.executions.map((/** @type {any} */ y) => y.capability) ?? [])), used = usedBy(U);
   const relevant = (/** @type {any} */ f) => (lane ? lane === f : kind === 'component' ? f.owner === id : L.throughout.includes(f.id) || (kind === 'use' ? f.providers.some((/** @type {any} */ p) => used.has(p.capability)) : stage?.foundations.includes(f.id)));
   const chip = (/** @type {string} */ k, /** @type {any} */ x, /** @type {string} */ light, /** @type {any[]} */ facts, extra = {}) => ({ kind: k, id: x.id, word: x.word, glyph: x.glyph, light, target: k + ':' + x.id, popup: { title: x.word, facts }, ...extra });
-  const row = (/** @type {string} */ rid, /** @type {any[]} */ chips) => ({ id: rid, word: W.rows[rid].word, glyph: W.rows[rid].glyph, sub: W.rows[rid].sub, chips });
+  const row = (/** @type {string} */ rid, /** @type {any[]} */ chips) => ({ id: rid, word: W.rows[rid].word, glyph: W.rows[rid].glyph, chips });
   // With no run read, a state says which receipt lights it.
   const receiptSaid = (/** @type {any} */ x) => proved(x)?.receipt.id || (R ? W.empty.receipt : fill(P.lights, { receipt: x.receipt }));
   const rows = [
@@ -268,7 +268,7 @@ export function viewOf(D, S) {
   const lens = { kind, id, word: selected?.word || provider?.capability || id, glyph: selected?.glyph || K.kinds.capability.glyph, about: selected?.popup.facts[0].value || provider?.does || W.empty.ready, tiles: /** @type {any[]} */ ([]), actions: /** @type {any[]} */ ([]) };
   const tile = (/** @type {string} */ tid, /** @type {string} */ word, /** @type {string} */ glyph, /** @type {any} */ value, facts = [fact(word, value, glyph)], target = 'detail:' + tid, tone = 'plain') =>
     lens.tiles.push({ id: tid, word, glyph, value, popup: { title: word, facts }, target, tone });
-  const action = (/** @type {string} */ aid, /** @type {string} */ word, /** @type {string} */ glyph, /** @type {string} */ target, primary = false, off = false) => lens.actions.push({ id: aid, word, glyph, target, primary, off });
+  const action = (/** @type {string} */ aid, /** @type {string} */ word, /** @type {string} */ glyph, /** @type {string} */ target, primary = false, disabled = false) => lens.actions.push({ id: aid, word, glyph, target, primary, ...(disabled ? { disabled } : {}) });
   // Run it: capability-lifecycle admitted on the person's word, only where a published read serves it; otherwise said not available yet,
   // with what it calls for.
   const served = publishedOf(S, D, root);
@@ -322,7 +322,7 @@ export function viewOf(D, S) {
   const shown = new Set(steps.flatMap((x) => x.invoked));
   const executions = (R?.executions ?? []).filter((/** @type {any} */ x) => !x.parent || shown.has(x.key)).map((/** @type {any} */ { key, capability, parent, depth, by }) => {
     const step = steps.find((x) => x.invoked.includes(key)), work = R.work.find((/** @type {any} */ x) => x.key === key);
-    return { key, capability, parent, depth, by, blueprint: d.paths[capability] ?? null, light: parent ? (work?.checkpoint ? 'held' : step.light === 'busy' && key !== s.through ? 'done' : step.light) : ended ? last.light : 'busy', ...(work ? { work } : {}) };
+    return { key, capability, parent, depth, by, ...(d.paths[capability] ? { blueprint: d.paths[capability] } : {}), light: parent ? (work?.checkpoint ? 'held' : step.light === 'busy' && key !== s.through ? 'done' : step.light) : ended ? last.light : 'busy', ...(work ? { work } : {}) };
   });
   const focused = executions.find((/** @type {any} */ x) => x.key === (kind === 'execution' ? id : s.through)), work = focused?.work;
   const checkpoint = work?.checkpoint || ((held || R?.follows) && d.runs[R.follows?.run || R.id]?.work.find((/** @type {any} */ w) => w.checkpoint && (!work?.resume || w.checkpoint.digest === work.resume.digest))?.checkpoint);
@@ -386,14 +386,14 @@ export function viewOf(D, S) {
   }
   const doing = R?.work.find((/** @type {any} */ w) => w.key === s.through);
   const strip = doing && (doing.sej || doing.unchanged) ? { work: doing.key, view: { ...stripOfPairs(doing.word, pairsOf(doing.sej ?? []), { example: U.subject.id }), ...specChange(doing.spec) } } : null;
-  return { open: { kind, id }, canvas: { rows }, circuit: { id: s.cap, blueprint: d.paths[s.cap] ?? null, at: last?.stage || null, lit, route }, estate: { run: R?.id ?? null, chips: executions }, lens, dialog: dialogOf(D, S, { U, R, steps, pairsOf, specChange, lens }), strip, status: ended ? R.end.outcome : null, served };
+  return { open: { kind, id }, canvas: { rows }, circuit: { id: s.cap, blueprint: d.paths[s.cap], at: last?.stage || null, lit, route }, estate: R ? { run: R.id, chips: executions } : null, lens, dialog: dialogOf(D, S, { U, R, steps, pairsOf, specChange }), strip };
 }
 
 /** The dialog open over the view. @param {any} D @param {any} S @param {any} v */
-function dialogOf(D, S, { U, R, steps, pairsOf, specChange, lens }) {
+function dialogOf(D, S, { U, R, steps, pairsOf, specChange }) {
   const d = D.lifecycle, s = S.L, L = d.lifecycle, F = d.surface.lens, m = s.modal;
   if (!m) return null;
-  if (m === 'decision' && U.decision) return { is: 'decision', question: U.decision.question, right: U.decision.right, wrong: U.decision.wrong, reason: s.choice ? U.decision.reason : null, choice: s.choice };
+  if (m === 'decision' && U.decision) return { is: 'decision', question: U.decision.question, right: U.decision.right, wrong: U.decision.wrong, reason: s.choice ? U.decision.reason : null };
   // A component of the lifecycle circuit, clicked: the expression it holds, previewed on this run as far as it has gone.
   if (m.startsWith('opsej:')) {
     const id = m.slice(6), receipts = Object.fromEntries(steps.filter((/** @type {any} */ x) => x.receipt).map((/** @type {any} */ x) => [x.stage, x.receipt.digest])), st = L.stages.find((/** @type {any} */ x) => x.id === id);
@@ -421,13 +421,10 @@ function dialogOf(D, S, { U, R, steps, pairsOf, specChange, lens }) {
   if (m.startsWith('receipt:')) {
     const list = steps.filter((/** @type {any} */ x) => x.receipt), x = list.find((/** @type {any} */ y) => y.receipt.id === m.slice(8));
     if (!x) return null;
-    const r = x.receipt, run = d.runs[r.run || R.id];
-    const resolution = run?.work.find((/** @type {any} */ w) => w.resolution && run.stages.find((/** @type {any} */ y) => y.receipt?.id === r.id)?.invoked.includes(w.key))?.resolution ?? {};
-    return { is: 'receipt', id: r.id, receipt: r.kind, run: r.run || R.id, stage: x.stage, proves: r.proves ?? null, basis: R.subject, digest: r.digest, observed: x.observed, resolution, previous: list.find((/** @type {any} */ y) => y.receipt.digest === r.previous)?.receipt.id || null };
+    const r = x.receipt;
+    return { is: 'receipt', id: r.id, receipt: r.kind, run: r.run || R.id, stage: x.stage, proves: r.proves ?? null, basis: R.subject, digest: r.digest, previous: list.find((/** @type {any} */ y) => y.receipt.digest === r.previous)?.receipt.id || null };
   }
-  if (m.startsWith('detail:')) { const t = lens.tiles.find((/** @type {any} */ x) => x.target === m); return t ? { is: 'detail', word: t.word, facts: t.popup.facts } : null; }
-  if (m === 'part' && s.part) return { is: 'part', title: s.part.title, value: s.part.value, linked: /^(operation|variant|provider|field):|^event$/.test(s.part.title) };
-  if (m === 'trial' && s.trial) return { is: 'trial', ...s.trial, text: S.form?.['lc-trial'] ?? s.trial.text };
+  // A lens tile's facts, a part of a circuit, and a revision tried are the page's own dialogs (js/lifecycle-draw.js), as they were the design's mount's.
   return null;
 }
 
@@ -446,7 +443,11 @@ export function evidenceOf(D, S) {
 export function lcStep(S, T, c, D) {
   if (!D.lifecycle || !S.L) return null;
   if (c.go === 'lifecycle') return { ...T, view: 'lifecycle', sel: null, editor: null, panel: null };
-  if (c.lcThrough) return { ...T, view: 'lifecycle', L: { ...S.L, run: c.lcThrough.run, through: c.lcThrough.execution, runId: c.lcThrough.runId ?? S.L.runId } };
+  if (c.lcThrough) {
+    // A run read opens on its own use case.
+    const r = D.lifecycle.runs[c.lcThrough.run], use = r?.use && r.use !== S.L.use && D.lifecycle.uses.uses.some((/** @type {any} */ u) => u.id === r.use) ? r.use : null;
+    return { ...T, view: 'lifecycle', L: { ...S.L, ...(use ? { use, open: 'use:' + use, cap: main(D) } : {}), run: c.lcThrough.run, through: c.lcThrough.execution, runId: c.lcThrough.runId ?? S.L.runId } };
+  }
   if (typeof c.lc === 'string') {
     if (c.lc === 'store') return S.L.trial ? { ...T, L: storeOf(D, S.L, String(S.form?.['lc-trial'] ?? S.L.trial.text)) } : T;
     const L = lcAct(D, S.L, c.lc), form = c.lc === 'reset' || c.lc.startsWith('trial:') ? Object.fromEntries(Object.entries(S.form ?? {}).filter(([k]) => k !== 'lc-trial')) : S.form;
