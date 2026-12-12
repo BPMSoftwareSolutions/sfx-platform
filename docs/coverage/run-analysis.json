@@ -1,0 +1,3113 @@
+{
+  "$schema": "../contracts/coverage.draft.schema.json",
+  "plan": {
+    "id": "run-analysis",
+    "title": "Run Analysis",
+    "dependsOn": [
+      "sej-engine"
+    ],
+    "about": "Every run the platform kept, read the way an engineer reads a database: one place of the shell whose seven scenes are its acceptance, each replayed against the page's own step and every screen they end on captured in both clients and both themes."
+  },
+  "designs": [
+    {
+      "id": "run-analysis",
+      "scenes": 7,
+      "digest": "sha256:adf27b0ad5b3fc852eaf20a7090d3f0aec76f1556a5bea428d1b7e3b0bcdfca9"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "run-analysis",
+      "title": "Run analysis, a place of the shell",
+      "address": "/circuit/run-analysis",
+      "page": "live-circuit/circuit/run-analysis.html",
+      "stylesheet": "live-circuit/circuit/run-analysis.css",
+      "panels": [
+        {
+          "id": "cx-side",
+          "selector": ".cx-side",
+          "edge": "left",
+          "variable": "--cx-side",
+          "min": 160,
+          "max": 560,
+          "size": 220
+        },
+        {
+          "id": "circuit",
+          "selector": ".cx",
+          "edge": "bottom",
+          "variable": "--cx-h",
+          "min": 260,
+          "max": 1600,
+          "size": 560
+        },
+        {
+          "id": "waterfall-labels",
+          "selector": ".wf-lab",
+          "edge": "right",
+          "variable": "--wf-label",
+          "min": 140,
+          "max": 640,
+          "size": 300
+        },
+        {
+          "id": "sql-agent",
+          "selector": ".sq-agent",
+          "edge": "left",
+          "variable": "--sq-agent",
+          "min": 280,
+          "max": 960,
+          "size": 420
+        },
+        {
+          "id": "newrun-preview",
+          "selector": ".nr-side",
+          "edge": "left",
+          "variable": "--nr-side",
+          "min": 300,
+          "max": 1100,
+          "size": 560
+        },
+        {
+          "id": "newrun-circuit",
+          "selector": ".nr-circuit",
+          "edge": "bottom",
+          "variable": "--nr-circuit",
+          "min": 140,
+          "max": 900,
+          "size": 240
+        },
+        {
+          "id": "session-authoring",
+          "selector": ".ses-auth",
+          "edge": "right",
+          "variable": "--ses-auth",
+          "min": 260,
+          "max": 1100,
+          "size": 560
+        },
+        {
+          "id": "agent",
+          "selector": ".ag-dock",
+          "edge": "left",
+          "variable": "--dock-w",
+          "min": 240,
+          "max": 900,
+          "size": 340
+        },
+        {
+          "id": "calendar",
+          "selector": ".dtp-cal",
+          "edge": "right",
+          "variable": "--dtp-cal",
+          "min": 260,
+          "max": 520,
+          "size": 300
+        }
+      ],
+      "screens": 32
+    }
+  ],
+  "scenes": [
+    {
+      "id": "run-analysis/agent",
+      "design": "run-analysis",
+      "title": "Follow the authoring agent",
+      "surface": "run-analysis",
+      "replay": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "digest": "sha256:380169974fa5d7d9d7c3947dc25db0e6dd13914290c3bc5d85c94f6149f927a6",
+      "chapters": [
+        {
+          "id": "record",
+          "title": "The record",
+          "screen": "run-analysis/agent/record",
+          "beats": [
+            {
+              "id": "run-analysis/agent/record/open",
+              "hooks": [
+                "station:choose",
+                "station:specify"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/record/choose",
+              "hooks": [
+                "round:0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/record/draft",
+              "hooks": [
+                "ses:draft"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/record/look",
+              "hooks": [
+                "round:1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "specify",
+          "title": "Three rounds to a blueprint",
+          "screen": "run-analysis/agent/specify",
+          "beats": [
+            {
+              "id": "run-analysis/agent/specify/first",
+              "hooks": [
+                "round:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/specify/second",
+              "hooks": [
+                "answered:3"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/specify/third",
+              "hooks": [
+                "answered:4"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/specify/derived",
+              "hooks": [
+                "ses:took"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/specify/its-run",
+              "hooks": [
+                "ses:run:b74335b1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/specify/reveal-step",
+              "hooks": [
+                "exec:8",
+                "operation:credential-request"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/specify/reveal-binding",
+              "hooks": [
+                "slot:http-exchange-credential-request"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/specify/reveal-back",
+              "hooks": [
+                "exec:root"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "ended",
+          "title": "Where authoring ended",
+          "screen": "run-analysis/agent/ended",
+          "beats": [
+            {
+              "id": "run-analysis/agent/ended/blueprint",
+              "hooks": [
+                "tab:t1",
+                "ses:authoring",
+                "ses:ended"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/ended/approval",
+              "hooks": [
+                "ses:approval"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "execution",
+          "title": "What execution began",
+          "screen": "run-analysis/agent/execution",
+          "beats": [
+            {
+              "id": "run-analysis/agent/execution/stand-ins",
+              "hooks": [
+                "ses:execution",
+                "ses:trial:4eab16ad"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/agent/execution/stopped",
+              "hooks": [
+                "ses:stopped:ba6e65f3"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-analysis/blocker",
+      "design": "run-analysis",
+      "title": "Challenge the blocker",
+      "surface": "run-analysis",
+      "replay": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "digest": "sha256:a743a70552bb90849c890a863a238b3e5ffae101d1d9471a3700e3ad82bb2cd1",
+      "chapters": [
+        {
+          "id": "claim",
+          "title": "What the model said",
+          "screen": "run-analysis/blocker/claim",
+          "beats": [
+            {
+              "id": "run-analysis/blocker/claim/pick",
+              "hooks": [
+                "pick:c0a1e5d2-7b3f-4e68-9a14-2c5d8f0b6e73"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/claim/reached",
+              "hooks": [
+                "line:provider"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/claim/contradicted",
+              "hooks": [
+                "input:note:t1",
+                "find:contradicted"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "lock",
+          "title": "The wrong run",
+          "screen": "run-analysis/blocker/lock",
+          "beats": [
+            {
+              "id": "run-analysis/blocker/lock/locked",
+              "hooks": [
+                "prop:1",
+                "line:lease"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/lock/reattribute",
+              "hooks": [
+                "other:open"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/lock/supported",
+              "hooks": [
+                "input:note:t1",
+                "find:supported"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/lock/chain",
+              "hooks": [
+                "line:blocking:lease"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "earlier",
+          "title": "An earlier wait",
+          "screen": "run-analysis/blocker/earlier",
+          "beats": [
+            {
+              "id": "run-analysis/blocker/earlier/first-read",
+              "hooks": [
+                "cv:inquiry",
+                "subject:1:a3f10c62",
+                "line:lease"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/earlier/conflicting",
+              "hooks": [
+                "input:note:t1",
+                "find:conflicting"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/earlier/uncovered",
+              "hooks": [
+                "line:sql"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/earlier/unresolved",
+              "hooks": [
+                "input:note:t1",
+                "find:unresolved"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/earlier/blocking",
+              "hooks": [
+                "cv:blocking"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "cited",
+          "title": "Counted and cited",
+          "screen": "run-analysis/blocker/cited",
+          "beats": [
+            {
+              "id": "run-analysis/blocker/cited/across",
+              "hooks": [
+                "cv:across"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/blocker/cited/package",
+              "hooks": [
+                "cmd:package",
+                "tree:package:1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-analysis/invisible",
+      "design": "run-analysis",
+      "title": "Find the invisible run",
+      "surface": "run-analysis",
+      "replay": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "digest": "sha256:bdf6548d5e6b005b7d276d61fbbf1bf3ffd35f6077037d80d0503a4a8a3d0d80",
+      "chapters": [
+        {
+          "id": "mine",
+          "title": "Not in your runs",
+          "screen": "run-analysis/invisible/mine",
+          "beats": [
+            {
+              "id": "run-analysis/invisible/mine/ask",
+              "hooks": [
+                "input:search:t1",
+                "search"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/mine/elsewhere",
+              "hooks": [
+                "none:all"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/mine/twins",
+              "hooks": [
+                "row:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48",
+                "row:7c1e4b02-0b44-4c90-8d1f-6a3e2b9c0e11"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "instant",
+          "title": "The instant he gave",
+          "screen": "run-analysis/invisible/instant",
+          "beats": [
+            {
+              "id": "run-analysis/invisible/instant/zone",
+              "hooks": [
+                "search:clear",
+                "zone:local"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/instant/calendar",
+              "hooks": [
+                "tfield:admitted",
+                "pick:from",
+                "pick:title",
+                "pick:month:2026-03",
+                "pick:day:2026-03-14"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/instant/times",
+              "hooks": [
+                "input:from-h:t1",
+                "input:from-m:t1",
+                "input:from-s:t1",
+                "input:from-f:t1",
+                "pick:to:same",
+                "input:to-f:t1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/instant/window",
+              "hooks": [
+                "pick:apply"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/instant/tie",
+              "hooks": [
+                "matched"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "pages",
+          "title": "Pages that hold still",
+          "screen": "run-analysis/invisible/pages",
+          "beats": [
+            {
+              "id": "run-analysis/invisible/pages/page",
+              "hooks": [
+                "page-size"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/pages/arrive",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/pages/next",
+              "hooks": [
+                "next"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "counted",
+          "title": "Counted twice",
+          "screen": "run-analysis/invisible/counted",
+          "beats": [
+            {
+              "id": "run-analysis/invisible/counted/export",
+              "hooks": [
+                "export"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/counted/as-sql",
+              "hooks": [
+                "cmd:open-sql"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/counted/execute",
+              "hooks": [],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "whole",
+          "title": "The same run, whole",
+          "screen": "run-analysis/invisible/whole",
+          "beats": [
+            {
+              "id": "run-analysis/invisible/whole/back",
+              "hooks": [
+                "tab:t1",
+                "first",
+                "row:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/whole/exact",
+              "hooks": [
+                "input:search:t1",
+                "search",
+                "zone:utc"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/whole/open",
+              "hooks": [
+                "open:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48:run"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/whole/reveal-step",
+              "hooks": [
+                "operation:read"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/invisible/whole/reveal-binding",
+              "hooks": [
+                "slot:sql-database-reader-read"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-analysis/portable",
+      "design": "run-analysis",
+      "title": "Prove portability",
+      "surface": "run-analysis",
+      "replay": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "digest": "sha256:7883e3a21f218891460f0a03d5fb9037953b8897415878dea5fa0709ccb8c395",
+      "chapters": [
+        {
+          "id": "packed",
+          "title": "Packed",
+          "screen": "run-analysis/portable/packed",
+          "beats": [
+            {
+              "id": "run-analysis/portable/packed/query",
+              "hooks": [],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/portable/packed/save",
+              "hooks": [
+                "input:invName"
+              ],
+              "keys": [
+                "Ctrl+S"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/portable/packed/package",
+              "hooks": [
+                "cmd:package"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "fresh",
+          "title": "A fresh workspace",
+          "screen": "run-analysis/portable/fresh",
+          "beats": [
+            {
+              "id": "run-analysis/portable/fresh/reopen",
+              "hooks": [
+                "tree:package:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/portable/fresh/digest",
+              "hooks": [
+                "pkg:verify"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/portable/fresh/reproduce",
+              "hooks": [
+                "pkg:reproduce"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/portable/fresh/row",
+              "hooks": [
+                "pkg:row:2"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "both",
+          "title": "Two observations",
+          "screen": "run-analysis/portable/both",
+          "beats": [
+            {
+              "id": "run-analysis/portable/both/rerun",
+              "hooks": [
+                "pkg:rerun:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/portable/both/kept",
+              "hooks": [
+                "pkg:diff:1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-analysis/recover",
+      "design": "run-analysis",
+      "title": "Recover an uncertain submission",
+      "surface": "run-analysis",
+      "replay": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "digest": "sha256:c9051f0dd7cae23f3b915c64891a5c79d7ae56941e3870b30efdde294f46dffb",
+      "chapters": [
+        {
+          "id": "repair",
+          "title": "The agent repairs the circuit before the fork",
+          "screen": "run-analysis/recover/repair",
+          "beats": [
+            {
+              "id": "run-analysis/recover/repair/ask",
+              "hooks": [
+                "top:agent"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/repair/write",
+              "by": "repair",
+              "hooks": [
+                "rp-open:read-yahoo-financial-statements:outcome-by-status:.outcomes.0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/repair/approve",
+              "hooks": [
+                "rp-approve:read-yahoo-financial-statements:outcome-by-status:.outcomes.0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/repair/pattern",
+              "hooks": [
+                "rp-estate",
+                "rp-auto:outcome-by-status"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/repair/fork-it",
+              "hooks": [
+                "rp-close",
+                "fork"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "lost",
+          "title": "The answer that never came",
+          "screen": "run-analysis/recover/lost",
+          "beats": [
+            {
+              "id": "run-analysis/recover/lost/fork",
+              "hooks": [
+                "nr:submit"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/lost/submit",
+              "hooks": [
+                "nr:lose",
+                "nr:submit"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "title": "Found by correlation",
+          "screen": "run-analysis/recover/found",
+          "beats": [
+            {
+              "id": "run-analysis/recover/found/recover",
+              "hooks": [
+                "nr:recover"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/found/again",
+              "hooks": [
+                "nr:submit"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "attach",
+          "title": "Attached, dropped, resumed",
+          "screen": "run-analysis/recover/attach",
+          "beats": [
+            {
+              "id": "run-analysis/recover/attach/attach",
+              "hooks": [
+                "nr:run:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/attach/prepare-step",
+              "hooks": [
+                "operation:prepare"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/attach/platform-binding",
+              "hooks": [
+                "provider:ScenarioKernel.NodePlatform"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/attach/drop",
+              "hooks": [
+                "live:drop"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/attach/resume",
+              "hooks": [
+                "live:reconnect"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/attach/credential-step",
+              "hooks": [
+                "exec:5",
+                "operation:prepare-credential"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/attach/credential-binding",
+              "hooks": [
+                "slot:scrape-web-page-prepare-credential"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/recover/attach/reveal-back",
+              "hooks": [
+                "exec:root"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "refused",
+          "title": "A real refusal",
+          "screen": "run-analysis/recover/refused",
+          "beats": [
+            {
+              "id": "run-analysis/recover/refused/refused",
+              "hooks": [
+                "tab:t2",
+                "nr:new-id",
+                "field:ticker",
+                "nr:submit"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-analysis/regression",
+      "design": "run-analysis",
+      "title": "Explain a regression",
+      "surface": "run-analysis",
+      "replay": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "digest": "sha256:d4e89886b791806bfc8fab86ebac9aa67743393c98c5ea39b3ee74cdf71a0d67",
+      "chapters": [
+        {
+          "id": "where",
+          "title": "Where the time went",
+          "screen": "run-analysis/regression/where",
+          "beats": [
+            {
+              "id": "run-analysis/regression/where/suggest",
+              "hooks": [
+                "input:search:t1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/where/every",
+              "hooks": [
+                "sug:starts",
+                "analyze"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/where/chart",
+              "hooks": [
+                "bar:20"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/where/brush",
+              "hooks": [
+                "change:generate-executive-financial-report-v13 v125067"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/where/revision",
+              "hooks": [
+                "dim"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/where/account",
+              "hooks": [
+                "an:account"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "aligned",
+          "title": "The same operation in two revisions",
+          "screen": "run-analysis/regression/aligned",
+          "beats": [
+            {
+              "id": "run-analysis/regression/aligned/compare",
+              "hooks": [
+                "an:compare"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/aligned/align",
+              "hooks": [
+                "align:revision"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/aligned/testimony",
+              "hooks": [
+                "diff:generate-executive-financial-report/operation.3>ask-model/exchange>http-exchange#exchange@1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "title": "The agent repairs the circuit before the fork",
+          "screen": "run-analysis/regression/repair",
+          "beats": [
+            {
+              "id": "run-analysis/regression/repair/ask",
+              "hooks": [
+                "top:agent"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/repair/write",
+              "by": "repair",
+              "hooks": [
+                "rp-open:generate-executive-financial-report-v13:outcome-by-status:.outcomes.0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/repair/approve",
+              "hooks": [
+                "rp-approve:generate-executive-financial-report-v13:outcome-by-status:.outcomes.0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/repair/estate",
+              "hooks": [
+                "rp-estate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/repair/pattern",
+              "hooks": [
+                "rp-auto:outcome-by-status"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/repair/done",
+              "hooks": [
+                "rp-close"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "fork",
+          "title": "One binding changed",
+          "screen": "run-analysis/regression/fork",
+          "beats": [
+            {
+              "id": "run-analysis/regression/fork/open",
+              "hooks": [
+                "fork:64e1cc81"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/fork/bind",
+              "hooks": [
+                "nr:bind:operation.3"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "run-analysis/regression/fork/run",
+              "hooks": [
+                "nr:submit"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/fork/three",
+              "hooks": [
+                "nr:compare",
+                "align:revision"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "left",
+          "title": "What remains unexplained",
+          "screen": "run-analysis/regression/left",
+          "beats": [
+            {
+              "id": "run-analysis/regression/left/explained",
+              "hooks": [
+                "acct:105536fb"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/regression/left/unexplained",
+              "hooks": [
+                "diff:generate-executive-financial-report/operation.2>ask-system-one/exchange>http-exchange#exchange@1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-analysis/ssms",
+      "design": "run-analysis",
+      "title": "Work like SSMS",
+      "surface": "run-analysis",
+      "replay": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "digest": "sha256:347265e84092efc2145f345f1fa361b42dc3990dc8f91fa2a5f084e791b860ec",
+      "chapters": [
+        {
+          "id": "object",
+          "title": "Beyond the run model",
+          "screen": "run-analysis/ssms/object",
+          "beats": [
+            {
+              "id": "run-analysis/ssms/object/object",
+              "hooks": [
+                "tree:db:evidence:table",
+                "tree:obj:evidence.access_audit",
+                "obj:script"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/object/join",
+              "hooks": [
+                "ed:diagram",
+                "addjoin:0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/object/ambiguous",
+              "hooks": [
+                "ed:text"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "title": "Repaired by the agent",
+          "screen": "run-analysis/ssms/repair",
+          "beats": [
+            {
+              "id": "run-analysis/ssms/repair/repair",
+              "hooks": [
+                "msg:repair",
+                "agent:check:1:binds"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/repair/again",
+              "hooks": [
+                "agent:check:2:minimal"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/repair/apply",
+              "hooks": [
+                "agent:use"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "query",
+          "title": "Composed by the agent",
+          "screen": "run-analysis/ssms/query",
+          "beats": [
+            {
+              "id": "run-analysis/ssms/query/ask",
+              "hooks": [
+                "agent:new",
+                "input:agent:t3",
+                "agent:ask"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/query/turned",
+              "hooks": [
+                "agent:check:1:lineage"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/query/alias",
+              "hooks": [
+                "agent:check:2:shape"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/query/custom",
+              "hooks": [
+                "agent:holds",
+                "agent:use"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/query/selection",
+              "hooks": [
+                "input:sql:t3"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/query/plan",
+              "hooks": [],
+              "keys": [
+                "Ctrl+L"
+              ],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "sessions",
+          "title": "Sessions of their own",
+          "screen": "run-analysis/ssms/sessions",
+          "beats": [
+            {
+              "id": "run-analysis/ssms/sessions/same",
+              "hooks": [
+                "cmd:same-session"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/sessions/temp",
+              "hooks": [
+                "input:sql:t4"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/sessions/independent",
+              "hooks": [
+                "new",
+                "new:sql",
+                "input:sql:t5"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "transaction",
+          "title": "Changed and rolled back",
+          "screen": "run-analysis/ssms/transaction",
+          "beats": [
+            {
+              "id": "run-analysis/ssms/transaction/begin",
+              "hooks": [
+                "input:sql:t5"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/transaction/other",
+              "hooks": [
+                "tab:t4",
+                "input:sql:t4"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/transaction/rollback",
+              "hooks": [
+                "tab:t5",
+                "input:sql:t5",
+                "res:sessions"
+              ],
+              "keys": [
+                "F5"
+              ],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuit",
+          "title": "Back to the circuit",
+          "screen": "run-analysis/ssms/circuit",
+          "beats": [
+            {
+              "id": "run-analysis/ssms/circuit/circuit",
+              "hooks": [
+                "res:results",
+                "open:0:0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/circuit/reveal-step",
+              "hooks": [
+                "exec:5",
+                "operation:prepare-credential"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/circuit/reveal-binding",
+              "hooks": [
+                "slot:scrape-web-page-prepare-credential"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "run-analysis/ssms/circuit/reveal-back",
+              "hooks": [
+                "exec:root"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "run-analysis/agent/record",
+      "design": "run-analysis",
+      "title": "Follow the authoring agent: The record",
+      "surface": "run-analysis",
+      "scene": "run-analysis/agent",
+      "beat": "run-analysis/agent/record/look",
+      "captures": [
+        "run-analysis/agent/record@web-dark-1600",
+        "run-analysis/agent/record@web-light-1600",
+        "run-analysis/agent/record@desktop-dark-1600",
+        "run-analysis/agent/record@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/agent/specify",
+      "design": "run-analysis",
+      "title": "Follow the authoring agent: Three rounds to a blueprint",
+      "surface": "run-analysis",
+      "scene": "run-analysis/agent",
+      "beat": "run-analysis/agent/specify/reveal-back",
+      "captures": [
+        "run-analysis/agent/specify@web-dark-1600",
+        "run-analysis/agent/specify@web-light-1600",
+        "run-analysis/agent/specify@desktop-dark-1600",
+        "run-analysis/agent/specify@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/agent/ended",
+      "design": "run-analysis",
+      "title": "Follow the authoring agent: Where authoring ended",
+      "surface": "run-analysis",
+      "scene": "run-analysis/agent",
+      "beat": "run-analysis/agent/ended/approval",
+      "captures": [
+        "run-analysis/agent/ended@web-dark-1600",
+        "run-analysis/agent/ended@web-light-1600",
+        "run-analysis/agent/ended@desktop-dark-1600",
+        "run-analysis/agent/ended@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/agent/execution",
+      "design": "run-analysis",
+      "title": "Follow the authoring agent: What execution began",
+      "surface": "run-analysis",
+      "scene": "run-analysis/agent",
+      "beat": "run-analysis/agent/execution/stopped",
+      "captures": [
+        "run-analysis/agent/execution@web-dark-1600",
+        "run-analysis/agent/execution@web-light-1600",
+        "run-analysis/agent/execution@desktop-dark-1600",
+        "run-analysis/agent/execution@desktop-light-1600",
+        "run-analysis/agent/execution@web-dark-390",
+        "run-analysis/agent/execution@web-light-390"
+      ]
+    },
+    {
+      "id": "run-analysis/blocker/claim",
+      "design": "run-analysis",
+      "title": "Challenge the blocker: What the model said",
+      "surface": "run-analysis",
+      "scene": "run-analysis/blocker",
+      "beat": "run-analysis/blocker/claim/contradicted",
+      "captures": [
+        "run-analysis/blocker/claim@web-dark-1600",
+        "run-analysis/blocker/claim@web-light-1600",
+        "run-analysis/blocker/claim@desktop-dark-1600",
+        "run-analysis/blocker/claim@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/blocker/lock",
+      "design": "run-analysis",
+      "title": "Challenge the blocker: The wrong run",
+      "surface": "run-analysis",
+      "scene": "run-analysis/blocker",
+      "beat": "run-analysis/blocker/lock/chain",
+      "captures": [
+        "run-analysis/blocker/lock@web-dark-1600",
+        "run-analysis/blocker/lock@web-light-1600",
+        "run-analysis/blocker/lock@desktop-dark-1600",
+        "run-analysis/blocker/lock@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/blocker/earlier",
+      "design": "run-analysis",
+      "title": "Challenge the blocker: An earlier wait",
+      "surface": "run-analysis",
+      "scene": "run-analysis/blocker",
+      "beat": "run-analysis/blocker/earlier/blocking",
+      "captures": [
+        "run-analysis/blocker/earlier@web-dark-1600",
+        "run-analysis/blocker/earlier@web-light-1600",
+        "run-analysis/blocker/earlier@desktop-dark-1600",
+        "run-analysis/blocker/earlier@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/blocker/cited",
+      "design": "run-analysis",
+      "title": "Challenge the blocker: Counted and cited",
+      "surface": "run-analysis",
+      "scene": "run-analysis/blocker",
+      "beat": "run-analysis/blocker/cited/package",
+      "captures": [
+        "run-analysis/blocker/cited@web-dark-1600",
+        "run-analysis/blocker/cited@web-light-1600",
+        "run-analysis/blocker/cited@desktop-dark-1600",
+        "run-analysis/blocker/cited@desktop-light-1600",
+        "run-analysis/blocker/cited@web-dark-390",
+        "run-analysis/blocker/cited@web-light-390"
+      ]
+    },
+    {
+      "id": "run-analysis/invisible/mine",
+      "design": "run-analysis",
+      "title": "Find the invisible run: Not in your runs",
+      "surface": "run-analysis",
+      "scene": "run-analysis/invisible",
+      "beat": "run-analysis/invisible/mine/twins",
+      "captures": [
+        "run-analysis/invisible/mine@web-dark-1600",
+        "run-analysis/invisible/mine@web-light-1600",
+        "run-analysis/invisible/mine@desktop-dark-1600",
+        "run-analysis/invisible/mine@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/invisible/instant",
+      "design": "run-analysis",
+      "title": "Find the invisible run: The instant he gave",
+      "surface": "run-analysis",
+      "scene": "run-analysis/invisible",
+      "beat": "run-analysis/invisible/instant/tie",
+      "captures": [
+        "run-analysis/invisible/instant@web-dark-1600",
+        "run-analysis/invisible/instant@web-light-1600",
+        "run-analysis/invisible/instant@desktop-dark-1600",
+        "run-analysis/invisible/instant@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/invisible/pages",
+      "design": "run-analysis",
+      "title": "Find the invisible run: Pages that hold still",
+      "surface": "run-analysis",
+      "scene": "run-analysis/invisible",
+      "beat": "run-analysis/invisible/pages/next",
+      "captures": [
+        "run-analysis/invisible/pages@web-dark-1600",
+        "run-analysis/invisible/pages@web-light-1600",
+        "run-analysis/invisible/pages@desktop-dark-1600",
+        "run-analysis/invisible/pages@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/invisible/counted",
+      "design": "run-analysis",
+      "title": "Find the invisible run: Counted twice",
+      "surface": "run-analysis",
+      "scene": "run-analysis/invisible",
+      "beat": "run-analysis/invisible/counted/execute",
+      "captures": [
+        "run-analysis/invisible/counted@web-dark-1600",
+        "run-analysis/invisible/counted@web-light-1600",
+        "run-analysis/invisible/counted@desktop-dark-1600",
+        "run-analysis/invisible/counted@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/invisible/whole",
+      "design": "run-analysis",
+      "title": "Find the invisible run: The same run, whole",
+      "surface": "run-analysis",
+      "scene": "run-analysis/invisible",
+      "beat": "run-analysis/invisible/whole/reveal-binding",
+      "captures": [
+        "run-analysis/invisible/whole@web-dark-1600",
+        "run-analysis/invisible/whole@web-light-1600",
+        "run-analysis/invisible/whole@desktop-dark-1600",
+        "run-analysis/invisible/whole@desktop-light-1600",
+        "run-analysis/invisible/whole@web-dark-390",
+        "run-analysis/invisible/whole@web-light-390"
+      ]
+    },
+    {
+      "id": "run-analysis/portable/packed",
+      "design": "run-analysis",
+      "title": "Prove portability: Packed",
+      "surface": "run-analysis",
+      "scene": "run-analysis/portable",
+      "beat": "run-analysis/portable/packed/package",
+      "captures": [
+        "run-analysis/portable/packed@web-dark-1600",
+        "run-analysis/portable/packed@web-light-1600",
+        "run-analysis/portable/packed@desktop-dark-1600",
+        "run-analysis/portable/packed@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/portable/fresh",
+      "design": "run-analysis",
+      "title": "Prove portability: A fresh workspace",
+      "surface": "run-analysis",
+      "scene": "run-analysis/portable",
+      "beat": "run-analysis/portable/fresh/row",
+      "captures": [
+        "run-analysis/portable/fresh@web-dark-1600",
+        "run-analysis/portable/fresh@web-light-1600",
+        "run-analysis/portable/fresh@desktop-dark-1600",
+        "run-analysis/portable/fresh@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/portable/both",
+      "design": "run-analysis",
+      "title": "Prove portability: Two observations",
+      "surface": "run-analysis",
+      "scene": "run-analysis/portable",
+      "beat": "run-analysis/portable/both/kept",
+      "captures": [
+        "run-analysis/portable/both@web-dark-1600",
+        "run-analysis/portable/both@web-light-1600",
+        "run-analysis/portable/both@desktop-dark-1600",
+        "run-analysis/portable/both@desktop-light-1600",
+        "run-analysis/portable/both@web-dark-390",
+        "run-analysis/portable/both@web-light-390"
+      ]
+    },
+    {
+      "id": "run-analysis/recover/repair",
+      "design": "run-analysis",
+      "title": "Recover an uncertain submission: The agent repairs the circuit before the fork",
+      "surface": "run-analysis",
+      "scene": "run-analysis/recover",
+      "beat": "run-analysis/recover/repair/fork-it",
+      "captures": [
+        "run-analysis/recover/repair@web-dark-1600",
+        "run-analysis/recover/repair@web-light-1600",
+        "run-analysis/recover/repair@desktop-dark-1600",
+        "run-analysis/recover/repair@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/recover/lost",
+      "design": "run-analysis",
+      "title": "Recover an uncertain submission: The answer that never came",
+      "surface": "run-analysis",
+      "scene": "run-analysis/recover",
+      "beat": "run-analysis/recover/lost/submit",
+      "captures": [
+        "run-analysis/recover/lost@web-dark-1600",
+        "run-analysis/recover/lost@web-light-1600",
+        "run-analysis/recover/lost@desktop-dark-1600",
+        "run-analysis/recover/lost@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/recover/found",
+      "design": "run-analysis",
+      "title": "Recover an uncertain submission: Found by correlation",
+      "surface": "run-analysis",
+      "scene": "run-analysis/recover",
+      "beat": "run-analysis/recover/found/again",
+      "captures": [
+        "run-analysis/recover/found@web-dark-1600",
+        "run-analysis/recover/found@web-light-1600",
+        "run-analysis/recover/found@desktop-dark-1600",
+        "run-analysis/recover/found@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/recover/attach",
+      "design": "run-analysis",
+      "title": "Recover an uncertain submission: Attached, dropped, resumed",
+      "surface": "run-analysis",
+      "scene": "run-analysis/recover",
+      "beat": "run-analysis/recover/attach/reveal-back",
+      "captures": [
+        "run-analysis/recover/attach@web-dark-1600",
+        "run-analysis/recover/attach@web-light-1600",
+        "run-analysis/recover/attach@desktop-dark-1600",
+        "run-analysis/recover/attach@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/recover/refused",
+      "design": "run-analysis",
+      "title": "Recover an uncertain submission: A real refusal",
+      "surface": "run-analysis",
+      "scene": "run-analysis/recover",
+      "beat": "run-analysis/recover/refused/refused",
+      "captures": [
+        "run-analysis/recover/refused@web-dark-1600",
+        "run-analysis/recover/refused@web-light-1600",
+        "run-analysis/recover/refused@desktop-dark-1600",
+        "run-analysis/recover/refused@desktop-light-1600",
+        "run-analysis/recover/refused@web-dark-390",
+        "run-analysis/recover/refused@web-light-390"
+      ]
+    },
+    {
+      "id": "run-analysis/regression/where",
+      "design": "run-analysis",
+      "title": "Explain a regression: Where the time went",
+      "surface": "run-analysis",
+      "scene": "run-analysis/regression",
+      "beat": "run-analysis/regression/where/account",
+      "captures": [
+        "run-analysis/regression/where@web-dark-1600",
+        "run-analysis/regression/where@web-light-1600",
+        "run-analysis/regression/where@desktop-dark-1600",
+        "run-analysis/regression/where@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/regression/aligned",
+      "design": "run-analysis",
+      "title": "Explain a regression: The same operation in two revisions",
+      "surface": "run-analysis",
+      "scene": "run-analysis/regression",
+      "beat": "run-analysis/regression/aligned/testimony",
+      "captures": [
+        "run-analysis/regression/aligned@web-dark-1600",
+        "run-analysis/regression/aligned@web-light-1600",
+        "run-analysis/regression/aligned@desktop-dark-1600",
+        "run-analysis/regression/aligned@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/regression/repair",
+      "design": "run-analysis",
+      "title": "Explain a regression: The agent repairs the circuit before the fork",
+      "surface": "run-analysis",
+      "scene": "run-analysis/regression",
+      "beat": "run-analysis/regression/repair/done",
+      "captures": [
+        "run-analysis/regression/repair@web-dark-1600",
+        "run-analysis/regression/repair@web-light-1600",
+        "run-analysis/regression/repair@desktop-dark-1600",
+        "run-analysis/regression/repair@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/regression/fork",
+      "design": "run-analysis",
+      "title": "Explain a regression: One binding changed",
+      "surface": "run-analysis",
+      "scene": "run-analysis/regression",
+      "beat": "run-analysis/regression/fork/three",
+      "captures": [
+        "run-analysis/regression/fork@web-dark-1600",
+        "run-analysis/regression/fork@web-light-1600",
+        "run-analysis/regression/fork@desktop-dark-1600",
+        "run-analysis/regression/fork@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/regression/left",
+      "design": "run-analysis",
+      "title": "Explain a regression: What remains unexplained",
+      "surface": "run-analysis",
+      "scene": "run-analysis/regression",
+      "beat": "run-analysis/regression/left/unexplained",
+      "captures": [
+        "run-analysis/regression/left@web-dark-1600",
+        "run-analysis/regression/left@web-light-1600",
+        "run-analysis/regression/left@desktop-dark-1600",
+        "run-analysis/regression/left@desktop-light-1600",
+        "run-analysis/regression/left@web-dark-390",
+        "run-analysis/regression/left@web-light-390"
+      ]
+    },
+    {
+      "id": "run-analysis/ssms/object",
+      "design": "run-analysis",
+      "title": "Work like SSMS: Beyond the run model",
+      "surface": "run-analysis",
+      "scene": "run-analysis/ssms",
+      "beat": "run-analysis/ssms/object/ambiguous",
+      "captures": [
+        "run-analysis/ssms/object@web-dark-1600",
+        "run-analysis/ssms/object@web-light-1600",
+        "run-analysis/ssms/object@desktop-dark-1600",
+        "run-analysis/ssms/object@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/ssms/repair",
+      "design": "run-analysis",
+      "title": "Work like SSMS: Repaired by the agent",
+      "surface": "run-analysis",
+      "scene": "run-analysis/ssms",
+      "beat": "run-analysis/ssms/repair/apply",
+      "captures": [
+        "run-analysis/ssms/repair@web-dark-1600",
+        "run-analysis/ssms/repair@web-light-1600",
+        "run-analysis/ssms/repair@desktop-dark-1600",
+        "run-analysis/ssms/repair@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/ssms/query",
+      "design": "run-analysis",
+      "title": "Work like SSMS: Composed by the agent",
+      "surface": "run-analysis",
+      "scene": "run-analysis/ssms",
+      "beat": "run-analysis/ssms/query/plan",
+      "captures": [
+        "run-analysis/ssms/query@web-dark-1600",
+        "run-analysis/ssms/query@web-light-1600",
+        "run-analysis/ssms/query@desktop-dark-1600",
+        "run-analysis/ssms/query@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/ssms/sessions",
+      "design": "run-analysis",
+      "title": "Work like SSMS: Sessions of their own",
+      "surface": "run-analysis",
+      "scene": "run-analysis/ssms",
+      "beat": "run-analysis/ssms/sessions/independent",
+      "captures": [
+        "run-analysis/ssms/sessions@web-dark-1600",
+        "run-analysis/ssms/sessions@web-light-1600",
+        "run-analysis/ssms/sessions@desktop-dark-1600",
+        "run-analysis/ssms/sessions@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/ssms/transaction",
+      "design": "run-analysis",
+      "title": "Work like SSMS: Changed and rolled back",
+      "surface": "run-analysis",
+      "scene": "run-analysis/ssms",
+      "beat": "run-analysis/ssms/transaction/rollback",
+      "captures": [
+        "run-analysis/ssms/transaction@web-dark-1600",
+        "run-analysis/ssms/transaction@web-light-1600",
+        "run-analysis/ssms/transaction@desktop-dark-1600",
+        "run-analysis/ssms/transaction@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "run-analysis/ssms/circuit",
+      "design": "run-analysis",
+      "title": "Work like SSMS: Back to the circuit",
+      "surface": "run-analysis",
+      "scene": "run-analysis/ssms",
+      "beat": "run-analysis/ssms/circuit/reveal-back",
+      "captures": [
+        "run-analysis/ssms/circuit@web-dark-1600",
+        "run-analysis/ssms/circuit@web-light-1600",
+        "run-analysis/ssms/circuit@desktop-dark-1600",
+        "run-analysis/ssms/circuit@desktop-light-1600",
+        "run-analysis/ssms/circuit@web-dark-390",
+        "run-analysis/ssms/circuit@web-light-390"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "id": "run-analysis/agent/record@web-dark-1600",
+      "screen": "run-analysis/agent/record",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/record@web-light-1600",
+      "screen": "run-analysis/agent/record",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/record@desktop-dark-1600",
+      "screen": "run-analysis/agent/record",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/record@desktop-light-1600",
+      "screen": "run-analysis/agent/record",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/specify@web-dark-1600",
+      "screen": "run-analysis/agent/specify",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/specify@web-light-1600",
+      "screen": "run-analysis/agent/specify",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/specify@desktop-dark-1600",
+      "screen": "run-analysis/agent/specify",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/specify@desktop-light-1600",
+      "screen": "run-analysis/agent/specify",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/ended@web-dark-1600",
+      "screen": "run-analysis/agent/ended",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/ended@web-light-1600",
+      "screen": "run-analysis/agent/ended",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/ended@desktop-dark-1600",
+      "screen": "run-analysis/agent/ended",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/ended@desktop-light-1600",
+      "screen": "run-analysis/agent/ended",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/execution@web-dark-1600",
+      "screen": "run-analysis/agent/execution",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/execution@web-light-1600",
+      "screen": "run-analysis/agent/execution",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/execution@desktop-dark-1600",
+      "screen": "run-analysis/agent/execution",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/execution@desktop-light-1600",
+      "screen": "run-analysis/agent/execution",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/claim@web-dark-1600",
+      "screen": "run-analysis/blocker/claim",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/claim@web-light-1600",
+      "screen": "run-analysis/blocker/claim",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/claim@desktop-dark-1600",
+      "screen": "run-analysis/blocker/claim",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/claim@desktop-light-1600",
+      "screen": "run-analysis/blocker/claim",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/lock@web-dark-1600",
+      "screen": "run-analysis/blocker/lock",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/lock@web-light-1600",
+      "screen": "run-analysis/blocker/lock",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/lock@desktop-dark-1600",
+      "screen": "run-analysis/blocker/lock",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/lock@desktop-light-1600",
+      "screen": "run-analysis/blocker/lock",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/earlier@web-dark-1600",
+      "screen": "run-analysis/blocker/earlier",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/earlier@web-light-1600",
+      "screen": "run-analysis/blocker/earlier",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/earlier@desktop-dark-1600",
+      "screen": "run-analysis/blocker/earlier",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/earlier@desktop-light-1600",
+      "screen": "run-analysis/blocker/earlier",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/cited@web-dark-1600",
+      "screen": "run-analysis/blocker/cited",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/cited@web-light-1600",
+      "screen": "run-analysis/blocker/cited",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/cited@desktop-dark-1600",
+      "screen": "run-analysis/blocker/cited",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/blocker/cited@desktop-light-1600",
+      "screen": "run-analysis/blocker/cited",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/mine@web-dark-1600",
+      "screen": "run-analysis/invisible/mine",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/mine@web-light-1600",
+      "screen": "run-analysis/invisible/mine",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/mine@desktop-dark-1600",
+      "screen": "run-analysis/invisible/mine",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/mine@desktop-light-1600",
+      "screen": "run-analysis/invisible/mine",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/instant@web-dark-1600",
+      "screen": "run-analysis/invisible/instant",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/instant@web-light-1600",
+      "screen": "run-analysis/invisible/instant",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/instant@desktop-dark-1600",
+      "screen": "run-analysis/invisible/instant",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/instant@desktop-light-1600",
+      "screen": "run-analysis/invisible/instant",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/pages@web-dark-1600",
+      "screen": "run-analysis/invisible/pages",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/pages@web-light-1600",
+      "screen": "run-analysis/invisible/pages",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/pages@desktop-dark-1600",
+      "screen": "run-analysis/invisible/pages",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/pages@desktop-light-1600",
+      "screen": "run-analysis/invisible/pages",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/counted@web-dark-1600",
+      "screen": "run-analysis/invisible/counted",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/counted@web-light-1600",
+      "screen": "run-analysis/invisible/counted",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/counted@desktop-dark-1600",
+      "screen": "run-analysis/invisible/counted",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/counted@desktop-light-1600",
+      "screen": "run-analysis/invisible/counted",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/whole@web-dark-1600",
+      "screen": "run-analysis/invisible/whole",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/whole@web-light-1600",
+      "screen": "run-analysis/invisible/whole",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/whole@desktop-dark-1600",
+      "screen": "run-analysis/invisible/whole",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/invisible/whole@desktop-light-1600",
+      "screen": "run-analysis/invisible/whole",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/packed@web-dark-1600",
+      "screen": "run-analysis/portable/packed",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/packed@web-light-1600",
+      "screen": "run-analysis/portable/packed",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/packed@desktop-dark-1600",
+      "screen": "run-analysis/portable/packed",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/packed@desktop-light-1600",
+      "screen": "run-analysis/portable/packed",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/fresh@web-dark-1600",
+      "screen": "run-analysis/portable/fresh",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/fresh@web-light-1600",
+      "screen": "run-analysis/portable/fresh",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/fresh@desktop-dark-1600",
+      "screen": "run-analysis/portable/fresh",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/fresh@desktop-light-1600",
+      "screen": "run-analysis/portable/fresh",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/both@web-dark-1600",
+      "screen": "run-analysis/portable/both",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/both@web-light-1600",
+      "screen": "run-analysis/portable/both",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/both@desktop-dark-1600",
+      "screen": "run-analysis/portable/both",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/portable/both@desktop-light-1600",
+      "screen": "run-analysis/portable/both",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/repair@web-dark-1600",
+      "screen": "run-analysis/recover/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/repair@web-light-1600",
+      "screen": "run-analysis/recover/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/repair@desktop-dark-1600",
+      "screen": "run-analysis/recover/repair",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/repair@desktop-light-1600",
+      "screen": "run-analysis/recover/repair",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/lost@web-dark-1600",
+      "screen": "run-analysis/recover/lost",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/lost@web-light-1600",
+      "screen": "run-analysis/recover/lost",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/lost@desktop-dark-1600",
+      "screen": "run-analysis/recover/lost",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/lost@desktop-light-1600",
+      "screen": "run-analysis/recover/lost",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/found@web-dark-1600",
+      "screen": "run-analysis/recover/found",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/found@web-light-1600",
+      "screen": "run-analysis/recover/found",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/found@desktop-dark-1600",
+      "screen": "run-analysis/recover/found",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/found@desktop-light-1600",
+      "screen": "run-analysis/recover/found",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/attach@web-dark-1600",
+      "screen": "run-analysis/recover/attach",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/attach@web-light-1600",
+      "screen": "run-analysis/recover/attach",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/attach@desktop-dark-1600",
+      "screen": "run-analysis/recover/attach",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/attach@desktop-light-1600",
+      "screen": "run-analysis/recover/attach",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/refused@web-dark-1600",
+      "screen": "run-analysis/recover/refused",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/refused@web-light-1600",
+      "screen": "run-analysis/recover/refused",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/refused@desktop-dark-1600",
+      "screen": "run-analysis/recover/refused",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/recover/refused@desktop-light-1600",
+      "screen": "run-analysis/recover/refused",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/where@web-dark-1600",
+      "screen": "run-analysis/regression/where",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/where@web-light-1600",
+      "screen": "run-analysis/regression/where",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/where@desktop-dark-1600",
+      "screen": "run-analysis/regression/where",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/where@desktop-light-1600",
+      "screen": "run-analysis/regression/where",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/aligned@web-dark-1600",
+      "screen": "run-analysis/regression/aligned",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/aligned@web-light-1600",
+      "screen": "run-analysis/regression/aligned",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/aligned@desktop-dark-1600",
+      "screen": "run-analysis/regression/aligned",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/aligned@desktop-light-1600",
+      "screen": "run-analysis/regression/aligned",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/repair@web-dark-1600",
+      "screen": "run-analysis/regression/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/repair@web-light-1600",
+      "screen": "run-analysis/regression/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/repair@desktop-dark-1600",
+      "screen": "run-analysis/regression/repair",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/repair@desktop-light-1600",
+      "screen": "run-analysis/regression/repair",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/fork@web-dark-1600",
+      "screen": "run-analysis/regression/fork",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/fork@web-light-1600",
+      "screen": "run-analysis/regression/fork",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/fork@desktop-dark-1600",
+      "screen": "run-analysis/regression/fork",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/fork@desktop-light-1600",
+      "screen": "run-analysis/regression/fork",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/left@web-dark-1600",
+      "screen": "run-analysis/regression/left",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/left@web-light-1600",
+      "screen": "run-analysis/regression/left",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/left@desktop-dark-1600",
+      "screen": "run-analysis/regression/left",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/regression/left@desktop-light-1600",
+      "screen": "run-analysis/regression/left",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/object@web-dark-1600",
+      "screen": "run-analysis/ssms/object",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/object@web-light-1600",
+      "screen": "run-analysis/ssms/object",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/object@desktop-dark-1600",
+      "screen": "run-analysis/ssms/object",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/object@desktop-light-1600",
+      "screen": "run-analysis/ssms/object",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/repair@web-dark-1600",
+      "screen": "run-analysis/ssms/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/repair@web-light-1600",
+      "screen": "run-analysis/ssms/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/repair@desktop-dark-1600",
+      "screen": "run-analysis/ssms/repair",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/repair@desktop-light-1600",
+      "screen": "run-analysis/ssms/repair",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/query@web-dark-1600",
+      "screen": "run-analysis/ssms/query",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/query@web-light-1600",
+      "screen": "run-analysis/ssms/query",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/query@desktop-dark-1600",
+      "screen": "run-analysis/ssms/query",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/query@desktop-light-1600",
+      "screen": "run-analysis/ssms/query",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/sessions@web-dark-1600",
+      "screen": "run-analysis/ssms/sessions",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/sessions@web-light-1600",
+      "screen": "run-analysis/ssms/sessions",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/sessions@desktop-dark-1600",
+      "screen": "run-analysis/ssms/sessions",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/sessions@desktop-light-1600",
+      "screen": "run-analysis/ssms/sessions",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/transaction@web-dark-1600",
+      "screen": "run-analysis/ssms/transaction",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/transaction@web-light-1600",
+      "screen": "run-analysis/ssms/transaction",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/transaction@desktop-dark-1600",
+      "screen": "run-analysis/ssms/transaction",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/transaction@desktop-light-1600",
+      "screen": "run-analysis/ssms/transaction",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/circuit@web-dark-1600",
+      "screen": "run-analysis/ssms/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/circuit@web-light-1600",
+      "screen": "run-analysis/ssms/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/circuit@desktop-dark-1600",
+      "screen": "run-analysis/ssms/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/ssms/circuit@desktop-light-1600",
+      "screen": "run-analysis/ssms/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "run-analysis/agent/execution@web-dark-390",
+      "screen": "run-analysis/agent/execution",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/agent/execution@web-light-390",
+      "screen": "run-analysis/agent/execution",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/blocker/cited@web-dark-390",
+      "screen": "run-analysis/blocker/cited",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/blocker/cited@web-light-390",
+      "screen": "run-analysis/blocker/cited",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/invisible/whole@web-dark-390",
+      "screen": "run-analysis/invisible/whole",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/invisible/whole@web-light-390",
+      "screen": "run-analysis/invisible/whole",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/portable/both@web-dark-390",
+      "screen": "run-analysis/portable/both",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/portable/both@web-light-390",
+      "screen": "run-analysis/portable/both",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/recover/refused@web-dark-390",
+      "screen": "run-analysis/recover/refused",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/recover/refused@web-light-390",
+      "screen": "run-analysis/recover/refused",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/regression/left@web-dark-390",
+      "screen": "run-analysis/regression/left",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/regression/left@web-light-390",
+      "screen": "run-analysis/regression/left",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/ssms/circuit@web-dark-390",
+      "screen": "run-analysis/ssms/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "run-analysis/ssms/circuit@web-light-390",
+      "screen": "run-analysis/ssms/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "adopted": {
+    "contracts": [
+      {
+        "design": "run-analysis",
+        "name": "surface",
+        "digest": "sha256:19d9a533ce5947b624adb58717f0fb0c07d0ec45b4e00570efea14be84bbf541"
+      },
+      {
+        "design": "run-analysis",
+        "name": "look",
+        "digest": "sha256:6b41472393523a67016de9f0a7428cce4647d3e055e95f08f4d123908287e94f"
+      },
+      {
+        "design": "run-analysis",
+        "name": "commands",
+        "digest": "sha256:5182f897d26b30105d154bdd25aac23a5074843db6771435dce6b5da6b03d9ce"
+      },
+      {
+        "design": "run-analysis",
+        "name": "grains",
+        "digest": "sha256:518cab7bfc0e3741f88915ec5765effe36a054b2dde26ef1615fc7252637c08b"
+      },
+      {
+        "design": "run-analysis",
+        "name": "claims",
+        "digest": "sha256:04644f8018ba21be2610b9a53f02b9238155d8617c0a8eb739fad89ea31193a3"
+      },
+      {
+        "design": "run-analysis",
+        "name": "forks",
+        "digest": "sha256:9d3b6bea2b82c1acd109e2f6c182d50ec59ae7b51bfd08e28d6371f25e860d39"
+      },
+      {
+        "design": "run-analysis",
+        "name": "scene",
+        "digest": "sha256:c1c2bfa77b6bf9dc3db9bc52a2d533ca657932bbda7922bbed925b30c4ae1927"
+      }
+    ],
+    "styles": [
+      {
+        "design": "run-analysis",
+        "name": "styles/run-analysis.css",
+        "digest": "sha256:7025c9b228ca9475051fa4d8a66af8e9150321fa3c1e74d029510ebbaca04fc3"
+      }
+    ]
+  },
+  "evidence": {
+    "beat": [
+      "replay",
+      "hooks"
+    ],
+    "capture": [
+      "screenshot",
+      "console",
+      "nothing-admitted"
+    ],
+    "panel": [
+      "handle",
+      "variable"
+    ],
+    "contract": [
+      "held"
+    ],
+    "style": [
+      "carried"
+    ]
+  },
+  "totals": {
+    "scenes": 7,
+    "chapters": 32,
+    "beats": 119,
+    "sej": 1,
+    "agent": 2,
+    "hooks": 138,
+    "screens": 32,
+    "captures": 142,
+    "panels": 9,
+    "contracts": 7,
+    "styles": 1
+  }
+}

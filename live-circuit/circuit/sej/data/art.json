@@ -1,0 +1,30 @@
+{
+  "$schema": "contracts/art.schema.json",
+  "about": "The runtime kernels' language marks (sej/data/kernels.json art), the same files and digests as the API catalogue's art catalogue keeps them, so every circuit stands each kernel with its mark.",
+  "pictures": {
+    "mark-nodejs": {
+      "kind": "mark",
+      "description": "Node.js: its mark, for Node.js, drawn from its vector (jsDelivr).",
+      "file": "art/mark-nodejs.png",
+      "sha256": "a42b783e6f62e04501ac135b7abd060d700ce1d10646d1c11ee0fac3329eeb19",
+      "name": "Node.js",
+      "plate": "light"
+    },
+    "mark-dotnet": {
+      "kind": "mark",
+      "description": ".NET: its mark, for .NET, drawn from its vector (jsDelivr).",
+      "file": "art/mark-dotnet.png",
+      "sha256": "563cd5e1a38a78c5f2dc87dbfce2c44092d6c77dd21e9c51f56d8b1a34c36f43",
+      "name": ".NET",
+      "plate": "light"
+    },
+    "mark-python": {
+      "kind": "mark",
+      "description": "Python: its mark, for Python, drawn from its vector (jsDelivr).",
+      "file": "art/mark-python.png",
+      "sha256": "71df96dea0fda4421c3cea835ace9114c9f89a42a729bdbaa6d307f8b8486686",
+      "name": "Python",
+      "plate": "light"
+    }
+  }
+}

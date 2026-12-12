@@ -1,0 +1,6344 @@
+{
+  "$schema": "../contracts/coverage.draft.schema.json",
+  "plan": {
+    "id": "coding-agent",
+    "title": "The coding agent",
+    "dependsOn": [
+      "sej-engine"
+    ],
+    "about": "The coding agent's page grown in place: projects, a repository read into a circuit group, existing code into reusable capabilities, a turn as it goes, the spec, reveal, fixtures and findings, and the repair agent's dock; every one of the design's scenes replayed against the page's own step."
+  },
+  "designs": [
+    {
+      "id": "coding-agent",
+      "scenes": 14,
+      "digest": "sha256:9780ca7e92a5dec1505010262a94b9af2f033918723470530d2f653aa18e1bac"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "agent",
+      "title": "The coding agent, a place of the shell",
+      "address": "/circuit/agent",
+      "page": "live-circuit/circuit/agent.html",
+      "stylesheet": "live-circuit/circuit/agent.css",
+      "panels": [
+        {
+          "id": "agent",
+          "selector": ".ca-agent",
+          "edge": "left",
+          "variable": "--dock-w",
+          "min": 260,
+          "max": 900,
+          "size": 380
+        },
+        {
+          "id": "rail",
+          "selector": ".wb-rail",
+          "edge": "right",
+          "variable": "--rail-w",
+          "min": 48,
+          "max": 120,
+          "size": 64
+        },
+        {
+          "id": "conversations",
+          "selector": ".wb-side",
+          "edge": "right",
+          "variable": "--side-w",
+          "min": 200,
+          "max": 520,
+          "size": 276
+        },
+        {
+          "id": "conversation",
+          "selector": ".wb-thread",
+          "edge": "right",
+          "variable": "--thread-w",
+          "min": 480,
+          "max": 1400,
+          "size": 800
+        }
+      ],
+      "screens": 69
+    }
+  ],
+  "scenes": [
+    {
+      "id": "coding-agent/blocked",
+      "design": "coding-agent",
+      "title": "Ask why an invocation was blocked",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:04bb11dd46a57aa8b8a2aef2aa75f89ef3501dc82306acd12cc4b4bd1f2db853",
+      "chapters": [
+        {
+          "id": "ask",
+          "title": "Ask why",
+          "screen": "coding-agent/blocked/ask",
+          "beats": [
+            {
+              "id": "coding-agent/blocked/ask/ask",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/blocked/ask/answered",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "evidence",
+          "title": "The evidence",
+          "screen": "coding-agent/blocked/evidence",
+          "beats": [
+            {
+              "id": "coding-agent/blocked/evidence/claim",
+              "hooks": [
+                "open:c1.1/claim"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/blocked/evidence/contradicted",
+              "hooks": [
+                "open:c1.1/claim/f0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/blocked/evidence/missing",
+              "hooks": [
+                "open:c1.1/claim/f4"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "away",
+          "title": "Into Run Analysis and back",
+          "screen": "coding-agent/blocked/away",
+          "beats": [
+            {
+              "id": "coding-agent/blocked/away/draft",
+              "hooks": [
+                "input:prompt",
+                "open:c1.1/claim/analysis"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/blocked/away/away",
+              "hooks": [
+                "go:c1.1/claim"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/blocked/away/back",
+              "hooks": [
+                "act:back"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/correction",
+      "design": "coding-agent",
+      "title": "Correct a requirement mid-turn",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:438e061fecb2b775d3c0d27f7586db4aa4f44a401b7b5b51a980eb70605a8880",
+      "chapters": [
+        {
+          "id": "ask",
+          "title": "Ask",
+          "screen": "coding-agent/correction/ask",
+          "beats": [
+            {
+              "id": "coding-agent/correction/ask/ask",
+              "hooks": [
+                "example:pickup#build",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 10
+            }
+          ]
+        },
+        {
+          "id": "steer",
+          "title": "Correct it mid-turn",
+          "screen": "coding-agent/correction/steer",
+          "beats": [
+            {
+              "id": "coding-agent/correction/steer/steer",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/correction/steer/taken",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/correction/steer/branch",
+              "hooks": [],
+              "keys": [],
+              "sej": 5
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "title": "Compare through the edit",
+          "screen": "coding-agent/correction/compare",
+          "beats": [
+            {
+              "id": "coding-agent/correction/compare/edit",
+              "hooks": [
+                "open:c1.1/shelf.edited"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/correction/compare/revisions",
+              "hooks": [
+                "open:c1.1/shelf.edited/revisions"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/correction/compare/compare",
+              "hooks": [
+                "open:c1.1/shelf.edited/revisions/r1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/correction/compare/why",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/correction/compare/run",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/correction/compare/fixtures",
+              "hooks": [
+                "open:c1.1/shelf.checked",
+                "open:c1.1/shelf.checked/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/csharp",
+      "design": "coding-agent",
+      "title": "Attach a C# file, and get its capability circuit",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:f51bce754cd4ff69a23c30e09fc64be0f6efbef5bcc45754f002a60adf0b599a",
+      "chapters": [
+        {
+          "id": "attach",
+          "title": "Attach the file",
+          "screen": "coding-agent/csharp/attach",
+          "beats": [
+            {
+              "id": "coding-agent/csharp/attach/attach",
+              "hooks": [
+                "act:plus",
+                "attach:fee-file",
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/attach/plan",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "title": "Read the code",
+          "screen": "coding-agent/csharp/read",
+          "beats": [
+            {
+              "id": "coding-agent/csharp/read/read",
+              "hooks": [],
+              "keys": [],
+              "sej": 10
+            },
+            {
+              "id": "coding-agent/csharp/read/code",
+              "hooks": [
+                "open:c1.1/read"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/read/spec",
+              "hooks": [
+                "open:c1.1/read/spec"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/read/mapped",
+              "hooks": [
+                "open:c1.1/mapped"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/read/guard",
+              "hooks": [
+                "open:c1.1/mapped/m5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/read/part",
+              "hooks": [
+                "open:c1.1/mapped/m5/part"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/read/bound",
+              "hooks": [],
+              "keys": [],
+              "sej": 2
+            },
+            {
+              "id": "coding-agent/csharp/read/call",
+              "hooks": [
+                "open:c1.1/call"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "sej",
+          "title": "Write the SEJ",
+          "screen": "coding-agent/csharp/sej",
+          "beats": [
+            {
+              "id": "coding-agent/csharp/sej/sej",
+              "hooks": [
+                "open:c1.1/sej-request"
+              ],
+              "keys": [],
+              "sej": 9
+            },
+            {
+              "id": "coding-agent/csharp/sej/beside",
+              "hooks": [
+                "open:c1.1/sej-fee"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuit",
+          "title": "Lay out the circuit",
+          "screen": "coding-agent/csharp/circuit",
+          "beats": [
+            {
+              "id": "coding-agent/csharp/circuit/built",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/circuit/drawn",
+              "hooks": [
+                "open:c1.1/built"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/circuit/reveal-step",
+              "hooks": [
+                "operation:work-fee"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/circuit/reveal-outcome",
+              "hooks": [
+                "variant:FEE_DUE"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/circuit/reveal-binding",
+              "hooks": [
+                "provider:http-exchange"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Check it against the code",
+          "screen": "coding-agent/csharp/check",
+          "beats": [
+            {
+              "id": "coding-agent/csharp/check/differs",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/check/northwind",
+              "hooks": [
+                "open:c1.1/difficulty"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/check/where",
+              "hooks": [
+                "open:c1.1/difficulty/sej-work-fee"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/check/edited",
+              "hooks": [
+                "open:c1.1/sej2"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "coding-agent/csharp/check/same",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/check/fixtures",
+              "hooks": [
+                "open:c1.1/parity2",
+                "open:c1.1/parity2/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "live",
+          "title": "Run it live",
+          "screen": "coding-agent/csharp/live",
+          "beats": [
+            {
+              "id": "coding-agent/csharp/live/approve",
+              "hooks": [
+                "approve:c1.1/ready"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/live/admitted",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/live/read-back",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/live/ended",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/live/authored",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/csharp/live/finished",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/dividend",
+      "design": "coding-agent",
+      "title": "The dividend authoring, as one conversation",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:94b6a17c2067566f888de7a26cdb74e171e3d8302523f7aefcc40a3169870585",
+      "chapters": [
+        {
+          "id": "ask",
+          "title": "Ask",
+          "screen": "coding-agent/dividend/ask",
+          "beats": [
+            {
+              "id": "coding-agent/dividend/ask/ask",
+              "hooks": [
+                "act:plus",
+                "example:dividend#ask",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/ask/searched",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "describe",
+          "title": "The description",
+          "screen": "coding-agent/dividend/describe",
+          "beats": [
+            {
+              "id": "coding-agent/dividend/describe/describe",
+              "hooks": [
+                "act:plus",
+                "attach:dividend-description",
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/describe/read",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/describe/bindings",
+              "hooks": [
+                "open:c1.2/bindings",
+                "open:c1.2/bindings/m1",
+                "open:c1.2/bindings/m2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/describe/blueprint",
+              "hooks": [],
+              "keys": [],
+              "sej": 13
+            },
+            {
+              "id": "coding-agent/dividend/describe/spec",
+              "hooks": [
+                "open:c1.2/blueprint",
+                "open:c1.2/blueprint/spec"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "build",
+          "title": "The build",
+          "screen": "coding-agent/dividend/build",
+          "beats": [
+            {
+              "id": "coding-agent/dividend/build/approve",
+              "hooks": [
+                "approve:c1.2/approve"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/build/laid-out",
+              "hooks": [
+                "open:c1.3/steps",
+                "open:c1.3/steps/m1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/build/caught",
+              "hooks": [],
+              "keys": [],
+              "sej": 8
+            },
+            {
+              "id": "coding-agent/dividend/build/mended",
+              "hooks": [],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "coding-agent/dividend/build/mended-open",
+              "hooks": [
+                "open:c1.3/ratios2",
+                "open:c1.3/ratios2/changed"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/build/mended-closed",
+              "hooks": [
+                "open:c1.3/ratios2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/build/xp-ready",
+              "hooks": [],
+              "keys": [],
+              "sej": 8
+            }
+          ]
+        },
+        {
+          "id": "change",
+          "title": "A change to the experience",
+          "screen": "coding-agent/dividend/change",
+          "beats": [
+            {
+              "id": "coding-agent/dividend/change/gauge",
+              "hooks": [
+                "act:plus",
+                "example:dividend#gauge",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/change/component",
+              "hooks": [
+                "open:c1.4/placed",
+                "open:c1.4/placed/carries"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/change/xp-approve",
+              "hooks": [
+                "approve:c1.4/approve"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "finish",
+          "title": "Finish",
+          "screen": "coding-agent/dividend/finish",
+          "beats": [
+            {
+              "id": "coding-agent/dividend/finish/source",
+              "hooks": [
+                "open:c1.5/source0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/finish/built",
+              "hooks": [
+                "open:c1.5/authored"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "title": "Use it",
+          "screen": "coding-agent/dividend/use",
+          "beats": [
+            {
+              "id": "coding-agent/dividend/use/msft",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/use/fixtures",
+              "hooks": [
+                "open:c1.6/ran",
+                "open:c1.6/ran/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/use/circuit",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/use/open-circuit",
+              "hooks": [
+                "go:c1.7/shown"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/dividend/use/return",
+              "hooks": [
+                "act:back"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/java",
+      "design": "coding-agent",
+      "title": "Attach a Java file, and get its capability circuit",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:a39d2e2b81fc6a13bb468a71d3e770d46cd56f3c8ba096aad276d84621ff08f2",
+      "chapters": [
+        {
+          "id": "attach",
+          "title": "Attach the file",
+          "screen": "coding-agent/java/attach",
+          "beats": [
+            {
+              "id": "coding-agent/java/attach/attach",
+              "hooks": [
+                "act:plus",
+                "attach:reorder-file",
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/attach/plan",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "title": "Read the code",
+          "screen": "coding-agent/java/read",
+          "beats": [
+            {
+              "id": "coding-agent/java/read/read",
+              "hooks": [],
+              "keys": [],
+              "sej": 9
+            },
+            {
+              "id": "coding-agent/java/read/code",
+              "hooks": [
+                "open:c1.1/read"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/read/spec",
+              "hooks": [
+                "open:c1.1/read/spec"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/read/mapped",
+              "hooks": [
+                "open:c1.1/mapped"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/read/guard",
+              "hooks": [
+                "open:c1.1/mapped/m4"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/read/part",
+              "hooks": [
+                "open:c1.1/mapped/m4/part"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/read/bound",
+              "hooks": [],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "coding-agent/java/read/call",
+              "hooks": [
+                "open:c1.1/call"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "sej",
+          "title": "Write the SEJ",
+          "screen": "coding-agent/java/sej",
+          "beats": [
+            {
+              "id": "coding-agent/java/sej/sej",
+              "hooks": [
+                "open:c1.1/sej-query"
+              ],
+              "keys": [],
+              "sej": 9
+            },
+            {
+              "id": "coding-agent/java/sej/beside",
+              "hooks": [
+                "open:c1.1/sej-rules"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuit",
+          "title": "Lay out the circuit",
+          "screen": "coding-agent/java/circuit",
+          "beats": [
+            {
+              "id": "coding-agent/java/circuit/built",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/circuit/drawn",
+              "hooks": [
+                "open:c1.1/built"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/circuit/reveal-step",
+              "hooks": [
+                "operation:work-reorder"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/circuit/reveal-outcome",
+              "hooks": [
+                "variant:REORDER"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/circuit/reveal-binding",
+              "hooks": [
+                "provider:sql-database-reader"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Check it against the code",
+          "screen": "coding-agent/java/check",
+          "beats": [
+            {
+              "id": "coding-agent/java/check/differs",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/check/decaf",
+              "hooks": [
+                "open:c1.1/difficulty"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/check/where",
+              "hooks": [
+                "open:c1.1/difficulty/sej-work-reorder"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/check/edited",
+              "hooks": [
+                "open:c1.1/sej2"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "coding-agent/java/check/same",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/check/fixtures",
+              "hooks": [
+                "open:c1.1/parity2",
+                "open:c1.1/parity2/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "live",
+          "title": "Run it live",
+          "screen": "coding-agent/java/live",
+          "beats": [
+            {
+              "id": "coding-agent/java/live/approve",
+              "hooks": [
+                "approve:c1.1/ready"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/live/admitted",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/live/read-back",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/live/ended",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/live/authored",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/java/live/finished",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/node",
+      "design": "coding-agent",
+      "title": "Attach a Node file, and get its capability circuit",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:8c034835e8ccb8fd11867cad1f8fa7971e9722b882fe6bcb7022482d9259bf71",
+      "chapters": [
+        {
+          "id": "attach",
+          "title": "Attach the file",
+          "screen": "coding-agent/node/attach",
+          "beats": [
+            {
+              "id": "coding-agent/node/attach/attach",
+              "hooks": [
+                "act:plus",
+                "attach:triage-file",
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/attach/plan",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "title": "Read the code",
+          "screen": "coding-agent/node/read",
+          "beats": [
+            {
+              "id": "coding-agent/node/read/read",
+              "hooks": [],
+              "keys": [],
+              "sej": 8
+            },
+            {
+              "id": "coding-agent/node/read/code",
+              "hooks": [
+                "open:c1.1/read"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/read/spec",
+              "hooks": [
+                "open:c1.1/read/spec"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/read/mapped",
+              "hooks": [
+                "open:c1.1/mapped"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/read/guard",
+              "hooks": [
+                "open:c1.1/mapped/m10"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/read/part",
+              "hooks": [
+                "open:c1.1/mapped/m10/part"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/read/bound",
+              "hooks": [],
+              "keys": [],
+              "sej": 2
+            },
+            {
+              "id": "coding-agent/node/read/call",
+              "hooks": [
+                "open:c1.1/call"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "sej",
+          "title": "Write the SEJ",
+          "screen": "coding-agent/node/sej",
+          "beats": [
+            {
+              "id": "coding-agent/node/sej/sej",
+              "hooks": [
+                "open:c1.1/sej1"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "coding-agent/node/sej/beside",
+              "hooks": [
+                "open:c1.1/sej1/whole"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuit",
+          "title": "Lay out the circuit",
+          "screen": "coding-agent/node/circuit",
+          "beats": [
+            {
+              "id": "coding-agent/node/circuit/built",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/circuit/drawn",
+              "hooks": [
+                "open:c1.1/built"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/circuit/reveal-step",
+              "hooks": [
+                "operation:route-ticket"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/circuit/reveal-outcome",
+              "hooks": [
+                "variant:PAGE_ON_CALL"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/circuit/reveal-binding",
+              "hooks": [
+                "provider:ask-model"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Check it against the code",
+          "screen": "coding-agent/node/check",
+          "beats": [
+            {
+              "id": "coding-agent/node/check/differs",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/check/w9",
+              "hooks": [
+                "open:c1.1/difficulty"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/check/where",
+              "hooks": [
+                "open:c1.1/difficulty/sej-route-ticket"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/check/edited",
+              "hooks": [
+                "open:c1.1/sej2"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "coding-agent/node/check/same",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/check/fixtures",
+              "hooks": [
+                "open:c1.1/parity2",
+                "open:c1.1/parity2/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "live",
+          "title": "Run it live",
+          "screen": "coding-agent/node/live",
+          "beats": [
+            {
+              "id": "coding-agent/node/live/approve",
+              "hooks": [
+                "approve:c1.1/ready"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/live/admitted",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/live/classified",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/live/ended",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/live/authored",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/node/live/finished",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/pickup",
+      "design": "coding-agent",
+      "title": "Build a pickup check, and look back while it works",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:04d3a6d9bcdd4d6690fb45a3370f9b8ab298c7f1399de86071f8e5eea5b2d7c4",
+      "chapters": [
+        {
+          "id": "ask",
+          "title": "Ask",
+          "screen": "coding-agent/pickup/ask",
+          "beats": [
+            {
+              "id": "coding-agent/pickup/ask/ask",
+              "hooks": [
+                "example:pickup#build",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/ask/plan",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/ask/found",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/ask/pending",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/ask/bound",
+              "hooks": [],
+              "keys": [],
+              "sej": 6
+            }
+          ]
+        },
+        {
+          "id": "fails",
+          "title": "Something fails",
+          "screen": "coding-agent/pickup/fails",
+          "beats": [
+            {
+              "id": "coding-agent/pickup/fails/created",
+              "hooks": [],
+              "keys": [],
+              "sej": 4
+            },
+            {
+              "id": "coding-agent/pickup/fails/spec",
+              "hooks": [
+                "open:c1.1/created",
+                "open:c1.1/created/feature"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/fails/failed",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/fails/edited",
+              "hooks": [],
+              "keys": [],
+              "sej": 4
+            }
+          ]
+        },
+        {
+          "id": "inspect",
+          "title": "Look back while it works",
+          "screen": "coding-agent/pickup/inspect",
+          "beats": [
+            {
+              "id": "coding-agent/pickup/inspect/edit-open",
+              "hooks": [
+                "open:c1.1/edited"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/inspect/pointer",
+              "hooks": [
+                "open:c1.1/edited/pointer"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/inspect/later",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/inspect/latest",
+              "hooks": [
+                "act:latest"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/inspect/finished",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/inspect/fixtures",
+              "hooks": [
+                "open:c1.1/checked2",
+                "open:c1.1/checked2/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "The customer's message",
+          "screen": "coding-agent/pickup/preview",
+          "beats": [
+            {
+              "id": "coding-agent/pickup/preview/draft",
+              "hooks": [
+                "input:prompt"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/preview/preview",
+              "hooks": [
+                "open:c1.1/message"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/preview/value",
+              "hooks": [
+                "value:c1.1/message/headline"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/preview/source",
+              "hooks": [
+                "open:c1.1/message/headline/source"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/preview/close",
+              "hooks": [
+                "open:c1.1/message"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/preview/typing",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/pickup/preview/ran",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/project",
+      "design": "coding-agent",
+      "title": "Keep conversations in a project, and ask it for more",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:dd1a309d4678df73d24a3acd772f71f69f0e5bf5fb7f3c2818471e600baa8631",
+      "chapters": [
+        {
+          "id": "move",
+          "title": "Keep a conversation in the project",
+          "screen": "coding-agent/project/move",
+          "beats": [
+            {
+              "id": "coding-agent/project/move/menu",
+              "hooks": [
+                "menu:conv:c1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/project/move/moved",
+              "hooks": [
+                "move:c1:p1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "page",
+          "title": "The project's page",
+          "screen": "coding-agent/project/page",
+          "beats": [
+            {
+              "id": "coding-agent/project/page/page",
+              "hooks": [
+                "project:p1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "title": "Ask the project",
+          "screen": "coding-agent/project/ask",
+          "beats": [
+            {
+              "id": "coding-agent/project/ask/ask",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/project/ask/known",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/project/ask/running",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/project/ask/reveal-chip",
+              "hooks": [
+                "chip:c3.1/live/c-reorder-nightly"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/project/ask/reveal-step",
+              "hooks": [
+                "operation:work-lines"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/project/ask/sent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/project/ask/ordered",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "kept",
+          "title": "Kept in the project",
+          "screen": "coding-agent/project/kept",
+          "beats": [
+            {
+              "id": "coding-agent/project/kept/kept",
+              "hooks": [
+                "crumb:p1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/python",
+      "design": "coding-agent",
+      "title": "Attach a Python file, and get its capability circuit",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:ec5439855fb7a16e0d7c88f36fc17e65839371dade6a84813144c0e84849b922",
+      "chapters": [
+        {
+          "id": "attach",
+          "title": "Attach the file",
+          "screen": "coding-agent/python/attach",
+          "beats": [
+            {
+              "id": "coding-agent/python/attach/attach",
+              "hooks": [
+                "act:plus",
+                "attach:earnings-file",
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/attach/plan",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "title": "Read the code",
+          "screen": "coding-agent/python/read",
+          "beats": [
+            {
+              "id": "coding-agent/python/read/read",
+              "hooks": [],
+              "keys": [],
+              "sej": 9
+            },
+            {
+              "id": "coding-agent/python/read/code",
+              "hooks": [
+                "open:c1.1/read"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/read/spec",
+              "hooks": [
+                "open:c1.1/read/spec"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/read/mapped",
+              "hooks": [
+                "open:c1.1/mapped"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/read/guard",
+              "hooks": [
+                "open:c1.1/mapped/m8"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/read/part",
+              "hooks": [
+                "open:c1.1/mapped/m8/part"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/read/bound",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/read/call",
+              "hooks": [
+                "open:c1.1/call"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "sej",
+          "title": "Write the SEJ",
+          "screen": "coding-agent/python/sej",
+          "beats": [
+            {
+              "id": "coding-agent/python/sej/sej",
+              "hooks": [
+                "open:c1.1/sej-grade"
+              ],
+              "keys": [],
+              "sej": 2
+            },
+            {
+              "id": "coding-agent/python/sej/beside",
+              "hooks": [
+                "open:c1.1/sej-work"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuit",
+          "title": "Lay out the circuit",
+          "screen": "coding-agent/python/circuit",
+          "beats": [
+            {
+              "id": "coding-agent/python/circuit/built",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/circuit/drawn",
+              "hooks": [
+                "open:c1.1/built"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/circuit/reveal-step",
+              "hooks": [
+                "operation:grade-earnings"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/circuit/reveal-outcome",
+              "hooks": [
+                "variant:STRONG"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/circuit/reveal-binding",
+              "hooks": [
+                "provider:read-yahoo-financial-statements"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Check it against the code",
+          "screen": "coding-agent/python/check",
+          "beats": [
+            {
+              "id": "coding-agent/python/check/differs",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/check/msft",
+              "hooks": [
+                "open:c1.1/difficulty"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/check/where",
+              "hooks": [
+                "open:c1.1/difficulty/sej-work-conversion"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/check/edited",
+              "hooks": [
+                "open:c1.1/sej2"
+              ],
+              "keys": [],
+              "sej": 4
+            },
+            {
+              "id": "coding-agent/python/check/same",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/check/fixtures",
+              "hooks": [
+                "open:c1.1/parity2",
+                "open:c1.1/parity2/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "live",
+          "title": "Run it live",
+          "screen": "coding-agent/python/live",
+          "beats": [
+            {
+              "id": "coding-agent/python/live/approve",
+              "hooks": [
+                "approve:c1.1/ready"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/live/admitted",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/live/read-back",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/live/ended",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/live/authored",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/python/live/finished",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/question",
+      "design": "coding-agent",
+      "title": "Ask a question, get an answer",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:52cd5f1622aa0a6bddeab38d0b32e2a6b7818e78b755a73905fe1d9cd59be225",
+      "chapters": [
+        {
+          "id": "ask",
+          "title": "Ask",
+          "screen": "coding-agent/question/ask",
+          "beats": [
+            {
+              "id": "coding-agent/question/ask/ask",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/question/ask/answered",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "title": "Where it comes from",
+          "screen": "coding-agent/question/source",
+          "beats": [
+            {
+              "id": "coding-agent/question/source/source",
+              "hooks": [
+                "open:c1.1/lease"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/question/source/evidence",
+              "hooks": [
+                "open:c1.1/lease/evidence"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/question/source/why",
+              "hooks": [
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/repair",
+      "design": "coding-agent",
+      "title": "Repair a capability beside the conversation, then the same pattern everywhere",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:0f41761e7eab53ec4103ab53284a87d552064a1b6979f605caf48a2352824e1f",
+      "chapters": [
+        {
+          "id": "open",
+          "title": "The agent beside it",
+          "screen": "coding-agent/repair/open",
+          "beats": [
+            {
+              "id": "coding-agent/repair/open/conversation",
+              "hooks": [
+                "thread:c1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repair/open/dock",
+              "hooks": [
+                "top:agent"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "title": "The agent repairs",
+          "screen": "coding-agent/repair/repair",
+          "beats": [
+            {
+              "id": "coding-agent/repair/repair/first",
+              "by": "repair",
+              "hooks": [
+                "rp-open:triage-support-ticket:scenario-unproved:.scenarios.0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repair/repair/second",
+              "by": "repair",
+              "hooks": [
+                "rp-open:triage-support-ticket:scenario-unproved:.scenarios.1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repair/repair/approve",
+              "hooks": [
+                "rp-approve-rule:scenario-unproved"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "estate",
+          "title": "Across the estate",
+          "screen": "coding-agent/repair/estate",
+          "beats": [
+            {
+              "id": "coding-agent/repair/estate/plan",
+              "hooks": [
+                "rp-estate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repair/estate/auto",
+              "hooks": [
+                "rp-auto:scenario-unproved"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repair/estate/close",
+              "hooks": [
+                "rp-close"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/repository",
+      "design": "coding-agent",
+      "title": "Attach a Spring Boot repository, and get its circuit group",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:77a05fc9c21f76c25fc594a78e2f859a43868ed2756123d21f68da9afcba1076",
+      "chapters": [
+        {
+          "id": "project",
+          "title": "A project for the repository",
+          "screen": "coding-agent/repository/project",
+          "beats": [
+            {
+              "id": "coding-agent/repository/project/new",
+              "hooks": [
+                "act:new-project",
+                "input:project",
+                "act:create-project"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/project/page",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "attach",
+          "title": "Attach the repository",
+          "screen": "coding-agent/repository/attach",
+          "beats": [
+            {
+              "id": "coding-agent/repository/attach/attach",
+              "hooks": [
+                "act:plus",
+                "attach:warehouse-zip",
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/attach/plan",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "title": "Read the repository",
+          "screen": "coding-agent/repository/read",
+          "beats": [
+            {
+              "id": "coding-agent/repository/read/read",
+              "hooks": [],
+              "keys": [],
+              "sej": 27
+            },
+            {
+              "id": "coding-agent/repository/read/files",
+              "hooks": [
+                "open:c1.1/repo"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/read/entries",
+              "hooks": [
+                "open:c1.1/entries"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/read/coverage",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/read/left",
+              "hooks": [
+                "open:c1.1/coverage1",
+                "open:c1.1/coverage1/m-price-order-line-discount"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "lay-out",
+          "title": "Bind the calls, and lay out the group",
+          "screen": "coding-agent/repository/lay-out",
+          "beats": [
+            {
+              "id": "coding-agent/repository/lay-out/bound",
+              "hooks": [],
+              "keys": [],
+              "sej": 14
+            },
+            {
+              "id": "coding-agent/repository/lay-out/writer",
+              "hooks": [
+                "open:c1.1/record"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/lay-out/drawn",
+              "hooks": [
+                "open:c1.1/sej1"
+              ],
+              "keys": [],
+              "sej": 49
+            },
+            {
+              "id": "coding-agent/repository/lay-out/group",
+              "hooks": [
+                "open:c1.1/group1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/lay-out/chip",
+              "hooks": [
+                "chip:c1.1/group1/c-price-order-line"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/lay-out/spec",
+              "hooks": [
+                "chip:c1.1/group1/c-place-order",
+                "open:c1.1/group1/c-place-order/spec"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/lay-out/reveal-step",
+              "hooks": [
+                "operation:work-price"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/lay-out/reveal-outcome",
+              "hooks": [
+                "variant:PRICED"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Check it against the service",
+          "screen": "coding-agent/repository/check",
+          "beats": [
+            {
+              "id": "coding-agent/repository/check/differs",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/check/test",
+              "hooks": [
+                "open:c1.1/difficulty"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/check/mended",
+              "hooks": [
+                "open:c1.1/sej2"
+              ],
+              "keys": [],
+              "sej": 2
+            },
+            {
+              "id": "coding-agent/repository/check/learned",
+              "hooks": [],
+              "keys": [],
+              "sej": 4
+            },
+            {
+              "id": "coding-agent/repository/check/rule",
+              "hooks": [
+                "open:c1.1/rule"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/check/same",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/check/fixtures",
+              "hooks": [
+                "open:c1.1/checks2",
+                "open:c1.1/checks2/p-place-order",
+                "open:c1.1/checks2/p-place-order/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "live",
+          "title": "Run it live",
+          "screen": "coding-agent/repository/live",
+          "beats": [
+            {
+              "id": "coding-agent/repository/live/approve",
+              "hooks": [
+                "approve:c1.1/ready"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/live/admitted",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/live/nested",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/live/ended",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/live/scheduled",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/repository/live/finished",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "kept",
+          "title": "The project holds it",
+          "screen": "coding-agent/repository/kept",
+          "beats": [
+            {
+              "id": "coding-agent/repository/kept/held",
+              "hooks": [
+                "crumb:p1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/resilience",
+      "design": "coding-agent",
+      "title": "Stop, reconnect, queue, and work in the background",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:01080afb18a19f9337f964f758304249894516805ed561f2118bc6650a02e381",
+      "chapters": [
+        {
+          "id": "stop",
+          "title": "Stop and resume",
+          "screen": "coding-agent/resilience/stop",
+          "beats": [
+            {
+              "id": "coding-agent/resilience/stop/ask",
+              "hooks": [
+                "example:pickup#build"
+              ],
+              "keys": [
+                "Enter"
+              ],
+              "sej": 6
+            },
+            {
+              "id": "coding-agent/resilience/stop/stop",
+              "hooks": [],
+              "keys": [
+                "Escape"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/resilience/stop/stopped",
+              "hooks": [],
+              "keys": [],
+              "sej": 4
+            },
+            {
+              "id": "coding-agent/resilience/stop/resume",
+              "hooks": [
+                "act:resume"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "net",
+          "title": "The connection drops",
+          "screen": "coding-agent/resilience/net",
+          "beats": [
+            {
+              "id": "coding-agent/resilience/net/lost",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/resilience/net/recovered",
+              "hooks": [],
+              "keys": [],
+              "sej": 4
+            }
+          ]
+        },
+        {
+          "id": "queue",
+          "title": "Queue a follow-up",
+          "screen": "coding-agent/resilience/queue",
+          "beats": [
+            {
+              "id": "coding-agent/resilience/queue/queue",
+              "hooks": [
+                "input:prompt"
+              ],
+              "keys": [
+                "Alt+Enter"
+              ],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/resilience/queue/queued-ran",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "background",
+          "title": "Work in the background",
+          "screen": "coding-agent/resilience/background",
+          "beats": [
+            {
+              "id": "coding-agent/resilience/background/background",
+              "hooks": [
+                "input:prompt",
+                "act:send",
+                "act:fresh"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/resilience/background/elsewhere",
+              "hooks": [
+                "input:prompt"
+              ],
+              "keys": [
+                "Enter"
+              ],
+              "sej": 5
+            },
+            {
+              "id": "coding-agent/resilience/background/returned",
+              "hooks": [
+                "thread:c1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "keys",
+          "title": "Keys",
+          "screen": "coding-agent/resilience/keys",
+          "beats": [
+            {
+              "id": "coding-agent/resilience/keys/open-key",
+              "hooks": [
+                "open:c1.3/edited"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/resilience/keys/latest-key",
+              "hooks": [],
+              "keys": [
+                "End"
+              ],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding-agent/reuse",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them",
+      "surface": "agent",
+      "replay": "live-circuit/circuit/agent/scenes.test.mjs",
+      "digest": "sha256:714ac9902cc163a21b5d37ed1c273d495cc37a28dca7b043292d8993d2c86450",
+      "chapters": [
+        {
+          "id": "project",
+          "title": "A project for the code",
+          "screen": "coding-agent/reuse/project",
+          "beats": [
+            {
+              "id": "coding-agent/reuse/project/new",
+              "hooks": [
+                "act:new-project",
+                "input:project",
+                "act:create-project"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/project/attach",
+              "hooks": [
+                "act:plus",
+                "attach:live-circuit-zip",
+                "input:prompt",
+                "act:send"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/project/plan",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "graph",
+          "title": "Read the whole import graph",
+          "screen": "coding-agent/reuse/graph",
+          "beats": [
+            {
+              "id": "coding-agent/reuse/graph/read",
+              "hooks": [],
+              "keys": [],
+              "sej": 74
+            },
+            {
+              "id": "coding-agent/reuse/graph/graph",
+              "hooks": [
+                "open:c1.1/graph"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/graph/module",
+              "hooks": [
+                "mod:c1.1/graph/m-estate-runs"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "weigh",
+          "title": "Weigh every function by what it does",
+          "screen": "coding-agent/reuse/weigh",
+          "beats": [
+            {
+              "id": "coding-agent/reuse/weigh/weighed",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/weigh/members",
+              "hooks": [
+                "open:c1.1/members"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/weigh/clock",
+              "hooks": [
+                "open:c1.1/members/clock"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/weigh/sej",
+              "hooks": [
+                "open:c1.1/members/sej"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/weigh/one",
+              "hooks": [
+                "open:c1.1/members/cap-executed"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuits",
+          "title": "Write each as a circuit",
+          "screen": "coding-agent/reuse/circuits",
+          "beats": [
+            {
+              "id": "coding-agent/reuse/circuits/written",
+              "hooks": [
+                "open:c1.1/sej1"
+              ],
+              "keys": [],
+              "sej": 28
+            },
+            {
+              "id": "coding-agent/reuse/circuits/group",
+              "hooks": [
+                "open:c1.1/group1",
+                "open:c1.1/group1/sej"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/circuits/reveal-chip",
+              "hooks": [
+                "chip:c1.1/group1/c-run-executed"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/circuits/spec",
+              "hooks": [
+                "open:c1.1/group1/c-run-executed/spec"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/circuits/reveal-step",
+              "hooks": [
+                "operation:executed"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/circuits/reveal-outcome",
+              "hooks": [
+                "variant:EXECUTED"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "title": "Check them against the code",
+          "screen": "coding-agent/reuse/check",
+          "beats": [
+            {
+              "id": "coding-agent/reuse/check/differs",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/check/joined",
+              "hooks": [
+                "open:c1.1/difficulty"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/check/mended",
+              "hooks": [
+                "open:c1.1/sej2"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "coding-agent/reuse/check/rule",
+              "hooks": [
+                "open:c1.1/rule"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/check/same",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/check/fixtures",
+              "hooks": [
+                "open:c1.1/checks2",
+                "open:c1.1/checks2/p-joined-row",
+                "open:c1.1/checks2/p-joined-row/fixtures"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "replace",
+          "title": "Declare them, and replace the code",
+          "screen": "coding-agent/reuse/replace",
+          "beats": [
+            {
+              "id": "coding-agent/reuse/replace/approve",
+              "hooks": [
+                "approve:c1.1/ready"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/replace/declared",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/replace/replaced",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/replace/diff",
+              "hooks": [
+                "open:c1.2/replaced"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/replace/pins",
+              "hooks": [
+                "open:c1.2/replaced/pins"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "tests",
+          "title": "Run your own tests again",
+          "screen": "coding-agent/reuse/tests",
+          "beats": [
+            {
+              "id": "coding-agent/reuse/tests/ran",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/tests/tests",
+              "hooks": [
+                "open:c1.2/tests"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/tests/proposed",
+              "hooks": [
+                "open:c1.2/proposed"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "coding-agent/reuse/tests/finished",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "kept",
+          "title": "The project holds it",
+          "screen": "coding-agent/reuse/kept",
+          "beats": [
+            {
+              "id": "coding-agent/reuse/kept/held",
+              "hooks": [
+                "crumb:p1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "coding-agent/blocked/ask",
+      "design": "coding-agent",
+      "title": "Ask why an invocation was blocked: Ask why",
+      "surface": "agent",
+      "scene": "coding-agent/blocked",
+      "beat": "coding-agent/blocked/ask/answered",
+      "captures": [
+        "coding-agent/blocked/ask@web-dark-1600",
+        "coding-agent/blocked/ask@web-light-1600",
+        "coding-agent/blocked/ask@desktop-dark-1600",
+        "coding-agent/blocked/ask@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/blocked/evidence",
+      "design": "coding-agent",
+      "title": "Ask why an invocation was blocked: The evidence",
+      "surface": "agent",
+      "scene": "coding-agent/blocked",
+      "beat": "coding-agent/blocked/evidence/missing",
+      "captures": [
+        "coding-agent/blocked/evidence@web-dark-1600",
+        "coding-agent/blocked/evidence@web-light-1600",
+        "coding-agent/blocked/evidence@desktop-dark-1600",
+        "coding-agent/blocked/evidence@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/blocked/away",
+      "design": "coding-agent",
+      "title": "Ask why an invocation was blocked: Into Run Analysis and back",
+      "surface": "agent",
+      "scene": "coding-agent/blocked",
+      "beat": "coding-agent/blocked/away/back",
+      "captures": [
+        "coding-agent/blocked/away@web-dark-1600",
+        "coding-agent/blocked/away@web-light-1600",
+        "coding-agent/blocked/away@desktop-dark-1600",
+        "coding-agent/blocked/away@desktop-light-1600",
+        "coding-agent/blocked/away@web-dark-390",
+        "coding-agent/blocked/away@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/correction/ask",
+      "design": "coding-agent",
+      "title": "Correct a requirement mid-turn: Ask",
+      "surface": "agent",
+      "scene": "coding-agent/correction",
+      "beat": "coding-agent/correction/ask/ask",
+      "captures": [
+        "coding-agent/correction/ask@web-dark-1600",
+        "coding-agent/correction/ask@web-light-1600",
+        "coding-agent/correction/ask@desktop-dark-1600",
+        "coding-agent/correction/ask@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/correction/steer",
+      "design": "coding-agent",
+      "title": "Correct a requirement mid-turn: Correct it mid-turn",
+      "surface": "agent",
+      "scene": "coding-agent/correction",
+      "beat": "coding-agent/correction/steer/branch",
+      "captures": [
+        "coding-agent/correction/steer@web-dark-1600",
+        "coding-agent/correction/steer@web-light-1600",
+        "coding-agent/correction/steer@desktop-dark-1600",
+        "coding-agent/correction/steer@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/correction/compare",
+      "design": "coding-agent",
+      "title": "Correct a requirement mid-turn: Compare through the edit",
+      "surface": "agent",
+      "scene": "coding-agent/correction",
+      "beat": "coding-agent/correction/compare/fixtures",
+      "captures": [
+        "coding-agent/correction/compare@web-dark-1600",
+        "coding-agent/correction/compare@web-light-1600",
+        "coding-agent/correction/compare@desktop-dark-1600",
+        "coding-agent/correction/compare@desktop-light-1600",
+        "coding-agent/correction/compare@web-dark-390",
+        "coding-agent/correction/compare@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/csharp/attach",
+      "design": "coding-agent",
+      "title": "Attach a C# file, and get its capability circuit: Attach the file",
+      "surface": "agent",
+      "scene": "coding-agent/csharp",
+      "beat": "coding-agent/csharp/attach/plan",
+      "captures": [
+        "coding-agent/csharp/attach@web-dark-1600",
+        "coding-agent/csharp/attach@web-light-1600",
+        "coding-agent/csharp/attach@desktop-dark-1600",
+        "coding-agent/csharp/attach@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/csharp/read",
+      "design": "coding-agent",
+      "title": "Attach a C# file, and get its capability circuit: Read the code",
+      "surface": "agent",
+      "scene": "coding-agent/csharp",
+      "beat": "coding-agent/csharp/read/call",
+      "captures": [
+        "coding-agent/csharp/read@web-dark-1600",
+        "coding-agent/csharp/read@web-light-1600",
+        "coding-agent/csharp/read@desktop-dark-1600",
+        "coding-agent/csharp/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/csharp/sej",
+      "design": "coding-agent",
+      "title": "Attach a C# file, and get its capability circuit: Write the SEJ",
+      "surface": "agent",
+      "scene": "coding-agent/csharp",
+      "beat": "coding-agent/csharp/sej/beside",
+      "captures": [
+        "coding-agent/csharp/sej@web-dark-1600",
+        "coding-agent/csharp/sej@web-light-1600",
+        "coding-agent/csharp/sej@desktop-dark-1600",
+        "coding-agent/csharp/sej@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/csharp/circuit",
+      "design": "coding-agent",
+      "title": "Attach a C# file, and get its capability circuit: Lay out the circuit",
+      "surface": "agent",
+      "scene": "coding-agent/csharp",
+      "beat": "coding-agent/csharp/circuit/reveal-binding",
+      "captures": [
+        "coding-agent/csharp/circuit@web-dark-1600",
+        "coding-agent/csharp/circuit@web-light-1600",
+        "coding-agent/csharp/circuit@desktop-dark-1600",
+        "coding-agent/csharp/circuit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/csharp/check",
+      "design": "coding-agent",
+      "title": "Attach a C# file, and get its capability circuit: Check it against the code",
+      "surface": "agent",
+      "scene": "coding-agent/csharp",
+      "beat": "coding-agent/csharp/check/fixtures",
+      "captures": [
+        "coding-agent/csharp/check@web-dark-1600",
+        "coding-agent/csharp/check@web-light-1600",
+        "coding-agent/csharp/check@desktop-dark-1600",
+        "coding-agent/csharp/check@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/csharp/live",
+      "design": "coding-agent",
+      "title": "Attach a C# file, and get its capability circuit: Run it live",
+      "surface": "agent",
+      "scene": "coding-agent/csharp",
+      "beat": "coding-agent/csharp/live/finished",
+      "captures": [
+        "coding-agent/csharp/live@web-dark-1600",
+        "coding-agent/csharp/live@web-light-1600",
+        "coding-agent/csharp/live@desktop-dark-1600",
+        "coding-agent/csharp/live@desktop-light-1600",
+        "coding-agent/csharp/live@web-dark-390",
+        "coding-agent/csharp/live@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/dividend/ask",
+      "design": "coding-agent",
+      "title": "The dividend authoring, as one conversation: Ask",
+      "surface": "agent",
+      "scene": "coding-agent/dividend",
+      "beat": "coding-agent/dividend/ask/searched",
+      "captures": [
+        "coding-agent/dividend/ask@web-dark-1600",
+        "coding-agent/dividend/ask@web-light-1600",
+        "coding-agent/dividend/ask@desktop-dark-1600",
+        "coding-agent/dividend/ask@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/dividend/describe",
+      "design": "coding-agent",
+      "title": "The dividend authoring, as one conversation: The description",
+      "surface": "agent",
+      "scene": "coding-agent/dividend",
+      "beat": "coding-agent/dividend/describe/spec",
+      "captures": [
+        "coding-agent/dividend/describe@web-dark-1600",
+        "coding-agent/dividend/describe@web-light-1600",
+        "coding-agent/dividend/describe@desktop-dark-1600",
+        "coding-agent/dividend/describe@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/dividend/build",
+      "design": "coding-agent",
+      "title": "The dividend authoring, as one conversation: The build",
+      "surface": "agent",
+      "scene": "coding-agent/dividend",
+      "beat": "coding-agent/dividend/build/xp-ready",
+      "captures": [
+        "coding-agent/dividend/build@web-dark-1600",
+        "coding-agent/dividend/build@web-light-1600",
+        "coding-agent/dividend/build@desktop-dark-1600",
+        "coding-agent/dividend/build@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/dividend/change",
+      "design": "coding-agent",
+      "title": "The dividend authoring, as one conversation: A change to the experience",
+      "surface": "agent",
+      "scene": "coding-agent/dividend",
+      "beat": "coding-agent/dividend/change/xp-approve",
+      "captures": [
+        "coding-agent/dividend/change@web-dark-1600",
+        "coding-agent/dividend/change@web-light-1600",
+        "coding-agent/dividend/change@desktop-dark-1600",
+        "coding-agent/dividend/change@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/dividend/finish",
+      "design": "coding-agent",
+      "title": "The dividend authoring, as one conversation: Finish",
+      "surface": "agent",
+      "scene": "coding-agent/dividend",
+      "beat": "coding-agent/dividend/finish/built",
+      "captures": [
+        "coding-agent/dividend/finish@web-dark-1600",
+        "coding-agent/dividend/finish@web-light-1600",
+        "coding-agent/dividend/finish@desktop-dark-1600",
+        "coding-agent/dividend/finish@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/dividend/use",
+      "design": "coding-agent",
+      "title": "The dividend authoring, as one conversation: Use it",
+      "surface": "agent",
+      "scene": "coding-agent/dividend",
+      "beat": "coding-agent/dividend/use/return",
+      "captures": [
+        "coding-agent/dividend/use@web-dark-1600",
+        "coding-agent/dividend/use@web-light-1600",
+        "coding-agent/dividend/use@desktop-dark-1600",
+        "coding-agent/dividend/use@desktop-light-1600",
+        "coding-agent/dividend/use@web-dark-390",
+        "coding-agent/dividend/use@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/java/attach",
+      "design": "coding-agent",
+      "title": "Attach a Java file, and get its capability circuit: Attach the file",
+      "surface": "agent",
+      "scene": "coding-agent/java",
+      "beat": "coding-agent/java/attach/plan",
+      "captures": [
+        "coding-agent/java/attach@web-dark-1600",
+        "coding-agent/java/attach@web-light-1600",
+        "coding-agent/java/attach@desktop-dark-1600",
+        "coding-agent/java/attach@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/java/read",
+      "design": "coding-agent",
+      "title": "Attach a Java file, and get its capability circuit: Read the code",
+      "surface": "agent",
+      "scene": "coding-agent/java",
+      "beat": "coding-agent/java/read/call",
+      "captures": [
+        "coding-agent/java/read@web-dark-1600",
+        "coding-agent/java/read@web-light-1600",
+        "coding-agent/java/read@desktop-dark-1600",
+        "coding-agent/java/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/java/sej",
+      "design": "coding-agent",
+      "title": "Attach a Java file, and get its capability circuit: Write the SEJ",
+      "surface": "agent",
+      "scene": "coding-agent/java",
+      "beat": "coding-agent/java/sej/beside",
+      "captures": [
+        "coding-agent/java/sej@web-dark-1600",
+        "coding-agent/java/sej@web-light-1600",
+        "coding-agent/java/sej@desktop-dark-1600",
+        "coding-agent/java/sej@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/java/circuit",
+      "design": "coding-agent",
+      "title": "Attach a Java file, and get its capability circuit: Lay out the circuit",
+      "surface": "agent",
+      "scene": "coding-agent/java",
+      "beat": "coding-agent/java/circuit/reveal-binding",
+      "captures": [
+        "coding-agent/java/circuit@web-dark-1600",
+        "coding-agent/java/circuit@web-light-1600",
+        "coding-agent/java/circuit@desktop-dark-1600",
+        "coding-agent/java/circuit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/java/check",
+      "design": "coding-agent",
+      "title": "Attach a Java file, and get its capability circuit: Check it against the code",
+      "surface": "agent",
+      "scene": "coding-agent/java",
+      "beat": "coding-agent/java/check/fixtures",
+      "captures": [
+        "coding-agent/java/check@web-dark-1600",
+        "coding-agent/java/check@web-light-1600",
+        "coding-agent/java/check@desktop-dark-1600",
+        "coding-agent/java/check@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/java/live",
+      "design": "coding-agent",
+      "title": "Attach a Java file, and get its capability circuit: Run it live",
+      "surface": "agent",
+      "scene": "coding-agent/java",
+      "beat": "coding-agent/java/live/finished",
+      "captures": [
+        "coding-agent/java/live@web-dark-1600",
+        "coding-agent/java/live@web-light-1600",
+        "coding-agent/java/live@desktop-dark-1600",
+        "coding-agent/java/live@desktop-light-1600",
+        "coding-agent/java/live@web-dark-390",
+        "coding-agent/java/live@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/node/attach",
+      "design": "coding-agent",
+      "title": "Attach a Node file, and get its capability circuit: Attach the file",
+      "surface": "agent",
+      "scene": "coding-agent/node",
+      "beat": "coding-agent/node/attach/plan",
+      "captures": [
+        "coding-agent/node/attach@web-dark-1600",
+        "coding-agent/node/attach@web-light-1600",
+        "coding-agent/node/attach@desktop-dark-1600",
+        "coding-agent/node/attach@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/node/read",
+      "design": "coding-agent",
+      "title": "Attach a Node file, and get its capability circuit: Read the code",
+      "surface": "agent",
+      "scene": "coding-agent/node",
+      "beat": "coding-agent/node/read/call",
+      "captures": [
+        "coding-agent/node/read@web-dark-1600",
+        "coding-agent/node/read@web-light-1600",
+        "coding-agent/node/read@desktop-dark-1600",
+        "coding-agent/node/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/node/sej",
+      "design": "coding-agent",
+      "title": "Attach a Node file, and get its capability circuit: Write the SEJ",
+      "surface": "agent",
+      "scene": "coding-agent/node",
+      "beat": "coding-agent/node/sej/beside",
+      "captures": [
+        "coding-agent/node/sej@web-dark-1600",
+        "coding-agent/node/sej@web-light-1600",
+        "coding-agent/node/sej@desktop-dark-1600",
+        "coding-agent/node/sej@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/node/circuit",
+      "design": "coding-agent",
+      "title": "Attach a Node file, and get its capability circuit: Lay out the circuit",
+      "surface": "agent",
+      "scene": "coding-agent/node",
+      "beat": "coding-agent/node/circuit/reveal-binding",
+      "captures": [
+        "coding-agent/node/circuit@web-dark-1600",
+        "coding-agent/node/circuit@web-light-1600",
+        "coding-agent/node/circuit@desktop-dark-1600",
+        "coding-agent/node/circuit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/node/check",
+      "design": "coding-agent",
+      "title": "Attach a Node file, and get its capability circuit: Check it against the code",
+      "surface": "agent",
+      "scene": "coding-agent/node",
+      "beat": "coding-agent/node/check/fixtures",
+      "captures": [
+        "coding-agent/node/check@web-dark-1600",
+        "coding-agent/node/check@web-light-1600",
+        "coding-agent/node/check@desktop-dark-1600",
+        "coding-agent/node/check@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/node/live",
+      "design": "coding-agent",
+      "title": "Attach a Node file, and get its capability circuit: Run it live",
+      "surface": "agent",
+      "scene": "coding-agent/node",
+      "beat": "coding-agent/node/live/finished",
+      "captures": [
+        "coding-agent/node/live@web-dark-1600",
+        "coding-agent/node/live@web-light-1600",
+        "coding-agent/node/live@desktop-dark-1600",
+        "coding-agent/node/live@desktop-light-1600",
+        "coding-agent/node/live@web-dark-390",
+        "coding-agent/node/live@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/pickup/ask",
+      "design": "coding-agent",
+      "title": "Build a pickup check, and look back while it works: Ask",
+      "surface": "agent",
+      "scene": "coding-agent/pickup",
+      "beat": "coding-agent/pickup/ask/bound",
+      "captures": [
+        "coding-agent/pickup/ask@web-dark-1600",
+        "coding-agent/pickup/ask@web-light-1600",
+        "coding-agent/pickup/ask@desktop-dark-1600",
+        "coding-agent/pickup/ask@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/pickup/fails",
+      "design": "coding-agent",
+      "title": "Build a pickup check, and look back while it works: Something fails",
+      "surface": "agent",
+      "scene": "coding-agent/pickup",
+      "beat": "coding-agent/pickup/fails/edited",
+      "captures": [
+        "coding-agent/pickup/fails@web-dark-1600",
+        "coding-agent/pickup/fails@web-light-1600",
+        "coding-agent/pickup/fails@desktop-dark-1600",
+        "coding-agent/pickup/fails@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/pickup/inspect",
+      "design": "coding-agent",
+      "title": "Build a pickup check, and look back while it works: Look back while it works",
+      "surface": "agent",
+      "scene": "coding-agent/pickup",
+      "beat": "coding-agent/pickup/inspect/fixtures",
+      "captures": [
+        "coding-agent/pickup/inspect@web-dark-1600",
+        "coding-agent/pickup/inspect@web-light-1600",
+        "coding-agent/pickup/inspect@desktop-dark-1600",
+        "coding-agent/pickup/inspect@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/pickup/preview",
+      "design": "coding-agent",
+      "title": "Build a pickup check, and look back while it works: The customer's message",
+      "surface": "agent",
+      "scene": "coding-agent/pickup",
+      "beat": "coding-agent/pickup/preview/ran",
+      "captures": [
+        "coding-agent/pickup/preview@web-dark-1600",
+        "coding-agent/pickup/preview@web-light-1600",
+        "coding-agent/pickup/preview@desktop-dark-1600",
+        "coding-agent/pickup/preview@desktop-light-1600",
+        "coding-agent/pickup/preview@web-dark-390",
+        "coding-agent/pickup/preview@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/project/move",
+      "design": "coding-agent",
+      "title": "Keep conversations in a project, and ask it for more: Keep a conversation in the project",
+      "surface": "agent",
+      "scene": "coding-agent/project",
+      "beat": "coding-agent/project/move/moved",
+      "captures": [
+        "coding-agent/project/move@web-dark-1600",
+        "coding-agent/project/move@web-light-1600",
+        "coding-agent/project/move@desktop-dark-1600",
+        "coding-agent/project/move@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/project/page",
+      "design": "coding-agent",
+      "title": "Keep conversations in a project, and ask it for more: The project's page",
+      "surface": "agent",
+      "scene": "coding-agent/project",
+      "beat": "coding-agent/project/page/page",
+      "captures": [
+        "coding-agent/project/page@web-dark-1600",
+        "coding-agent/project/page@web-light-1600",
+        "coding-agent/project/page@desktop-dark-1600",
+        "coding-agent/project/page@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/project/ask",
+      "design": "coding-agent",
+      "title": "Keep conversations in a project, and ask it for more: Ask the project",
+      "surface": "agent",
+      "scene": "coding-agent/project",
+      "beat": "coding-agent/project/ask/ordered",
+      "captures": [
+        "coding-agent/project/ask@web-dark-1600",
+        "coding-agent/project/ask@web-light-1600",
+        "coding-agent/project/ask@desktop-dark-1600",
+        "coding-agent/project/ask@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/project/kept",
+      "design": "coding-agent",
+      "title": "Keep conversations in a project, and ask it for more: Kept in the project",
+      "surface": "agent",
+      "scene": "coding-agent/project",
+      "beat": "coding-agent/project/kept/kept",
+      "captures": [
+        "coding-agent/project/kept@web-dark-1600",
+        "coding-agent/project/kept@web-light-1600",
+        "coding-agent/project/kept@desktop-dark-1600",
+        "coding-agent/project/kept@desktop-light-1600",
+        "coding-agent/project/kept@web-dark-390",
+        "coding-agent/project/kept@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/python/attach",
+      "design": "coding-agent",
+      "title": "Attach a Python file, and get its capability circuit: Attach the file",
+      "surface": "agent",
+      "scene": "coding-agent/python",
+      "beat": "coding-agent/python/attach/plan",
+      "captures": [
+        "coding-agent/python/attach@web-dark-1600",
+        "coding-agent/python/attach@web-light-1600",
+        "coding-agent/python/attach@desktop-dark-1600",
+        "coding-agent/python/attach@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/python/read",
+      "design": "coding-agent",
+      "title": "Attach a Python file, and get its capability circuit: Read the code",
+      "surface": "agent",
+      "scene": "coding-agent/python",
+      "beat": "coding-agent/python/read/call",
+      "captures": [
+        "coding-agent/python/read@web-dark-1600",
+        "coding-agent/python/read@web-light-1600",
+        "coding-agent/python/read@desktop-dark-1600",
+        "coding-agent/python/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/python/sej",
+      "design": "coding-agent",
+      "title": "Attach a Python file, and get its capability circuit: Write the SEJ",
+      "surface": "agent",
+      "scene": "coding-agent/python",
+      "beat": "coding-agent/python/sej/beside",
+      "captures": [
+        "coding-agent/python/sej@web-dark-1600",
+        "coding-agent/python/sej@web-light-1600",
+        "coding-agent/python/sej@desktop-dark-1600",
+        "coding-agent/python/sej@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/python/circuit",
+      "design": "coding-agent",
+      "title": "Attach a Python file, and get its capability circuit: Lay out the circuit",
+      "surface": "agent",
+      "scene": "coding-agent/python",
+      "beat": "coding-agent/python/circuit/reveal-binding",
+      "captures": [
+        "coding-agent/python/circuit@web-dark-1600",
+        "coding-agent/python/circuit@web-light-1600",
+        "coding-agent/python/circuit@desktop-dark-1600",
+        "coding-agent/python/circuit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/python/check",
+      "design": "coding-agent",
+      "title": "Attach a Python file, and get its capability circuit: Check it against the code",
+      "surface": "agent",
+      "scene": "coding-agent/python",
+      "beat": "coding-agent/python/check/fixtures",
+      "captures": [
+        "coding-agent/python/check@web-dark-1600",
+        "coding-agent/python/check@web-light-1600",
+        "coding-agent/python/check@desktop-dark-1600",
+        "coding-agent/python/check@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/python/live",
+      "design": "coding-agent",
+      "title": "Attach a Python file, and get its capability circuit: Run it live",
+      "surface": "agent",
+      "scene": "coding-agent/python",
+      "beat": "coding-agent/python/live/finished",
+      "captures": [
+        "coding-agent/python/live@web-dark-1600",
+        "coding-agent/python/live@web-light-1600",
+        "coding-agent/python/live@desktop-dark-1600",
+        "coding-agent/python/live@desktop-light-1600",
+        "coding-agent/python/live@web-dark-390",
+        "coding-agent/python/live@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/question/ask",
+      "design": "coding-agent",
+      "title": "Ask a question, get an answer: Ask",
+      "surface": "agent",
+      "scene": "coding-agent/question",
+      "beat": "coding-agent/question/ask/answered",
+      "captures": [
+        "coding-agent/question/ask@web-dark-1600",
+        "coding-agent/question/ask@web-light-1600",
+        "coding-agent/question/ask@desktop-dark-1600",
+        "coding-agent/question/ask@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/question/source",
+      "design": "coding-agent",
+      "title": "Ask a question, get an answer: Where it comes from",
+      "surface": "agent",
+      "scene": "coding-agent/question",
+      "beat": "coding-agent/question/source/why",
+      "captures": [
+        "coding-agent/question/source@web-dark-1600",
+        "coding-agent/question/source@web-light-1600",
+        "coding-agent/question/source@desktop-dark-1600",
+        "coding-agent/question/source@desktop-light-1600",
+        "coding-agent/question/source@web-dark-390",
+        "coding-agent/question/source@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/repair/open",
+      "design": "coding-agent",
+      "title": "Repair a capability beside the conversation, then the same pattern everywhere: The agent beside it",
+      "surface": "agent",
+      "scene": "coding-agent/repair",
+      "beat": "coding-agent/repair/open/dock",
+      "captures": [
+        "coding-agent/repair/open@web-dark-1600",
+        "coding-agent/repair/open@web-light-1600",
+        "coding-agent/repair/open@desktop-dark-1600",
+        "coding-agent/repair/open@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/repair/repair",
+      "design": "coding-agent",
+      "title": "Repair a capability beside the conversation, then the same pattern everywhere: The agent repairs",
+      "surface": "agent",
+      "scene": "coding-agent/repair",
+      "beat": "coding-agent/repair/repair/approve",
+      "captures": [
+        "coding-agent/repair/repair@web-dark-1600",
+        "coding-agent/repair/repair@web-light-1600",
+        "coding-agent/repair/repair@desktop-dark-1600",
+        "coding-agent/repair/repair@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/repair/estate",
+      "design": "coding-agent",
+      "title": "Repair a capability beside the conversation, then the same pattern everywhere: Across the estate",
+      "surface": "agent",
+      "scene": "coding-agent/repair",
+      "beat": "coding-agent/repair/estate/close",
+      "captures": [
+        "coding-agent/repair/estate@web-dark-1600",
+        "coding-agent/repair/estate@web-light-1600",
+        "coding-agent/repair/estate@desktop-dark-1600",
+        "coding-agent/repair/estate@desktop-light-1600",
+        "coding-agent/repair/estate@web-dark-390",
+        "coding-agent/repair/estate@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/repository/project",
+      "design": "coding-agent",
+      "title": "Attach a Spring Boot repository, and get its circuit group: A project for the repository",
+      "surface": "agent",
+      "scene": "coding-agent/repository",
+      "beat": "coding-agent/repository/project/page",
+      "captures": [
+        "coding-agent/repository/project@web-dark-1600",
+        "coding-agent/repository/project@web-light-1600",
+        "coding-agent/repository/project@desktop-dark-1600",
+        "coding-agent/repository/project@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/repository/attach",
+      "design": "coding-agent",
+      "title": "Attach a Spring Boot repository, and get its circuit group: Attach the repository",
+      "surface": "agent",
+      "scene": "coding-agent/repository",
+      "beat": "coding-agent/repository/attach/plan",
+      "captures": [
+        "coding-agent/repository/attach@web-dark-1600",
+        "coding-agent/repository/attach@web-light-1600",
+        "coding-agent/repository/attach@desktop-dark-1600",
+        "coding-agent/repository/attach@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/repository/read",
+      "design": "coding-agent",
+      "title": "Attach a Spring Boot repository, and get its circuit group: Read the repository",
+      "surface": "agent",
+      "scene": "coding-agent/repository",
+      "beat": "coding-agent/repository/read/left",
+      "captures": [
+        "coding-agent/repository/read@web-dark-1600",
+        "coding-agent/repository/read@web-light-1600",
+        "coding-agent/repository/read@desktop-dark-1600",
+        "coding-agent/repository/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/repository/lay-out",
+      "design": "coding-agent",
+      "title": "Attach a Spring Boot repository, and get its circuit group: Bind the calls, and lay out the group",
+      "surface": "agent",
+      "scene": "coding-agent/repository",
+      "beat": "coding-agent/repository/lay-out/reveal-outcome",
+      "captures": [
+        "coding-agent/repository/lay-out@web-dark-1600",
+        "coding-agent/repository/lay-out@web-light-1600",
+        "coding-agent/repository/lay-out@desktop-dark-1600",
+        "coding-agent/repository/lay-out@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/repository/check",
+      "design": "coding-agent",
+      "title": "Attach a Spring Boot repository, and get its circuit group: Check it against the service",
+      "surface": "agent",
+      "scene": "coding-agent/repository",
+      "beat": "coding-agent/repository/check/fixtures",
+      "captures": [
+        "coding-agent/repository/check@web-dark-1600",
+        "coding-agent/repository/check@web-light-1600",
+        "coding-agent/repository/check@desktop-dark-1600",
+        "coding-agent/repository/check@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/repository/live",
+      "design": "coding-agent",
+      "title": "Attach a Spring Boot repository, and get its circuit group: Run it live",
+      "surface": "agent",
+      "scene": "coding-agent/repository",
+      "beat": "coding-agent/repository/live/finished",
+      "captures": [
+        "coding-agent/repository/live@web-dark-1600",
+        "coding-agent/repository/live@web-light-1600",
+        "coding-agent/repository/live@desktop-dark-1600",
+        "coding-agent/repository/live@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/repository/kept",
+      "design": "coding-agent",
+      "title": "Attach a Spring Boot repository, and get its circuit group: The project holds it",
+      "surface": "agent",
+      "scene": "coding-agent/repository",
+      "beat": "coding-agent/repository/kept/held",
+      "captures": [
+        "coding-agent/repository/kept@web-dark-1600",
+        "coding-agent/repository/kept@web-light-1600",
+        "coding-agent/repository/kept@desktop-dark-1600",
+        "coding-agent/repository/kept@desktop-light-1600",
+        "coding-agent/repository/kept@web-dark-390",
+        "coding-agent/repository/kept@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/resilience/stop",
+      "design": "coding-agent",
+      "title": "Stop, reconnect, queue, and work in the background: Stop and resume",
+      "surface": "agent",
+      "scene": "coding-agent/resilience",
+      "beat": "coding-agent/resilience/stop/resume",
+      "captures": [
+        "coding-agent/resilience/stop@web-dark-1600",
+        "coding-agent/resilience/stop@web-light-1600",
+        "coding-agent/resilience/stop@desktop-dark-1600",
+        "coding-agent/resilience/stop@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/resilience/net",
+      "design": "coding-agent",
+      "title": "Stop, reconnect, queue, and work in the background: The connection drops",
+      "surface": "agent",
+      "scene": "coding-agent/resilience",
+      "beat": "coding-agent/resilience/net/recovered",
+      "captures": [
+        "coding-agent/resilience/net@web-dark-1600",
+        "coding-agent/resilience/net@web-light-1600",
+        "coding-agent/resilience/net@desktop-dark-1600",
+        "coding-agent/resilience/net@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/resilience/queue",
+      "design": "coding-agent",
+      "title": "Stop, reconnect, queue, and work in the background: Queue a follow-up",
+      "surface": "agent",
+      "scene": "coding-agent/resilience",
+      "beat": "coding-agent/resilience/queue/queued-ran",
+      "captures": [
+        "coding-agent/resilience/queue@web-dark-1600",
+        "coding-agent/resilience/queue@web-light-1600",
+        "coding-agent/resilience/queue@desktop-dark-1600",
+        "coding-agent/resilience/queue@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/resilience/background",
+      "design": "coding-agent",
+      "title": "Stop, reconnect, queue, and work in the background: Work in the background",
+      "surface": "agent",
+      "scene": "coding-agent/resilience",
+      "beat": "coding-agent/resilience/background/returned",
+      "captures": [
+        "coding-agent/resilience/background@web-dark-1600",
+        "coding-agent/resilience/background@web-light-1600",
+        "coding-agent/resilience/background@desktop-dark-1600",
+        "coding-agent/resilience/background@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/resilience/keys",
+      "design": "coding-agent",
+      "title": "Stop, reconnect, queue, and work in the background: Keys",
+      "surface": "agent",
+      "scene": "coding-agent/resilience",
+      "beat": "coding-agent/resilience/keys/latest-key",
+      "captures": [
+        "coding-agent/resilience/keys@web-dark-1600",
+        "coding-agent/resilience/keys@web-light-1600",
+        "coding-agent/resilience/keys@desktop-dark-1600",
+        "coding-agent/resilience/keys@desktop-light-1600",
+        "coding-agent/resilience/keys@web-dark-390",
+        "coding-agent/resilience/keys@web-light-390"
+      ]
+    },
+    {
+      "id": "coding-agent/reuse/project",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them: A project for the code",
+      "surface": "agent",
+      "scene": "coding-agent/reuse",
+      "beat": "coding-agent/reuse/project/plan",
+      "captures": [
+        "coding-agent/reuse/project@web-dark-1600",
+        "coding-agent/reuse/project@web-light-1600",
+        "coding-agent/reuse/project@desktop-dark-1600",
+        "coding-agent/reuse/project@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/reuse/graph",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them: Read the whole import graph",
+      "surface": "agent",
+      "scene": "coding-agent/reuse",
+      "beat": "coding-agent/reuse/graph/module",
+      "captures": [
+        "coding-agent/reuse/graph@web-dark-1600",
+        "coding-agent/reuse/graph@web-light-1600",
+        "coding-agent/reuse/graph@desktop-dark-1600",
+        "coding-agent/reuse/graph@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/reuse/weigh",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them: Weigh every function by what it does",
+      "surface": "agent",
+      "scene": "coding-agent/reuse",
+      "beat": "coding-agent/reuse/weigh/one",
+      "captures": [
+        "coding-agent/reuse/weigh@web-dark-1600",
+        "coding-agent/reuse/weigh@web-light-1600",
+        "coding-agent/reuse/weigh@desktop-dark-1600",
+        "coding-agent/reuse/weigh@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/reuse/circuits",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them: Write each as a circuit",
+      "surface": "agent",
+      "scene": "coding-agent/reuse",
+      "beat": "coding-agent/reuse/circuits/reveal-outcome",
+      "captures": [
+        "coding-agent/reuse/circuits@web-dark-1600",
+        "coding-agent/reuse/circuits@web-light-1600",
+        "coding-agent/reuse/circuits@desktop-dark-1600",
+        "coding-agent/reuse/circuits@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/reuse/check",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them: Check them against the code",
+      "surface": "agent",
+      "scene": "coding-agent/reuse",
+      "beat": "coding-agent/reuse/check/fixtures",
+      "captures": [
+        "coding-agent/reuse/check@web-dark-1600",
+        "coding-agent/reuse/check@web-light-1600",
+        "coding-agent/reuse/check@desktop-dark-1600",
+        "coding-agent/reuse/check@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/reuse/replace",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them: Declare them, and replace the code",
+      "surface": "agent",
+      "scene": "coding-agent/reuse",
+      "beat": "coding-agent/reuse/replace/pins",
+      "captures": [
+        "coding-agent/reuse/replace@web-dark-1600",
+        "coding-agent/reuse/replace@web-light-1600",
+        "coding-agent/reuse/replace@desktop-dark-1600",
+        "coding-agent/reuse/replace@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/reuse/tests",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them: Run your own tests again",
+      "surface": "agent",
+      "scene": "coding-agent/reuse",
+      "beat": "coding-agent/reuse/tests/finished",
+      "captures": [
+        "coding-agent/reuse/tests@web-dark-1600",
+        "coding-agent/reuse/tests@web-light-1600",
+        "coding-agent/reuse/tests@desktop-dark-1600",
+        "coding-agent/reuse/tests@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "coding-agent/reuse/kept",
+      "design": "coding-agent",
+      "title": "Make reusable capabilities of existing code, and replace the code with them: The project holds it",
+      "surface": "agent",
+      "scene": "coding-agent/reuse",
+      "beat": "coding-agent/reuse/kept/held",
+      "captures": [
+        "coding-agent/reuse/kept@web-dark-1600",
+        "coding-agent/reuse/kept@web-light-1600",
+        "coding-agent/reuse/kept@desktop-dark-1600",
+        "coding-agent/reuse/kept@desktop-light-1600",
+        "coding-agent/reuse/kept@web-dark-390",
+        "coding-agent/reuse/kept@web-light-390"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "id": "coding-agent/blocked/ask@web-dark-1600",
+      "screen": "coding-agent/blocked/ask",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/ask@web-light-1600",
+      "screen": "coding-agent/blocked/ask",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/ask@desktop-dark-1600",
+      "screen": "coding-agent/blocked/ask",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/ask@desktop-light-1600",
+      "screen": "coding-agent/blocked/ask",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/evidence@web-dark-1600",
+      "screen": "coding-agent/blocked/evidence",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/evidence@web-light-1600",
+      "screen": "coding-agent/blocked/evidence",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/evidence@desktop-dark-1600",
+      "screen": "coding-agent/blocked/evidence",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/evidence@desktop-light-1600",
+      "screen": "coding-agent/blocked/evidence",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/away@web-dark-1600",
+      "screen": "coding-agent/blocked/away",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/away@web-light-1600",
+      "screen": "coding-agent/blocked/away",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/away@desktop-dark-1600",
+      "screen": "coding-agent/blocked/away",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/away@desktop-light-1600",
+      "screen": "coding-agent/blocked/away",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/ask@web-dark-1600",
+      "screen": "coding-agent/correction/ask",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/ask@web-light-1600",
+      "screen": "coding-agent/correction/ask",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/ask@desktop-dark-1600",
+      "screen": "coding-agent/correction/ask",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/ask@desktop-light-1600",
+      "screen": "coding-agent/correction/ask",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/steer@web-dark-1600",
+      "screen": "coding-agent/correction/steer",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/steer@web-light-1600",
+      "screen": "coding-agent/correction/steer",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/steer@desktop-dark-1600",
+      "screen": "coding-agent/correction/steer",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/steer@desktop-light-1600",
+      "screen": "coding-agent/correction/steer",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/compare@web-dark-1600",
+      "screen": "coding-agent/correction/compare",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/compare@web-light-1600",
+      "screen": "coding-agent/correction/compare",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/compare@desktop-dark-1600",
+      "screen": "coding-agent/correction/compare",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/correction/compare@desktop-light-1600",
+      "screen": "coding-agent/correction/compare",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/attach@web-dark-1600",
+      "screen": "coding-agent/csharp/attach",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/attach@web-light-1600",
+      "screen": "coding-agent/csharp/attach",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/attach@desktop-dark-1600",
+      "screen": "coding-agent/csharp/attach",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/attach@desktop-light-1600",
+      "screen": "coding-agent/csharp/attach",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/read@web-dark-1600",
+      "screen": "coding-agent/csharp/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/read@web-light-1600",
+      "screen": "coding-agent/csharp/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/read@desktop-dark-1600",
+      "screen": "coding-agent/csharp/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/read@desktop-light-1600",
+      "screen": "coding-agent/csharp/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/sej@web-dark-1600",
+      "screen": "coding-agent/csharp/sej",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/sej@web-light-1600",
+      "screen": "coding-agent/csharp/sej",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/sej@desktop-dark-1600",
+      "screen": "coding-agent/csharp/sej",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/sej@desktop-light-1600",
+      "screen": "coding-agent/csharp/sej",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/circuit@web-dark-1600",
+      "screen": "coding-agent/csharp/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/circuit@web-light-1600",
+      "screen": "coding-agent/csharp/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/circuit@desktop-dark-1600",
+      "screen": "coding-agent/csharp/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/circuit@desktop-light-1600",
+      "screen": "coding-agent/csharp/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/check@web-dark-1600",
+      "screen": "coding-agent/csharp/check",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/check@web-light-1600",
+      "screen": "coding-agent/csharp/check",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/check@desktop-dark-1600",
+      "screen": "coding-agent/csharp/check",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/check@desktop-light-1600",
+      "screen": "coding-agent/csharp/check",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/live@web-dark-1600",
+      "screen": "coding-agent/csharp/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/live@web-light-1600",
+      "screen": "coding-agent/csharp/live",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/live@desktop-dark-1600",
+      "screen": "coding-agent/csharp/live",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/csharp/live@desktop-light-1600",
+      "screen": "coding-agent/csharp/live",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/ask@web-dark-1600",
+      "screen": "coding-agent/dividend/ask",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/ask@web-light-1600",
+      "screen": "coding-agent/dividend/ask",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/ask@desktop-dark-1600",
+      "screen": "coding-agent/dividend/ask",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/ask@desktop-light-1600",
+      "screen": "coding-agent/dividend/ask",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/describe@web-dark-1600",
+      "screen": "coding-agent/dividend/describe",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/describe@web-light-1600",
+      "screen": "coding-agent/dividend/describe",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/describe@desktop-dark-1600",
+      "screen": "coding-agent/dividend/describe",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/describe@desktop-light-1600",
+      "screen": "coding-agent/dividend/describe",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/build@web-dark-1600",
+      "screen": "coding-agent/dividend/build",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/build@web-light-1600",
+      "screen": "coding-agent/dividend/build",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/build@desktop-dark-1600",
+      "screen": "coding-agent/dividend/build",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/build@desktop-light-1600",
+      "screen": "coding-agent/dividend/build",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/change@web-dark-1600",
+      "screen": "coding-agent/dividend/change",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/change@web-light-1600",
+      "screen": "coding-agent/dividend/change",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/change@desktop-dark-1600",
+      "screen": "coding-agent/dividend/change",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/change@desktop-light-1600",
+      "screen": "coding-agent/dividend/change",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/finish@web-dark-1600",
+      "screen": "coding-agent/dividend/finish",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/finish@web-light-1600",
+      "screen": "coding-agent/dividend/finish",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/finish@desktop-dark-1600",
+      "screen": "coding-agent/dividend/finish",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/finish@desktop-light-1600",
+      "screen": "coding-agent/dividend/finish",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/use@web-dark-1600",
+      "screen": "coding-agent/dividend/use",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/use@web-light-1600",
+      "screen": "coding-agent/dividend/use",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/use@desktop-dark-1600",
+      "screen": "coding-agent/dividend/use",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/dividend/use@desktop-light-1600",
+      "screen": "coding-agent/dividend/use",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/attach@web-dark-1600",
+      "screen": "coding-agent/java/attach",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/attach@web-light-1600",
+      "screen": "coding-agent/java/attach",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/attach@desktop-dark-1600",
+      "screen": "coding-agent/java/attach",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/attach@desktop-light-1600",
+      "screen": "coding-agent/java/attach",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/read@web-dark-1600",
+      "screen": "coding-agent/java/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/read@web-light-1600",
+      "screen": "coding-agent/java/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/read@desktop-dark-1600",
+      "screen": "coding-agent/java/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/read@desktop-light-1600",
+      "screen": "coding-agent/java/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/sej@web-dark-1600",
+      "screen": "coding-agent/java/sej",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/sej@web-light-1600",
+      "screen": "coding-agent/java/sej",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/sej@desktop-dark-1600",
+      "screen": "coding-agent/java/sej",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/sej@desktop-light-1600",
+      "screen": "coding-agent/java/sej",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/circuit@web-dark-1600",
+      "screen": "coding-agent/java/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/circuit@web-light-1600",
+      "screen": "coding-agent/java/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/circuit@desktop-dark-1600",
+      "screen": "coding-agent/java/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/circuit@desktop-light-1600",
+      "screen": "coding-agent/java/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/check@web-dark-1600",
+      "screen": "coding-agent/java/check",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/check@web-light-1600",
+      "screen": "coding-agent/java/check",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/check@desktop-dark-1600",
+      "screen": "coding-agent/java/check",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/check@desktop-light-1600",
+      "screen": "coding-agent/java/check",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/live@web-dark-1600",
+      "screen": "coding-agent/java/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/live@web-light-1600",
+      "screen": "coding-agent/java/live",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/live@desktop-dark-1600",
+      "screen": "coding-agent/java/live",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/java/live@desktop-light-1600",
+      "screen": "coding-agent/java/live",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/attach@web-dark-1600",
+      "screen": "coding-agent/node/attach",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/attach@web-light-1600",
+      "screen": "coding-agent/node/attach",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/attach@desktop-dark-1600",
+      "screen": "coding-agent/node/attach",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/attach@desktop-light-1600",
+      "screen": "coding-agent/node/attach",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/read@web-dark-1600",
+      "screen": "coding-agent/node/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/read@web-light-1600",
+      "screen": "coding-agent/node/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/read@desktop-dark-1600",
+      "screen": "coding-agent/node/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/read@desktop-light-1600",
+      "screen": "coding-agent/node/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/sej@web-dark-1600",
+      "screen": "coding-agent/node/sej",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/sej@web-light-1600",
+      "screen": "coding-agent/node/sej",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/sej@desktop-dark-1600",
+      "screen": "coding-agent/node/sej",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/sej@desktop-light-1600",
+      "screen": "coding-agent/node/sej",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/circuit@web-dark-1600",
+      "screen": "coding-agent/node/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/circuit@web-light-1600",
+      "screen": "coding-agent/node/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/circuit@desktop-dark-1600",
+      "screen": "coding-agent/node/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/circuit@desktop-light-1600",
+      "screen": "coding-agent/node/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/check@web-dark-1600",
+      "screen": "coding-agent/node/check",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/check@web-light-1600",
+      "screen": "coding-agent/node/check",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/check@desktop-dark-1600",
+      "screen": "coding-agent/node/check",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/check@desktop-light-1600",
+      "screen": "coding-agent/node/check",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/live@web-dark-1600",
+      "screen": "coding-agent/node/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/live@web-light-1600",
+      "screen": "coding-agent/node/live",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/live@desktop-dark-1600",
+      "screen": "coding-agent/node/live",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/node/live@desktop-light-1600",
+      "screen": "coding-agent/node/live",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/ask@web-dark-1600",
+      "screen": "coding-agent/pickup/ask",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/ask@web-light-1600",
+      "screen": "coding-agent/pickup/ask",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/ask@desktop-dark-1600",
+      "screen": "coding-agent/pickup/ask",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/ask@desktop-light-1600",
+      "screen": "coding-agent/pickup/ask",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/fails@web-dark-1600",
+      "screen": "coding-agent/pickup/fails",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/fails@web-light-1600",
+      "screen": "coding-agent/pickup/fails",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/fails@desktop-dark-1600",
+      "screen": "coding-agent/pickup/fails",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/fails@desktop-light-1600",
+      "screen": "coding-agent/pickup/fails",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/inspect@web-dark-1600",
+      "screen": "coding-agent/pickup/inspect",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/inspect@web-light-1600",
+      "screen": "coding-agent/pickup/inspect",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/inspect@desktop-dark-1600",
+      "screen": "coding-agent/pickup/inspect",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/inspect@desktop-light-1600",
+      "screen": "coding-agent/pickup/inspect",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/preview@web-dark-1600",
+      "screen": "coding-agent/pickup/preview",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/preview@web-light-1600",
+      "screen": "coding-agent/pickup/preview",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/preview@desktop-dark-1600",
+      "screen": "coding-agent/pickup/preview",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/pickup/preview@desktop-light-1600",
+      "screen": "coding-agent/pickup/preview",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/move@web-dark-1600",
+      "screen": "coding-agent/project/move",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/move@web-light-1600",
+      "screen": "coding-agent/project/move",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/move@desktop-dark-1600",
+      "screen": "coding-agent/project/move",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/move@desktop-light-1600",
+      "screen": "coding-agent/project/move",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/page@web-dark-1600",
+      "screen": "coding-agent/project/page",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/page@web-light-1600",
+      "screen": "coding-agent/project/page",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/page@desktop-dark-1600",
+      "screen": "coding-agent/project/page",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/page@desktop-light-1600",
+      "screen": "coding-agent/project/page",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/ask@web-dark-1600",
+      "screen": "coding-agent/project/ask",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/ask@web-light-1600",
+      "screen": "coding-agent/project/ask",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/ask@desktop-dark-1600",
+      "screen": "coding-agent/project/ask",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/ask@desktop-light-1600",
+      "screen": "coding-agent/project/ask",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/kept@web-dark-1600",
+      "screen": "coding-agent/project/kept",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/kept@web-light-1600",
+      "screen": "coding-agent/project/kept",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/kept@desktop-dark-1600",
+      "screen": "coding-agent/project/kept",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/project/kept@desktop-light-1600",
+      "screen": "coding-agent/project/kept",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/attach@web-dark-1600",
+      "screen": "coding-agent/python/attach",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/attach@web-light-1600",
+      "screen": "coding-agent/python/attach",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/attach@desktop-dark-1600",
+      "screen": "coding-agent/python/attach",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/attach@desktop-light-1600",
+      "screen": "coding-agent/python/attach",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/read@web-dark-1600",
+      "screen": "coding-agent/python/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/read@web-light-1600",
+      "screen": "coding-agent/python/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/read@desktop-dark-1600",
+      "screen": "coding-agent/python/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/read@desktop-light-1600",
+      "screen": "coding-agent/python/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/sej@web-dark-1600",
+      "screen": "coding-agent/python/sej",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/sej@web-light-1600",
+      "screen": "coding-agent/python/sej",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/sej@desktop-dark-1600",
+      "screen": "coding-agent/python/sej",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/sej@desktop-light-1600",
+      "screen": "coding-agent/python/sej",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/circuit@web-dark-1600",
+      "screen": "coding-agent/python/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/circuit@web-light-1600",
+      "screen": "coding-agent/python/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/circuit@desktop-dark-1600",
+      "screen": "coding-agent/python/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/circuit@desktop-light-1600",
+      "screen": "coding-agent/python/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/check@web-dark-1600",
+      "screen": "coding-agent/python/check",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/check@web-light-1600",
+      "screen": "coding-agent/python/check",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/check@desktop-dark-1600",
+      "screen": "coding-agent/python/check",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/check@desktop-light-1600",
+      "screen": "coding-agent/python/check",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/live@web-dark-1600",
+      "screen": "coding-agent/python/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/live@web-light-1600",
+      "screen": "coding-agent/python/live",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/live@desktop-dark-1600",
+      "screen": "coding-agent/python/live",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/python/live@desktop-light-1600",
+      "screen": "coding-agent/python/live",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/question/ask@web-dark-1600",
+      "screen": "coding-agent/question/ask",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/question/ask@web-light-1600",
+      "screen": "coding-agent/question/ask",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/question/ask@desktop-dark-1600",
+      "screen": "coding-agent/question/ask",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/question/ask@desktop-light-1600",
+      "screen": "coding-agent/question/ask",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/question/source@web-dark-1600",
+      "screen": "coding-agent/question/source",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/question/source@web-light-1600",
+      "screen": "coding-agent/question/source",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/question/source@desktop-dark-1600",
+      "screen": "coding-agent/question/source",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/question/source@desktop-light-1600",
+      "screen": "coding-agent/question/source",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/open@web-dark-1600",
+      "screen": "coding-agent/repair/open",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/open@web-light-1600",
+      "screen": "coding-agent/repair/open",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/open@desktop-dark-1600",
+      "screen": "coding-agent/repair/open",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/open@desktop-light-1600",
+      "screen": "coding-agent/repair/open",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/repair@web-dark-1600",
+      "screen": "coding-agent/repair/repair",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/repair@web-light-1600",
+      "screen": "coding-agent/repair/repair",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/repair@desktop-dark-1600",
+      "screen": "coding-agent/repair/repair",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/repair@desktop-light-1600",
+      "screen": "coding-agent/repair/repair",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/estate@web-dark-1600",
+      "screen": "coding-agent/repair/estate",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/estate@web-light-1600",
+      "screen": "coding-agent/repair/estate",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/estate@desktop-dark-1600",
+      "screen": "coding-agent/repair/estate",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repair/estate@desktop-light-1600",
+      "screen": "coding-agent/repair/estate",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/project@web-dark-1600",
+      "screen": "coding-agent/repository/project",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/project@web-light-1600",
+      "screen": "coding-agent/repository/project",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/project@desktop-dark-1600",
+      "screen": "coding-agent/repository/project",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/project@desktop-light-1600",
+      "screen": "coding-agent/repository/project",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/attach@web-dark-1600",
+      "screen": "coding-agent/repository/attach",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/attach@web-light-1600",
+      "screen": "coding-agent/repository/attach",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/attach@desktop-dark-1600",
+      "screen": "coding-agent/repository/attach",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/attach@desktop-light-1600",
+      "screen": "coding-agent/repository/attach",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/read@web-dark-1600",
+      "screen": "coding-agent/repository/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/read@web-light-1600",
+      "screen": "coding-agent/repository/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/read@desktop-dark-1600",
+      "screen": "coding-agent/repository/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/read@desktop-light-1600",
+      "screen": "coding-agent/repository/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/lay-out@web-dark-1600",
+      "screen": "coding-agent/repository/lay-out",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/lay-out@web-light-1600",
+      "screen": "coding-agent/repository/lay-out",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/lay-out@desktop-dark-1600",
+      "screen": "coding-agent/repository/lay-out",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/lay-out@desktop-light-1600",
+      "screen": "coding-agent/repository/lay-out",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/check@web-dark-1600",
+      "screen": "coding-agent/repository/check",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/check@web-light-1600",
+      "screen": "coding-agent/repository/check",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/check@desktop-dark-1600",
+      "screen": "coding-agent/repository/check",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/check@desktop-light-1600",
+      "screen": "coding-agent/repository/check",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/live@web-dark-1600",
+      "screen": "coding-agent/repository/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/live@web-light-1600",
+      "screen": "coding-agent/repository/live",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/live@desktop-dark-1600",
+      "screen": "coding-agent/repository/live",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/live@desktop-light-1600",
+      "screen": "coding-agent/repository/live",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/kept@web-dark-1600",
+      "screen": "coding-agent/repository/kept",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/kept@web-light-1600",
+      "screen": "coding-agent/repository/kept",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/kept@desktop-dark-1600",
+      "screen": "coding-agent/repository/kept",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/repository/kept@desktop-light-1600",
+      "screen": "coding-agent/repository/kept",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/stop@web-dark-1600",
+      "screen": "coding-agent/resilience/stop",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/stop@web-light-1600",
+      "screen": "coding-agent/resilience/stop",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/stop@desktop-dark-1600",
+      "screen": "coding-agent/resilience/stop",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/stop@desktop-light-1600",
+      "screen": "coding-agent/resilience/stop",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/net@web-dark-1600",
+      "screen": "coding-agent/resilience/net",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/net@web-light-1600",
+      "screen": "coding-agent/resilience/net",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/net@desktop-dark-1600",
+      "screen": "coding-agent/resilience/net",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/net@desktop-light-1600",
+      "screen": "coding-agent/resilience/net",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/queue@web-dark-1600",
+      "screen": "coding-agent/resilience/queue",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/queue@web-light-1600",
+      "screen": "coding-agent/resilience/queue",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/queue@desktop-dark-1600",
+      "screen": "coding-agent/resilience/queue",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/queue@desktop-light-1600",
+      "screen": "coding-agent/resilience/queue",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/background@web-dark-1600",
+      "screen": "coding-agent/resilience/background",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/background@web-light-1600",
+      "screen": "coding-agent/resilience/background",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/background@desktop-dark-1600",
+      "screen": "coding-agent/resilience/background",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/background@desktop-light-1600",
+      "screen": "coding-agent/resilience/background",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/keys@web-dark-1600",
+      "screen": "coding-agent/resilience/keys",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/keys@web-light-1600",
+      "screen": "coding-agent/resilience/keys",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/keys@desktop-dark-1600",
+      "screen": "coding-agent/resilience/keys",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/resilience/keys@desktop-light-1600",
+      "screen": "coding-agent/resilience/keys",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/project@web-dark-1600",
+      "screen": "coding-agent/reuse/project",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/project@web-light-1600",
+      "screen": "coding-agent/reuse/project",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/project@desktop-dark-1600",
+      "screen": "coding-agent/reuse/project",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/project@desktop-light-1600",
+      "screen": "coding-agent/reuse/project",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/graph@web-dark-1600",
+      "screen": "coding-agent/reuse/graph",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/graph@web-light-1600",
+      "screen": "coding-agent/reuse/graph",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/graph@desktop-dark-1600",
+      "screen": "coding-agent/reuse/graph",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/graph@desktop-light-1600",
+      "screen": "coding-agent/reuse/graph",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/weigh@web-dark-1600",
+      "screen": "coding-agent/reuse/weigh",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/weigh@web-light-1600",
+      "screen": "coding-agent/reuse/weigh",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/weigh@desktop-dark-1600",
+      "screen": "coding-agent/reuse/weigh",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/weigh@desktop-light-1600",
+      "screen": "coding-agent/reuse/weigh",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/circuits@web-dark-1600",
+      "screen": "coding-agent/reuse/circuits",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/circuits@web-light-1600",
+      "screen": "coding-agent/reuse/circuits",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/circuits@desktop-dark-1600",
+      "screen": "coding-agent/reuse/circuits",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/circuits@desktop-light-1600",
+      "screen": "coding-agent/reuse/circuits",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/check@web-dark-1600",
+      "screen": "coding-agent/reuse/check",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/check@web-light-1600",
+      "screen": "coding-agent/reuse/check",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/check@desktop-dark-1600",
+      "screen": "coding-agent/reuse/check",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/check@desktop-light-1600",
+      "screen": "coding-agent/reuse/check",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/replace@web-dark-1600",
+      "screen": "coding-agent/reuse/replace",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/replace@web-light-1600",
+      "screen": "coding-agent/reuse/replace",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/replace@desktop-dark-1600",
+      "screen": "coding-agent/reuse/replace",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/replace@desktop-light-1600",
+      "screen": "coding-agent/reuse/replace",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/tests@web-dark-1600",
+      "screen": "coding-agent/reuse/tests",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/tests@web-light-1600",
+      "screen": "coding-agent/reuse/tests",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/tests@desktop-dark-1600",
+      "screen": "coding-agent/reuse/tests",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/tests@desktop-light-1600",
+      "screen": "coding-agent/reuse/tests",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/kept@web-dark-1600",
+      "screen": "coding-agent/reuse/kept",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/kept@web-light-1600",
+      "screen": "coding-agent/reuse/kept",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/kept@desktop-dark-1600",
+      "screen": "coding-agent/reuse/kept",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/reuse/kept@desktop-light-1600",
+      "screen": "coding-agent/reuse/kept",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "coding-agent/blocked/away@web-dark-390",
+      "screen": "coding-agent/blocked/away",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/blocked/away@web-light-390",
+      "screen": "coding-agent/blocked/away",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/correction/compare@web-dark-390",
+      "screen": "coding-agent/correction/compare",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/correction/compare@web-light-390",
+      "screen": "coding-agent/correction/compare",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/csharp/live@web-dark-390",
+      "screen": "coding-agent/csharp/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/csharp/live@web-light-390",
+      "screen": "coding-agent/csharp/live",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/dividend/use@web-dark-390",
+      "screen": "coding-agent/dividend/use",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/dividend/use@web-light-390",
+      "screen": "coding-agent/dividend/use",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/java/live@web-dark-390",
+      "screen": "coding-agent/java/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/java/live@web-light-390",
+      "screen": "coding-agent/java/live",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/node/live@web-dark-390",
+      "screen": "coding-agent/node/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/node/live@web-light-390",
+      "screen": "coding-agent/node/live",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/pickup/preview@web-dark-390",
+      "screen": "coding-agent/pickup/preview",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/pickup/preview@web-light-390",
+      "screen": "coding-agent/pickup/preview",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/project/kept@web-dark-390",
+      "screen": "coding-agent/project/kept",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/project/kept@web-light-390",
+      "screen": "coding-agent/project/kept",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/python/live@web-dark-390",
+      "screen": "coding-agent/python/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/python/live@web-light-390",
+      "screen": "coding-agent/python/live",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/question/source@web-dark-390",
+      "screen": "coding-agent/question/source",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/question/source@web-light-390",
+      "screen": "coding-agent/question/source",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/repair/estate@web-dark-390",
+      "screen": "coding-agent/repair/estate",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/repair/estate@web-light-390",
+      "screen": "coding-agent/repair/estate",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/repository/kept@web-dark-390",
+      "screen": "coding-agent/repository/kept",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/repository/kept@web-light-390",
+      "screen": "coding-agent/repository/kept",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/resilience/keys@web-dark-390",
+      "screen": "coding-agent/resilience/keys",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/resilience/keys@web-light-390",
+      "screen": "coding-agent/resilience/keys",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/reuse/kept@web-dark-390",
+      "screen": "coding-agent/reuse/kept",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "coding-agent/reuse/kept@web-light-390",
+      "screen": "coding-agent/reuse/kept",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "adopted": {
+    "contracts": [
+      {
+        "design": "coding-agent",
+        "name": "program",
+        "digest": "sha256:6ea59ade9034398101b615bac8b2e2431d5d9cbf96871c69491820a9d8c6009f"
+      },
+      {
+        "design": "coding-agent",
+        "name": "repo",
+        "digest": "sha256:b3211b8ade74eabe59796735c33a1c1b839968ea7fdc6aace3327533e52cf394"
+      },
+      {
+        "design": "coding-agent",
+        "name": "code-runs",
+        "digest": "sha256:22435c475fccd67e4de4ffbb9c848a6e320319386ab6fd6255ccdce84d7e924f"
+      },
+      {
+        "design": "coding-agent",
+        "name": "transform",
+        "digest": "sha256:1163bf044a6009f99e74b8668448e863f9c1b9272e69fe3ce81c62d14ad4a9aa"
+      },
+      {
+        "design": "coding-agent",
+        "name": "conversation",
+        "digest": "sha256:d866c595b2c129ff047f0052b4fd4b57898a1e174e814fdb7bc3637719b76aba"
+      },
+      {
+        "design": "coding-agent",
+        "name": "view",
+        "digest": "sha256:ffb2f4d11864b19e1ff9023ba25b20c6aea5e10320c12e2481537735a121048f"
+      },
+      {
+        "design": "coding-agent",
+        "name": "surface",
+        "digest": "sha256:69b003409ab6b40e5c7dd290bde2c45b18638eee67923996ec925136e261fe2a"
+      },
+      {
+        "design": "coding-agent",
+        "name": "look",
+        "digest": "sha256:03b450a88387d1b158b51ace6b7cc41602a4bdafa2d67d2be4b9f740c395da3e"
+      },
+      {
+        "design": "coding-agent",
+        "name": "languages",
+        "digest": "sha256:79d8881f659b519b49064b512685cf88515c4d3565150ca314aee74d0d535123"
+      }
+    ],
+    "styles": [
+      {
+        "design": "coding-agent",
+        "name": "styles/coding-agent.css",
+        "digest": "sha256:589465365f581b264a1b989a86acad5c8ffa26edc8f4cf6e95814100fd495a14"
+      }
+    ]
+  },
+  "evidence": {
+    "beat": [
+      "replay",
+      "hooks"
+    ],
+    "capture": [
+      "screenshot",
+      "console",
+      "nothing-admitted"
+    ],
+    "panel": [
+      "handle",
+      "variable"
+    ],
+    "contract": [
+      "held"
+    ],
+    "style": [
+      "carried"
+    ]
+  },
+  "totals": {
+    "scenes": 14,
+    "chapters": 69,
+    "beats": 281,
+    "sej": 36,
+    "agent": 2,
+    "hooks": 148,
+    "screens": 69,
+    "captures": 304,
+    "panels": 4,
+    "contracts": 9,
+    "styles": 1
+  }
+}

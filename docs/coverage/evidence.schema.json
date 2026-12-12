@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/docs/coverage/evidence.json",
+  "title": "The evidence ledger sfx-platform keeps when it finishes an integration plan",
+  "description": "Written in sfx-platform by its own tools (docs/coverage/<plan>.evidence.json, by the gate tools/coverage/coverage.mjs from each tool's piece in .coverage/<plan>/), never by hand: the scene replay writes a beat's entry as it holds, the capture tool a capture's entry with its screenshot and console log, the panels check a panel's, the contracts test a contract's. The verifier holds it to the adopted coverage map: complete only when every beat, capture, panel, adopted contract and stylesheet the map names has the evidence the map's evidence rules require, every run passed, and every file is the one its digest names. An entry the map does not name is a finding too, so the ledger and the map can't drift apart.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "plan", "map", "platform", "runs", "beats", "captures", "panels", "contracts", "styles"],
+  "properties": {
+    "$schema": { "type": "string", "minLength": 1 },
+    "plan": { "$ref": "#/$defs/slug", "description": "The map's plan id." },
+    "map": { "$ref": "#/$defs/digest", "description": "The digest of the coverage map as adopted (its canonical JSON)." },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "at"],
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$", "description": "The sfx-platform commit the evidence was made at." },
+        "at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$" }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "tool", "client", "started", "ended", "log", "passed"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "tool": { "type": "string", "minLength": 1, "maxLength": 240, "description": "The sfx-platform test or tool that made the evidence." },
+          "client": { "enum": ["web", "desktop", "node"] },
+          "started": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$" },
+          "ended": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$" },
+          "log": { "$ref": "#/$defs/file", "description": "Everything the run printed." },
+          "passed": { "type": "boolean" }
+        }
+      }
+    },
+    "beats": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run", "held", "hooks"],
+        "properties": {
+          "run": { "$ref": "#/$defs/slug" },
+          "held": { "type": "boolean", "description": "The beat replayed through the page's own step and the screen it leaves held what the design pins there." },
+          "hooks": { "type": "object", "additionalProperties": { "enum": ["found", "missing"] }, "description": "Each hook the map names for the beat, as the replay found it on the screen the state before it draws." },
+          "view": { "$ref": "#/$defs/digest", "description": "The digest of the view data the page drew after the beat." }
+        }
+      },
+      "description": "By beat id."
+    },
+    "captures": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/capture" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run", "screenshot", "console", "admitted"],
+        "properties": {
+          "run": { "$ref": "#/$defs/slug" },
+          "screenshot": { "$ref": "#/$defs/file", "description": "A PNG of the whole viewport, at the capture's client, theme, width and height." },
+          "console": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["errors", "warnings", "log"],
+            "properties": {
+              "errors": { "type": "integer", "minimum": 0 },
+              "warnings": { "type": "integer", "minimum": 0 },
+              "log": { "$ref": "#/$defs/file" }
+            }
+          },
+          "admitted": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Every run the page admitted while the screen was reached and captured. Reaching a screen admits nothing: scenes are answered from the kept evidence." }
+        }
+      },
+      "description": "By capture id."
+    },
+    "panels": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capture", "handle", "variable", "fixed"],
+        "properties": {
+          "capture": { "$ref": "#/$defs/capture", "description": "A capture on which the panel was drawn." },
+          "handle": { "type": "boolean", "description": "Its splitter's handle was drawn on its edge, dragged, moved by the arrow keys, hidden and brought back, and its size kept over a reload." },
+          "variable": { "type": "string", "pattern": "^--[a-z0-9-]+$", "description": "The CSS variable its size was read from." },
+          "fixed": { "type": "boolean", "description": "Whether any rule of the stylesheet fixes its size along its dragged edge, ignoring its variable." }
+        }
+      },
+      "description": "By <surface>/<panel>."
+    },
+    "contracts": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9/._-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "held", "documents"],
+        "properties": {
+          "file": { "type": "string", "minLength": 1, "maxLength": 240, "description": "The sfx-platform contract it became." },
+          "held": { "type": "boolean", "description": "Every document registered to it holds it." },
+          "documents": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "description": "By <design>/<name>."
+    },
+    "styles": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9/._-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "carried"],
+        "properties": {
+          "file": { "type": "string", "minLength": 1, "maxLength": 240, "description": "The sfx-platform stylesheet that carries it." },
+          "carried": { "type": "boolean", "description": "Every declaration of the design's stylesheet, as taken, stands in it value for value under its scope, in both themes." }
+        }
+      },
+      "description": "By <design>/<name>."
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 80 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9.-]*)+$", "maxLength": 240 },
+    "capture": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9.-]*)+@(web|desktop)-(dark|light)-[0-9]{3,4}$", "maxLength": 260 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Relative to sfx-platform's root." },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

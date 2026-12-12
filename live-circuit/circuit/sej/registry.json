@@ -20,9 +20,14 @@
     {
       "file": "data/sej-vectors.json",
       "as": "vectors"
+    },
+    {
+      "file": "data/art.json",
+      "as": "art"
     }
   ],
   "contracts": [
+    "contracts/art.schema.json",
     "contracts/feature-spec.schema.json",
     "contracts/kernels.schema.json",
     "contracts/operators.schema.json",
