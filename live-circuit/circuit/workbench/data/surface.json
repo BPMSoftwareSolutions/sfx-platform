@@ -2969,7 +2969,7 @@
         "language": "Language",
         "staged": "The {lang} library's own calls, as a start. Change anything.",
         "blank": "{lang}'s shape, empty. Write its program.",
-        "json": "Its entry",
+        "json": "Its entry, as JSON",
         "holds": "The {lang} resolver reads all of it.",
         "unreadable": "It isn't JSON yet.",
         "ok": "Save it"
@@ -2977,21 +2977,21 @@
       "pv-host": {
         "title": "{name}'s host authority",
         "note": "The host's provider authority, beside what the entries make: overlay bindings routing a mechanic to a provider profile in a target language, providers it declares and scheduler providers. A binding written here replaces the one the entries make for the same mechanic and language.",
-        "json": "Its host authority",
+        "json": "Its host authority, as JSON",
         "holds": "Every overlay names its mechanic and profile.",
         "ok": "Save it"
       },
       "pv-port-raw": {
         "title": "A port of {name}, declared by hand",
         "note": "Any operation the provider has, whether its source offers it or not: its id, its operation, its input and answer, how it ends and what it refuses.",
-        "json": "The port",
+        "json": "The port, as JSON",
         "holds": "It holds what a port declares.",
         "ok": "Declare it"
       },
       "pv-import": {
         "title": "Import a provider contract",
         "note": "A provider written elsewhere, whole: the provider itself and its ports, with their entries if it has them. It is staged in the change set like one made here, and every finding a provider has finds it.",
-        "json": "The provider contract",
+        "json": "The provider contract, as JSON",
         "holds": "It holds what a provider declares.",
         "ok": "Import it"
       }
