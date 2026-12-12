@@ -1522,13 +1522,12 @@ the desktop app. Both walks went the same way:
 - **The Lifecycle** opens with Agent on the bar and no run read.
 
 The desktop walk first found the 56 feature specs refused by the desktop's own server, so the page never stood. With the fix above, it
-stands as the web's does. Not yet checked on sidefx-web-staging: frontend run 48907673109 on `1b37071` failed on the asset rule, so
-staging still serves `98174d4`.
+stands as the web's does.
+
+Then checked on sidefx-web-staging release `914a189`, deployed by frontend run 48913617585, the same way and with the same results.
 
 ### Still to do
 
-- **Desktop and sidefx-web-staging.** The frontend redeploys once the owner pushes this tree with `prepare.mjs`. Then the walk is made on
-  staging and in the desktop app, and both apps are recorded for parity.
 - **`capability-lifecycle`**, declared, published and activated through the catalogue. Until then the Lifecycle's *Run it* is off.
 - **The Lifecycle follows no running run's stream.** Only an ended run is read, through the run output read. Its specs come from kept
   data, not the read-declaration read. Only its dock takes typed words.
