@@ -16,7 +16,9 @@ Maintenance and the API catalogue are two places in the one shell, the same in t
   - the estate's SQL objects;
   - the identity database's SQL objects;
   - Google Cloud, a tab of its own (`?area=gcp`), with the OpenTofu configuration one level under it;
-  - the credential references;
+  - Security, the vault (`?area=credentials`, `js/vault.js`): the platform's secrets by reference, sealed, granted,
+    rotated, revoked and read for their uses, and each capability's classified fields. A value is typed once into a
+    masked field and never held again; the page keeps references only;
   - the declarations, which open Maintenance;
   - sfx-api's releases.
 
@@ -50,7 +52,10 @@ only: platform work never changes sfx-website. Everything both pages draw is sfx
 
 Each folder holds its registry, contracts, data and `js/`. Each design's JSON, CSS and script logic were adopted as
 they stand. **One engine draws both places:** the API catalogue's screens use Maintenance's modules for the
-circuits, the camera, the lens and the change set. Each design's `prototype.js` became its page controller
+circuits, the camera, the lens and the change set. Every circuit, strip, reveal, fixture run, finding and repair
+is drawn by the shared SEJ engine (`live-circuit/circuit/sej/`). The repair agent's dock is the engine's
+`dockHtmlOf` behind the page's adapter (`api-catalogue/js/dock.js`), drawn into the shell's dock, never a dock
+of the page's own. Each design's `prototype.js` became its page controller
 (`js/page.js`), which:
 
 - mounts the shell, then reads;
@@ -64,7 +69,7 @@ bar, rail or theme of its own.
 | Page | Address query | Change set |
 | --- | --- | --- |
 | Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
-| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']` for command drafts; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
+| The API catalogue | `open`, `area` (an engineering area, `area=estimate` the estimate under Google Cloud), `consumer` (a consumer's view, with `sel=case:<id>` or `sel=need:<id>`), `sel`, `area=credentials` (Security, the vault) with `sel=cred:<reference>`, `sel=use:<capability>` or `sel=cls:<capability>`, `view=lifecycle` (the Lifecycle) with `sel` (the part open) and `run` (a run it names), `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']` for command drafts, each added command's source with its spec; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`; the repair dock's SEJ edits, the sources a scene creates, the examples it learned and its repairs in `sessionStorage['sfx.api-catalogue.repairs']` (`js/vault.js` `keptEditsOf`). None of them ever holds a secret's value. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage. Only its window layout is kept, in `localStorage['sfx.api-catalogue.sql-ui']` (never full screen) |
 
 ## Implementation boundaries
 
@@ -114,11 +119,25 @@ bar, rail or theme of its own.
        of several scenarios names each step's `scenario`.
      - *Revise its steps* is offered for every command whose steps read back to its stored document exactly
        (`stepsOf`). All 50 of generation 39's commands do.
-   - **The API catalogue's engineering:** Preflight or Plan, Apply and Store, each the command its step names in
+   - **The API catalogue's engineering:** Preflight or Plan and Apply, each the command its step names in
      `api-catalogue/data/commands.json`, with its request whole at the input's root (`js/engineering-runs.js`).
      The page's one step folds the run's answer in. Without an answer, that step is the design's simulation, which
-     only the scene replays use. A command not published says so, and the change stays staged. A credential's value
-     is sent only to a command the active generation's commands name, and is kept nowhere.
+     only the scene replays use. A command not published says so, and the change stays staged.
+   - **Security, the vault** (`area=credentials`, `js/vault.js` `requestOf`): each request whole at the input's root.
+     - *Seal it* admits `store-engineering-credential` with `{ reference, value }`.
+     - *Rotate it* admits `rotate-credential` with `{ reference, value, ifMatch }`.
+     - *Grant it* admits `grant-credential` with `{ reference, scope }`.
+     - *Revoke it* admits `revoke-credential` with `{ reference, ifMatch }`.
+     - *Run it* admits the capability as its declaration's `run.input` gives it.
+     - The agent's turn that asks for a value admits `read-credential-non-disclosure`, whose answer is its refusal.
+     - The masked field is emptied as its request is made. A value goes in that request and nowhere else: not the
+       state, the change set, the address, a log, the SEJ, a spec, a fixture, a strip, a run, the telemetry, the dock
+       or anything a model or an agent reads.
+     - A command not published says so, and the value typed is dropped.
+     - Opening a secret reads who used it (`read-credential-uses`) and admits nothing.
+   - **The Lifecycle** (`view=lifecycle`, `js/lifecycle.js`, drawn by `js/lifecycle-draw.js`): *Run it* admits
+     `capability-lifecycle` on the person's word, only where a published read serves it. Otherwise it says it is not
+     available yet, with what it calls for.
    - **Google Cloud:** a tier's Plan admits the plan command its verb's steps name (`plan-gke-workload` for a
      scaling tier, `plan-infrastructure-change` with the tier's settings for a provisioning one), Apply its apply
      by the plan's SHA-256, and Run the load test `run-declared-load-test` (`js/engineering-runs.js` `requestOf`,
@@ -184,6 +203,9 @@ bar, rail or theme of its own.
 | The estimate | `read-gcp-platform`, which Google Cloud reads already; then `read-gcp-sku-prices` once, when the estimate opens, once the active generation serves `scale.json` `bill.reads.capability` (`estimate-gcp-cost`), with the platform's region, the bill's currency and each service its prices name. Every choice is computed in the page and admits nothing | `api-catalogue/js/bill.js`, drawn by `js/estimate-draw.js`; the prices by `engineering-of.js` `pricesOf` |
 | A consumer's view | nothing more: the active catalogue, the databases' inventories and the estate's catalogue (`GET /sfx/v1/circuits`), already read. A need whose read has not answered is *Not read yet* | `api-catalogue/js/consumer.js`, with `data/consumers/<id>.json` |
 | Shared behavior in Consumers | active commands and matching fixture observations from the activation receipt | `api-catalogue/js/publication.js`, `js/consumer.js` |
+| A foundation's standing | the active manifest's commands and the activation receipt's matching observations: a foundation is verified through the declarations that provide it, never by a manifest entry of its own | `api-catalogue/js/consumer.js` `foundationEvidence` |
+| The Lifecycle | the estate's catalogue and the active generation, already read, for its standings; a run it names (`run`) through the run output read, held to the lifecycle run contract | `api-catalogue/js/lifecycle.js` |
+| Security | `list-credential-references` (`/engineering/credentials`) as the area's read; `read-credential-uses` (`/engineering/credentials/{reference}/uses`) when a secret is opened. Neither ever answers a value | `api-catalogue/js/engineering-of.js`, drawn by `js/vault.js` |
 | The SQL view | the same reads: each database's inventory for Object Explorer, drawn as its absence until it answers; an object's source read whole when it is clicked | `engineering-of.js`; its state is `api-catalogue/js/sql.js`, drawn by `js/sql-draw.js`, with the editor's text in `js/sql-text.js` and the grid in `js/sql-grid.js` |
 
 ## Tests
@@ -191,11 +213,26 @@ bar, rail or theme of its own.
 Each scene of both designs replays against the page's own step:
 
 - Maintenance's troubleshoot, compose, ontology and mcp (`workbench/scenes.test.mjs`);
-- the catalogue's fourteen: catalogue, retire, scale, sql, ssms, engineering, estimate, scaled-up, scaled-down, real-prices and the four
-  agent scenes, which chain (`api-catalogue/scenes.test.mjs`).
+- the catalogue's twenty-four: catalogue, retire, scale, sql, ssms, engineering, estimate, scaled-up, scaled-down, real-prices, the four
+  agent scenes, which chain, the seven declare scenes, pii, vault and vault-agent (`api-catalogue/scenes.test.mjs`, the screens drawn
+  as the page draws them with the shell's dock, by the test helper `api-catalogue/replay.mjs`). Every panel is drawn on some screen and
+  sized by its variable alone, every screen but SQL's full screen has Agent, and the dock's repairs and proofs are the engine's.
 
 Each consumer document is held by `api-catalogue/consumer.test.mjs`: every need made one way, every step it is seen at, every store's
 objects, and every command the coding agent calls (`agent/data/commands.json`) one of its makes.
+
+What SEJ creates, and how each scene's edits build it, is `api-catalogue/sej.test.mjs`. Authoring spec first is
+`api-catalogue/authoring.test.mjs`: every feature spec reads back as its own Gherkin, and every source proves itself by a fixture that
+ends at a success. Every fixture ends as it expects when the engine runs it, its kernel and each call's resolution named, and nothing
+caught, so a refusal is never a pass. An optional input is required neither by its tool nor of its callers.
+`api-catalogue/spec.test.mjs` holds the spec audit: every beat of the 24 scenes reaches the spec of what it touches.
+`api-catalogue/security.test.mjs` holds the vault and classified data:
+- a value typed is nowhere once sealed, whether the state, the change set kept, the SEJ world, a strip, the screen with its dock, or
+  what a model sees;
+- every credential is a reference;
+- a value moves only on a person's turn;
+- every credential finding is raised by its case;
+- no classified input reaches a model unredacted.
 
 The replays hold the design's own ends. They stand on the design's bundles at the pin and on the platform's own
 words, look and checks. The engineering scenes stand on the design's data as each read would answer it
