@@ -80,6 +80,9 @@ function handleOn(root, el, p, o) {
     });
     if (s?.collapsed) el.classList.add('is-collapsed');
     el.appendChild(h);
-    // In a panel that scrolls, the handle follows the scroll so it stays on the visible edge.
-    el.addEventListener('scroll', () => { if (across) h.style.top = el.scrollTop + 'px'; else h.style.left = el.scrollLeft + 'px'; }, { passive: true });
+    // A panel that clips what overflows it would cut in half a handle standing astride its edge: there the handle stands whole, just inside.
+    const style = getComputedStyle(el);
+    if ((across ? style.overflowX : style.overflowY) !== 'visible') h.classList.add('split-inside');
+    // In a panel that scrolls, the handle moves with what the panel shows, either way, so it stays on the visible edge.
+    el.addEventListener('scroll', () => { h.style.transform = `translate(${el.scrollLeft}px, ${el.scrollTop}px)`; }, { passive: true });
 }

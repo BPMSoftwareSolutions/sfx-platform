@@ -89,6 +89,11 @@
 .split-left { top: 0; left: -3px; width: 6px; height: 100%; cursor: col-resize; }
 .split-bottom { left: 0; bottom: -3px; height: 6px; width: 100%; cursor: row-resize; }
 .split-top { left: 0; top: -3px; height: 6px; width: 100%; cursor: row-resize; }
+/* In a panel that clips what overflows it, the handle stands whole just inside the edge it drags. */
+.split-inside.split-right { right: 0; }
+.split-inside.split-left { left: 0; }
+.split-inside.split-bottom { bottom: 0; }
+.split-inside.split-top { top: 0; }
 body.is-resizing { user-select: none; }
 .is-collapsed > :not(.split-handle) { display: none; }
 /* A handle is always seen: a grip on the edge it drags, so no panel looks frozen. */
