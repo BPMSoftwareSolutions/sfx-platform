@@ -1,7 +1,11 @@
 {
-  "$schema": "../contracts/look.schema.json",
+  "$schema": "frontend/contracts/look.schema.json",
   "files": {
     "kb": 1024
+  },
+  "parting": {
+    "view": "xml",
+    "machine": "json"
   },
   "panels": [
     {

@@ -17,7 +17,7 @@
   ],
   "properties": {
     "$schema": {
-      "const": "../contracts/scene.schema.json"
+      "const": "frontend/contracts/scene.schema.json"
     },
     "id": {
       "$ref": "#/$defs/id"

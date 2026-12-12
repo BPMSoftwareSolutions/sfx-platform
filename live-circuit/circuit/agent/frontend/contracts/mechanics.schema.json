@@ -16,7 +16,7 @@
   ],
   "properties": {
     "$schema": {
-      "const": "../contracts/mechanics.schema.json"
+      "const": "frontend/contracts/mechanics.schema.json"
     },
     "about": {
       "type": "string",

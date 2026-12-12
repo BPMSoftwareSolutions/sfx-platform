@@ -31,11 +31,17 @@ import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
 import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
+import * as frontend from './frontend.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation', PROJECT = 'project';
-const at = new URL(location.href).searchParams.get(KEY);
-const project = at ? null : new URL(location.href).searchParams.get(PROJECT);
+// Frontend kernel, a view of the coding agent's place (?frontend=files|kernel|file): drawn with js/frontend.js in place of the conversation.
+const FRONTEND = /^(files|kernel|file)$/.test(new URL(location.href).searchParams.get('frontend') ?? '');
+/** The view's data and state once its reads have answered, and why they could not. @type {{ D: any, S: any } | null} */
+let fk = null;
+let fkFailed = '';
+const at = FRONTEND ? null : new URL(location.href).searchParams.get(KEY);
+const project = at || FRONTEND ? null : new URL(location.href).searchParams.get(PROJECT);
 /** Where this device keeps a screen: a conversation's, a project's page's, or a new conversation's. @param {string | null} id @param {string | null} [p] */
 const kept = (id, p = null) => `sfx.agent.screen.${id ?? (p ? `${PROJECT}-${p}` : 'new')}`;
 /** @param {string | null} id @param {string | null} [p] */
@@ -112,6 +118,7 @@ let shownPage = /** @type {string | null} */ ('');
 let shownSubject = /** @type {string | null} */ (null);
 let saving = 0;
 function draw() {
+  if (FRONTEND) return void drawFrontend();
   const view$ = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
   const anchor = !S.screen.follow && S.screen.anchor ? `[data-t="d:${CSS.escape(S.screen.anchor)}"]` : null;
   const anchorEl = anchor ? root.querySelector(anchor) : null;
@@ -178,11 +185,15 @@ function drawDock(drawn) {
   morph(dockSurface, drawn.agent);
 }
 // The dock opened or closed in the shell (its Agent, its keys, its close): the state follows it.
-docked = () => { if (!!S.repair?.open === !!dockBody) return; S = step(S, { repair: { open: !!dockBody } }, W).S; draw(); };
+docked = () => {
+  if (FRONTEND) { if (fk && fk.S.dock !== !!dockBody) { fk.S = { ...fk.S, dock: !!dockBody }; drawFrontend(); } return; }
+  if (!!S.repair?.open === !!dockBody) return; S = step(S, { repair: { open: !!dockBody } }, W).S; draw();
+};
 /** The shell's dock kept in step with the state's: a repair's close, or the estate's repairs opened. */
 const redock = () => { if (!!S.repair?.open !== shell.docked()) shell.command('agent'); };
 // The dock's presses and the words typed into it go to the one step, as the page's own do; an approval is the person's word.
 dockSurface.addEventListener('click', (e) => {
+  if (FRONTEND) return void frontendClick(e);
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-cmd]'));
   if (!el || /** @type {any} */ (el).disabled) return;
   const cmd = JSON.parse(el.dataset.cmd ?? '{}');
@@ -547,6 +558,7 @@ function maintain(chip) {
 }
 root.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && maintain(/** @type {Element} */ (e.target).closest?.('.ca-circuit [data-t^="chip:"]'))) e.preventDefault(); });
 root.addEventListener('click', (e) => {
+  if (FRONTEND) return;
   if (maintain(/** @type {Element} */ (e.target).closest('.ca-circuit [data-t^="chip:"]'))) return;
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-cmd]'));
   if (!el || !root.contains(el)) return;
@@ -560,6 +572,7 @@ root.addEventListener('click', (e) => {
   if (cmd.menu === undefined && !cmd.open) /** @type {HTMLElement | null} */ (root.querySelector('#ca-prompt'))?.focus({ preventScroll: true });
 });
 root.addEventListener('input', (e) => {
+  if (FRONTEND) return;
   const t = /** @type {HTMLTextAreaElement} */ (e.target);
   // A field the screen draws says what it writes (data-form); its value goes to the page's step as that field.
   if (t.dataset.form) { S = step(S, { form: { [t.dataset.form]: t.value } }, W).S; draw(); }
@@ -578,6 +591,7 @@ root.addEventListener('change', async (e) => {
   act({ attach: { name: file.name, digest, size: file.size, type: file.type || null } });
 });
 document.addEventListener('keydown', (e) => {
+  if (FRONTEND) return;
   const inComposer = /** @type {HTMLElement} */ (e.target).closest?.('.ca-composer');
   const k = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Meta', e.key].filter(Boolean).join('+');
   const b = keyCmd(S, W, k, inComposer ? 'composer' : 'page');
@@ -616,8 +630,83 @@ function exportConversation() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// ------------------------------------------------------------------ Frontend kernel, a view of the coding agent's place
+
+/** The screen, the folder and the file the address names. */
+const frontendAt = () => { const q = new URL(location.href).searchParams; return { screen: q.get('frontend') ?? 'files', folder: q.get('folder'), file: q.get('file') }; };
+/** A text's digest as the kernel's documents name one: its lines ended as the repository keeps them. @param {string} text */
+const shaOf = async (text) => `sha256:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.replace(/\r\n/g, '\n'))))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+/**
+ * The view's data, read once: the kernel's own documents (kernel/registry.json: the kernel, the listing, the use cases, each module, its
+ * sources, parity and fixtures), the code digests of kernel.js and hosts.js, and Maintenance's engine with the kernels. Reads of the platform's
+ * own files only: they admit nothing. The mapping authority's rules and each file's reading are read by rule (read-declaration,
+ * read-code-into-circuit) once the catalogue answers them: until then each file says it is not read.
+ */
+async function frontendRead() {
+  const get = (/** @type {string} */ p) => fetch(p, { credentials: 'same-origin', cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(`${p} answered ${r.status}`); return r; });
+  const json = (/** @type {string} */ p) => get(p).then((r) => r.json());
+  try {
+    const [cmLoaded, reg] = await Promise.all([loadEngine(), json('/circuit/kernel/registry.json')]);
+    if (!cmLoaded) throw new Error('/circuit/workbench/js/data.js');
+    const files = (/** @type {string} */ as) => reg.documents.filter((/** @type {any} */ d) => d.as === as).map((/** @type {any} */ d) => `/circuit/kernel/${d.file}`);
+    const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
+    const [kernel, inventory, uses, modules, sources, parity, fixtures, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
+      byId('module'), byId('source'), byId('parity'), byId('fixtures'), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
+    const D = frontend.dataOf({ W, cm: cmLoaded, kernel, inventory, uses, modules, parity, fixtures, sources, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
+    fk = { D, S: { ...frontend.initial(D, frontendAt()), dock: !!dockBody } };
+  } catch (err) { fkFailed = String(/** @type {any} */ (err)?.message ?? err); }
+  drawFrontend();
+}
+let shownSteps = '';
+/** The view, drawn in place: its bar and its screen, the five panels resized, the dock's conversation, the trail and the address. */
+function drawFrontend() {
+  const H = W.frontend.shell.here, themeNow = surface.dataset.theme ?? 'dark';
+  const body = fk ? frontend.viewHtml(fk.D, fk.S) : `<main class="stage fk-stage"><div class="fk-page"><p class="ed-note"><span>${fkFailed ? fkFailed.replace(/[<&]/g, '') : ''}</span></p></div></main>`;
+  morph(root, `<div id="fk" class="wb-surface app fk-app" data-theme="${themeNow}">${body}</div>`);
+  root.removeAttribute('aria-busy');
+  if (fk) resizable(root, fk.D.look.panels, { key: 'fk-panels', words: W.surface.split });
+  if (dockBody && fk) {
+    if (dockSurface.parentNode !== dockBody) dockBody.replaceChildren(dockSurface);
+    morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${frontend.dockHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
+  }
+  // The trail: the coding agent's place, then Frontend kernel, then the screen or the file open.
+  const S1 = fk?.S, view = W.frontend.shell.views.find((/** @type {any} */ v) => v.id === S1?.screen);
+  const steps = [{ href: '/circuit/agent?frontend=files', label: H.label, glyph: H.glyph }, ...(S1?.screen === 'file' && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : view ? [{ href: frontend.addressOf(S1), label: view.label, glyph: view.glyph }] : [])];
+  const said = JSON.stringify(steps);
+  if (said !== shownSteps) { shownSteps = said; shell.update({ steps, subject: H.label }); }
+  const list = listOf(S, W), json = JSON.stringify(list);
+  if (json !== shownList) { shownList = json; shell.list(list); }
+  if (fk) {
+    const want = frontend.addressOf(fk.S), now = `${location.pathname}${location.search}`;
+    if (want !== now) history.pushState(null, '', want);
+  }
+}
+/** A press on the view or in its dock: a target the screen draws now goes to the view's one step; Agent opens and closes the shell's dock. @param {Event} e */
+function frontendClick(e) {
+  if (!fk) return;
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-t]'));
+  if (!el || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || /** @type {HTMLButtonElement} */ (el).disabled) return;
+  const t = /** @type {string} */ (el.dataset.t);
+  if (!frontend.targets(fk.D, fk.S).has(t)) return;
+  if (t === 'agent') return void shell.command('agent');
+  fk.S = frontend.apply(fk.D, fk.S, t);
+  drawFrontend();
+}
+if (FRONTEND) {
+  root.addEventListener('click', frontendClick);
+  // A row or a tile that is a target answers Enter and Space as a press, as a button does.
+  root.addEventListener('keydown', (e) => {
+    const el = /** @type {HTMLElement} */ (e.target);
+    if ((e.key === 'Enter' || e.key === ' ') && el.dataset?.t && el.tagName !== 'BUTTON' && el.tagName !== 'TEXTAREA') { e.preventDefault(); frontendClick(e); }
+  });
+  // Back and forward walk the view's addresses.
+  window.addEventListener('popstate', () => { if (fk) { fk.S = { ...frontend.initial(fk.D, frontendAt()), dock: fk.S.dock }; drawFrontend(); } });
+  theme.follow(() => { if (fk || fkFailed) drawFrontend(); });
+}
+
 // ------------------------------------------------------------------ mount, then read
 
+if (FRONTEND) void frontendRead();
 draw();
 void readList();
 if (at) void readConversation(at);

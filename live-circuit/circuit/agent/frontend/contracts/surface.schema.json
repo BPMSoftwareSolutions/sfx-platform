@@ -19,7 +19,7 @@
   ],
   "properties": {
     "$schema": {
-      "const": "../contracts/surface.schema.json"
+      "const": "frontend/contracts/surface.schema.json"
     },
     "title": {
       "type": "string"

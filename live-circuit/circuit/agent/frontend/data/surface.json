@@ -1,5 +1,5 @@
 {
-  "$schema": "../contracts/surface.schema.json",
+  "$schema": "frontend/contracts/surface.schema.json",
   "title": "The frontend kernel",
   "shell": {
     "here": {
@@ -198,6 +198,7 @@
     },
     "need": "A need",
     "done": "Done",
-    "kernelSays": "Resolved by {kernel}"
+    "kernelSays": "Resolved by {kernel}",
+    "unavailable": "Not available yet: the agent converts a file here once its conversion rounds are served."
   }
 }

@@ -24,6 +24,14 @@
   {
    "file": "data/transform.json",
    "as": "transform"
+  },
+  {
+   "file": "frontend/data/surface.json",
+   "as": "frontend"
+  },
+  {
+   "file": "frontend/data/look.json",
+   "as": "frontendLook"
   }
  ],
  "contracts": [
@@ -43,6 +51,10 @@
   "contracts/stream.schema.json",
   "contracts/surface.schema.json",
   "contracts/transform.schema.json",
-  "contracts/view.schema.json"
+  "contracts/view.schema.json",
+  "frontend/contracts/look.schema.json",
+  "frontend/contracts/mechanics.schema.json",
+  "frontend/contracts/scene.schema.json",
+  "frontend/contracts/surface.schema.json"
  ]
 }

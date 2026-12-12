@@ -37,7 +37,7 @@ const apiCatalogueArtFiles = Object.values(apiCatalogueArt.pictures).map(p => p.
 const artType = { png: 'image/png', svg: 'image/svg+xml' };
 // The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
 const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
-const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs'];
+const agentModules = ['page','data','app','syntax','source-syntax','profiles','program','parts','repo','group','reuse','inspection','links','operators','repairs','frontend'];
 // Run analysis's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the one SQL workspace and Maintenance's morph and reads).
 const runAnalysisFiles = ['registry.json', ...runAnalysisRegistry.documents.map(d => d.file), ...runAnalysisRegistry.contracts];
 const runAnalysisModules = ['page','data','app','runs','time','when','ui','views/frame','views/absence','views/explorer','views/tree','views/inspector','inspect','views/run','dock','views/compare','views/analyze','views/newrun','claims','views/claim','investigation','views/package','views/session','views/object','views/sql','views/sqlagent'];
@@ -94,6 +94,8 @@ export const CIRCUIT_FILES = new Map([
   // The coding agent (/circuit/agent): its page, its look and its own data.
   ['/circuit/agent', ['agent.html', 'text/html; charset=utf-8']],
   ['/circuit/agent.css', ['agent.css', 'text/css; charset=utf-8']],
+  // Frontend kernel, a view of the coding agent's place: its look, under the view's surface.
+  ['/circuit/agent/frontend.css', ['agent/frontend.css', 'text/css; charset=utf-8']],
   ...agentModules.map(name => ['/circuit/agent/js/' + name + '.js', ['agent/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...agentFiles.map(file => ['/circuit/agent/' + file, ['agent/' + file, 'application/json; charset=utf-8']]),
   // Run analysis (/circuit/run-analysis): its page, its look and its own data.
