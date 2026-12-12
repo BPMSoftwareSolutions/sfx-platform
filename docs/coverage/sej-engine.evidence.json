@@ -3,32 +3,387 @@
  "plan": "sej-engine",
  "map": "sha256:2d0343b5f22b441f7e3d2f080af228aa44229a5dad03a96c06349de846edabe8",
  "platform": {
-  "commit": "8aa2f801ad38",
-  "at": "2026-12-12T18:03:11.371Z"
+  "commit": "4eda71ff109a",
+  "at": "2026-12-12T19:02:30.090Z"
  },
  "runs": [
   {
    "id": "maintenance-scenes",
    "tool": "live-circuit/circuit/workbench/scenes.test.mjs",
    "client": "node",
-   "started": "2026-12-12T18:00:07.483Z",
-   "ended": "2026-12-12T18:03:10.983Z",
+   "started": "2026-12-12T18:57:38.148Z",
+   "ended": "2026-12-12T19:02:29.039Z",
    "log": {
     "path": ".coverage/sej-engine/maintenance-scenes.log",
-    "sha256": "f0bd8cbaca0f291d081e292c36feec286b3a87639a345179ca512460a7a9f902"
+    "sha256": "6f031ebb855def456f497e878691571bf9b399a1491691559931e12074b67f78"
    },
-   "passed": false
+   "passed": true
+  },
+  {
+   "id": "contracts",
+   "tool": "tools/coverage/contracts.mjs",
+   "client": "node",
+   "started": "2026-12-12T19:02:29.288Z",
+   "ended": "2026-12-12T19:02:29.427Z",
+   "log": {
+    "path": ".coverage/sej-engine/contracts.log",
+    "sha256": "c0c904db088c02b1080e7250dd6e0e6c962a37a7c3db6d94ab120b215efc0385"
+   },
+   "passed": true
+  },
+  {
+   "id": "styles",
+   "tool": "tools/coverage/styles.mjs",
+   "client": "node",
+   "started": "2026-12-12T19:02:29.596Z",
+   "ended": "2026-12-12T19:02:29.846Z",
+   "log": {
+    "path": ".coverage/sej-engine/styles.log",
+    "sha256": "7c7dc99d59ee1a016b2909fe740e34a8555f7a526cb24253625fd0e438e48d0b"
+   },
+   "passed": true
   }
  ],
  "beats": {
   "circuit-maintenance/agent/ask/ask": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "view:agent": "missing",
-    "input:agent-say": "missing",
-    "agent:send": "missing"
-   }
+    "view:agent": "found",
+    "input:agent-say": "found",
+    "agent:send": "found"
+   },
+   "view": "sha256:a0800ee058bbfe1ff6f6d6802ea501cc7ebd6f30ac2ea9c90402f4dc81c1fa6a"
+  },
+  "circuit-maintenance/agent/ask/searched": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:a0800ee058bbfe1ff6f6d6802ea501cc7ebd6f30ac2ea9c90402f4dc81c1fa6a"
+  },
+  "circuit-maintenance/agent/describe/describe": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "agent:paste": "found",
+    "agent:send": "found"
+   },
+   "view": "sha256:1aa162b24694b5d176593afdc37db094012e981ee9a7389b0d8c62da28d62c21"
+  },
+  "circuit-maintenance/agent/blueprint/read": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:1aa162b24694b5d176593afdc37db094012e981ee9a7389b0d8c62da28d62c21"
+  },
+  "circuit-maintenance/agent/blueprint/settle": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:57d5920baacc60348e79c30506337555bb724807bd7823a2d038c14965048a0c"
+  },
+  "circuit-maintenance/agent/blueprint/period": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:57d5920baacc60348e79c30506337555bb724807bd7823a2d038c14965048a0c"
+  },
+  "circuit-maintenance/agent/blueprint/reuse": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:780d2bd7f0031149b000cb4605834312a12c08ea1de42a95d6c09174840a67b3"
+  },
+  "circuit-maintenance/agent/blueprint/reuse-sej": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "bind:fetch-statements": "found",
+    "ag-sej:fetch-statements": "found",
+    "ag-sej-result:fetch-statements": "found"
+   },
+   "view": "sha256:6112a425a76a0b6abe1b0e7d4470e85d3a286cafd4759947953f2e954adde8ae"
+  },
+  "circuit-maintenance/agent/blueprint/written": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:5feb07ad54a885badac546758c736038d171aa13078ab0285a145a81fb7ec36d"
+  },
+  "circuit-maintenance/agent/blueprint/spec": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "look:feature": "found",
+    "feature-gherkin": "found"
+   },
+   "view": "sha256:b6513dcacfd17ba4ce647d2369840b4b5351b53be10bc61c91a0bd419eace31c"
+  },
+  "circuit-maintenance/agent/blueprint/written-sej": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "look:bindings": "found",
+    "ag-sej-result:fetch-statements": "found"
+   },
+   "view": "sha256:a38a2be1fbdc6f322aa30edb42fda7d57d53ffa2b4d9c6b88cd01f50dda6e471"
+  },
+  "circuit-maintenance/agent/blueprint/drawn": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:a38a2be1fbdc6f322aa30edb42fda7d57d53ffa2b4d9c6b88cd01f50dda6e471"
+  },
+  "circuit-maintenance/agent/approve/approve": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "agent:approve": "found"
+   },
+   "view": "sha256:fea8c98d52e972ebd9303b8cd5a01bdc618d7ae1a158d70cb9bad27a663df244"
+  },
+  "circuit-maintenance/agent/circuit/start": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:5bc8da70df41750383f878c8106244f7e9bae3d39cda5a030e06d14521896294"
+  },
+  "circuit-maintenance/agent/circuit/inputs": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:572d22969c4b88a1571aca86c2d7c2053f118a601a8ff1678e70fb511e9a5b4a"
+  },
+  "circuit-maintenance/agent/circuit/operations": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:218d3d087bb7cd16b30640838792f5c3e679019c6f9cd10195ba13fce3b943d6"
+  },
+  "circuit-maintenance/agent/sej/ratios": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:08b95e3150afe149248702e025c16a420e6a2006263773f7e37c42ebbfb16b68"
+  },
+  "circuit-maintenance/agent/sej/caught": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:08b95e3150afe149248702e025c16a420e6a2006263773f7e37c42ebbfb16b68"
+  },
+  "circuit-maintenance/agent/sej/mended": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:19b78b96898907f6475e9b760f6f0cb6bf4ad03aab378318044d8583330a303c"
+  },
+  "circuit-maintenance/agent/sej/verdict": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:675dba411090a3b20e5691b7d1355493b8297708e332e163c3e88c9466fc176b"
+  },
+  "circuit-maintenance/agent/outcomes/ends": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:64a56891f4eff0cad611277050bc3eea21fadfef07ddc346ac46cd617ee97f10"
+  },
+  "circuit-maintenance/agent/outcomes/ends-selected": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "then": "found",
+    "then-selects": "found",
+    "variant:WATCH": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found",
+    "variant:SAFE": "found"
+   },
+   "view": "sha256:64a56891f4eff0cad611277050bc3eea21fadfef07ddc346ac46cd617ee97f10"
+  },
+  "circuit-maintenance/agent/outcomes/ends-grounded": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:NOT_GROUNDED": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:4686b6cdc7980f04d9c7442975876d3d1a1ec45dc81fba5c9513b849e4fa6cb4"
+  },
+  "circuit-maintenance/agent/outcomes/spec-link": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:SAFE": "found",
+    "reveal-spec": "found"
+   },
+   "view": "sha256:64a56891f4eff0cad611277050bc3eea21fadfef07ddc346ac46cd617ee97f10"
+  },
+  "circuit-maintenance/agent/outcomes/result": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:f1edfcc62f854850904b0b59dd49d2c375c63816de2d26e19d4abaa253964aee"
+  },
+  "circuit-maintenance/agent/experience/generated": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:9face08aacb2eb0ea89cd3afba32b52635a30a8f68e69f6aa9472ccd1e8ae801"
+  },
+  "circuit-maintenance/agent/experience/run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:442b7d82fbbaf5000e019578091b0a44d0b938b2af8c9cc7d22284607d7d2f76"
+  },
+  "circuit-maintenance/agent/experience/xp-ready": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:442b7d82fbbaf5000e019578091b0a44d0b938b2af8c9cc7d22284607d7d2f76"
+  },
+  "circuit-maintenance/agent/experience/xp-change": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:agent-say": "found",
+    "agent:send": "found"
+   },
+   "view": "sha256:e653ba60c0f007d2a5685c47ce46a84de1b1b7953fb7e76f31a1b3b91b0de1dc"
+  },
+  "circuit-maintenance/agent/experience/component": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:ee31362c28f6b954fb6b16fd435d024310d2abfc6a1be5d3dcef7154a27cca5f"
+  },
+  "circuit-maintenance/agent/experience/xp-approve": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "agent:approve-xp": "found"
+   },
+   "view": "sha256:62cecef8ea760cdffa3db5ffecc8c633674e4acd3a6b295a0db100bb99778561"
+  },
+  "circuit-maintenance/agent/source/scenario": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:8237677b402965ad0bfeff74bafd621a1c2f5a8130745d03c25f5f9dd403932a"
+  },
+  "circuit-maintenance/agent/source/refused": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:183e1439121239c8b61d0844e52aa2846adad619a7d91d46cb703a5fc59aa41f"
+  },
+  "circuit-maintenance/agent/source/grouped": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:77ab4a74543f6f9ac105d3ff1996d0eea5e752a1ea85bf3aea39ae481c3a2aa6"
+  },
+  "circuit-maintenance/agent/source/peers": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "continues:WATCH": "found"
+   },
+   "view": "sha256:fc49a0bd5f8e34c65a7eab06ddda0b06b8eeb0c309a22a56d336a4a8601ebe9f"
+  },
+  "circuit-maintenance/agent/source/back": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found"
+   },
+   "view": "sha256:90efabbc66ca3e134d1b6740107079b126ae1437a26db7b9f083953c7d73b0c4"
+  },
+  "circuit-maintenance/agent/source/named": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:e2668d4f8a2efb5fb3feea52a416ddb659808f109ea9ce03d9d1eb20777e9211"
+  },
+  "circuit-maintenance/agent/source/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "crumb:0": "found",
+    "provider:read-yahoo-financial-statements": "found",
+    "act:take-contracts": "found",
+    "provider:ask-model": "found",
+    "provider:ask-system-one": "found"
+   },
+   "view": "sha256:b4b0048308717a8f2f5f24f4336999b6a7e61ade81ba6e693594a0d5472b303c"
+  },
+  "circuit-maintenance/agent/source/fx-msft": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:a-well-covered-dividend-is-safe": "found",
+    "ok": "found"
+   },
+   "view": "sha256:e0dacec652df2eed8a448a29592ffbc672178c1135ff95e2d0330abede1beb59"
+  },
+  "circuit-maintenance/agent/source/fx-mcd": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:a-thinly-covered-dividend-is-worth-watching": "found",
+    "ok": "found"
+   },
+   "view": "sha256:6b811f1ef8dbc91ae74d7f1e7a644c5f8d58a872b8c29e573242997014c155ca"
+  },
+  "circuit-maintenance/agent/source/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:52bf6ad4be765b5cb9d44b259fa974feeff3f7b35313a5b17f493bdf8c97a0cc"
+  },
+  "circuit-maintenance/agent/authored/offered": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:dc57d7c5012b4b58370f097ae00850bc06b7fa9aa2c4cceeb632f22ad78550c1"
+  },
+  "circuit-maintenance/agent/authored/authored": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:090242ea33aca3a2b7e87f4679676ad4887a2c4b41232157be395e82d8d8b69b"
+  },
+  "circuit-maintenance/agent/run/run-it": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "agent:run-it": "found",
+    "input:in-ticker": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:c22d6fe76deb9307b794721e0fb9cbba7922c3369830276f85ea101e894bbdfb"
   },
   "circuit-maintenance/compose/start/new": {
    "run": "maintenance-scenes",
@@ -36,7 +391,7 @@
    "hooks": {
     "top:new": "found"
    },
-   "view": "sha256:4eeb767439345210696feb1b04bc31e492aed3248a43bc965ffd048266f8469c"
+   "view": "sha256:43f9cf9d74999977f6bb56401dd79682da16a28915587f684e69d44dab96fe1f"
   },
   "circuit-maintenance/compose/start/paste": {
    "run": "maintenance-scenes",
@@ -44,7 +399,7 @@
    "hooks": {
     "input:feature": "found"
    },
-   "view": "sha256:dc904255bfc65de2af51ceb3109caf9612d3b7387cbe66fc23a3e13f75962b16"
+   "view": "sha256:3429762a56e0f70f62f26fadf5d037dad171f4f82cc8d5a95405694b2cbf4a3a"
   },
   "circuit-maintenance/compose/start/name": {
    "run": "maintenance-scenes",
@@ -52,7 +407,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:d401df1ab1708ac5d02709eac0fa1ec15310cc0907d1634a81a6c912765d3cb9"
+   "view": "sha256:fe3bc7ef394410761f23ca5b2557ad476c35d3c72e0fd15a14ab8792e99e08a4"
   },
   "circuit-maintenance/compose/start/lacks": {
    "run": "maintenance-scenes",
@@ -60,7 +415,7 @@
    "hooks": {
     "top:cleanup": "found"
    },
-   "view": "sha256:39e8097ab8dbe2a4b0d049e376364955b8c94038c57207c8c7777afe4253bbf3"
+   "view": "sha256:bcbb4f6dabb8a9f0222219baeab1f5a8600da9038096da2dee15f22958fa8dd6"
   },
   "circuit-maintenance/compose/input/ticker": {
    "run": "maintenance-scenes",
@@ -72,7 +427,7 @@
     "input:description": "found",
     "ok": "found"
    },
-   "view": "sha256:d49a20695dce227d088d240473725ec7f89fa7c1063526b84608daf9d19e10ca"
+   "view": "sha256:cb9b0d82fdb60b8bf58a7cf5bd9725fa3614cc9951297c314a5f2a6c7738639b"
   },
   "circuit-maintenance/compose/input/event": {
    "run": "maintenance-scenes",
@@ -80,7 +435,7 @@
    "hooks": {
     "event": "found"
    },
-   "view": "sha256:2d6adaac19e73700830e22b825e70dc5c908e4355127e709f08801d210e79dcd"
+   "view": "sha256:28d5c97d752eece59fa1d9447f2e2ffaec2a97374823093625d475720eb301fa"
   },
   "circuit-maintenance/compose/steps/prepare": {
    "run": "maintenance-scenes",
@@ -93,7 +448,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:d3cfee67936be10d483c8cb7bf6fc9e289466bd5c4ece11d496ea1c3082135e5"
+   "view": "sha256:7d0c20fe7eaa54bf040c40679f8914cfab02870c6aec46e72deb870cabe0702f"
   },
   "circuit-maintenance/compose/steps/analyze-request": {
    "run": "maintenance-scenes",
@@ -105,7 +460,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:91a7f951b33034c004d2652884f30d3be378d96aea56432688fbf7f6cc3108ed"
+   "view": "sha256:df000eeb1daba1091986fb19a35f0c3a5f9ba94e2df50cc8c3b166f691767337"
   },
   "circuit-maintenance/compose/steps/binding": {
    "run": "maintenance-scenes",
@@ -114,7 +469,7 @@
     "operation:analyze": "found",
     "tile:op-binding": "found"
    },
-   "view": "sha256:e86868d89858aee9031062e445ca475777c35d748aeec48f672d19a75035062d"
+   "view": "sha256:ba341920d4dd4efd8811d60c400108bf15be6f71036e19cfcc620e3dba88193e"
   },
   "circuit-maintenance/compose/steps/explain": {
    "run": "maintenance-scenes",
@@ -131,7 +486,7 @@
     "use:typesafe-ai": "found",
     "use:openai": "found"
    },
-   "view": "sha256:ebabca3ec560f61a2d399622ee8ff0114a2499210c6f0eaca2c684f9c17f5f9c"
+   "view": "sha256:f39cef7fcb061b2d20ac0e808f6725da175b95bd97e97172cf21f9aefc8318b8"
   },
   "circuit-maintenance/compose/steps/explain-instructions": {
    "run": "maintenance-scenes",
@@ -142,7 +497,7 @@
     "input:schema": "found",
     "ok": "found"
    },
-   "view": "sha256:5d24c2cc68c6477dcd3ae546891d0827c3583b86ed17b1d6b2a1446bc8a12551"
+   "view": "sha256:7c9257d82eadf1afe28b0dc5ef889158975893b5ed478d0f86c7ebc5a2b5c4d9"
   },
   "circuit-maintenance/compose/steps/judge": {
    "run": "maintenance-scenes",
@@ -158,7 +513,7 @@
     "act:swap-model": "found",
     "use:typesafe-ai": "found"
    },
-   "view": "sha256:fcb0cda501b71c7eb2beb407acf10e327433cc773fd73f982caff885b439a027"
+   "view": "sha256:4d861bcce513cdcabfc0ac788c1f54943332cd8dce42db49026c42a19c668cbc"
   },
   "circuit-maintenance/compose/steps/judge-question": {
    "run": "maintenance-scenes",
@@ -168,7 +523,7 @@
     "input:instructions": "found",
     "ok": "found"
    },
-   "view": "sha256:bc9d38f8c5f648721305e59faee879b4d3ce011a45c3935f66fbf2f936b2dcaa"
+   "view": "sha256:fab278b946556be21048402897018c67b57a7c81b4ddf09ecb556f892b5cc7ce"
   },
   "circuit-maintenance/compose/outcomes/explained": {
    "run": "maintenance-scenes",
@@ -181,7 +536,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:789d4083476a4a942061d619152184869f1b3cb442d4db00affc69f3cec02cea"
+   "view": "sha256:40dcf341349ed9d3aba4555aa3a8c1ba021f10a0f9723f0beca5a4e2475bd1ff"
   },
   "circuit-maintenance/compose/outcomes/failures": {
    "run": "maintenance-scenes",
@@ -194,7 +549,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:9c0c3640caf2df676978771ea9315d4b21e195d6c31fb8db333ed07eb110af7c"
+   "view": "sha256:be8484484d26a2ef511611bbce993eb0931501dc48d026a1284e4781482b838f"
   },
   "circuit-maintenance/compose/outcomes/explained-sej": {
    "run": "maintenance-scenes",
@@ -207,7 +562,7 @@
     "cancel": "found",
     "variant:NOT_GROUNDED": "found"
    },
-   "view": "sha256:9c0c3640caf2df676978771ea9315d4b21e195d6c31fb8db333ed07eb110af7c"
+   "view": "sha256:be8484484d26a2ef511611bbce993eb0931501dc48d026a1284e4781482b838f"
   },
   "circuit-maintenance/compose/outcomes/spec-link": {
    "run": "maintenance-scenes",
@@ -216,7 +571,7 @@
     "variant:EXPLAINED": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:4d7f76ee484294c95262861aa9cf0b01f2875c6320261e80e0db94e4b1e09d92"
+   "view": "sha256:1012fb1718db36e1ac3208a6bf29205f382457473556fef01bc20b94c313c161"
   },
   "circuit-maintenance/compose/words/promise": {
    "run": "maintenance-scenes",
@@ -233,7 +588,7 @@
     "opt:mcp:yes": "found",
     "ok": "found"
    },
-   "view": "sha256:a1f8ee92b01607970c588aebfc5b49f0db0e3b969b4730d19549dd2adc97188b"
+   "view": "sha256:875956f41b85fd82c81ea1259b68189e174c2f81803960496fbccd30435bd2cc"
   },
   "circuit-maintenance/compose/words/domain": {
    "run": "maintenance-scenes",
@@ -243,7 +598,7 @@
     "opt:domain:financial": "found",
     "ok": "found"
    },
-   "view": "sha256:0243cb087478f3f445241104e8dc6090588436b8a7b0a2b5d171ff014cffcdc4"
+   "view": "sha256:ea7667e634408cfcd565bc31357c2e812a4ee5fe0c7499e11a41c7938f425f83"
   },
   "circuit-maintenance/compose/experience/experience": {
    "run": "maintenance-scenes",
@@ -253,7 +608,7 @@
     "act:derive": "found",
     "ok": "found"
    },
-   "view": "sha256:1c89e2efa5d865cefca00c287d7c7bff8efffdade65c695c07d96f7cb4aed5b1"
+   "view": "sha256:8458d81ace744604bd8acf04a9993fcc68c4aeb679af8ed75cdd652eba1ecb10"
   },
   "circuit-maintenance/compose/experience/ask": {
    "run": "maintenance-scenes",
@@ -264,7 +619,7 @@
     "input:help": "found",
     "ok": "found"
    },
-   "view": "sha256:d4e06f669bade01d6a4d620fd9c508bb99c5554355006127c9df59194f9b808a"
+   "view": "sha256:cd463c94739f18621992f22d8454b1772acf72e07f9b2d5819b39132466b87a5"
   },
   "circuit-maintenance/compose/experience/request": {
    "run": "maintenance-scenes",
@@ -274,7 +629,7 @@
     "input:doing": "found",
     "ok": "found"
    },
-   "view": "sha256:2b15bf90d98cb647d72582d770e5c009bdba96e15e0950854635030b5ee43a5e"
+   "view": "sha256:a55e36f408110107520c0facc5b9dca61eb77dd9320a72a6e6207b0ab8297f8e"
   },
   "circuit-maintenance/compose/experience/analyze-view": {
    "run": "maintenance-scenes",
@@ -287,7 +642,7 @@
     "input:failed": "found",
     "ok": "found"
    },
-   "view": "sha256:1457d5c0823a4833c5abb18583cda84b6f98714cfc62b556eac08e409e7b84cd"
+   "view": "sha256:2e42a4d9fc8ba611e6d332e27ad9659c8d0247fbb38f0c0034121620274cf0df"
   },
   "circuit-maintenance/compose/experience/analyze-score": {
    "run": "maintenance-scenes",
@@ -298,7 +653,7 @@
     "ok": "found",
     "pick:grade": "found"
    },
-   "view": "sha256:f77bb3cd3a8a412373209eb2eb498549e3f98ed0f53d33c453497c2dcf24c851"
+   "view": "sha256:5c0d090363c17b965f4c8c64b9622b99c5544a6952c0e7908f6382cd78a8cba3"
   },
   "circuit-maintenance/compose/experience/analyze-gauge": {
    "run": "maintenance-scenes",
@@ -311,7 +666,7 @@
     "opt:form:meters": "found",
     "opt:form:radar": "found"
    },
-   "view": "sha256:c7a83c176837619e5691758e2a09758e2aeba122de229f5f306c15c8c6c72f54"
+   "view": "sha256:8742d260d6ecfac6ebea6a20d6bbd04db77e71b89e4725423e129114bd46d756"
   },
   "circuit-maintenance/compose/experience/analyze-valuation": {
    "run": "maintenance-scenes",
@@ -324,7 +679,7 @@
     "pick:valuation": "found",
     "pick:financial-health-checks-against-their-rules": "found"
    },
-   "view": "sha256:61c15ea7c3d922266aa7f4d4555b3b4c5a0bd12cf1e0f0846372647c484b66d3"
+   "view": "sha256:25b3b1f05937b7ca6ba69b7130d47ca3fc3e0333591bf59405d3a7a3503f7923"
   },
   "circuit-maintenance/compose/experience/sources": {
    "run": "maintenance-scenes",
@@ -338,7 +693,7 @@
     "gather:scrape-web-page": "found",
     "ok": "found"
    },
-   "view": "sha256:9618318be43a1690f8795ed58a0c81b98a8a731b3568363c1a6bb94b4afd0b45"
+   "view": "sha256:a4b2409d1cbe23dc83e6eb3eca6491d2b5a4288cc4b0ab222eee91aedf1e610a"
   },
   "circuit-maintenance/compose/experience/sources-panels": {
    "run": "maintenance-scenes",
@@ -352,7 +707,7 @@
     "pick:growth-and-returns": "found",
     "pick:what-the-analysts-say": "found"
    },
-   "view": "sha256:8c3022c84873d5da3650414a4b0e6b301711c6a0124d13762e0064b272ede9d1"
+   "view": "sha256:47c5f236e759bb54dda7d2f3ad958942b988371048c938fd0eb3147fe3edbb96"
   },
   "circuit-maintenance/compose/experience/explain-view": {
    "run": "maintenance-scenes",
@@ -369,7 +724,7 @@
     "pick:the-analyst-s-commentary": "found",
     "opt:wide:yes": "found"
    },
-   "view": "sha256:c518384438105acfd2e7bc7af8aa9fbd1987435aa7e14c5c638840a706c57bd5"
+   "view": "sha256:605574d36ce973c5eebce34c4e8b4ee1c049af404b208fee8167281671fab6bc"
   },
   "circuit-maintenance/compose/experience/judge-view": {
    "run": "maintenance-scenes",
@@ -386,7 +741,7 @@
     "input:show-unit": "found",
     "ok": "found"
    },
-   "view": "sha256:8b6155111731009acf08e51ee94cbd6495a2f6e68da3ab21b5d1ae24dd17d99c"
+   "view": "sha256:6e875a6253dcfe0a878a358f6d6760700cb4d0c442ddb7eaf8290e36f9773084"
   },
   "circuit-maintenance/compose/experience/explained-view": {
    "run": "maintenance-scenes",
@@ -400,7 +755,7 @@
     "offer:copy": "found",
     "ok": "found"
    },
-   "view": "sha256:a5de198765e9428445ac813aeb8c89cff2ea730fefb4fb542f7eaf7658b12c73"
+   "view": "sha256:08154e18e2bbd9ec8350bc49833733b56a93edd8fe1babb8e983604df3bc57dd"
   },
   "circuit-maintenance/compose/experience/not-grounded-view": {
    "run": "maintenance-scenes",
@@ -410,7 +765,7 @@
     "input:say": "found",
     "ok": "found"
    },
-   "view": "sha256:cc8336a338646eea7ce1cc87999b8156d003502b9f766e6d6b02a5b5227fbe82"
+   "view": "sha256:0da782eea7981c9fb12551a8d61399d1e21c06ec90eb4d1517ce9827766e48f2"
   },
   "circuit-maintenance/compose/experience/no-evidence": {
    "run": "maintenance-scenes",
@@ -423,7 +778,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:72e8b2fde7224023e4045e2b4e36abadaa32e87194eda102312618aaeec6b495"
+   "view": "sha256:2637de34b75128ab14e071adf54114f687914a2accc87b92af90ac9f91617a9d"
   },
   "circuit-maintenance/compose/experience/no-evidence-sej": {
    "run": "maintenance-scenes",
@@ -435,7 +790,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:72e8b2fde7224023e4045e2b4e36abadaa32e87194eda102312618aaeec6b495"
+   "view": "sha256:2637de34b75128ab14e071adf54114f687914a2accc87b92af90ac9f91617a9d"
   },
   "circuit-maintenance/compose/experience/no-evidence-view": {
    "run": "maintenance-scenes",
@@ -445,7 +800,7 @@
     "input:say": "found",
     "ok": "found"
    },
-   "view": "sha256:f99a66dda8e052fddfbae34c5f8010b146f2e4e88e40f66e94d1ac098c61c24f"
+   "view": "sha256:5cf2e5679e3d6f52b0d1f64335cd802b489cc7a3ee2cfb5e9fef37defcb287c6"
   },
   "circuit-maintenance/compose/experience/carried": {
    "run": "maintenance-scenes",
@@ -455,7 +810,7 @@
     "finding:result-uncarried": "found",
     "ok": "found"
    },
-   "view": "sha256:bfda806cfe2845b387316199a4fda3522fea2e7b2bd64d77551850915191af61"
+   "view": "sha256:50dab19ff270872cbfe0c3d563095affe3c600f1aa8f51cbf57bcdb29efc4c6a"
   },
   "circuit-maintenance/compose/experience/whole": {
    "run": "maintenance-scenes",
@@ -466,7 +821,7 @@
     "xp:panel:analyze:2": "found",
     "xp:region:sources-consulted": "found"
    },
-   "view": "sha256:084473c5efb1d9307bae17484ed26c25efe54a0a46aa1e5bd70255a08fb37790"
+   "view": "sha256:66df138dbbc07dc14919fa7196b7068dc5582765eb8912ae96d0d8a2de0221bb"
   },
   "circuit-maintenance/compose/change/horizon-before": {
    "run": "maintenance-scenes",
@@ -478,7 +833,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:09988aafb854ef350c9d39fcf559cc2b2cc2d80385764854b06d1578817b1bf6"
+   "view": "sha256:ff52460a3ffe8a68afffd66578dbf3a79a7911e665c0c1b30d55354ae6f1e953"
   },
   "circuit-maintenance/compose/change/horizon-goes": {
    "run": "maintenance-scenes",
@@ -488,7 +843,7 @@
     "act:remove": "found",
     "ok": "found"
    },
-   "view": "sha256:da2a33038e01b9aea14a2475a5ee6f470b20dac564bab415d5270227737c6050"
+   "view": "sha256:6dd0ab1aefd3eb655713985c888abb62d2605a24db7774195c666c6d6760b79a"
   },
   "circuit-maintenance/compose/change/horizon-after": {
    "run": "maintenance-scenes",
@@ -500,7 +855,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:a1d347a3c47b038dbe44b1dc4ae841e5b248ae13347872e5b7d0cb6210f5982c"
+   "view": "sha256:0b0da29a9d060fbd7a1b1af72769e8c1c97e51d99625d5a5bee3d4f632f21991"
   },
   "circuit-maintenance/compose/change/prepare-before": {
    "run": "maintenance-scenes",
@@ -512,7 +867,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:274edaf455ade42ebca799442e9b36f440288d26934e38b627e8a7a6ce8ae4ef"
+   "view": "sha256:f9f5df6f949900538c0bb11f6a3ebd03930a4d5ba7cf1e5844570aa4f4e57ee8"
   },
   "circuit-maintenance/compose/change/prepare-goes": {
    "run": "maintenance-scenes",
@@ -522,7 +877,7 @@
     "act:remove": "found",
     "ok": "found"
    },
-   "view": "sha256:941d65b4fa26a79e9d3ee4f8657b13cb967f4f3ca20de5bd8abc57482de213a8"
+   "view": "sha256:f4408ee1ebc7b8ddb9286985ae0b9f1a7f842da77ddd9a35eeecbfee68d1d5b6"
   },
   "circuit-maintenance/compose/change/prepare-after": {
    "run": "maintenance-scenes",
@@ -534,7 +889,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:20e7df3f77436e945aa06fa7a61236589ad7e0e17285fd590956aaa57153674e"
+   "view": "sha256:3eac23cdb9cae63a0bb31f74d0e0e37c7725335e19b7f0637bb81a9a4a0f92a1"
   },
   "circuit-maintenance/compose/change/tidy": {
    "run": "maintenance-scenes",
@@ -543,7 +898,7 @@
     "top:cleanup": "found",
     "fix:all": "found"
    },
-   "view": "sha256:a37c403814bb800a289b73fdc5b5a9b06e927cae4cd08657029c7ba8b3a6ef21"
+   "view": "sha256:260c9890ce03b4d0fe89d4a31ad7a99b9fa3126cb392257766fa304964d97573"
   },
   "circuit-maintenance/compose/run/go": {
    "run": "maintenance-scenes",
@@ -556,7 +911,7 @@
     "xp:region:sources-consulted": "found",
     "xp:panel:explain-position:2": "found"
    },
-   "view": "sha256:a646714a7ef470ea4d0ae37b7ec282f61e7c607424f821506c366fedc664ef55"
+   "view": "sha256:d824747dee8ef8a77ae676a2742ef35607285154469615700c3c220f8828baf7"
   },
   "circuit-maintenance/compose/run/contracts": {
    "run": "maintenance-scenes",
@@ -567,7 +922,7 @@
     "provider:ask-model": "found",
     "provider:ask-system-one": "found"
    },
-   "view": "sha256:9e6e0b89e928fdb538645e191f176b3983921075a2484f45a452fcb8d9c1d516"
+   "view": "sha256:e23461c2134f48a9518d98fb1f6adca97151190ff99b4ab9c9e8e4b96f5c0682"
   },
   "circuit-maintenance/compose/run/fx-explained": {
    "run": "maintenance-scenes",
@@ -582,7 +937,7 @@
     "opt:fx-proves:explained": "found",
     "ok": "found"
    },
-   "view": "sha256:cd40ef1aa894ed0f60dd36cc8f730ebe11df431dc0cbadb875db95a12b6c883a"
+   "view": "sha256:66c266d51d877de0108df43357e843127390d31a82a1412d2da763e508f0ff1c"
   },
   "circuit-maintenance/compose/run/fx-not-grounded": {
    "run": "maintenance-scenes",
@@ -596,7 +951,7 @@
     "opt:fx-proves:not-grounded": "found",
     "ok": "found"
    },
-   "view": "sha256:428c55b1e03cff6e5aa9fd20245380a9f761894b2e7e2b33551ac5f8c8f454dc"
+   "view": "sha256:f0451335891f29dc5eda3ac04cb6e1553850186d10a70326363b4af3a5542a78"
   },
   "circuit-maintenance/compose/run/fx-no-evidence": {
    "run": "maintenance-scenes",
@@ -610,7 +965,7 @@
     "opt:fx-proves:no-evidence": "found",
     "ok": "found"
    },
-   "view": "sha256:8da18562d59ef2bcff816e9ff86d66ada283ad070f51b3907474004351e63eba"
+   "view": "sha256:6cdb242b9f5afb0a6df0c6fdb04b24d8c1bce5f42262487a819ce102c070077e"
   },
   "circuit-maintenance/compose/run/fx-run": {
    "run": "maintenance-scenes",
@@ -619,7 +974,7 @@
     "fx:run": "found",
     "fixture": "found"
    },
-   "view": "sha256:0d62c08bc112697414949c6de4e88a9376892f93961e9a32e0cc33b44df78da1"
+   "view": "sha256:c22e64fdcb2ce190ed8349cb03102ded6ee281421b094f568a39e19145d1fa25"
   },
   "circuit-maintenance/compose/run/fx-failure": {
    "run": "maintenance-scenes",
@@ -627,7 +982,7 @@
    "hooks": {
     "fx:no-evidence": "found"
    },
-   "view": "sha256:81ffd683bf8af155b3f650d99e7e1b05e093d8ae1c4e80773632c163b3e86607"
+   "view": "sha256:bf71c228dd3ee73f7b5f57cdd7b328c3e5a996110f4437c2c1ffec2bd489e56d"
   },
   "circuit-maintenance/compose/declare/changes": {
    "run": "maintenance-scenes",
@@ -636,7 +991,7 @@
     "top:changes": "found",
     "cs-surface:api": "found"
    },
-   "view": "sha256:177bc04a020ee92e82f6a3252c402418717e0b8f426f36732bb5910d390c2042"
+   "view": "sha256:bc116e1dd761548ab4832b57fff1c7d8dc01068ecc7da9e9f6c9b0f4f0473b24"
   },
   "circuit-maintenance/compose/declare/declaration": {
    "run": "maintenance-scenes",
@@ -645,7 +1000,7 @@
     "cs-declaration:explain-financial-position": "found",
     "declaration:explain-financial-position": "found"
    },
-   "view": "sha256:f82a8f6cc2af42a59a1e0da331e0bf6044d92aad53f71997f8c09c24d8b45cd6"
+   "view": "sha256:cfd38925dde2541e619adafe620ae99b8f7aeeac445c6a246e8d601f81407088"
   },
   "circuit-maintenance/compose/declare/submitted": {
    "run": "maintenance-scenes",
@@ -655,7 +1010,7 @@
     "changes:submit": "found",
     "rc-stage:readback": "found"
    },
-   "view": "sha256:76f8de5669d100c6e55b9db33f35960939ac3776fc8cac8e414ee90279f33d84"
+   "view": "sha256:62f5cd86cd827665a7fefdd2cbf4b1037400e4d31efed5a8fc0e745baaa74c08"
   },
   "circuit-maintenance/kernels/start/new": {
    "run": "maintenance-scenes",
@@ -663,7 +1018,7 @@
    "hooks": {
     "top:new": "found"
    },
-   "view": "sha256:4eeb767439345210696feb1b04bc31e492aed3248a43bc965ffd048266f8469c"
+   "view": "sha256:43f9cf9d74999977f6bb56401dd79682da16a28915587f684e69d44dab96fe1f"
   },
   "circuit-maintenance/kernels/start/paste": {
    "run": "maintenance-scenes",
@@ -671,7 +1026,7 @@
    "hooks": {
     "input:feature": "found"
    },
-   "view": "sha256:e101e2f95cb3e12d5e7128e6096c3e7f19822a56c7d11c738bdd46b6d995ab14"
+   "view": "sha256:800e572510652c291eaa27efc9b1d365107d362a93a97565580ce08f2e028071"
   },
   "circuit-maintenance/kernels/start/name": {
    "run": "maintenance-scenes",
@@ -679,7 +1034,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:47793f216abb08ed632ad0a0435b949bbb45b50723cb5955b2d68121f652a4b8"
+   "view": "sha256:ff0f920b804e423c429f7fd835a5100efb4e0dfca79b92bba7cdca45e6335ade"
   },
   "circuit-maintenance/kernels/input/ticket": {
    "run": "maintenance-scenes",
@@ -688,7 +1043,7 @@
     "field:subject": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:f5f37ab8e8a92e7ff4d203b178e5f9cda5bbccb9f31381ad0a1fdd6d7209163a"
+   "view": "sha256:57e8c481c04b6e69bb2251f3e87b7b422620828bcb80ebf3c1d1618f2b97a6ac"
   },
   "circuit-maintenance/kernels/steps/triage": {
    "run": "maintenance-scenes",
@@ -701,7 +1056,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:518f40d3c44babf162eaf0e2cca54a0065f44c260cc5dc8b70e141dbf30b5212"
+   "view": "sha256:b3028b66de7247bd193e0bd2a031e76011c02831d11940330aa354469a71ed17"
   },
   "circuit-maintenance/kernels/steps/late-fee": {
    "run": "maintenance-scenes",
@@ -714,7 +1069,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:c666bea0c8fddb093ff5162f1bdd5ce92eb2f74c955e3c95ca56e78c6a992180"
+   "view": "sha256:f475f7719b6587cf6b24a4c7eb244077859df3855aaff9fd65e8b8238588e637"
   },
   "circuit-maintenance/kernels/steps/reorder": {
    "run": "maintenance-scenes",
@@ -727,7 +1082,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:2745e76614101a985997a9b45422ef0e23f19937d3c93401bc1d9ab2abf82709"
+   "view": "sha256:9cb04f8ebdf6c616cfc0f6dc9cb6e0bf97e3131b8fd909ce82bb2fab11a1649c"
   },
   "circuit-maintenance/kernels/steps/credit": {
    "run": "maintenance-scenes",
@@ -740,7 +1095,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:a70e51712f0434854a3d3e38a7f29bf563705789d10988516c428a667cfdeda7"
+   "view": "sha256:dc65c92579b04c6c68d59cc1b1ffffc3292aecb88bb73c5221edfee40845d165"
   },
   "circuit-maintenance/kernels/outcomes/priority": {
    "run": "maintenance-scenes",
@@ -753,7 +1108,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:3a61242cf3407facd498746df7c62799bf2a0b860d3f75fa6ddd66cc9d4bca8a"
+   "view": "sha256:d4a418463e2732faab1d3fd4248d23d907c1e17232334c7ba3462d6a78a57cca"
   },
   "circuit-maintenance/kernels/outcomes/standard": {
    "run": "maintenance-scenes",
@@ -766,7 +1121,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:fc0c96466a6420894fbda2da742a7e78418c351fa2ca3b61cd75640ac7a2ee8d"
+   "view": "sha256:2a57c099025466754f69f735a1a8533e00ea5e342df8a48929cde45dfb292ecc"
   },
   "circuit-maintenance/kernels/outcomes/words": {
    "run": "maintenance-scenes",
@@ -785,18 +1140,185 @@
     "act:domain": "found",
     "opt:domain:composition": "found"
    },
-   "view": "sha256:c5341815030353775bf5fe39496337edba8d5726e72ddd6539b0a42d42fa455b"
+   "view": "sha256:ed976c7ac2d2dc6b20f3f486ae7977e3d500464f7da2d8bfa147bf643ce1b0d4"
   },
   "circuit-maintenance/kernels/profiles/topology": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "capability": "found",
     "kernel:node": "found",
     "kernel:csharp": "found",
-    "kernel:java": "missing",
-    "kernel:python": "missing"
-   }
+    "kernel:java": "found",
+    "kernel:python": "found"
+   },
+   "view": "sha256:6ee47ffb14a4ff234dce739997b5b102e6b4cbc0fbdf7819aee9d2f9a97e18d4"
+  },
+  "circuit-maintenance/kernels/profiles/profile-node": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:triage-ticket": "found",
+    "tile:prov-profile": "found",
+    "tile:prov-code": "found"
+   },
+   "view": "sha256:cd8728aaafad08a72b3ef227814346ed49a40727b10f366482961814c3cbe006"
+  },
+  "circuit-maintenance/kernels/profiles/profile-csharp": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:invoice-late-fee": "found",
+    "tile:prov-profile": "found"
+   },
+   "view": "sha256:14f442b4d9574f2307a3ded40fc081a33ef89e68cdc1fcc11c14fcc7f886198a"
+  },
+  "circuit-maintenance/kernels/profiles/profile-java": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:stock-reorder": "found",
+    "tile:prov-profile": "found"
+   },
+   "view": "sha256:60c75cd4246ad932a9dcb30b08699a54359bf022549ab886a7c83f1d4a60000c"
+  },
+  "circuit-maintenance/kernels/profiles/profile-python": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:earnings-quality": "found",
+    "tile:prov-profile": "found"
+   },
+   "view": "sha256:a8ff77dd4d066b5e6df18321b0dce209b3ccf8e13c7f3a37549c9c07360ed538"
+  },
+  "circuit-maintenance/kernels/profiles/kernel": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "kernel:csharp": "found",
+    "tile:kernel-schema": "found",
+    "tile:kernel-providers": "found"
+   },
+   "view": "sha256:0bd49c39a4a7bef8b47a0e242d81a8aa38ef6087f6f6fde0153744db4be84cd1"
+  },
+  "circuit-maintenance/kernels/run/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:triage-ticket": "found",
+    "act:take-contracts": "found",
+    "provider:invoice-late-fee": "found",
+    "provider:stock-reorder": "found",
+    "provider:earnings-quality": "found"
+   },
+   "view": "sha256:83f82b4ba69bb4b9fd376bc888907cd3dcf8224c730627c3b137cad0e5ef267c"
+  },
+  "circuit-maintenance/kernels/run/fx-priority": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:priority": "found",
+    "ok": "found"
+   },
+   "view": "sha256:604fa9cc0e6ec830f6b455923b77c9477df799601a14ef6a8d1f65d21c063b47"
+  },
+  "circuit-maintenance/kernels/run/fx-standard": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:standard": "found",
+    "ok": "found"
+   },
+   "view": "sha256:7d5d769c98d1b9598d51e8ca34f90154d0a4741522b5ad58ae8f7642a5cac347"
+  },
+  "circuit-maintenance/kernels/run/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:3cfd696b9162f7e297fba0b158ecdd3e1d80ecd2f2a88db674e01a636f2d4ca5"
+  },
+  "circuit-maintenance/kernels/run/fx-kernels": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:nothing-due": "found"
+   },
+   "view": "sha256:51b60aa87609ea781a1e163c6b847157679ab103e66fb67360b62be51f70bc9f"
+  },
+  "circuit-maintenance/kernels/run/run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "input:in-subject": "found",
+    "input:in-body": "found",
+    "input:in-invoiceId": "found",
+    "input:in-sku": "found",
+    "input:in-ticker": "found",
+    "run:go": "found"
+   },
+   "view": "sha256:d007551ca04c2a4c3ccc9d95e829a8dc96d6c0e79155ab68a76ea348dbae048b"
+  },
+  "circuit-maintenance/kernels/run/resolved": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "resolved": "found",
+    "res-answer:triage": "found",
+    "res-answer:late-fee": "found"
+   },
+   "view": "sha256:d007551ca04c2a4c3ccc9d95e829a8dc96d6c0e79155ab68a76ea348dbae048b"
+  },
+  "circuit-maintenance/kernels/run/resolved-rest": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "res-answer:reorder": "found",
+    "res-answer:credit": "found",
+    "run-result": "found"
+   },
+   "view": "sha256:d007551ca04c2a4c3ccc9d95e829a8dc96d6c0e79155ab68a76ea348dbae048b"
+  },
+  "circuit-maintenance/kernels/run/kernel-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "kernel:java": "found",
+    "tile:kernel-resolved": "found"
+   },
+   "view": "sha256:cd837f66e89b4dd5f037de3f63258637ae518fb048d04e02adf8b68c7a55ce7f"
+  },
+  "circuit-maintenance/kernels/reveal/step": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:credit-request": "found"
+   },
+   "view": "sha256:be680b9d53b830b752a92c8467918177155f652939c519c839f3e0d3a19a0ac9"
+  },
+  "circuit-maintenance/kernels/reveal/declare": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found",
+    "rc-stage:readback": "found"
+   },
+   "view": "sha256:891bb6a3bc023efaf8cf92c6f95255fe8709d3f3f67babb7516c2009410d9783"
   },
   "circuit-maintenance/mcp/catalogue/open-mcp": {
    "run": "maintenance-scenes",
@@ -804,7 +1326,7 @@
    "hooks": {
     "view:mcp": "found"
    },
-   "view": "sha256:0d52da014826e58135f4e5a0020d7146c8f9a475d1af63b215aaff32a591e71e"
+   "view": "sha256:6d6dbb93f103d2487c66e566d5535e7a96627f6f66bf6a267df26db071697e36"
   },
   "circuit-maintenance/mcp/catalogue/overview": {
    "run": "maintenance-scenes",
@@ -812,7 +1334,7 @@
    "hooks": {
     "tile:ov-found": "found"
    },
-   "view": "sha256:0d52da014826e58135f4e5a0020d7146c8f9a475d1af63b215aaff32a591e71e"
+   "view": "sha256:6d6dbb93f103d2487c66e566d5535e7a96627f6f66bf6a267df26db071697e36"
   },
   "circuit-maintenance/mcp/catalogue/connected": {
    "run": "maintenance-scenes",
@@ -820,7 +1342,7 @@
    "hooks": {
     "stage:connections": "found"
    },
-   "view": "sha256:5ef3b2114a74dde5726e5da1938e5e7da375fb4a44169a5cd0614d67c9f114d8"
+   "view": "sha256:aa39200e36352f864cd8ef02457315bf79c9c2df147714c7d6a74fb0c4b69300"
   },
   "circuit-maintenance/mcp/server/nws": {
    "run": "maintenance-scenes",
@@ -828,7 +1350,7 @@
    "hooks": {
     "server:mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0": "found"
    },
-   "view": "sha256:ff3a25ffd3af48f22c69114bebac21d6fdb58342cf4d74428353b4f1f039681c"
+   "view": "sha256:27c10e03eb2956a54883084a229d2111ca7c3fed408432602636913516d45f87"
   },
   "circuit-maintenance/mcp/server/reread": {
    "run": "maintenance-scenes",
@@ -836,7 +1358,7 @@
    "hooks": {
     "act:mcp-reread": "found"
    },
-   "view": "sha256:771416123b6825be7cdc07952c97a3593f6a5384776534a34cd8dd496f7f885f"
+   "view": "sha256:e819c500c7d733547cb5e08dcbd075af218b927e6c27a67d3e3eb44d7e4983e8"
   },
   "circuit-maintenance/mcp/server/reread-done": {
    "run": "maintenance-scenes",
@@ -844,7 +1366,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:4ab6b0096b1bcc2d85cb3f9703cfe1ab42b5c5887c8200462261689650946d8e"
+   "view": "sha256:3145216bc4a8c724c28ea95222d913a70009ca7d5fa25886ac3cce8132e0158a"
   },
   "circuit-maintenance/mcp/verify/geocode": {
    "run": "maintenance-scenes",
@@ -852,7 +1374,7 @@
    "hooks": {
     "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#geocode": "found"
    },
-   "view": "sha256:b041104b9d0d5af479056fbce27e53f9018b56eb292e15788d3e29de0e926dfb"
+   "view": "sha256:9499ab5c15bed757f09ecc41139b5d8804344f9e91a5c1d2b9e7299a5a177f62"
   },
   "circuit-maintenance/mcp/verify/scenario": {
    "run": "maintenance-scenes",
@@ -863,7 +1385,7 @@
     "input:args": "found",
     "input:then": "found"
    },
-   "view": "sha256:60b28c1d4a2d65af77a7e6b380d6bf77e8d45730f1bf8da357103e78e35b1f82"
+   "view": "sha256:32c31f2e93c68cb7c186e6b2f85d9601da93c9f447a66f1f058d67402fe2e9e4"
   },
   "circuit-maintenance/mcp/verify/declared": {
    "run": "maintenance-scenes",
@@ -871,7 +1393,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:a484d351bbf88a63b236503e9fb8d945f895a0f779a0c06af48d90fc16798148"
+   "view": "sha256:95eb95d5760d94386c83886aa2b9420b47f9f6026e575a1d13e2503aaf38cc47"
   },
   "circuit-maintenance/mcp/choose/role": {
    "run": "maintenance-scenes",
@@ -879,7 +1401,7 @@
    "hooks": {
     "model:objective-selection": "found"
    },
-   "view": "sha256:1ba41781ad9fe389a1b1ee2a64f5a237925c439b4a8ff97be7558fc697ca4dc8"
+   "view": "sha256:e04c22691e55322869fecbc639428e24560cd6ed6e9af7413df23abdf8ef78b8"
   },
   "circuit-maintenance/mcp/choose/try": {
    "run": "maintenance-scenes",
@@ -887,7 +1409,7 @@
    "hooks": {
     "input:objective": "found"
    },
-   "view": "sha256:82f8bd585a2acf2001b73000a3a8a6ec9a694ac02ee4b2dd70281c5822d4aed5"
+   "view": "sha256:66b4f60ee7ab722cef6db69d4dd9b86264770754186746616d1a44139893bf9b"
   },
   "circuit-maintenance/mcp/choose/call-tool": {
    "run": "maintenance-scenes",
@@ -895,7 +1417,7 @@
    "hooks": {
     "tile:try-call": "found"
    },
-   "view": "sha256:2ce0ce87a22e985c103282861b627855e992fa1895bca76bdc01b6f1b8d55d93"
+   "view": "sha256:15a75806f53495e9c4592e0f5bbf664e86a416d3bb4ca26f4a28256140b93dc3"
   },
   "circuit-maintenance/mcp/choose/keywords": {
    "run": "maintenance-scenes",
@@ -905,7 +1427,7 @@
     "input:keywords": "found",
     "ok": "found"
    },
-   "view": "sha256:d7b0df420aeacfc3fd426e678c2f228e86bdaec62155a4337a142118ac4dab4a"
+   "view": "sha256:078e0e9c6682f46e985e40766087054bf2585ca21c3f0c54759c1aaa5e713e44"
   },
   "circuit-maintenance/mcp/choose/ranked": {
    "run": "maintenance-scenes",
@@ -913,7 +1435,7 @@
    "hooks": {
     "tile:en-offer:objective-selection": "found"
    },
-   "view": "sha256:636b03df432de11d7fbbd431c8e7e71dd805ebddb975c1154decf17681ae1a1c"
+   "view": "sha256:ed5b91e965018ceeb422b7745461e8c16cfdd7dd30ab0a48765fe73102c82c65"
   },
   "circuit-maintenance/mcp/choose/servers": {
    "run": "maintenance-scenes",
@@ -923,7 +1445,7 @@
     "opt:srv:us-weather-forecast-alerts:yes": "found",
     "opt:srv:nws-weather-mcp-server:yes": "found"
    },
-   "view": "sha256:f67dcfa81b45341a8111f4638c992d8c4977c90ed70570a5fbbd6e201146ed4e"
+   "view": "sha256:3a2807ea152a5c1a2ff05ce2f06750d1fbd6407b32fe294cbd846f037f34047a"
   },
   "circuit-maintenance/mcp/choose/named": {
    "run": "maintenance-scenes",
@@ -931,7 +1453,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:cdc3c09efbe5e960edda7f30b3e6c08f090a994801c892e804ea02fff43e309b"
+   "view": "sha256:265cf92656cd336116bdedecb6de9a8f918aaee2d96374beac496689110ee5ca"
   },
   "circuit-maintenance/mcp/call/forecast": {
    "run": "maintenance-scenes",
@@ -939,7 +1461,7 @@
    "hooks": {
     "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_forecast": "found"
    },
-   "view": "sha256:8ce7e28dbd1e38f324771af506a41401e1271c97dc6521fcc4b45fd340aded31"
+   "view": "sha256:95ca5f468940f73260e3cd2500f6d11f92037249bea83236c24c44d6ecfe54ef"
   },
   "circuit-maintenance/mcp/call/go": {
    "run": "maintenance-scenes",
@@ -947,7 +1469,7 @@
    "hooks": {
     "act:mcp-call": "found"
    },
-   "view": "sha256:18a4ad0a91f203b4799b1401f6d824cd4ca2e6058a2448e8d7853e2f8a9ff750"
+   "view": "sha256:db2f90b875f48858147811ee1effbcf814e080123284e85b4b7bc0e2589a18cd"
   },
   "circuit-maintenance/mcp/call/reveal-lift": {
    "run": "maintenance-scenes",
@@ -956,7 +1478,7 @@
     "operation:lift": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:980d141c92ebb63183e120818b45d843c9d76f1412b3962545d602bb97394db3"
+   "view": "sha256:c95ff83bf4b63ec6d5def5725d3e73f31d5ac0f5124c1df90b289d6f2735b3c4"
   },
   "circuit-maintenance/mcp/submit/changes": {
    "run": "maintenance-scenes",
@@ -964,7 +1486,7 @@
    "hooks": {
     "top:changes": "found"
    },
-   "view": "sha256:25f9c661797f8a1a2d3db0f63d2c50f0d6776bd069d651a9435e5871e2823064"
+   "view": "sha256:ec3111bc965fd0935316872033794092ed3888f63c7857099928dbf7ad674cc5"
   },
   "circuit-maintenance/mcp/submit/submitted": {
    "run": "maintenance-scenes",
@@ -972,7 +1494,7 @@
    "hooks": {
     "changes:submit": "found"
    },
-   "view": "sha256:2e4646d60018830725672454385bb795e157ff805a3869689f18128a3bd5e16c"
+   "view": "sha256:b25b6465cd110f1dfaa05e659601ca88e47e1996ef02edcf937708aa43c36d5c"
   },
   "circuit-maintenance/ontology/review/open-review": {
    "run": "maintenance-scenes",
@@ -980,7 +1502,7 @@
    "hooks": {
     "view:review": "found"
    },
-   "view": "sha256:2abbb68ef6bef4d2e8d9cddd28947e97ef0f26fb0a8a7a3acbfd4d1e1207b054"
+   "view": "sha256:411333e4cc8d2e8fcf8f45b9b62db8fccb7581c97dd463b6a0bc77dfdec7bad8"
   },
   "circuit-maintenance/ontology/review/overview": {
    "run": "maintenance-scenes",
@@ -989,7 +1511,7 @@
     "tile:rv-found": "found",
     "tile:rv-trend": "found"
    },
-   "view": "sha256:29ca79f0a77e7204211c322c3f060df323c7ae090ed825b303ebf04237ad972b"
+   "view": "sha256:233ac2f0fe6eafb2362b492679bd311fbf50867202296540ac890e53f6728146"
   },
   "circuit-maintenance/ontology/review/spec": {
    "run": "maintenance-scenes",
@@ -998,7 +1520,7 @@
     "spec-check:spec-outcome-unsaid": "found",
     "spec-check:spec-field-unsaid": "found"
    },
-   "view": "sha256:29ca79f0a77e7204211c322c3f060df323c7ae090ed825b303ebf04237ad972b"
+   "view": "sha256:233ac2f0fe6eafb2362b492679bd311fbf50867202296540ac890e53f6728146"
   },
   "circuit-maintenance/ontology/review/template": {
    "run": "maintenance-scenes",
@@ -1006,7 +1528,7 @@
    "hooks": {
     "check:template-text": "found"
    },
-   "view": "sha256:04e726ac11c11aa8903e97edfa4f8b2265cbf5313a66ba62986fa050512e6575"
+   "view": "sha256:fef38729ef13645a95a08d66def6c02e0dbe365b5ff3ddfd0069acbd242015e1"
   },
   "circuit-maintenance/ontology/repair/open-list": {
    "run": "maintenance-scenes",
@@ -1014,7 +1536,7 @@
    "hooks": {
     "tile:where:list-providers": "found"
    },
-   "view": "sha256:a3f9621961d01cb2c8f34288b0f90362aaa5e1f481ca9266516d561487f072c4"
+   "view": "sha256:3f689a68ae0a3d54dae8acded38403f974fdaac2b030f53bf84a70a7adb13fe5"
   },
   "circuit-maintenance/ontology/repair/words": {
    "run": "maintenance-scenes",
@@ -1026,7 +1548,7 @@
     "input:outcome": "found",
     "ok": "found"
    },
-   "view": "sha256:2cc3e264a51dcb08786df7fdd6b54733ca907ce5ba674e1568f3f0f2f97399ea"
+   "view": "sha256:fdc6a23001228a4d6d141634f15769f7e936b077d13906c94bcd5a843314d591"
   },
   "circuit-maintenance/ontology/repair/fixture": {
    "run": "maintenance-scenes",
@@ -1034,7 +1556,7 @@
    "hooks": {
     "provider:fixture-166-provider": "found"
    },
-   "view": "sha256:4d7d3e68d9eafe8ba081b39e4674a53c7b13a2e826b5a3d0ce2c5fc184d8b972"
+   "view": "sha256:934f7eab9558986233b5629e4a7f78c2a1d451506df4179bd565afc2be62fc10"
   },
   "circuit-maintenance/ontology/repair/role": {
    "run": "maintenance-scenes",
@@ -1044,7 +1566,7 @@
     "opt:role:fixture": "found",
     "ok": "found"
    },
-   "view": "sha256:34726df59f67f3c2eb8f2451b0f326bec508b84a23d7fb21bf9bb0c4ebe43722"
+   "view": "sha256:7c2e2c0f647468d439a38d25186e0998924ce92418b163d029e832fd41fcce71"
   },
   "circuit-maintenance/ontology/repair/trace": {
    "run": "maintenance-scenes",
@@ -1053,7 +1575,7 @@
     "crumb:0": "found",
     "act:trace": "found"
    },
-   "view": "sha256:820d254e3249551b63643e0f9821b665c20dcf1f38041317a3a218ce55814140"
+   "view": "sha256:721638297021e88d2a44d572a83afef6392a82c68065c14ea0b9aafbceb82a0d"
   },
   "circuit-maintenance/ontology/repair/execution": {
    "run": "maintenance-scenes",
@@ -1061,7 +1583,7 @@
    "hooks": {
     "level:execution": "found"
    },
-   "view": "sha256:0a5f63d132b31290f8f11fb02d9feb0cbf31a145ce4087019938a23c377d8535"
+   "view": "sha256:3d62c17bd1a3eef73a178539eecf52b7662de780956ef73c0bbd98b71490a9d4"
   },
   "circuit-maintenance/ontology/versions/garbled": {
    "run": "maintenance-scenes",
@@ -1070,7 +1592,7 @@
     "crumb:review": "found",
     "check:garbled-text": "found"
    },
-   "view": "sha256:ccffc37b7177f50e26a38333bf4454b3655c7a9e0a3ef58c3d02e529d2358f08"
+   "view": "sha256:d49c1f039d3622c95ec94eb3f5605f52e9bf7cbbfd6382436df4880ce95a26de"
   },
   "circuit-maintenance/ontology/versions/open-v14": {
    "run": "maintenance-scenes",
@@ -1078,7 +1600,7 @@
    "hooks": {
     "tile:where:generate-executive-financial-report-v14": "found"
    },
-   "view": "sha256:1d85b880f1374149a5a408dfc9a112b1db989a534a73a81a753facdcee7bcf2c"
+   "view": "sha256:0b4491d66bf7bd44d481604faaea9edcec94f3553b41f20b0fbfd3961caa1614"
   },
   "circuit-maintenance/ontology/versions/fix-words": {
    "run": "maintenance-scenes",
@@ -1089,7 +1611,7 @@
     "input:intent": "found",
     "ok": "found"
    },
-   "view": "sha256:0af0251c6017110384a572007fa96df1c11affd21ce6c73ae09bec4b61ea2077"
+   "view": "sha256:82d53159e3e48b9353aa70ae2e31eec1c4fddc0f3573375b80811ee0b696336e"
   },
   "circuit-maintenance/ontology/versions/reveal-step": {
    "run": "maintenance-scenes",
@@ -1098,7 +1620,7 @@
     "operation:operation.3": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:9971782961adc94b8b6e647b63f18cc9aed809901711eea04456afdd7343f895"
+   "view": "sha256:e54c78425a49911c501f4cca5ffc46f9b895874a71fe4c77bb3b0140e9216ae9"
   },
   "circuit-maintenance/ontology/versions/lineage": {
    "run": "maintenance-scenes",
@@ -1107,7 +1629,7 @@
     "crumb:0": "found",
     "tile:cap-versions": "found"
    },
-   "view": "sha256:a26d4e83897f25d1cde49d45ebbf0df66f7e0dbeb818e9f14258cebe0545756d"
+   "view": "sha256:e0ed55522b27568c804d07917aa4f98e9aa8c7022eca0ebb7abc6b8f6917551c"
   },
   "circuit-maintenance/ontology/versions/compare": {
    "run": "maintenance-scenes",
@@ -1115,7 +1637,7 @@
    "hooks": {
     "ver:generate-executive-financial-report-v4": "found"
    },
-   "view": "sha256:250f057e47fbb98f38a3f9a82b7e86da6bb6f46245abcdf63ab4e3fc7bb79ff8"
+   "view": "sha256:0fc653e25cde21c71be3e9045fa8d3cdc71610de2a801fd270c6e6979e52f77d"
   },
   "circuit-maintenance/ontology/versions/reconcile": {
    "run": "maintenance-scenes",
@@ -1125,7 +1647,7 @@
     "opt:disposition:version": "found",
     "ok": "found"
    },
-   "view": "sha256:7fdc519be6465fb4b39b71407775d4b914919b99aea8bcef6cdfec7bfe6d6ced"
+   "view": "sha256:a3bcfbcf97f032efb138769957c701716f9cebb3d9f22afc0310e2e26000ccca"
   },
   "circuit-maintenance/ontology/around/relationships": {
    "run": "maintenance-scenes",
@@ -1134,7 +1656,7 @@
     "crumb:review": "found",
     "check:relationships-unpublished": "found"
    },
-   "view": "sha256:a1e9c6836bdeacddac3aaabccbea6f6463cf42b00ee9e6b01fc3a346825f0384"
+   "view": "sha256:1b547a1c4c4d9822a13a5abf5712f7d99b18ae161112baf3cfdba2a0512760e4"
   },
   "circuit-maintenance/ontology/around/callers": {
    "run": "maintenance-scenes",
@@ -1142,7 +1664,7 @@
    "hooks": {
     "tile:where:sql-database-reader": "found"
    },
-   "view": "sha256:df36af9522b8794c4f13e35f713f59478bc1015b8a935378ac7970b3891630ed"
+   "view": "sha256:3a70683ae72a497c24cfc3ba85edd3bab20eff9fa8badbb05779ac9371f77320"
   },
   "circuit-maintenance/ontology/around/caller": {
    "run": "maintenance-scenes",
@@ -1150,7 +1672,7 @@
    "hooks": {
     "nb:accept-worker-handoff": "found"
    },
-   "view": "sha256:df36af9522b8794c4f13e35f713f59478bc1015b8a935378ac7970b3891630ed"
+   "view": "sha256:3a70683ae72a497c24cfc3ba85edd3bab20eff9fa8badbb05779ac9371f77320"
   },
   "circuit-maintenance/ontology/submit/changes": {
    "run": "maintenance-scenes",
@@ -1158,7 +1680,7 @@
    "hooks": {
     "top:changes": "found"
    },
-   "view": "sha256:8f1ed104861ddfa7579681d663532751b860fdfd1c9a13b150fe38ad2567a8a8"
+   "view": "sha256:79a0907335af149d4e03fb488dd87de758a19d58e23164b232cb35bd045b6048"
   },
   "circuit-maintenance/ontology/submit/keep": {
    "run": "maintenance-scenes",
@@ -1168,7 +1690,7 @@
     "keep:text-garbled:warn": "found",
     "keep:provider-no-role:warn": "found"
    },
-   "view": "sha256:7c3adb379faef0f247cd26c7f405ac74900740d9d2b1d9edf9de673b8d033a44"
+   "view": "sha256:f65419e1f03ec72c65c57018f23daa83cd97c3edc0d881f62eae467e5265cb44"
   },
   "circuit-maintenance/ontology/submit/submitted": {
    "run": "maintenance-scenes",
@@ -1176,7 +1698,7 @@
    "hooks": {
     "changes:submit": "found"
    },
-   "view": "sha256:cbfbc94f3dea00bdf135468c4a786348128f58c393c68cf7d03122c1fa3a390d"
+   "view": "sha256:f77de4255f07b507b6ae410a3a7bccf39ccda299c1be45da91d8aa3cd8d2e2c3"
   },
   "circuit-maintenance/provider-cloud/create/open": {
    "run": "maintenance-scenes",
@@ -1184,7 +1706,7 @@
    "hooks": {
     "view:providers": "found"
    },
-   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+   "view": "sha256:a1fa963bd7eb40ce1f3a083e82bfafc91ab2b795468902fb77e5424cf47f5505"
   },
   "circuit-maintenance/provider-cloud/create/new": {
    "run": "maintenance-scenes",
@@ -1195,7 +1717,7 @@
     "input:name": "found",
     "ok": "found"
    },
-   "view": "sha256:90907170b6a49cf9081198a9aa2da19511dd385e8138bf86c0c770b02659bed4"
+   "view": "sha256:6f0358ef60890873db556186349b111215411ad88a76c5920888e6d171b91d9b"
   },
   "circuit-maintenance/provider-cloud/create/source": {
    "run": "maintenance-scenes",
@@ -1208,7 +1730,7 @@
     "input:project": "found",
     "ok": "found"
    },
-   "view": "sha256:a114fa0ca61d08c2962c038fc9db8ce8da71380f91165d2780caab2e6e37938b"
+   "view": "sha256:f4f27f45a998f375744956503de694ddb22f0ceab91dae7a840676ceab8ee0bd"
   },
   "circuit-maintenance/provider-cloud/create/credential": {
    "run": "maintenance-scenes",
@@ -1218,7 +1740,7 @@
     "input:account": "found",
     "ok": "found"
    },
-   "view": "sha256:f618aa3abbe8efb46b098a5c25c9ad0a4ca6b42ef742c02743cdd7ae6c768dd2"
+   "view": "sha256:f438c16fa47976857b28da3d12cb0e24e0bd2cfdf7522ced5b533a4f1c808019"
   },
   "circuit-maintenance/provider-cloud/create/settings": {
    "run": "maintenance-scenes",
@@ -1228,7 +1750,7 @@
     "input:development": "found",
     "ok": "found"
    },
-   "view": "sha256:cfe554bf33696b89aeaaeaf9c6d8449640cb7d06c419b2d7b3c6b2b922e1c403"
+   "view": "sha256:e8c66d346ee16c5b1bce77af39014bacb6195663e50eb11aad27702106cc78be"
   },
   "circuit-maintenance/provider-cloud/create/port": {
    "run": "maintenance-scenes",
@@ -1238,7 +1760,7 @@
     "opt:offer:read-object": "found",
     "ok": "found"
    },
-   "view": "sha256:e9e737c23552c55137d62a3a561a2290a2502e9fe631cde5ed33ee63568bf1bf"
+   "view": "sha256:88f3d629ddef05c88de2d004fab4ad28bbcffbd7d219144841c868b50d7e7d81"
   },
   "circuit-maintenance/provider-cloud/create/entry": {
    "run": "maintenance-scenes",
@@ -1248,7 +1770,7 @@
     "opt:language:node": "found",
     "ok": "found"
    },
-   "view": "sha256:b4bbe03f9f419edb97207bf4e7747e422a4b480cba2d0486f29bba80e8f66e51"
+   "view": "sha256:a9802b0a8d456cefbcd4306e48d4c2116d42837845b804a9b0d2091385f9f4f3"
   },
   "circuit-maintenance/provider-cloud/create/scenario": {
    "run": "maintenance-scenes",
@@ -1260,7 +1782,7 @@
     "input:then": "found",
     "ok": "found"
    },
-   "view": "sha256:0dfa7b0517413338ada09983c12cf31af3ace60a5c47bf32a177c10a7c89ef31"
+   "view": "sha256:fb50841eddf9896a54c7a99a6b18119e9245a4313bcf36aca90407ea4f4a6f6e"
   },
   "circuit-maintenance/provider-cloud/create/verify": {
    "run": "maintenance-scenes",
@@ -1269,7 +1791,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:2520874c1c11c4efd4967980c5af511e046d2a2757f22bb8aea5b1d6495cc7e4"
+   "view": "sha256:58ed70fcaf0f1b1869741e83fce861d9cc7d231756e2f0ad02154c1aaeb988a4"
   },
   "circuit-maintenance/provider-cloud/create/scaffold": {
    "run": "maintenance-scenes",
@@ -1279,7 +1801,7 @@
     "feature-gherkin": "found",
     "ok": "found"
    },
-   "view": "sha256:4d92cb45459fee99a1f80a9128e0b2b98eafec848808d59c2ca68569d0c4d98b"
+   "view": "sha256:a9ac2de754a5c208cb33554d6edb9a1ccd80a3015f409e3e878bcfad103f9e04"
   },
   "circuit-maintenance/provider-cloud/create/scaffold-request": {
    "run": "maintenance-scenes",
@@ -1291,7 +1813,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:59b0bad289dafd65f2c480f6dcebaf2b32eb2c844045d15fef318bd25d22f01e"
+   "view": "sha256:4e1c9efee0c0783799a1571ce8bae0c0039a3289a0a5d69a3a7e1c57844cbecb"
   },
   "circuit-maintenance/provider-cloud/create/scaffold-selects": {
    "run": "maintenance-scenes",
@@ -1304,7 +1826,7 @@
     "cancel": "found",
     "variant:OBJECT_NOT_FOUND": "found"
    },
-   "view": "sha256:6a0fdceb28adb65b67fd67ea23179ace07199c72bd4780b49e63c39c4459be47"
+   "view": "sha256:f58087965c9c2673a3ba1a7e072a0a2f9347e91413fa2d40eaf5ffdb36a89091"
   },
   "circuit-maintenance/provider-cloud/create/spec-link": {
    "run": "maintenance-scenes",
@@ -1313,7 +1835,7 @@
     "variant:READ": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:3394c1847c54f052bbb0a9db3c87a086afa471a821b9f5d244268358239b6c02"
+   "view": "sha256:07852ee9b530d230f1f8715b8f55bbef46de132cf9e8e48df9219be227492919"
   },
   "circuit-maintenance/provider-cloud/create/run": {
    "run": "maintenance-scenes",
@@ -1324,7 +1846,7 @@
     "input:in-object": "found",
     "run:go": "found"
    },
-   "view": "sha256:ae98bf1b5d48f7cefd89a9abb4304948a8b10ed6e42cdd8ff50eaf7d585c88a7"
+   "view": "sha256:0c11e1eefa78a86279caed0deb358aab3a8ad3978167148f8416740fdc653cb9"
   },
   "circuit-maintenance/provider-cloud/create/contracts": {
    "run": "maintenance-scenes",
@@ -1333,7 +1855,7 @@
     "provider:cloud-storage-read-object": "found",
     "act:take-contracts": "found"
    },
-   "view": "sha256:31c6cb6281f44f6b2248ac4b540e406d3ba26c29ff848a4723a1387174aef05c"
+   "view": "sha256:22ca8178389435498743316cfee0d6ed798ceb7f261034a68b4a0184b9c94250"
   },
   "circuit-maintenance/provider-cloud/create/fx-read": {
    "run": "maintenance-scenes",
@@ -1348,7 +1870,7 @@
     "opt:fx-proves:reads-a-kept-image": "found",
     "ok": "found"
    },
-   "view": "sha256:fd85d8e1c66fda21bed82db17783429035e56d788fea541bd5932b189a7f45fe"
+   "view": "sha256:2459cd940481c57d7755ee2bf5a821daefc5f87badf983b9cf22d5f35a97f93a"
   },
   "circuit-maintenance/provider-cloud/create/fx-run": {
    "run": "maintenance-scenes",
@@ -1357,7 +1879,7 @@
     "fx:run": "found",
     "fixture": "found"
    },
-   "view": "sha256:af8c0fb20637d163a02c6cebf6cf0abec506f141434f635bd4c3b1dd1b3d27c8"
+   "view": "sha256:21359171f9c068b863a613e64a220f6b3170014f2e04a5481d7844585e1a929a"
   },
   "circuit-maintenance/provider-cloud/create/submit": {
    "run": "maintenance-scenes",
@@ -1366,7 +1888,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:3c39277fbbe56d16f31d9a43fe2314e9bbcec888125aa1a4e284d27d4491b5f8"
+   "view": "sha256:a952991db72183b1e41204dafc20c894cd53a26094204b3ce28a2ddde23011e1"
   },
   "circuit-maintenance/provider-cloud/maintain/check": {
    "run": "maintenance-scenes",
@@ -1376,7 +1898,7 @@
     "dependency:cloud-storage": "found",
     "act:pv-check": "found"
    },
-   "view": "sha256:4a9c2b8018c27bd2f9171c20849f62d7e55c6e854162b4093ad4c67f7e6b7620"
+   "view": "sha256:be054c418843124b85e5f4b942607a77becd24925c56d2a87957ce16160ee8c1"
   },
   "circuit-maintenance/provider-cloud/maintain/bucket": {
    "run": "maintenance-scenes",
@@ -1385,7 +1907,7 @@
     "finding:pv-settings-needed": "found",
     "ok": "found"
    },
-   "view": "sha256:280665bde8cad127fa9a6823764f1f1326cee4638051769c5262caad6bcb25e2"
+   "view": "sha256:c5fdc5621f45044a3bd7e7aa89c322f33ace9942e90b601a9811feb640550705"
   },
   "circuit-maintenance/provider-cloud/maintain/pin": {
    "run": "maintenance-scenes",
@@ -1394,7 +1916,7 @@
     "finding:pv-release-newer": "found",
     "ok": "found"
    },
-   "view": "sha256:f4ed83a1283a0dfca3507e0847706401c0af42e7fbf2f70c4574bace588cc835"
+   "view": "sha256:8b04a7a3cb65b87642a01631e50c6ad155b4303896225dd27b6e2ef55a044aa9"
   },
   "circuit-maintenance/provider-cloud/maintain/reverify": {
    "run": "maintenance-scenes",
@@ -1404,7 +1926,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:9d614b69fa1138feabe26b9cf3c23ba02505d2ee802378be9f5efc6ad07e8f3e"
+   "view": "sha256:4fbc68aaf068e65c032454d70b92e783bfe8b1d780e10bb451b9be2ca43ce9c4"
   },
   "circuit-maintenance/provider-cloud/maintain/done": {
    "run": "maintenance-scenes",
@@ -1413,7 +1935,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:179d63f2e264a24a8a3d2efecd4d13ca9a2b5cf7691b47af8f7c104e4229a14f"
+   "view": "sha256:2630099fbfb1a923fe68094d93633aa86b40f96e7e89826fbab341aa2600bcdb"
   },
   "circuit-maintenance/provider-library/create/open": {
    "run": "maintenance-scenes",
@@ -1421,7 +1943,7 @@
    "hooks": {
     "view:providers": "found"
    },
-   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+   "view": "sha256:a1fa963bd7eb40ce1f3a083e82bfafc91ab2b795468902fb77e5424cf47f5505"
   },
   "circuit-maintenance/provider-library/create/new": {
    "run": "maintenance-scenes",
@@ -1432,7 +1954,7 @@
     "input:name": "found",
     "ok": "found"
    },
-   "view": "sha256:0c2837147eaa6860a78c60c71647f3dbcfa35ce0d0596e55c9ef9c6b8e8b9599"
+   "view": "sha256:63ffbfd88626a2174c613daa800008d63d741854d26056d667bb2f5a3248e068"
   },
   "circuit-maintenance/provider-library/create/source": {
    "run": "maintenance-scenes",
@@ -1444,7 +1966,7 @@
     "opt:runtime:cpython-3.12": "found",
     "ok": "found"
    },
-   "view": "sha256:e9cc805e6f7e95fb546e5cba36e0a5feac069309b03abd46e36bde8bc56476a2"
+   "view": "sha256:6430741ad51f82513c7db7e9cc2d1dceefcdeedd99a2622292d06bfb39b793ad"
   },
   "circuit-maintenance/provider-library/create/port": {
    "run": "maintenance-scenes",
@@ -1454,7 +1976,7 @@
     "opt:offer:irr": "found",
     "ok": "found"
    },
-   "view": "sha256:320bc430d71fbd44da89c3e92acffd7010bbeb53290f719bff67dff732e05012"
+   "view": "sha256:2bde71cccb476bd2c3aa8df9312e21c0cd2c5eab86c7cc499697718a4b217793"
   },
   "circuit-maintenance/provider-library/create/entry": {
    "run": "maintenance-scenes",
@@ -1464,7 +1986,7 @@
     "opt:language:python": "found",
     "ok": "found"
    },
-   "view": "sha256:131bf0856b4fe4b4c5b111ad588cb957a613fba1e7510f381c13fd6dc8a21b4c"
+   "view": "sha256:dfe80d37d7431d0fe6490db1bc11ba21a1ab679fd28de562217443f66e0efdf0"
   },
   "circuit-maintenance/provider-library/create/scenario": {
    "run": "maintenance-scenes",
@@ -1476,7 +1998,7 @@
     "input:then": "found",
     "ok": "found"
    },
-   "view": "sha256:2b2af020d69c8c06ece227b89a7532c3a3a477f6a077062fcea2b4cf56a28644"
+   "view": "sha256:28a6bb1d1de5cdf7c7475eb9cb54d54d3628d775e6ca9ffdffa1de8b83353ae5"
   },
   "circuit-maintenance/provider-library/create/verify": {
    "run": "maintenance-scenes",
@@ -1485,7 +2007,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:2eb1945ef86b74f54c4c034da489f0102a4c8850bb6983559161d3cd19af5f14"
+   "view": "sha256:072b80c8793084af92f0d9ff64add1cbc556996636d38034e0fe9429a2340bf1"
   },
   "circuit-maintenance/provider-library/create/scaffold": {
    "run": "maintenance-scenes",
@@ -1495,7 +2017,7 @@
     "feature-gherkin": "found",
     "ok": "found"
    },
-   "view": "sha256:31c4f6e5be7f42dc6eb78c0cda48faa24342c78330cc1ad45078006ca6f52767"
+   "view": "sha256:8457811c9b5659707ccc3c983f01d7bfcc1e79a1dd6635f2f7b4afcebf1117ff"
   },
   "circuit-maintenance/provider-library/create/scaffold-request": {
    "run": "maintenance-scenes",
@@ -1507,7 +2029,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:4135422d0f4b31758a8c19c00cb32f1fda4b235095d497941ba13d0314b68228"
+   "view": "sha256:9490f5da9404963a0cf65ab9d0fdcf68d964c5162c8f2ea74a56242f8fa9f8d1"
   },
   "circuit-maintenance/provider-library/create/scaffold-selects": {
    "run": "maintenance-scenes",
@@ -1520,7 +2042,7 @@
     "cancel": "found",
     "variant:NOT_COMPUTED": "found"
    },
-   "view": "sha256:3d232cb1ba115eea3b18f0915604be1bb95e072d644067446a9887000a61dbb3"
+   "view": "sha256:c33fdd4500c0faf5f45475e7d9ed580556d1152c7f40f35c97d2b59914b77c3b"
   },
   "circuit-maintenance/provider-library/create/spec-link": {
    "run": "maintenance-scenes",
@@ -1529,7 +2051,7 @@
     "variant:COMPUTED": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:1002838c4c49fb87c7d1215d698058cc362aeaecaab1c99f31bd2c32b758b3c0"
+   "view": "sha256:c235ee05d089015d6c3c2e6932ab30547c27dc1006a280cfedf3acdb822913b1"
   },
   "circuit-maintenance/provider-library/create/run": {
    "run": "maintenance-scenes",
@@ -1539,7 +2061,7 @@
     "input:in-values": "found",
     "run:go": "found"
    },
-   "view": "sha256:153dc67068c3903b9b52a4d927e719343d6b232c3e99136d96956cdb21d99352"
+   "view": "sha256:5c0f7bbd18aff3f9216c9c7abab42b1ba33306c5ce76e61841e43f2b900b669c"
   },
   "circuit-maintenance/provider-library/create/contracts": {
    "run": "maintenance-scenes",
@@ -1548,7 +2070,7 @@
     "provider:numpy-financial-irr": "found",
     "act:take-contracts": "found"
    },
-   "view": "sha256:ec2aa85e746e7bcc74d0324f779b2240fef0c555c602aa480007ebef9c1be3e3"
+   "view": "sha256:068a792611d3c4648bbac9ecea3795b8f8514ec9ca09f9dc9740ea34006d9e99"
   },
   "circuit-maintenance/provider-library/create/fx-irr": {
    "run": "maintenance-scenes",
@@ -1563,7 +2085,7 @@
     "opt:fx-proves:a-rate-from-a-short-series": "found",
     "ok": "found"
    },
-   "view": "sha256:a8561eb15ff74f7ca4f34d3d466c014d0ae5477f724e63c3616807e8aa9ca229"
+   "view": "sha256:f0222ddea4899324c53bd93a09452493a965e64ab93c5319a4d2ba67ea6006ce"
   },
   "circuit-maintenance/provider-library/create/fx-run": {
    "run": "maintenance-scenes",
@@ -1572,7 +2094,7 @@
     "fx:run": "found",
     "fixture": "found"
    },
-   "view": "sha256:21bdd17f43d0d15cf5fda3e2289c937284924c448346e3e045fdb1cfe8291312"
+   "view": "sha256:a2363590dcf5a11bf165f239641979b1bfee3b4dfa1cb8ce694f254588c9159d"
   },
   "circuit-maintenance/provider-library/create/submit": {
    "run": "maintenance-scenes",
@@ -1581,7 +2103,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:5107626c5df42992f6edfdcb16e713e0c8f353d7d7e7490c84069ab5114156ea"
+   "view": "sha256:240b43efbdbbb2addcfbb6553c543337e403de2de4e9c80e6cd74111751924c3"
   },
   "circuit-maintenance/provider-library/maintain/check": {
    "run": "maintenance-scenes",
@@ -1591,7 +2113,7 @@
     "dependency:numpy-financial": "found",
     "act:pv-check": "found"
    },
-   "view": "sha256:0fb279068b5debad9386cac303c47cf9610d58b7cd36d367e3a897339aaf0432"
+   "view": "sha256:feb3d7e1da4328c6ab062e1ad00033e378f5dafa48b09078c0502dc242cef5a4"
   },
   "circuit-maintenance/provider-library/maintain/unnamed": {
    "run": "maintenance-scenes",
@@ -1599,7 +2121,7 @@
    "hooks": {
     "port:numpy-financial-irr-port.v1": "found"
    },
-   "view": "sha256:c0e91dce44f96545f9c5c866e5dd9c051e0eda4582b8aca2603ff6ba767e6a08"
+   "view": "sha256:5865eaae35805d54eb8121a4c1d7ebb240ec00503b7eb80a40283d137f3aca48"
   },
   "circuit-maintenance/provider-library/maintain/unnamed-selects": {
    "run": "maintenance-scenes",
@@ -1613,7 +2135,7 @@
     "cancel": "found",
     "variant:NOT_COMPUTED": "found"
    },
-   "view": "sha256:7de80dc0f3b6adf6c486270cfa974d85b03b01319b7957362b4e4a7cd4dc14bb"
+   "view": "sha256:c543baa7de6f111f19e998eecff172326c80254afc286c3a231fb1c0a3920ef5"
   },
   "circuit-maintenance/provider-library/maintain/refusal": {
    "run": "maintenance-scenes",
@@ -1625,7 +2147,7 @@
     "finding:pv-port-unnamed-end": "found",
     "ok": "found"
    },
-   "view": "sha256:8a926392d62be0ec3dbc9747a6416b4f60adc0e5d0650810dc15912a1793adc5"
+   "view": "sha256:a179dd5d7869eaab3163ea228e66e6c42d5dc2aff44751e3e3e034798f3cd4c3"
   },
   "circuit-maintenance/provider-library/maintain/refusal-selects": {
    "run": "maintenance-scenes",
@@ -1638,7 +2160,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:76a07174afdc8e59bb780fccb3953a7cf1788b0c20ce708057404a591cb9e4b2"
+   "view": "sha256:8e3bfb652e96ba57cd7e9310d94851534d455cc033a1c6ba53f046881e257899"
   },
   "circuit-maintenance/provider-library/maintain/lock": {
    "run": "maintenance-scenes",
@@ -1649,7 +2171,7 @@
     "finding:pv-release-newer": "found",
     "ok": "found"
    },
-   "view": "sha256:9b2f6939baa82f4dd1d93c89e2e73effaccf8727a3cbf0ebb5aa6a645d001309"
+   "view": "sha256:425884ebdd1ac0e4605d03579ad890c9893d450662cf24b182c0189ab20d6baa"
   },
   "circuit-maintenance/provider-library/maintain/reverify": {
    "run": "maintenance-scenes",
@@ -1659,7 +2181,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:cc7751a33ae08eab0572b5959a25fae5cdaa06195544330e2933e32bdec7b58f"
+   "view": "sha256:16147115d213737aed2b24f5073f9cd0ffa7ff1bb934431e04ec7a89bd0fc0cc"
   },
   "circuit-maintenance/provider-library/maintain/done": {
    "run": "maintenance-scenes",
@@ -1668,7 +2190,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:4452018a4712a23cea92f24123f4d7210515452138a051ddbcef0d4469d74cc6"
+   "view": "sha256:64af2a08171e2117bd54bbfd364409d91d38a0d008455b9345954a9d3c7339e8"
   },
   "circuit-maintenance/provider-model/create/open": {
    "run": "maintenance-scenes",
@@ -1676,7 +2198,7 @@
    "hooks": {
     "view:providers": "found"
    },
-   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+   "view": "sha256:a1fa963bd7eb40ce1f3a083e82bfafc91ab2b795468902fb77e5424cf47f5505"
   },
   "circuit-maintenance/provider-model/create/new": {
    "run": "maintenance-scenes",
@@ -1684,7 +2206,7 @@
    "hooks": {
     "add-pv:model": "found"
    },
-   "view": "sha256:059c10984e235377287e507f3383444d92fb4749ed3cc1cb9c9b6f239263dc1b"
+   "view": "sha256:6a61b85e910da0e32feb775a1a3fed98cd0c89a916768758372000467b70e964"
   },
   "circuit-maintenance/provider-model/create/name": {
    "run": "maintenance-scenes",
@@ -1694,7 +2216,7 @@
     "input:name": "found",
     "ok": "found"
    },
-   "view": "sha256:5205eb96b23683e8e423fad5f1024711014c1eb48be673ea739a76d25c9a0c08"
+   "view": "sha256:87bbb0c98e2fe402698bbeebe0376c93dbee116040b0d324a0668dfb74fdc467"
   },
   "circuit-maintenance/provider-model/create/source": {
    "run": "maintenance-scenes",
@@ -1702,7 +2224,7 @@
    "hooks": {
     "finding:pv-no-source": "found"
    },
-   "view": "sha256:0b4bc4d4887308ca78ac2be21fbab10450f37e4975db0956e444bfac55f8e83f"
+   "view": "sha256:a9ca474fb20a19d0cd70167140242f120f3b10edee78f2f76644686e3531b249"
   },
   "circuit-maintenance/provider-model/create/endpoint": {
    "run": "maintenance-scenes",
@@ -1710,7 +2232,7 @@
    "hooks": {
     "input:endpoint": "found"
    },
-   "view": "sha256:3d2bcb495f31445778df6ca2783b91c082e9a29958bab2b75e758282bccfe1ac"
+   "view": "sha256:4e4b0c9caeeeacc09e9f50e573f0dd216bfe72b7d8ae0ea70e67504245b169cc"
   },
   "circuit-maintenance/provider-model/create/dialect": {
    "run": "maintenance-scenes",
@@ -1720,7 +2242,7 @@
     "input:model": "found",
     "ok": "found"
    },
-   "view": "sha256:3e9e8db05c265c003782188a129064003b7c9eaa0f40ad3b546a5e3be14974b4"
+   "view": "sha256:c65ef00d4524520d67509b94d7470a9be48616c110bee8f485110b6c98883ca2"
   },
   "circuit-maintenance/provider-model/create/credential": {
    "run": "maintenance-scenes",
@@ -1728,7 +2250,7 @@
    "hooks": {
     "finding:pv-no-credential": "found"
    },
-   "view": "sha256:8d53624772baf1f24b4adbd383c0899b0dd0c40c3e00d5cd8d9155b7ac7d08ac"
+   "view": "sha256:d1695e459f5c2eb88b1f3af0c3f902f4b3383ba1d0edd11b76954d9fac25cbca"
   },
   "circuit-maintenance/provider-model/create/vault": {
    "run": "maintenance-scenes",
@@ -1739,7 +2261,7 @@
     "input:header": "found",
     "ok": "found"
    },
-   "view": "sha256:b49b1abd73662f8d2b3e0d53b615727dba546402b275e497c67dad9a48c169dc"
+   "view": "sha256:26346d2785d77c95a161fbdb10896af6738cb2940eeb1c3d9c87815ffe0b81d7"
   },
   "circuit-maintenance/provider-model/create/port": {
    "run": "maintenance-scenes",
@@ -1747,7 +2269,7 @@
    "hooks": {
     "port:mistral-chat-completions": "found"
    },
-   "view": "sha256:22a90a02bdb6e37f7cdfcea9718e08d1772098bed3de4a55beb47cb63837796b"
+   "view": "sha256:0f6f5254fd0bba8bebd22051eed34829b1863038daae7b51196dd0720f5d5820"
   },
   "circuit-maintenance/provider-model/create/scenario": {
    "run": "maintenance-scenes",
@@ -1759,7 +2281,7 @@
     "input:then": "found",
     "ok": "found"
    },
-   "view": "sha256:67ff883c79f41dec97b39ed862e9c62c25a59dd4535ce16bcb82f0d08dd11608"
+   "view": "sha256:b5a5e8800da548161d21f772828fa91ad72ab5df6aa9536822ae8a4e5a574a1f"
   },
   "circuit-maintenance/provider-model/create/verify": {
    "run": "maintenance-scenes",
@@ -1768,7 +2290,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:1fec0e7457a07d47f04dca0054946a8785f0ee903b660074160fde5ff97b8328"
+   "view": "sha256:fdc43f8a64c675dd8b57559789252358bd156d2334662b5a38956be8fd628e6d"
   },
   "circuit-maintenance/provider-model/create/circuit": {
    "run": "maintenance-scenes",
@@ -1776,7 +2298,7 @@
    "hooks": {
     "act:pv-open": "found"
    },
-   "view": "sha256:127b44f1821b307b518573294ba7acb06b957c4e97ffe5ed7e687d843a461953"
+   "view": "sha256:bf137b608ebd2e22da667fbde913f9a25f97747d04000025b4893f0057003843"
   },
   "circuit-maintenance/provider-model/create/reveal-return": {
    "run": "maintenance-scenes",
@@ -1784,7 +2306,7 @@
    "hooks": {
     "then": "found"
    },
-   "view": "sha256:5a59ebebf9dae0a64b0c8682cc187f7896ef7ac5faea6b1839d771a8a81b926a"
+   "view": "sha256:ae9cf278b8e141547add758ce8c3b2425ef395929b53d91e66a1c6961269c162"
   },
   "circuit-maintenance/provider-model/create/roles": {
    "run": "maintenance-scenes",
@@ -1793,7 +2315,7 @@
     "crumb:providers": "found",
     "dependency:mistral": "found"
    },
-   "view": "sha256:5618b5bda66c5cff76a7a89176c9bf51475529fbb8471f7d786f1f6046f2229a"
+   "view": "sha256:0ef2f966dab00b34b6162107d3b38fb5feadd9db12dc9c499d25d3f6e796b1b7"
   },
   "circuit-maintenance/provider-model/create/role": {
    "run": "maintenance-scenes",
@@ -1801,7 +2323,7 @@
    "hooks": {
     "tile:role:objective-turn": "found"
    },
-   "view": "sha256:4b468a7f66f671ed6b9cfb79394e2432661b9d69a8320979f990a968c50a7c97"
+   "view": "sha256:8495fa81e6598bcc0ce9f4a715ee8e8c41451bd41ed622a2f8c3f61191cd9c4b"
   },
   "circuit-maintenance/provider-model/create/role-declared": {
    "run": "maintenance-scenes",
@@ -1809,7 +2331,7 @@
    "hooks": {
     "role-declared": "found"
    },
-   "view": "sha256:4b468a7f66f671ed6b9cfb79394e2432661b9d69a8320979f990a968c50a7c97"
+   "view": "sha256:8495fa81e6598bcc0ce9f4a715ee8e8c41451bd41ed622a2f8c3f61191cd9c4b"
   },
   "circuit-maintenance/provider-model/create/swap": {
    "run": "maintenance-scenes",
@@ -1819,7 +2341,7 @@
     "use:mistral": "found",
     "ok": "found"
    },
-   "view": "sha256:1ec4059f3dbfb469f5cd4d90cf527d31ec98777358836bf108d02dddcae6e9fe"
+   "view": "sha256:97b61c2eb56cb523b5904f7a78bff4ce29d78e830b2a8613ff5ade7723325c9c"
   },
   "circuit-maintenance/provider-model/create/swap-declared": {
    "run": "maintenance-scenes",
@@ -1827,7 +2349,7 @@
    "hooks": {
     "role-declared": "found"
    },
-   "view": "sha256:1ec4059f3dbfb469f5cd4d90cf527d31ec98777358836bf108d02dddcae6e9fe"
+   "view": "sha256:97b61c2eb56cb523b5904f7a78bff4ce29d78e830b2a8613ff5ade7723325c9c"
   },
   "circuit-maintenance/provider-model/create/spec-link": {
    "run": "maintenance-scenes",
@@ -1836,7 +2358,7 @@
     "operation:model": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:bfe97ab300c3fc54527a5bc220336b965375dcfb36ea03eeb32b954715cfd287"
+   "view": "sha256:6b6e831363ba0885836a7040450e64010f4558bcde4dd0713ff5886a29d11761"
   },
   "circuit-maintenance/provider-model/create/run": {
    "run": "maintenance-scenes",
@@ -1845,7 +2367,7 @@
     "top:run": "found",
     "run:go": "found"
    },
-   "view": "sha256:09d72f2718a851b3c665e079a6ce767fac05c86a24fe25594fdf00d929096330"
+   "view": "sha256:dcbf55170eeaadc61a1c5867026ccec4cad33ff818be1c77555235314bd7d7d4"
   },
   "circuit-maintenance/provider-model/create/submit": {
    "run": "maintenance-scenes",
@@ -1854,7 +2376,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:b0617cb56dc48c46f9e58af854dece3ce24edf6734a6e325124f4232edfa247e"
+   "view": "sha256:7a260f96ef44e7476a9300fe45c7b5229dceb1804072d35bf55736505abb6f81"
   },
   "circuit-maintenance/provider-model/maintain/check": {
    "run": "maintenance-scenes",
@@ -1864,7 +2386,7 @@
     "dependency:mistral": "found",
     "act:pv-check": "found"
    },
-   "view": "sha256:3d5732c5f6bdce4c3b4bf9fd1687a27858e8a4610fdf64cae2867d4cbd3a8426"
+   "view": "sha256:ffed93f4cd6ada66a01e5027c6ab820c16234c9db637cd3e52d77b48e4811769"
   },
   "circuit-maintenance/provider-model/maintain/refused": {
    "run": "maintenance-scenes",
@@ -1874,7 +2396,7 @@
     "top:run": "found",
     "run:go": "found"
    },
-   "view": "sha256:57f6ddf469968827175b19f73d4d8c6dc20549ddd3b6b1bdcd81643c07cf453f"
+   "view": "sha256:9c7ca70b8e3711b619bfb8b14bceab66b93050443ee9dc70c0349e1ac31521e9"
   },
   "circuit-maintenance/provider-model/maintain/rotate": {
    "run": "maintenance-scenes",
@@ -1885,7 +2407,7 @@
     "finding:pv-credential-refused": "found",
     "ok": "found"
    },
-   "view": "sha256:8828cdc8a57dbcdea483a390d6e040776f95006bda2f5f0b3f117263030550f7"
+   "view": "sha256:12f04a66346d9341dcc97a2aed424dbbee6fce843bc41a28316177c34015cae7"
   },
   "circuit-maintenance/provider-model/maintain/pin": {
    "run": "maintenance-scenes",
@@ -1894,7 +2416,7 @@
     "finding:pv-release-newer": "found",
     "ok": "found"
    },
-   "view": "sha256:a7198d37f6ed19febecb00d53186654bd39b848d6fa82c8e9861ce58cafb7cca"
+   "view": "sha256:f07b343f860bc54adb2c9f7c55d322c13d4012f60a226b5fe465d41fe109dcaf"
   },
   "circuit-maintenance/provider-model/maintain/reverify": {
    "run": "maintenance-scenes",
@@ -1904,7 +2426,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:aed05bd8ccea2afee7bba172f34700bc8ec4f775c497f5106473dbc0c2b34ddf"
+   "view": "sha256:9654be1f21056cdd46e92038dee7be57cff7019d9ed56eee2f8223dca3bce31d"
   },
   "circuit-maintenance/provider-model/maintain/answers": {
    "run": "maintenance-scenes",
@@ -1915,7 +2437,7 @@
     "top:run": "found",
     "run:go": "found"
    },
-   "view": "sha256:4d3e226800e2e0e707f5887069675c141f1c3d836dd155ad1f7c5d5a6e6fd4eb"
+   "view": "sha256:3ac8bced2c52b05bf1acd7cf038e21da8d5c8d4e97869a7182b2d478f2744b14"
   },
   "circuit-maintenance/provider-model/maintain/done": {
    "run": "maintenance-scenes",
@@ -1924,7 +2446,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:cb9988520570fe0920ff38e41ee5f08a3a7a0d81388424fe7004653f767261e1"
+   "view": "sha256:3dd39126eebef89cf4feb746fde923fcbf9a16627a11ef46e8ef6a21510a1978"
   },
   "circuit-maintenance/provider-scraper/create/open": {
    "run": "maintenance-scenes",
@@ -1932,7 +2454,7 @@
    "hooks": {
     "view:providers": "found"
    },
-   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+   "view": "sha256:a1fa963bd7eb40ce1f3a083e82bfafc91ab2b795468902fb77e5424cf47f5505"
   },
   "circuit-maintenance/provider-scraper/create/new": {
    "run": "maintenance-scenes",
@@ -1943,7 +2465,7 @@
     "input:name": "found",
     "ok": "found"
    },
-   "view": "sha256:d7d3fb3bdb8e2f5ab4d7ee355e4ed5051856a277315eef587a2e6a76cffe116b"
+   "view": "sha256:a4e96925d90c6e4ff54274e3e5ecf94fd997031f498b47b4b2831f4d4e82504f"
   },
   "circuit-maintenance/provider-scraper/create/source": {
    "run": "maintenance-scenes",
@@ -1953,7 +2475,7 @@
     "input:package": "found",
     "input:version": "found"
    },
-   "view": "sha256:8970ca1ca2402a8bfa806c29656835ca22e658041a9f822fe155fa39fe62909d"
+   "view": "sha256:88710c0d5405a840bb647b9e9e4d06dd92c6033cd8a1f9bace1c164d8c5a21cf"
   },
   "circuit-maintenance/provider-scraper/create/setting": {
    "run": "maintenance-scenes",
@@ -1961,7 +2483,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:39d187f033487e73a1617def6e3747a66515924b1b7e99b68c2762a87cf164af"
+   "view": "sha256:bbb8bc32687a2735495adca88b40523b67e7b6d68d328ad7e05bbfd0aff14d88"
   },
   "circuit-maintenance/provider-scraper/create/credential": {
    "run": "maintenance-scenes",
@@ -1973,7 +2495,7 @@
     "input:header": "found",
     "ok": "found"
    },
-   "view": "sha256:751eccb40e3b48095423582ed5fab21791d8cf6def0620799614463a0eb59044"
+   "view": "sha256:3b92063eef2feac3654c71b171d59ffb38e3e75f8043973f89e7fb6f34f6f519"
   },
   "circuit-maintenance/provider-scraper/create/port": {
    "run": "maintenance-scenes",
@@ -1983,7 +2505,7 @@
     "opt:offer:render": "found",
     "ok": "found"
    },
-   "view": "sha256:99e4b5fd94c5681664adf69e9736c1b645725f883f5fc93f054e304410aa6653"
+   "view": "sha256:51a39642b1cdd90e2e52b84ee4667b6b898ea372047962e416beffea560fac76"
   },
   "circuit-maintenance/provider-scraper/create/entry": {
    "run": "maintenance-scenes",
@@ -1993,7 +2515,7 @@
     "opt:language:node": "found",
     "ok": "found"
    },
-   "view": "sha256:2651a5533cb5a90a53e6686817b7c9be031e37f5a59512c1af93e0551bf8ca4f"
+   "view": "sha256:7d623ad4905b5565151ff5af657db805ec4aaf2de5b1da87f3dbf3957819f652"
   },
   "circuit-maintenance/provider-scraper/create/scenario": {
    "run": "maintenance-scenes",
@@ -2005,7 +2527,7 @@
     "input:then": "found",
     "ok": "found"
    },
-   "view": "sha256:6f81a50d5af4f519ef8271af6f879effd41174b4d245c8a4a8b8d5d7f9650f25"
+   "view": "sha256:ec806d0ae770f5120e1bb18b2d616b3a75f56a456be2580b0e677f184813fce0"
   },
   "circuit-maintenance/provider-scraper/create/verify": {
    "run": "maintenance-scenes",
@@ -2014,7 +2536,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:a07ff752909f323af11944c69f10ce1b0963e717fd7015bbb43ffa9d534b2058"
+   "view": "sha256:a105d78afa29677d07ad7a81824c5a48fca51e02e7afff08376915f254504f2d"
   },
   "circuit-maintenance/provider-scraper/create/scaffold": {
    "run": "maintenance-scenes",
@@ -2024,7 +2546,7 @@
     "feature-gherkin": "found",
     "ok": "found"
    },
-   "view": "sha256:c014a7caabd9c899691780cb87604051670a3ae53f1cedb830f46511102aed48"
+   "view": "sha256:984868395fa1540859cdcfd163ce2df44fec8b898722c1e8aeb5a986b49ae0dd"
   },
   "circuit-maintenance/provider-scraper/create/scaffold-request": {
    "run": "maintenance-scenes",
@@ -2036,7 +2558,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:6d10e0f6364ba81d22177d81e3f54e40355ff214fb476255783b84282679c68d"
+   "view": "sha256:05e6f9cbaff6228438f4da36d0cd1a0ee253b79b1dc5df53abedc10305b99465"
   },
   "circuit-maintenance/provider-scraper/create/scaffold-selects": {
    "run": "maintenance-scenes",
@@ -2049,7 +2571,7 @@
     "cancel": "found",
     "variant:RENDERED": "found"
    },
-   "view": "sha256:f0f22a0d51a22d4413e7aab298809289343564551a2b5e3cf70748adeaa49f32"
+   "view": "sha256:97184369bb25a0d6c9a6dc34c864ca6261c6b52258529938398a694f77acf65e"
   },
   "circuit-maintenance/provider-scraper/create/spec-link": {
    "run": "maintenance-scenes",
@@ -2058,7 +2580,7 @@
     "variant:RENDERED": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:f0f22a0d51a22d4413e7aab298809289343564551a2b5e3cf70748adeaa49f32"
+   "view": "sha256:97184369bb25a0d6c9a6dc34c864ca6261c6b52258529938398a694f77acf65e"
   },
   "circuit-maintenance/provider-scraper/create/run": {
    "run": "maintenance-scenes",
@@ -2068,7 +2590,7 @@
     "input:in-url": "found",
     "run:go": "found"
    },
-   "view": "sha256:aacb15c9a11403037f1a2fac395496b20b7c5c67714c6052864118e37b2e20d0"
+   "view": "sha256:9eda2d9b1b10c4ecbc868d3296e2fb7e2418dae792efa5a32982db4fe223dd42"
   },
   "circuit-maintenance/provider-scraper/create/contracts": {
    "run": "maintenance-scenes",
@@ -2077,7 +2599,7 @@
     "provider:headless-browser-render": "found",
     "act:take-contracts": "found"
    },
-   "view": "sha256:2b0dba34750135c57a4ad1f1e778ce829cbe25b71aa5468624aa66dc51c3e2eb"
+   "view": "sha256:e8e766b9fff66310b4bc9977b321a9dbd66fa55d4b25e6934efaaa0ab9c05d5a"
   },
   "circuit-maintenance/provider-scraper/create/fx-render": {
    "run": "maintenance-scenes",
@@ -2092,7 +2614,7 @@
     "opt:fx-proves:renders-a-page-that-builds-itself": "found",
     "ok": "found"
    },
-   "view": "sha256:3071729387599c0f8e3809e997cd42c43286d8a7af9219c725915ef5df4bc545"
+   "view": "sha256:acbeb520071f6bba2f1abf1ef65d3db56cc7d0629b174a1d0679074738222e90"
   },
   "circuit-maintenance/provider-scraper/create/fx-run": {
    "run": "maintenance-scenes",
@@ -2101,7 +2623,7 @@
     "fx:run": "found",
     "fixture": "found"
    },
-   "view": "sha256:9c85d83fa2f9635493dd4ae480dca1ac87cee2c3a0d4a4380e59c487c7ed260a"
+   "view": "sha256:916e8ed3e9dcc0191c645aa7574ac2d06287c1838419e5c4e2435458ef5694b7"
   },
   "circuit-maintenance/provider-scraper/create/submit": {
    "run": "maintenance-scenes",
@@ -2110,7 +2632,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:7cf203464b3aaadbf112ccac3c5c9ee81fc9b9fb09e506707597acecd6a8a1c8"
+   "view": "sha256:3fb97521c2e4e002547e923115c83aad93829883ccba21f3c6218e7ff8675493"
   },
   "circuit-maintenance/provider-scraper/maintain/check": {
    "run": "maintenance-scenes",
@@ -2120,7 +2642,7 @@
     "dependency:headless-browser": "found",
     "act:pv-check": "found"
    },
-   "view": "sha256:60bdc6987e9e00aa2c1fcad1e278b6cb8282b3a6aa37790fb7bc47f99da21c8f"
+   "view": "sha256:9bf40222f8e21d4fd88560eb3fb038b5d1b87a75109c75da00fea1a69881b51f"
   },
   "circuit-maintenance/provider-scraper/maintain/slow": {
    "run": "maintenance-scenes",
@@ -2128,7 +2650,7 @@
    "hooks": {
     "finding:pv-wait-short": "found"
    },
-   "view": "sha256:7d71e4771f7c23c6d8ff677aa39726f76193c4b131f090aaf899008bd533017e"
+   "view": "sha256:e7be890cf2bf469ae257cf6352da4665fd2c57b3faf3e2a160c64bc94e797cbf"
   },
   "circuit-maintenance/provider-scraper/maintain/wait": {
    "run": "maintenance-scenes",
@@ -2137,7 +2659,7 @@
     "input:wait": "found",
     "ok": "found"
    },
-   "view": "sha256:5066e25532680662ab2a582b8300f926d089d31faf04ace8dedb3345739231e9"
+   "view": "sha256:b2cba2d9ff60d645110af669cb82d745eecc41a1d7a49797cdc4fe1e7dc26570"
   },
   "circuit-maintenance/provider-scraper/maintain/pin": {
    "run": "maintenance-scenes",
@@ -2146,7 +2668,7 @@
     "finding:pv-release-newer": "found",
     "ok": "found"
    },
-   "view": "sha256:d918e09c30604964369aaf2a7527b025c6ad24f2199e35077aabaee4b7929fef"
+   "view": "sha256:960a25b99c2400e386f01832afcf87e1ed01e5896c350a2907f2ffb42ae1defb"
   },
   "circuit-maintenance/provider-scraper/maintain/reverify": {
    "run": "maintenance-scenes",
@@ -2156,7 +2678,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:cfd24f328d6acaaeb45d2a56e4e33c9fa2d713af3157a68f06247a950ada8130"
+   "view": "sha256:cc61fe1ca13d5c2f7a8cb7f54a3211e21953840faa84b32eda1d2a0121c6c5b1"
   },
   "circuit-maintenance/provider-scraper/maintain/done": {
    "run": "maintenance-scenes",
@@ -2165,7 +2687,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:325263cf8956f00c8e39f576510e697a4abc606ef9ed9f87b8e2b0318ca7fd80"
+   "view": "sha256:256751a0bdefe2028c6e9ac2a96315db83e1d913e6c7452a2c05d03e9d26ca38"
   },
   "circuit-maintenance/provider-service/create/open": {
    "run": "maintenance-scenes",
@@ -2173,7 +2695,7 @@
    "hooks": {
     "view:providers": "found"
    },
-   "view": "sha256:d5a89cbd8c832c90937a8eb5fb0c2a064a81a7c32587fb2da6a2e8b2869dc770"
+   "view": "sha256:a1fa963bd7eb40ce1f3a083e82bfafc91ab2b795468902fb77e5424cf47f5505"
   },
   "circuit-maintenance/provider-service/create/new": {
    "run": "maintenance-scenes",
@@ -2184,7 +2706,7 @@
     "input:name": "found",
     "ok": "found"
    },
-   "view": "sha256:590b52cf424744d936d905b349d879f635f54df51392c8ffff2618da3955cfa9"
+   "view": "sha256:a53c4d32fba3f46af3be40e7ec83d67a3f3b3e5db88f9a45e8ee03f2fe76d1e4"
   },
   "circuit-maintenance/provider-service/create/source": {
    "run": "maintenance-scenes",
@@ -2196,7 +2718,7 @@
     "input:address": "found",
     "ok": "found"
    },
-   "view": "sha256:2ef5985b5b19532c57fdb36b1f2706c0017d9ea2aa0ed253de37c62af3fccf74"
+   "view": "sha256:2b43a89130900e1d320d5f6aaf964b2c0877e646ec3686b0f92d53573b07ea6e"
   },
   "circuit-maintenance/provider-service/create/credential": {
    "run": "maintenance-scenes",
@@ -2206,7 +2728,7 @@
     "opt:store:none": "found",
     "ok": "found"
    },
-   "view": "sha256:11bb7527d66af22c35c2bfb5a6cf12f5a6ab3ba1b8e82312ec1372dcdef9ba0e"
+   "view": "sha256:8db25734141efb44a7286927b20ec4a758d3ade6dbc35f241a276f31c131ce58"
   },
   "circuit-maintenance/provider-service/create/port": {
    "run": "maintenance-scenes",
@@ -2216,7 +2738,7 @@
     "opt:offer:last-session": "found",
     "ok": "found"
    },
-   "view": "sha256:8d486b49b022a7dc645ac66ba119d24fa9f47b29f91bd6ff3dfff19eb056585f"
+   "view": "sha256:621949ff5487f7882443f382a921d9b36bbe031c5412a22de7578e043f5ab95d"
   },
   "circuit-maintenance/provider-service/create/scenario": {
    "run": "maintenance-scenes",
@@ -2228,7 +2750,7 @@
     "input:then": "found",
     "ok": "found"
    },
-   "view": "sha256:77f2f93cf2514e60315274e5a5ded64618f5a464e92da233a3fc03f69085e491"
+   "view": "sha256:d77c8e2d932cfa7156eb2c6a306c0007b9703e7b16dd4b9f84c3adae01f850a1"
   },
   "circuit-maintenance/provider-service/create/verify": {
    "run": "maintenance-scenes",
@@ -2237,7 +2759,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:9d1ba34e965eb7b941b4d8b853b8d4c25d6372f2f644092de56644385a484618"
+   "view": "sha256:12cf26fb4f8d687a2b2314d671676fb556d603d8adba5acc11364a55fa75f484"
   },
   "circuit-maintenance/provider-service/create/scaffold": {
    "run": "maintenance-scenes",
@@ -2247,7 +2769,7 @@
     "feature-gherkin": "found",
     "ok": "found"
    },
-   "view": "sha256:eb4777a714472e95f3d3ac220fa13cf40d083d19aba714d7b1185180b37514d1"
+   "view": "sha256:c149aeb278a1930642b9d0c7eb995286ea76fbb63c0d3437b4649ea6650613c8"
   },
   "circuit-maintenance/provider-service/create/scaffold-request": {
    "run": "maintenance-scenes",
@@ -2259,7 +2781,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:8f64c270082b29a21de2a7db7e1fc3d00c1b991caed281cc98a6c0571ccc7443"
+   "view": "sha256:2ce008a41ffe6a516954493b420a721afefbeecb02aedc7cfb3d570be257a2ac"
   },
   "circuit-maintenance/provider-service/create/scaffold-selects": {
    "run": "maintenance-scenes",
@@ -2272,7 +2794,7 @@
     "cancel": "found",
     "variant:MARKET_UNKNOWN": "found"
    },
-   "view": "sha256:2bc7ba735fb3982bca572993e38819e81ab73f3f7796e540abade50b70b30c33"
+   "view": "sha256:c9d10eb0be01db0a18a7e0e3e7cbbc7bfc9344240939c7488230161e49b03c80"
   },
   "circuit-maintenance/provider-service/create/spec-link": {
    "run": "maintenance-scenes",
@@ -2281,7 +2803,7 @@
     "variant:ANSWERED": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:480839410e6511ebffd82e3d6d53f68e06d7ccf7351a31eed17bae7767a8696d"
+   "view": "sha256:64f0389ed52d5b8d0df05c4bc2da0436c20ed61c408d64bc583efed87236ae04"
   },
   "circuit-maintenance/provider-service/create/run": {
    "run": "maintenance-scenes",
@@ -2292,7 +2814,7 @@
     "input:in-before": "found",
     "run:go": "found"
    },
-   "view": "sha256:bd1a8bb5ede64316d261bb26f742848fd457408b0f1392ed110ca47f031f51aa"
+   "view": "sha256:05adc0918c86851fb8359bbb32d4fb62676321f879c2d4e8c2a3b995e792569f"
   },
   "circuit-maintenance/provider-service/create/contracts": {
    "run": "maintenance-scenes",
@@ -2301,7 +2823,7 @@
     "provider:market-calendar-last-session": "found",
     "act:take-contracts": "found"
    },
-   "view": "sha256:fa87cd0a7219430cc6e93c3811a4e713fd4726562a5838b5405d7395979d3ded"
+   "view": "sha256:09cb0899d2713f46156bd69fb52eca424e0f1d3cec0c876c60c8151ad63a7d91"
   },
   "circuit-maintenance/provider-service/create/fx-last-session": {
    "run": "maintenance-scenes",
@@ -2316,7 +2838,7 @@
     "opt:fx-proves:the-session-before-thanksgiving": "found",
     "ok": "found"
    },
-   "view": "sha256:e32247142af506cb85e8458faf44c43f0b7e2592df1c8ed6d0256c33dbb71624"
+   "view": "sha256:5af733467b5280fa49c53452719bdf765ba8de20e8a7393e71fed35f96637571"
   },
   "circuit-maintenance/provider-service/create/fx-run": {
    "run": "maintenance-scenes",
@@ -2325,7 +2847,7 @@
     "fx:run": "found",
     "fixture": "found"
    },
-   "view": "sha256:ba5610ce9667e0f433070990e5f68e825f7db063b97c8edd63b5a9e5b1786bf2"
+   "view": "sha256:5e9bfdef1c2d3222ce8b21177cddbac30ac9394e471f38d2f4f29618eb0fee08"
   },
   "circuit-maintenance/provider-service/create/submit": {
    "run": "maintenance-scenes",
@@ -2334,7 +2856,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:98a0b53291027b7b62b3de907c3f51a41abdd70adb9ea3b24ce87485053fd4de"
+   "view": "sha256:c8e24ed746334e86af3ea8392b868c464cf594670ff2f0f5c130b5c40af7d869"
   },
   "circuit-maintenance/provider-service/maintain/check": {
    "run": "maintenance-scenes",
@@ -2344,7 +2866,7 @@
     "dependency:market-calendar": "found",
     "act:pv-check": "found"
    },
-   "view": "sha256:e3d4e25f66ee70b759b5bf64d48c48bacc54022b6f9f6c68792c62947fdc3ae1"
+   "view": "sha256:af059c94e902f9db4e8f3c9bc9060157f8978e93e684a92235409d07b874e07a"
   },
   "circuit-maintenance/provider-service/maintain/carries-before": {
    "run": "maintenance-scenes",
@@ -2355,7 +2877,7 @@
     "then": "found",
     "then-carries": "found"
    },
-   "view": "sha256:1eceaf162e99b38ec2a6b11726d3daac9f09f18225f1322e5e20cd450170fc0f"
+   "view": "sha256:9d5c1265c4b5b4b3458c8243373c17a0661517b8027ade19f28268091693d146"
   },
   "circuit-maintenance/provider-service/maintain/api": {
    "run": "maintenance-scenes",
@@ -2365,7 +2887,7 @@
     "dependency:market-calendar": "found",
     "finding:pv-api-changed": "found"
    },
-   "view": "sha256:7f2436829466d5edb6d51c631b840518f023a12dc1c9483baf963e57e24aa698"
+   "view": "sha256:62528cfef0f7c937739d7e2b8cf3cf0e1c47d5f267460bf7b3852583fa378cfd"
   },
   "circuit-maintenance/provider-service/maintain/take": {
    "run": "maintenance-scenes",
@@ -2373,7 +2895,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:e6196df2c69663f0c099f9f0b2d7e61efb5230171e58173cd8917ee24fa55ea3"
+   "view": "sha256:2621c72908e16f040eeaffd5eccc8ae2127722cc5844f5c443e7828c64505675"
   },
   "circuit-maintenance/provider-service/maintain/carries-after": {
    "run": "maintenance-scenes",
@@ -2384,7 +2906,7 @@
     "then": "found",
     "then-carries": "found"
    },
-   "view": "sha256:7e7535314c9a010fab756ad119da9e0493d835693e597b4ea9966a15ed96613c"
+   "view": "sha256:c6c8b6b958e9e2398ffcafd72f849289b4645008f7dd488e792b7f7387a7c8cd"
   },
   "circuit-maintenance/provider-service/maintain/reverify": {
    "run": "maintenance-scenes",
@@ -2395,7 +2917,7 @@
     "finding:pv-port-unverified": "found",
     "ok": "found"
    },
-   "view": "sha256:0da9bf6d03b03d40003de3c431441b5d68b2630ed50d4905a7323a91f729f915"
+   "view": "sha256:6ad2ef700a26b43f9dc98cb469be03498321449d6f064f122988c6a5f2121d69"
   },
   "circuit-maintenance/provider-service/maintain/done": {
    "run": "maintenance-scenes",
@@ -2404,7 +2926,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:458e5502c72c379acfde11fd3694dcb6dcfee0c261d436542310792ef47eb0de"
+   "view": "sha256:93239280d205ddd8776f88ed514717f5f4a4a6615ed23ea128889ac394418f17"
   },
   "circuit-maintenance/repair-estate/plan/review": {
    "run": "maintenance-scenes",
@@ -2413,7 +2935,7 @@
     "view:review": "found",
     "rv:repair-estate": "found"
    },
-   "view": "sha256:2abbb68ef6bef4d2e8d9cddd28947e97ef0f26fb0a8a7a3acbfd4d1e1207b054"
+   "view": "sha256:411333e4cc8d2e8fcf8f45b9b62db8fccb7581c97dd463b6a0bc77dfdec7bad8"
   },
   "circuit-maintenance/repair-estate/plan/open": {
    "run": "maintenance-scenes",
@@ -2422,7 +2944,7 @@
     "rv:repair-estate": "found",
     "rp-rule:outcome-by-status": "found"
    },
-   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+   "view": "sha256:20da8f8122576ca8f56ed111cc2cc5f1ee305f18f76540568819112fcc3524b8"
   },
   "circuit-maintenance/repair-estate/auto/approve-all": {
    "run": "maintenance-scenes",
@@ -2431,7 +2953,7 @@
     "rp-card:outcome-by-status": "found",
     "rp-auto:outcome-by-status": "found"
    },
-   "view": "sha256:99926f91748eefdc8c94dda2fb23c11308ed6574d295c8b00589ae88996374b5"
+   "view": "sha256:d2f7ec758c0342abdb3db8af0ea20963fb9fd8689782125dca430bd505653607"
   },
   "circuit-maintenance/repair-estate/auto/working": {
    "run": "maintenance-scenes",
@@ -2442,7 +2964,7 @@
     "rp-cap:connect-mcp-server": "found",
     "rp-rule:outcome-by-status": "found"
    },
-   "view": "sha256:0ca4cf0fcc56232e7d9d028ea8134a06e6a0c2658ba08507e799d5666d740613"
+   "view": "sha256:abc32fef1c3740194dd1ab669b6eb33e03fa73d32ee2a84eca45eb88875817b7"
   },
   "circuit-maintenance/repair-estate/learn/first": {
    "run": "maintenance-scenes",
@@ -2451,7 +2973,7 @@
     "input:rp-accept-worker-handoff:outcome-unsaid:.outcomes.0": "found",
     "rp-approve:accept-worker-handoff:outcome-unsaid:.outcomes.0": "found"
    },
-   "view": "sha256:58a9788f1cb3848650bf4bd315f067d5f4afafd5cd19d80f5dcef52e30237e4c"
+   "view": "sha256:3a68abcb0edf0cc4954b8a1e0eb3075ebf62fd0db15e2d33251caa3155a7554b"
   },
   "circuit-maintenance/repair-estate/learn/second": {
    "run": "maintenance-scenes",
@@ -2460,7 +2982,7 @@
     "input:rp-accept-worker-handoff:outcome-unsaid:.outcomes.1": "found",
     "rp-approve:accept-worker-handoff:outcome-unsaid:.outcomes.1": "found"
    },
-   "view": "sha256:13398a3ca3c1a5591e79d55488ce0821dbbab3d3a79ceb95f11179b1e7b9fe60"
+   "view": "sha256:e0fffffd93d2fb05b2d9468ef9a79ce21fefe01973270935e38a24d9e6b14066"
   },
   "circuit-maintenance/repair-estate/learn/pilot": {
    "run": "maintenance-scenes",
@@ -2470,7 +2992,7 @@
     "rp-pilot:outcome-unsaid": "found",
     "rp-digest": "found"
    },
-   "view": "sha256:b4843bf41d398ebe64a116e5d2f7df8738ce33d4fd182f5aff2fbadbb610ab00"
+   "view": "sha256:683de4e69097a1e2526e3e3dd189b45a430e98e060135e460210cf5aef249eec"
   },
   "circuit-maintenance/repair-estate/held/queue": {
    "run": "maintenance-scenes",
@@ -2480,7 +3002,7 @@
     "rp:analyze-financial-position:scenario-unproved:.scenarios.0": "found",
     "rp-blocked": "found"
    },
-   "view": "sha256:b4843bf41d398ebe64a116e5d2f7df8738ce33d4fd182f5aff2fbadbb610ab00"
+   "view": "sha256:683de4e69097a1e2526e3e3dd189b45a430e98e060135e460210cf5aef249eec"
   },
   "circuit-maintenance/repair-estate/held/pause": {
    "run": "maintenance-scenes",
@@ -2488,15 +3010,25 @@
    "hooks": {
     "rp-pause:outcome-unsaid": "found"
    },
-   "view": "sha256:9fb36d41c3ab90266e1a4ae41255f7ee62ebf8c2ab0d98ec517c2361d90912f0"
+   "view": "sha256:50ca3bcdf92d4f49b594ec4784cdd891f5fce8692e7baff17e92b266d0e8a296"
   },
   "circuit-maintenance/repair-estate/held/submitted": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "top:changes": "found",
     "changes:submit": "found"
-   }
+   },
+   "view": "sha256:e423e473a3eb7f359e2a1c2512c4420eae578200fd3066e8e9cb4e84229a9e97"
+  },
+  "circuit-maintenance/repair-estate/held/done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "rv:repair-estate": "found",
+    "repairs": "found"
+   },
+   "view": "sha256:50ca3bcdf92d4f49b594ec4784cdd891f5fce8692e7baff17e92b266d0e8a296"
   },
   "circuit-maintenance/repair/ask/open": {
    "run": "maintenance-scenes",
@@ -2504,7 +3036,7 @@
    "hooks": {
     "chip:fetch-finance15-module": "found"
    },
-   "view": "sha256:f6de38571282eca3cb5d6aa9a05ab7fa05d992ddc88a05e9d7c15936ccbe6862"
+   "view": "sha256:c3dfb88b191cffca4554a1bb702ffd35de6a04ca346db4063e1345e3c2a2a72e"
   },
   "circuit-maintenance/repair/ask/agent": {
    "run": "maintenance-scenes",
@@ -2513,7 +3045,7 @@
     "top:agent": "found",
     "rp:fetch-finance15-module:outcome-by-status:.outcomes.0": "found"
    },
-   "view": "sha256:19e411484f8b46c4f7541e81c34c44887faf42f4ec581ec1114aa3174a36dca4"
+   "view": "sha256:5911099157a3228017fe822c730d10b1b2c5050810e92723e45490ef9984a20d"
   },
   "circuit-maintenance/repair/select/fetched": {
    "run": "maintenance-scenes",
@@ -2526,7 +3058,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:2d6f5de81b25f680b4ab6db70218caef0de59f5534e14c2fc29b2b2e33e07aa6"
+   "view": "sha256:c2669e92e9293419be3bf45c0b34955b06e8b14bda666fd7e53e5a9471d139da"
   },
   "circuit-maintenance/repair/select/failed": {
    "run": "maintenance-scenes",
@@ -2539,7 +3071,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:13eaf1a6d126ac8bb88b7f9fe017fcd69f29a92e24ca74beebf5b66f5e55f47f"
+   "view": "sha256:8af4d36842ff1f27483642dea1211eaa94582a2c9b8373acf5cec37175c03be5"
   },
   "circuit-maintenance/repair/select/selections-ok": {
    "run": "maintenance-scenes",
@@ -2548,7 +3080,7 @@
     "rp:fetch-finance15-module:outcome-by-status:.outcomes.1": "found",
     "rp-approve-rule:outcome-by-status": "found"
    },
-   "view": "sha256:7d36a2171c841767587e3d0750165e856548e9e37fc99cf3c2af79ea60555021"
+   "view": "sha256:1234e5e0c330ec0b223a66e439d2f107f920a117cd30c7b607d26b66b7d7e363"
   },
   "circuit-maintenance/repair/words/fetched-words": {
    "run": "maintenance-scenes",
@@ -2557,7 +3089,7 @@
     "input:rp-fetch-finance15-module:outcome-unsaid:.outcomes.0": "found",
     "rp-approve:fetch-finance15-module:outcome-unsaid:.outcomes.0": "found"
    },
-   "view": "sha256:5c82c5cb5346a3b6aa534d93bb46cc7f63d83ae8190151acbb160aa03195846d"
+   "view": "sha256:9a1a0d8f0ddec627aac2266b874e137e57ac23e2f59a43b071238b3529d11392"
   },
   "circuit-maintenance/repair/words/failed-words": {
    "run": "maintenance-scenes",
@@ -2566,7 +3098,7 @@
     "input:rp-fetch-finance15-module:outcome-unsaid:.outcomes.1": "found",
     "rp-approve:fetch-finance15-module:outcome-unsaid:.outcomes.1": "found"
    },
-   "view": "sha256:a87cc65e6aaee8db493af1439b5cc33b8c4830a0f256dffd0d77b87094ec3a29"
+   "view": "sha256:9f7d7fa80abd3c29d5819faf1d6c2ba86e9d5a6ca9d9fb1f34f84479768f48fc"
   },
   "circuit-maintenance/repair/words/fields": {
    "run": "maintenance-scenes",
@@ -2577,7 +3109,7 @@
     "input:rp-fetch-finance15-module:field-unsaid:.input.fields.1": "found",
     "rp-approve:fetch-finance15-module:field-unsaid:.input.fields.1": "found"
    },
-   "view": "sha256:d1044b0b7303684dbcb03221adbb31faac0ab9f99a46251939ce0684c319cf58"
+   "view": "sha256:5dd20b39aeb8a44ceadaf806e6b10a15db1b437d38a811c456813ddda3ab7b2c"
   },
   "circuit-maintenance/repair/words/provider-words": {
    "run": "maintenance-scenes",
@@ -2587,7 +3119,7 @@
     "rp-approve:fetch-finance15-module:provider-unsaid:.providers.0": "found",
     "rp:fetch-finance15-module:scenario-unproved:.scenarios.0": "found"
    },
-   "view": "sha256:8f9409686006c161f214c4ee3d60c0e7742a3711c20b918057bf93e971d1a465"
+   "view": "sha256:58cdc05bcf2a0c5c8f1bd20cc02903c1f6644d11edea3bf9cb46658bb8000145"
   },
   "circuit-maintenance/repair/circuit/stale": {
    "run": "maintenance-scenes",
@@ -2595,7 +3127,7 @@
    "hooks": {
     "rp-fix:label-stale": "found"
    },
-   "view": "sha256:2758d6273cbf89559ed14ac74b33a8bf1e09c3ac99a670e0dc19ec04ab7517dc"
+   "view": "sha256:1bb268a2790a4f78e4843d359d095ced195f6a436ec641e63ddeb366fb0f8fd5"
   },
   "circuit-maintenance/repair/circuit/spec-link": {
    "run": "maintenance-scenes",
@@ -2604,7 +3136,7 @@
     "variant:FETCHED": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:7db6915ee2e4dfb92fcd5038bff13abcf5ef0c599137418cc286cff779586a20"
+   "view": "sha256:9f8dd898b643500bf4a4700291fcbf9e222de06db9dd38b300cc0aca3ad0ed56"
   },
   "circuit-maintenance/repair/submit/submitted": {
    "run": "maintenance-scenes",
@@ -2613,7 +3145,7 @@
     "top:changes": "found",
     "changes:submit": "found"
    },
-   "view": "sha256:4bdb8c3763a248c0d349556a5dadb34c7f88db4dd07944cac8ef8c7ed23e7f13"
+   "view": "sha256:34f5525818c40539f3e692e9c07d23731e7f98ac35b64564eb0d716702b888a5"
   },
   "circuit-maintenance/scenarios/whole/open": {
    "run": "maintenance-scenes",
@@ -2621,7 +3153,7 @@
    "hooks": {
     "capability": "found"
    },
-   "view": "sha256:acb7f791dbe9e99136bda17d5e46e6ed5c3f90177c9a6b5011d46287f5fef6d7"
+   "view": "sha256:9c2fd18f53d542566ab14bf48f4041d41affe9e3287b9420c9c11ad5a44b385f"
   },
   "circuit-maintenance/scenarios/whole/graph": {
    "run": "maintenance-scenes",
@@ -2629,7 +3161,7 @@
    "hooks": {
     "act:graph": "found"
    },
-   "view": "sha256:c06a4d5c1eeb86a398e7fe7b3847351aaad57b14f9a88eccd75f8dba5449e523"
+   "view": "sha256:147d57dfaf2b43a40ce215c4e2c886444c44b6fa3cb477666f661271d97fca4e"
   },
   "circuit-maintenance/scenarios/whole/turns": {
    "run": "maintenance-scenes",
@@ -2638,7 +3170,7 @@
     "graph:request-capability-from-objective-v3-turn": "found",
     "graph:request-capability-from-objective-v3-finish": "found"
    },
-   "view": "sha256:c06a4d5c1eeb86a398e7fe7b3847351aaad57b14f9a88eccd75f8dba5449e523"
+   "view": "sha256:147d57dfaf2b43a40ce215c4e2c886444c44b6fa3cb477666f661271d97fca4e"
   },
   "circuit-maintenance/scenarios/whole/unreached": {
    "run": "maintenance-scenes",
@@ -2646,7 +3178,7 @@
    "hooks": {
     "graph:request-capability-from-objective-v3-routed": "found"
    },
-   "view": "sha256:c06a4d5c1eeb86a398e7fe7b3847351aaad57b14f9a88eccd75f8dba5449e523"
+   "view": "sha256:147d57dfaf2b43a40ce215c4e2c886444c44b6fa3cb477666f661271d97fca4e"
   },
   "circuit-maintenance/scenarios/whole/aligns": {
    "run": "maintenance-scenes",
@@ -2654,7 +3186,7 @@
    "hooks": {
     "graph-aligns": "found"
    },
-   "view": "sha256:c06a4d5c1eeb86a398e7fe7b3847351aaad57b14f9a88eccd75f8dba5449e523"
+   "view": "sha256:147d57dfaf2b43a40ce215c4e2c886444c44b6fa3cb477666f661271d97fca4e"
   },
   "circuit-maintenance/scenarios/runs/summary": {
    "run": "maintenance-scenes",
@@ -2662,7 +3194,7 @@
    "hooks": {
     "graph:request-capability-from-objective-v3-model-summary": "found"
    },
-   "view": "sha256:e73e817b9d81f7329ad00bccbb57f69a002c5b8a1383c86a3120b77cc60c3643"
+   "view": "sha256:e3437bf3eb58b865312f7255a130d5c3579431b3257993717508569bbc6a370b"
   },
   "circuit-maintenance/scenarios/runs/prepare": {
    "run": "maintenance-scenes",
@@ -2671,7 +3203,7 @@
     "operation:prepare-summary": "found",
     "graph-facts": "found"
    },
-   "view": "sha256:c9a49f99b1424d565ffd5f2a311fadc0296872da3f94f7a6f39d50872da265b0"
+   "view": "sha256:8e989d1d24b780c2eb9daa43da20e311c4713a1802eb9a302ca0b39c92eb44f0"
   },
   "circuit-maintenance/scenarios/runs/follow": {
    "run": "maintenance-scenes",
@@ -2679,7 +3211,7 @@
    "hooks": {
     "follow:prepare-objective-result-summary": "found"
    },
-   "view": "sha256:288b08483120ea04fd61dd9aa2036c424fca7b9f003baa577cb8b4041f46d916"
+   "view": "sha256:4f64e95adba17e0c6f038fc81702579181f8ac86c128a1cc00eff6cff44a3869"
   },
   "circuit-maintenance/scenarios/runs/back": {
    "run": "maintenance-scenes",
@@ -2690,7 +3222,7 @@
     "act:graph": "found",
     "graph:run": "found"
    },
-   "view": "sha256:4d6f57ab0a7b35e34d2b462f356826949b29ec9e3608b2d2f86453109b10ffc2"
+   "view": "sha256:765bb8801a07d384a05be0bd699cf1a3ee499ab63aa700531fa79dd19f33ebdb"
   },
   "circuit-maintenance/scenarios/runs/held": {
    "run": "maintenance-scenes",
@@ -2699,7 +3231,7 @@
     "graph-held": "found",
     "nested:finalize-objective-result-summary": "found"
    },
-   "view": "sha256:4d6f57ab0a7b35e34d2b462f356826949b29ec9e3608b2d2f86453109b10ffc2"
+   "view": "sha256:765bb8801a07d384a05be0bd699cf1a3ee499ab63aa700531fa79dd19f33ebdb"
   },
   "circuit-maintenance/scenarios/each/tool": {
    "run": "maintenance-scenes",
@@ -2708,7 +3240,7 @@
     "top:catalogue": "found",
     "cat:call-mcp-tool": "found"
    },
-   "view": "sha256:43084046de644124e6ad7e9b8c0d14d2fccdb756ebfa4886553288f517b8536f"
+   "view": "sha256:fa7f0440e4b6724bbadbdd56d5a43b55a70362505b0bf12ce9a6c26ff995b24a"
   },
   "circuit-maintenance/scenarios/each/exchange": {
    "run": "maintenance-scenes",
@@ -2717,7 +3249,7 @@
     "operation:exchange": "found",
     "graph-facts": "found"
    },
-   "view": "sha256:19b65c29d20873358ec7819c5e2806d21697c339b3de012aaf9c42d5c555dbc0"
+   "view": "sha256:0f4d01bd7d456b07a107c76db317aa833aae35c22fb456a2c38564f055a23de9"
   },
   "circuit-maintenance/scenarios/each/need": {
    "run": "maintenance-scenes",
@@ -2725,7 +3257,7 @@
    "hooks": {
     "need:operations-whole-read": "found"
    },
-   "view": "sha256:19b65c29d20873358ec7819c5e2806d21697c339b3de012aaf9c42d5c555dbc0"
+   "view": "sha256:0f4d01bd7d456b07a107c76db317aa833aae35c22fb456a2c38564f055a23de9"
   },
   "circuit-maintenance/scenarios/each/each-step": {
    "run": "maintenance-scenes",
@@ -2733,7 +3265,7 @@
    "hooks": {
     "graph-sej": "found"
    },
-   "view": "sha256:19b65c29d20873358ec7819c5e2806d21697c339b3de012aaf9c42d5c555dbc0"
+   "view": "sha256:0f4d01bd7d456b07a107c76db317aa833aae35c22fb456a2c38564f055a23de9"
   },
   "circuit-maintenance/scenarios/each/each-run": {
    "run": "maintenance-scenes",
@@ -2743,7 +3275,7 @@
     "act:graph": "found",
     "graph:run": "found"
    },
-   "view": "sha256:9f1d8249bcc1f7ce97816fac1afa9f6e05b9b3e76331279df456881c7934b6dc"
+   "view": "sha256:b97f2ec01c78e76b9b6e7f95232942b77c2cac77f57f6953c1b49c38f378fccb"
   },
   "circuit-maintenance/scenarios/each/answered": {
    "run": "maintenance-scenes",
@@ -2751,7 +3283,7 @@
    "hooks": {
     "graph-held": "found"
    },
-   "view": "sha256:9f1d8249bcc1f7ce97816fac1afa9f6e05b9b3e76331279df456881c7934b6dc"
+   "view": "sha256:b97f2ec01c78e76b9b6e7f95232942b77c2cac77f57f6953c1b49c38f378fccb"
   },
   "circuit-maintenance/scenarios/complete/all": {
    "run": "maintenance-scenes",
@@ -2762,7 +3294,7 @@
     "act:graph": "found",
     "graph:all": "found"
    },
-   "view": "sha256:d888611ecedcb466c821f3093127a4ba52cf8a1974b250d7fb770f05e4e22176"
+   "view": "sha256:39494687cd1ae62acd76b977808c5ccfe12f70c6035b62e926b60f222bf6e111"
   },
   "circuit-maintenance/scenarios/complete/done": {
    "run": "maintenance-scenes",
@@ -2770,7 +3302,7 @@
    "hooks": {
     "graph-held": "found"
    },
-   "view": "sha256:d888611ecedcb466c821f3093127a4ba52cf8a1974b250d7fb770f05e4e22176"
+   "view": "sha256:39494687cd1ae62acd76b977808c5ccfe12f70c6035b62e926b60f222bf6e111"
   },
   "circuit-maintenance/sej/start/new": {
    "run": "maintenance-scenes",
@@ -2778,7 +3310,7 @@
    "hooks": {
     "top:new": "found"
    },
-   "view": "sha256:4eeb767439345210696feb1b04bc31e492aed3248a43bc965ffd048266f8469c"
+   "view": "sha256:43f9cf9d74999977f6bb56401dd79682da16a28915587f684e69d44dab96fe1f"
   },
   "circuit-maintenance/sej/start/paste": {
    "run": "maintenance-scenes",
@@ -2786,7 +3318,7 @@
    "hooks": {
     "input:feature": "found"
    },
-   "view": "sha256:0ba27e0ac75a4940ad9156f0823b20d905a24ab7f6f7146856e305f7c243e89e"
+   "view": "sha256:b0835a864e30771347837d629d5ab7d659db6859698a1bcd1e11952566c0ff15"
   },
   "circuit-maintenance/sej/start/name": {
    "run": "maintenance-scenes",
@@ -2794,7 +3326,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:19347074530dbe0f31849156899dcb7ab57ada46144e2e0def697d85ecf379dc"
+   "view": "sha256:06f31c166fded19957d52ce5fc0b065adca3e807b13ba70152ea37ba875999eb"
   },
   "circuit-maintenance/sej/input/ticker": {
    "run": "maintenance-scenes",
@@ -2806,7 +3338,7 @@
     "input:description": "found",
     "ok": "found"
    },
-   "view": "sha256:b5293c0ac6aa55ac3db5a03717b44ffbc2fb70b81892c17db56bace7eb58abd2"
+   "view": "sha256:d1a5c1a170d2ed4f8e2bb99e433a8da779fddb545b7afe990f64e799cebbcd91"
   },
   "circuit-maintenance/sej/steps/read": {
    "run": "maintenance-scenes",
@@ -2815,7 +3347,7 @@
     "operation:read-statements-request": "found",
     "act:sej": "found"
    },
-   "view": "sha256:a45df21d891eebe9398852fdbb60ea6aba6543f2ee5621e7789ca920299e59ad"
+   "view": "sha256:13950f71b3dd9a9be3f34844532203de89ce4e30fce0d01fe8f1cfaa9b8fe468"
   },
   "circuit-maintenance/sej/steps/request": {
    "run": "maintenance-scenes",
@@ -2825,7 +3357,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:127e345c8e1c20ebc75a865543755d119a8b12c85f5747c52204db9afd39ccdb"
+   "view": "sha256:fed340004b55a71fbf013be6b201a492c572f1e0999e6f5b5c8cd610c18b4c2b"
   },
   "circuit-maintenance/sej/steps/share": {
    "run": "maintenance-scenes",
@@ -2836,7 +3368,7 @@
     "input:stepName": "found",
     "input:sej": "found"
    },
-   "view": "sha256:487b1d7e14e3fe1c2461fabfc627defa4019ce306204440b36494c071cc69d47"
+   "view": "sha256:4c00121c663ba1c657e54a7c0372507578a491cfe84ce335069304a907d317fd"
   },
   "circuit-maintenance/sej/steps/preview": {
    "run": "maintenance-scenes",
@@ -2845,7 +3377,7 @@
     "input:sejInput": "found",
     "sej-result": "found"
    },
-   "view": "sha256:0bd39aa82b9a3176f539e0ec5f947e0ca2115a6d6209131eb5bcd5ab4d7cf0f0"
+   "view": "sha256:e540eca62f4d75dcd3791c25685aa4daf0705e62bd139b1347f59d50df77cf96"
   },
   "circuit-maintenance/sej/steps/kept": {
    "run": "maintenance-scenes",
@@ -2853,7 +3385,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:22dc9d8b8b0591c3b17555e084d6b4283c403312d852895b6f79b5dcb31f174a"
+   "view": "sha256:68e21980e4ad58f3aac01ec2da6b67a5eb193cabd2d4807ad3dad95450ab3864"
   },
   "circuit-maintenance/sej/outcomes/light-add": {
    "run": "maintenance-scenes",
@@ -2862,7 +3394,7 @@
     "variant:CAPITAL_LIGHT": "found",
     "act:sej": "found"
    },
-   "view": "sha256:bb0c4b9eca3e9274e3cc6d20948ab35122a5f70654196e4da363aa175feaec28"
+   "view": "sha256:9f84f1df3b4de52e2569e355ddce817eb513c07327fa80c4a9ed7b093423b3f0"
   },
   "circuit-maintenance/sej/outcomes/light": {
    "run": "maintenance-scenes",
@@ -2873,7 +3405,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:4b75be7a7a161a38ca6a9b91aa36f4db4e0cb9d6792d6b103c6b8725258f1b13"
+   "view": "sha256:5e88f5f50f63f3564e7dc3affa69c529da9cc90c7b2ecd5ff671a1fb43327435"
   },
   "circuit-maintenance/sej/outcomes/heavy-add": {
    "run": "maintenance-scenes",
@@ -2882,7 +3414,7 @@
     "variant:CAPITAL_HEAVY": "found",
     "act:sej": "found"
    },
-   "view": "sha256:c00475c182a904c3563aab8ad0117b55d1931a21532a104b08cf1bd097482e20"
+   "view": "sha256:04771849c230a6380d9a5180f500a25ff726ce0314e537cec95690c0b32fe4f5"
   },
   "circuit-maintenance/sej/outcomes/heavy": {
    "run": "maintenance-scenes",
@@ -2893,7 +3425,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:4588f10542be78a059931bc0d2d1ee2b6fbe3046db653686ee1c2c5a80dc430d"
+   "view": "sha256:05861ff40bb07ddc1002b4453adbad9d85b540a31da20131298c1e144334f80f"
   },
   "circuit-maintenance/sej/outcomes/none-add": {
    "run": "maintenance-scenes",
@@ -2902,7 +3434,7 @@
     "variant:NO_STATEMENTS": "found",
     "act:sej": "found"
    },
-   "view": "sha256:fc348d2ff0781b6ff8c7c99c57fd37d45f1b4b6db6cbb95b13ac457c1baf1d4d"
+   "view": "sha256:97704c7edcfde9159a6aef153857c2299db09487f13056f1b9224f2e457b2ed6"
   },
   "circuit-maintenance/sej/outcomes/none": {
    "run": "maintenance-scenes",
@@ -2913,7 +3445,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:83d16448ae463817627e86af22e97ef3178275407ce299208227ad93a74e4dfb"
+   "view": "sha256:0e0a1487eacf38bcc4cfd708f691c7e63b2ff59f403ec3a5538fbbb0a14428df"
   },
   "circuit-maintenance/sej/outcomes/spec-link": {
    "run": "maintenance-scenes",
@@ -2922,7 +3454,7 @@
     "variant:CAPITAL_LIGHT": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:1d3551430b09bad9117d7e2e1872d491096ecb1c1521076d603c62d884e7432c"
+   "view": "sha256:8bfd40690edf89df93036c642356edd04057c81ad8387815e3ea0e4d4fc3bde3"
   },
   "circuit-maintenance/sej/outcomes/spec-view": {
    "run": "maintenance-scenes",
@@ -2932,7 +3464,7 @@
     "act:feature": "found",
     "feature-document": "found"
    },
-   "view": "sha256:2c95eff575ac7077494ee4462c347dba0b566ddb14a9eee33e382331251666e8"
+   "view": "sha256:064d2c13fe05a9e68610a76dc3450ae55a2843507d1273fe31d70266533888fb"
   },
   "circuit-maintenance/sej/words/promise": {
    "run": "maintenance-scenes",
@@ -2951,18 +3483,243 @@
     "act:domain": "found",
     "opt:domain:financial": "found"
    },
-   "view": "sha256:96dac4108adc65ce862b04760404b7d58047b35fcaae201826938816ab1a58b8"
+   "view": "sha256:999ceeea896159694950813c1f9aaa37f7fb4d7a7e3dbd571b1439f2b838b150"
   },
   "circuit-maintenance/sej/run/run": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "top:run": "found",
     "input:in-ticker": "found",
     "run:go": "found",
-    "run-worked": "missing",
-    "run-result": "missing"
-   }
+    "run-worked": "found",
+    "run-result": "found"
+   },
+   "view": "sha256:a12dc5bc4707a7960834b2cd7b15ddf194dc5ea04fa8a28da5e98b5f03525466"
+  },
+  "circuit-maintenance/sej/fixtures/contracts": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "provider:read-yahoo-financial-statements": "found",
+    "act:take-contracts": "found"
+   },
+   "view": "sha256:ee23eb1c985bdd8874acbf934a7bba111d35512cad4eab98b7c73ba098984225"
+  },
+  "circuit-maintenance/sej/fixtures/fx-light": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:light": "found",
+    "ok": "found"
+   },
+   "view": "sha256:71a3755949a2168118792f2f5cc857a6eb53d8959ad590b74be20a2475c5fd41"
+  },
+  "circuit-maintenance/sej/fixtures/fx-unlisted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:add": "found",
+    "input:label": "found",
+    "input:fx-given": "found",
+    "input:fx-answers": "found",
+    "input:fx-outcome": "found",
+    "opt:fx-proves:unlisted": "found",
+    "ok": "found",
+    "fx:run": "found",
+    "fx:a-ticker-with-no-statements": "found",
+    "operation:work-share": "found",
+    "act:sej": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "sej-before": "found"
+   },
+   "view": "sha256:92ba6cdb7d4615b87bad094c6aa4e98a168b6676e8978cc4fb50f94d7593dc03"
+  },
+  "circuit-maintenance/sej/fixtures/fx-run": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:run": "found",
+    "fx:run": "found",
+    "fixture": "found"
+   },
+   "view": "sha256:9b3db2deb46ba83abad4ffb179ddea2064cb23a4c467bd3aa5c9d88435beb706"
+  },
+  "circuit-maintenance/sej/fixtures/fx-held": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "fx:a-ticker-with-no-statements": "found"
+   },
+   "view": "sha256:db409a5dc4d65e74d7ffa0ac8d6d95c7c5a7bfd28f39386bcd769b58529cbd7d"
+  },
+  "circuit-maintenance/sej/declare/declaration": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "cs-declaration:assess-capital-intensity": "found",
+    "declaration:assess-capital-intensity": "found"
+   },
+   "view": "sha256:1a5500d2cb3aaff82a2d1472a80fca2631aed1740f4b360647bd4256301e0cbe"
+  },
+  "circuit-maintenance/sej/declare/submitted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found",
+    "rc-stage:readback": "found"
+   },
+   "view": "sha256:0789edfc817e940ac44309f8a6b53e2059de58a1a6995280561ad4a2a7986f84"
+  },
+  "circuit-maintenance/sej/mend/gap": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:CAPITAL_HEAVY": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found",
+    "variant:CAPITAL_LIGHT": "found"
+   },
+   "view": "sha256:0085802c8fdc43f3c67adcf82af968d6b7a426e0a6de2c5f0cfdd85c05a632c2"
+  },
+  "circuit-maintenance/sej/mend/mend": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "variant:CAPITAL_HEAVY": "found",
+    "act:sej": "found",
+    "sej-go:right": "found",
+    "input:sej@right@value": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "sej-before": "found",
+    "ok": "found"
+   },
+   "view": "sha256:7ae577fd0bc354544b5438e5c3836874943f04292285bded68d6f9abffd9b0a2"
+  },
+  "circuit-maintenance/sej/mend/resubmitted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found",
+    "rc-stage:readback": "found"
+   },
+   "view": "sha256:9177b549e2c6b9dc7235888d5acbc0282ff6a4ce6a2c797e12d99a7dfd063629"
+  },
+  "circuit-maintenance/sej/fractal/fractal-new": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:new": "found"
+   },
+   "view": "sha256:6070a88fc69e8893395c72cc302b77381f70a806c7ea43025307be257bc7608f"
+  },
+  "circuit-maintenance/sej/fractal/fractal-name": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "input:id": "found",
+    "input:inputs": "found",
+    "input:stepName": "found",
+    "input:stepCall": "found",
+    "ok": "found"
+   },
+   "view": "sha256:5bde35f830f1ed6058ebaadf547d6118f34ce68f8974d42a7561b1ffda90c7a6"
+  },
+  "circuit-maintenance/sej/fractal/fractal-ticker": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "field:ticker": "found",
+    "act:edit-field": "found",
+    "input:f-pattern": "found",
+    "input:description": "found",
+    "ok": "found"
+   },
+   "view": "sha256:a4dd0a3ceba21720680f70556d1bb6220ea8f880ca21b657aa8790831af7e7f9"
+  },
+  "circuit-maintenance/sej/fractal/fractal-call": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "operation:intensity-request": "found",
+    "act:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "cancel": "found"
+   },
+   "view": "sha256:f789f71d946d28d7ce43588b9d08534a896bd8d9cdad0e28fb9c8edf6513ea1d"
+  },
+  "circuit-maintenance/sej/fractal/fractal-light": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:write-outcome": "found",
+    "input:outcomeId": "found",
+    "opt:classification:success": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:36b312b44378cd9fa8abd67daca27395248343dc4f810566dc9177b921b2f34a"
+  },
+  "circuit-maintenance/sej/fractal/fractal-heavy": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:write-outcome": "found",
+    "input:outcomeId": "found",
+    "opt:classification:success": "found",
+    "input:sej": "found",
+    "input:sejInput": "found",
+    "sej-result": "found",
+    "ok": "found"
+   },
+   "view": "sha256:6f6c9eeca5d35c6be6f7da1e8b6a4370750d116ab7631c786d1dd4548c0fc22b"
+  },
+  "circuit-maintenance/sej/fractal/fractal-words": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "capability": "found",
+    "act:words": "found",
+    "input:promise": "found",
+    "input:intent": "found",
+    "input:outcome": "found",
+    "input:inquiry-1": "found",
+    "input:inquiry-2": "found",
+    "input:inquiry-3": "found",
+    "opt:mcp:yes": "found",
+    "ok": "found",
+    "act:domain": "found",
+    "opt:domain:financial": "found"
+   },
+   "view": "sha256:97e2b6c04139ff19b770573fc2b3c59eb37f975cbc3b91b4426fdbcedda97573"
+  },
+  "circuit-maintenance/sej/fractal/fractal-submit": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "top:changes": "found",
+    "changes:submit": "found"
+   },
+   "view": "sha256:655c98018f82dd38f8b4a98b6932691a89e05625f2c01552ddd27731e98729e8"
   },
   "circuit-maintenance/source/open/open": {
    "run": "maintenance-scenes",
@@ -2970,7 +3727,7 @@
    "hooks": {
     "chip:analyze-financial-position": "found"
    },
-   "view": "sha256:3a80c7d52ef564e892da2cf5b4d861ae5c1ef3d08809babe72512910ac32444f"
+   "view": "sha256:d831b0136f39c1a12e2f878549ca9bbc0c0708979ff32eed3f58d3644f4af5ab"
   },
   "circuit-maintenance/source/open/source": {
    "run": "maintenance-scenes",
@@ -2979,7 +3736,7 @@
     "capability": "found",
     "act:source": "found"
    },
-   "view": "sha256:afc3497a22d9f9fc1a7820b8e842c100dc5d276930852d4931430f948289c66b"
+   "view": "sha256:5bfb1508f20315aa17b11a5279d1addeca2a18eeb450062a31b4b4eb363c1cf4"
   },
   "circuit-maintenance/source/open/scenario": {
    "run": "maintenance-scenes",
@@ -2990,7 +3747,7 @@
     "ok": "found",
     "scenario:analyze-peers": "found"
    },
-   "view": "sha256:c255aec73f63be60251d5d5d4d587b79ac68888e7d2e13488c80a65aa0c378e0"
+   "view": "sha256:a1e0f8f34303f09da773a8ae1c77f9bbe36def2421c8f98a153b567094203be4"
   },
   "circuit-maintenance/source/open/contracts": {
    "run": "maintenance-scenes",
@@ -3003,7 +3760,7 @@
     "input:json": "found",
     "ok": "found"
    },
-   "view": "sha256:27e847761f79d0ba56174912346a606e6545235188597be9b357f4c8b347f218"
+   "view": "sha256:9da30d66b235dd48f869b2d0f136143fa3d5ad9ac258a1630f23d6fad24a713c"
   },
   "circuit-maintenance/source/topology/each": {
    "run": "maintenance-scenes",
@@ -3014,7 +3771,7 @@
     "ok": "found",
     "scenario:analyze-peers": "found"
    },
-   "view": "sha256:8d561f70e72f469e5f4fff1731080c008f6a39c8d4b2f3619a21a1cfbacb8f53"
+   "view": "sha256:981d37363217348503825a157037c0437c2cfb77d7fd933b10516d77c1d415d8"
   },
   "circuit-maintenance/source/topology/select": {
    "run": "maintenance-scenes",
@@ -3027,7 +3784,7 @@
     "input:json": "found",
     "ok": "found"
    },
-   "view": "sha256:f323bf1cc18048cac7d516385d8c79af482d0758b9b7efa4f556cca93705b506"
+   "view": "sha256:e41a8f522bbc007700cda80f23f10507aec4a9ba0cbce679f029b1b88e47d0d2"
   },
   "circuit-maintenance/source/topology/group": {
    "run": "maintenance-scenes",
@@ -3038,7 +3795,7 @@
     "ok": "found",
     "src-edit:transitions": "found"
    },
-   "view": "sha256:072e91eacaa2e1e843a4cce57c599dd41cf0f31bf6a978e9b02aaf563615f3fa"
+   "view": "sha256:624ce3606db3c5775a3b3ec7e93fc8ef1778c9402a7610ef889acde8c47a4b26"
   },
   "circuit-maintenance/source/expressions/named": {
    "run": "maintenance-scenes",
@@ -3047,7 +3804,7 @@
     "src-tx-new": "found",
     "input:txId": "found"
    },
-   "view": "sha256:dda8087af3ed5cbf741452173f509124ed9629d49f99063a530d6c9c1f69fdee"
+   "view": "sha256:cf6d7fc1ab1b1dd38a80deaf0440cf6ea96e444afe01365caad2490884448ced"
   },
   "circuit-maintenance/source/expressions/field": {
    "run": "maintenance-scenes",
@@ -3056,7 +3813,7 @@
     "input:sejKey": "found",
     "sej-add:fields": "found"
    },
-   "view": "sha256:24a9dc7755de1d3de9483fbda4b768198647776c17613ca6065dd2cacff1189e"
+   "view": "sha256:64982ef5ae3c3d7e0a203637b39169fe99a6327fc5cb462abef52fe36c26aaef"
   },
   "circuit-maintenance/source/expressions/map": {
    "run": "maintenance-scenes",
@@ -3072,7 +3829,7 @@
     "input:sej@fields/tickers/value@from": "found",
     "input:sej@fields/tickers/value@path": "found"
    },
-   "view": "sha256:da34cd16b8fb7cbf25c07c8de81eb144f402e7aad5db95abaf23cdc102bb1956"
+   "view": "sha256:34974c15aa638a2a3bec24c6fc535145017b8af734c8807e8c7f0b7bac588124"
   },
   "circuit-maintenance/source/expressions/preview": {
    "run": "maintenance-scenes",
@@ -3081,7 +3838,7 @@
     "input:sejInput": "found",
     "sej-result": "found"
    },
-   "view": "sha256:ebb26eb762b22a1377c4a1afe3d3e30d9417f90258c082b175349ec6b8620d70"
+   "view": "sha256:10f47938f131d8de1c19bf8dd6e1b5d3717c4b72f79395e9c55aad1b96d9996e"
   },
   "circuit-maintenance/source/expressions/saved": {
    "run": "maintenance-scenes",
@@ -3089,7 +3846,7 @@
    "hooks": {
     "ok": "found"
    },
-   "view": "sha256:cc62db926c6d31f01f9565f09c3ab1436ee987bb4f0708d68bfcdd24dffb2e7d"
+   "view": "sha256:51612f1259a65fc684ab6b3c901c88eb8b8248cceefaa68fde4f7534109776ca"
   },
   "circuit-maintenance/source/parts/keyword": {
    "run": "maintenance-scenes",
@@ -3100,7 +3857,7 @@
     "input:json": "found",
     "ok": "found"
    },
-   "view": "sha256:f2998d6ff7e444f2a074c3ac04b6208fb22d84e081c3b0168854af10b49f857d"
+   "view": "sha256:dba707577144b496ea6cb5ff27e0f49f2218c814e829a731de736d76d2222737"
   },
   "circuit-maintenance/source/parts/step-ends": {
    "run": "maintenance-scenes",
@@ -3111,7 +3868,7 @@
     "input:json": "found",
     "ok": "found"
    },
-   "view": "sha256:06dbad7dba3d128e085dee721907059ea73055a978b0f88e7acd534466ccbb5b"
+   "view": "sha256:7dc14a51ed3a224c23137cdc3c4ed563cae5137ef912df6b82036f04201b7097"
   },
   "circuit-maintenance/source/parts/spec-link": {
    "run": "maintenance-scenes",
@@ -3120,7 +3877,7 @@
     "operation:analyze": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:06dbad7dba3d128e085dee721907059ea73055a978b0f88e7acd534466ccbb5b"
+   "view": "sha256:7dc14a51ed3a224c23137cdc3c4ed563cae5137ef912df6b82036f04201b7097"
   },
   "circuit-maintenance/source/parts/select-validated": {
    "run": "maintenance-scenes",
@@ -3134,7 +3891,7 @@
     "sej-result": "found",
     "ok": "found"
    },
-   "view": "sha256:e4608a52702dae6c1737d1c1bffed54f24c78a775587a510f1d8e5e2536e9a97"
+   "view": "sha256:d9e5bdabb7b572c350b55340929397654df950deba854e2744b36ac5534a24b6"
   },
   "circuit-maintenance/source/parts/fx-kept": {
    "run": "maintenance-scenes",
@@ -3148,7 +3905,7 @@
     "input:fx-outcome": "found",
     "ok": "found"
    },
-   "view": "sha256:8a36532373b7f2a6d0a0e88e9943d22443bb31a0b70dae20fce4579276b3f865"
+   "view": "sha256:1a602b334beb5d22e2ff2abe4bfc477e9c1775988e0906309e1b3514982968e2"
   },
   "circuit-maintenance/source/parts/fx-run": {
    "run": "maintenance-scenes",
@@ -3157,15 +3914,25 @@
     "fx:run": "found",
     "fixture": "found"
    },
-   "view": "sha256:c22b2ee7d9e0097e6483b97775d9f721c5764d3243c439e442e3bc934d93061c"
+   "view": "sha256:099a9848952ae8841d7da8001baaa49024f340593a8c90e214d553d94e28eeae"
   },
   "circuit-maintenance/source/submit/changes": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
     "top:changes": "found",
-    "need:keywords": "missing"
-   }
+    "need:keywords": "found"
+   },
+   "view": "sha256:f3a67daed3fb7a8600ebcaf427420ad9b3d0c599d991cd0b9592a8ff74c75b2d"
+  },
+  "circuit-maintenance/source/submit/submitted": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "changes:submit": "found",
+    "rc-stage:readback": "found"
+   },
+   "view": "sha256:3e064db4ef651882046657c9c25a855d3c1b9f1bb2d1fd27d32ec890a4fe8295"
   },
   "circuit-maintenance/sweep/both/review": {
    "run": "maintenance-scenes",
@@ -3174,7 +3941,7 @@
     "view:review": "found",
     "rv:repair-estate": "found"
    },
-   "view": "sha256:2abbb68ef6bef4d2e8d9cddd28947e97ef0f26fb0a8a7a3acbfd4d1e1207b054"
+   "view": "sha256:411333e4cc8d2e8fcf8f45b9b62db8fccb7581c97dd463b6a0bc77dfdec7bad8"
   },
   "circuit-maintenance/sweep/both/counts": {
    "run": "maintenance-scenes",
@@ -3185,7 +3952,7 @@
     "sweep-des:sidefx:platform-capabilities": "found",
     "sweep-des:api-catalogue": "found"
    },
-   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+   "view": "sha256:20da8f8122576ca8f56ed111cc2cc5f1ee305f18f76540568819112fcc3524b8"
   },
   "circuit-maintenance/sweep/both/placed": {
    "run": "maintenance-scenes",
@@ -3194,7 +3961,7 @@
     "sweep-kind:invoke-port": "found",
     "sweep-kind:invoke-scenario": "found"
    },
-   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+   "view": "sha256:20da8f8122576ca8f56ed111cc2cc5f1ee305f18f76540568819112fcc3524b8"
   },
   "circuit-maintenance/sweep/both/classes": {
    "run": "maintenance-scenes",
@@ -3204,7 +3971,7 @@
     "sweep-route:boundary-unpublished": "found",
     "sweep-route:scenario-call-unread": "found"
    },
-   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+   "view": "sha256:20da8f8122576ca8f56ed111cc2cc5f1ee305f18f76540568819112fcc3524b8"
   },
   "circuit-maintenance/sweep/unreadable/state": {
    "run": "maintenance-scenes",
@@ -3214,7 +3981,7 @@
     "sweep-ex:boundary-unpublished:semver-satisfies-port.v1": "found",
     "sweep-ex:boundary-unpublished:author-canonical-feature": "found"
    },
-   "view": "sha256:221640521d18585eeaf02be02b72b695d9fd0266c895f8628e83cbeb8bc65078"
+   "view": "sha256:20da8f8122576ca8f56ed111cc2cc5f1ee305f18f76540568819112fcc3524b8"
   },
   "circuit-maintenance/sweep/unreadable/authored": {
    "run": "maintenance-scenes",
@@ -3225,7 +3992,7 @@
     "sweep-before:boundary-unpublished": "found",
     "sweep-after:boundary-unpublished": "found"
    },
-   "view": "sha256:8996a093ee836c2b668c891d4824468dc012d584f5283d48ac5e2149f97a9c06"
+   "view": "sha256:098680ce5de834b093493f2242ca443b341bedc8de52bfaeb8899cb058854d49"
   },
   "circuit-maintenance/sweep/unreadable/proved": {
    "run": "maintenance-scenes",
@@ -3234,7 +4001,7 @@
     "sweep-fixture:boundary-unpublished:1": "found",
     "sweep-proof:boundary-unpublished": "found"
    },
-   "view": "sha256:8996a093ee836c2b668c891d4824468dc012d584f5283d48ac5e2149f97a9c06"
+   "view": "sha256:098680ce5de834b093493f2242ca443b341bedc8de52bfaeb8899cb058854d49"
   },
   "circuit-maintenance/sweep/unreadable/stored": {
    "run": "maintenance-scenes",
@@ -3243,16 +4010,125 @@
     "sweep-approve:boundary-unpublished": "found",
     "sweep-lands:boundary-unpublished": "found"
    },
-   "view": "sha256:0a4ff150b45c2a5bfd05cdc8fd5138ca56e81bc33678a78ca08b3b8fda3d7684"
+   "view": "sha256:6a3faf716bb2e69678992570e53eeb0ae1ca4133a1b2bf70dc23a9e82bf23ce4"
   },
   "circuit-maintenance/sweep/read/target": {
    "run": "maintenance-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "sweep-open:scenario-call-unread": "missing",
-    "sweep-read-after:scenario-call-unread": "missing",
-    "sweep-drawn:scenario-call-unread": "missing"
-   }
+    "sweep-open:scenario-call-unread": "found",
+    "sweep-read-after:scenario-call-unread": "found",
+    "sweep-drawn:scenario-call-unread": "found"
+   },
+   "view": "sha256:4b44d4b40273f8161d2f544f891406335c481d23169896f83c3088f5bc83d741"
+  },
+  "circuit-maintenance/sweep/read/settle": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-read:scenario-call-unread": "found",
+    "sweep-settled:scenario-call-unread": "found"
+   },
+   "view": "sha256:b8f6b428cc17773ca2174cb79be44f2a2ade8aef6427c7d8522c04f82f6f84f0"
+  },
+  "circuit-maintenance/sweep/read/graph": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-read:graph-partial": "found",
+    "sweep-read-after:graph-partial": "found",
+    "sweep-settled:graph-partial": "found"
+   },
+   "view": "sha256:7f5502ac75260c77bb9139f85263e4d24f714d7b358d8d6cf793a3ced25352a9"
+  },
+  "circuit-maintenance/sweep/catalogue/declare": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-open:operation-unread": "found",
+    "sweep-spec:operation-unread": "found",
+    "sweep-need:operation-unread": "found"
+   },
+   "view": "sha256:fdfe8f389662c5a494568d32ff037f71adb82701bbc7c419c9c7be489ba9c311"
+  },
+  "circuit-maintenance/sweep/catalogue/provider": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-after:operation-unread": "found",
+    "sweep-fixture:operation-unread:1": "found",
+    "sweep-proof:operation-unread": "found"
+   },
+   "view": "sha256:fdfe8f389662c5a494568d32ff037f71adb82701bbc7c419c9c7be489ba9c311"
+  },
+  "circuit-maintenance/sweep/catalogue/generation": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-approve:operation-unread": "found",
+    "sweep-lands:operation-unread": "found",
+    "sweep-read:operation-unread": "found",
+    "sweep-settled:operation-unread": "found"
+   },
+   "view": "sha256:dc6b3994aa2c9064501693addb7ff03f83868d8c9d121e58c45f267d62e99802"
+  },
+  "circuit-maintenance/sweep/unbound/found": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-class:operation-unbound": "found",
+    "sweep-open:operation-unbound": "found",
+    "sweep-edits:operation-unbound": "found"
+   },
+   "view": "sha256:21e1fee9ba94d8df43e815b1c1c7409ea8906b3404dfebd68541855860738bbf"
+  },
+  "circuit-maintenance/sweep/unbound/bind": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-before:operation-unbound": "found",
+    "sweep-after:operation-unbound": "found",
+    "sweep-fixture:operation-unbound:1": "found"
+   },
+   "view": "sha256:21e1fee9ba94d8df43e815b1c1c7409ea8906b3404dfebd68541855860738bbf"
+  },
+  "circuit-maintenance/sweep/unbound/kept": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-approve:operation-unbound": "found",
+    "sweep-lands:operation-unbound": "found"
+   },
+   "view": "sha256:4faa8d04c7a84294532088c30474d419ae21db4dcd4f63d1029795dff497c364"
+  },
+  "circuit-maintenance/sweep/pattern/pilot": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-approved:boundary-unpublished": "found",
+    "sweep-pilot:boundary-unpublished": "found",
+    "sweep-on-pilot:boundary-unpublished": "found"
+   },
+   "view": "sha256:dc0fb862bbe6f98477c2341a7c426ece09fc6c3f37257a2e8768413a26438191"
+  },
+  "circuit-maintenance/sweep/lands/where": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-lands:boundary-unpublished": "found",
+    "sweep-lands:operation-unread": "found",
+    "sweep-des:api-catalogue": "found"
+   },
+   "view": "sha256:dc0fb862bbe6f98477c2341a7c426ece09fc6c3f37257a2e8768413a26438191"
+  },
+  "circuit-maintenance/sweep/close/done": {
+   "run": "maintenance-scenes",
+   "held": true,
+   "hooks": {
+    "sweep-done": "found",
+    "repairs": "found"
+   },
+   "view": "sha256:dc0fb862bbe6f98477c2341a7c426ece09fc6c3f37257a2e8768413a26438191"
   },
   "circuit-maintenance/troubleshoot/find/estate": {
    "run": "maintenance-scenes",
@@ -3260,7 +4136,7 @@
    "hooks": {
     "chip:request-capability-from-objective-v3": "found"
    },
-   "view": "sha256:f5b1b9c8f2a28f89f8b3b998abefde26b5a2b167b14fa549253fe67b3803bbd0"
+   "view": "sha256:e64bf758e8b5102ced8b128dd35178841c3ca7ee97e4a1f59d120dc40731e727"
   },
   "circuit-maintenance/troubleshoot/find/ask-model": {
    "run": "maintenance-scenes",
@@ -3268,7 +4144,7 @@
    "hooks": {
     "chip:ask-model": "found"
    },
-   "view": "sha256:f5b1b9c8f2a28f89f8b3b998abefde26b5a2b167b14fa549253fe67b3803bbd0"
+   "view": "sha256:e64bf758e8b5102ced8b128dd35178841c3ca7ee97e4a1f59d120dc40731e727"
   },
   "circuit-maintenance/troubleshoot/find/open-report": {
    "run": "maintenance-scenes",
@@ -3276,7 +4152,7 @@
    "hooks": {
     "chip:generate-executive-financial-report": "found"
    },
-   "view": "sha256:7d4574a76317efd5c7092412dc5c9c1bdd8bf76b43d35f40eb93929b5ccceaa5"
+   "view": "sha256:05cf1891db0d72f559d5b43a787ddd082302a8b35485ac679a11dbec7c620e77"
   },
   "circuit-maintenance/troubleshoot/diagnose/step": {
    "run": "maintenance-scenes",
@@ -3284,7 +4160,7 @@
    "hooks": {
     "operation:model": "found"
    },
-   "view": "sha256:9788f4ade4d0ddc92749b0905f7f1b256c9f98861ad9dc252a7eea207db366a3"
+   "view": "sha256:26870ce11a0b67c783aa3a01b935289815d40b991ac54791aa060d36fa31008f"
   },
   "circuit-maintenance/troubleshoot/diagnose/model": {
    "run": "maintenance-scenes",
@@ -3292,7 +4168,7 @@
    "hooks": {
     "tile:op-model": "found"
    },
-   "view": "sha256:9f21238f074399e8d6491b8b20b283e993bb8bd651ea571634aa767bb8b99569"
+   "view": "sha256:6eb8338a87abec48a549474e5b2590cc4a98e9b9e692f1bbb67aa03acb3685f7"
   },
   "circuit-maintenance/troubleshoot/diagnose/schema": {
    "run": "maintenance-scenes",
@@ -3300,7 +4176,7 @@
    "hooks": {
     "tile:model-schema": "found"
    },
-   "view": "sha256:9f21238f074399e8d6491b8b20b283e993bb8bd651ea571634aa767bb8b99569"
+   "view": "sha256:6eb8338a87abec48a549474e5b2590cc4a98e9b9e692f1bbb67aa03acb3685f7"
   },
   "circuit-maintenance/troubleshoot/repair/instructions": {
    "run": "maintenance-scenes",
@@ -3308,7 +4184,7 @@
    "hooks": {
     "act:instructions": "found"
    },
-   "view": "sha256:fb971876282bddcc59bf868d719027c5b64685be697dec1a094422ea1d0d9d7d"
+   "view": "sha256:5c0daf69c9491b1fdccd9f8d5c93f9616e4c9f43461e03f3f6453192db298caf"
   },
   "circuit-maintenance/troubleshoot/repair/say-json": {
    "run": "maintenance-scenes",
@@ -3316,7 +4192,7 @@
    "hooks": {
     "input:instructions": "found"
    },
-   "view": "sha256:e6bf9195cbaad8e7786dc631ae8707ae144cc0c4efed46cdfa79431df33a20b1"
+   "view": "sha256:1265cd1e9e39bbb78a1e7dedb9fa545d5e31a6250e5f9a2d07900752ce47f062"
   },
   "circuit-maintenance/troubleshoot/repair/name-schema": {
    "run": "maintenance-scenes",
@@ -3325,7 +4201,7 @@
     "input:schema": "found",
     "ok": "found"
    },
-   "view": "sha256:b674ce268ce664d5b9df7c9f8777c0f46519703cbd2bf6b24891555f9a03a881"
+   "view": "sha256:7c3fd22e5e6611579c690f7daeac285f0ef55db11273b7085f7fe70abc1c7838"
   },
   "circuit-maintenance/troubleshoot/repair/to-ask-model": {
    "run": "maintenance-scenes",
@@ -3334,7 +4210,7 @@
     "provider:ask-model": "found",
     "tile:prov-circuit": "found"
    },
-   "view": "sha256:9726972cb51d23a6bc292dac25d618571618dcee209103dad27632bf7fd26245"
+   "view": "sha256:7fa9bf5b21fac380fbc0dcd38cab5ddb9a7ca4e15771f1f2f121c9f001073d4e"
   },
   "circuit-maintenance/troubleshoot/repair/then": {
    "run": "maintenance-scenes",
@@ -3342,7 +4218,7 @@
    "hooks": {
     "then": "found"
    },
-   "view": "sha256:8463795c63e4ba7203be0025c52a8dcad1697b3bfce95c2252584f5b11c7bd86"
+   "view": "sha256:620e24bf1932542085eaef9bd6a19c6421d499e9dce58b7b6b49d0579647454d"
   },
   "circuit-maintenance/troubleshoot/repair/declare": {
    "run": "maintenance-scenes",
@@ -3357,7 +4233,7 @@
     "ok": "found",
     "opt:classification:failure": "found"
    },
-   "view": "sha256:e7ac089436229c2d32227da8845306e48969c8d0f017e1f6c3f3b9f27f579724"
+   "view": "sha256:54b5d4252b02912124de0c0f12126e4c165b4897da3d46b9dea8d491fb15b48d"
   },
   "circuit-maintenance/troubleshoot/repair/declare-selected": {
    "run": "maintenance-scenes",
@@ -3371,7 +4247,7 @@
     "sej-result": "found",
     "cancel": "found"
    },
-   "view": "sha256:c2a6cb132422e44c5ba375f2cf7f8890993a290fc5ede798950e47144dd1395b"
+   "view": "sha256:848927de6f1d0d70b88a566fcf152946dbe892789cee438db42574dc856447f2"
   },
   "circuit-maintenance/troubleshoot/repair/spec-link": {
    "run": "maintenance-scenes",
@@ -3380,7 +4256,7 @@
     "variant:RESPONSE_FORMAT_NOT_SATISFIED": "found",
     "reveal-spec": "found"
    },
-   "view": "sha256:c2a6cb132422e44c5ba375f2cf7f8890993a290fc5ede798950e47144dd1395b"
+   "view": "sha256:848927de6f1d0d70b88a566fcf152946dbe892789cee438db42574dc856447f2"
   },
   "circuit-maintenance/troubleshoot/clean/back": {
    "run": "maintenance-scenes",
@@ -3388,7 +4264,7 @@
    "hooks": {
     "crumb:0": "found"
    },
-   "view": "sha256:6e208bff408cdd91e2bf001638a61c3c50ffceef10fcb95a6942ef561305240d"
+   "view": "sha256:d1a67fc85d6902ce1306746a8bf14a69a0fd96ef95e7005c021daa923bc85265"
   },
   "circuit-maintenance/troubleshoot/clean/cleanup": {
    "run": "maintenance-scenes",
@@ -3396,7 +4272,7 @@
    "hooks": {
     "top:cleanup": "found"
    },
-   "view": "sha256:d2a168e37c03ce81f4a3cbd2dd88df584262cb840050d38d1d075c877917d804"
+   "view": "sha256:2e8cfdd80326da540e28a4902a94b6844fe4a20a8f10ebc3b5d02010e26b66c2"
   },
   "circuit-maintenance/troubleshoot/clean/fix": {
    "run": "maintenance-scenes",
@@ -3404,7 +4280,7 @@
    "hooks": {
     "fix:all": "found"
    },
-   "view": "sha256:b9d5707c606b13df0d3ec8eeb01beb68cc0cee8075da05bb82fc9e4d74d45e91"
+   "view": "sha256:1f7a605afc128347ba0332c694d68056595697ed26550ab79fc059af9ad7615b"
   },
   "circuit-maintenance/troubleshoot/run/input": {
    "run": "maintenance-scenes",
@@ -3413,7 +4289,7 @@
     "top:run": "found",
     "input:in-ticker": "found"
    },
-   "view": "sha256:45970a26ae15f474cea2248a4bf111f2234d753532057c91da6f9902b7ec65aa"
+   "view": "sha256:bcbdf6e07d25574b670ad79ee0c5f02ab51465275f4f1e1b3b671add01efa032"
   },
   "circuit-maintenance/troubleshoot/run/go": {
    "run": "maintenance-scenes",
@@ -3421,7 +4297,7 @@
    "hooks": {
     "run:go": "found"
    },
-   "view": "sha256:6389ca694eaf8461e60ba466760aab26389f7704fd4b5ae65a9c189d065ecd85"
+   "view": "sha256:a91cdce6a1add20fddcdd38c1a95566ea8927f3bc702cb0d6fc5ba7dd100ccc3"
   },
   "circuit-maintenance/troubleshoot/submit/changes": {
    "run": "maintenance-scenes",
@@ -3429,7 +4305,7 @@
    "hooks": {
     "top:changes": "found"
    },
-   "view": "sha256:d8caefab28b74aeebb6df55f0ac717e3a67d2b49fe91db10ea3604291e6f74d2"
+   "view": "sha256:9d947586f717f61b6bc3bb59bcdfa5d922776866ef661198324db5e407274603"
   },
   "circuit-maintenance/troubleshoot/submit/submitted": {
    "run": "maintenance-scenes",
@@ -3437,11 +4313,67 @@
    "hooks": {
     "changes:submit": "found"
    },
-   "view": "sha256:1f09d49ada150ebe2eb752f92ba5edac8900d128e421b20162923fdf8a5bbedd"
+   "view": "sha256:e6e7c6147b9b261dda5875255ec9f9ee48a09ff7ae7c21825b9645207230f57b"
   }
  },
  "captures": {},
  "panels": {},
- "contracts": {},
- "styles": {}
+ "contracts": {
+  "circuit-maintenance/sej-source": {
+   "file": "live-circuit/circuit/sej/contracts/sej-source.schema.json",
+   "held": true,
+   "documents": 9
+  },
+  "circuit-maintenance/sej-edit": {
+   "file": "live-circuit/circuit/sej/contracts/sej-edit.schema.json",
+   "held": true,
+   "documents": 0
+  },
+  "circuit-maintenance/sej": {
+   "file": "live-circuit/circuit/sej/contracts/sej.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "circuit-maintenance/feature-spec": {
+   "file": "live-circuit/circuit/sej/contracts/feature-spec.schema.json",
+   "held": true,
+   "documents": 0
+  },
+  "circuit-maintenance/repairs": {
+   "file": "live-circuit/circuit/sej/contracts/repairs.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "circuit-maintenance/kernels": {
+   "file": "live-circuit/circuit/sej/contracts/kernels.schema.json",
+   "held": true,
+   "documents": 1
+  },
+  "circuit-maintenance/panels": {
+   "file": "live-circuit/circuit/sej/contracts/panels.schema.json",
+   "held": true,
+   "documents": 0
+  },
+  "circuit-maintenance/graph": {
+   "file": "live-circuit/circuit/sej/contracts/graph.schema.json",
+   "held": true,
+   "documents": 0
+  },
+  "circuit-maintenance/sweep": {
+   "file": "live-circuit/circuit/sej/contracts/sweep.schema.json",
+   "held": true,
+   "documents": 0
+  },
+  "circuit-maintenance/sej-vectors": {
+   "file": "live-circuit/circuit/sej/contracts/sej-vectors.schema.json",
+   "held": true,
+   "documents": 1
+  }
+ },
+ "styles": {
+  "circuit-maintenance/styles/circuit.css": {
+   "file": "live-circuit/circuit/workbench.css, live-circuit/circuit/sej/sej.css",
+   "carried": true
+  }
+ }
 }

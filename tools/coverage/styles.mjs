@@ -209,7 +209,7 @@ const pageValueOf = (v) => v.replace(/\b100d?vh\b/g, '100%');
 const filesUnder = (dir, ext) => readdirSync(dir).flatMap((f) => { const p = path.join(dir, f); return statSync(p).isDirectory() ? (f === 'node_modules' ? [] : filesUnder(p, ext)) : ext.test(f) ? [p] : []; });
 /**
  * The class names the platform's served code can draw: every word of every string it writes (each module and page under live-circuit/circuit,
- * its tests and replays aside, comments stripped), and every prefix a string ends in before a value is put after it (`tone-${t}`).
+ * its tests and replays aside, comments stripped), and every prefix a string ends in before a value is put after it (`tone-${t}`, 'split-' + edge).
  */
 /** @type {Map<string, { whole: Set<string>, prefixes: Set<string> }>} */
 const wordsKept = new Map();
@@ -222,6 +222,9 @@ function wordsOf(draws) {
   for (const f of files.filter((x) => !/\.test\.mjs$|[\\/](replay|design|stops)\.mjs$/.test(x))) {
     const code = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
     const strings = f.endsWith('.html') ? [...code.matchAll(/class="([^"]*)"/g)].map((m) => m[1]) : [...code.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)].map((m) => m[0].slice(1, -1));
+    // A class list that ends in a prefix a value is joined to ('split-handle split-' + p.edge, className = 'tone-' + t): the literal is a
+    // class list (it holds another class before the prefix) or what it makes is a class.
+    for (const m of code.matchAll(/([^\n]{0,80}?)(['"])([^'"\n]*?)([\w-]*\w-)\2\s*\+/g)) if (/\s/.test(m[3]) || /\bclassName\s*\+?=\s*$|\bclassList\.\w+\([^)]*$/.test(m[1])) prefixes.add(m[4]);
     for (const t of strings) {
       for (const w of t.split(/[^\w-]+/)) if (w) whole.add(w);
       for (const m of t.matchAll(/([\w-]+-)\$\{/g)) prefixes.add(m[1]);

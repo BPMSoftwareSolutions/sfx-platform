@@ -1,0 +1,334 @@
+// @ts-check
+/**
+ * The capture tool: every capture a coverage plan's map names, shot in the client it names (the web app in Chromium, served by this
+ * checkout's own gateway over local HTTPS; the desktop app in Electron, as desktop/test/experience-desktop.mjs opens it), in its theme and at
+ * its width, with its console and whatever the page tried to admit.
+ *
+ * A screen of a scene is the state the scene leaves after the screen's beat: the design's estate the scene stands on, played through the
+ * page's own step and drawn by the page's own modules into the surface the page mounted in the shell (each surface's capture module, test
+ * source beside the page and never served: workbench/capture.js). A screen of no scene is the page at its address, as its reach says. The
+ * shell is the one both clients draw, signed in (the web gateway's session check and the desktop's bridge answered as a verified session).
+ * Every read the page makes of the workspace is held unanswered, so it reads nothing and admits nothing: anything it sends that is not a
+ * read is recorded as admitted, and the capture fails.
+ *
+ *   node tools/coverage/capture.mjs <plan> [web|desktop] [--only <screen id prefix>] [--limit <n>] [--out <folder for the shots>]
+ *   SFX_COVERAGE=<plan> node tools/coverage/capture.mjs <plan> ...   and write the run's piece (captures-web, captures-desktop)
+ *
+ * It exits 1 while any capture it shot logged an error, admitted anything, or could not be reached.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import https from 'node:https';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { recorder } from './evidence.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const CIRCUIT = path.join(ROOT, 'live-circuit/circuit');
+const { chromium, _electron: electron } = await import('../../desktop/node_modules/playwright/index.mjs');
+const { CIRCUIT_FILES } = await import('../../live-circuit/circuit/web-assets.mjs');
+const nav = JSON.parse(readFileSync(path.join(CIRCUIT, 'shell/data/navigation.json'), 'utf8'));
+
+const args = process.argv.slice(2);
+const plan = args[0];
+if (!plan || !existsSync(path.join(ROOT, 'docs/coverage', `${plan}.json`))) { console.error('usage: node tools/coverage/capture.mjs <plan> [web|desktop] [--only <prefix>] [--limit <n>]'); process.exit(2); }
+const opt = (/** @type {string} */ k) => { const i = args.indexOf(k); return i > 0 ? args[i + 1] : undefined; };
+const clients = args.includes('web') || args.includes('desktop') ? ['web', 'desktop'].filter((c) => args.includes(c)) : ['web', 'desktop'];
+const only = opt('--only'), limit = Number(opt('--limit') ?? Infinity), out = opt('--out');
+const map = JSON.parse(readFileSync(path.join(ROOT, 'docs/coverage', `${plan}.json`), 'utf8'));
+
+// ------------------------------------------------------------------ the surfaces: how each one's screens are reached
+
+/** The design bundles a capture module reads, served to the page at /circuit/__design__/<name>.json. */
+const BUNDLES = {
+  workbench: 'docs/maintenance/design/workbench.json.gz',
+  'api-catalogue': 'docs/maintenance/design/api-catalogue.json.gz',
+  lifecycle: 'docs/maintenance/design/lifecycle.json.gz',
+};
+
+/** Maintenance's address for a state, as its page keeps it (js/page.js addressOf: the way in). @param {any} S */
+const maintenanceAddress = (S) => {
+  const way = ['circuit', 'around', 'versions'].includes(S.view) && S.cap ? (S.from === 'review' || S.from === 'mcp' ? S.from : 'estate') : S.view;
+  return { review: '/circuit/ontology', mcp: '/circuit/mcp' }[way] ?? '/circuit/maintenance';
+};
+
+/**
+ * Each surface a plan's screens stand on: for a screen of a scene, the page's address for the state its beat leaves, the capture module
+ * that draws it and what it is handed; for a screen of no scene, the page at its address.
+ * @type {Record<string, { scene?: (screen: any) => Promise<{ address: string, host: string, show: any }>, ready: string }>}
+ */
+const SURFACES = {
+  maintenance: {
+    ready: '.wb-surface .app',
+    scene: async (screen) => {
+      const scene = screen.scene.slice(`${screen.design}/`.length), beat = screen.beat.slice(`${screen.scene}/`.length);
+      return { address: (await addressesOf('maintenance', scene, maintenanceAddress)).get(beat), host: '/circuit/workbench/capture.js', show: { bundle: '/circuit/__design__/workbench.json', scene, beat } };
+    },
+  },
+  // The API catalogue stands at one address whatever it draws (its view and selection are its query, which the beat's drawing sets).
+  'api-catalogue': {
+    ready: '.wb-surface .app',
+    scene: async (screen) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length) } }),
+  },
+  // The capability foundation design's Lifecycle is the API catalogue's view ?view=lifecycle, its scenes the Lifecycle bundle's.
+  lifecycle: {
+    ready: '.wb-surface .app',
+    scene: async (screen) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', lifecycle: '/circuit/__design__/lifecycle.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length) } }),
+  },
+  shell: { ready: '[data-pp-bar]' },
+};
+
+/** @type {Map<string, Promise<Map<string, string>>>} */
+const addressKept = new Map();
+/**
+ * The address the page stands at after each beat of a scene of the design's estate, played once here as the page's capture module plays it
+ * (workbench/replay.mjs playTo). @param {string} page @param {string} scene @param {(S: any) => string} address
+ */
+function addressesOf(page, scene, address) {
+  const k = `${page}/${scene}`;
+  if (!addressKept.has(k)) addressKept.set(k, (async () => {
+    const { D } = await import('../../live-circuit/circuit/workbench/design.mjs');
+    const { playTo } = await import('../../live-circuit/circuit/workbench/replay.mjs');
+    const sc = D.scenes[scene], out = new Map();
+    /** @type {{ S: any, done: number } | null} */
+    let on = null;
+    for (const ch of sc.chapters) for (const b of ch.beats) { on = playTo(D, sc, `${ch.id}/${b.id}`, on); out.set(`${ch.id}/${b.id}`, address(on.S)); }
+    return out;
+  })());
+  return /** @type {Promise<Map<string, string>>} */ (addressKept.get(k));
+}
+
+/** A place's address with its section filled in, as the shell opens it. @param {string} address */
+const placeAddress = (address) => address.replace('{section}', () => nav.places.find((/** @type {any} */ p) => p.address === address)?.section ?? '');
+
+// ------------------------------------------------------------------ the clients
+
+const SESSION = { sessionId: '22222222-2222-4222-8222-222222222222', principalId: '11111111-1111-4111-8111-111111111111' };
+
+/** The web app: this checkout's image (deploy/frontend/prepare.mjs) served by its own gateway over local HTTPS, its session check answered as a verified session. */
+async function webClient() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'sfx-capture-web-'));
+  const { prepare } = await import('../../deploy/frontend/prepare.mjs');
+  await prepare(path.join(dir, 'image'));
+  const openssl = ['openssl', 'C:/Program Files/Git/usr/bin/openssl.exe', 'C:/Program Files/Git/mingw64/bin/openssl.exe'].find((x) => { try { execFileSync(x, ['version'], { stdio: 'ignore' }); return true; } catch { return false; } });
+  if (!openssl) throw new Error('openssl is needed to serve the web app over local HTTPS');
+  const key = path.join(dir, 'key.pem'), cert = path.join(dir, 'cert.pem');
+  execFileSync(openssl, ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '1', '-subj', '/CN=127.0.0.1'], { stdio: 'ignore', env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
+  /** @type {any} */
+  let handler = null;
+  const server = https.createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (req, res) => handler(req, res));
+  await new Promise((r) => server.listen(0, '127.0.0.1', () => r(undefined)));
+  const origin = `https://127.0.0.1:${/** @type {any} */ (server.address()).port}`;
+  const { gateway } = await import('../../deploy/frontend/gateway.mjs');
+  // The gateway's one upstream call the capture answers: the session, verified. Anything else it would forward is held, never sent.
+  const request = async (/** @type {string} */ url, /** @type {any} */ init) => (new URL(url).pathname === '/sfx/v1/session' && (init?.method ?? 'GET') === 'GET'
+    ? Response.json({ ...SESSION, expiresAt: new Date(Date.now() + 3600000).toISOString() })
+    : new Promise(() => {}));
+  handler = gateway({ origin, assets: path.join(dir, 'image', 'public'), request }).listeners('request')[0];
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1600, height: 1000 } });
+  await context.addCookies([{ name: '__Host-sfx-session', value: `${'A'.repeat(43)}=`, url: `${origin}/`, secure: true, httpOnly: true, sameSite: 'Strict' }]);
+  const page = await context.newPage();
+  return {
+    name: 'web', origin, context, page,
+    size: async (/** @type {number} */ width, /** @type {number} */ height) => page.setViewportSize({ width, height }),
+    theme: async (/** @type {string} */ t) => page.evaluate((x) => localStorage.setItem('sfx.theme', x), t),
+    close: async () => { await browser.close(); server.close(); rmSync(dir, { recursive: true, force: true }); },
+  };
+}
+
+/** The desktop app from this checkout, in sandboxed Electron, its session answered as a verified one (desktop/test/session-fixture.mjs). */
+async function desktopClient() {
+  const { desktopRoot } = await import('../../desktop/src/paths.mjs');
+  const { verifiedSession, chooseTheme } = await import('../../desktop/test/session-fixture.mjs');
+  const profile = mkdtempSync(path.join(tmpdir(), 'sfx-capture-desktop-'));
+  const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_DESKTOP_DOWNLOADS: profile, SFX_SESSION_HOME: path.join(profile, 'empty'), SFX_API_CONFIG: path.join(profile, 'empty.json') };
+  for (const k of ['ELECTRON_RUN_AS_NODE', 'ELECTRON_DISABLE_SANDBOX', 'SFX_API_ENDPOINT']) delete env[k];
+  const app = await electron.launch({ args: [desktopRoot], env, chromiumSandbox: true, timeout: 60000 });
+  const page = await app.firstWindow();
+  await page.waitForURL((u) => u.protocol === 'http:', { waitUntil: 'load' });
+  await verifiedSession(app);
+  return {
+    name: 'desktop', origin: new URL(page.url()).origin, context: app.context(), page,
+    size: async (/** @type {number} */ width, /** @type {number} */ height) => {
+      await app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0].setContentSize(s.width, s.height), { width, height });
+      await page.waitForFunction((s) => innerWidth === s.width && innerHeight === s.height, { width, height }, { timeout: 5000 }).catch(() => {});
+    },
+    theme: async (/** @type {string} */ t) => { await chooseTheme(page, t); await page.evaluate((x) => localStorage.setItem('sfx.theme', x), t); },
+    close: async () => { await app.close(); rmSync(profile, { recursive: true, force: true }); },
+  };
+}
+
+// ------------------------------------------------------------------ one client's captures
+
+const served = new Set(CIRCUIT_FILES.keys());
+const safe = (/** @type {string} */ id) => id.replace(/[^a-z0-9.@-]+/gi, '_');
+
+// ------------------------------------------------------------------ a panel's handle and the variable it is sized by
+
+/** Where a design places a panel the shell holds in the platform (one shell draws every page): the element it stands as. */
+const PANEL_AS = [{ from: /\.ag-dock\b/, to: '.pp-shell-dock:not(:empty)', why: "the agents' dock is the shell's panel agent" }];
+
+/**
+ * One panel, on the screen that draws it: its handle dragged and moved by the arrow keys, the panel hidden and brought back by Enter, its size
+ * kept across a reload (reach draws the screen again), and whether its size follows the variable its handle sets. Null where the screen does
+ * not draw it. @param {any} page @param {any} p the map's panel @param {() => Promise<void>} reach
+ */
+async function probe(page, p, reach) {
+  const sel = PANEL_AS.find((x) => x.from.test(p.selector))?.to ?? p.selector;
+  const across = p.edge === 'left' || p.edge === 'right', grow = p.edge === 'right' || p.edge === 'bottom' ? 1 : -1;
+  const size = () => page.evaluate((/** @type {[string, boolean]} */ [s, a]) => { const el = document.querySelector(s); if (!el) return null; const r = el.getBoundingClientRect(); return Math.round(a ? r.width : r.height); }, [sel, across]);
+  const variable = () => page.evaluate((/** @type {[string, string]} */ [s, v]) => { const el = document.querySelector(s); return el ? parseFloat(getComputedStyle(el).getPropertyValue(v)) : NaN; }, [sel, p.variable]);
+  const s0 = await size();
+  if (!s0) return null;
+  const handle = page.locator(`${sel} > .split-handle[data-panel="${p.id}"]`).first();
+  /** @type {string[]} */
+  const said = [];
+  if (!await handle.count()) return { handle: false, variable: p.variable, fixed: true, said: ['no handle on its edge'] };
+  const near = (/** @type {number | null} */ a, /** @type {number} */ b) => a != null && Math.abs(a - b) <= 2;
+  const clamp = (/** @type {number} */ v) => Math.max(p.min, Math.min(p.max, v));
+  // Dragged: the pointer moves 40 px the way the panel grows.
+  // A handle on an edge scrolled out of its panel's view is scrolled to, as a person scrolls to it.
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2, by = 40 * grow;
+  await page.mouse.move(x, y); await page.mouse.down();
+  await page.mouse.move(across ? x + by : x, across ? y : y + by, { steps: 6 }); await page.mouse.up();
+  const s1 = await size(), v1 = await variable();
+  const dragged = near(s1, clamp(s0 + 40));
+  const follows = near(s1, v1);
+  if (!dragged) said.push(`dragged 40 px from ${s0}, it stands at ${s1}`);
+  if (!follows) said.push(`it stands at ${s1} while ${p.variable} says ${v1}`);
+  // By the arrow keys: one step of 16 px the way it grows.
+  await handle.focus();
+  await page.keyboard.press(grow > 0 ? (across ? 'ArrowRight' : 'ArrowDown') : (across ? 'ArrowLeft' : 'ArrowUp'));
+  const s2 = await size();
+  const keyed = near(s2, clamp(/** @type {number} */ (s1) + 16));
+  if (!keyed) said.push(`an arrow key moved it from ${s1} to ${s2}`);
+  // Hidden and brought back by Enter.
+  await page.keyboard.press('Enter');
+  const hidden = await page.evaluate((/** @type {string} */ s) => !!document.querySelector(s)?.classList.contains('is-collapsed'), sel);
+  await handle.focus(); await page.keyboard.press('Enter');
+  const s3 = await size();
+  const back = hidden && near(s3, /** @type {number} */ (s2));
+  if (!back) said.push(hidden ? `brought back at ${s3}, not ${s2}` : 'Enter did not hide it');
+  // Kept across a reload.
+  await reach();
+  const s4 = await size();
+  const kept = near(s4, /** @type {number} */ (s3));
+  if (!kept) said.push(`after a reload it stands at ${s4}, not ${s3}`);
+  return { handle: dragged && keyed && back && kept, variable: p.variable, fixed: !follows, said };
+}
+
+/** @param {'web' | 'desktop'} name */
+async function shoot(name) {
+  const rec = recorder({ id: `captures-${name}`, tool: 'tools/coverage/capture.mjs', client: name });
+  const C = name === 'web' ? await webClient() : await desktopClient();
+  let failed = 0;
+  /** @type {string[]} */
+  const admitted = [];
+  /** @type {string[]} */
+  let lines = [];
+  try {
+    // The page's own test source beside its served modules: a module the app does not serve, read from this checkout.
+    await C.context.route((/** @type {URL} */ u) => u.pathname.startsWith('/circuit/') && /\.m?js$/.test(u.pathname) && !served.has(u.pathname) && existsSync(path.join(CIRCUIT, u.pathname.slice(9))),
+      (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: readFileSync(path.join(CIRCUIT, new URL(route.request().url()).pathname.slice(9))) }));
+    await C.context.route('**/circuit/__design__/*.json', (/** @type {any} */ route) => {
+      const k = /** @type {keyof typeof BUNDLES} */ (path.basename(new URL(route.request().url()).pathname, '.json'));
+      return route.fulfill({ status: 200, contentType: 'application/json', body: gunzipSync(readFileSync(path.join(ROOT, BUNDLES[k]))) });
+    });
+    // The workspace held: a read waits, unanswered; anything else is what the page admitted.
+    const hold = (/** @type {any} */ route) => {
+      const req = route.request(), u = new URL(req.url());
+      if (u.pathname === '/workspace/session' && name === 'web') return route.continue();
+      if (!['GET', 'HEAD'].includes(req.method())) admitted.push(`${req.method()} ${u.pathname}`);
+      return new Promise(() => {});
+    };
+    await C.context.route('**/workspace/**', hold);
+    await C.context.route('**/events*', hold);
+    // The desktop's health is the API host's, read through the desktop's host (desktop/src/server.mjs): held as a read. The web's is its gateway's own.
+    if (name === 'desktop') await C.context.route('**/healthz', hold);
+    C.page.on("console", (/** @type {any} */ m) => lines.push(`${m.type()}: ${m.text()}${m.location()?.url ? ` (${m.location().url})` : ""}`));
+    C.page.on('response', (/** @type {any} */ r) => { if (r.status() >= 400) lines.push(`network: ${r.status()} ${r.request().resourceType()} ${r.url()}`); });
+    C.page.on('pageerror', (/** @type {any} */ e) => lines.push(`pageerror: ${e.message}`));
+    await C.page.goto(new URL('/circuit/explorer', C.origin).href);
+
+    const screens = new Map(map.screens.map((/** @type {any} */ s) => [s.id, s]));
+    const screenSurface = new Map(map.screens.map((/** @type {any} */ s) => [s.id, s.surface]));
+    // Each panel is evidenced once, in the web app, on the first capture of its surface that draws it (a phone's width aside).
+    const unprobed = new Map(name === 'web' ? map.surfaces.flatMap((/** @type {any} */ s) => s.panels.map((/** @type {any} */ p) => [`${s.id}/${p.id}`, { surface: s.id, p }])) : []);
+    const todo = map.captures.filter((/** @type {any} */ c) => c.client === name && (!only || c.screen.startsWith(only))).slice(0, limit);
+    // Shot in the order that keeps a page standing: each theme and size together, the screens in the map's order within it, so a scene's
+    // beats are drawn one after another as a person goes through them, and the page stands anew only where the address, theme or size
+    // changes, or a screen of no scene is opened.
+    const order = [...new Set(todo.map((/** @type {any} */ c) => `${c.theme}|${c.width}|${c.height}`))];
+    todo.sort((/** @type {any} */ a, /** @type {any} */ b) => order.indexOf(`${a.theme}|${a.width}|${a.height}`) - order.indexOf(`${b.theme}|${b.width}|${b.height}`));
+    /** @type {string | null} */
+    let standing = null;
+    for (const c of todo) {
+      const screen = /** @type {any} */ (screens.get(c.screen)), surface = SURFACES[screen.surface];
+      lines = [];
+      admitted.length = 0;
+      let problem = null;
+      /** @type {() => Promise<void>} */
+      let again = async () => {};
+      try {
+        if (!surface) throw new Error(`no way to reach a screen on ${screen.surface} yet`);
+        const reach = screen.scene ? await /** @type {any} */ (surface.scene)?.(screen) : null;
+        if (screen.scene && !reach) throw new Error(`no way to play a scene on ${screen.surface} yet`);
+        const open = !screen.scene && /\/open$/.test(screen.id);
+        const address = reach?.address ?? placeAddress(screen.address), stand = `${c.theme}|${c.width}|${c.height}|${address}`;
+        const fresh = async () => {
+          await C.size(c.width, c.height);
+          await C.theme(c.theme);
+          await C.page.evaluate((o) => localStorage.setItem('sfx.dock', o ? 'open' : 'closed'), open);
+          await C.page.goto(new URL(address, C.origin).href);
+          await C.page.waitForSelector('[data-pp-bar]', { timeout: 30000 });
+          await C.page.waitForSelector(surface.ready, { timeout: 30000 });
+        };
+        const draw = async () => {
+          if (reach) await C.page.evaluate(async (/** @type {any} */ r) => (await import(r.host)).show(r.show), reach);
+          if (open) await C.page.waitForSelector('.pp-dock-body', { timeout: 10000 });
+          await C.page.evaluate(() => document.fonts.ready.then(() => undefined));
+        };
+        again = async () => { await fresh(); await draw(); };
+        if (!reach || standing !== stand) { standing = null; await fresh(); standing = stand; }
+        await draw();
+      } catch (e) { problem = /** @type {Error} */ (e).message.split('\n')[0]; standing = null; }
+      const shot = problem ? null : await C.page.screenshot({ animations: 'disabled' });
+      const errors = lines.filter((l) => /^(error|pageerror):/.test(l)).length + (problem ? 1 : 0), warnings = lines.filter((l) => l.startsWith('warning:')).length;
+      if (problem) lines.push(`error: the screen was not reached: ${problem}`);
+      const log = rec?.file(`captures/${safe(c.id)}.log`, `${lines.join('\n')}\n`);
+      const screenshot = shot ? rec?.file(`captures/${safe(c.id)}.png`, shot) : null;
+      if (errors || admitted.length || !shot) failed += 1;
+      if (rec && screenshot && log) rec.capture(c.id, { screenshot, console: { errors, warnings, log }, admitted: [...admitted] });
+      else rec?.say(`capture ${c.id}: not shot (${problem})`);
+      console.log(`${c.id}: ${problem ? `not reached, ${problem}` : `${errors} errors, ${warnings} warnings${admitted.length ? `, admitted ${admitted.join(', ')}` : ''}`}`);
+      for (const l of lines.filter((x) => /^(error|pageerror|warning|network):/.test(x)).slice(0, 6)) console.log(`  ${l.slice(0, 300)}`);
+      if (out && shot) writeFileSync(path.join(out, `${safe(c.id)}.png`), shot);
+      // The panels of this surface not yet evidenced that this screen draws: each probed here, after the shot, then every size it kept let go.
+      if (shot && c.width >= 1000) for (const [key, u] of [...unprobed]) {
+        if (u.surface !== screenSurface.get(c.screen)) continue;
+        try {
+          const r = await probe(C.page, u.p, again);
+          if (!r) continue;
+          unprobed.delete(key);
+          rec?.panel(key, { capture: c.id, handle: r.handle, variable: r.variable, fixed: r.fixed });
+          if (!r.handle || r.fixed) failed += 1;
+          console.log(`panel ${key} on ${c.id}: ${r.handle ? 'its handle works' : 'its handle does not work'}${r.fixed ? ', its size is fixed' : `, sized by ${r.variable}`}${r.said.length ? ` (${r.said.join('; ')})` : ''}`);
+        } catch (e) { console.log(`panel ${key} on ${c.id}: not probed, ${/** @type {Error} */ (e).message.split('\n')[0]}`); }
+        await C.page.evaluate(() => { for (const k of Object.keys(localStorage)) if (!['sfx.theme', 'sfx.dock'].includes(k)) localStorage.removeItem(k); });
+        standing = null;
+      }
+    }
+    if (!only && limit === Infinity) for (const key of unprobed.keys()) { failed += 1; console.log(`panel ${key}: drawn on no capture of its surface`); }
+    console.log(`${name}: ${todo.length - failed}/${todo.length} captures clean`);
+  } finally { await C.close(); }
+  return failed;
+}
+
+let failed = 0;
+for (const c of clients) failed += await shoot(/** @type {'web' | 'desktop'} */ (c));
+process.exitCode = failed ? 1 : 0;

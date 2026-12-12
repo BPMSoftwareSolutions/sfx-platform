@@ -27,11 +27,11 @@ import { gunzipSync } from 'node:zlib';
 import { isDeepStrictEqual } from 'node:util';
 import { A, contracts, registry } from './js/data.js';
 import { W, holds, registryData } from '../workbench/js/data.js';
-import { initial, step, view } from './js/app.js';
-import { targetIn } from './js/scene.js';
-import { dockHtmlOf, focusOf, worldOf } from './js/dock.js';
-import { endedRun, fixtureOf, lcOptsOf, lcWorldOf, main, placeOf, runOf, specStageOf, useOf, viewOf } from './js/lifecycle.js';
+import { initial } from './js/app.js';
+import { focusOf, worldOf } from './js/dock.js';
+import { endedRun, fixtureOf, lcOptsOf, lcWorldOf, main, placeOf, runOf, specStageOf, viewOf } from './js/lifecycle.js';
 import { sceneD } from './design-answers.mjs';
+import { lifecyclePlayer } from './lifecycle-replay.mjs';
 import { problems } from '../contract-check.js';
 import { featureFindingsOf, featureOfGherkin, gherkinOf, specOfPart } from '../sej/js/feature.js';
 import { proveRepair, repairOf } from '../sej/js/repair.js';
@@ -56,41 +56,8 @@ const failing = (id) => c.then.variants.find((/** @type {any} */ v) => v.id === 
 
 // ------------------------------------------------------------------ replaying a scene on the page's own step
 
-/** What is on the screen: the page's drawing, and the shell's dock beside it while it is open. @param {any} S */
-const screen = (S) => view(S, D) + (S.R?.open ? dockHtmlOf(S, D) : '');
-/** A target on the screen; a stage the circuit draws as its operation. @param {any} S @param {string} t */
-const find = (S, t, html = screen(S)) => targetIn(html, t) ?? (t.startsWith('stage:') ? targetIn(html, 'operation:' + t.slice(6)) : null);
-/** A press on what the screen draws: a target not drawn, or disabled, fails. @param {any} S @param {string} t */
-function press(S, t) {
-  const x = find(S, t);
-  if (!x?.cmd) throw new Error(`nothing to press at ${t}`);
-  if (x.disabled) throw new Error(`${t} is drawn disabled`);
-  return step(S, x.cmd, D);
-}
-/**
- * The part a target is drawn in, where the page draws it behind a press: a decision's on its stage, a work's SEJ on its invocation, an
- * operation's SEJ on its stage, a spec on the stage that reads the subject's source, a work's fixtures on the stage that invoked it, and a
- * sibling's beat where the run carries it. @param {any} S @param {string} t
- */
-function via(S, t) {
-  const r = runOf(D, S.L);
-  if (t.startsWith('act:')) return 'stage:' + useOf(D, S.L).decision.stage;
-  if (t.startsWith('sej:')) return 'execution:' + t.slice(4);
-  if (t.startsWith('opsej:')) return L.stages.some((/** @type {any} */ x) => x.id === t.slice(6)) ? 'stage:' + t.slice(6) : null;
-  if (t.startsWith('spec:')) return 'stage:' + specStageOf(D).id;
-  if (t.startsWith('fixtures:')) return 'stage:' + r.stages.find((/** @type {any} */ x) => x.invoked.includes(t.slice(9)))?.stage;
-  if (!t.startsWith('frame:') || !r) return null;
-  const src = t.slice(6), work = r.work.find((/** @type {any} */ x) => x.source === src), written = r.work.find((/** @type {any} */ x) => x.sej?.some((/** @type {any} */ y) => y.source === src)), st = r.stages.find((/** @type {any} */ x) => x.beat === src);
-  return work ? 'execution:' + work.key : written ? 'sej:' + written.key : st ? 'stage:' + st.stage : null;
-}
-/** The state where a target is on the screen: a sibling's beat closed first, then the part it is drawn in, else the other display. @param {any} S @param {string} t @returns {any} */
-function reach(S, t, depth = 0) {
-  if (S.L.frame && !t.startsWith('frame:')) S = press(S, 'closeFrame');
-  if (find(S, t)) return S;
-  const v = via(S, t);
-  if (v && depth < 4) { S = reach(S, v, depth + 1); S = press(S, v); if (find(S, t)) return S; }
-  return press(S, 'estate');
-}
+// The page's own step, played as a person goes through each scene (lifecycle-replay.mjs, which the capture tool draws each beat's screen from).
+const { screen, press, startOf, beatOn } = lifecyclePlayer(D);
 
 /** What one screen owes: the way to the agent, and in the dock each repair repairOf's with proveRepair's proof. @param {any} S @param {string} html */
 function owed(S, html) {
@@ -116,7 +83,7 @@ function played(id) {
   const scene = bundle.scenes[id], beats = scene.chapters.flatMap((/** @type {any} */ x) => x.beats), found = [], owes = [], departs = [], reveals = [], screens = [];
   /** Each beat's evidence, by its id: held, its hooks, and the view it left. @type {Record<string, any>} */
   const evidence = {};
-  let S = initial(D, { view: 'lifecycle', lifecycle: { use: id, run: scene.start.run } });
+  let S = startOf(id, scene);
   /** @param {string} at */
   const look = (at) => {
     const html = screen(S), v = viewOf(D, S);
@@ -134,19 +101,7 @@ function played(id) {
     /** @type {Record<string, 'found' | 'missing'>} */
     const hooks = {};
     try {
-      S = step(S, { lcThrough: { run: b.through.run, execution: b.through.execution } }, D);
-      for (const a of b.do) {
-        const t = a.click ?? a.type;
-        S = reach(S, t);
-        const before = screen(S);
-        for (const h of hooksOf(a)) if (hooks[h] !== 'found') hooks[h] = find(S, h, before) ? 'found' : 'missing';
-        if (a.type) {
-          const x = find(S, t);
-          if (!x?.field) throw new Error(`nothing to type into at ${t}`);
-          S = step(S, { form: { [x.field]: a.text } }, D);
-        } else S = press(S, t);
-      }
-      if ((b.display === 'estate') !== S.L.estate) S = press(S, 'estate');
+      S = beatOn(S, b, (a, before, found) => { for (const h of hooksOf(a)) if (hooks[h] !== 'found') hooks[h] = found(h) ? 'found' : 'missing'; });
     } catch (e) {
       found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`);
       for (const a of b.do) for (const h of hooksOf(a)) hooks[h] ??= 'missing';

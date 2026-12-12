@@ -30,6 +30,16 @@ import { kernelOfProvider } from '../../sej/js/kernels.js';
 
 /** The circuit the Lifecycle is, named by its document's path. @param {any} D */
 export const main = (D) => D.lifecycle.lifecycle.circuit.split('/').pop().slice(0, -5);
+
+/**
+ * The Lifecycle's circuits with each emblem they pin ({ id, sha256 }) as the circuit read resolves one (workbench/js/circuit-of.js): the
+ * console's picture of that subject (console/registry.json emblems), or none where the console keeps none, so the drawing shows the kind's
+ * glyph rather than asking for a picture that is not there. @param {Record<string, any>} circuits @param {Record<string, string>} emblems
+ */
+export function emblemsOn(circuits, emblems) {
+  const art = (/** @type {any} */ e) => (e?.id && emblems[e.id] ? { id: e.id, href: emblems[e.id] } : null);
+  return Object.fromEntries(Object.entries(circuits).map(([k, c]) => [k, { ...c, emblem: art(c.emblem), providers: (c.providers ?? []).map((/** @type {any} */ pr) => ({ ...pr, emblem: art(pr.emblem) })) }]));
+}
 /** A part of a circuit, from a pointer into its source or its document: the spec piece feature.js specOfPart reveals beside it. @param {string} at */
 export const partOf = (at) => {
   const m = /^\/(operations|steps|then\/variants|outcomes)\/([^/]+)/.exec(at);

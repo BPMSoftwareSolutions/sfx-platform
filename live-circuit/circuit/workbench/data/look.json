@@ -283,6 +283,15 @@
    "size": 380
   },
   {
+   "id": "strip",
+   "selector": ".below > .sej-strip",
+   "edge": "bottom",
+   "variable": "--strip-h",
+   "min": 120,
+   "max": 1600,
+   "size": 520
+  },
+  {
    "id": "experience",
    "selector": ".below .xp-board",
    "edge": "bottom",
@@ -290,6 +299,15 @@
    "min": 160,
    "max": 2000,
    "size": 900
+  },
+  {
+   "id": "source",
+   "selector": ".below > [data-t=\"source-panel\"]",
+   "edge": "bottom",
+   "variable": "--source-h",
+   "min": 160,
+   "max": 2000,
+   "size": 700
   }
  ]
 }

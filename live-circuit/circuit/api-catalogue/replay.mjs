@@ -29,3 +29,21 @@ export function replay(D, scene, upTo) {
   for (let i = 0; i < end; i += 1) for (const a of beats[i].do) S = act(S, a, D);
   return S;
 }
+
+/**
+ * A scene played on to one of its beats, each act done on the screen the state before it draws: from where the scene starts (startOf), or
+ * from where an earlier play of it stood (`from`: its state after `done` beats) when that is not past the beat. The capture tool draws
+ * each beat's screen this way (capture.js).
+ * @param {any} D @param {any} scene @param {string} beat the beat's id within its scene, `<chapter>/<beat>`
+ * @param {{ S: any, done: number } | null} [from]
+ * @returns {{ S: any, done: number }}
+ */
+export function playTo(D, scene, beat, from = null) {
+  const beats = scene.chapters.flatMap((/** @type {any} */ ch) => ch.beats.map((/** @type {any} */ b) => ({ id: `${ch.id}/${b.id}`, b })));
+  const i = beats.findIndex((/** @type {any} */ x) => x.id === beat);
+  if (i < 0) throw new Error(`the scene ${scene.id} has no beat ${beat}`);
+  const on = !!from && from.done <= i + 1;
+  let S = on ? /** @type {any} */ (from).S : startOf(D, scene), done = on ? /** @type {any} */ (from).done : 0;
+  for (; done <= i; done += 1) for (const a of beats[done].b.do ?? []) S = act(S, a, D);
+  return { S, done };
+}
