@@ -1586,7 +1586,11 @@ On a local gateway serving this tree's image, signed in to staging, on `?run=7e0
 the boundary reads "One of its 9 scenarios"; the lens's chip lists the nine and marks those the run passed through; *Repair across the
 estate* draws all five classes, the reader's two settled; the designations read 761, 106 and generation 54 with 60 capabilities and 39
 routes. 72 reads, no write and no page error. Without `?run=`, the page says "No retained run to stand on": none of the newest 20 runs is
-of a capability the estate lists, as before this change. Not yet checked in the desktop app or on sidefx-web-staging.
+of a capability the estate lists, as before this change.
+
+Then checked the same way on sidefx-web-staging release `1c85ff2`, deployed by frontend run 48921260657, and in the desktop app from
+this checkout, with the same results. *Repair across the estate* draws the sweep about 25 seconds after it opens: the page reads the
+other circuits' details first, two at a time, and the active catalogue after them.
 
 ### Still to do
 
