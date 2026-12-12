@@ -253,9 +253,21 @@ stable. Do not substitute the legacy conversation capabilities or request a host
     and each program's feature file (`features`).
 
   `agent/replay.mjs` (for the tests only, never served) plays a scene through the page's own `step` and `apply`, the
-  shell's *Agent* included. `scenes.test.mjs` replays every scene with its details open and closed, holds the facts
-  the design pins after each beat, and holds each beat's SEJ edits to the engine's `applySejEdits` and the source
-  contract. `spec.test.mjs` holds every spec, reveal, fixture run, kernel resolution, finding and strip a scene opens
+  shell's *Agent* included. Every act goes through a control or a link the screen before it draws, and fails where
+  none is drawn:
+  - an example, through `example:<id>` in the composer's menu or the empty conversation's hint;
+  - a file attached, through `attach:<id>` in the composer's menu;
+  - a conversation, through its link on the page or its row in the shell's list (`thread:<id>`);
+  - a project's page, through the conversation's crumb or the project's link in the list;
+  - a new conversation, through the list's *New conversation*;
+  - the way back, through the step the shell draws on the place the person went to (`links.js` `conversationSteps`).
+
+  The design's files, examples and estate stand in for the person's in the replay only (`WX.files`, `WX.examples`,
+  `WX.estate`, made from the kept acts and programs). The live page is handed none of them, so its composer's menu
+  offers only a file from this computer, and its empty conversation offers no example.
+
+  `scenes.test.mjs` replays every scene with its details open and closed, holds the facts the design pins after each
+  beat, and holds each beat's SEJ edits to the engine's `applySejEdits` and the source contract. `spec.test.mjs` holds every spec, reveal, fixture run, kernel resolution, finding and strip a scene opens
   to the engine's. `repairs.test.mjs` holds every repair, proof, strip and pattern the dock draws to the engine's. A
   scene whose beats open a relation the page cannot draw yet stays red until it is aligned; never pin today's screen
   as the expected one.

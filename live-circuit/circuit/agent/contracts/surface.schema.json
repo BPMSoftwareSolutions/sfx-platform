@@ -101,6 +101,7 @@
    "additionalProperties": false,
    "required": [
     "hello",
+    "example",
     "revision",
     "attempts",
     "pendingLast",
@@ -126,6 +127,10 @@
    "properties": {
     "hello": {
      "$ref": "#/$defs/words"
+    },
+    "example": {
+     "$ref": "#/$defs/words",
+     "description": "Under an empty conversation's composer, the first example the page is handed (none on the live page)."
     },
     "revision": {
      "$ref": "#/$defs/words"
@@ -233,7 +238,8 @@
     "send",
     "note",
     "accept",
-    "placeholderProject"
+    "placeholderProject",
+    "examples"
    ],
    "properties": {
     "label": {
@@ -305,6 +311,10 @@
     },
     "placeholderProject": {
      "$ref": "#/$defs/words"
+    },
+    "examples": {
+     "$ref": "#/$defs/words",
+     "description": "The heading of the examples the composer's menu offers, the ones the page is handed (none on the live page)."
     }
    }
   },

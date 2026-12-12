@@ -13,10 +13,10 @@
 // (transform.json builds); the world the scene ends with holds, for every program it names, the SEJ of the program's last revision.
 // The scenes, their conversations, the design's answers and the facts are the kept evidence, mapped to the page's contracts: test-only.
 // The kept scenes are the plan's coverage map's (docs/coverage/coding-agent.json): the same beats in order, each act that names a hook acting
-// through the page's own target for it, or through none where the replay plays it into the state itself (an example, a file attached, a
-// way back or to another address). Run with SFX_COVERAGE=coding-agent, each beat up to a scene's first departure is written to the plan's
-// ledger (tools/coverage/evidence.mjs): held when it plays and holds the facts the design pins after it, and each hook found where the
-// screen offered the page's target for it before its act.
+// through the page's own target for it; an act the scene keeps as its effect (an example, a file attached, a way back or to another address)
+// acts through the control or the link that makes it. Run with SFX_COVERAGE=coding-agent, each beat up to a scene's first departure is
+// written to the plan's ledger (tools/coverage/evidence.mjs): held when it plays and holds the facts the design pins after it, and each hook
+// found where the screen offered the page's target for it before its act.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -31,8 +31,8 @@ import { recorder, viewDigest } from '../../../tools/coverage/evidence.mjs';
 const MAP = JSON.parse(await readFile(new URL('../../../docs/coverage/coding-agent.json', import.meta.url), 'utf8'));
 const mapped = (/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats);
 /**
- * The targets a kept beat's acts name, once each, in order, as the map's hooks are taken from the design's: an act played into the state
- * itself is one of its own, with no target. @param {{ t: string | null, found: boolean }[]} xs
+ * The targets a kept beat's acts name, once each, in order, as the map's hooks are taken from the design's: an act the scene keeps as its
+ * effect is one of its own. @param {{ t: string | null, found: boolean }[]} xs
  */
 const slotsOf = (xs) => {
   /** @type {{ t: string | null, found: boolean }[]} */

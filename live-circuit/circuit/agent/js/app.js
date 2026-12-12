@@ -432,6 +432,11 @@ export function step(S, c, W) {
   if (c.selecting !== undefined) return { S: { ...S, selecting: c.selecting, menu: null } };
   if (c.attachmentFailed) return { S: { ...withScreen(S, (s) => ({ ...s, attach: null })), selecting: false, refused: { state: 'local', code: 'ATTACHMENT_UNREADABLE' } } };
   if (c.attach) return { S: { ...withScreen(S, (s) => ({ ...s, attach: c.attach })), selecting: false, menu: null, refused: S.refused?.state === 'local' ? null : S.refused } };
+  if (c.example != null) {
+    // An example the page is handed puts its words in the composer, with the file it attaches.
+    const x = (W.examples ?? []).find((/** @type {any} */ e) => e.id === String(c.example));
+    return x ? { S: { ...withScreen(S, (s) => ({ ...s, draft: x.text, attach: x.attach ?? s.attach })), menu: null } } : { S };
+  }
   if (c.detach) return { S: { ...withScreen(S, (s) => ({ ...s, attach: null })), selecting: false, refused: S.refused?.state === 'local' ? null : S.refused } };
   if (c.menu !== undefined) {
     const menu = S.menu === c.menu ? null : c.menu;
@@ -829,10 +834,19 @@ function circuitHtml(S, W, tv, separate = false) {
   return `<div class="ca-turn-run">${disclose(key, summary, inside, K.open, 'ca-did ca-circuit-d')}${runLink(W, tv.run)}</div>`;
 }
 
-/** The composer's menu: a file from this computer, of the kinds the composer takes (surface.json composer.accept). @param {any} W */
+/** An example's button: what it puts in the composer, sent as the page's own `example` command. @param {any} x @param {string} inner @param {string} cls */
+const exampleBtn = (x, inner, cls) => btn(`example:${x.id}`, { example: x.id }, inner, cls);
+
+/**
+ * The composer's menu: the files it is handed to attach (W.files), a file from this computer of the kinds the composer takes (surface.json
+ * composer.accept), and the examples it is handed (W.examples). The live page is handed no files or examples; a replay hands it the design's.
+ * @param {any} W
+ */
 function plusMenu(W) {
-  const C = W.surface.composer;
-  return `<div class="wb-pop wb-pop-wide ca-pop" role="menu"><p class="wb-mlabel">${esc(C.attach)}</p><label class="wb-mi ca-local">${icon('file', 'wb-i-sm')}<span class="wb-mi-text">${esc(C.local)}<small>${esc(C.localSub)}</small></span><input type="file" data-t="input:file" accept="${esc(C.accept.join(','))}" hidden></label></div>`;
+  const C = W.surface.composer, files = W.files ?? [], examples = W.examples ?? [];
+  const kept = files.map((/** @type {any} */ f) => btn(`attach:${f.id}`, { attach: { name: f.name, digest: f.digest, size: f.size, type: f.type ?? null } }, `${icon('clip', 'wb-i-sm')}<span class="wb-mi-text">${esc(f.name)}${f.about ? `<small>${esc(f.about)}</small>` : ''}</span>`, 'wb-mi')).join('');
+  const tried = examples.length ? `<div class="wb-msep" role="separator"></div><p class="wb-mlabel">${esc(C.examples)}</p>${examples.map((/** @type {any} */ x) => exampleBtn(x, `${icon(x.glyph ?? 'sparkle', 'wb-i-sm')}<span class="wb-mi-text">${x.word ? `${esc(x.word)}<small>${esc(x.text)}</small>` : esc(x.text)}</span>`, 'wb-mi')).join('')}` : '';
+  return `<div class="wb-pop wb-pop-wide ca-pop" role="menu"><p class="wb-mlabel">${esc(C.attach)}</p>${kept}<label class="wb-mi ca-local">${icon('file', 'wb-i-sm')}<span class="wb-mi-text">${esc(C.local)}<small>${esc(C.localSub)}</small></span><input type="file" data-t="input:file" accept="${esc(C.accept.join(','))}" hidden></label>${tried}</div>`;
 }
 
 /** The dock: the way back to the latest, what's queued, and the composer. @param {any} W @param {any} V */
@@ -847,11 +861,13 @@ function dock(W, V) {
   const stop = K.stoppable ? btn('act:stop', { stop: true }, `${icon('stop', 'wb-i-xs')}<span>${esc(C.stop)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm') : '';
   const queueBtn = K.busy && K.canSend ? btn('act:queue', { send: 'queue' }, `${icon('clock', 'wb-i-xs')}<span>${esc(C.queue)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm', C.queueTitle) : '';
   const hello = V.empty && !V.said ? `<div class="ca-hello"><h2>${esc(T.hello)}</h2></div>` : '';
+  // An empty conversation offers the first example it is handed under the composer.
+  const hint = V.empty && W.examples?.length ? `<div class="ca-hint">${exampleBtn(W.examples[0], esc(T.example), 'wb-btn wb-btn-quiet wb-btn-sm')}</div>` : '';
   // A message being sent as a turn says so on its turn; a steer or a follow-up says so here.
   const sending = K.sending && !V.turns.some((/** @type {any} */ t) => t.asked) ? `<p class="wb-dock-note" role="status">${esc(W.surface.page.sending)}</p>` : '';
   const refused = V.refused ? `<p class="ca-refused" role="alert">${icon('info', 'wb-i-xs')}<span>${esc(V.refused)}${K.draft ? ` ${esc(W.surface.page.kept)}` : ''}${V.refusedRun ? runLink(W, V.refusedRun) : ''}</span></p>` : '';
   const placeholder = K.busy ? C.placeholderBusy : V.page ? fill(C.placeholderProject, { project: V.page.name }) : C.placeholder;
-  return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(C.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(placeholder)}">${esc(K.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon('arrow-up', 'wb-i-sm'), 'wb-send', K.busy ? C.steer : C.send, !K.canSend)}</div></form>${sending}${refused}<p class="wb-dock-note">${icon('shield', 'wb-i-xs')}<span>${esc(C.note)}</span></p></div>`;
+  return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(C.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(placeholder)}">${esc(K.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon('arrow-up', 'wb-i-sm'), 'wb-send', K.busy ? C.steer : C.send, !K.canSend)}</div></form>${hint}${sending}${refused}<p class="wb-dock-note">${icon('shield', 'wb-i-xs')}<span>${esc(C.note)}</span></p></div>`;
 }
 
 /** A conversation's address. @param {string} id */

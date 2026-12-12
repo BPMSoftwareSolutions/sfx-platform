@@ -117,8 +117,8 @@ export function play(sc, closed) {
   /** This device's screen of each conversation, kept as the page keeps it (localStorage sfx.agent.screen.<id>). */
   const kept = new Map();
   /**
-   * Each beat's acts in order, each with the target it acts through and whether the screen offered it before the act: an act the replay plays
-   * into the state itself (an example, a file attached, a way back or to another address) acts through no target.
+   * Each beat's acts in order, each with the target it acts through and whether the screen offered it before the act. An act the scene keeps
+   * as its effect (an example, a file attached, a way back or to another address) acts through the control or the link that makes it.
    * @type {Record<string, { t: string | null, found: boolean }[]>}
    */
   const targets = {};
@@ -163,14 +163,34 @@ export function play(sc, closed) {
       S = step(S, { now, sent: { command: s.command, ok: true, conversationId: first, projectId: null } }, W).S;
     }
   };
+  /**
+   * The control or the link an act the scene keeps as its effect goes through, and whether the screen before it offers it: an example or a file
+   * from the composer's menu or its empty hint (its command), a conversation or a project's page from the page (the conversation's crumb, a
+   * project's page's conversations) or else the shell's list (the address it opens), a new conversation from the list, and the way back the
+   * shell draws on the place the person went to. @param {any} x @param {string} html @param {any} L
+   * @returns {{ t: string, found: boolean, cmd?: any }}
+   */
+  const wayOf = (x, html, L) => {
+    if (x.example || x.attach) {
+      const it = x.example ? exampleOf(x.example) : keptFileOf(x.attach), t = `${x.example ? 'example' : 'attach'}:${it?.id}`, at = it ? targetIn(html, L, t) : null;
+      return { t, found: !!at?.cmd && !at.disabled, cmd: at?.cmd };
+    }
+    if (x.back) return { t: 'back', found: !!away?.back };
+    if (x.go.fresh) return { t: 'fresh', found: !!PLACE.list.fresh };
+    const [key, id] = x.go.conversation ? [PLACE.list.key, x.go.conversation] : [PLACE.list.groups.key, x.go.project];
+    const href = `${PLACE.address}?${new URLSearchParams({ [key]: id })}`;
+    const on = [...html.matchAll(/<a [^>]*data-t="([^"]*)"[^>]*>/g)].map((m) => ({ t: unesc(m[1]), href: unesc(/href="([^"]*)"/.exec(m[0])?.[1] ?? '') }));
+    const link = [...on, ...listLinks(L)].find((l) => l.href === href);
+    return { t: link?.t ?? href, found: !!link };
+  };
   const beats = closed ? sc.closed.beats : sc.beats;
   for (const b of beats) {
     // A beat the repair agent plays is played as the person's are, through the page's step: its clicks are the dock's own commands.
     if (/** @type {any} */ (sc.beats.find((/** @type {any} */ y) => y.id === b.id))?.by) by.push(b.id);
     for (const x of b.do) {
       answer();
-      const { html } = screenOf(S), L = listOf(S, W);
-      if (x.example || x.attach || x.back || x.go) (targets[b.id] ??= []).push({ t: null, found: false });
+      const { html } = screenOf(S), L = listOf(S, W), via = x.example || x.attach || x.back || x.go ? wayOf(x, html, L) : null;
+      if (via) (targets[b.id] ??= []).push({ t: via.t, found: via.found });
       else {
         const t = x.click ?? (x.type != null ? `input:${x.type}` : null) ?? x.hover ?? null;
         if (t) (targets[b.id] ??= []).push({ t, found: t === 'top:agent' ? !!navigation.dock?.panel : !!targetIn(html, L, t) });
@@ -182,6 +202,7 @@ export function play(sc, closed) {
         if (x.wait != null) continue;
         if (x.net === 'down') { down = true; S = lost({ ...S, now }); hear(x.events); continue; }
         if (x.net === 'up') { down = false; S = linked({ ...S, now }); const held = withheld; withheld = []; hear([...held, ...(x.events ?? [])]); continue; }
+        if (via && !via.found) throw new Error(`nothing to ${x.example || x.attach ? 'click' : 'follow'} at ${via.t}`);
         if (x.go) {
           kept.set(S.at ?? 'new', S.screen);
           S = load(x.go.conversation ?? null, x.go.project ?? null, x.list, x.read ?? null);
@@ -196,13 +217,8 @@ export function play(sc, closed) {
           continue;
         }
         if (x.hover) { if (!targetIn(html, L, x.hover)) throw new Error(`nothing to hover at ${x.hover}`); continue; }
-        if (x.example) {
-          // An example is the words the person types, with the file it attaches.
-          if (x.example.attach) S = step(S, { attach: { name: x.example.attach.name, digest: x.example.attach.digest, size: x.example.attach.bytes, type: null } }, W).S;
-          S = step(S, { form: { prompt: x.example.text } }, W).S;
-          continue;
-        }
-        if (x.attach) { S = step(S, { attach: { name: x.attach.name, digest: x.attach.digest, size: x.attach.bytes, type: null } }, W).S; continue; }
+        // An example puts its words in the composer, with the file it attaches; a file is attached: each through the command its control sends.
+        if (x.example || x.attach) { S = step(S, { now, ...via?.cmd }, WX).S; continue; }
         if (x.type) {
           const t = targetIn(html, L, `input:${x.type}`);
           if (!t?.field) throw new Error(`nothing to type into at input:${x.type}`);
@@ -234,7 +250,7 @@ export function play(sc, closed) {
             const [back] = conversationSteps(url.searchParams.get('back'), navigation);
             assert.equal(back?.href, `/circuit/agent?conversation=${S.at}`);
             kept.set(S.at ?? 'new', S.screen);
-            away = { title: unesc(t.away), at: S.at, list: { contractId: 'agent-conversation-list.v1', conversations: S.list.items.map((/** @type {any} */ i) => ({ conversationId: i.id, title: i.title, working: i.working, project: i.project })), projects: S.list.projects }, conv: S.conv };
+            away = { title: unesc(t.away), at: S.at, back, list: { contractId: 'agent-conversation-list.v1', conversations: S.list.items.map((/** @type {any} */ i) => ({ conversationId: i.id, title: i.title, working: i.working, project: i.project })), projects: S.list.projects }, conv: S.conv };
             continue;
           }
           if (!t.cmd) throw new Error(`${x.click} does nothing when clicked`);

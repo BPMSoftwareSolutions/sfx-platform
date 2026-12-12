@@ -19,6 +19,7 @@
  },
  "thread": {
   "hello": "What are you working on?",
+  "example": "Try an example",
   "revision": "r{n}",
   "attempts": "Attempts and observations",
   "pendingLast": "Last observation: {last}",
@@ -78,7 +79,8 @@
    ".feature",
    ".zip"
   ],
-  "placeholderProject": "New conversation in {project}…"
+  "placeholderProject": "New conversation in {project}…",
+  "examples": "Examples"
  },
  "inspect": {
   "object": "What it names",
