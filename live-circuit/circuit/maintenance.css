@@ -167,3 +167,14 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 
 /* The live channel's lag in the status line: behind is said in the warning tone. */
 #status .status-lag-behind{color:var(--gold,#e0b04d);font-weight:600}
+
+/* The repair agent's dock on the console (console-dock.js), in the shell's dock body: the experience's dock and its Repair across
+   the estate in one column that scrolls, the estate's table and cards laid out to the dock's width, as the capability maintenance
+   design's dock lays them out (its styles/console.css, cm-dock). */
+.pp-dock-body > .xp-surface.cm-agent { overflow: auto; }
+.cm-agent > .ag-dock { flex: none; overflow: visible; }
+.cm-agent > .rp-estate { margin: 0 16px 16px; padding: 12px; min-width: 0; }
+.cm-agent > .rp-estate h2 { font-size: 18px; }
+.cm-agent .rp-table { width: 100%; }
+.cm-agent .rp-table :is(th, td) { padding: 4px 6px; }
+.cm-agent .rp-cards { grid-template-columns: 1fr; }

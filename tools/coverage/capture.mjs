@@ -126,6 +126,37 @@ const SURFACES = {
       };
     },
   },
+  // The console's repair dock (console-dock.js), opened as a person opens it: the console's last run (run 321bffd5, the capability maintenance
+  // design's) opened as the kept evidence opens it, on its run page and then the console pressed; on the catalogue's screen the console's
+  // catalogue opened from its toolbar; then Agent in the console's toolbar pressed, and the dock let settle as the circuits it asks for land.
+  'console-capability': {
+    ready: '[data-pp-bar]', kept: true,
+    at: async (screen) => {
+      const { RUNS } = await import('../../live-circuit/circuit/experience-kept.mjs');
+      const run = RUNS.find((/** @type {any} */ R) => R.id.startsWith('321bffd5'))?.id;
+      if (!run) throw new Error(`no kept run stands for ${screen.id}`);
+      const catalogue = screen.surface === 'console-catalogue', place = nav.places.find((/** @type {any} */ x) => x.id === 'explorer');
+      return {
+        address: `/circuit/experience?run=${run}`,
+        after: async (/** @type {any} */ page) => {
+          await page.waitForSelector('[data-slot=page][aria-busy=false] svg.cx-svg', { timeout: 30000 });
+          await page.locator(`a[data-pp-view="${place.views.items.find((/** @type {any} */ v) => v.id === 'circuit').label}"]`).click();
+          await page.waitForSelector('#cm-map', { state: 'visible', timeout: 30000 });
+          if (catalogue) {
+            await page.locator('#cm-bar a.cm-tool[data-route="catalogue"]').click();
+            await page.waitForSelector('#cm-lens [data-search=filter]', { state: 'visible', timeout: 30000 });
+          }
+          const agent = page.locator('#cm-bar a.cm-tool[href="#agent"]');
+          await agent.waitFor({ state: 'visible', timeout: 30000 });
+          await agent.click();
+          const dock = page.locator('.pp-shell-dock [data-t="dock"]:not([hidden])');
+          await dock.waitFor({ state: 'visible', timeout: 30000 });
+          for (let i = 0, last = null; i < 50; i += 1) { const now = await dock.textContent(); if (now === last) break; last = now; await page.waitForTimeout(400); }
+        },
+      };
+    },
+  },
+  'console-catalogue': { ready: '[data-pp-bar]', kept: true, at: async (screen) => /** @type {any} */ (SURFACES['console-capability']).at(screen) },
 };
 
 /** @type {Map<string, Promise<(path: string) => Promise<any>>>} */

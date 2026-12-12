@@ -67,9 +67,10 @@ const PART_LEVELS=new Set(['given','field','event','operation','provider','outco
 // (objective-run.js); openRun(row, options) and openRecordedRun(id), which open a run on the capability it
 // executed; changeScenario(id); scenarios(), the open capability's scenarios for the strip's choice; signedIn(),
 // whether the reader may run a capability; trail(steps), given the console's own steps (the capability, then each
-// level opened beneath it) for the shell's trail; and channel({label, tone, glyph}), the live channel as the strip
-// says it, for the shell's status bar.
-export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true,trail:toTrail=()=>{},channel=()=>{}}) {
+// level opened beneath it) for the shell's trail; channel({label, tone, glyph}), the live channel as the strip
+// says it, for the shell's status bar; and agent(), the repair agent's Agent in the toolbar as the console's dock gives it
+// (console-dock.js: its name, how many findings stand, and what it does), or null while the dock is not loaded.
+export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true,trail:toTrail=()=>{},channel=()=>{},agent=()=>null}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
   // The person's camera over a look that holds one, and full screen in every look, its controls drawn from the camera
@@ -533,6 +534,36 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(state.catalogRetry) lens.append(button(C.words['catalogue-retry'],state.catalogRetry));
   }
 
+  // The circuits the console has read, as capability documents: the repair agent's dock's world (console-dock.js). The open
+  // capability's, and with a run open each capability the run executed, made from its published scenario reads as the estate
+  // look makes its chips. With ask, a read not yet made is asked for (a read only: it never admits a run) and pending holds those
+  // on their way; without, only what is read already. Each is worked out again only when the run, its reads or the scene change.
+  const made=[{sig:null},{sig:null}];
+  function circuits(ask=false) {
+    prepare();
+    const src=runtime.state.playback?.allSource ?? runtime.owningRun?.() ?? null,m=made[ask?1:0];
+    const sig=[src?.id,src?.events.length,src?.ended,...[...scenes].map(([k,e])=>k+':'+e.state)].join('|');
+    if(m.sig===sig && m.scene===scene) return m.out;
+    const docs=new Map(),pending=new Set();
+    if(scene) docs.set(scene.cap.id,scene.cap);
+    if(src) {
+      const plan=runEstate(src,{consoleOf,read:(capabilityId,scenarioId,fact)=>{
+        if(!ask && !scenes.has(sceneKey(capabilityId,scenarioId))) return {state:'loading'};
+        const entry=read(capabilityId,scenarioId,fact);
+        if(entry.state==='loading' && entry.pending) pending.add(entry.pending);
+        return entry;
+      }});
+      for(const chip of plan.chips.values()) if(chip.state==='ready' && !docs.has(chip.capability)) docs.set(chip.capability,chip.scene.cap);
+    }
+    const documents=[...docs.values()],was=m.out?.documents;
+    // The same circuits keep the same list, so the dock is not worked out again for nothing.
+    const same=was && was.length===documents.length && was.every((d,i)=>d===documents[i]);
+    made[ask?1:0]={sig,scene,out:{documents:same ? was : documents,pending:[...pending]}};
+    return made[ask?1:0].out;
+  }
+  // The capability the page stands on, or null on the catalogue and the estate home.
+  const subject=()=>home() || current()[0]==='catalogue' ? null : state.capability || null;
+
   // Run this capability: its input contract opens at the Given level, or in
   // its own step when no circuit is available, with the first field focused.
   function runForm() {
@@ -717,22 +748,24 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const choices=recent.map(c=>({id:c.capabilityId,label:c.capabilityId}));
     const capabilities=Object.fromEntries(choices.map(({id})=>[id,{emblem:Object.hasOwn(marks,id)?id:null}]));
     const input={cap,look:lk,at,n,capabilities,choices,app:estate};
+    // The repair agent's Agent in the toolbar, with how many findings stand, once the console's dock is loaded.
+    const a=agent(),agentDock=a ? {agent:a} : undefined;
     shown=null;
     if(scene) try {
       // In the estate look, until the run's circuits are available at this position, the declaration stands alone.
       shown=lk==='estate' && now && !drawn ? scene.drawing(look) : traced(lk,drawn ?? scene.drawing(look,docs.runs));
-      view.show({...input,circuit:{views:{[lk]:shown},components:levels}});
+      view.show({...input,circuit:{views:{[lk]:shown},components:levels,dock:agentDock}});
       if(drawn) statuses(now);
       ready=true;
     } catch(e) { error=e.message; shown=null; }
     else if(home() && drawn) try {
       shown=traced(lk,drawn);
-      view.show({...input,circuit:{views:{estate:shown},components:levels}});
+      view.show({...input,circuit:{views:{estate:shown},components:levels,dock:agentDock}});
       statuses(now);
       ready=true;
     } catch(e) { shown=null; now.error=e.message; }
     if(!ready) {
-      view.show({...input,circuit:{views:{},components:home() ? levels : {'change-1':{count:changes.size}}}});
+      view.show({...input,circuit:{views:{},components:home() ? levels : {'change-1':{count:changes.size}},dock:agentDock}});
       const said=home() ? homeState(now) : error || state.sceneError && say('circuit-unavailable',{error:state.sceneError}) || runtime.state.message ||
         say(cap ? 'circuit-reading' : 'circuit-choose');
       map.replaceChildren(el('div',{class:'cm-empty',id:'empty'},[line(said)]));
@@ -918,7 +951,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
 
   surfaces();
-  return { render,frame,prepareReplay,write,restore,surfaces,theme,lagSaid,
+  return { render,frame,prepareReplay,write,restore,surfaces,theme,lagSaid,circuits,subject,
     // What became of the run the reader named by its ID, said in the run list: { state, id, code? } or null.
     opening:next=>list.opening(next),
     // The live channel carried a run's start or end.

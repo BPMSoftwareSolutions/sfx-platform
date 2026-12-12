@@ -32,6 +32,7 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 | `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit (the stage that holds the canvas and its controls), lens, panel dock and status line |
 | `console-scene.js` | Each look drawn from the capability document, the published scene node each drawn part stands for, and the run's estate |
 | `maintenance.js` | The console controller: the trail, the run clock that drives the dot along the route, lens bodies, child invocations and the catalogue page |
+| `console-dock.js` | The console's adapter for the repair agent's dock: its world (the circuits the console has read), the Agent in its toolbar, and the dock drawn in the shell's dock body |
 | `console-observe.mjs` | What a browser check reads of the circuit shown: the dot's place, the route and each light's class at that moment |
 | `circuit-runtime.js` | Headless observation: live receipts, replay clock, child scoping and declaration detail |
 | `nested-execution.js` | Run projections: each execution in a run, the scenarios it ran, its invoking operation and the replay prefix |
@@ -230,13 +231,63 @@ groups narrow to the matches. Comparison columns, caller lists and the reference
 run itinerary also require published facts. Local proposals expire when the page
 closes and confer no write authority. Opening a view never admits a run.
 
+## The repair agent's dock
+
+The console carries the repair agent's dock, as the capability maintenance design
+rolls it out on every view (sfx-website `designs/capability-maintenance`, "The
+repair agent, on every view"). The dock is the shell's panel `agent`, beside the
+circuit. Live circuit hands it the console's own dock, and Experience hands it the
+experience's (`live-watch.js` `dock(body)`).
+
+- **Agent in the toolbar.** The console's toolbar (`data/pages/capability.json`)
+  holds **Agent** beside the catalogue and the change set. It shows how many
+  findings stand, and opens and closes the shell's dock as Agent in the shell's bar
+  does. Before `console-dock.js` loads, the toolbar has no Agent.
+- **Where it opens.** On a capability's page it opens on that capability's
+  findings, each with its proved repair. On the catalogue page and the estate home
+  it opens on *Repair across the estate*.
+- **Its world.** It is the circuits the console has read: the open capability's
+  document, and, with a run open, every capability the run executed. Each comes
+  from its published scenario reads, as the estate look makes its chips
+  (`maintenance.js` `circuits`). Opening the dock asks for the run's scenario reads
+  the console doesn't hold yet. These are reads only, and the dock is drawn again
+  as each one lands. With kept run `321bffd5`, that is the 15 circuits it executed.
+- **Nothing of the dock is the console's own.** `experience-dock.js` (`worldOf`,
+  `dockFor`) makes the world and lays the dock out state by state. The shared
+  engine (`sej/js/`) finds, repairs and proves. The experience's blocks
+  (`repair-dock`, then `dock-estate`) draw it in one scrolling column, inside an
+  `.xp-surface` that wears the console's theme (`maintenance.css`, `cm-agent`).
+- **No published read serves a feature spec yet.** So every circuit stays out of
+  the world. The dock's head says so in the shared surface's words. Nothing is
+  said to need no repair, and Agent counts nothing it did not check. Its tooltip
+  says why.
+- **Walking it admits nothing.** A link that moves the dock (open, written,
+  estate, closed) moves it in place. An approval is the experience's own address
+  for it: the capability's alignment page, or the run's page. Only the person's
+  press there admits `author-capability`.
+
+`console-dock.test.mjs` holds the dock to the kept evidence of both runs. It
+checks four things:
+
+- every circuit is said to be unread, and nothing is said to be clean;
+- each state is the experience's own view data;
+- over specs drafted from the kept circuits (test data), each repair is
+  `repairOf`'s, each proof `proveRepair`'s, each rule's counts `repairPlanOf`'s
+  and each card `patternOf`'s, and Agent counts them;
+- each link moves the dock in place, or leads an approval to the experience.
+
+The coverage captures `capability-maintenance/capability-dock` and
+`capability-maintenance/catalogue-estate` (`tools/coverage/capture.mjs` surfaces
+`console-capability` and `console-catalogue`) open run `321bffd5` the way its
+kept evidence opens it, then press Agent in the console's toolbar.
+
 ## Check
 
 From the platform root:
 
 ```sh
 node --test live-circuit/circuit/console-contracts.test.mjs live-circuit/circuit/maintenance.test.mjs live-circuit/circuit/estate-runs.test.mjs live-circuit/circuit/run-surfaces.test.mjs
-node --test live-circuit/circuit/console-camera.test.mjs live-circuit/circuit/estate-export.test.mjs
+node --test live-circuit/circuit/console-camera.test.mjs live-circuit/circuit/estate-export.test.mjs live-circuit/circuit/console-dock.test.mjs
 node live-circuit/circuit/verify-run-evidence.mjs
 (cd desktop && pnpm run verify:maintenance)
 ```

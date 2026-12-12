@@ -36,9 +36,18 @@ let maintenance, watch, pendingSelection = null, signedIn = true, consoleSteps =
 // The live channel as the strip last said it: declared before Maintenance first draws its strip, which says it.
 let channelSaid = '';
 mountSprite();
-// The shell's dock (its panel `agent`): the experience draws the repair agent's dock in it; the Live circuit view hands it nothing.
+// The shell's dock (its panel `agent`) goes to the view that shows: the experience draws the repair agent's dock in it, and the
+// Live circuit view its own (console-dock.js, over the circuits the console has read), loaded once the console stands. A body
+// handed to it before then is drawn as it loads.
+let consoleDock = null, consoleDockBody = null, consoleDockFailed = null;
+function circuitDock(body) {
+  consoleDockBody = body;
+  if (consoleDock) return consoleDock.dock(body);
+  if (body && consoleDockFailed) body.replaceChildren(el('pre', { role: 'alert', text: consoleDockFailed }));
+  return undefined;
+}
 const shell = mountShell({ place: 'explorer', view: initialExperience ? 'experience' : 'circuit', reload: () => reload(),
-  dock: body => watch ? watch.dock(body) : false });
+  dock: body => watch ? watch.dock(body) : circuitDock(body) });
 mountPane($('region-console'), 'main', consoleSlots());
 shell.page.append($('region-console'), $('experience-body'));
 
@@ -111,7 +120,7 @@ const runtime = createCircuitRuntime({
 });
 maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene,
   objective, openRun, openRecordedRun, changeScenario, scenarios: scenarioChoices, signedIn: () => signedIn,
-  trail: steps => { consoleSteps = steps; renderShell(); }, channel });
+  trail: steps => { consoleSteps = steps; renderShell(); }, channel, agent: () => consoleDock?.agent() ?? null });
 maintenance.restore(params);
 objective.refresh();
 
@@ -122,8 +131,22 @@ watch = createLiveWatch({ runtime, maintenance, declaration: (path, refresh) => 
   trail: (steps, subject) => { experienceSteps = steps; experienceSubject = subject; renderShell(); },
   dock: { docked: () => shell.docked(), redock: () => shell.redock(),
     open: () => { if (!shell.docked()) shell.command('agent'); }, close: () => { if (shell.docked()) shell.command('agent'); } },
-  catalogue: () => state.catalogAt ? state.catalog : null });
+  catalogue: () => state.catalogAt ? state.catalog : null, circuitDock });
 watch.show(initialUrl);
+// The console's dock: its world the circuits the console has read, on the page it stands on, for the run it holds. The Agent in the
+// console's toolbar opens and closes the shell's dock, as Agent in the shell's bar does.
+import('./console-dock.js').then(({ createConsoleDock }) => {
+  consoleDock = createConsoleDock({ circuits: ask => maintenance.circuits(ask), subject: () => maintenance.subject(), run: heldRun,
+    entries: () => state.catalogAt ? state.catalog.length : null, surface: $('region-console'),
+    close: () => { if (shell.docked()) shell.command('agent'); } });
+  if (consoleDockBody) consoleDock.dock(consoleDockBody);
+  render();
+}, error => { consoleDockFailed = error.message ?? String(error); if (consoleDockBody) circuitDock(consoleDockBody); });
+$('cm-bar').addEventListener('click', event => {
+  const a = event.target.closest('a[href="#agent"]');
+  if (!a || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault(); shell.command('agent');
+});
 function syncUrl(push = false) {
   const url = watch.circuitUrl(), circuit = pendingSelection ?? runtime.selection();
   for (const key of ['node', 'row', 'page', 'detailPage', 'view', 'nestedLayout', 'display']) url.searchParams.delete(key);
@@ -265,6 +288,12 @@ function render() {
   renderShell();
   renderStatus();
   watch?.frame();
+  if (watch && !watch.active) consoleDock?.draw();
+}
+// The run the page holds: the one it follows or replays, or the one its address names.
+function heldRun() {
+  const owning = runtime.state.playback?.allSource ?? runtime.owningRun?.() ?? null;
+  return runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null) ?? watch.circuitUrl().searchParams.get('run');
 }
 // The shell's trail and title follow the open view: on Live circuit the console's own steps (the capability, then each
 // level opened beneath it) and the capability as the subject; on Experience the experience's steps and the run. The
@@ -274,9 +303,7 @@ let shellKey = '', shellAt = 0;
 function shellSoon() { const now = performance.now(); if (now - shellAt > 500) { shellAt = now; renderShell(); } }
 function renderShell() {
   if (!watch) return;
-  const experience = watch.active, circuit = watch.circuitUrl();
-  const owning = runtime.state.playback?.allSource ?? runtime.owningRun?.() ?? null;
-  const run = runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null) ?? circuit.searchParams.get('run');
+  const experience = watch.active, circuit = watch.circuitUrl(), run = heldRun();
   const views = { circuit: circuit.pathname + circuit.search, experience: watch.experienceHref(run, state.capability) };
   const next = experience ? { view: 'experience', subject: experienceSubject, steps: experienceSteps, views }
     : { view: 'circuit', subject: state.capability || null, steps: consoleSteps, views };

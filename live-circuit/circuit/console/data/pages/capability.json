@@ -205,6 +205,14 @@
           "label": "@console/words/change-title",
           "count": "@circuits/{@inputs/cap}/components/change-1/count",
           "about": "@console/words/change-note"
+        },
+        {
+          "when": "@circuits/{@inputs/cap}/dock/agent?",
+          "href": "#agent",
+          "glyph": "sparkle",
+          "label": "@circuits/{@inputs/cap}/dock/agent/label",
+          "count": "@circuits/{@inputs/cap}/dock/agent/found",
+          "about": "@circuits/{@inputs/cap}/dock/agent/about"
         }
       ]
     },

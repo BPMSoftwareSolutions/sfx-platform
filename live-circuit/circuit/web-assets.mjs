@@ -57,7 +57,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/assets/pdfcraft_bg.wasm', ['assets/pdfcraft_bg.wasm','application/wasm']],
   ...consoleFiles.map(file => ['/circuit/console/' + file, ['console/' + file, consoleType[file.split('.').pop()]]]),
   ...['console-design.css','console-theme.css'].map(name=>['/circuit/'+name,[name,'text/css; charset=utf-8']]),
-  ...['console-data.js','contract-check.js','console-documents.js','console-layout.js','console-blocks.js','console-view.js','console-scene.js','console-camera.js'].map(name=>['/circuit/'+name,[name,'text/javascript; charset=utf-8']]),
+  ...['console-data.js','contract-check.js','console-documents.js','console-layout.js','console-blocks.js','console-view.js','console-scene.js','console-camera.js','console-dock.js'].map(name=>['/circuit/'+name,[name,'text/javascript; charset=utf-8']]),
   ['/circuit/maintenance.css', ['maintenance.css','text/css; charset=utf-8']],
   ...['maintenance.js','live-watch.js','maintenance-model.mjs','workspace-url.mjs','estate-export.js'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
   // The capability experience (/circuit/experience): its page, its engine and its own data.

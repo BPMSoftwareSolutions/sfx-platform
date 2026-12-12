@@ -15,10 +15,11 @@ export function readEndedRun(id, read, update) {
 
 // The switch between the two is the shell's: its trail's views (a[data-pp-view]), Live circuit and Experience. The
 // experience gives its steps and subject to trail(steps, subject), for the shell's trail and the window's title.
-// The shell's dock (dock: { docked, redock, open, close }) is the experience's while it shows: the experience draws the repair
-// agent's dock in its body, and its state is the address's agent=<state> (words.json dock.param), left out while it is closed.
+// The shell's dock (dock: { docked, redock, open, close }) goes to the view that shows. The experience draws the repair agent's
+// dock in its body, and its state is the address's agent=<state> (words.json dock.param), left out while it is closed. The
+// console's own dock (circuitDock(body), console-dock.js) draws it while Live circuit shows.
 // catalogue() is the catalogue Explorer read, or null while unread.
-export function createLiveWatch({ runtime, maintenance, declaration, read, requestedRun, render, trail = () => {}, dock = null, catalogue = () => null }) {
+export function createLiveWatch({ runtime, maintenance, declaration, read, requestedRun, render, trail = () => {}, dock = null, catalogue = () => null, circuitDock = null }) {
   const surface = document.getElementById('region-console');
   const strip = surface.querySelector('[data-slot="run-strip"]');
   const body = document.getElementById('experience-body');
@@ -79,7 +80,7 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
       controller?.draw();
       if (update) frame();
     }
-    // The view changed: the shell hands its dock to the view that shows (the experience draws in it, the console hands it nothing).
+    // The view changed: the shell hands its dock to the view that shows (the experience's dock, or the console's).
     // Then the dock takes the state the address names, which handing it over does not change.
     const wanted = agent;
     if (was !== active) dock?.redock();
@@ -156,10 +157,11 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
   }
   return {
     get active() { return active; }, show, frame, circuitUrl: () => new URL(circuit),
-    // The shell's dock adapter: its body as it opens and null as it closes. False while the console shows, or where the experience has
-    // no capability to repair: the shell then says the dock has nothing here.
+    // The shell's dock adapter: its body as it opens and null as it closes. While the console shows, its own dock draws in it; false
+    // where the experience has no capability to repair, or the console has no dock: the shell then says the dock has nothing here.
     dock(body) {
-      if (!active) { dockBody = null; controller?.dock(null); return body ? false : undefined; }
+      if (!active) { dockBody = null; controller?.dock(null); return circuitDock ? circuitDock(body) : body ? false : undefined; }
+      circuitDock?.(null);
       dockBody = body;
       const answer = controller?.dock(body);
       if (answer === false) dockBody = null;

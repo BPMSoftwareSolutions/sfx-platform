@@ -1225,7 +1225,9 @@ SEJ beside its spec, the fixtures, and approvals kept across a reload). What is 
 - **The shell's dock, for pages with more than one view.** A page's `dock(body)` may answer `false`, meaning this view
   hands the dock nothing, and the dock then says `dock.none` as on a page without an adapter. `shell.redock()` tells the
   page `null` and asks it again with a new body, for a page whose view changed while the dock was open (Explorer's two
-  views).
+  views). (Amended 2026-12-12: Explorer's Live circuit view now draws its own dock, `console-dock.js`, over the
+  circuits the console has read. Its world, its Agent and its tests are in the
+  [capability maintenance skill](../implementation-skills/capability-maintenance/README.md#the-repair-agents-dock).)
 - **Maintenance's dock adapter**, `workbench/js/repairs.js`, wired in `app.js` and `page.js`. The page keeps only its
   world, its handler and its words; the dock is the engine's.
   - **Its world** is every circuit Maintenance has read whole, each as its SEJ source (`sourceOfCircuit`), with each

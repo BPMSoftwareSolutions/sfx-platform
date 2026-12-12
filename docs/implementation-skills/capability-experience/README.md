@@ -109,9 +109,11 @@ run page, and the capability in `cap=` on the alignment page. The dock is the sh
 (`shell/data/panels.json`), beside the page. The shell bar's **Agent** button opens and closes it
 (`shell/data/navigation.json` command `agent`, Ctrl J or ⌘ J). The shell's splitter resizes it.
 The page draws the dock's body: `explorer.js` hands `mountShell` a `dock(body)` adapter,
-`live-watch.js` passes it to the open view, and `experience.js` draws in it. Where the open view
-hands it nothing, the shell says so in its own words (`navigation.json` `dock.none`). That is the
-Live circuit view, and the experience page with no run or capability.
+`live-watch.js` passes it to the open view, and `experience.js` draws in it. The Live circuit view
+draws its own dock with the same view data and blocks (`console-dock.js`, in the
+[capability maintenance skill](../capability-maintenance/README.md#the-repair-agents-dock)).
+Where the open view hands the dock nothing, the shell says so in its own words (`navigation.json`
+`dock.none`). That is the experience page with no run or capability.
 
 What the dock shows is `experience-dock.js`'s view data (`experience/contracts/dock.schema.json`).
 Two blocks draw it with no code:
