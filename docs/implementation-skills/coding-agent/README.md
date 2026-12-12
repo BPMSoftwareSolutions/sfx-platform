@@ -171,8 +171,10 @@ stable. Do not substitute the legacy conversation capabilities or request a host
 - **The repair agent's dock** is the shell's panel `agent` (`mountShell({ dock })`), opened by *Agent* in the shell's
   bar. The page draws no dock or button of its own. `js/repairs.js` gives the engine's dock (`sej/js/dock.js`) only
   three things:
-  - the world: every program the page has read, at its last revision, each approved repair applied by
-    `applySejEdits`;
+  - the world: the estate's programs the dock is handed (`W.estate`) and every program the page has read over
+    them, each at its last revision, each approved repair applied by `applySejEdits`. The live page is handed no
+    estate, so its world is what it has read; the replay hands it the design's estate (the kept evidence's
+    programs), so a pattern approved across the estate has the capabilities the design's has;
   - the open capability: the one inspected from the dock, else the one the opened line names, else the one the
     conversation is about;
   - the person's commands (`repairStep`): open, start, approve, approveRule, auto, pilot, pause, inspect, visit and

@@ -5,9 +5,10 @@
  * plan and every view are the one SEJ engine's (sej/js/repair.js, dock.js); the strip of a repair opened is its strip (sej-strip.js). Pure: the
  * page and the tests run the same code.
  *
- *   worldOf(S, W)         every program the page has read, as its SEJ source at its last revision (contracts/program.schema.json
- *                         revisions[].source), each with its feature spec, by the capability it is of; every repair approved so far applied
- *                         by the engine's one edit path (from-sej.js applySejEdits), the one every SEJ edit takes
+ *   worldOf(S, W)         the estate's programs the dock is handed (W.estate: none on the live page, the design's estate in a replay) and
+ *                         every program the page has read over them, each as its SEJ source at its last revision (contracts/program.schema.json
+ *                         revisions[].source), with its feature spec, by the capability it is of; every repair approved so far applied by the
+ *                         engine's one edit path (from-sej.js applySejEdits), the one every SEJ edit takes
  *   capOf(S, W)           the capability open: the one the person inspected from the dock, else the one the line the person opened names,
  *                         else the one the conversation is about (the program its lines name); null with none
  *   wantedOf(S)           the program the dock is about and the page has not read yet, read once as the dock shows it
@@ -39,20 +40,24 @@ const R = (S) => ({ items: {}, learned: [], auto: {}, done: {}, applied: NONE, p
 const readOf = (S) => Object.values(S.outputs ?? {}).filter((/** @type {any} */ o) => o.as === 'program' && o.state === 'read').map((/** @type {any} */ o) => o.doc);
 /** A program's SEJ source at its last revision. @param {any} P */
 const lastOf = (P) => P?.revisions?.at(-1)?.source ?? null;
+/** The estate's programs the dock is handed, by run (W.estate): none on the live page; the design's estate, in a replay. */
+const NOESTATE = {};
 
-/** The sources before any repair, once per set of outputs. @type {WeakMap<any, Record<string, any>>} */
+/** The sources before any repair, once per estate and set of outputs. @type {WeakMap<any, WeakMap<any, Record<string, any>>>} */
 const bases = new WeakMap();
-/** @param {any} S */
-const baseOf = (S) => {
-  const key = S.outputs ?? {};
-  if (!bases.has(key)) bases.set(key, Object.fromEntries(readOf(S).map(lastOf).filter(Boolean).map((/** @type {any} */ s) => [s.id, s])));
-  return /** @type {Record<string, any>} */ (bases.get(key));
+/** @param {any} S @param {any} W */
+const baseOf = (S, W) => {
+  const estate = W?.estate ?? NOESTATE, key = S.outputs ?? {};
+  if (!bases.has(estate)) bases.set(estate, new WeakMap());
+  const by = /** @type {WeakMap<any, Record<string, any>>} */ (bases.get(estate));
+  if (!by.has(key)) by.set(key, Object.fromEntries([...Object.values(estate), ...readOf(S)].map(lastOf).filter(Boolean).map((/** @type {any} */ s) => [s.id, s])));
+  return /** @type {Record<string, any>} */ (by.get(key));
 };
 /** The world with every approved repair applied, once per set of outputs and approvals. @type {WeakMap<any, WeakMap<any, any>>} */
 const worlds = new WeakMap();
-/** @param {any} S @param {any} [_W] */
-export function worldOf(S, _W) {
-  const base = baseOf(S), applied = R(S).applied;
+/** @param {any} S @param {any} [W] */
+export function worldOf(S, W) {
+  const base = baseOf(S, W), applied = R(S).applied;
   if (!applied.length) return base;
   if (!worlds.has(base)) worlds.set(base, new WeakMap());
   const by = /** @type {WeakMap<any, any>} */ (worlds.get(base));
@@ -175,8 +180,8 @@ export function repairStep(S, W, c) {
 }
 
 /**
- * What an approval asks the conversation's turn to write, once the world shows it: the programs it changed (each read in this conversation,
- * none of them declared yet: the dock's world holds only what the page has read), and the edits it made to them. A program's SEJ is its
+ * What an approval asks the conversation's turn to write, once the world shows it: the programs it changed (none of them declared yet: the
+ * dock's world holds only programs, never a declared capability), and the edits it made to them. A program's SEJ is its
  * reading's until it is declared, and only the turn makes its next revision, so the page sends them as the person's message, once, and the
  * turn mends them as any mend. Null when it changed nothing. @param {any} S before @param {any} T after @param {any} W @param {any[]} edits
  */

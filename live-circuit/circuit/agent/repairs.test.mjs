@@ -10,7 +10,8 @@
 //   - an approval on a program not yet declared is sent as the person's own message to its conversation, once, naming each program it
 //     changed and carrying the edits it made to them. The program contract carries no declared capability, so the dock's world holds none,
 //     and nothing it approves admits author-capability.
-// The world is every program the screen has read, at its last revision, with every approved edit applied by the engine's one edit path.
+// The world is the estate's programs the dock is handed (none on the live page; the design's estate, in the replay) and every program the
+// screen has read over them, at its last revision, with every approved edit applied by the engine's one edit path.
 // Nothing here types an expected word, count or id: each is read from the evidence, the engine's data or the shell's navigation.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -39,9 +40,13 @@ const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/[.
 /** The text of painted markup. @param {string} html */
 const textOf = (html) => unesc(html.replace(/<[^>]*>/g, ''));
 
-/** The world a screen's dock reads: every program read, at its last revision, by its source's id, each approved edit applied. @param {any} S */
+/**
+ * The world a screen's dock reads: the estate's programs it is handed (the design's, in the replay) and every program read over them, each at
+ * its last revision, by its source's id, each approved edit applied. @param {any} S
+ */
 const worldOf = (S) => {
-  const base = Object.fromEntries(Object.values(S.outputs ?? {}).filter((/** @type {any} */ o) => o.as === 'program' && o.state === 'read').map((/** @type {any} */ o) => o.doc.revisions.at(-1).source).map((/** @type {any} */ s) => [s.id, s]));
+  const read = Object.values(S.outputs ?? {}).filter((/** @type {any} */ o) => o.as === 'program' && o.state === 'read').map((/** @type {any} */ o) => o.doc);
+  const base = Object.fromEntries([...Object.values(WX.estate ?? {}), ...read].map((/** @type {any} */ P) => P.revisions.at(-1).source).map((/** @type {any} */ s) => [s.id, s]));
   const applied = S.repair?.applied ?? [];
   return applied.length ? applySejEdits(base, applied) : base;
 };

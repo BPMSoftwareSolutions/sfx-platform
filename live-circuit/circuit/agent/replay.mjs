@@ -23,7 +23,8 @@ import { initial, read, listed, linked, lost, apply, step, render, observe, keyC
 import assert from 'node:assert/strict';
 
 export const evidence = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/scenes.json.gz', import.meta.url))).toString('utf8'));
-export const WX = { ...W, cm: engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf, glyph, cut, J }) };
+// The design's estate stands in for the person's in a replay only: the repair dock reads its programs across the estate (js/repairs.js W.estate).
+export const WX = { ...W, cm: engineOf(MW, { layoutCircuit, drawCircuit, routeOf, lightsOf, glyph, cut, J }), estate: evidence.programs };
 /** Each output a run answers in the evidence, with the contract it is held to. */
 export const OUTPUTS = /** @type {Record<string, { docs: Record<string, any>, contract: string }>} */ ({
   program: { docs: evidence.programs, contract: 'contracts/program.schema.json' },
