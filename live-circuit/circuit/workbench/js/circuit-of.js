@@ -12,6 +12,10 @@
  *     catalogue  the capability IDs GET /sfx/v1/circuits lists, or null where it was not read
  *     emblems    the console's emblems, by subject ID (console/registry.json emblems: id → assets/emblems/<id>.png)
  *     checks     the ontology review's checks (data/review-checks.json): its domains and the names it reads as a fixture's
+ *
+ *   emblemsDrawn(c, emblems) → circuit
+ *     a circuit kept with its emblems pinned ({ id, sha256 }, as a design keeps one), with each as circuitOf resolves it: the console's
+ *     picture of that subject, or none where the console keeps none
  */
 
 /** An operation's name within its capability (experience-data.js localName, the same rule). @param {string} id @param {string} cap */
@@ -22,6 +26,21 @@ const UPPER = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g;
 const FIELD = /^[a-zA-Z][A-Za-z0-9_]*$/;
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
 const digestOf = (/** @type {any} */ d) => (typeof d === 'string' && DIGEST.test(d) ? d : null);
+
+const drawnCircuits = new WeakMap();
+/**
+ * A circuit kept with its emblems pinned, as it is drawn: each emblem as circuitOf resolves one, the console's picture of that subject or
+ * none, so the drawing shows the kind's glyph rather than asking for a picture that is not there. The kept circuit stays as it was; the same
+ * circuit drawn again with the same emblems is the same drawing. @param {any} c @param {Record<string, string>} emblems
+ */
+export function emblemsDrawn(c, emblems) {
+  const was = drawnCircuits.get(c);
+  if (was?.emblems === emblems) return was.c;
+  const art = (/** @type {any} */ e) => (e?.id && emblems[e.id] ? { id: e.id, href: emblems[e.id] } : null);
+  const out = { ...c, emblem: art(c.emblem), providers: (c.providers ?? []).map((/** @type {any} */ pr) => ({ ...pr, emblem: art(pr.emblem) })) };
+  drawnCircuits.set(c, { emblems, c: out });
+  return out;
+}
 
 /** @param {any} doc @param {{ catalogue?: string[] | null, emblems?: Record<string, string>, checks?: any }} [o] */
 export function circuitOf(doc, { catalogue = null, emblems = {}, checks = null } = {}) {

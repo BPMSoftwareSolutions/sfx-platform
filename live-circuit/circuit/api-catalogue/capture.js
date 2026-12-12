@@ -19,7 +19,7 @@ import { resizable } from '../sej/js/splitter.js';
 import { dockHtmlOf } from './js/dock.js';
 import { connect as lcConnect } from './js/lifecycle-fold.js';
 import { sceneD } from './design-answers.mjs';
-import { playTo } from './replay.mjs';
+import { playTo, act, screenOf } from './replay.mjs';
 import { lifecyclePlayer } from './lifecycle-replay.mjs';
 
 /** The design's estate for each bundle asked for, read once. @type {Map<string, Promise<any>>} */
@@ -59,8 +59,9 @@ async function dockTo(open) {
 
 /**
  * Draw the screen a scene's beat leaves, in the page that stands here.
- * @param {{ bundle: string, lifecycle?: string, scene: string, beat: string }} o the design's bundle (the capture tool serves it), the
- *   Lifecycle's bundle for a Lifecycle scene, the scene's id in its bundle, and the beat (`<chapter>/<beat>`)
+ * @param {{ bundle: string, lifecycle?: string, scene: string, beat: string, press?: string }} o the design's bundle (the capture tool serves it), the
+ *   Lifecycle's bundle for a Lifecycle scene, the scene's id in its bundle, the beat (`<chapter>/<beat>`), and a press a person makes on
+ *   the screen it leaves, where the capture tool reaches a panel that way (its target, pressed through the page's own step)
  */
 export async function show(o) {
   const { D, scenes, player } = await estateOf(o);
@@ -70,6 +71,7 @@ export async function show(o) {
   const on = player ? player.playTo(o.scene, scene, o.beat, from) : playTo(D, scene, o.beat, from);
   played = { scene: `${o.lifecycle ?? ''}|${o.scene}`, ...on };
   let S = on.S;
+  if (o.press) S = player ? player.press(S, o.press) : act(S, { click: o.press }, D, screenOf(S, D));
   // The shell's dock stood open or closed first: the page draws its own state again when it does, and this beat's is drawn over it.
   const body = await dockTo(!!S.R?.open);
   const app = /** @type {HTMLElement} */ (document.querySelector('.wb-surface .app'));

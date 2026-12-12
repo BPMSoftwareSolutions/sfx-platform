@@ -14,6 +14,8 @@
  *   node tools/coverage/capture.mjs <plan> [web|desktop] [--only <screen id prefix>] [--limit <n>] [--out <folder for the shots>]
  *   SFX_COVERAGE=<plan> node tools/coverage/capture.mjs <plan> ...   and write the run's piece (captures-web, captures-desktop; a run of
  *   some of them, by --only or --limit, writes a piece named for them, which stands over the same captures of an earlier whole run)
+ *   SFX_CAPTURE_VERBOSE=1 ...   every read each screen held or answered from a kept run, not only a screen not reached
+ *   SFX_CAPTURE_DOM=<selector> ...   what each screen draws at that selector as it was shot: its box, how it shows, and its markup
  *
  * It exits 1 while any capture it shot logged an error, admitted anything, or could not be reached.
  */
@@ -65,9 +67,12 @@ const maintenanceAddress = (S) => {
  * Each names the look that declares its panels, and the prefix the page gives a panel of this surface's (the Lifecycle's are the catalogue's lc-).
  * A scene's reach may also hand the page what it fetches beside the bundles (payload, served at /circuit/__design__/<name>.json) and the reads it
  * answers for this screen (answer, by path), which then stand in the page's address for whether it must stand anew.
- * A screen of no scene stands at its address, or where its surface's at() takes it (an address, and what a person does there); a surface
+ * A screen of no scene stands at its address, or where its surface's at() takes it (an address, what a person does there, and the page's ready
+ * and kept where they differ from the surface's); a surface
  * whose screens stand on a kept run (kept) answers the page's reads from that run's kept reads, and holds whatever they do not keep.
- * @type {Record<string, { scene?: (screen: any) => Promise<{ address: string, host: string, show: any, payload?: Record<string, any>, answer?: Record<string, any> }>, at?: (screen: any) => Promise<{ address: string, after?: (page: any) => Promise<void> }>, ready: string, look?: any, prefix?: string, kept?: boolean }>}
+ * A panel of the surface its screens never draw is reached where reveal names: on its screen's capture, the design's own beat on the way to
+ * that screen which draws it (beat), or where none does, one press a person makes on the screen (press, through the page's own step).
+ * @type {Record<string, { scene?: (screen: any, press?: string) => Promise<{ address: string, host: string, show: any, payload?: Record<string, any>, answer?: Record<string, any> }>, at?: (screen: any) => Promise<{ address: string, after?: (page: any) => Promise<void>, ready?: string, kept?: boolean }>, ready: string, look?: any, prefix?: string, kept?: boolean, reveal?: Record<string, { screen: string, beat?: string, press?: string }> }>}
  */
 const SURFACES = {
   maintenance: {
@@ -82,13 +87,26 @@ const SURFACES = {
   'api-catalogue': {
     ready: '.wb-surface .app',
     look: lookOf('api-catalogue/data/look.json'),
-    scene: async (screen) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length) } }),
+    scene: async (screen, press) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length), ...(press ? { press } : {}) } }),
+    // The editor's columns and its diff: drawn as the infrastructure is replaced, on the way to the screen of its chapter.
+    reveal: {
+      'editor-columns': { screen: 'api-catalogue-maintenance/engineering/infrastructure', beat: 'api-catalogue-maintenance/engineering/infrastructure/infra-replace' },
+      diff: { screen: 'api-catalogue-maintenance/engineering/infrastructure', beat: 'api-catalogue-maintenance/engineering/infrastructure/infra-replace' },
+    },
   },
   // The capability foundation design's Lifecycle is the API catalogue's view ?view=lifecycle, its scenes the Lifecycle bundle's.
   lifecycle: {
     ready: '.wb-surface .app',
     look: lookOf('api-catalogue/data/look.json'), prefix: 'lc-',
-    scene: async (screen) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', lifecycle: '/circuit/__design__/lifecycle.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length) } }),
+    scene: async (screen, press) => ({ address: '/circuit/api-catalogue', host: '/circuit/api-catalogue/capture.js', show: { bundle: '/circuit/__design__/api-catalogue.json', lifecycle: '/circuit/__design__/lifecycle.json', scene: screen.scene.slice(`${screen.design}/`.length), beat: screen.beat.slice(`${screen.scene}/`.length), ...(press ? { press } : {}) } }),
+    // The spec's outline as the written capability's spec opens, the dock as the verifier's repair is asked for; the trial's editor and its
+    // source, which no beat opens, by its Trial pressed on the held write's screen.
+    reveal: {
+      outline: { screen: 'capability-foundation/compose/written', beat: 'capability-foundation/compose/written/spec' },
+      agent: { screen: 'capability-foundation/verifier/repair', beat: 'capability-foundation/verifier/repair/agent' },
+      editor: { screen: 'capability-foundation/absent/held', press: 'trial:capability-lifecycle' },
+      source: { screen: 'capability-foundation/absent/held', press: 'trial:capability-lifecycle' },
+    },
   },
   // The coding agent: its scenes played here through the page's own step (agent/replay.mjs, as its scenes test plays them), the state after
   // the beat handed to the page with the design's estate, files and examples, at the address the page stands at for it, the list the page
@@ -104,24 +122,57 @@ const SURFACES = {
       return { address: `${place.address}${q}`, host: '/circuit/agent/capture.js', show: { beat: '/circuit/__design__/agent-beat.json' }, payload: { 'agent-beat': { S, ...extras } }, answer: { '/workspace/conversations': list } };
     },
   },
+  // Run analysis: its scenes played here through the page's own step (run-analysis/replay.mjs, as its scenes test plays them), the state after
+  // the beat handed to the page at its place's address (the page's own address follows the document in front, which the state sets).
+  'run-analysis': {
+    ready: '.ra-surface .ra-root',
+    look: lookOf('run-analysis/data/look.json'),
+    scene: async (screen, press) => ({ address: '/circuit/run-analysis', host: '/circuit/run-analysis/capture.js', show: { beat: '/circuit/__design__/ra-beat.json' }, payload: { 'ra-beat': { S: await raBeatOf(screen.scene.slice(`${screen.design}/`.length), screen.beat.split('/').pop(), press) } } }),
+    // The dock as the lost run's repair is asked for, the calendar as the instant is chosen; the waterfall's labels, which no beat opens, by
+    // the Run document's Waterfall pressed on the whole run's screen.
+    reveal: {
+      agent: { screen: 'run-analysis/recover/repair', beat: 'run-analysis/recover/repair/ask' },
+      calendar: { screen: 'run-analysis/invisible/instant', beat: 'run-analysis/invisible/instant/calendar' },
+      'waterfall-labels': { screen: 'run-analysis/invisible/whole', press: 'view:waterfall' },
+    },
+  },
   shell: { ready: '[data-pp-bar]' },
   // The capability experience's pages, at their addresses, over the kept reads of the run the address names (experience-kept.mjs).
-  'experience-run': { ready: '[data-slot=page][aria-busy=false] svg.cx-svg', kept: true },
+  // A screen whose address names no run opens the run its reach names, by the whole id its kept reads name; one that names none is the
+  // page opened with no run, which reads nothing and draws its empty state.
+  'experience-run': {
+    ready: '[data-slot=page][aria-busy=false] svg.cx-svg', kept: true,
+    at: async (screen) => {
+      if (/[?&]run=/.test(screen.address)) return { address: screen.address };
+      const named = /\brun ([0-9a-f]{8})\b/.exec(screen.reach)?.[1];
+      if (!named) return { address: screen.address, ready: '[data-slot=page][aria-busy=false]', kept: false };
+      const { RUNS } = await import('../../live-circuit/circuit/experience-kept.mjs');
+      const run = RUNS.find((/** @type {any} */ R) => R.id.startsWith(named))?.id;
+      if (!run) throw new Error(`no kept run is named by ${screen.id}`);
+      return { address: `${screen.address}?run=${run}` };
+    },
+  },
   'experience-alignment': { ready: '[data-slot=page][aria-busy=false] svg.cx-svg', kept: true },
   // The switch between the trail's two views of Explorer, crossed as a person crosses it: the trail's other view pressed, the same run kept.
   console: {
     ready: '[data-pp-bar]', kept: true,
     at: async (screen) => {
       const { RUNS } = await import('../../live-circuit/circuit/experience-kept.mjs');
-      const run = RUNS.find((/** @type {any} */ R) => R.id.startsWith(/run (\w+)/.exec(screen.reach)?.[1] ?? '-'))?.id;
+      const run = RUNS.find((/** @type {any} */ R) => R.id.startsWith(/\brun ([0-9a-f]{8})\b/.exec(screen.reach)?.[1] ?? '-'))?.id;
       if (!run) throw new Error(`no kept run is named by ${screen.id}`);
       const there = /switch-there$/.test(screen.id), place = nav.places.find((/** @type {any} */ x) => x.id === 'explorer'), label = (/** @type {string} */ id) => place.views.items.find((/** @type {any} */ v) => v.id === id).label;
+      // The run is opened in the console as the kept evidence opens it: on its run page, then the console pressed (the console names a run's
+      // capability from the run's retained record, which the kept reads do not hold); the switch there is the experience pressed from it.
+      const cross = async (/** @type {any} */ page, /** @type {string} */ to) => {
+        await page.locator(`a[data-pp-view="${label(to)}"]`).click();
+        await page.waitForSelector(to === 'experience' ? '[data-slot=page][aria-busy=false] svg.cx-svg' : '#cm-map', { state: 'visible', timeout: 30000 });
+      };
       return {
-        address: there ? `/circuit/explorer?run=${run}` : `/circuit/experience?run=${run}`,
+        address: `/circuit/experience?run=${run}`,
         after: async (/** @type {any} */ page) => {
-          if (!there) await page.waitForSelector('[data-slot=page][aria-busy=false] svg.cx-svg', { timeout: 30000 });
-          await page.locator(`a[data-pp-view="${label(there ? 'experience' : 'circuit')}"]`).click();
-          await page.waitForSelector(there ? '[data-slot=page][aria-busy=false] svg.cx-svg' : '#cm-map', { state: 'visible', timeout: 30000 });
+          await page.waitForSelector('[data-slot=page][aria-busy=false] svg.cx-svg', { timeout: 30000 });
+          await cross(page, 'circuit');
+          if (there) await cross(page, 'experience');
         },
       };
     },
@@ -186,6 +237,31 @@ async function agentBeatOf(scene, beat) {
   const { screens, extras } = await /** @type {Promise<any>} */ (agentPlays.get(scene));
   if (!screens.has(beat)) throw new Error(`the scene ${scene} has no beat ${beat}`);
   return { S: screens.get(beat), extras };
+}
+
+/** @type {Map<string, Promise<Map<string, any>>>} */
+const raPlays = new Map();
+/**
+ * The state Run analysis's page stands in after a beat of a design scene, played once a scene as its scenes test plays it (replay.mjs), and
+ * after a press a person makes on that screen where one is named (its target on the screen, through the page's own step).
+ * @param {string} scene @param {string} beat @param {string} [press]
+ */
+async function raBeatOf(scene, beat, press) {
+  const { replay, screenOf, targetIn } = await import('../../live-circuit/circuit/run-analysis/replay.mjs');
+  if (!raPlays.has(scene)) raPlays.set(scene, (async () => {
+    const r = replay(scene);
+    if (r.found.length) throw new Error(`the scene ${scene} stops: ${r.found[0]}`);
+    return new Map(r.beats.map((/** @type {any} */ x) => [x.b.id, x.S]));
+  })());
+  const beats = await /** @type {Promise<Map<string, any>>} */ (raPlays.get(scene));
+  if (!beats.has(beat)) throw new Error(`the scene ${scene} has no beat ${beat}`);
+  const S = beats.get(beat);
+  if (!press) return S;
+  const t = targetIn(screenOf(S), press);
+  if (!t?.cmd || t.disabled) throw new Error(`nothing to press at ${press} on ${scene}/${beat}`);
+  const { step } = await import('../../live-circuit/circuit/run-analysis/js/app.js');
+  const { R: D } = await import('../../live-circuit/circuit/run-analysis/js/data.js');
+  return step(S, t.cmd, D);
 }
 
 /** @type {Map<string, Promise<Map<string, string>>>} */
@@ -381,18 +457,20 @@ async function shoot(name) {
       if (kept && req.method() === 'GET' && u.pathname.startsWith('/workspace/')) {
         const read = kept;
         return (async () => {
-          try { return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(await read(u.pathname + u.search)) }); } catch (error) {
+          try { const body = JSON.stringify(await read(u.pathname + u.search)); lines.push(`kept: GET ${u.pathname}${u.search}`); return route.fulfill({ status: 200, contentType: 'application/json', body }); } catch (error) {
             if (u.pathname.startsWith('/workspace/circuits/') && u.searchParams.has('namespaceId')) {
               const v = new URL(u), ns = v.searchParams.get('namespaceId');
               v.searchParams.delete('namespaceId');
               const body = await read(v.pathname + v.search).catch(() => null);
               if (body && body.namespaceId === ns) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
             }
+            lines.push(`held: GET ${u.pathname}${u.search} (not kept)`);
             return new Promise(() => {});
           }
         })();
       }
       if (!['GET', 'HEAD'].includes(req.method())) admitted.push(`${req.method()} ${u.pathname}`);
+      else lines.push(`held: ${req.method()} ${u.pathname}${u.search}`);
       return new Promise(() => {});
     };
     await C.context.route('**/workspace/**', hold);
@@ -423,6 +501,9 @@ async function shoot(name) {
       let problem = null;
       /** @type {() => Promise<void>} */
       let again = async () => {};
+      /** How the page stands at this screen's address, and that address. @type {() => Promise<void>} */
+      let fresh = again;
+      let standsAt = '';
       try {
         if (!surface) throw new Error(`no way to reach a screen on ${screen.surface} yet`);
         const reach = screen.scene ? await /** @type {any} */ (surface.scene)?.(screen) : null;
@@ -430,23 +511,29 @@ async function shoot(name) {
         const open = !screen.scene && /\/open$/.test(screen.id);
         const at = !screen.scene && surface.at ? await surface.at(screen) : null;
         const address = reach?.address ?? at?.address ?? placeAddress(screen.address), said = JSON.stringify(reach?.answer ?? null), stand = `${c.theme}|${c.width}|${c.height}|${address}|${said}`;
-        kept = surface.kept ? await keptFor(address) : null;
+        standsAt = address;
+        kept = surface.kept && at?.kept !== false ? await keptFor(address) : null;
         payload.clear();
         for (const [k, v] of Object.entries(reach?.payload ?? {})) payload.set(k, v);
         // The reads it answers change only where the page stands anew, as a page reads them once as it stands.
         if (standing !== stand) { answers.clear(); for (const [k, v] of Object.entries(reach?.answer ?? {})) answers.set(k, v); }
-        const fresh = async () => {
+        fresh = async () => {
           await C.size(c.width, c.height);
           await C.theme(c.theme);
           await C.page.evaluate((o) => localStorage.setItem('sfx.dock', o ? 'open' : 'closed'), open);
           await C.page.goto(new URL(address, C.origin).href);
           await C.page.waitForSelector('[data-pp-bar]', { timeout: 30000 });
-          await C.page.waitForSelector(surface.ready, { timeout: 30000 });
+          await C.page.waitForSelector(at?.ready ?? surface.ready, { timeout: 30000 });
           if (at?.after) await at.after(C.page);
         };
         const draw = async () => {
           if (reach) await C.page.evaluate(async (/** @type {any} */ r) => (await import(r.host)).show(r.show), reach);
-          if (open) await C.page.waitForSelector('.pp-shell-dock:not(:empty)', { timeout: 10000 });
+          // An open dock is shot once the page has drawn into the body the shell hands it (a page draws it as its dock module loads), or,
+          // where the page draws no dock of its own, once the shell's dock stands.
+          if (open) await C.page.waitForFunction(() => {
+            const d = document.querySelector('.pp-shell-dock'), b = d?.querySelector('.pp-dock-body');
+            return !!d?.childElementCount && (!b || (b.childElementCount > 0 && !!b.textContent?.trim()));
+          }, null, { timeout: 10000 });
           await C.page.evaluate(() => document.fonts.ready.then(() => undefined));
         };
         again = async () => { await fresh(); await draw(); };
@@ -462,22 +549,49 @@ async function shoot(name) {
       if (rec && screenshot && log) rec.capture(c.id, { screenshot, console: { errors, warnings, log }, admitted: [...admitted] });
       else rec?.say(`capture ${c.id}: not shot (${problem})`);
       console.log(`${c.id}: ${problem ? `not reached, ${problem}` : `${errors} errors, ${warnings} warnings${admitted.length ? `, admitted ${admitted.join(', ')}` : ''}`}`);
-      for (const l of lines.filter((x) => /^(error|pageerror|warning|network):/.test(x)).slice(0, 6)) console.log(`  ${l.slice(0, 300)}`);
+      for (const l of lines.filter((x) => /^(error|pageerror|warning|network):/.test(x) || ((problem || process.env.SFX_CAPTURE_VERBOSE) && /^(held|kept):/.test(x))).slice(0, process.env.SFX_CAPTURE_VERBOSE ? 80 : 12)) console.log(`  ${l.slice(0, 300)}`);
       if (out && shot) writeFileSync(path.join(out, `${safe(c.id)}.png`), shot);
-      // The panels of this surface not yet evidenced that this screen draws: each probed here, after the shot, then every size it kept let go.
-      if (shot && c.width >= 1000) for (const [key, u] of [...unprobed]) {
-        if (u.surface !== screenSurface.get(c.screen)) continue;
+      if (shot && process.env.SFX_CAPTURE_DOM) console.log(`  ${process.env.SFX_CAPTURE_DOM}: ${await C.page.evaluate((/** @type {string} */ q) => [...document.querySelectorAll(q)].map((e) => { const r = e.getBoundingClientRect(), k = getComputedStyle(e); return `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)} display:${k.display} visibility:${k.visibility} opacity:${k.opacity} color:${k.color} background:${k.backgroundColor} ${e.outerHTML.slice(0, 1500)}`; }).join('\n') || 'nothing', process.env.SFX_CAPTURE_DOM)}`);
+      /**
+       * A panel not yet evidenced, probed where the page stands now (after the shot, or drawn where the surface's reveal names), then every
+       * size it kept let go. @param {string} key @param {any} u @param {() => Promise<void>} back how the page stands here again @param {string} [how]
+       */
+      const probeHere = async (key, u, back, how = '') => {
         try {
-          const r = await probe(C.page, panelAt(u.p, SURFACES[u.surface]), again);
-          if (!r) continue;
-          if ('covered' in r) { console.log(`panel ${key} on ${c.id}: not in reach here, ${r.covered}`); continue; }
+          const r = await probe(C.page, panelAt(u.p, SURFACES[u.surface]), back);
+          if (!r) { if (how) { failed += 1; console.log(`panel ${key} on ${c.id}: not drawn ${how}`); } return; }
+          if ('covered' in r) { console.log(`panel ${key} on ${c.id}${how ? ` ${how}` : ''}: not in reach here, ${r.covered}`); return; }
           unprobed.delete(key);
           rec?.panel(key, { capture: c.id, handle: r.handle, variable: r.variable, fixed: r.fixed });
           if (!r.handle || r.fixed) failed += 1;
-          console.log(`panel ${key} on ${c.id}: ${r.handle ? 'its handle works' : 'its handle does not work'}${r.fixed ? ', its size is fixed' : `, sized by ${r.variable}`}${r.said.length ? ` (${r.said.join('; ')})` : ''}`);
+          console.log(`panel ${key} on ${c.id}${how ? ` ${how}` : ''}: ${r.handle ? 'its handle works' : 'its handle does not work'}${r.fixed ? ', its size is fixed' : `, sized by ${r.variable}`}${r.said.length ? ` (${r.said.join('; ')})` : ''}`);
         } catch (e) { console.log(`panel ${key} on ${c.id}: not probed, ${/** @type {Error} */ (e).message.split('\n')[0]}`); }
         await C.page.evaluate(() => { for (const k of Object.keys(localStorage)) if (!['sfx.theme', 'sfx.dock'].includes(k)) localStorage.removeItem(k); });
         standing = null;
+      };
+      // The panels of this surface not yet evidenced that this screen draws.
+      if (shot && c.width >= 1000) for (const [key, u] of [...unprobed]) if (u.surface === screenSurface.get(c.screen)) await probeHere(key, u, again);
+      // The panels its screens never draw, where the surface's reveal names this screen: drawn at the design's beat on the way to it, or after
+      // one press on it, through the page's own step, and probed there. Whatever the page says as it draws them is held to as a capture's is.
+      if (shot && c.width >= 1000 && screen.scene) for (const [id, rv] of Object.entries(surface?.reveal ?? {})) {
+        const key = `${screen.surface}/${id}`, u = unprobed.get(key);
+        if (rv.screen !== c.screen || !u) continue;
+        const how = rv.beat ? `at ${rv.beat}, on the way to its screen` : `after ${rv.press} is pressed on it`, from = lines.length;
+        try {
+          const there = await /** @type {any} */ (surface.scene)({ ...screen, beat: rv.beat ?? screen.beat }, rv.press);
+          if (there.address !== standsAt) throw new Error(`the reveal stands at ${there.address}, not at its screen's address`);
+          const drawThere = async () => {
+            payload.clear();
+            for (const [k, v] of Object.entries(there.payload ?? {})) payload.set(k, v);
+            await C.page.evaluate(async (/** @type {any} */ r) => (await import(r.host)).show(r.show), there);
+            await C.page.evaluate(() => document.fonts.ready.then(() => undefined));
+          };
+          const back = async () => { await fresh(); await drawThere(); };
+          await back();
+          await probeHere(key, u, back, how);
+        } catch (e) { failed += 1; console.log(`panel ${key} on ${c.id}: not reached ${how}, ${/** @type {Error} */ (e).message.split('\n')[0]}`); }
+        const said = lines.slice(from).filter((l) => /^(error|pageerror):/.test(l));
+        if (said.length || admitted.length) { failed += 1; for (const l of said) console.log(`  ${l.slice(0, 300)}`); if (admitted.length) console.log(`  admitted ${admitted.join(', ')}`); }
       }
     }
     if (!only && limit === Infinity) for (const key of unprobed.keys()) { failed += 1; console.log(`panel ${key}: drawn on no capture of its surface`); }

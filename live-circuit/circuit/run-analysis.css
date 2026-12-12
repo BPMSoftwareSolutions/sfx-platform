@@ -694,10 +694,10 @@ body.is-splitting .ra .splitter { background: var(--blue); outline: none; }
 .ra .insp .kv dd .now { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; width: 100%; color: var(--amber); font-size: 11.5px; }
 
 /* ---------------------------------------------------------------- SQL studio's agent */
-.ra .sq.with-agent { grid-template-columns: minmax(0, 1fr) minmax(380px, 36%); }
+.ra .sq.with-agent { grid-template-columns: minmax(0, 1fr) var(--sq-agent); }
 .ra .sq.with-agent > .sq-bar { grid-column: 1 / -1; }
 .ra .sq.with-agent > .sq-split { grid-column: 1; grid-row: 2; }
-.ra .sq-agent { grid-column: 2; grid-row: 2; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; border-left: 1px solid var(--line); background: var(--bg2); }
+.ra .sq-agent { position: relative; grid-column: 2; grid-row: 2; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; border-left: 1px solid var(--line); background: var(--bg2); }
 .ra .sa-h { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--line); }
 .ra .sa-h > .ic { color: var(--magenta); }
 .ra .sa-body { overflow: auto; min-height: 0; padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; font-size: 12.5px; }

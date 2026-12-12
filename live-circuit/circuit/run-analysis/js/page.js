@@ -174,10 +174,13 @@ async function runLoad(id) {
   }
   return { run, events, graphs };
 }
-/** A capability's circuit, as Maintenance reads and holds it (workbench/js/reads.js circuitRead, workbench/js/circuit-of.js). @param {any} r */
+/** The console's emblem art by subject ID (console/registry.json emblems), read once for every circuit the page draws, as Maintenance's. @type {Promise<Record<string, string>> | null} */
+let emblemArt = null;
+const emblemsRead = () => (emblemArt ??= fetch('/circuit/console/registry.json').then((x) => x.json()).then((x) => x.emblems ?? {}, () => ({})));
+/** A capability's circuit, as Maintenance reads and holds it (workbench/js/reads.js circuitRead, workbench/js/circuit-of.js), its emblems the console's. @param {any} r */
 async function circuitLoad(r) {
-  const doc = await circuitRead(bodyRead, { capability: r.cap, namespace: r.namespace ?? null });
-  return circuitOf(doc, { catalogue: null, emblems: {}, checks: D.cm['review-checks'] ?? null });
+  const [doc, emblems] = await Promise.all([circuitRead(bodyRead, { capability: r.cap, namespace: r.namespace ?? null }), emblemsRead()]);
+  return circuitOf(doc, { catalogue: null, emblems, checks: D.cm['review-checks'] ?? null });
 }
 /** A loaded read's refusal, kept as the state keeps any. @param {any} r @param {any} x */
 const refusalOf = (r, x) => { const code = String(x?.code ?? (x?.status ? `HTTP_${x.status}` : 'API_UNREACHABLE')); return { key: r.key, state: C.catalogue.absent.includes(code) ? 'absent' : 'refused', code }; };
@@ -288,7 +291,7 @@ function draw() {
   morph(root, view(S, D));
   // Every panel inside a document is the person's to size, hide and bring back (look.json panels, the splitter the designs share), each
   // named in the surface's words; the repair agent's dock is the shell's, which sizes it.
-  const P = D.surface.panel;
+  const P = D.surface.shell.panel;
   for (const p of D.look.panels) resizable(root, [p], { key: 'ra-panels', words: { handle: P.handle.replace('{panel}', P.names[p.id] ?? p.id), collapsed: P.collapsed } });
   drawDock();
   root.removeAttribute('aria-busy');

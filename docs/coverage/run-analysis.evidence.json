@@ -3,38 +3,276 @@
  "plan": "run-analysis",
  "map": "sha256:ecf957f6c0f71e14c5d16ea5a37449f6bcbae9a6bc7036e0952eb9608ffbb7d6",
  "platform": {
-  "commit": "2ba01624cdf8",
-  "at": "2026-12-12T17:01:43.428Z"
+  "commit": "83144fa24bb0",
+  "at": "2026-12-12T19:41:44.939Z"
  },
  "runs": [
   {
    "id": "run-analysis-scenes",
    "tool": "live-circuit/circuit/run-analysis/scenes.test.mjs",
    "client": "node",
-   "started": "2026-12-12T17:01:41.715Z",
-   "ended": "2026-12-12T17:01:41.842Z",
+   "started": "2026-12-12T19:41:41.230Z",
+   "ended": "2026-12-12T19:41:41.403Z",
    "log": {
     "path": ".coverage/run-analysis/run-analysis-scenes.log",
-    "sha256": "b587301e1960d2a033fe77807d651d0b69b2c0d997c434880f4aab1139da1d7f"
+    "sha256": "8cd363c83b3f6177c546a07072e27c5c8dc07ac64d11a40bf844ae21511cb2a5"
    },
-   "passed": false
+   "passed": true
   }
  ],
  "beats": {
   "run-analysis/agent/record/open": {
    "run": "run-analysis-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "station:choose": "missing",
-    "station:specify": "missing"
-   }
+    "station:choose": "found",
+    "station:specify": "found"
+   },
+   "view": "sha256:61949507e3ac523102e7b39db592248b187123d0c16101400bb15d498a37caf0"
+  },
+  "run-analysis/agent/record/choose": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "round:0": "found"
+   },
+   "view": "sha256:ffc055640b6fc8b1338d930fbde347bc677087e38092ae88a1f0acd89a3e0b2c"
+  },
+  "run-analysis/agent/record/draft": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "ses:draft": "found"
+   },
+   "view": "sha256:ffc055640b6fc8b1338d930fbde347bc677087e38092ae88a1f0acd89a3e0b2c"
+  },
+  "run-analysis/agent/record/look": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "round:1": "found"
+   },
+   "view": "sha256:cd6349b5efe48860a37a0af3af1d10794caae5b395a5126165c5162d324ca4bf"
+  },
+  "run-analysis/agent/specify/first": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "round:2": "found"
+   },
+   "view": "sha256:4e892e0a2a624f5c566734b20498c9c05908b6ea4b2f77d7af05b58af01f172b"
+  },
+  "run-analysis/agent/specify/second": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "answered:3": "found"
+   },
+   "view": "sha256:e4566fd7c2305ccc3ee6a1f2ebab8c8050d7cc87335650531bbd3a0400dc4ab4"
+  },
+  "run-analysis/agent/specify/third": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "answered:4": "found"
+   },
+   "view": "sha256:152e3185755a04feed8a0f65102199b4be2ad3843a577dd6323a8ff89a62348c"
+  },
+  "run-analysis/agent/specify/derived": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "ses:took": "found"
+   },
+   "view": "sha256:152e3185755a04feed8a0f65102199b4be2ad3843a577dd6323a8ff89a62348c"
+  },
+  "run-analysis/agent/specify/its-run": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "ses:run:b74335b1": "found"
+   },
+   "view": "sha256:d8a7a32aa70323e3a39ddc0b2ebbd5f15ff2f24979ce3efecc80e93538f9c0e3"
+  },
+  "run-analysis/agent/specify/reveal-step": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "exec:8": "found",
+    "operation:credential-request": "found"
+   },
+   "view": "sha256:2a0baafdc5ded90a2c96976c0fd388c2db82803a37a2cd8ec6a155a1d4f90b15"
+  },
+  "run-analysis/agent/specify/reveal-binding": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "slot:http-exchange-credential-request": "found"
+   },
+   "view": "sha256:8a0cdbeb408fe7daa17cd7ed1f37f07b476ef1cd48fa7a4dc8e2d98805f3e09e"
+  },
+  "run-analysis/agent/specify/reveal-back": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "exec:root": "found"
+   },
+   "view": "sha256:63cfba6cfe98ef7b6eaa250fd38983f9902b577999a9a3f477630a160ae9cac2"
+  },
+  "run-analysis/agent/ended/blueprint": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "tab:t1": "found",
+    "ses:authoring": "found",
+    "ses:ended": "found"
+   },
+   "view": "sha256:06df64298b6a3b0ff7fe8065731aebc82cb9ca3696fc36a2df47a44401dac225"
+  },
+  "run-analysis/agent/ended/approval": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "ses:approval": "found"
+   },
+   "view": "sha256:06df64298b6a3b0ff7fe8065731aebc82cb9ca3696fc36a2df47a44401dac225"
+  },
+  "run-analysis/agent/execution/stand-ins": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "ses:execution": "found",
+    "ses:trial:4eab16ad": "found"
+   },
+   "view": "sha256:06df64298b6a3b0ff7fe8065731aebc82cb9ca3696fc36a2df47a44401dac225"
+  },
+  "run-analysis/agent/execution/stopped": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "ses:stopped:ba6e65f3": "found"
+   },
+   "view": "sha256:17247ea252b3d4590ec16318729be911bb4ee81e6fc4d2fd3149c8d467a5740b"
   },
   "run-analysis/blocker/claim/pick": {
    "run": "run-analysis-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "pick:c0a1e5d2-7b3f-4e68-9a14-2c5d8f0b6e73": "missing"
-   }
+    "pick:c0a1e5d2-7b3f-4e68-9a14-2c5d8f0b6e73": "found"
+   },
+   "view": "sha256:8f22cb04fe61f13a3c2b81fbdd9ab06341b8731c8234c6238aab385b2bdb25b5"
+  },
+  "run-analysis/blocker/claim/reached": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "line:provider": "found"
+   },
+   "view": "sha256:5ed566f73e151cd9daaa48a2a30c000a02bd1c54f1d67becdb1f684e5da0adfe"
+  },
+  "run-analysis/blocker/claim/contradicted": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "input:note:t1": "found",
+    "find:contradicted": "found"
+   },
+   "view": "sha256:92097229a3d24ff6c08cee83e8d658afb4b412e169d67833bb020c7f62fd0f3e"
+  },
+  "run-analysis/blocker/lock/locked": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "prop:1": "found",
+    "line:lease": "found"
+   },
+   "view": "sha256:95a83ed0ee4bb2d263a22435d3d1bb858c98c0bd7f63743eb41993a447bc5944"
+  },
+  "run-analysis/blocker/lock/reattribute": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "other:open": "found"
+   },
+   "view": "sha256:9ed621b258b946b93d7067cad0f46e1b57b7a039ba91aee37573aa725968cf05"
+  },
+  "run-analysis/blocker/lock/supported": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "input:note:t1": "found",
+    "find:supported": "found"
+   },
+   "view": "sha256:c3998c2d7aa4a3879d22ff2363677291d4931d0431778ac68abf007496cee5bd"
+  },
+  "run-analysis/blocker/lock/chain": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "line:blocking:lease": "found"
+   },
+   "view": "sha256:bd69f061336643e828390a1a286127a856875460923e034ee1273804bfcc6401"
+  },
+  "run-analysis/blocker/earlier/first-read": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "cv:inquiry": "found",
+    "subject:1:a3f10c62": "found",
+    "line:lease": "found"
+   },
+   "view": "sha256:5a3412ecac19248faa3fb90b01fbd2df1a9e579b7657f8c7439a457ad8098f13"
+  },
+  "run-analysis/blocker/earlier/conflicting": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "input:note:t1": "found",
+    "find:conflicting": "found"
+   },
+   "view": "sha256:ad078b0932d022ca725fdd2ca9f00519bc70ddffb3818eb0c10552d0773f7a13"
+  },
+  "run-analysis/blocker/earlier/uncovered": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "line:sql": "found"
+   },
+   "view": "sha256:2829306549e0defeaae2e06e19e2d75725811b864f79bcc781d7bae3f1ac57de"
+  },
+  "run-analysis/blocker/earlier/unresolved": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "input:note:t1": "found",
+    "find:unresolved": "found"
+   },
+   "view": "sha256:8f9724c80e4528870554e2158928d88e4c156510951802b839a23c7128c260d3"
+  },
+  "run-analysis/blocker/earlier/blocking": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "cv:blocking": "found"
+   },
+   "view": "sha256:bd69f061336643e828390a1a286127a856875460923e034ee1273804bfcc6401"
+  },
+  "run-analysis/blocker/cited/across": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "cv:across": "found"
+   },
+   "view": "sha256:d1a98df626e07698ca548692345367aa651270ae78e3ade38ddb86452852341d"
+  },
+  "run-analysis/blocker/cited/package": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "cmd:package": "found",
+    "tree:package:1": "found"
+   },
+   "view": "sha256:41cbf33d9e9bad7d4d601f34ebfd5e766a1ad1ea200c6e794c68294c85b9b010"
   },
   "run-analysis/invisible/mine/ask": {
    "run": "run-analysis-scenes",
@@ -43,7 +281,7 @@
     "input:search:t1": "found",
     "search": "found"
    },
-   "view": "sha256:3032a6a7d25a1c51e1955200c63b358862b548e64c5ff0de2998048f8442bc4f"
+   "view": "sha256:1b3539656f45d41363083105f8de83c7b131ad618fb824a30fb28a4060d77523"
   },
   "run-analysis/invisible/mine/elsewhere": {
    "run": "run-analysis-scenes",
@@ -51,7 +289,7 @@
    "hooks": {
     "none:all": "found"
    },
-   "view": "sha256:be2fdbbcccdcca16ecb45f80182c6619f7426e6fd40ce1b49cf4fb7a9abd5a33"
+   "view": "sha256:dd71c89b94525d3ea2da94ef88531b8cb2b291a9af467ef5e559761ac20a6a71"
   },
   "run-analysis/invisible/mine/twins": {
    "run": "run-analysis-scenes",
@@ -60,7 +298,7 @@
     "row:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48": "found",
     "row:7c1e4b02-0b44-4c90-8d1f-6a3e2b9c0e11": "found"
    },
-   "view": "sha256:be2fdbbcccdcca16ecb45f80182c6619f7426e6fd40ce1b49cf4fb7a9abd5a33"
+   "view": "sha256:dd71c89b94525d3ea2da94ef88531b8cb2b291a9af467ef5e559761ac20a6a71"
   },
   "run-analysis/invisible/instant/zone": {
    "run": "run-analysis-scenes",
@@ -69,7 +307,7 @@
     "search:clear": "found",
     "zone:local": "found"
    },
-   "view": "sha256:fb567aafb48e28fe2bed214f34254780b9d7413140eed52ac1dbaf9d0cedc747"
+   "view": "sha256:39240d37db2881bb915924870347a903d8950a2bdb6a1a563143de6916607974"
   },
   "run-analysis/invisible/instant/calendar": {
    "run": "run-analysis-scenes",
@@ -81,7 +319,7 @@
     "pick:month:2026-03": "found",
     "pick:day:2026-03-14": "found"
    },
-   "view": "sha256:7466c22340f0715a8e82ae3efddd4facd248fa594ce87f91c4eee5ce4d12e3e7"
+   "view": "sha256:d1fbf5d3709690889d78fb763aa5119d898ae3857118e9d9a87b2e7466cb097e"
   },
   "run-analysis/invisible/instant/times": {
    "run": "run-analysis-scenes",
@@ -94,7 +332,7 @@
     "pick:to:same": "found",
     "input:to-f:t1": "found"
    },
-   "view": "sha256:c8449db1202a7852e255e275a89eb425acdeb89313ca25e00ccbe11759108dda"
+   "view": "sha256:db2a98cd17d046e83ccb672e5b67f5f92ea28839f2cd2aacc2a7da36dfdc125b"
   },
   "run-analysis/invisible/instant/window": {
    "run": "run-analysis-scenes",
@@ -102,7 +340,7 @@
    "hooks": {
     "pick:apply": "found"
    },
-   "view": "sha256:1c8a7ca5b17e95f2e7106b53daecf44ea7d4fa6c8643c5a7efa2e86729bee5af"
+   "view": "sha256:08ed266dc5b47ccc811d85fb179ab6d483ffacba6c93384df781772e1bbcecb6"
   },
   "run-analysis/invisible/instant/tie": {
    "run": "run-analysis-scenes",
@@ -110,7 +348,7 @@
    "hooks": {
     "matched": "found"
    },
-   "view": "sha256:1c8a7ca5b17e95f2e7106b53daecf44ea7d4fa6c8643c5a7efa2e86729bee5af"
+   "view": "sha256:08ed266dc5b47ccc811d85fb179ab6d483ffacba6c93384df781772e1bbcecb6"
   },
   "run-analysis/invisible/pages/page": {
    "run": "run-analysis-scenes",
@@ -118,13 +356,13 @@
    "hooks": {
     "page-size": "found"
    },
-   "view": "sha256:8fa3f20acc9c07a4fc81c710ca16916d7c8844f6ef77d9845bca1e4b5a8a9b33"
+   "view": "sha256:f1c4507305cb5167e4db95de80a903328c78048c476a15fa4a89149a28ad6df5"
   },
   "run-analysis/invisible/pages/arrive": {
    "run": "run-analysis-scenes",
    "held": true,
    "hooks": {},
-   "view": "sha256:0710dc12a81565a1385c90bb3da382e2e9b70f6b458d31258e1dbb608292349c"
+   "view": "sha256:eb3051d15b3932c718f7f8e297b87f94bd222144a8647a6f940741f0efcf95e5"
   },
   "run-analysis/invisible/pages/next": {
    "run": "run-analysis-scenes",
@@ -132,7 +370,7 @@
    "hooks": {
     "next": "found"
    },
-   "view": "sha256:327759ad94f500478fba2dd4204352660d2ee76ed816617f1859e687027f45e7"
+   "view": "sha256:794e872fad94f3e7becbca5f192287981afc30d2366959ff2bbf568ba598f7d5"
   },
   "run-analysis/invisible/counted/export": {
    "run": "run-analysis-scenes",
@@ -140,7 +378,7 @@
    "hooks": {
     "export": "found"
    },
-   "view": "sha256:6969bd143b74cb7151f1319be69a9d369e53655577098d8596ae03aa34f376dd"
+   "view": "sha256:9ac0af5369b6102258ec491a033bf999e2665eb2943381ad18d4ff716663b13e"
   },
   "run-analysis/invisible/counted/as-sql": {
    "run": "run-analysis-scenes",
@@ -148,13 +386,13 @@
    "hooks": {
     "cmd:open-sql": "found"
    },
-   "view": "sha256:e40dd42a235eefc51465f8c1b05964b457b0c695811e6720a618a1c5db43b373"
+   "view": "sha256:e394c4a0d8035a2ddffeb6618537cd09185042a8db2ba73dedd4166712743e9b"
   },
   "run-analysis/invisible/counted/execute": {
    "run": "run-analysis-scenes",
    "held": true,
    "hooks": {},
-   "view": "sha256:e40dd42a235eefc51465f8c1b05964b457b0c695811e6720a618a1c5db43b373"
+   "view": "sha256:a6c7ba9280cdf578b6c5f00ee155a3a2e6f71fd1ab1a93337495ec337bee67fe"
   },
   "run-analysis/invisible/whole/back": {
    "run": "run-analysis-scenes",
@@ -164,7 +402,7 @@
     "first": "found",
     "row:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48": "found"
    },
-   "view": "sha256:6832355bb85fb00d23135ecc85b7b97ff637152a7f84e98276f10394200f16cc"
+   "view": "sha256:d63613a720710f3a3e5a4e64bb727150b28f35371fe285ecd408a11e0d7261ca"
   },
   "run-analysis/invisible/whole/exact": {
    "run": "run-analysis-scenes",
@@ -174,7 +412,7 @@
     "search": "found",
     "zone:utc": "found"
    },
-   "view": "sha256:14c8c524529dcdca799d84238039b8d4cfea01b07c28040a4cff09815433c71f"
+   "view": "sha256:c5f0db0139758e3d8d93aa7ab08664d43e3c6414625de685673fdee62aa051a8"
   },
   "run-analysis/invisible/whole/open": {
    "run": "run-analysis-scenes",
@@ -182,7 +420,7 @@
    "hooks": {
     "open:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48:run": "found"
    },
-   "view": "sha256:e79a8131fb36a797ae1b4f8cef1ef1639ba99ca0dbef81b1f628827ae7ee6bff"
+   "view": "sha256:e8a043ddb74bcbe68404ec780d4a81a527b4834c6476602faf1d52e72ab339a5"
   },
   "run-analysis/invisible/whole/reveal-step": {
    "run": "run-analysis-scenes",
@@ -190,7 +428,7 @@
    "hooks": {
     "operation:read": "found"
    },
-   "view": "sha256:01efb7017fbf4e9440bf0759be44c43b78165b42273593f05cf107c0e8daf219"
+   "view": "sha256:4c0cf778adf5e97a9e08e894879e89f67912354794ec8660874f8b535c0d64f8"
   },
   "run-analysis/invisible/whole/reveal-binding": {
    "run": "run-analysis-scenes",
@@ -198,13 +436,13 @@
    "hooks": {
     "slot:sql-database-reader-read": "found"
    },
-   "view": "sha256:dcc262c12f09c5c0ab44e1a9ad9b6c5b88809adaabb0d831a7d6a187fa636e4b"
+   "view": "sha256:6594cf803b8a8f55260a97802bc791b3c8d80af30e052ebfa92e7ff3778f89de"
   },
   "run-analysis/portable/packed/query": {
    "run": "run-analysis-scenes",
    "held": true,
    "hooks": {},
-   "view": "sha256:d322f90998de3844939fd34063c96356dd6d27af08605bd1bc1af4f73e226e7f"
+   "view": "sha256:08df252379546794d44b314c37932360eec12f2c65778e18a0e0f3e903993c0a"
   },
   "run-analysis/portable/packed/save": {
    "run": "run-analysis-scenes",
@@ -212,7 +450,7 @@
    "hooks": {
     "input:invName": "found"
    },
-   "view": "sha256:21460967e880cdc91646183801a2e3b57f79f80aa9ed4d7eeb1c8ded939f918b"
+   "view": "sha256:6e91d473154c926f7dde3725709e70c6fca86b00a112b4bfe64b1ad5a022adeb"
   },
   "run-analysis/portable/packed/package": {
    "run": "run-analysis-scenes",
@@ -220,14 +458,55 @@
    "hooks": {
     "cmd:package": "found"
    },
-   "view": "sha256:21460967e880cdc91646183801a2e3b57f79f80aa9ed4d7eeb1c8ded939f918b"
+   "view": "sha256:caa8ab007a80c1f61e965603f99e9f9299262fab7f43f43081914bb92d40b15e"
   },
   "run-analysis/portable/fresh/reopen": {
    "run": "run-analysis-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "tree:package:1": "missing"
-   }
+    "tree:package:1": "found"
+   },
+   "view": "sha256:87fdd698dd144924a85c5856be1fd8b2f804d2fa27606336c9f619a2b82855a7"
+  },
+  "run-analysis/portable/fresh/digest": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "pkg:verify": "found"
+   },
+   "view": "sha256:d6a58cbb04126c5939f601485599373029cf80a073f85adb33ae92c4c339f85f"
+  },
+  "run-analysis/portable/fresh/reproduce": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "pkg:reproduce": "found"
+   },
+   "view": "sha256:e921b9576bc069991b51f6a0e1d6739596f3ed93709585922da361831472f0ce"
+  },
+  "run-analysis/portable/fresh/row": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "pkg:row:2": "found"
+   },
+   "view": "sha256:e5ca3b2b304ab0ead92137a293777b643a783bce869ef4c5f20481faad87aa93"
+  },
+  "run-analysis/portable/both/rerun": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "pkg:rerun:1": "found"
+   },
+   "view": "sha256:0e477facf8e39dfa49f2cb9a251ebd6f312560a7fb685452e71582158e16779d"
+  },
+  "run-analysis/portable/both/kept": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "pkg:diff:1": "found"
+   },
+   "view": "sha256:0e477facf8e39dfa49f2cb9a251ebd6f312560a7fb685452e71582158e16779d"
   },
   "run-analysis/recover/repair/ask": {
    "run": "run-analysis-scenes",
@@ -235,7 +514,7 @@
    "hooks": {
     "top:agent": "found"
    },
-   "view": "sha256:d56145de3f92af0062b330b6fc917aabd350ece9594c7169ca2e5afc63a57999"
+   "view": "sha256:d1001e4754fbe7349063bf9cdc1ff16e264b2b77336458721789a06b45b7af32"
   },
   "run-analysis/recover/repair/write": {
    "run": "run-analysis-scenes",
@@ -243,7 +522,7 @@
    "hooks": {
     "rp-open:read-yahoo-financial-statements:outcome-by-status:.outcomes.0": "found"
    },
-   "view": "sha256:d56145de3f92af0062b330b6fc917aabd350ece9594c7169ca2e5afc63a57999"
+   "view": "sha256:d1001e4754fbe7349063bf9cdc1ff16e264b2b77336458721789a06b45b7af32"
   },
   "run-analysis/recover/repair/approve": {
    "run": "run-analysis-scenes",
@@ -251,7 +530,7 @@
    "hooks": {
     "rp-approve:read-yahoo-financial-statements:outcome-by-status:.outcomes.0": "found"
    },
-   "view": "sha256:e6ca7c71717e7350a2a1b02a4cee7c76c280038e4d7f201d98cd090c60a79cba"
+   "view": "sha256:93ce503c57f31445af40855e63c82234774d7f365485ed5d1867847b30fdc9e9"
   },
   "run-analysis/recover/repair/pattern": {
    "run": "run-analysis-scenes",
@@ -260,7 +539,7 @@
     "rp-estate": "found",
     "rp-auto:outcome-by-status": "found"
    },
-   "view": "sha256:9fc53e65801ff99d9553a9f1b3fb4bf3b66033df0af3011bb23a593909153420"
+   "view": "sha256:8fbfa4fd59698e13a72710c04a15a14ac104db4dd56113bb8c4995c91d8f6287"
   },
   "run-analysis/recover/repair/fork-it": {
    "run": "run-analysis-scenes",
@@ -269,7 +548,7 @@
     "rp-close": "found",
     "fork": "found"
    },
-   "view": "sha256:976e88334bb09b423303b10f98cd821ec3b1ec5fba4a77834e4efc33826ef4fd"
+   "view": "sha256:b9c4af2128c753dd501e82f1ac364c370ba2a15927c281a67433477eee0190d2"
   },
   "run-analysis/recover/lost/fork": {
    "run": "run-analysis-scenes",
@@ -277,7 +556,7 @@
    "hooks": {
     "nr:submit": "found"
    },
-   "view": "sha256:976e88334bb09b423303b10f98cd821ec3b1ec5fba4a77834e4efc33826ef4fd"
+   "view": "sha256:b9c4af2128c753dd501e82f1ac364c370ba2a15927c281a67433477eee0190d2"
   },
   "run-analysis/recover/lost/submit": {
    "run": "run-analysis-scenes",
@@ -286,7 +565,7 @@
     "nr:lose": "found",
     "nr:submit": "found"
    },
-   "view": "sha256:f8508946b0a031a0c8eccb3d47dd6388d5dcddae6b8b6f0ec3df84d031afe7f5"
+   "view": "sha256:d5b01922386049458def6aa650b5adca0bf0723704c32d5cf083d15b88589693"
   },
   "run-analysis/recover/found/recover": {
    "run": "run-analysis-scenes",
@@ -294,7 +573,7 @@
    "hooks": {
     "nr:recover": "found"
    },
-   "view": "sha256:52f48445becd856ee9cb943b84b38ead2e9c9aa6fe1b223572a2bb64140e2cbf"
+   "view": "sha256:835d3877ba351a0510edeb235ef46739700056526bb39d95f902a018da22abce"
   },
   "run-analysis/recover/found/again": {
    "run": "run-analysis-scenes",
@@ -302,7 +581,7 @@
    "hooks": {
     "nr:submit": "found"
    },
-   "view": "sha256:93b92838dc8ca98fa4911d20c6cb26aabd820a3ff0a613fe35539820cd1c5c35"
+   "view": "sha256:623107b72eb3958a83fcd3e6de2b2e513a6c60f321ff72193e5916b99d4a1180"
   },
   "run-analysis/recover/attach/attach": {
    "run": "run-analysis-scenes",
@@ -310,7 +589,7 @@
    "hooks": {
     "nr:run:1": "found"
    },
-   "view": "sha256:6fe5666b2920911209c150e5b0b2bf0ba5c9ca7e4362ec86ef8fea7cc813ec99"
+   "view": "sha256:67f848b49514b36762aa36f83510a620be828d483273d107aa6fcdb0d441a09d"
   },
   "run-analysis/recover/attach/prepare-step": {
    "run": "run-analysis-scenes",
@@ -318,7 +597,7 @@
    "hooks": {
     "operation:prepare": "found"
    },
-   "view": "sha256:f8e415679d1d37ad87ffccd87b3e75862b5c26c519534d96cdc231b5e35ae57f"
+   "view": "sha256:6dce04110a584709d1b591aaec1668bd9af3d4b574173e92033bd8120d48aabe"
   },
   "run-analysis/recover/attach/platform-binding": {
    "run": "run-analysis-scenes",
@@ -326,7 +605,7 @@
    "hooks": {
     "provider:ScenarioKernel.NodePlatform": "found"
    },
-   "view": "sha256:5553b4d33d61bdde121893e21212fe2eb410fda357701d5d960691c6a3a60edc"
+   "view": "sha256:aa68fb8c35f771efa7414ef8d5ef1f998cf1541b1315807fa8d3d27e00e3699f"
   },
   "run-analysis/recover/attach/drop": {
    "run": "run-analysis-scenes",
@@ -334,7 +613,7 @@
    "hooks": {
     "live:drop": "found"
    },
-   "view": "sha256:3beae2a7f9feafc27ccc0e14b2e90d6a1f24f1235ffbb3a29b1a277438510d3f"
+   "view": "sha256:8da5499629d7327c56d12a8bf6df45d60b513367000b4cb85036b199512c5b12"
   },
   "run-analysis/recover/attach/resume": {
    "run": "run-analysis-scenes",
@@ -342,7 +621,7 @@
    "hooks": {
     "live:reconnect": "found"
    },
-   "view": "sha256:72450403f8a885acc048b7625ce673c24bff5777099c85d08e176b8452bce107"
+   "view": "sha256:8e2e06c35cc9a70d2cd40099df82be005025c60fbdcd8800b0f88eed7da8358e"
   },
   "run-analysis/recover/attach/credential-step": {
    "run": "run-analysis-scenes",
@@ -351,7 +630,7 @@
     "exec:5": "found",
     "operation:prepare-credential": "found"
    },
-   "view": "sha256:b081d45aaa30d77791b9d8bfeffa94bd2832b4cfd5e12906ec0eaa8c0154c64b"
+   "view": "sha256:5e6a256bd54addcf2fc58f614fa08d7fec15da919a144724469df7a47f8edc42"
   },
   "run-analysis/recover/attach/credential-binding": {
    "run": "run-analysis-scenes",
@@ -359,7 +638,7 @@
    "hooks": {
     "slot:scrape-web-page-prepare-credential": "found"
    },
-   "view": "sha256:5b96d05c0a74360cdfe1b8f3cd7a58030dff1d573b09afd1cdb5cb0ca0799d2f"
+   "view": "sha256:992e7c0743207c9fa373c7734a4f9d67f1cf78f45410b72dd6419f021ae73e6b"
   },
   "run-analysis/recover/attach/reveal-back": {
    "run": "run-analysis-scenes",
@@ -367,7 +646,7 @@
    "hooks": {
     "exec:root": "found"
    },
-   "view": "sha256:678879fc5daf9c769f79a3e78afce392276c1df7baac8851ba3a77400790a5be"
+   "view": "sha256:69e95f0bdd2d90d419f93c53c3b2bdf822bc9033159c8fd973abd5fb6eaad414"
   },
   "run-analysis/recover/refused/refused": {
    "run": "run-analysis-scenes",
@@ -378,7 +657,7 @@
     "field:ticker": "found",
     "nr:submit": "found"
    },
-   "view": "sha256:aee22e62e6696e0caf1a0304cb350475b1d5e0b95ed22ba445492d03c843c20d"
+   "view": "sha256:6ef2d1a30abd61b19aac5afca2152155bb860d8b5c48ecc0a6153abc7328887e"
   },
   "run-analysis/regression/where/suggest": {
    "run": "run-analysis-scenes",
@@ -386,7 +665,7 @@
    "hooks": {
     "input:search:t1": "found"
    },
-   "view": "sha256:48f45e693a8c823a1eba2fb330f6fbe60bff65db108e6abaaead8098e8591bc3"
+   "view": "sha256:f4873653d6ac44f751907e16a3353d8ee4ab7a2b52587c624c053b869cdab6eb"
   },
   "run-analysis/regression/where/every": {
    "run": "run-analysis-scenes",
@@ -395,7 +674,7 @@
     "sug:starts": "found",
     "analyze": "found"
    },
-   "view": "sha256:b55418b53d200f7e68293e048480a3b183a024d5d2ec28aa4112cbcbe898853e"
+   "view": "sha256:a5002791c2afa79df292d94b68cf78652d0ee8696f7a071a9791a865ce537262"
   },
   "run-analysis/regression/where/chart": {
    "run": "run-analysis-scenes",
@@ -403,7 +682,7 @@
    "hooks": {
     "bar:20": "found"
    },
-   "view": "sha256:b55418b53d200f7e68293e048480a3b183a024d5d2ec28aa4112cbcbe898853e"
+   "view": "sha256:a5002791c2afa79df292d94b68cf78652d0ee8696f7a071a9791a865ce537262"
   },
   "run-analysis/regression/where/brush": {
    "run": "run-analysis-scenes",
@@ -411,7 +690,7 @@
    "hooks": {
     "change:generate-executive-financial-report-v13 v125067": "found"
    },
-   "view": "sha256:2595356e5ba10006ee5afe22adcc82ea312b4ef6e54a3058e3a6f2e76222ea74"
+   "view": "sha256:c8024b2b193472650aa4857d2291c6de18c5f51ce875bd9d41fd6088f45d95c2"
   },
   "run-analysis/regression/where/revision": {
    "run": "run-analysis-scenes",
@@ -419,7 +698,7 @@
    "hooks": {
     "dim": "found"
    },
-   "view": "sha256:bc868abcea76c07f1d19a881c5359391d09294664393450104433b0018ea689d"
+   "view": "sha256:bc5dd00c23fb680a64d20100a94345d66cc3a8709d903239509b51f70eb136da"
   },
   "run-analysis/regression/where/account": {
    "run": "run-analysis-scenes",
@@ -427,7 +706,7 @@
    "hooks": {
     "an:account": "found"
    },
-   "view": "sha256:bc868abcea76c07f1d19a881c5359391d09294664393450104433b0018ea689d"
+   "view": "sha256:bc5dd00c23fb680a64d20100a94345d66cc3a8709d903239509b51f70eb136da"
   },
   "run-analysis/regression/aligned/compare": {
    "run": "run-analysis-scenes",
@@ -435,7 +714,7 @@
    "hooks": {
     "an:compare": "found"
    },
-   "view": "sha256:e9af8989a3c0a4f646bcf180e919ed1a4dea8934c83bd85681bcf9139e43a691"
+   "view": "sha256:7d8bc467ce87bf8268a86d05a1db8563cbc3311bc428e1aa43c8b44141b83d10"
   },
   "run-analysis/regression/aligned/align": {
    "run": "run-analysis-scenes",
@@ -443,7 +722,7 @@
    "hooks": {
     "align:revision": "found"
    },
-   "view": "sha256:32e2363aebfbf41ed38dcaa64b5d8d5add82692b78adc7e5ad0201f6c47db61c"
+   "view": "sha256:ff92dc3adc6edf04f5f874e0cdc9a421a5736d58b6f2d600ac769f634d55ead8"
   },
   "run-analysis/regression/aligned/testimony": {
    "run": "run-analysis-scenes",
@@ -451,7 +730,7 @@
    "hooks": {
     "diff:generate-executive-financial-report/operation.3>ask-model/exchange>http-exchange#exchange@1": "found"
    },
-   "view": "sha256:1d3fbd251e97093bc4763442932bad3a627357f545a856ba8cbf1953dc84c75d"
+   "view": "sha256:877e321b74fcfa2523b2efffd81b5331c21b1b2a7caa0e02093ed656a98df0dc"
   },
   "run-analysis/regression/repair/ask": {
    "run": "run-analysis-scenes",
@@ -459,7 +738,7 @@
    "hooks": {
     "top:agent": "found"
    },
-   "view": "sha256:d6f6c84a6b3674497ccbf930075dfdfe00c4bf5a10b79aba7a44e4c24b1db9d4"
+   "view": "sha256:dfa2e98166dca591e3e7e2f119f9cab456a39694219126eb1da3fd06692e605e"
   },
   "run-analysis/regression/repair/write": {
    "run": "run-analysis-scenes",
@@ -467,7 +746,7 @@
    "hooks": {
     "rp-open:generate-executive-financial-report-v13:outcome-by-status:.outcomes.0": "found"
    },
-   "view": "sha256:d6f6c84a6b3674497ccbf930075dfdfe00c4bf5a10b79aba7a44e4c24b1db9d4"
+   "view": "sha256:dfa2e98166dca591e3e7e2f119f9cab456a39694219126eb1da3fd06692e605e"
   },
   "run-analysis/regression/repair/approve": {
    "run": "run-analysis-scenes",
@@ -475,7 +754,7 @@
    "hooks": {
     "rp-approve:generate-executive-financial-report-v13:outcome-by-status:.outcomes.0": "found"
    },
-   "view": "sha256:5b3492f7f2779c0d018e3c264f4799d8eced98321eac6c6b1c952bd774752aa4"
+   "view": "sha256:fe6295d2c6c1f4ab20d7ea1d88b67078be3a4c433cbe271116b27f94adf7d09e"
   },
   "run-analysis/regression/repair/estate": {
    "run": "run-analysis-scenes",
@@ -483,7 +762,7 @@
    "hooks": {
     "rp-estate": "found"
    },
-   "view": "sha256:1292ed294894b570dc12c89cd1485255b54d2fef7050f112c3f8106e522fbf16"
+   "view": "sha256:3c6a4b4113e1adcfce8b520fda6e747ac314804d36b0316cebb6e7aa0d49d72f"
   },
   "run-analysis/regression/repair/pattern": {
    "run": "run-analysis-scenes",
@@ -491,7 +770,7 @@
    "hooks": {
     "rp-auto:outcome-by-status": "found"
    },
-   "view": "sha256:05c626c323ffad344aaee24c98268b361ca1f70a7ecf6bbb3f39f878b41f69ff"
+   "view": "sha256:2930fd332ecaf3213de63266e390e584ca755f9ab1238d3bc1a0835b3e19fbb2"
   },
   "run-analysis/regression/repair/done": {
    "run": "run-analysis-scenes",
@@ -499,7 +778,7 @@
    "hooks": {
     "rp-close": "found"
    },
-   "view": "sha256:1d3fbd251e97093bc4763442932bad3a627357f545a856ba8cbf1953dc84c75d"
+   "view": "sha256:877e321b74fcfa2523b2efffd81b5331c21b1b2a7caa0e02093ed656a98df0dc"
   },
   "run-analysis/regression/fork/open": {
    "run": "run-analysis-scenes",
@@ -507,7 +786,7 @@
    "hooks": {
     "fork:64e1cc81": "found"
    },
-   "view": "sha256:52e36fdeeeaf90bde908630d5503a06af94d06f515ae23d40d497c6627c0539a"
+   "view": "sha256:ef1f49ef09a3b43bdf9b272565c0be64a75d3dd3f5836d65f38321aed4c94b1c"
   },
   "run-analysis/regression/fork/bind": {
    "run": "run-analysis-scenes",
@@ -515,7 +794,7 @@
    "hooks": {
     "nr:bind:operation.3": "found"
    },
-   "view": "sha256:303a6c04626c95feb260138ed3eee85b34052655a54950123b6b6e91bb2ff430"
+   "view": "sha256:5cf0b5bdb7117b6504aae7b48209839665c10913a38bed0c660f5237b70849a5"
   },
   "run-analysis/regression/fork/run": {
    "run": "run-analysis-scenes",
@@ -523,7 +802,7 @@
    "hooks": {
     "nr:submit": "found"
    },
-   "view": "sha256:162c5277db2bcd482a60eabc98eb5d6be03fdee37d90a455dd1e3e21c4ecf922"
+   "view": "sha256:dddf5879079a96c62039dcec382ec0110402cb25e43e343271b897af596e7c15"
   },
   "run-analysis/regression/fork/three": {
    "run": "run-analysis-scenes",
@@ -532,7 +811,7 @@
     "nr:compare": "found",
     "align:revision": "found"
    },
-   "view": "sha256:f25ac6263c4637a97c9751a239870b1acd74b10c10589dad842bf1f23cedf80f"
+   "view": "sha256:fce7bf50c5aa0ee1d5e072ac70122ceb91b98e6f17a713b1b05d4bdfbae7bf07"
   },
   "run-analysis/regression/left/explained": {
    "run": "run-analysis-scenes",
@@ -540,7 +819,7 @@
    "hooks": {
     "acct:105536fb": "found"
    },
-   "view": "sha256:f25ac6263c4637a97c9751a239870b1acd74b10c10589dad842bf1f23cedf80f"
+   "view": "sha256:fce7bf50c5aa0ee1d5e072ac70122ceb91b98e6f17a713b1b05d4bdfbae7bf07"
   },
   "run-analysis/regression/left/unexplained": {
    "run": "run-analysis-scenes",
@@ -548,16 +827,195 @@
    "hooks": {
     "diff:generate-executive-financial-report/operation.2>ask-system-one/exchange>http-exchange#exchange@1": "found"
    },
-   "view": "sha256:e14b94c0f661f309c82f85d4599cc0d99dbe4932da5579b06d027906fdb22ac1"
+   "view": "sha256:30c6984ad5d037dc0769d06033d7b00b5e16ce1f766beb82f38ba1f5a60a806e"
   },
   "run-analysis/ssms/object/object": {
    "run": "run-analysis-scenes",
-   "held": false,
+   "held": true,
    "hooks": {
-    "tree:db:evidence:table": "missing",
-    "tree:obj:evidence.access_audit": "missing",
-    "obj:script": "missing"
-   }
+    "tree:db:evidence:table": "found",
+    "tree:obj:evidence.access_audit": "found",
+    "obj:script": "found"
+   },
+   "view": "sha256:726aacd2ffdb5d1bf97cf14f5d80f77e9c11ead4ab687a074c4e0d01882eba6b"
+  },
+  "run-analysis/ssms/object/join": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "ed:diagram": "found",
+    "addjoin:0": "found"
+   },
+   "view": "sha256:b84baaed4953c4bef7fece2d8e358ac98a215952e0001f5c1fc3a4c5dd7a5573"
+  },
+  "run-analysis/ssms/object/ambiguous": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "ed:text": "found"
+   },
+   "view": "sha256:5989d7a50f9c9607c7d6c9013d8b842607f2bc123b1d18317809162f729b7b4d"
+  },
+  "run-analysis/ssms/repair/repair": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "msg:repair": "found",
+    "agent:check:1:binds": "found"
+   },
+   "view": "sha256:2195d0c8824614513e91cbb47701c1d77e7d7ece807c9d65807a09747043daa6"
+  },
+  "run-analysis/ssms/repair/again": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "agent:check:2:minimal": "found"
+   },
+   "view": "sha256:2558307016e136a75ca6a8866d9ea0996b2d647633074ea5b57bebc9f243b794"
+  },
+  "run-analysis/ssms/repair/apply": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "agent:use": "found"
+   },
+   "view": "sha256:19714c70c55f6cd6a8f88996811d2d8d49be3be353bdf9f0733bffbde2a17534"
+  },
+  "run-analysis/ssms/query/ask": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "agent:new": "found",
+    "input:agent:t3": "found",
+    "agent:ask": "found"
+   },
+   "view": "sha256:a9ea3d3a72592d20c2d45de15f8353c95a3e25103afd4094c39524d9c2f26f7c"
+  },
+  "run-analysis/ssms/query/turned": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "agent:check:1:lineage": "found"
+   },
+   "view": "sha256:e46e0faa8bc726762838fc60745efc0a7d3ef5cff9d42029535b2761fbd0b645"
+  },
+  "run-analysis/ssms/query/alias": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "agent:check:2:shape": "found"
+   },
+   "view": "sha256:362cde940aff83c050a23f1c5845317994699b0dfb2c42b2fd1eaa26c937c66d"
+  },
+  "run-analysis/ssms/query/custom": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "agent:holds": "found",
+    "agent:use": "found"
+   },
+   "view": "sha256:f293d6e95ce84edd582afb0c68fb6546385d30d376e7222d5d6536aa5426374d"
+  },
+  "run-analysis/ssms/query/selection": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "input:sql:t3": "found"
+   },
+   "view": "sha256:0daa578a90167e9593e2eccf0982e33db93a7b17155a47e2f5d79c21d98ed88d"
+  },
+  "run-analysis/ssms/query/plan": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {},
+   "view": "sha256:1b160a2f84e0b429e9a7df81c6c559bc477bfd79b6f9ee43860177497023ffaa"
+  },
+  "run-analysis/ssms/sessions/same": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "cmd:same-session": "found"
+   },
+   "view": "sha256:81697c6eaaa17ce912a55bfedbdfc982b7e86e652a996fa3122fa725b71fe23b"
+  },
+  "run-analysis/ssms/sessions/temp": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "input:sql:t4": "found"
+   },
+   "view": "sha256:73c1809bee97b19e0be51685a3d0d331ae66f0ed26e081d8d0e321bf9167c002"
+  },
+  "run-analysis/ssms/sessions/independent": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "new": "found",
+    "new:sql": "found",
+    "input:sql:t5": "found"
+   },
+   "view": "sha256:dbb3806f8f6e2cbdf4255d7ae22e26a6110d612804cf59872d057b5f84dcfe07"
+  },
+  "run-analysis/ssms/transaction/begin": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "input:sql:t5": "found"
+   },
+   "view": "sha256:337bdf6e247de17a2ca911d10b58a5383a6c6a318c536318f00fb5afb05626a6"
+  },
+  "run-analysis/ssms/transaction/other": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "tab:t4": "found",
+    "input:sql:t4": "found"
+   },
+   "view": "sha256:95b6270b1922b92b362cb7fd66358c0a7e5704185d47e9ea63d7fd353249d5b9"
+  },
+  "run-analysis/ssms/transaction/rollback": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "tab:t5": "found",
+    "input:sql:t5": "found",
+    "res:sessions": "found"
+   },
+   "view": "sha256:d9d3ab0f473701cd1b25d3c80a65b7f2c306ba73cbe78369c2fa576f85228efd"
+  },
+  "run-analysis/ssms/circuit/circuit": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "res:results": "found",
+    "open:0:0": "found"
+   },
+   "view": "sha256:68f672fcf1633360971d6651cefe2ceb1c0ce7236d270c3d3f09bd995a6a379c"
+  },
+  "run-analysis/ssms/circuit/reveal-step": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "exec:5": "found",
+    "operation:prepare-credential": "found"
+   },
+   "view": "sha256:13c0a32fc7e241f66980347e7c33f1897c80fee72d8dceeeff47b093197c7654"
+  },
+  "run-analysis/ssms/circuit/reveal-binding": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "slot:scrape-web-page-prepare-credential": "found"
+   },
+   "view": "sha256:8646e1b7fde44c360fe8a94742795394b09574129c18f4476e2e438d70039288"
+  },
+  "run-analysis/ssms/circuit/reveal-back": {
+   "run": "run-analysis-scenes",
+   "held": true,
+   "hooks": {
+    "exec:root": "found"
+   },
+   "view": "sha256:ad4a6dd8af016331f92a8486f445eac57224b2d63769a98575441d3f771ec596"
   }
  },
  "captures": {},

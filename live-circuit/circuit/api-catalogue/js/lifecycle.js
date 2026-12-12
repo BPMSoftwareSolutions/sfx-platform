@@ -25,27 +25,20 @@ import { problems } from '../../contract-check.js';
 import { sha256 } from './sha256.js';
 import { publishedOf } from './engineering-runs.js';
 import { kernelOfProvider } from '../../sej/js/kernels.js';
+import { emblemsDrawn } from '../../workbench/js/circuit-of.js';
 
 // ------------------------------------------------------------------ what the Lifecycle is
 
 /** The circuit the Lifecycle is, named by its document's path. @param {any} D */
 export const main = (D) => D.lifecycle.lifecycle.circuit.split('/').pop().slice(0, -5);
 
-const drawnCircuits = new WeakMap();
+const NO_EMBLEMS = {};
 /**
- * A Lifecycle circuit as it is drawn: each emblem it pins ({ id, sha256 }) as the circuit read resolves one (workbench/js/circuit-of.js), the
- * console's picture of that subject (D.lifecycle.emblems, the console's registry the page reads), or none where the console keeps none, so
- * the drawing shows the kind's glyph rather than asking for a picture that is not there. The document stays as written: a trial starts from
- * it, and it holds its contract. The same document drawn again is the same drawing. @param {any} D @param {any} c
+ * A Lifecycle circuit as it is drawn: each emblem it pins ({ id, sha256 }) as the circuit read resolves one (workbench/js/circuit-of.js
+ * emblemsDrawn), the console's picture of that subject (D.lifecycle.emblems, the console's registry the page reads), or none. The document
+ * stays as written: a trial starts from it, and it holds its contract. @param {any} D @param {any} c
  */
-export function drawnCircuit(D, c) {
-  const emblems = D.lifecycle.emblems ?? {}, was = drawnCircuits.get(c);
-  if (was?.emblems === emblems) return was.c;
-  const art = (/** @type {any} */ e) => (e?.id && emblems[e.id] ? { id: e.id, href: emblems[e.id] } : null);
-  const out = { ...c, emblem: art(c.emblem), providers: (c.providers ?? []).map((/** @type {any} */ pr) => ({ ...pr, emblem: art(pr.emblem) })) };
-  drawnCircuits.set(c, { emblems, c: out });
-  return out;
-}
+export const drawnCircuit = (D, c) => emblemsDrawn(c, D.lifecycle.emblems ?? NO_EMBLEMS);
 /** A part of a circuit, from a pointer into its source or its document: the spec piece feature.js specOfPart reveals beside it. @param {string} at */
 export const partOf = (at) => {
   const m = /^\/(operations|steps|then\/variants|outcomes)\/([^/]+)/.exec(at);
