@@ -5,12 +5,14 @@
   { "file": "data/look.json", "as": "look" },
   { "file": "data/commands.json", "as": "commands" },
   { "file": "data/grains.json", "as": "grains" },
-  { "file": "data/claims.json", "as": "claims" }
+  { "file": "data/claims.json", "as": "claims" },
+  { "file": "data/forks.json", "as": "forks" }
  ],
  "contracts": [
   "contracts/claims.schema.json",
   "contracts/run-claim.schema.json",
   "contracts/commands.schema.json",
+  "contracts/forks.schema.json",
   "contracts/grain-answer.schema.json",
   "contracts/grains.schema.json",
   "contracts/look.schema.json",

@@ -7,10 +7,18 @@
   "required": [
     "$schema",
     "about",
+    "builds",
     "commands",
     "catalogue"
   ],
   "properties": {
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "The targets (by the start of their data-t) whose act builds or updates a circuit: a binding chosen in New run (nr:bind:). A scene beat that acts on one carries its edits to the SEJ (sej/contracts/sej-edit.schema.json), the scene replay applies them with applySejEdits, and New run draws the engine's strip of them."
+    },
     "$schema": {
       "const": "contracts/commands.schema.json"
     },

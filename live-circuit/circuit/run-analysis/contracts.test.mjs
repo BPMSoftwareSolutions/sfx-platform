@@ -32,8 +32,28 @@ test('every file of the page\'s own data and contracts is registered once, and e
 test('every document holds the contract it names', async () => {
   assert.deepEqual(holds(contracts, 'registry.json', registry), []);
   for (const d of registry.documents) assert.deepEqual(holds(contracts, d.file, JSON.parse(await readFile(new URL(d.file, here), 'utf8'))), [], d.file);
-  // R is the registry's documents, and the profiles code is drawn in, read where look.json `languages` says they are kept.
-  assert.deepEqual(Object.keys(R).sort(), [...registry.documents.map((/** @type {any} */ d) => d.as), 'languages'].sort());
+  // R is the registry's documents, the profiles code is drawn in, read where look.json `languages` says they are kept, and Maintenance's
+  // documents, which its circuits are drawn by and the shared engine's words are kept in.
+  assert.deepEqual(Object.keys(R).sort(), [...registry.documents.map((/** @type {any} */ d) => d.as), 'languages', 'cm'].sort());
+});
+
+test('the panels and the fork\'s fixture are the shared engine\'s own shapes, held here as the engine holds them', async () => {
+  const engine = async (/** @type {string} */ f) => JSON.parse(await readFile(new URL(`../sej/contracts/${f}`, here), 'utf8'));
+  const panels = await engine('panels.schema.json'), source = await engine('sej-source.schema.json');
+  const look = contracts.get('contracts/look.schema.json'), forks = contracts.get('contracts/forks.schema.json');
+  assert.deepEqual(look.$defs.panels.items, panels.items, 'look.json `panels` is the shared splitter\'s panel');
+  assert.deepEqual(forks.$defs.fixture, source.properties.examples.items, 'a fork\'s fixture is an SEJ source\'s examples item');
+  // Every panel the look declares is resized by the shared splitter, so its size is a variable the stylesheet reads, never a fixed width.
+  assert.equal(new Set(R.look.panels.map((/** @type {any} */ p) => p.id)).size, R.look.panels.length);
+  for (const p of R.look.panels) assert(R.surface.shell.panel.names[p.id], `${p.id} has a name its handle's title says`);
+});
+
+test('every fork\'s fixture says where each answer comes from, and names the outcome its source run returned', () => {
+  for (const [cap, f] of Object.entries(R.forks.forks)) {
+    const x = /** @type {any} */ (f);
+    assert.deepEqual(Object.keys(x.fixture.answers ?? {}).sort(), Object.keys(x.answered).sort(), `${cap}: every answer's provenance is named, and only those`);
+    assert.equal(typeof x.fixture.expect.outcome, 'string', `${cap} expects a declared outcome`);
+  }
 });
 
 test('every file the page reaches is served at its address, and no kept evidence is', async () => {

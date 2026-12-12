@@ -10,7 +10,9 @@
  * walk's steps are the design's: the agent opens every repair of the walk's rule (proved), the person approves them as one, then approves
  * the pattern across the estate, where every repair of the rule whose proof holds is applied and the rest are left. Every word is the shared
  * surface's (workbench/data/surface.json agent.repair), the walk's or the experience's (words.json dock); code is classified by the app's JSON
- * profile (wb-ls-syn-<role> spans), each code kept once per capability and named by key.
+ * profile (wb-ls-syn-<role> spans), each code kept once per capability and named by key. Across the estate it also draws the sweep across
+ * both designations (walk.json sweep): each designation with its count, and each finding's class with its count, its route and where its
+ * repair lands, the vocabulary's (data/kinds.json derive.findings).
  *
  *   worldOf(documents, specs) → { world, unread, circuits }
  *       documents: the capability documents the page has read (console-documents.js capabilityDocument), each made into Maintenance's circuit
@@ -41,7 +43,7 @@ import { circuitOf } from './workbench/js/circuit-of.js';
 import { authorRequestOf } from './workbench/js/repairs.js';
 import { compileGrammar } from './agent/js/source-syntax.js';
 import { valuesOf } from './agent/js/syntax.js';
-import { walk, W as X } from './experience-data.js';
+import { walk, W as X, K } from './experience-data.js';
 
 /** The engine's own data, as its strip and repairs read it. */
 const D = { sej: J.sej, kernel: { sej: J.operators.sej }, repairs: J.repairs };
@@ -58,6 +60,15 @@ const L = X.dock;
 /** The walk's states in its order: closed, the agent opened, its repairs written, approved as one, across the estate, and done there. */
 const [CLOSED, OPEN, WRITTEN, APPROVED, ESTATE, DONE] = walk.states.map((/** @type {any} */ s) => s.id);
 // An approved repair stands in the shared engine's dock as the walk's approved state names it (sej/js/dock.js reads an item's state so).
+
+/** The sweep across both designations, as the estate draws it: each class's route and landing the vocabulary's, each act's look the words'. */
+const SW = walk.sweep, F = K.derive.findings;
+const sweep = {
+  title: SW.title, goal: SW.goal, from: SW.from,
+  designations: SW.designations.map((/** @type {any} */ d) => ({ id: d.id, label: d.label, glyph: d.glyph, n: String(d.count), read: d.read })),
+  classes: SW.findings.map((/** @type {any} */ x) => ({ class: x.class, glyph: F[x.class].glyph, short: F[x.class].short, n: String(x.count), about: fill(L.sweepAbout, { n: x.count, of: x.of }),
+    says: F[x.class].says, act: SW.words[F[x.class].act], actGlyph: L.acts[F[x.class].act].glyph, route: F[x.class].route, lands: F[x.class].lands, landsLabel: SW.words.lands })),
+};
 
 /** Code in colour: each line its tokens, each token its role in the JSON profile. @param {any} v */
 const linesOf = (v) => classify(JSON.stringify(v, null, 2)).map((line) => line.map((t) => (t.role ? { r: t.role, t: t.text } : { t: t.text })));
@@ -158,6 +169,7 @@ export function dockFor(world, cap, o = {}) {
       chips: v.keys.map((/** @type {string} */ k) => ({ cap: k, n: String(v.plan.items.filter((/** @type {any} */ x) => x.key === k).length) })),
       queueTitle: R.queue, queue: v.queue.map((/** @type {any} */ it) => rowOf(it, refused)),
       ...(v.learned.length ? { learnedTitle: R.learned, learned: codeOf(v.learned) } : {}),
+      sweep,
     };
   };
 

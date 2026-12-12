@@ -10,6 +10,20 @@
    "digest": "sha256:7fefdafc447e995c6d21f9c6ad23f50ff02b455b9e59a8cf5db0a99e8548a352"
   },
   "scenario": "sha256:8d93846668f93110ee1bbfca90ddb8f3492cb39a75d2767ec834770b924c3cc5",
+  "scenarios": [
+   {
+    "id": "request-capability-from-objective-v3",
+    "digest": "sha256:8d93846668f93110ee1bbfca90ddb8f3492cb39a75d2767ec834770b924c3cc5"
+   },
+   {
+    "id": "request-capability-from-objective-v3-turn",
+    "digest": "sha256:948145a180acbd9769c88c5e35dc71d8935d98f710c680967a255355f4954539"
+   },
+   {
+    "id": "request-capability-from-objective-v3-finish",
+    "digest": "sha256:fbd09f449275698597126e9e64b26b4815a646a04246f07a1caa3ce8ea96e24b"
+   }
+  ],
   "input": "objective-pursuit-request.v1",
   "output": "objective-pursuit-request.v1"
  },

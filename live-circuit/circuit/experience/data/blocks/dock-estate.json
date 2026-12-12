@@ -2,7 +2,7 @@
  "$schema": "contracts/block.schema.json",
  "id": "dock-estate",
  "label": "Repair across the estate",
- "meaning": "Across the estate, as the shared dock plans it (sej/js/dock.js estateViewOf, laid out by experience-dock.js), in the page body: the counts by rule, each pattern a card with its tiles, proof totals, capabilities and one sample before and after, approved as one; what is held for a person and why; and what the agent learned from the person.",
+ "meaning": "Across the estate, as the shared dock plans it (sej/js/dock.js estateViewOf, laid out by experience-dock.js), in the page body: the counts by rule, each pattern a card approved as one, what is held for a person and why, what the agent learned; and the sweep across both designations, each finding's class with its count, route and where its repair lands.",
  "slots": {
   "dock": {
    "kind": "data",
@@ -600,6 +600,137 @@
          ]
         }
        ]
+      }
+     ]
+    },
+    {
+     "tag": "div",
+     "when": "@dock/across/sweep?",
+     "attrs": {
+      "data-t": "rp-sweep"
+     },
+     "children": [
+      {
+       "tag": "h3",
+       "text": "@dock/across/sweep/title"
+      },
+      {
+       "tag": "p",
+       "class": "ed-note",
+       "text": "@dock/across/sweep/goal"
+      },
+      {
+       "tag": "div",
+       "class": "chips",
+       "children": [
+        {
+         "each": "@dock/across/sweep/designations",
+         "as": "d",
+         "tag": "span",
+         "class": "chip",
+         "attrs": {
+          "data-t": "rp-designation:{@d/id}",
+          "title": "@d/read"
+         },
+         "children": [
+          {
+           "icon": "@d/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@d/label"
+          },
+          {
+           "tag": "small",
+           "class": "count",
+           "text": "@d/n"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "ol",
+       "class": "rp-list rp-cards",
+       "children": [
+        {
+         "each": "@dock/across/sweep/classes",
+         "as": "k",
+         "tag": "li",
+         "class": "rp-item rp-card",
+         "attrs": {
+          "data-t": "rp-class:{@k/class}",
+          "data-n": "@k/n"
+         },
+         "children": [
+          {
+           "tag": "header",
+           "class": "rp-card-h",
+           "children": [
+            {
+             "icon": "@k/glyph",
+             "size": "sm"
+            },
+            {
+             "tag": "b",
+             "text": "@k/short"
+            },
+            {
+             "tag": "small",
+             "text": "@k/about"
+            }
+           ]
+          },
+          {
+           "tag": "p",
+           "class": "ed-note",
+           "text": "@k/says"
+          },
+          {
+           "tag": "p",
+           "class": "rp-proof",
+           "children": [
+            {
+             "icon": "@k/actGlyph",
+             "size": "sm"
+            },
+            {
+             "tag": "b",
+             "text": "@k/act"
+            },
+            {
+             "tag": "span",
+             "text": "@k/route"
+            }
+           ]
+          },
+          {
+           "tag": "p",
+           "class": "ed-note",
+           "children": [
+            {
+             "icon": "route",
+             "size": "sm"
+            },
+            {
+             "tag": "b",
+             "text": "@k/landsLabel"
+            },
+            {
+             "tag": "span",
+             "text": "@k/lands"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "p",
+       "class": "ed-note",
+       "text": "@dock/across/sweep/from"
       }
      ]
     }

@@ -2166,5 +2166,9 @@
       "tool": "live-circuit/circuit/workbench/js/sweep-of.js",
       "catalogue": "api-catalogue"
     }
+  },
+  "split": {
+    "handle": "Drag to resize the {panel} panel, or move it with the arrow keys; double click or Enter hides it and brings it back",
+    "collapsed": "Hidden: double click its edge to bring it back"
   }
 }

@@ -4,7 +4,7 @@
   "description": "Pane sizes and their least, the zones times are shown in, where the profiles code is drawn in are kept, the clock's step per command, the explorer's page, the waterfall's and the timeline's sizes, the analysis chart's sizes, how many result rows show, the tones each kind of thing takes, which tree branches start open, and how the scene player is paced (data/look.json).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "languages", "layout", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "results", "tones", "tree", "player"],
+  "required": ["$schema", "about", "languages", "layout", "panels", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "results", "tones", "tree", "player"],
   "properties": {
     "$schema": { "const": "contracts/look.schema.json" },
     "about": { "type": "string", "minLength": 1 },
@@ -41,6 +41,7 @@
         "narrowBelow": { "type": "number", "minimum": 0, "description": "Window width below which the narrow layout is used." }
       }
     },
+    "panels": { "$ref": "#/$defs/panels", "description": "Every panel inside a document the person resizes with the shared splitter (sej/js/splitter.js resizable): the circuit's side panel and its height over the lens, the waterfall's names, the SQL agent, New run's preview and its circuit, the session's authoring blueprint, the repair agent's dock and the date picker's calendar. The tree, the inspector and the results keep the page's own splitters (layout). No panel is frozen." },
     "zones": {
       "type": "object",
       "description": "The zones times can be shown in, keyed by id.",
@@ -110,5 +111,8 @@
       }
     }
   },
-  "$defs": { "tone": { "enum": ["gold", "blue", "violet", "magenta", "green", "red", "amber", "cyan"] } }
+  "$defs": {
+    "tone": { "enum": ["gold", "blue", "violet", "magenta", "green", "red", "amber", "cyan"] },
+    "panels": {"title":"The panels a design's view can resize","description":"Every panel and sidebar a design draws, as data the shared splitter reads (sej/js/splitter.js resizable): which element, which edge is dragged, the CSS variable the layout reads its size from, and its least, greatest and first size in pixels. No panel is frozen. The owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize. Our designs should never suggest such a rigid interface.”","type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","selector","edge","variable","min","max","size"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"selector":{"type":"string","minLength":1},"edge":{"enum":["left","right","top","bottom"]},"variable":{"type":"string","pattern":"^--[a-z][a-z0-9-]*$"},"min":{"type":"integer","minimum":0},"max":{"type":"integer","minimum":1},"size":{"type":"integer","minimum":1}}}}
+  }
 }

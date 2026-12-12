@@ -54,14 +54,14 @@
    "id": "contract-steps",
    "layers": ["circuits", "contracts"],
    "label": "Every operation has its step.",
-   "about": "Every operation of each circuit has a step. Every step names an operation of its circuit or says ran. Every folded step folds into a beat of its own stage.",
+   "about": "Every operation of each circuit (every scenario the capability lists, or those aligns.scenarios names, each by its digest) has a step. Every step names an operation of them, or says ran for one a kept run executed that no scenario declares. Every folded step folds into a beat of its own stage. Every finding a step carries is one of derive.findings, so it has its route.",
    "found": "{capability}: {operation}[ {node}] is {found}[ where its circuit says {expected}]."
   },
   {
    "id": "contract-ends",
    "layers": ["circuits", "contracts"],
    "label": "Every variant has its end.",
-   "about": "Each contract has an end for every variant its circuit declares and for unmatched, and no other.",
+   "about": "Each contract has an end for every variant its circuit returns (the outcomes of the scenarios it draws that end a run, else its outcome contract's) and for unmatched, and no other.",
    "found": "{capability}: {variant} is {found} in its contract[ where its circuit declares {expected}]."
   },
   {

@@ -18,7 +18,8 @@
     "review",
     "mcp",
     "xp",
-    "agent"
+    "agent",
+    "panels"
   ],
   "properties": {
     "$schema": {
@@ -311,6 +312,65 @@
           "type": "integer",
           "minimum": 1,
           "description": "How many of the checks it answers are listed before the rest are counted; a pattern card across the estate lists twice as many capabilities as chips."
+        }
+      }
+    },
+    "panels": {
+      "$ref": "#/$defs/panels",
+      "description": "Every panel the page draws, resized, hidden and brought back by the splitter the designs share (sej/js/splitter.js, held by sej/contracts/panels.schema.json, bundled here): the lens beneath the canvas and the experience board in it. The repair agent's dock is the shell's panel agent (shell/data/panels.json), never the page's. No panel is frozen."
+    }
+  },
+  "$defs": {
+    "panels": {
+      "title": "The panels a design's view can resize",
+      "description": "Every panel and sidebar a design draws, as data the shared splitter reads (sej/js/splitter.js resizable): which element, which edge is dragged, the CSS variable the layout reads its size from, and its least, greatest and first size in pixels. No panel is frozen. The owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize. Our designs should never suggest such a rigid interface.”",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "selector",
+          "edge",
+          "variable",
+          "min",
+          "max",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1
+          },
+          "edge": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^--[a-z][a-z0-9-]*$"
+          },
+          "min": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       }
     }

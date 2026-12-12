@@ -89,6 +89,7 @@
       "main": "Document",
       "inspector": "Inspector"
     },
+    "panel": { "handle": "Drag to resize {panel}. Arrow keys move it, Shift for bigger steps; double-click or Enter hides it and brings it back", "collapsed": "Hidden: double-click or press Enter to bring it back", "names": { "cx-side": "the circuit's side panel", "circuit": "the circuit and the lens beneath it", "waterfall-labels": "the waterfall's names", "sql-agent": "the SQL agent", "newrun-preview": "the preview", "newrun-circuit": "the preview's circuit", "session-authoring": "the authoring blueprint", "calendar": "the calendar", "agent": "the repair agent" } },
     "splitter": {
       "left": "Resize the object tree",
       "right": "Resize the evidence inspector"
@@ -456,6 +457,7 @@
     "held": "The declaration it ran is the one circuit maintenance holds",
     "declared": "The declaration it ran, by digest",
     "maintenance": "Open in circuit maintenance",
+    "watchLive": "Watch live in Explorer",
     "newRun": "New run from this",
     "checkClaim": "Check a claim",
     "compare": "Compare",
@@ -562,6 +564,8 @@
     },
     "unmatchedH": "Evidence the circuit doesn't name",
     "noUnmatched": "Every event read lands on a part of the circuit.",
+    "specFindings": "Its feature spec against its SEJ",
+    "specHolds": "The spec and the SEJ agree.",
     "observed": "Observed",
     "unknown": "Unknown",
     "lens": {
@@ -586,6 +590,18 @@
         "diff": "Against declared"
       },
       "obligation": "What the declaration obliges",
+      "sejH": "The expression {part} exists because of",
+      "sejAnswered": "On this run it answered",
+      "sejPartial": "The declaration keeps the first {n} characters of this binding, so the expression shows as far as it goes.",
+      "sejNone": "{part} holds no expression.",
+      "sejBy": {
+        "statement": "It runs a statement, which no expression made.",
+        "invocation": "It calls a provider, so what it holds is the call and not an expression.",
+        "other": "It depends on a provider and works nothing out.",
+        "named": "It runs the named transformation {id}, which the authority file keeps, so no expression is written here.",
+        "outcome": "An outcome is selected by what the steps answered, and the declaration keeps no expression for it.",
+        "boundary": "It names what goes in or comes out and works nothing out."
+      },
       "observedH": "What was observed",
       "started": "Started",
       "endedW": "Ended",
@@ -660,6 +676,8 @@
     "docs": {
       "request": "Request",
       "chunks": "Trace chunks ({n})",
+      "pages": "Events, by the pages they were read in ({n})",
+      "storedUnserved": "Each page's digest is worked out here from what it holds. The digest the identity database keeps for each chunk isn't served by any read yet, so it shows as not read.",
       "completion": "Completion",
       "cursors": "Cursors",
       "records": "Records",
@@ -1113,6 +1131,16 @@
     "brushHint": "Drag across buckets, or pick one, to see what contributed."
   },
   "newrun": {
+    "fixtureOf": "The run {run} forks",
+    "fixtureSynthetic": "Synthetic values: the inputs and each answer are the fork's fixture, each answer as the source run's evidence recorded it, or made up for a call that run never made. A call's execution status stays beside its answer, never in it. No provider is called and no run is admitted.",
+    "testimony": "Each call: what the source run testified, and where its answer comes from",
+    "notCalled": "never called",
+    "answered": { "recorded": "recorded answer", "made-up": "made up for the fork" },
+    "fixtureKernel": {
+      "kernel": "Resolved through the {kernel} kernel, as a real run is. Only each provider's answer is the fixture's.",
+      "resolves": "The {kernel} kernel resolves {entry}, its code by digest {digest}; the fixture answers in place of the code.",
+      "through": "The {kernel} kernel invokes it through {via}; the fixture answers in place of its run."
+    },
     "modesAria": "What to do",
     "modes": {
       "play": {

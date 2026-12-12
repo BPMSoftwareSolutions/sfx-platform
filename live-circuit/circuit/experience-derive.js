@@ -1,14 +1,19 @@
 // A UI/UX contract (experience/contracts/experience.schema.json) derived for a capability that has no authored one,
-// from its document alone, so every capability has an experience before anyone authors one: each operation a beat of
-// its own, its beat read from the rules of the vocabulary's derive (a call the runs held made, then the platform of the
-// port it is bound through, then its declared kind; an operation none of them names is refused, never given a beat by
-// guess), its words the operation's name, each capability it invokes a tile, and an end for every variant its outcome
-// contract declares, toned by the variant's classification, and the end no variant matches. It writes nothing: the
-// page holds a derived contract by its capability's digest, and an authored one is never derived over.
-//   derive(document, M) → { contract, refused: [words] }: document under console/contracts/capability.schema.json;
-//   M the model (experience-data.js model), whose runs say which operations made calls
-import { declared, spoken, emblemOf, executionsOf, fill, named } from './experience-data.js';
+// from its declaration alone, so every capability has an experience before anyone authors one. Its circuit is all its
+// scenarios (experience-data.js circuitOf), and every operation is placed by its kind, never refused, by the rules of the
+// vocabulary's derive.operations: an invoke-port by the call it made in a run held, else its port's platform, else its
+// declared kind, else the kind's own beat; an invoke-scenario as a beat that enters the scenario it runs, that scenario's
+// beats folded under it; a for-each as its body's beat repeated, its bound shown; a project-state as a beat. An operation
+// the read cannot place whole (an invoke-port bound to no port, an invoke-scenario whose target is unread, a for-each
+// whose body is unread) is drawn as what it is and carries its dock finding (derive.findings), which names its route. Its
+// words are the operation's name, each capability it invokes a tile, and an end for every variant its circuit returns,
+// toned by the variant's classification, and the end no variant matches. It writes nothing: the page holds a derived
+// contract by its capability's digest, and an authored one is never derived over.
+//   derive(document, M) → { contract }: document under console/contracts/capability.schema.json; M the model
+//   (experience-data.js model), whose graphs give each capability's scenarios and whose runs say which operations made calls
+import { circuitOf, endsOf, spoken, emblemOf, executionsOf, named } from './experience-data.js';
 import { capabilityDocument } from './console-documents.js';
+import { graphOfReads } from './workbench/js/graph-of.js';
 import { executionGraph, executedScenarios } from './nested-execution.js';
 import { workspaceUrl } from './workspace-url.mjs';
 
@@ -67,21 +72,41 @@ export const circuitDocument = c => {
   if (!made.has(c)) made.set(c, documentOf(c.scenarios[0].body, c.scenarios.slice(1).map(s => s.body), c.details?.body ?? null));
   return made.get(c);
 };
+// A capability's scenario graph from the same reads (workbench/js/graph-of.js graphOfReads): every scenario its current version
+// declares, each by its digest, and each scenario's operations by kind, from its entry scenario read and its details read. No further
+// read. Null where the details read did not answer, and the circuit is then its document's operations.
+const graphed = new WeakMap();
+export const circuitGraph = c => {
+  if (!graphed.has(c)) { let g = null; try { g = graphOfReads({ deck: c.scenarios[0].body, details: c.details?.body ?? null }); } catch { /* a read the graph cannot be made of draws the document's operations */ } graphed.set(c, g); }
+  return graphed.get(c);
+};
+// Every capability's graph the reads give, by its capability: what a model holds (experience-data.js model graphs).
+export const graphsOf = circuits => new Map(circuits.map(c => [c.capability, circuitGraph(c)]).filter(([, g]) => g));
 
 export function derive(cap, M) {
-  const K = M.kinds, W = M.words, refused = [];
+  const K = M.kinds, place = K.derive.operations;
   const calls = new Set(executionsOf(M, cap.id).flatMap(({ x }) => x.operations.filter(o => o.role === 'call').map(o => o.id)));
-  const steps = declared(cap).map(o => {
-    const call = calls.has(o.name);
-    const beat = call ? K.derive.call : K.derive.platforms[o.platform] ?? K.derive.kinds[o.kind];
-    if (!beat) refused.push(fill(W.derive.refused, { c: cap.id, op: o.name, platform: o.platform, kind: o.kind }));
-    return { operation: o.name, beat: beat ?? K.derive.call, say: { doing: spoken(o.name), done: spoken(o.name) }, presents: 'beat', ...(call ? { child: { as: K.derive.child } } : {}) };
+  const ops = circuitOf(M, cap), graph = M.graphs?.get(cap.id);
+  // A scenario an invoke-scenario runs folds under it, and under what that one folds into.
+  const enters = new Map(ops.filter(o => o.does === 'invoke-scenario' && o.runs).map(o => [o.runs, o]));
+  const host = o => { let h = enters.get(o.scenario), n = 0; while (h && enters.get(h.scenario) && n++ < ops.length) h = enters.get(h.scenario); return h === o ? null : h; };
+  const steps = ops.map(o => {
+    const call = calls.has(o.name), rule = place[o.does], into = host(o);
+    const unplaced = (o.does === 'invoke-port' && !o.port) || (o.does === 'invoke-scenario' && !o.runs) || (o.does === 'for-each' && !o.body);
+    const beat = o.does === 'invoke-port' ? (call ? K.derive.call : K.derive.platforms[o.platform] ?? K.derive.kinds[o.kind] ?? rule.beat) : rule.beat;
+    return {
+      operation: o.name, beat, say: { doing: spoken(o.name), done: spoken(o.name) }, ...(into ? { presents: 'folded', into: into.name } : { presents: 'beat' }),
+      ...(call ? { child: { as: K.derive.child } } : {}), ...(o.runs ? { enters: o.runs } : {}), ...(o.does === 'for-each' ? { repeats: { bound: o.bound ?? null } } : {}),
+      ...(unplaced && rule.unplaced ? { finding: rule.unplaced } : {}),
+    };
   });
   const tone = c => K.tones[c === 'success' ? 'success' : 'failure'];
   const ends = [
-    ...cap.then.variants.map(v => ({ variant: v.id, tone: tone(v.classification), say: spoken(v.id.toLowerCase().replace(/_/g, '-')), glyph: K.derive.ends[tone(v.classification)] })),
+    ...endsOf(M, cap).variants.map(v => ({ variant: v.id, tone: tone(v.classification), say: spoken(v.id.toLowerCase().replace(/_/g, '-')), glyph: K.derive.ends[tone(v.classification)] })),
     { variant: 'unmatched', tone: K.tones.unmatched, say: spoken('unmatched'), glyph: K.derive.ends[K.tones.unmatched] },
   ];
+  // The scenarios it draws, by digest, where its circuit spans several and the graph reads each one's.
+  const spans = graph && graph.scenarios.length > 1 && graph.scenarios.every(g => g.digest) ? graph.scenarios.map(g => ({ id: g.id, digest: g.digest })) : null;
   const contract = {
     $schema: 'contracts/experience.schema.json',
     capability: cap.id,
@@ -90,6 +115,7 @@ export function derive(cap, M) {
       experience: cap.words?.experience?.id ?? null,
       authority: { id: cap.authority.id ?? cap.id, version: cap.authority.version ?? null, digest: cap.authority.digest ?? null },
       scenario: cap.scenario?.digest ?? null,
+      ...(spans ? { scenarios: spans } : {}),
       input: cap.contracts?.input ?? null,
       output: cap.contracts?.output ?? null,
     },
@@ -97,16 +123,15 @@ export function derive(cap, M) {
     steps,
     ends,
   };
-  return { contract, refused };
+  return { contract };
 }
 
 // The contract that draws a capability: its authored one where the registry holds one, else the one derived from its
 // document. A capability an authored contract has no step for an operation it ran gains that step as derive draws it.
-//   contractFor(id, M, authored) → { contract, origin, refused }
+//   contractFor(id, M, authored) → { contract, origin }; a capability with no document has none
 export function contractFor(id, M, authored) {
   const cap = M.capabilities.get(id);
-  if (authored.has(id)) return { contract: authored.get(id), origin: 'authored', refused: [] };
-  if (!cap) return { contract: null, origin: null, refused: [] };
-  const { contract, refused } = derive(cap, M);
-  return { contract, origin: 'derived', refused };
+  if (authored.has(id)) return { contract: authored.get(id), origin: 'authored' };
+  if (!cap) return { contract: null, origin: null };
+  return { contract: derive(cap, M).contract, origin: 'derived' };
 }

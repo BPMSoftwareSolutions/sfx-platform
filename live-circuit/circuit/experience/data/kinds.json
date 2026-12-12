@@ -164,6 +164,18 @@
    "label": "Dispatch",
    "acts": "The work is sent to the runtime that carries it out.",
    "glyph": "flight"
+  },
+  {
+   "id": "enter",
+   "label": "Enter a scenario",
+   "acts": "The scenario it runs opens under it, and its own beats light inside it in their order.",
+   "glyph": "nest"
+  },
+  {
+   "id": "repeat",
+   "label": "Repeat over items",
+   "acts": "Its body runs once for each item, and the count beside it turns up to its bound.",
+   "glyph": "refresh"
   }
  ],
  "derive": {
@@ -252,6 +264,69 @@
    "statement": "statement",
    "transformation": "transform",
    "invocation": "hand-off"
+  },
+  "operations": {
+   "invoke-port": {
+    "beat": "exchange",
+    "places": "Its beat is the call it made in a kept run, else its port's platform (platforms), else its declared kind (kinds), else this one: a call through its port.",
+    "unplaced": "operation-unbound"
+   },
+   "invoke-scenario": {
+    "beat": "enter",
+    "places": "A beat that enters the scenario it runs (the read's targetScenarioId), every beat of that scenario folded under it.",
+    "unplaced": "scenario-call-unread"
+   },
+   "for-each": {
+    "beat": "repeat",
+    "places": "Its body's beat, repeated over the items, its bound shown beside it.",
+    "unplaced": "operation-unread"
+   },
+   "project-state": {
+    "beat": "transform",
+    "places": "The state it projects for the next step, as a beat of its own."
+   }
+  },
+  "findings": {
+   "scenario-call-unread": {
+    "glyph": "nest",
+    "short": "Scenario call unread",
+    "says": "It runs another scenario, and the read did not say which.",
+    "act": "read",
+    "route": "The reader keeps the scenario read's targetScenarioId.",
+    "lands": "sfx-platform's capability document builder (console-documents.js), changed in sfx-platform."
+   },
+   "graph-partial": {
+    "glyph": "stages",
+    "short": "Graph read in part",
+    "says": "It was read as one scenario, and the capability lists more.",
+    "act": "read",
+    "route": "Read every scenario the capability lists.",
+    "lands": "The reader, in sfx-platform. Nothing is authored."
+   },
+   "operation-unread": {
+    "glyph": "eye-off",
+    "short": "Operation read in part",
+    "says": "The read gives its id and position, and not its body.",
+    "act": "author",
+    "route": "The API catalogue authors a read that publishes operations whole, then the reader reads it.",
+    "lands": "A new API catalogue generation, then sfx-platform's reader."
+   },
+   "operation-unbound": {
+    "glyph": "unbind",
+    "short": "Operation bound to nothing",
+    "says": "It calls through a port, and it is bound to none.",
+    "act": "author",
+    "route": "author-capability binds it to its provider.",
+    "lands": "In the capability's own designation: an estate capability's repair is composed by author-capability and stored by the estate there; an API catalogue capability's repair is a new catalogue generation."
+   },
+   "boundary-unpublished": {
+    "glyph": "contract",
+    "short": "Boundary unpublished",
+    "says": "Its input and outcome contracts are not published, so it could not be read.",
+    "act": "author",
+    "route": "author-capability declares its boundary from its feature spec.",
+    "lands": "In the capability's own designation: an estate capability's repair is composed by author-capability and stored by the estate there; an API catalogue capability's repair is a new catalogue generation."
+   }
   },
   "child": "tile",
   "ends": {
@@ -650,6 +725,8 @@
   "componentsHead": "Components, and how an invoked capability is presented",
   "vocabularyLabel": "The vocabulary every UI/UX contract is written in",
   "notRead": "Not read",
-  "noValue": "Not in the output"
+  "noValue": "Not in the output",
+  "otherScenario": "Scenario {scenario} is not drawn by this contract ({n} operations); a run entering it draws them by derive's rules.",
+  "inScenario": "{kind} · scenario {scenario}"
  }
 }

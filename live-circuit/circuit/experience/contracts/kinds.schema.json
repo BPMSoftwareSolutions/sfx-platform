@@ -95,6 +95,8 @@
     "call",
     "platforms",
     "kinds",
+    "operations",
+    "findings",
     "child",
     "ends"
    ],
@@ -136,7 +138,98 @@
      "additionalProperties": {
       "$ref": "#/$defs/name"
      },
-     "description": "The beat of an operation by its declared kind, read when no platform says. An operation neither names is refused, never given a beat by guess."
+     "description": "The beat of an invoke-port by its declared kind, read when no platform says."
+    },
+    "operations": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "beat",
+       "places"
+      ],
+      "properties": {
+       "beat": {
+        "$ref": "#/$defs/name",
+        "description": "One of beats."
+       },
+       "places": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "How an operation of the kind is placed, in words."
+       },
+       "unplaced": {
+        "$ref": "#/$defs/name",
+        "description": "The finding (one of findings) an operation of the kind carries when the read cannot place it."
+       }
+      }
+     },
+     "required": [
+      "invoke-port",
+      "invoke-scenario",
+      "for-each",
+      "project-state"
+     ],
+     "description": "How derive places an operation by the estate's operation kind (the details read's execution_operations, workbench/js/graph-of.js), so every operation of every kind is placed and none is refused: its beat, how it is placed, and the dock finding it carries when the read can't place it (an invoke-port bound to no port, an invoke-scenario whose target the read does not publish, a for-each whose body the read does not publish). That operation is still drawn as what it is.",
+     "propertyNames": {
+      "enum": [
+       "invoke-port",
+       "invoke-scenario",
+       "for-each",
+       "project-state"
+      ]
+     }
+    },
+    "findings": {
+     "type": "object",
+     "minProperties": 1,
+     "description": "The dock's declaration findings by class: what each says, its route (read: the reader reads what the estate already declares; author: the repair is composed) and where the repair lands. Every finding carries its class, so its route; a finding with no route is a failure of the sweep (experience-sweep.mjs).",
+     "propertyNames": {
+      "$ref": "#/$defs/name"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "glyph",
+       "short",
+       "says",
+       "act",
+       "route",
+       "lands"
+      ],
+      "properties": {
+       "glyph": {
+        "$ref": "#/$defs/glyph"
+       },
+       "short": {
+        "$ref": "#/$defs/words"
+       },
+       "says": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "act": {
+        "enum": [
+         "read",
+         "author"
+        ]
+       },
+       "route": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       },
+       "lands": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       }
+      }
+     }
     },
     "child": {
      "enum": [

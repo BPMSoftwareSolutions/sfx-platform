@@ -18,6 +18,7 @@ import { PER_S, ticksOf, fromWall, wall } from './time.js';
 import { queryOf, readOf, pageOf, catalogueRead, searchOf, ROLLING } from './runs.js';
 import { partsOf, textOf, midnight, addDays, addMonths, typedPart, steppedPart } from './when.js';
 import { frame } from './views/frame.js';
+import { cursorOf } from './views/run.js';
 
 /** The read every open tab needs to draw, and the tree's. Each { key, id, path }. @param {any} S @param {any} D */
 export function readsOf(S, D) {
@@ -28,6 +29,8 @@ export function readsOf(S, D) {
   add(inventoryRead(D));
   const t = activeOf(S);
   if (t?.kind === 'claim' && t.claim) add(claimRead(D, t.claim));
+  // A Run document: the run with its events and graphs, the runs, requests and attempts grains' rows for it, and each circuit it reached.
+  if (t?.kind === 'run') { const R = runReadsOf(S, D, t); for (const r of [R.run, R.row, R.request, R.attempts, ...R.circuits]) add(r); }
   if (t?.kind === 'explorer') {
     const r = explorerRead(S, D, t);
     add(r);
@@ -123,6 +126,31 @@ export function claimRead(D, id) {
 export const explorerRead = (S, D, t) => readOf(D, t.q, { zone: S.zone, chart: t.charts && t.q.grain === 'runs' });
 
 /**
+ * The reads a Run document makes: the run read (the run, its events page by page and each graph a marker names, as the console reads them,
+ * made by the page as one), the rows the runs, requests and attempts grains hold for it, and once the run is read, the circuit of every
+ * capability it reached, as Maintenance reads it (workbench/js/reads.js circuitRead). @param {any} S @param {any} D @param {any} t
+ */
+export function runReadsOf(S, D, t) {
+  const id = t.run;
+  const path = `/workspace/runs/${encodeURIComponent(id)}`;
+  const run = { key: `run:${id}`, id: path, path, via: 'run', run: id };
+  const grain = (/** @type {string} */ g) => ({ ...readOf(D, { ...queryOf(D, 'all'), grain: g, where: [{ field: 'run', op: 'is', value: id }] }, { zone: 'utc' }), grain: g });
+  const a = answerOf(S, run.key);
+  /** @type {Map<string, string | null>} */
+  const caps = new Map();
+  if (a.state === 'ok') {
+    const top = a.value.run?.capability;
+    if (top?.subject) caps.set(top.subject, top.namespace ?? null);
+    for (const e of a.value.events ?? []) {
+      const p = e?.payload;
+      if (p?.observationType === 'nested-capability-invocation.v1' && p.capabilityId && !caps.has(p.capabilityId)) caps.set(p.capabilityId, p.namespaceId ?? null);
+    }
+  }
+  const circuits = [...caps].map(([cap, namespace]) => { const p = `/workspace/circuits/${encodeURIComponent(cap)}`; return { key: `circuit:${cap}`, id: p, path: p, via: 'circuit', cap, namespace }; });
+  return { run, row: grain('runs'), request: grain('requests'), attempts: grain('attempts'), circuits };
+}
+
+/**
  * A read's answer as the state keeps it: reading (asked, not answered), ok (with its value), absent (the catalogue does not publish its
  * command), refused (any other code) or departs (an answer that does not hold to its contract).
  * @param {any} S @param {string} key @returns {{ state: string, value?: any, code?: string, first?: string, id?: string }}
@@ -210,6 +238,7 @@ function answered(S, a, D) {
 function kindStep(S, t, c, D) {
   switch (t.kind) {
     case 'explorer': return explorerStep(S, t, c, D);
+    case 'run': return runStep(S, t, c, D);
     default: return withTab(S, t.id, (x) => ({ ...x, ...(c.set ?? {}) }));
   }
 }
@@ -289,10 +318,31 @@ export function titleOf(D, x) {
  * value it ran with, so it runs as it is. @param {any} S @param {any} D @param {any} t
  */
 function asSql(S, D, t) {
+  if (t?.kind === 'run') { const a = answerOf(S, runReadsOf(S, D, t).row.key); return a.state === 'ok' ? openTab(S, { kind: 'sql', from: t.id, text: a.value.statement.text }, D) : S; }
   if (t?.kind !== 'explorer') return S;
   const a = answerOf(S, explorerRead(S, D, t).key);
   if (a.state !== 'ok') return S;
   return openTab(S, { kind: 'sql', from: t.id, text: a.value.statement.text }, D);
+}
+
+/* ------------------------------------------------------------------ run */
+/**
+ * A Run document's commands: a view, the cursor moved (Play recording moves it and admits nothing), an execution or a part chosen, the lens's
+ * mode, the waterfall's zoom, an attempt. @param {any} S @param {any} t @param {any} c @param {any} D
+ */
+function runStep(S, t, c, D) {
+  if (c.view) return withTab(S, t.id, (x) => ({ ...x, view: c.view }));
+  let N = S;
+  if (c.cursor !== undefined) { const k = cursorOf(S, D, t, c.cursor); N = withTab(N, t.id, (x) => ({ ...x, cursor: k, playing: c.keepPlaying ? x.playing && k != null : false })); }
+  if (c.exec !== undefined) N = withTab(N, t.id, (x) => ({ ...x, exec: c.exec, part: c.part ?? null }));
+  if (c.exec !== undefined && c.part) N = { ...N, sel: { kind: 'part', run: t.run, exec: c.exec, part: c.part } };
+  if (c.cursor !== undefined || c.exec !== undefined) return N;
+  if (c.sel !== undefined) { const off = t.part === c.sel; return { ...withTab(S, t.id, (x) => ({ ...x, part: off ? null : c.sel })), sel: off ? null : { kind: 'part', run: t.run, exec: t.exec, part: c.sel } }; }
+  if (c.play !== undefined) return withTab(S, t.id, (x) => ({ ...x, playing: !!c.play, cursor: c.play && x.cursor == null ? 1 : x.cursor }));
+  if (c.lens) return withTab(S, t.id, (x) => ({ ...x, lens: c.lens }));
+  if (c.zoom) return withTab(S, t.id, (x) => ({ ...x, zoom: c.zoom }));
+  if (c.attempt) return withTab(S, t.id, (x) => ({ ...x, attempt: c.attempt }));
+  return S;
 }
 
 /* ------------------------------------------------------------------ explorer */

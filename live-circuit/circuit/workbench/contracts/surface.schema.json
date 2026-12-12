@@ -28,7 +28,8 @@
     "mcp",
     "xp",
     "page",
-    "agent"
+    "agent",
+    "split"
   ],
   "properties": {
     "$schema": {
@@ -295,6 +296,10 @@
     "agent": {
       "$ref": "#/$defs/words",
       "description": "The agents' words: repair, the repair agent's dock (sej/js/dock.js), its estate panel and its drafts."
+    },
+    "split": {
+      "$ref": "#/$defs/words",
+      "description": "The splitter's words (sej/js/splitter.js resizable): a panel's handle, {panel} its id, and a hidden panel."
     }
   },
   "$defs": {

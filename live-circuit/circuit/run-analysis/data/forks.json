@@ -1,0 +1,48 @@
+{
+  "$schema": "contracts/forks.schema.json",
+  "about": "The fixture each fork runs on before it is submitted, through the kernel, every provider's answer mocked: each call's answer as the source run's evidence recorded it, and a call that run never made answered by the fork's own data, marked as made up. The status in an answer is the one the call answered (a capability's returned outcome), never the call's execution status, which the evidence keeps beside it.",
+  "forks": {
+    "generate-executive-financial-report-v13": {
+      "run": "64e1cc81-4bf4-4bac-9e77-479920cc3664",
+      "answered": { "operation.1": "recorded", "operation.2": "recorded", "operation.3": "recorded", "operation.4": "recorded", "operation.5": "recorded", "operation.6": "recorded", "operation.7": "recorded" },
+      "fixture": {
+        "label": "The report's fork, every provider mocked",
+        "given": {
+          "objective": "Report on the company's financial position for the quarterly review.",
+          "principalId": "principal-synthetic-01",
+          "conversationId": "conversation-synthetic-01",
+          "contractId": "contract-synthetic-executive-report",
+          "payload": { "ticker": "MCD" }
+        },
+        "answers": {
+          "operation.1": { "status": "CONTINUE", "state": "objective-resolved", "questions": { "position": "What is the company's financial position this quarter?", "risks": "What risks does the position carry?" }, "context": { "contractId": "contract-synthetic-executive-report", "ticker": "MCD" } },
+          "operation.2": { "status": "ANSWERED", "modelRequest": { "instructions": "Write the board commentary from the grounded answers.", "grounding": { "position": "synthetic", "risks": "synthetic" } }, "modelRole": "commentary", "requestLineage": ["operation.1", "operation.2"] },
+          "operation.3": { "status": "RETURNED", "ticker": "MCD", "scenarioCount": 3, "trial": true },
+          "operation.4": { "status": "GENERATED", "contractId": "contract-synthetic-executive-report", "changeKind": "report-generated", "payload": { "ticker": "MCD", "sections": 6 } },
+          "operation.5": { "status": "RETURNED", "capabilityId": "generate-executive-financial-report-v13" },
+          "operation.6": { "status": "READ", "contractId": "contract-synthetic-executive-report", "changeKind": "fingerprint-recorded", "payload": { "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000" } },
+          "operation.7": { "status": "RETURNED" }
+        },
+        "expect": { "outcome": "RETURNED" }
+      }
+    },
+    "read-yahoo-financial-statements": {
+      "run": "c41d8a27-93be-4f10-b5c6-2d7e8f0a1b93",
+      "answered": { "prepare": "recorded", "scrape-balance-sheet": "made-up", "keep-balance-sheet": "made-up", "scrape-financials": "made-up", "keep-financials": "made-up", "scrape-cash-flow": "made-up", "return": "made-up" },
+      "fixture": {
+        "label": "The statements read's fork, every provider mocked",
+        "given": { "ticker": "MCD" },
+        "answers": {
+          "prepare": { "ticker": "MCD", "executionTarget": "scrape-web-page", "executionScenario": "scrape-web-page", "inputType": "json", "dispatchRequest": { "url": "https://finance.yahoo.com/quote/MCD/balance-sheet" } },
+          "scrape-balance-sheet": { "status": "RETURNED", "contractId": "web-page.v1", "url": "https://finance.yahoo.com/quote/MCD/balance-sheet", "httpStatus": 200, "contentType": "text/html", "title": "MCD balance sheet (synthetic)", "text": "Total assets 1000; total liabilities 600 (synthetic)" },
+          "keep-balance-sheet": { "kept": "balanceSheet", "executionTarget": "scrape-web-page", "dispatchRequest": { "url": "https://finance.yahoo.com/quote/MCD/financials" } },
+          "scrape-financials": { "status": "RETURNED", "contractId": "web-page.v1", "url": "https://finance.yahoo.com/quote/MCD/financials", "httpStatus": 200, "contentType": "text/html", "title": "MCD income statement (synthetic)", "text": "Revenue 500; net income 120 (synthetic)" },
+          "keep-financials": { "kept": "financials", "executionTarget": "scrape-web-page", "dispatchRequest": { "url": "https://finance.yahoo.com/quote/MCD/cash-flow" } },
+          "scrape-cash-flow": { "status": "RETURNED", "contractId": "web-page.v1", "url": "https://finance.yahoo.com/quote/MCD/cash-flow", "httpStatus": 200, "contentType": "text/html", "title": "MCD cash flow (synthetic)", "text": "Operating cash flow 150 (synthetic)" },
+          "return": { "contractId": "financial-statements.v1", "ticker": "MCD", "statements": ["balanceSheet", "financials", "cashFlow"] }
+        },
+        "expect": { "outcome": "RETURNED" }
+      }
+    }
+  }
+}

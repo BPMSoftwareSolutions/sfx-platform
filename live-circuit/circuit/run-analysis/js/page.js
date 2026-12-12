@@ -18,7 +18,10 @@ import { mountShell, theme } from '../../shell.js';
 import { navigation } from '../../shell-data.js';
 import { conversationSteps } from '../../agent/js/links.js';
 import { morph } from '../../workbench/js/morph.js';
-import { paced } from '../../workbench/js/reads.js';
+import { paced, eventsRead, circuitRead } from '../../workbench/js/reads.js';
+import { circuitOf } from '../../workbench/js/circuit-of.js';
+import { inlineGraph, graphsRead } from '../../observe-panel.js';
+import { framing, setBox, wholeOf } from '../../workbench/js/camera.js';
 import { problems } from '../../contract-check.js';
 import { R as D, answers as answerContracts } from './data.js';
 import { initial, step, view, readsOf, activeOf, titleOf, selectCmd } from './app.js';
@@ -104,6 +107,40 @@ function answerFrom(r, a) {
   if (need) return { key: r.key, state: 'absent', code, need };
   return { key: r.key, state: C.catalogue.absent.includes(code) ? 'absent' : 'refused', code };
 }
+/** A read's body, or a throw that carries its status and code, as Maintenance's reads take it. @param {string} path */
+async function bodyRead(path) {
+  const a = await read(path);
+  if (a.status !== 200) throw Object.assign(new Error(a.code ?? `HTTP_${a.status}`), { status: a.status, code: a.code ?? `HTTP_${a.status}` });
+  return a.body;
+}
+/**
+ * A Run document's run read, as the console reads a run: the run, every page of its events in cursor order, and each graph a marker names
+ * that its event did not carry, read once (a graph the host refuses, 409, is drawn without). @param {string} id
+ */
+async function runLoad(id) {
+  const at = `/workspace/runs/${encodeURIComponent(id)}`;
+  const run = await bodyRead(at);
+  const events = await eventsRead(bodyRead, id);
+  /** @type {[string, any][]} */
+  const graphs = [];
+  const asked = new Set();
+  for (const e of events) {
+    const marker = e?.kind === 'graph.captured' && !inlineGraph(e) ? e.payload?.rootExecutionId : null;
+    if (!marker || asked.has(marker)) continue;
+    asked.add(marker);
+    try { graphs.push(...graphsRead(await bodyRead(`${at}/graph?rootExecutionId=${encodeURIComponent(marker)}`))); }
+    catch (x) { if (/** @type {any} */ (x).status !== 409) throw x; }
+  }
+  return { run, events, graphs };
+}
+/** A capability's circuit, as Maintenance reads and holds it (workbench/js/reads.js circuitRead, workbench/js/circuit-of.js). @param {any} r */
+async function circuitLoad(r) {
+  const doc = await circuitRead(bodyRead, { capability: r.cap, namespace: r.namespace ?? null });
+  return circuitOf(doc, { catalogue: null, emblems: {}, checks: D.cm['review-checks'] ?? null });
+}
+/** A loaded read's refusal, kept as the state keeps any. @param {any} r @param {any} x */
+const refusalOf = (r, x) => { const code = String(x?.code ?? (x?.status ? `HTTP_${x.status}` : 'API_UNREACHABLE')); return { key: r.key, state: C.catalogue.absent.includes(code) ? 'absent' : 'refused', code }; };
+
 /**
  * The read the person's typing names, waiting for their pause or asked: one at a time. The next abandons it, and so does the typing moving
  * on with none named, its answer dropped. @type {{ key: string, timer: any, abort: AbortController | null } | null}
@@ -140,6 +177,13 @@ function readAll() {
     if (S.answers[r.key] || flying.has(r.key)) continue;
     if (r.wait != null) { afterPause(r); continue; }
     flying.add(r.key);
+    // A run and a circuit are read as the console and Maintenance read them, several reads each, answered as one.
+    if (r.via) {
+      void (r.via === 'run' ? runLoad(r.run) : circuitLoad(r))
+        .then((value) => ({ key: r.key, state: 'ok', value }), (x) => refusalOf(r, x))
+        .then((answered) => { flying.delete(r.key); act({ answered }); });
+      continue;
+    }
     void read(r.path)
       .then((a) => answerFrom(r, a), () => ({ key: r.key, state: 'refused', code: 'API_UNREACHABLE' }))
       .then((answered) => { flying.delete(r.key); act({ answered }); });
@@ -171,11 +215,40 @@ function draw() {
   if (back) q.set('back', back);
   const address = `${location.pathname}${q.size ? `?${q}` : ''}`;
   if (address !== shownAddress) { shownAddress = address; if (address !== `${location.pathname}${location.search}`) history.replaceState(null, '', address); }
+  camera();
+}
+
+// ------------------------------------------------------------------ the camera over a circuit
+
+/** The camera over the Run document's circuit, as Maintenance's (workbench/js/camera.js): it frames what is open and follows it, until the
+ * person zooms; Fit gives the following back. */
+const cam = { follow: true, key: '', box: /** @type {any} */ (null) };
+function camera() {
+  const svg = /** @type {SVGSVGElement | null} */ (root.querySelector('.cx-canvas > svg'));
+  const cv = svg?.parentElement;
+  if (!svg || !cv || !cv.clientWidth) return;
+  const t = activeOf(S);
+  const key = `${t?.id}|${t?.exec}|${t?.part ?? ''}`;
+  if (key !== cam.key) cam.follow = true;
+  cam.key = key;
+  if (cam.follow || !cam.box) cam.box = framing(svg, cv.clientWidth, cv.clientHeight, D.cm.look.camera);
+  setBox(svg, cam.box);
+}
+/** A camera control: fit follows again; zoom moves the box about its centre and leaves it the person's. @param {string} k */
+function camCommand(k) {
+  const svg = /** @type {SVGSVGElement | null} */ (root.querySelector('.cx-canvas > svg'));
+  if (!svg) return;
+  if (k === 'fit') { cam.follow = true; camera(); return; }
+  const f = k === 'zoom-in' ? 0.78 : 1.28, b = cam.box ?? wholeOf(svg);
+  cam.follow = false;
+  cam.box = { x: b.x + (b.w * (1 - f)) / 2, y: b.y + (b.h * (1 - f)) / 2, w: b.w * f, h: b.h * f };
+  setBox(svg, cam.box);
 }
 
 /** One command, as a click, a key or an answer sends it; then what the page carries out, and the reads the new state names. @param {any} c */
 function act(c) {
   if (!c) return;
+  if (c.cam) { camCommand(c.cam); return; }
   const was = S;
   S = step(S, c, D);
   for (const fx of S.fx) carry(fx);
@@ -312,6 +385,8 @@ new ResizeObserver(() => { const narrow = surface.clientWidth > 0 && surface.cli
 document.addEventListener('pp-signed-in', () => { S = { ...S, answers: Object.fromEntries(Object.entries(S.answers).filter(([, a]) => /** @type {any} */ (a).state === 'ok')) }; draw(); readAll(); });
 // The clock: the instant the workspace shows, every second.
 setInterval(() => { S = step(S, { now: nowTicks() }, D); draw(); }, 1000);
+// Play recording: the evidence cursor moves on by one, at the player's pace, until the last event; it admits nothing.
+setInterval(() => { const t = activeOf(S); if (t?.kind === 'run' && t.playing) act({ cursor: 'next', keepPlaying: true }); }, D.look.player.least);
 
 // ------------------------------------------------------------------ mount, then read
 

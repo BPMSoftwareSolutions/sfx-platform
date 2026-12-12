@@ -94,6 +94,27 @@
      ],
      "description": "The scenario's digest; null where the capability's document does not read it (its unread names it)."
     },
+    "scenarios": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "digest"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/name"
+       },
+       "digest": {
+        "$ref": "#/$defs/digest"
+       }
+      }
+     },
+     "description": "The scenarios of the capability's graph (its scenario read and details read, workbench/js/graph-of.js) this contract draws, each by id and digest, for a capability whose circuit spans several. Its steps align against every operation of them, with no run. A scenario of the graph it does not name is drawn, when a run enters it, by the derive rules, and the alignment page says so. Absent, it aligns against the whole graph (or the document's operations where no graph is read)."
+    },
     "input": {
      "type": [
       "string",
@@ -345,7 +366,33 @@
      },
      "ran": {
       "type": "boolean",
-      "description": "true for an operation a kept run executed that the capability's current declaration no longer has: its beat stands for the run as it ran."
+      "description": "true only for an operation a kept run executed that the capability's current declaration no longer has, in any of its scenarios: its beat stands for the run as it ran. An operation of another scenario of the capability is declared, never ran."
+     },
+     "enters": {
+      "$ref": "#/$defs/name",
+      "description": "For an invoke-scenario: the scenario it runs (the read's targetScenarioId). That scenario's steps fold into it."
+     },
+     "repeats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "bound"
+      ],
+      "properties": {
+       "bound": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 120,
+        "description": "The bound its execution authority declares, shown beside the beat; null while the read does not publish it."
+       }
+      },
+      "description": "For a for-each: its body is repeated over the items."
+     },
+     "finding": {
+      "$ref": "#/$defs/name",
+      "description": "A dock finding the step carries (one of data/kinds.json derive.findings), when the read cannot place its operation whole: the step is still drawn as what it is, and the finding names its route."
      }
     },
     "allOf": [

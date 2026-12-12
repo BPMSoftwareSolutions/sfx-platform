@@ -3,7 +3,7 @@
 import { block, workspaceBlock, withBlocks, redraw, slotsOf } from './console-blocks.js';
 import { blocks, sizes, pages, W, K, model, authored, fill, walk, panels } from './experience-data.js';
 import { timelineOf, capabilitiesOf } from './experience-timeline.js';
-import { readCircuit, circuitDocument, contractFor } from './experience-derive.js';
+import { readCircuit, circuitDocument, graphsOf, contractFor } from './experience-derive.js';
 import { align } from './experience-align.js';
 import { alignStage, vocabularyStage } from './experience-stage.js';
 import { playbackOf, experienceExport } from './experience-export.js';
@@ -152,9 +152,10 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {}, do
       const circuits = circuitsFor(null, [alone]);
       const capabilities = new Map();
       for (const c of circuits) { try { capabilities.set(c.capability, circuitDocument(c)); } catch (e) { S.failures.set(c.capability, fill(W.reasons.capFailed, { capability: c.capability, why: e.message })); } }
-      const M0 = model({ capabilities });
+      const graphs = graphsOf(circuits.filter(c => capabilities.has(c.capability)));
+      const M0 = model({ capabilities, graphs });
       const experiences = new Map([...capabilities.keys()].map(c => [c, contractFor(c, M0, authored).contract]));
-      const M = model({ capabilities, experiences });
+      const M = model({ capabilities, graphs, experiences });
       Object.assign(S, { circuits, P: { M, A: align(M) } });
     }
     const { M, A } = S.P;

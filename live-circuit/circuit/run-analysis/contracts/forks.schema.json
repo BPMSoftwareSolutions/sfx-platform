@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/run-analysis/forks.json",
+  "title": "The fixture a fork runs on before it is submitted",
+  "description": "For each capability a fork can be made of, the fixture it runs on, through the kernel, with every provider's answer mocked (data/forks.json, read by js/views/newrun.js). Its entry is the shared engine's fixture, sej/contracts/sej-source.schema.json's examples item, held here as $defs/fixture; contracts.test.mjs holds the two the same. A mock is data: the answer the source run's evidence recorded for that call, as recorded, and for a call the source run never made, an answer made up for the fork, holding its provider's answer contract and marked as made up. A call's execution status (completed, failed, refused) is evidence about the call, shown beside it, and is never written into its answer. The fixture holds only at its declared outcome, the one the source run returned. Values are synthetic and hold no personal data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "forks"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/forks.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "forks": {
+      "type": "object",
+      "description": "By capability id.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run",
+          "answered",
+          "fixture"
+        ],
+        "properties": {
+          "run": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "description": "The source run whose evidence recorded the answers marked recorded."
+          },
+          "answered": {
+            "type": "object",
+            "description": "Where each answer comes from, by step: recorded (the source run's evidence, verbatim) or made-up (a call the source run never made, or made and got no answer from, answered by the fork's own data). Every answer in the fixture is named here.",
+            "minProperties": 1,
+            "additionalProperties": {
+              "enum": [
+                "recorded",
+                "made-up"
+              ]
+            }
+          },
+          "fixture": {
+            "$ref": "#/$defs/fixture"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "given",
+        "expect"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "given": {
+          "type": "object"
+        },
+        "answers": {
+          "type": "object",
+          "description": "Each call step's mocked answer, by the step's name. A step that runs a scenario of its own capability (runs) takes that scenario's fixture instead, { answers, expect }: the scenario is executed, never mocked."
+        },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome"
+          ],
+          "description": "The declared outcome the run must reach. A fixture run is a real execution through a kernel with only the providers' answers mocked, and it holds only when it reaches this outcome. A run caught at a contract, sent a call no fixture answers, or ending at no outcome never holds: testing takes no refusal as a pass. A case that must fail is an outcome the capability declares (a failure variant its SEJ selects), reached as any other.",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

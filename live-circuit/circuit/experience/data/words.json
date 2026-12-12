@@ -205,6 +205,10 @@
   "noDocument": "{c}: no capability document of the console's holds it",
   "alignsDiffer": "{c}: aligns {k} names {has}, and the capability's document says {want}",
   "alignsUnread": "Its document does not read its {k} ({why}), so the {k} this contract names ({has}) is not held to it.",
+  "scenarioDigest": "{c}: aligns scenario {scenario} {digest}, which is no scenario of its graph by that digest",
+  "scenariosUnread": "Its scenario graph is not read ({why}), so the scenarios this contract names are not held to it.",
+  "findingNote": "{op}: {says} {route}",
+  "findingNone": "{c} {op}: finding {finding} is none of the vocabulary's, so it has no route",
   "given": "{c}: given {field} is no field of {contract}",
   "component": "{c}: component {kind} is none of the vocabulary's",
   "emblem": "{c}: emblem {emblem} is none of the console's emblems",
@@ -232,22 +236,26 @@
   "derivedNote": "Derived from its declared operations alone. Author it to give each beat the person's words, fold what the person need not follow, and show what it returns.",
   "missingNote": "Run {short} executed {op}, which its contract has no step for: it stands as derive draws it."
  },
- "derive": {
-  "refused": "{c} {op}: no rule of kinds.json derive names its platform ({platform}) or its kind ({kind})"
- },
  "through": {
   "events": "/workspace/runs/{run}/events, reduced by deck-trace.js and nested-execution.js",
   "output": "/workspace/runs/{run}/output"
  },
  "sweep": {
-  "head": "The experience sweep of {endpoint}: {n} capabilities in the catalogue, {a} with an authored contract",
-  "tally": "{read} read and laid out ({derived} derived, {authored} authored), {unread} not read; {reads} reads, {kb} KB, {s} s",
-  "unread": "Not read",
-  "refused": "Refused by derive",
+  "head": "The experience sweep of {endpoint}: {n} capabilities across {d} designations, {a} with an authored contract",
+  "designation": "{id}: {n} capabilities: {drawn} drawn, {held} held by a finding with its route, {undrawn} not drawn",
+  "tally": "{drawn} drawn ({derived} derived, {authored} authored), {undrawn} not drawn; {reads} reads, {kb} KB, {s} s",
+  "findings": "Findings, by class, each with its route",
+  "finding": "{class}: {n} {of}. {route} Lands: {lands}",
+  "undrawn": "Not drawn",
+  "unrouted": "Findings with no route",
   "problems": "Alignment problems",
-  "clean": "Every capability derives, and every contract aligns with its capability's current document.",
-  "found": "{refused} refused, {problems} alignment problems, {unread} capabilities not read.",
-  "failed": "The sweep could not read the catalogue: {why}"
+  "clean": "Every capability in both designations is drawn, every finding has its route, and every authored contract aligns with its capability's whole scenario graph.",
+  "found": "{undrawn} not drawn, {unrouted} findings with no route, {problems} alignment problems.",
+  "failed": "The sweep could not read the catalogue: {why}",
+  "operations": "operations",
+  "capabilities": "capabilities",
+  "catalogue": "api-catalogue",
+  "findingIn": "{id}: {n} {of}, in {caps} capabilities"
  },
  "dock": {
   "param": "agent",
@@ -279,7 +287,16 @@
     "glyph": "alert"
    }
   },
-  "on": "on"
+  "on": "on",
+  "acts": {
+   "read": {
+    "glyph": "eye"
+   },
+   "author": {
+    "glyph": "pencil"
+   }
+  },
+  "sweepAbout": "{n} {of}"
  },
  "panels": {
   "handle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back"

@@ -47,5 +47,66 @@
   "strip": "What it wrote, before and after",
   "before": "Before",
   "after": "After"
+ },
+ "sweep": {
+  "title": "Across both designations",
+  "say": "The sweep reads every capability in both designations. Each one is drawn, and every finding it raises carries the route that repairs it.",
+  "goal": "Every capability in both designations is drawn, and every finding has its route.",
+  "from": "sfx-platform's sweep of the estate's 867 capabilities, 2026-12-11. The bound-to-nothing count is the estate's current model, read the same day: none there, while 28 sit in superseded versions no current scenario runs. The API catalogue's 60 are counted at the sweep's next run, which reads both designations.",
+  "designations": [
+   {
+    "id": "sidefx:capabilities",
+    "label": "The estate's capabilities",
+    "glyph": "domain",
+    "count": 761,
+    "read": "/workspace/circuits"
+   },
+   {
+    "id": "sidefx:platform-capabilities",
+    "label": "The estate's platform capabilities",
+    "glyph": "cluster",
+    "count": 106,
+    "read": "/workspace/circuits"
+   },
+   {
+    "id": "api-catalogue",
+    "label": "The API catalogue, generation 54",
+    "glyph": "catalog",
+    "count": 60,
+    "read": "/workspace/host-catalog/active"
+   }
+  ],
+  "findings": [
+   {
+    "class": "scenario-call-unread",
+    "count": 493,
+    "of": "operations"
+   },
+   {
+    "class": "operation-unread",
+    "count": 21,
+    "of": "for-each operations"
+   },
+   {
+    "class": "operation-unbound",
+    "count": 0,
+    "of": "invoke-ports now (28 more in superseded versions)"
+   },
+   {
+    "class": "graph-partial",
+    "count": 17,
+    "of": "steps of request-capability-from-objective-v3"
+   },
+   {
+    "class": "boundary-unpublished",
+    "count": 112,
+    "of": "capabilities"
+   }
+  ],
+  "words": {
+   "read": "Read",
+   "author": "Author",
+   "lands": "Lands"
+  }
  }
 }

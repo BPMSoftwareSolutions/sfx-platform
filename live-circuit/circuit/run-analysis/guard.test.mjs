@@ -42,9 +42,11 @@ async function forbidden() {
   const sql = Object.values(R.grains.grains).flatMap((/** @type {any} */ g) => [g.sql, ...g.columns.map((/** @type {any} */ c) => c.sql)]).join('\n');
   const tables = new Set([...sql.matchAll(/\b(?:from|join|apply)\s+\[?([a-z]+)\]?\.\[?([a-z_]+)\]?/gi)].map((m) => `${m[1]}.${m[2]}`.toLowerCase()));
   const columns = new Set([...sql.matchAll(/\b[a-z]\w*\.([a-z]+_[a-z0-9_]+)\b/gi)].map((m) => m[1].toLowerCase()));
-  // The kept evidence's inventory answers name every object the identity database holds, when the scenes are kept.
+  // The kept evidence's inventory answers name every object the identity database holds, when the scenes are kept. A run's events are
+  // the API host's, and an event's kind (run.started) is the API's word for what happened, never a table.
   const scenes = await readFile(kept).then((b) => JSON.parse(gunzipSync(b).toString()), () => null);
-  for (const v of scenes ? stringsOf(scenes) : []) if (/^[a-z]+\.[a-z_]+$/.test(v)) tables.add(v);
+  const kinds = new Set(Object.values(scenes?.scenes ?? {}).flatMap((/** @type {any} */ sc) => Object.values(sc.answers)).flatMap((/** @type {any} */ a) => a.value?.events ?? []).map((/** @type {any} */ e) => e.kind));
+  for (const v of scenes ? stringsOf(scenes) : []) if (/^[a-z]+\.[a-z_]+$/.test(v) && !kinds.has(v)) tables.add(v);
   return { words, commands, tables, columns };
 }
 

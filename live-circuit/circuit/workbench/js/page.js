@@ -45,6 +45,7 @@ import { reviewOf } from './review-of.js';
 import { RUNS, admissionOf, hostAdmissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
 import { authorRequestOf, authoredAnswerOf, dockHtmlOf, keptRepairOf } from './repairs.js';
 import { fill } from '../../sej/js/model.js';
+import { resizable } from '../../sej/js/splitter.js';
 
 const VIEWS = /** @type {Record<string, string>} */ ({ '/circuit/maintenance': 'estate', '/circuit/ontology': 'review', '/circuit/mcp': 'mcp' });
 const ADDRESS = /** @type {Record<string, string>} */ (Object.fromEntries(Object.entries(VIEWS).map(([a, v]) => [v, a])));
@@ -246,6 +247,8 @@ function render(o = {}) {
   const editorWas = !!app.querySelector('.editor');
   if (S.view === 'estate' && est.E !== S.E) est = { E: S.E, v: drawEstate(S, D) };
   morph(app, view(S, D, { estate: S.view === 'estate' ? est.v : undefined }));
+  // Every panel is the person's to size, hide and bring back (data/look.json panels, the splitter the designs share), after every redraw.
+  resizable(app, W.look.panels, { key: 'cm-panels', words: W.surface.split });
   const below = app.querySelector('.below');
   if (below) { below.setAttribute('data-key', scrollKey); if (scroll != null) below.scrollTop = scroll; }
   if (focus) {

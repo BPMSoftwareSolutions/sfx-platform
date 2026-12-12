@@ -1,12 +1,23 @@
 {
   "$schema": "contracts/look.schema.json",
   "about": "How the workspace is laid out and paced: pane sizes at 1600 × 1000 and their least, the zones times are shown in, the explorer's page, the clock's step per command, the waterfall's and the timeline's sizes, and the tones each kind of thing takes. The tones are circuit maintenance's (workbench.css), named here by what they mean.",
-  "languages": { "path": "agent/data/languages.json", "uses": ["json"] },
+  "languages": { "path": "agent/data/languages.json", "uses": ["json", "gherkin"] },
   "layout": {
     "start": { "left": 250, "right": 360, "leftOpen": true, "rightOpen": true, "results": 0.52, "max": null, "split": "h", "narrow": false, "pane": "main" },
     "min": { "left": 180, "right": 280 },
     "narrowBelow": 1100
   },
+  "panels": [
+    { "id": "cx-side", "selector": ".cx-side", "edge": "left", "variable": "--cx-side", "min": 160, "max": 560, "size": 220 },
+    { "id": "circuit", "selector": ".cx", "edge": "bottom", "variable": "--cx-h", "min": 260, "max": 1600, "size": 560 },
+    { "id": "waterfall-labels", "selector": ".wf-lab", "edge": "right", "variable": "--wf-label", "min": 140, "max": 640, "size": 300 },
+    { "id": "sql-agent", "selector": ".sq-agent", "edge": "left", "variable": "--sq-agent", "min": 280, "max": 960, "size": 420 },
+    { "id": "newrun-preview", "selector": ".nr-side", "edge": "left", "variable": "--nr-side", "min": 300, "max": 1100, "size": 560 },
+    { "id": "newrun-circuit", "selector": ".nr-circuit", "edge": "bottom", "variable": "--nr-circuit", "min": 140, "max": 900, "size": 240 },
+    { "id": "session-authoring", "selector": ".ses-auth", "edge": "right", "variable": "--ses-auth", "min": 260, "max": 1100, "size": 560 },
+    { "id": "agent", "selector": ".ag-dock", "edge": "left", "variable": "--dock-w", "min": 240, "max": 900, "size": 340 },
+    { "id": "calendar", "selector": ".dtp-cal", "edge": "right", "variable": "--dtp-cal", "min": 260, "max": 520, "size": 300 }
+  ],
   "zones": {
     "utc": { "id": "utc", "fixed": 0, "label": "UTC", "sql": "UTC" },
     "local": { "id": "local", "standard": -300, "daylight": -240, "label": "New York", "rule": "us", "sql": "Eastern Standard Time" }

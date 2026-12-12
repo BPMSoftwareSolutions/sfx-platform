@@ -60,6 +60,30 @@ export { fill } from './experience-fill.js';
 export const localName = (id, capability) => String(id).startsWith(capability + '.') ? String(id).slice(capability.length + 1) : String(id);
 // A capability's operations as its document declares them, each by its name within the capability.
 export const declared = cap => (cap?.authority?.operations ?? []).map(o => ({ ...o, name: localName(o.id, cap.id) }));
+// A capability's circuit is all its scenarios: every operation of each scenario its graph lists (workbench/js/graph-of.js, from its
+// scenario read and its details read), or only those `only` names, in that order. Each operation carries its scenario, the estate's
+// operation kind (does), the port it is bound through, the scenario it runs (an invoke-scenario's runs) or its body and bound (a
+// for-each's), and its document's platform and kind where its document read it. With no graph read, the document's own operations,
+// each running the scenario its read names or else calling through its port.
+export function circuitOf(M, cap, only) {
+  const g = M.graphs?.get(cap.id), by = new Map(declared(cap).map(o => [o.name, o]));
+  if (!g) return declared(cap).map(o => ({ ...o, does: o.targetScenarioId ? 'invoke-scenario' : 'invoke-port', scenario: cap.scenario?.id ?? null,
+    ...(o.targetScenarioId ? { runs: o.targetScenarioId } : {}) }));
+  return scenariosOf(g, only).flatMap(s => s.operations.map(o => ({ kind: null, platform: null, ...by.get(o.id), name: o.id, does: o.kind, scenario: s.id, port: o.port ?? null,
+    ...(o.kind === 'invoke-scenario' ? { runs: o.targetScenarioId ?? null } : {}),
+    ...(o.kind === 'for-each' ? { body: o.forEach?.body ?? null, bound: o.forEach?.bound == null ? null : String(o.forEach.bound) } : {}) })));
+}
+// What a capability returns, over the scenarios a contract draws: the outcomes of those of them that end a run (terminal), as its graph
+// reads them, each with the classification its document gives it. With no graph read, or none of them terminal, its document's own.
+//   endsOf(M, cap, only) → { contract, variants: [{ id, classification }] }
+export function endsOf(M, cap, only) {
+  const g = M.graphs?.get(cap.id), ends = g ? scenariosOf(g, only).filter(s => s.terminal && s.outcomes.length) : [];
+  if (!ends.length) return { contract: cap.then.contract, variants: cap.then.variants };
+  const by = new Map(cap.then.variants.map(v => [v.id, v]));
+  const variants = [...new Map(ends.flatMap(s => s.outcomes).map(v => [v.id, { id: v.id, classification: by.get(v.id)?.classification ?? v.classification ?? null }])).values()];
+  return { contract: [...new Set(ends.map(s => s.outcome).filter(Boolean))].join(', ') || cap.then.contract, variants };
+}
+const scenariosOf = (g, only) => only ? only.map(id => g.scenarios.find(s => s.id === id)).filter(Boolean) : g.scenarios;
 // An operation's name made words, for a derived contract: the estate's name, spaced and capitalized.
 export const spoken = name => (String(name).charAt(0).toUpperCase() + String(name).slice(1)).replace(/-/g, ' ');
 // A capability's artwork: its document's emblem, else none.
@@ -70,10 +94,10 @@ export const emblemOf = (M, cap) => cap?.emblem && M.emblems.has(cap.emblem) ? c
 export const named = cap => cap?.name && cap.name !== cap.id ? cap.name : spoken(cap?.id ?? '');
 export const nameOf = (M, id) => named(M.capabilities.get(id) ?? { id });
 
-// What the engine lays out from: the vocabulary, the app's glyphs and emblems, each capability's document and UI/UX
-// contract (authored or derived), and the timelines of the runs held, by their short ids.
-export function model({ capabilities = new Map(), experiences = new Map(), timelines = new Map() } = {}) {
-  return { kinds: K, words: W, capabilities, experiences, timelines, icons: new Set(iconNames), emblems: new Set(Object.keys(marks)) };
+// What the engine lays out from: the vocabulary, the app's glyphs and emblems, each capability's document, scenario graph and
+// UI/UX contract (authored or derived), and the timelines of the runs held, by their short ids.
+export function model({ capabilities = new Map(), graphs = new Map(), experiences = new Map(), timelines = new Map() } = {}) {
+  return { kinds: K, words: W, capabilities, graphs, experiences, timelines, icons: new Set(iconNames), emblems: new Set(Object.keys(marks)) };
 }
 // Every execution of a capability across the runs held, with its run.
 export const executionsOf = (M, id) => [...M.timelines.values()].flatMap(t => t.executions.filter(x => x.capability === id).map(x => ({ run: t, x })));

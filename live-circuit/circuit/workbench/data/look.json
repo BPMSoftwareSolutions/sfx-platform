@@ -228,5 +228,25 @@
  },
  "agent": {
   "checks": 4
- }
+ },
+ "panels": [
+  {
+   "id": "lens",
+   "selector": ".stage > .below",
+   "edge": "top",
+   "variable": "--below-h",
+   "min": 120,
+   "max": 1200,
+   "size": 380
+  },
+  {
+   "id": "experience",
+   "selector": ".below .xp-board",
+   "edge": "bottom",
+   "variable": "--xp-h",
+   "min": 160,
+   "max": 2000,
+   "size": 900
+  }
+ ]
 }

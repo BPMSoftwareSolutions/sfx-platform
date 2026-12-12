@@ -7,19 +7,20 @@
 // of the capabilities it executed. Every layer is derived from them by the experience's own modules, so the playback in
 // the export is the one the page draws:
 //   evidence   the run's timeline (experience-timeline.js)
-//   circuits   each capability's document (console-documents.js capabilityDocument, experience-derive.js)
+//   circuits   each capability's document (console-documents.js capabilityDocument, experience-derive.js); its scenario graph is made
+//              again from the same sources wherever it is needed (experience-derive.js circuitGraph), and carried by no layer
 //   contracts  each UI/UX contract the playback used, authored or derived, with its origin
 //   alignment  each contract held to its circuit and the run (experience-align.js)
 //   playback   the run's stage (experience-stage.js)
 //   values     the values the stage names (experience-values.js)
 // Every rule (data/tie-out.json, and its words) is checked here by the check of its id, and each departure is a finding.
 // Nothing here reads, admits or writes: the page reads the sources before it exports.
-import { K, T, model, authored, contracts, fill, declared, localName } from './experience-data.js';
+import { K, T, model, authored, contracts, fill, circuitOf, endsOf, localName } from './experience-data.js';
 import { problems } from './contract-check.js';
 import { capturedTimestamp } from './deck-trace.js';
 import { runExecutions } from './nested-execution.js';
 import { timelineOf, runOf, keptOutcome } from './experience-timeline.js';
-import { circuitDocument, contractFor, derive as deriveContract } from './experience-derive.js';
+import { circuitDocument, graphsOf, contractFor, derive as deriveContract } from './experience-derive.js';
 import { align } from './experience-align.js';
 import { runStage } from './experience-stage.js';
 import { streamValues, valuesOf, valueAt, shown } from './experience-values.js';
@@ -43,10 +44,10 @@ const schema = file => contracts.get(file);
 export function playbackOf({ built, circuits, output = null, at, running = false, elapsed = 0, observing = true, livePanels = false }) {
   const capabilities = new Map(), failed = new Map();
   for (const c of circuits) { try { capabilities.set(c.capability, circuitDocument(c)); } catch (e) { failed.set(c.capability, e.message); } }
-  const timelines = new Map([[built.timeline.short, built.timeline]]);
-  const M0 = model({ capabilities, timelines });
+  const timelines = new Map([[built.timeline.short, built.timeline]]), graphs = graphsOf(circuits);
+  const M0 = model({ capabilities, graphs, timelines });
   const chosen = new Map([...capabilities.keys()].map(c => [c, contractFor(c, M0, authored)]));
-  const M = model({ capabilities, timelines, experiences: new Map([...chosen].map(([c, x]) => [c, x.contract])) });
+  const M = model({ capabilities, graphs, timelines, experiences: new Map([...chosen].map(([c, x]) => [c, x.contract])) });
   const A = align(M);
   const root = built.timeline.executions[0]?.capability;
   const stream = observing ? streamValues(built, M.experiences) : null;
@@ -198,11 +199,16 @@ const CHECKS = {
     for (const { capability, contract: E } of H.L.contracts) {
       const cap = H.M.capabilities.get(capability);
       if (!cap) continue;
-      const ops = new Set(declared(cap).map(o => o.name)), named = new Map(E.steps.map(s => [s.operation, s]));
+      // Every scenario the capability lists, or those its contract names, each by its digest.
+      const graph = H.M.graphs.get(capability), spans = E.aligns.scenarios?.map(g => g.id);
+      if (graph) for (const g of E.aligns.scenarios ?? []) { H.check(); const has = graph.scenarios.find(x => x.id === g.id)?.digest ?? null; if (has !== g.digest) H.find({ capability, node: '/aligns/scenarios', found: g.digest, expected: has }); }
+      const ops = new Set(circuitOf(H.M, cap, spans).map(o => o.name)), named = new Map(E.steps.map(s => [s.operation, s]));
       for (const name of ops) { H.check(); if (!named.has(name)) H.find({ capability, operation: name, node: '/steps', found: null, expected: name }); }
       for (const s of E.steps) {
         H.check();
         if (!ops.has(s.operation) && !s.ran) H.find({ capability, operation: s.operation, node: '/steps', found: s.operation, expected: null });
+        // A finding a step carries is the vocabulary's, so it has its route.
+        if (s.finding && !K.derive.findings[s.finding]) H.find({ capability, operation: s.operation, node: '/finding', found: s.finding, expected: null });
         if (s.presents === 'folded') {
           const host = named.get(s.into);
           if (!host || host.presents !== 'beat' || (s.stage && host.stage !== s.stage)) H.find({ capability, operation: s.operation, node: '/into', found: host ? host.presents + (host.stage ? ' ' + host.stage : '') : null, expected: 'beat' + (s.stage ? ' ' + s.stage : '') });
@@ -214,7 +220,7 @@ const CHECKS = {
     for (const { capability, contract: E } of H.L.contracts) {
       const cap = H.M.capabilities.get(capability);
       if (!cap) continue;
-      const variants = [...cap.then.variants.map(v => v.id), 'unmatched'], ends = E.ends.map(e => e.variant);
+      const variants = [...endsOf(H.M, cap, E.aligns.scenarios?.map(g => g.id)).variants.map(v => v.id), 'unmatched'], ends = E.ends.map(e => e.variant);
       for (const v of variants) { H.check(); const n = ends.filter(e => e === v).length; if (n !== 1) H.find({ capability, variant: v, found: n, expected: 1 }); }
       for (const v of ends) { H.check(); if (!variants.includes(v)) H.find({ capability, variant: v, found: 1, expected: 0 }); }
     }
@@ -398,9 +404,9 @@ export function tieOut(L, S, { exportProblems = [], reproduce = [], reproduceAt 
   H.departs = (f, ps) => { for (const p of ps) { const i = p.indexOf(': '); H.find({ ...f, node: i < 0 ? (f.node ?? '$') : p.slice(0, i), found: i < 0 ? p : p.slice(i + 2) }); } };
   // What every check reads: the model the layers were drawn with, the stage's clock, and how each execution stands.
   const capabilities = new Map(L.circuits.map(c => [c.capability, c.document]));
-  const timelines = new Map([[L.evidence.short, L.evidence]]);
-  H.M0 = model({ capabilities, timelines });
-  H.M = model({ capabilities, timelines, experiences: new Map(L.contracts.map(c => [c.capability, c.contract])) });
+  const timelines = new Map([[L.evidence.short, L.evidence]]), graphs = graphsOf(S.circuits ?? []);
+  H.M0 = model({ capabilities, graphs, timelines });
+  H.M = model({ capabilities, graphs, timelines, experiences: new Map(L.contracts.map(c => [c.capability, c.contract])) });
   H.contractOf = c => L.contracts.find(x => x.capability === c)?.contract ?? null;
   H.byCapability = new Map();
   for (const x of L.evidence.executions) H.byCapability.set(x.capability, [...(H.byCapability.get(x.capability) ?? []), x]);

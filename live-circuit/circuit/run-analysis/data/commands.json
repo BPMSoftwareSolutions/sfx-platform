@@ -1,5 +1,6 @@
 {
   "$schema": "contracts/commands.schema.json",
+  "builds": ["nr:bind:"],
   "about": "Every command the workspace offers in its command palette and on its command bar, with its key, the views it applies to and the command it sends. The keys are SSMS's where SSMS has one: F5 and Ctrl+E execute, Alt+Break cancels, Ctrl+R shows or hides results.",
   "commands": [
     {

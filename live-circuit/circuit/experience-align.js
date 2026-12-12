@@ -1,10 +1,13 @@
 // Holds every capability's UI/UX contract the model holds to what it must align with:
 //   - the capability's contract, as its document keeps it: the experience, authority (id, version, digest), scenario
 //     digest, input and outcome contracts it names (a member the document does not read is noted, never a problem);
-//     every input field it names; an end for every variant the outcome contract declares, and for unmatched;
-//   - its scenario circuit: a beat for every operation the circuit declares, none for an operation it lacks (unless a
-//     run held executed it, and the step says ran), every folded step folding into a beat of its own contract, every
-//     stage and region it names its component's;
+//     every input field it names; an end for every variant its circuit returns (the outcomes of the scenarios it draws
+//     that end a run, else its outcome contract's), and for unmatched;
+//   - its scenario circuit, which is all its scenarios (its graph, read with no run: the scenarios the contract names,
+//     else every one): a beat for every operation of them, none for an operation they lack (unless a run held executed
+//     it, and the step says ran), every scenario it names one of its graph's by digest, every finding a step carries one
+//     of the vocabulary's (so it has its route), every folded step folding into a beat of its own contract, every stage
+//     and region it names its component's;
 //   - every run held: a step for every operation that ran, a child for every call the run's graph made and none for a
 //     step that called nothing;
 //   - the vocabulary: every component and beat kind, every glyph one of the app's, every emblem one of the console's.
@@ -12,7 +15,7 @@
 // its contract does not declare, an operation the declaration no longer has), shown on the alignment page.
 //   align(M) → { problems: [words], notes: Map<capability, [words]>, steps: Map<capability, Map<operation, { status }>> }
 //   pointers(M, capability, base) → [{ capability, label, pointer, from? }]: every value a contract shows, in the output
-import { declared, executionsOf, fill } from './experience-data.js';
+import { circuitOf, endsOf, executionsOf, fill } from './experience-data.js';
 import { C } from './console-data.js';
 
 export function align(M) {
@@ -91,8 +94,14 @@ export function align(M) {
       if (M.timelines.size) for (const g of r.gathers) if (!M.capabilities.has(g) && executionsOf(M, g).length) problems.push(fill(A.gathers, { c, id: r.id, g }));
       for (const v of r.shows ?? []) show(c, fill(Wh.regionShows, { id: r.id, label: v.label }), v, { gathers: r.gathers });
     }
-    // Its scenario circuit and every run held of it.
-    const ops = new Map(declared(cap).map(o => [o.name, o]));
+    // Its scenario circuit, every scenario it draws, and every run held of it.
+    const graph = M.graphs?.get(c), spans = E.aligns.scenarios?.map(s => s.id);
+    // With no graph read, the scenarios it names are noted, never a problem: the details read did not answer, or published no scenario.
+    const unreadWhy = unread['/words'] ?? 'unpublished';
+    if (spans && !graph) note(c, fill(A.scenariosUnread, { why: C.unread[unreadWhy]?.label ?? unreadWhy }));
+    else for (const s of E.aligns.scenarios ?? []) if (graph.scenarios.find(g => g.id === s.id)?.digest !== s.digest) problems.push(fill(A.scenarioDigest, { c, scenario: s.id, digest: s.digest.slice(7, 19) }));
+    for (const g of graph?.scenarios ?? []) if (spans && !spans.includes(g.id)) note(c, fill(M.kinds.words.otherScenario, { scenario: g.id, n: g.operations.length }));
+    const ops = new Map(circuitOf(M, cap, spans).map(o => [o.name, o]));
     const runs = executionsOf(M, c);
     const ran = new Map(runs.flatMap(({ run, x }) => x.operations.filter(o => o.runs?.length || o.role === 'call').map(o => [o.id, { run, role: o.role }])));
     const calls = new Set(runs.flatMap(({ x }) => x.operations.filter(o => o.role === 'call').map(o => o.id)));
@@ -100,6 +109,7 @@ export function align(M) {
     const named = new Map(E.steps.map(s => [s.operation, s]));
     if (named.size !== E.steps.length) problems.push(fill(A.twice, { c }));
     for (const s of E.steps) {
+      if (s.finding) { const F = M.kinds.derive.findings[s.finding]; if (F) note(c, fill(A.findingNote, { op: s.operation, says: F.says, route: F.route })); else problems.push(fill(A.findingNone, { c, op: s.operation, finding: s.finding })); }
       if (!beats.has(s.beat)) problems.push(fill(A.beat, { c, op: s.operation, beat: s.beat }));
       if (ops.has(s.operation)) { if (s.ran) problems.push(fill(A.ranDeclared, { c, op: s.operation })); status.set(s.operation, { status: 'holds' }); }
       else if (s.ran && ran.has(s.operation)) {
@@ -122,14 +132,14 @@ export function align(M) {
     }
     for (const name of ops.keys()) if (!named.has(name)) { problems.push(fill(A.noStep, { c, name })); status.set(name, { status: 'missing' }); }
     for (const [name, r] of ran) if (!named.has(name)) { problems.push(fill(A.ranNoStep, { c, short: r.run.short, name })); note(c, fill(A.missingNote, { short: r.run.short, op: name })); }
-    // An end for every declared variant and for unmatched; a run's outcome no variant declares is drawn as unmatched.
-    const variants = new Set([...cap.then.variants.map(v => v.id), 'unmatched']);
+    // An end for every variant its circuit returns and for unmatched; a run's outcome no variant declares is drawn as unmatched.
+    const returns = endsOf(M, cap, spans), variants = new Set([...returns.variants.map(v => v.id), 'unmatched']);
     const ends = E.ends.map(e => e.variant);
     for (const v of variants) if (!ends.includes(v)) problems.push(fill(A.noEnd, { c, v }));
     for (const v of ends) if (!variants.has(v)) problems.push(fill(A.endOther, { c, v }));
     if (new Set(ends).size !== ends.length) problems.push(fill(A.twoEnds, { c }));
     for (const e of E.ends) glyph(c, fill(Wh.end, { variant: e.variant }), e.glyph);
-    for (const { run, x } of runs) if (x.variant && !variants.has(x.variant)) note(c, fill(A.variantNote, { short: run.short, variant: x.variant, contract: cap.then.contract }));
+    for (const { run, x } of runs) if (x.variant && !variants.has(x.variant)) note(c, fill(A.variantNote, { short: run.short, variant: x.variant, contract: returns.contract }));
     for (const v of E.result?.shows ?? []) show(c, fill(Wh.result, { label: v.label }), v, {});
     if (E.origin === 'derived') note(c, A.derivedNote);
     steps.set(c, status);

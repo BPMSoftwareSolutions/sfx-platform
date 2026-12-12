@@ -10,6 +10,11 @@
 //     drawn as repairOf's edits for its finding and each proof's counts as proveRepair's; every repair approved holding; each rule's counts
 //     repairPlanOf's, each pattern card's patternOf's and proveRepair's; in done, every repair whose proof holds applied and every other still
 //     found; each approval's requests one per capability, author-capability's or why not;
+//   - across the estate, the sweep across both designations (walk.json sweep) drawn: every designation with its count, every finding's class
+//     the vocabulary's (kinds.json derive.findings) with its route and where it lands, its count the sweep's; none drawn without a route;
+//   - every fixture a proof runs, in every world the walk stands on, naming its declared outcome and holding only by reaching it, resolved
+//     through a kernel (sej/js/from-sej.js fixtureRunOf): a caught run never holds. The published reads serve no capability's fixtures, so
+//     the worlds made from them hold none today; the diagnostic says how many were held;
 //   - every glyph drawn in the console's sprite, every class drawn styled by experience.css, and every token that draws a value in colour;
 //   - every panel each page declares (experience/data/panels.json) drawn on its page and sized by its variable in experience.css, none frozen.
 // It reads its rule, states, capabilities and panels from the data and the kept evidence, and types none.
@@ -21,12 +26,13 @@ import { worldOf, dockFor, docksOf, requestsOf } from './experience-dock.js';
 import { withBlocks, workspaceBlock } from './console-blocks.js';
 import { iconNames } from './console-data.js';
 import { problems } from './contract-check.js';
-import { contractFor } from './experience-derive.js';
+import { contractFor, graphsOf } from './experience-derive.js';
 import { align } from './experience-align.js';
 import { alignStage, vocabularyStage } from './experience-stage.js';
 import { featureOfSource, featureOfGherkin, featureFindingsOf } from './sej/js/feature.js';
 import { worldOfCircuits, patternOf, rid } from './sej/js/dock.js';
 import { repairOf, proveRepair, repairPlanOf } from './sej/js/repair.js';
+import { fixtureRunOf } from './sej/js/from-sej.js';
 import { J } from './sej/js/data.js';
 import { circuitOf } from './workbench/js/circuit-of.js';
 import { W as M } from './workbench/js/data.js';
@@ -117,6 +123,35 @@ for (const { run, doc } of kept) {
     assert.deepEqual(found, []);
   });
 
+  test(`run ${run}: across the estate, the sweep across both designations is drawn, every finding's class the vocabulary's with its route`, () => {
+    // The sweep is the walk's (walk.json sweep), each class's route and landing the vocabulary's (kinds.json derive.findings): no class a
+    // refusal, since derive refuses nothing, and none drawn that the vocabulary gives no route.
+    const { world, unread } = worldOf(documents, {}), found = [], SW = walk.sweep, F = K.derive.findings;
+    for (const { page, cap } of subjects) {
+      const d = dockFor(world, cap, { unread });
+      for (const { id: state } of walk.states) {
+        const s = scopeOf(page, cap, d, state), host = drawPage(page, s), at = `${page} ${cap} ${state}`, sweep = host.find(hook('data-t', 'rp-sweep'));
+        if (Boolean(sweep) !== Boolean(s.agent.view.across)) { found.push(`${at}: the sweep is ${sweep ? '' : 'not '}drawn`); continue; }
+        if (!sweep) continue;
+        for (const x of SW.designations) {
+          const e = sweep.find(hook('data-t', `rp-designation:${x.id}`));
+          if (!e) found.push(`${at}: designation ${x.id} is not drawn`);
+          else if (!e.textContent.includes(x.label) || !e.textContent.includes(String(x.count))) found.push(`${at}: designation ${x.id} does not say its label and its count`);
+        }
+        const drawn = sweep.every(hooked('data-t', 'rp-class:'));
+        for (const e of drawn) {
+          const k = e.getAttribute('data-t').slice('rp-class:'.length), want = SW.findings.find(x => x.class === k);
+          if (!F[k]?.route) found.push(`${at}: finding class ${k} is drawn and the vocabulary gives it no route`);
+          else if (!e.textContent.includes(F[k].route) || !e.textContent.includes(F[k].lands)) found.push(`${at}: finding class ${k} does not say its route and where it lands`);
+          if (!want || e.getAttribute('data-n') !== String(want.count)) found.push(`${at}: finding class ${k} counts ${e.getAttribute('data-n')}, and the sweep says ${want?.count}`);
+        }
+        for (const x of SW.findings) if (!drawn.some(e => e.getAttribute('data-t') === `rp-class:${x.class}`)) found.push(`${at}: finding class ${x.class} is not drawn`);
+        looks(sweep, at, found);
+      }
+    }
+    assert.deepEqual(found, []);
+  });
+
   test(`run ${run}: over specs drafted from its circuits, each repair is repairOf's, each proof proveRepair's, and every approval holds`, t => {
     // Each capability's spec drafted from its circuit: one that says only what the circuit does, so the dock finds what the circuit leaves unsaid.
     const sources = worldOfCircuits(Object.fromEntries(documents.map(d => [d.id, circuitOf(d)])), { D: {} });
@@ -125,7 +160,7 @@ for (const { run, doc } of kept) {
     assert.equal(unread, null);
     assert.equal(Object.keys(world).length, documents.length);
     const held = Object.fromEntries(Object.entries(world).map(([k, s]) => [k, s.feature]));
-    const found = [], n = { repairs: 0, proofs: 0, approved: 0, cards: 0, rows: 0, applied: 0, requests: 0 };
+    const found = [], n = { repairs: 0, proofs: 0, approved: 0, cards: 0, rows: 0, applied: 0, requests: 0, fixtures: 0 };
     const findingsOf = (w, key) => w[key]?.feature ? featureFindingsOf(w[key].feature, w[key], { specs: held }) : [];
     for (const { page, cap } of subjects) {
       for (const p of problems(schema, { caps: { [cap]: docksOf(world, cap) } })) found.push(`${page} ${cap}: ${p}`);
@@ -180,6 +215,14 @@ for (const { run, doc } of kept) {
         if (!world[q.key] || !q.ids.length) found.push(`${cap} ${id}: a request for ${q.key} names no repair of the world`);
         if ('why' in q ? !q.why : q.command !== COMMANDS.author.capability || q.request.declaration.id !== q.key) found.push(`${cap} ${id}: the request for ${q.key} is neither author-capability's nor says why not`);
       }
+      // Every fixture a proof runs, in every world the walk stands on: it names its declared outcome, and holds only by reaching it,
+      // resolved through a kernel with only its providers' answers mocked (sej/js/from-sej.js fixtureRunOf). A caught run never holds.
+      for (const { id: state } of walk.states) for (const [key, src] of Object.entries(d.world(state))) for (const ex of src.examples ?? []) {
+        n.fixtures += 1;
+        if (!ex.expect?.outcome) { found.push(`${cap} ${state}: ${key} ${ex.label} names no declared outcome`); continue; }
+        const r = fixtureRunOf(src, ex, { world: d.world(state), kernels: J.kernels });
+        if (!r.holds || r.caught || r.outcome !== ex.expect.outcome) found.push(`${cap} ${state}: ${key} ${ex.label} ends at ${r.outcome ?? (r.caught ? 'a caught run' : 'no outcome')}, and declares ${ex.expect.outcome}`);
+      }
     }
     assert.deepEqual(found, []);
     // The drafted specs leave the circuits' outcomes, fields and providers unsaid: the walk finds and repairs them.
@@ -190,9 +233,9 @@ for (const { run, doc } of kept) {
   test(`run ${run}: every panel each page declares is drawn on its page and sized by its variable, none frozen`, () => {
     // Each page drawn with its stages, as the page lays them out from the run's reads: the run's stage as the run kept it, each capability's
     // alignment and the vocabulary from its documents and the contracts the experience holds.
-    const capabilities = new Map(documents.map(d => [d.id, d]));
-    const M0 = model({ capabilities }), experiences = new Map(documents.map(d => [d.id, contractFor(d.id, M0, authored).contract]));
-    const MX = model({ capabilities, experiences }), A = align(MX);
+    const capabilities = new Map(documents.map(d => [d.id, d])), graphs = graphsOf(doc.sources.circuits);
+    const M0 = model({ capabilities, graphs }), experiences = new Map(documents.map(d => [d.id, contractFor(d.id, M0, authored).contract]));
+    const MX = model({ capabilities, graphs, experiences }), A = align(MX);
     const drawn = new Set();
     for (const { page, cap } of subjects) {
       const s = page === 'run' ? { stage: doc.layers.playback } : { stage: alignStage(MX, A, cap), vocabulary: vocabularyStage(MX) };

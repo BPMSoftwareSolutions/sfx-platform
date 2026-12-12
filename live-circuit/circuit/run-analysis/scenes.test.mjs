@@ -1,0 +1,160 @@
+// Run analysis's scenes, replayed through the page's own step: each scene of the design, as the kept evidence holds it
+// (docs/run-analysis/design/scenes.json.gz), acted on the screen the state before each act draws, as a person's hand would: a click is the
+// clicked part's own data-cmd, a choice is the list's own data-cmd-select, a key is the command data/commands.json binds to it in the open
+// document, typing writes the field's own data-form. Each read the state names is answered from the answer kept for it; the replay types no
+// answer, word, value or selector of its own. Where a scene admits, the page names the command in S.send and the kept answer is taken.
+// After every beat the screen holds what the design's did (the documents open, the one in front, and a Run document's run, view, execution,
+// cursor and part); every word it draws is a word the data holds; each scene ends where the design says. Every scene that draws a circuit
+// has a step whose click on a part reveals its SEJ beside its feature spec (linkedRevealHtmlOf). A beat the repair agent takes is acted
+// on the dock's screen. A step on a target data/commands.json `builds` names carries SEJ edits, applied to the scene's SEJ world, and
+// New run draws the shared engine's strip of them. Every fixture run a step draws names a kernel of sej/data/kernels.json, and holds at
+// the outcome it expects (data-holds="true"), with the page saying its values are synthetic. No scene ends with a classified input read
+// by a model step outside sha256 or redact.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
+import { R as D } from './js/data.js';
+import { initial, step, view, readsOf, activeOf, selectCmd } from './js/app.js';
+import { applySejEdits } from '../sej/js/from-sej.js';
+import { featureFindingsOf } from '../sej/js/feature.js';
+import { J } from '../sej/js/data.js';
+import { ticksOf } from './js/time.js';
+
+const kept = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/run-analysis/design/scenes.json.gz', import.meta.url))).toString());
+
+/** @param {string} s */
+const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+/** @param {string} s */
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** @param {string} t */
+const attr = (t) => reEsc(t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+/**
+ * What a target is on a screen: its command, whether it is disabled, the field it writes, the list it chooses from.
+ * @param {string} html @param {string} t
+ */
+function targetIn(html, t) {
+  const a = new RegExp(`data-t="${attr(t)}"[^>]*?data-cmd="([^"]*)"([^>]*)>`).exec(html);
+  if (a) return { cmd: JSON.parse(unesc(a[1])), disabled: /\sdisabled/.test(a[2]), field: null, list: null, options: /** @type {string[]} */ ([]) };
+  const f = new RegExp(`data-t="${attr(t)}"[^>]*?data-form="([^"]*)"|data-form="([^"]*)"[^>]*?data-t="${attr(t)}"`).exec(html);
+  if (f) return { cmd: null, disabled: false, field: unesc(f[1] ?? f[2]), list: null, options: [] };
+  const s = new RegExp(`<select data-t="${attr(t)}" data-cmd-select="([^"]*)"[^>]*>([\\s\\S]*?)</select>`).exec(html);
+  if (s) return { cmd: null, disabled: false, field: null, list: s[1], options: [...s[2].matchAll(/<option value="([^"]*)"/g)].map((m) => unesc(m[1])) };
+  return new RegExp(`data-t="${attr(t)}"`).test(html) ? { cmd: null, disabled: false, field: null, list: null, options: [] } : null;
+}
+/** The command a key sends in the open document. @param {any} S @param {string} k */
+const keyCmd = (S, k) => D.commands.commands.find((/** @type {any} */ x) => (x.keys ?? [x.key]).includes(k) && (x.in.includes('*') || x.in.includes(activeOf(S)?.kind ?? ''))) ?? null;
+
+/** The shell's own targets a scene acts on: its bar's Agent toggles the dock the page draws into. @param {any} S @param {string} t */
+const shellCmd = (S, t) => (t === 'top:agent' ? { repair: { open: !S.repair?.open } } : null);
+
+/**
+ * One scene replayed: each beat's state, screen and what departed from the design.
+ * @param {string} id
+ */
+function replay(id) {
+  const sc = kept.scenes[id];
+  const found = /** @type {string[]} */ ([]);
+  // The scene's start as the design gives it (its tabs, zone and the tab in front), at its clock.
+  let S = initial(D, sc.start.tabs, ticksOf(sc.start.now));
+  const fold = () => {
+    for (let round = 0; round < 12; round += 1) {
+      const fresh = readsOf(S, D).filter((r) => !S.answers[r.key]);
+      if (!fresh.length) return;
+      for (const r of fresh) {
+        const a = sc.answers[r.key];
+        if (!a) found.push(`${id}: the page reads ${r.key.slice(0, 120)}, which the design never answered`);
+        S = step(S, { answered: { key: r.key, ...(a ?? { state: 'refused', code: 'NOT_KEPT' }) } }, D);
+      }
+    }
+  };
+  fold();
+  const beats = /** @type {any[]} */ ([]);
+  for (const b of sc.beats) {
+    const before = view(S, D);
+    for (const a of b.do) {
+      const html = view(S, D);
+      /** @type {any} */
+      let c = null;
+      if (a.clock != null) c = { wait: a.clock };
+      else if (a.wait != null || a.hover) { if (a.hover && !targetIn(html, a.hover)) found.push(`${id} ${b.id}: nothing to hover at ${a.hover}`); }
+      else if (a.key) { c = keyCmd(S, a.key)?.cmd ?? null; if (!c) found.push(`${id} ${b.id}: ${a.key} does nothing in a ${activeOf(S)?.kind} document`); }
+      else if (a.click) {
+        const t = targetIn(html, a.click);
+        if (!t) { c = shellCmd(S, a.click); if (!c) found.push(`${id} ${b.id}: nothing to click at ${a.click}`); }
+        else if (t.disabled) found.push(`${id} ${b.id}: ${a.click} is disabled`);
+        else if (!t.cmd) found.push(`${id} ${b.id}: ${a.click} does nothing when clicked`);
+        else c = t.cmd.theme || t.cmd.cam ? null : t.cmd;
+      } else if (a.choose) {
+        const t = targetIn(html, a.choose);
+        if (!t?.list) found.push(`${id} ${b.id}: nothing to choose from at ${a.choose}`);
+        else if (!t.options.includes(String(a.value))) found.push(`${id} ${b.id}: ${a.choose} offers no ${a.value}`);
+        else c = selectCmd(t.list, String(a.value));
+      } else if (a.select) {
+        const t = targetIn(html, a.select);
+        if (!t?.field) found.push(`${id} ${b.id}: nothing to select in at ${a.select}`); else c = { selectText: a.text };
+      } else if (a.type) {
+        const t = targetIn(html, a.type);
+        if (!t?.field) found.push(`${id} ${b.id}: nothing to type into at ${a.type}`);
+        else c = { form: { [t.field]: a.append ? `${String(S.form[t.field] ?? '')}${a.text}` : a.text } };
+      }
+      if (c) S = step(S, c, D);
+      fold();
+    }
+    const after = view(S, D);
+    beats.push({ b, S, before, after });
+    const t = activeOf(S), f = b.facts;
+    if (JSON.stringify(S.tabs.map((/** @type {any} */ x) => x.kind)) !== JSON.stringify(f.tabs)) found.push(`${id} ${b.id}: the documents open are ${S.tabs.map((/** @type {any} */ x) => x.kind).join(', ')}, the design's ${f.tabs.join(', ')}`);
+    if ((t?.kind ?? null) !== f.active) found.push(`${id} ${b.id}: ${t?.kind} is in front, the design's ${f.active}`);
+    if (f.run && t?.kind === 'run') for (const k of Object.keys(f.run)) if (JSON.stringify(t[k] ?? null) !== JSON.stringify(f.run[k])) found.push(`${id} ${b.id}: the Run document's ${k} is ${JSON.stringify(t[k] ?? null)}, the design's ${JSON.stringify(f.run[k])}`);
+    const missing = [...new Set([...after.matchAll(/‹([^›]+)›/g)].map((m) => m[1]))];
+    if (missing.length) found.push(`${id} ${b.id}: draws words the data doesn't hold: ${missing.join(', ')}`);
+  }
+  return { sc, S, beats, found };
+}
+
+const RUNS = new Map(Object.keys(kept.scenes).map((id) => [id, replay(id)]));
+
+for (const [id, R] of RUNS) {
+  test(`${id}: every act lands on the screen the state before it draws, and every beat holds what the design's did`, () => {
+    assert.deepEqual(R.found, []);
+  });
+  test(`${id}: ends where the design says`, () => {
+    const t = activeOf(R.S), e = R.sc.ends;
+    assert.equal(t?.kind, e.kind);
+    if (e.run) assert.equal(t.run, e.run);
+    if (e.claim) assert.equal(t.claim, e.claim);
+  });
+  test(`${id}: every circuit it draws has a step whose click on a part reveals its SEJ beside its feature spec`, () => {
+    const draws = R.beats.some((x) => x.after.includes('class="cx-canvas"'));
+    if (!draws) return;
+    const reveals = R.beats.filter((x) => x.b.do.some((/** @type {any} */ a) => a.click && /^(operation|slot|provider|given|field|then|variant|model):/.test(a.click)) && x.after.includes('data-t="lens"'));
+    assert.ok(reveals.length, 'a click on a part opens its lens');
+    for (const x of reveals) assert.ok(x.after.includes('data-t="reveal-linked"') || x.after.includes('data-t="spec-unread"'), `${x.b.id}: the reveal stands beside its feature spec`);
+  });
+  test(`${id}: a step on a target that builds a circuit carries SEJ edits, and New run draws the engine's strip of them`, () => {
+    for (const x of R.beats) {
+      const builds = x.b.do.some((/** @type {any} */ a) => (a.choose ?? a.click ?? '').startsWith && D.commands.builds.some((/** @type {string} */ p) => String(a.choose ?? a.click ?? '').startsWith(p)));
+      if (!builds) continue;
+      assert.ok(x.b.sej?.length, `${x.b.id}: the step carries its SEJ edits`);
+      assert.ok(x.after.includes('data-t="nr-strip"'), `${x.b.id}: New run draws the engine's strip`);
+    }
+  });
+  test(`${id}: every fixture run it draws resolves through a kernel and holds at the outcome it expects`, () => {
+    const kernels = new Set(J.kernels.kernels.map((/** @type {any} */ k) => k.id));
+    for (const x of R.beats) {
+      if (!x.after.includes('data-t="nr:fixtures"')) continue;
+      assert.ok(x.after.includes('data-t="nr:synthetic"'), `${x.b.id}: the page says the values are synthetic`);
+      const named = [...x.after.matchAll(/data-kernel="([^"]+)"/g)].map((m) => m[1]);
+      assert.ok(named.length && named.every((k) => kernels.has(k)), `${x.b.id}: each call names a kernel of kernels.json`);
+      assert.ok(/data-holds="true"/.test(x.after), `${x.b.id}: the fixture run holds at its outcome`);
+    }
+  });
+  test(`${id}: ends with no classified input read by a model unredacted`, () => {
+    const w = R.beats.reduce((acc, x) => applySejEdits(acc, x.b.sej ?? []), R.sc.sejWorld ?? {});
+    for (const [k, src] of Object.entries(w)) {
+      const left = /** @type {any} */ (src).feature ? featureFindingsOf(/** @type {any} */ (src).feature, src, {}).filter((f) => f.rule === 'classified-to-model') : [];
+      assert.deepEqual(left, [], `${k} sends a classified input to a model`);
+    }
+  });
+}

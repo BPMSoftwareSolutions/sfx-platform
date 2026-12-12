@@ -16,7 +16,7 @@
 //     every one a kept run executed that it no longer has) wired to the beat it stands as, every outcome variant to its
 //     end, and what the alignment check notes.
 //   - vocabularyStage: every beat kind acting out what it means, with its words, and every component kind.
-import { declared, spoken, emblemOf, nameOf, named, fill as fillWords, W as PAGE } from './experience-data.js';
+import { circuitOf, endsOf, spoken, emblemOf, nameOf, named, fill as fillWords, W as PAGE } from './experience-data.js';
 
 /** @typedef {{ values: string, keyTimes: string }} Clocked */
 
@@ -608,8 +608,10 @@ export function alignStage(M, A, id) {
   });
   word('cx-stage-name', m, top, 16, W.circuitHead);
   word('cx-stage-name', L.right, top, 16, W.contractHead);
-  // The circuit's operations as the declaration has them, then those a run executed that it no longer has.
-  const ops = [...declared(cap).map((/** @type {any} */ o) => ({ name: o.name, kind: o.kind, platform: o.platform })), ...E.steps.filter((/** @type {any} */ s) => s.ran).map((/** @type {any} */ s) => ({ name: s.operation, kind: null, platform: null }))];
+  // The circuit's operations, every scenario the contract draws (its graph's, else its document's), then those a run executed that it
+  // no longer has.
+  const spans = E.aligns.scenarios?.map((/** @type {any} */ g) => g.id);
+  const ops = [...circuitOf(M, cap, spans).map((/** @type {any} */ o) => ({ name: o.name, kind: o.kind, platform: o.platform, does: o.does, scenario: o.scenario })), ...E.steps.filter((/** @type {any} */ s) => s.ran).map((/** @type {any} */ s) => ({ name: s.operation, kind: null, platform: null }))];
   /** @type {Map<string, number>} */
   const rowY = new Map();
   ops.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
@@ -620,7 +622,8 @@ export function alignStage(M, A, id) {
     const k = step ? beatKind(step.beat) : null;
     D.glyphs.push({ class: `cx-op-glyph cx-st-${st}`, name: k?.glyph ?? 'alert', x: m + 10, y: y + (L.row - 8) / 2 - 10, size: 20 });
     word('cx-op-name', m + 40, y + 19, 14, o.name);
-    word('cx-variant', m + 40, y + 35, 11, o.kind ? `${o.kind} · ${o.platform ?? W.notRead}` : W.ranNotDeclared);
+    // A call through a port its document read says its kind and platform; any other, its kind and the scenario it stands in.
+    word('cx-variant', m + 40, y + 35, 11, o.kind && o.does === 'invoke-port' ? `${o.kind} · ${o.platform ?? W.notRead}` : o.does ? fill(W.inScenario, { kind: o.does, scenario: o.scenario }) : W.ranNotDeclared);
     word(`cx-st-word cx-st-${st}`, m + L.opW - 12, y + 26, 11, W[`st-${st}`]);
   });
   // The contract's beats, each beside the operation it stands as, the folded ones wired into it.
@@ -641,10 +644,11 @@ export function alignStage(M, A, id) {
   }
   // The outcome contract's variants, each wired to its end.
   let ey = lowest + 40;
-  word('cx-stage-name', m, ey, 16, fill(W.outcomeHead, { contract: cap.then.contract ?? W.notRead }));
+  const returns = endsOf(M, cap, spans);
+  word('cx-stage-name', m, ey, 16, fill(W.outcomeHead, { contract: returns.contract ?? W.notRead }));
   word('cx-stage-name', L.right, ey, 16, W.endsHead);
   ey += 20;
-  const variants = [...cap.then.variants.map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification })), { id: 'unmatched', classification: null }];
+  const variants = [...returns.variants.map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification })), { id: 'unmatched', classification: null }];
   variants.forEach((/** @type {any} */ v, /** @type {number} */ i) => {
     const y = ey + i * L.row, end = E.ends.find((/** @type {any} */ e) => e.variant === v.id);
     D.frames.push({ class: `cx-op cx-st-${end ? 'holds' : 'missing'}`, x: m, y, w: L.opW, h: L.row - 8, rx: 10 });
@@ -661,7 +665,7 @@ export function alignStage(M, A, id) {
   if (notes.length) {
     word('cx-stage-name', m, ny, 16, W.notesHead);
     ny += 10;
-    for (const note of notes) for (const t of wrap(note, 150)) { ny += 18; word('cx-note', m, ny, 13, t); }
+    for (const note of notes) for (const t of wrap(note, 120)) { ny += 18; word('cx-note', m, ny, 13, t); }
     ny += 10;
   }
   return {

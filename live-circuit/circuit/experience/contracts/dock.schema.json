@@ -551,6 +551,143 @@
     },
     "learned": {
      "$ref": "#/$defs/code"
+    },
+    "sweep": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "goal",
+      "from",
+      "designations",
+      "classes"
+     ],
+     "description": "The sweep across both designations (data/repair/walk.json sweep), each class's route and landing the vocabulary's (data/kinds.json derive.findings).",
+     "properties": {
+      "title": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 400
+      },
+      "goal": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 400
+      },
+      "from": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 400
+      },
+      "designations": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "label",
+         "glyph",
+         "n",
+         "read"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "glyph": {
+          "$ref": "#/$defs/id"
+         },
+         "n": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+         },
+         "read": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         }
+        }
+       }
+      },
+      "classes": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "class",
+         "glyph",
+         "short",
+         "n",
+         "about",
+         "says",
+         "act",
+         "actGlyph",
+         "route",
+         "lands",
+         "landsLabel"
+        ],
+        "properties": {
+         "class": {
+          "$ref": "#/$defs/id"
+         },
+         "glyph": {
+          "$ref": "#/$defs/id"
+         },
+         "short": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "n": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+         },
+         "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "says": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "act": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "actGlyph": {
+          "$ref": "#/$defs/id"
+         },
+         "route": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "lands": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         },
+         "landsLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+         }
+        }
+       }
+      }
+     }
     }
    }
   },

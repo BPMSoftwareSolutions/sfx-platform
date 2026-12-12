@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The experience's words (sfx-platform experience)",
- "description": "Every word the capability experience's pages say that no UI/UX contract, capability document or the vocabulary (data/kinds.json words) says: the pages', the stage's words for a part still under way, the experience switch's, the theme's, the export's, the empty state's, the reasons a read is drawn as not read, the alignment check's findings and notes, and derive's refusals; and the addresses a page links to, as templates. {names} are filled by the module that says them; a [segment] is said only where every name in it has a value.",
+ "description": "Every word the capability experience's pages say that no UI/UX contract, capability document or the vocabulary (data/kinds.json words) says: the pages', the stage's words for a part still under way, the experience switch's, the theme's, the export's, the empty state's, the reasons a read is drawn as not read, the alignment check's findings and notes, and the sweep's; and the addresses a page links to, as templates. {names} are filled by the module that says them; a [segment] is said only where every name in it has a value.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -16,7 +16,6 @@
   "reasons",
   "unread",
   "align",
-  "derive",
   "through",
   "sweep",
   "dock",
@@ -84,20 +83,17 @@
   "align": {
    "$ref": "#/$defs/set"
   },
-  "derive": {
-   "$ref": "#/$defs/set"
-  },
   "through": {
    "description": "How each layer a run's export carries was read: the API read it came from and what reduced it ({run} the run).",
    "$ref": "#/$defs/set"
   },
   "sweep": {
-   "description": "What experience-sweep.mjs says of the catalogue it sweeps.",
+   "description": "What experience-sweep.mjs says of the two designations it sweeps (the estate's catalogue of circuits and the API catalogue): each designation and how much of it is drawn, every finding by class with its route, what is not drawn and every alignment problem. {names} are filled by the sweep; catalogue names the API catalogue's designation, operations and capabilities what a class counts.",
    "$ref": "#/$defs/set"
   },
   "dock": {
    "$ref": "#/$defs/set",
-   "description": "The repair agent's dock on both pages (decision 12 of the integration): the address member that carries the walk's state (param), the block drawn in the shell's dock (block), the addresses its links fill up to the state they lead to (run, cap: a [segment] is said only where its names have values), why the dock's world lacks a capability or a repair (specFailed: a spec read that failed; notStored: a repair the estate did not store), and the design's look of its actions (start: the agent writes a repair; approve: the person approves; each its glyph and its classes), of a rule with no glyph of its own (ruleGlyph), of a pattern card's tiles (tiles: found, proved, auto, held, each its glyph) and of the Agent button while the dock is open (on). Every other word the dock says is the shared engine's surface (workbench/data/surface.json agent.repair) or the walk's (data/repair/walk.json)."
+   "description": "The repair agent's dock on both pages (decision 12 of the integration): the address member that carries the walk's state (param), the block drawn in the shell's dock (block), the addresses its links fill up to the state they lead to (run, cap: a [segment] is said only where its names have values), why the dock's world lacks a capability or a repair (specFailed: a spec read that failed; notStored: a repair the estate did not store), and the design's look of its actions (start: the agent writes a repair; approve: the person approves; each its glyph and its classes), of a rule with no glyph of its own (ruleGlyph), of a pattern card's tiles (tiles: found, proved, auto, held, each its glyph), of the Agent button while the dock is open (on), of each finding class's route by its act (acts: read, author, each its glyph) and of a class's count in the sweep across both designations (sweepAbout: {n} its count, {of} what it counts). Every other word the dock says is the shared engine's surface (workbench/data/surface.json agent.repair) or the walk's (data/repair/walk.json)."
   },
   "panels": {
    "$ref": "#/$defs/set",
