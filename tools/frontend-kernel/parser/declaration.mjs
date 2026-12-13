@@ -42,7 +42,7 @@ function noDynamicSyntax(label, source) {
     throw new Error(`${label} must be a classic script for the admitted vm.Script profile`);
 }
 
-export async function buildParserDeclaration({ fetchImpl = fetch } = {}) {
+export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings = false } = {}) {
   const acornResponse = await fetchImpl(ACORN_URL, { redirect: 'error' });
   if (!acornResponse.ok) throw new Error(`Acorn artifact fetch failed: ${acornResponse.status}`);
   const compressed = Buffer.from(await acornResponse.arrayBuffer());
@@ -60,6 +60,16 @@ export async function buildParserDeclaration({ fetchImpl = fetch } = {}) {
     const text = (await readFile(path.join(ROOT, 'docs/frontend-kernel', file), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax(file, text);
     modules[name] = text;
+  }
+  if (moduleBindings) {
+    // Compile the proposed boundary in the existing writer's lexical scope.
+    // Keep the qualified reader byte-identical until its own revision is selected.
+    const file = 'writing/modules.js';
+    const boundary = (await readFile(path.join(ROOT, 'docs/frontend-kernel', file), 'utf8')).replaceAll('\r\n', '\n');
+    noDynamicSyntax(file, boundary);
+    const dispatch = '  const original = machine ? machineBoundary(boundary.machine) : viewBoundary(boundary.view);';
+    assert.equal(modules.lower.split(dispatch).length, 2, 'The writer boundary changed');
+    modules.lower = modules.lower.replace(dispatch, () => boundary + '\n' + dispatch);
   }
   const guard = [
     "if (request.status !== 'READY' || request.memberDigest !== " + JSON.stringify(ACORN_DIGEST),

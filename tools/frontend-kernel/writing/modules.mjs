@@ -1,0 +1,123 @@
+// Local qualification of a proposed mapping. Only the trusted, digest-checked
+// parser program runs. An inventory file is always an input string to Acorn.
+// This program neither activates a declaration nor installs a migration.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
+import { problems } from '../../../live-circuit/circuit/contract-check.js';
+import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
+import { CIRCUIT, kept, mine } from '../compose.mjs';
+import { foundation, hash, proposal } from '../mapping.mjs';
+import { buildParserDeclaration } from '../parser/declaration.mjs';
+
+const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+const change = json(new URL('../../../docs/frontend-kernel/writing/modules.json', import.meta.url));
+const schema = json(path.join(CIRCUIT, 'sej/contracts/sej-source.schema.json'));
+export function moduleProposal() {
+  const mechanics = structuredClone(kept().mechanics);
+  mechanics.writes.revisions.push(change.revision);
+  mechanics.writes.rules.push(...change.rules);
+  const contract = json(path.join(CIRCUIT, 'agent/frontend/contracts/mechanics.schema.json'));
+  const candidate = proposal(mechanics);
+  const rules = candidate.definition.semantics.frontend;
+  const { authority: id, basis } = foundation.addition;
+  const authority = { id, revision: basis.revision + 1, digest: hash(candidate.definition) };
+  const selected = { $schema: 'frontend/contracts/mechanics.schema.json', ...rules,
+    parser: { ...rules.parser, authority } };
+  assert.deepEqual(problems(contract, selected), []);
+  for (const rule of change.rules) {
+    for (const edit of rule.revisions ?? []) {
+      for (const r of edit.sej.$module?.rules ?? []) assert.deepEqual(problems(contract.$defs.write, r), []);
+    }
+  }
+  return candidate;
+}
+
+// Mirror the declared parser operation locally with exactly its sandbox options.
+// The proposal uses the existing authority basis. Its digest is not an activation.
+export async function qualifyModules() {
+  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: true });
+  const { definition } = moduleProposal();
+  const mapping = definition.semantics.frontend;
+  const { authority: id, basis } = foundation.addition;
+  const authority = { id, revision: basis.revision + 1, canonical: hash(definition) };
+  const [compile, run] = entry.operations[0].program;
+  const [archive] = dependency.artifacts;
+  const program = new Script(compile.arguments[0].value);
+  function read(file, source, frontend = {
+    revision: change.revision.n, includeSource: false, model: { names: {}, failures: [], types: {} },
+  }) {
+    const request = { file, source, digest: sha256(source), bytes: Buffer.byteLength(source),
+      mapping, authority, frontend, status: 'READY', memberDigest: archive.member.digest, archiveDigest: archive.digest };
+    const result = JSON.parse(JSON.stringify(program.runInNewContext({ request }, run.arguments[1].value)));
+    if (result.written) {
+      for (const source of Object.values(result.written.sources)) assert.deepEqual(problems(schema, source), [], source.id);
+    }
+    return result;
+  }
+  return { read, authority, bundleDigest };
+}
+
+export function inventory({ includeRetired = false } = {}) {
+  const files = new Map();
+  for (const folder of mine('data/inventory.json').folders) {
+    for (const [name] of folder.files) {
+      const current = path.join(CIRCUIT, folder.path, name);
+      const previous = path.join(CIRCUIT, 'retirement', folder.path, name);
+      const active = fs.existsSync(current);
+      assert.notEqual(active, fs.existsSync(previous), current);
+      if (active || includeRetired) files.set(folder.id + '/' + name, active ? current : previous);
+    }
+  }
+  return files;
+}
+
+export function measure(file, answer) {
+  const w = answer.written;
+  if (!w || w.n !== change.revision.n) throw Error(file + ': ' + (answer.code ?? 'Unexpected writing revision'));
+  const functions = w.original.construct.filter(c => c.type === 'function');
+  const translated = functions.filter(c => w.app.ports[c.port]?.source).length;
+  const values = Object.keys(w.sources).length - translated;
+  const gaps = w.holes.length;
+  return { file, functions: functions.length, translated, values, gaps,
+    complete: gaps === 0 && translated + values > 0 && translated + values === w.original.construct.length };
+}
+
+async function main(args) {
+  const names = args.filter(arg => arg !== '--json');
+  const files = inventory();
+  const all = names.length === 1 && names[0] === '--inventory';
+  if (!all && (!names.length || names.some(n => !files.has(n))))
+    throw Error('Use modules.mjs folder/file.js [folder/file.js ...] [--json] or modules.mjs --inventory [--json]');
+  const { read, authority, bundleDigest } = await qualifyModules();
+  const report = [], details = [];
+  for (const file of all ? files.keys() : names) {
+    const source = fs.readFileSync(files.get(file), 'utf8').replaceAll('\r\n', '\n');
+    const answer = read(file, source);
+    const row = measure(file, answer);
+    report.push(row);
+    if (!all) details.push(args.includes('--json') ? answer : {
+      file, exports: Object.keys(answer.written.original.out), gaps: answer.written.holes.slice(0, 5)
+        .map(({ source, line, node }) => ({ source, line, node })),
+    });
+  }
+  const total = field => report.reduce((a, x) => a + x[field], 0);
+  const summary = { revision: change.revision.n, files: report.length, functions: total('functions'),
+    translated: total('translated'), values: total('values'), filesWithFunctions: report.filter(x => x.translated).length,
+    fullyWritten: report.filter(x => x.complete).map(x => x.file) };
+  const origin = 'Local qualification only. Client parity and fixture coverage are separate.';
+  if (args.includes('--json')) console.log(JSON.stringify({ origin, authority, bundleDigest, summary, report, details }, null, 2));
+  else {
+    console.log(origin);
+    for (const { file, exports, gaps } of details) {
+      console.log(file, exports.join(', '));
+      for (const gap of gaps) console.log(' ', gap.source, 'line', gap.line, gap.node);
+    }
+    console.log(summary);
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]))
+  await main(process.argv.slice(2));

@@ -1,0 +1,152 @@
+{
+  "revision": {
+    "n": 8,
+    "says": "Discover ES module bindings and write each supported export as a port. Identify unhandled initializers and operations at their source locations."
+  },
+  "rules": [
+    {
+      "id": "module-bindings",
+      "node": [
+        "Program"
+      ],
+      "of": "boundary",
+      "says": "Return the value of {name} to its caller.",
+      "sej": {},
+      "revisions": [
+        {
+          "n": 8,
+          "says": "Discover ES module bindings and write each supported export as a port. Identify unhandled initializers and operations at their source locations.",
+          "sej": {
+            "$module": {
+              "parameters": [
+                "Identifier",
+                "AssignmentPattern",
+                "ObjectPattern"
+              ],
+              "unsupported": [
+                "ThisExpression",
+                "AwaitExpression",
+                "YieldExpression",
+                "AssignmentExpression",
+                "UpdateExpression",
+                "ImportExpression",
+                "SpreadElement",
+                "RestElement",
+                "NewExpression",
+                "WhileStatement",
+                "DoWhileStatement",
+                "ForStatement",
+                "ForInStatement",
+                "ForOfStatement",
+                "SwitchStatement",
+                "TryStatement",
+                "ThrowStatement",
+                "TaggedTemplateExpression",
+                "ClassExpression",
+                "ClassDeclaration",
+                "MetaProperty"
+              ],
+              "rules": [
+                {
+                  "id": "to-string",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "String"
+                  ],
+                  "args": 1,
+                  "says": "Read String on JSON values.",
+                  "sej": {
+                    "op": "to-text",
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "text-trim",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".trim"
+                  ],
+                  "args": 0,
+                  "says": "Read .trim on JSON values.",
+                  "sej": {
+                    "op": "replace",
+                    "value": {
+                      "$": "callee.object"
+                    },
+                    "pattern": "^\\s+|\\s+$",
+                    "all": true,
+                    "with": ""
+                  }
+                },
+                {
+                  "id": "text-prefix",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".startsWith"
+                  ],
+                  "args": 1,
+                  "says": "Read .startsWith on JSON values.",
+                  "sej": {
+                    "op": "equals",
+                    "left": {
+                      "op": "slice",
+                      "value": {
+                        "$": "callee.object"
+                      },
+                      "from": 0,
+                      "to": {
+                        "op": "length",
+                        "value": {
+                          "$": "arguments.0"
+                        }
+                      }
+                    },
+                    "right": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "text-substitution",
+                  "of": "normalization",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".replace"
+                  ],
+                  "args": 2,
+                  "says": "Read .replace on JSON values.",
+                  "sej": {
+                    "op": "replace",
+                    "value": {
+                      "$": "callee.object"
+                    },
+                    "pattern": {
+                      "$value": "arguments.0.regex.pattern"
+                    },
+                    "all": true,
+                    "with": {
+                      "$": "arguments.1"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
