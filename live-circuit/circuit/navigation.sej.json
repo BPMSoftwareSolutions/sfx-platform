@@ -3271,7 +3271,7 @@
   },
   "proof": {
     "file": "circuit/navigation.js",
-    "fingerprint": "sha256:88225091d8c4905cedbcc264e102d18fc51a829c1f2b4aaa7df6e300d4c78897",
+    "fingerprint": "sha256:02789b0d144820c26c4407194c1828bd5a18bccdff614a3ccca1c1882e6112b0",
     "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
     "writing": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
     "revision": 2,

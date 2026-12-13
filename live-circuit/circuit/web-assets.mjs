@@ -189,9 +189,12 @@ export function resolveModules(routes, root) {
     const exists = path => existsSync(new URL(path, root));
     if (!exists(name) && !exists(copy)) continue;
     if (exists(file) || !exists(name) || !exists(copy)) throw Error('Incomplete migration: ' + file);
-    const { written, parity, boundary, imports, manifest } = JSON.parse(readFileSync(new URL(name, root), 'utf8'));
+    const { written, parity, boundary, imports, manifest, proof, file: subject } = JSON.parse(readFileSync(new URL(name, root), 'utf8'));
     const approval = boundary.approval;
-    if (parity.copy.path !== copy || parity.copy.digest !== digest(copy) || approval.original !== parity.copy.digest ||
+    if (subject !== file || !proof?.fingerprint || proof.original !== approval.original || proof.writing !== approval.writing ||
+        proof.boundary !== approval.boundary || proof.revision !== written.revision.n || proof.sources !== written.sources.length ||
+        !(proof.fixtures > 0) || !proof.passed?.length || JSON.stringify(proof.passed) !== JSON.stringify(boundary.checks) ||
+        parity.copy.path !== copy || parity.copy.digest !== digest(copy) || approval.original !== parity.copy.digest ||
         approval.writing !== written.revision.digest || !manifest.sources.length || manifest.sources.some(p =>
           p.file !== file || p.retired !== copy || p.boundary !== approval.boundary)) throw Error('Invalid migration: ' + file);
     const names = [written.original.call, ...Object.keys(boundary.parts ?? {})];

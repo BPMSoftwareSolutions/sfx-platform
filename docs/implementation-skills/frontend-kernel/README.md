@@ -112,7 +112,8 @@ original inventory id, which stays the same after retirement.
    `artifacts/frontend-kernel/candidates/<relative-path>.sej.json`. The person's approval and
    the evidence must identify the same original, writing and boundary. A proof cannot grant approval.
 4. Retire exactly one file. The tool refuses to overwrite either destination and restores the
-   original on a failed check. Run `diff` against the pre-migration tree before accepting the change.
+   original on a failed check. It checks the entire change against the starting Git tree before
+   and after running both clients. Use `diff` to repeat that check against the same tree.
    The automated rehearsal starts each pilot from its original and rejects a changed caller,
    an extra file or an altered original.
 

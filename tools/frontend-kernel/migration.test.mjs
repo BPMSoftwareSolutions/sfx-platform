@@ -74,6 +74,7 @@ function beforeMove(t, subject = clock) {
   fs.copyFileSync(path.join(CIRCUIT, 'circuit-runtime.js'), caller);
   const row = { ...subject, stage: 'retire', retired: false };
   git('init', '-q');
+  git('config', 'core.autocrlf', 'false');
   git('add', '.');
   const tree = git('write-tree');
   return { repo, root, active, caller, target, output, row, doc, tree, git };
@@ -95,7 +96,7 @@ for (const subject of [clock, nav]) {
     fs.appendFileSync(caller, '\n// workaround');
     assert.throws(() => checkDelta(repo, row.relative, tree), /Expected only/);
     fs.writeFileSync(caller, importer);
-    fs.appendFileSync(target, ' ');
+    fs.writeFileSync(target, original.toString().replace(/\r?\n/g, '\r\n'));
     assert.throws(() => checkDelta(repo, row.relative, tree), /original differs/);
     fs.writeFileSync(target, original);
     fs.writeFileSync(path.join(root, 'glue.js'), '');
@@ -138,6 +139,9 @@ test('a registered address refuses an incomplete switch, duplicate original or c
   assert.throws(resolve, /Incomplete/);
   fs.unlinkSync(active);
   resolve();
+  fs.writeFileSync(output, JSON.stringify({ ...doc, proof: null }));
+  assert.throws(resolve, /Invalid migration/);
+  fs.writeFileSync(output, JSON.stringify(doc));
   fs.appendFileSync(target, ' ');
   assert.throws(resolve, /Invalid migration/);
 });

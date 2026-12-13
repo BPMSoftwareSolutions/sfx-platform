@@ -2,7 +2,7 @@
 // or admit a reader.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { ROOT, CIRCUIT } from './compose.mjs';
 import { retire, checkDelta } from './retire.mjs';
 import { inspect, inventoryOf, proofFile, documentFile } from './migration.mjs';
@@ -78,9 +78,12 @@ if (action === 'diff') {
     if (row.stage !== 'retire') throw Error(row.file + ': ' + row.next);
     const doc = JSON.parse(fs.readFileSync(documentFile(row.relative, false), 'utf8'));
     doc.proof = JSON.parse(fs.readFileSync(proofFile(row.module), 'utf8'));
+    const base = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { cwd: ROOT, encoding: 'utf8' }).trim();
     retire(CIRCUIT, row, doc, () => {
+      checkDelta(ROOT, row.relative, base);
       run('tools/frontend-kernel/migrate.mjs', 'prove', row.file);
       run('tools/frontend-kernel/migrate.mjs', 'check', row.file);
+      checkDelta(ROOT, row.relative, base);
     });
   }
 } else if (action === 'prove') {

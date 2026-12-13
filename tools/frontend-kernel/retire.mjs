@@ -41,8 +41,8 @@ export function checkDelta(root, relative, base = 'HEAD') {
     changes.push('A ' + file);
   if (changes.sort().join('\n') !== ['D ' + active, 'A ' + copy, 'A ' + output].sort().join('\n'))
     throw Error('Expected only a SEJ document and one retirement. Found: ' + changes.join(', '));
-  const before = git('show', tree + ':' + active);
-  if (digest(before) !== digest(fs.readFileSync(path.join(root, copy)))) throw Error('Retired original differs');
+  const before = execFileSync('git', ['show', tree + ':' + active], { cwd: root });
+  if (!before.equals(fs.readFileSync(path.join(root, copy)))) throw Error('Retired original differs');
 }
 
 export function retire(root, row, doc, verify) {
