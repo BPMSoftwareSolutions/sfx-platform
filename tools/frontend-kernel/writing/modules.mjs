@@ -65,7 +65,7 @@ export async function qualifyModules(revision = latest, fetchImpl = fetch) {
   const base = kept().mechanics;
   const pilot = base.writes.revisions.some(r => r.n === revision);
   const { definition } = pilot ? proposal(structuredClone(base)) : moduleProposal(revision);
-  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: pilot ? 0 : revision, fetchImpl });
+  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: pilot ? 0 : revision, links: !pilot && revision >= 26, fetchImpl });
   const mapping = definition.semantics.frontend;
   const { authority: id, basis } = foundation.addition;
   const authority = { id, revision: basis.revision + 1, canonical: hash(definition) };
@@ -98,7 +98,12 @@ export async function qualifyModules(revision = latest, fetchImpl = fetch) {
       frontend: { revision, includeSource:false, model: { names:{}, failures:[], types:{} } } });
     return result.written?.original?.kind === 'initialization' && result.written.original.inert === true;
   }
-  return { read, index, declarationsOnly, authority, bundleDigest, mechanics: mapping };
+  // From revision 26 the program follows a file's links itself, so the tools ask it as the app does.
+  const linked = !pilot && revision >= 26 ? asked => {
+    const request = { ...asked, mapping: structuredClone(mapping), authority, status: 'READY', memberDigest: archive.member.digest, archiveDigest: archive.digest };
+    return JSON.parse(JSON.stringify(program.runInNewContext({ request }, { ...run.arguments[1].value, timeout: 600000 })));
+  } : null;
+  return { read, index, declarationsOnly, linked, authority, bundleDigest, mechanics: mapping };
 }
 
 export function inventory({ includeRetired = false } = {}) {

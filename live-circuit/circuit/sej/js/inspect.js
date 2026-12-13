@@ -4,7 +4,9 @@
 import { esc } from './draw.js';
 import words from '../data/inspect.json' with { type: 'json' };
 
-/** @typedef {{ id:string, name?:string, resolve:()=>any }} Target */
+/** @typedef {{ id:string, name?:string, resolve:()=>any, board?: (control:Element)=>Element|null }} Target */
+/** @type {WeakMap<Element, Element>} */
+const origins = new WeakMap();
 /** @type {Map<string, Target>} */
 const pending = new Map();
 /** @type {WeakMap<Element, Target>} */
@@ -46,6 +48,9 @@ function activate(event) {
   if (event instanceof KeyboardEvent && event.repeat) return;
   const target = pending.get(el.getAttribute('data-sej-inspect') ?? '') ?? mounted.get(el);
   const dialog = document.createElement('dialog');
+  const parent = el.closest('dialog.sej-inspector');
+  const board = parent ? origins.get(parent) : target?.board?.(el) ?? el.closest('svg');
+  if (board) origins.set(dialog, board);
   dialog.className = 'sej-inspector';
   dialog.dataset.theme = el.closest('[data-theme]')?.getAttribute('data-theme') ?? document.documentElement.dataset.theme ?? 'dark';
   dialog.setAttribute('aria-label', words.title);
@@ -61,7 +66,11 @@ function activate(event) {
   dialog.showModal();
   import('./inspection.js').then(async ({ showInspection }) => {
     if (!target) throw new Error(words.unavailable);
-    if (dialog.open) showInspection(body, await target.resolve());
+    const context = await target.resolve();
+    if (dialog.open) showInspection(body, context, board, () => {
+      dialog.close();
+      if (parent instanceof HTMLDialogElement) parent.close();
+    });
   }).catch(() => { body.textContent = words.unavailable; });
 }
 

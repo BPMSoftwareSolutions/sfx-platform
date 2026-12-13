@@ -190,3 +190,40 @@ dialog.sej-inspector[data-theme="light"] {
 .sej-inspector .si-report strong { color:var(--warn); }
 .sej-inspector [data-verdict=success] strong { color:var(--good); }
 .sej-inspector [data-verdict=failed] strong { color:var(--bad); }
+
+/* The fixture follows the original board, including folded and miniature
+   drawings. Its lights leave the page's own run and selection intact. */
+[data-sej-trace] [data-sej-light] { opacity:1 !important; --trace:#13bc94; }
+[data-sej-trace] [data-sej-light=current] { --trace:#459dff; }
+[data-sej-trace] [data-sej-light=failed] { --trace:#f7556b; }
+[data-sej-trace] [data-sej-light=expected] { --trace:#e29c27; }
+[data-sej-trace] [data-sej-light] > .box,
+[data-sej-trace] .cm-n[data-sej-light] > :is(rect,path):first-child {
+  stroke:var(--trace) !important; stroke-width:3px !important;
+  fill:color-mix(in srgb,var(--trace) 22%,var(--part,var(--panel,#172442))) !important;
+}
+[data-sej-trace] [data-sej-light=current] > .box,
+[data-sej-trace] .cm-n[data-sej-light=current] {
+  filter:drop-shadow(0 0 6px var(--trace)); stroke-width:4px !important;
+}
+[data-sej-trace] path[data-sej-light] {
+  stroke:var(--trace) !important; stroke-width:3px !important; opacity:1 !important;
+}
+@keyframes sej-flow { to { stroke-dashoffset:-24; } }
+@media (prefers-reduced-motion:no-preference) {
+  [data-sej-trace] path[data-sej-light=current] { stroke-dasharray:8 4; animation:sej-flow .6s linear infinite; }
+}
+.si-trace {
+  position:fixed; z-index:2147483000; bottom:24px; right:20px; box-sizing:border-box;
+  width:min(392px,94vw); max-height:32vh; overflow:auto; overscroll-behavior:contain;
+  padding:12px 14px; border-radius:12px; border:1px solid #47607e; box-shadow:0 8px 35px #0005;
+  font:13px/1.5 system-ui,sans-serif; overflow-wrap:anywhere; background:#101d33; color:#e8eeff;
+  --good:#64e6b3; --bad:#ff9393; --warn:#ffcc76;
+}
+.si-trace[data-theme=light] { background:#fff; color:#0d1730; border-color:#a8bddd; --good:#076a48; --bad:#ae2639; --warn:#88520c; }
+.si-trace button { float:right; position:sticky; top:0; margin:0 0 4px 9px; font:inherit; cursor:pointer; color:inherit; background:inherit; padding:3px 8px; border:1px solid currentColor; border-radius:6px; }
+.si-trace :is(summary,button) { cursor:pointer; }
+.si-trace .si-report + .si-report { border-top:1px solid #7083a455; margin-top:9px; padding-top:9px; }
+.si-trace .si-report strong { color:var(--warn); }
+.si-trace [data-verdict=success] strong { color:var(--good); }
+.si-trace [data-verdict=failed] strong { color:var(--bad); }

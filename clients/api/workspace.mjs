@@ -19,7 +19,7 @@ function readerRefusal(body) {
 }
 // One declared read. A frontdoor refusal keeps its code; an output without the
 // declared contract (422 with the output itself) is the reader's contract mismatch.
-async function declared(path, query, get) {
+async function declared(path, query, get, refusal) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) if (value != null && value !== '') params.set(key, value);
   const response = await get('/sfx/v1' + path + (params.size ? '?' + params : ''));
@@ -27,6 +27,9 @@ async function declared(path, query, get) {
   try { body = await response.json(); } catch (error) { if (!(error instanceof SyntaxError)) throw error; }
   if (response.status === 422 && typeof body?.code === 'string' && !body.contractId) throw readerRefusal(body);
   if (!response.ok && typeof body?.error?.code === 'string') throw new CircuitReadError(body.error.code, response.status);
+  // Some readers return their typed refusal with its HTTP status instead of 200.
+  // Only the reader that owns the contract can recognise that response.
+  if (!response.ok && refusal?.(body, response.status)) return body;
   if (response.status === 422) throw new CircuitReadError('CIRCUIT_READER_CONTRACT_MISMATCH');
   if (!response.ok) throw new CircuitReadError('CIRCUIT_READER_UNAVAILABLE', response.status);
   if (body === null) throw new CircuitReadError('CIRCUIT_READER_INVALID_JSON');
@@ -74,7 +77,8 @@ const detailsRefusals = { NOT_FOUND: ['CAPABILITY_NOT_FOUND', 404], NOT_SELECTED
 async function details(params, get, at = id => `/circuits/${id}/details`) {
   const payload = selected(params, ['capabilityId', 'namespaceId']);
   if (!payload.capabilityId) throw new CircuitReadError('CAPABILITY_REQUIRED', 400);
-  const data = await declared(at(encodeURIComponent(payload.capabilityId)), { namespaceId: payload.namespaceId, ...refreshOf(params) }, get);
+  const data = await declared(at(encodeURIComponent(payload.capabilityId)), { namespaceId: payload.namespaceId, ...refreshOf(params) }, get,
+    (body, status) => body?.contractId === 'capability-details.v1' && detailsRefusals[body.status]?.[1] === status);
   if (data.capabilityId !== payload.capabilityId) throw new CircuitReadError('CIRCUIT_SELECTION_MISMATCH');
   if (detailsRefusals[data.status]) throw new CircuitReadError(...detailsRefusals[data.status]);
   if (data.status !== 'READ' || payload.namespaceId && data.namespaceId !== payload.namespaceId ||

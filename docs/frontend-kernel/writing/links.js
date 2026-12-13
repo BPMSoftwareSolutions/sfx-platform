@@ -7,7 +7,7 @@
 (function link(request) {
   // The writer reads its own request by name, so each reading stands in its place.
   const respond = asked => globalThis.respond(globalThis.request = asked);
-  if (!request.links) return respond(request);
+  if (!Array.isArray(request.links)) return respond(request);
   let own, attached;
   try { [own, ...attached] = [request.file, ...request.links].map(globalThis.measured); }
   catch (error) {
@@ -114,12 +114,20 @@
     inert.set(path, ok);
     return ok;
   }
+  // From revision 26 a ring of files that link to each other is read in rounds.
+  // Each round can link what the one before it wrote whole, until none adds
+  // anything. A function that truly calls itself through the ring never is.
+  const rings = revision >= 26;
   function write(path, asked) {
+    const { bound, linked, blocked } = linksOf(path);
+    return { answer: read(path, asked, bound), linked, blocked };
+  }
+  function linksOf(path) {
     const bound = Object.create(null), linked = new Map(), blocked = [], bySpecifier = new Map();
     for (const item of imports.get(path)) bySpecifier.set(item.specifier, [...(bySpecifier.get(item.specifier) ?? []), item]);
     for (const [specifier, records] of bySpecifier) {
       const to = records[0].path;
-      const reason = !files.has(to) ? 'outside graph' : cycle.has(to) ? 'cycle'
+      const reason = !files.has(to) ? 'outside graph' : cycle.has(to) && !rings ? 'cycle'
         : records.some(item => !item.bindings.length) ? 'side effects'
           : records.some(item => item.bindings.some(b => b.name === '*')) ? 'namespace' : '';
       if (reason) { blocked.push({ dependency: files.get(to)?.file ?? specifier, reason }); continue; }
@@ -142,7 +150,7 @@
       for (const [id, child] of Object.entries(answer.written.sources)) if (!linked.has(id)) linked.set(id, [child, answer.written.trace[id]]);
     }
     boundOf.set(path, bound);
-    return { answer: read(path, asked, bound), linked, blocked };
+    return { bound, linked, blocked };
   }
   // A source another file owns stands with its own trace, once, under its own name.
   function complete(written, linked) {
@@ -156,7 +164,35 @@
     }
     return { ...written, sources, trace };
   }
+  function settle() {
+    const order = [], seen = new Set();
+    (request.every ? [...files.keys()] : [root]).forEach((function visitFile(path) {
+      if (seen.has(path)) return;
+      seen.add(path);
+      dependencies(path).forEach(visitFile);
+      order.push(path);
+    }));
+    const held = new Map();
+    for (let round = 0, more = true; more && round < 12; round++) {
+      more = false;
+      for (const path of order) {
+        const { bound } = linksOf(path), key = JSON.stringify(Object.entries(bound).map(([from, names]) => [from, Object.keys(names).sort()]));
+        if (held.get(path) === key) continue;
+        held.set(path, key);
+        answers.set(path, read(path, plain, bound));
+        more = true;
+      }
+    }
+  }
+  // Each source belongs to one file, and stands as that file was last written.
+  function owned() {
+    const all = new Map();
+    for (const answer of [...answers.values(), ...libraries.values()])
+      for (const [id, source] of Object.entries(answer.written?.sources ?? {})) if (!all.has(id)) all.set(id, [source, answer.written.trace[id]]);
+    return all;
+  }
   function whole(path) {
+    if (rings) return answers.get(path);
     if (answers.has(path)) return answers.get(path);
     const { answer, linked } = write(path, plain);
     const done = answer.written ? { ...answer, written: complete(answer.written, linked) } : answer;
@@ -166,8 +202,20 @@
   // What a linked file holds is never reported, so only the file asked about is searched for its mechanics.
   const { detect } = globalThis;
   globalThis.detect = () => null;
-  for (const item of imports.get(root)) if (files.has(item.path) && !cycle.has(item.path)) whole(item.path);
+  if (rings) settle();
+  else for (const item of imports.get(root)) if (files.has(item.path) && !cycle.has(item.path)) whole(item.path);
   globalThis.detect = detect;
+  const outside = (written, blocked) => {
+    // What its functions run in other files, so each can be opened and run where it is called.
+    const its = new Set(Object.keys(written.sources)), { sources, trace } = complete(written, owned());
+    const away = all => Object.fromEntries(Object.entries(all).filter(([id]) => !its.has(id)));
+    return { links: blocked, linked: { sources: away(sources), trace: away(trace) } };
+  };
+  // The whole list at once, for the tools that count what the rules reach.
+  if (request.every) return { every: Object.fromEntries([...files].map(([path, x]) => {
+    const answer = answers.get(path), { blocked } = linksOf(path);
+    return [x.file, { ...answer, ...(answer.written ? outside(answer.written, blocked) : {}) }];
+  })) };
   // A project's files are read together: the one asked about, and any it links to in its own place.
   const { parser } = shared.mapping;
   shared.path = root;
@@ -179,5 +227,6 @@
     return files.has(to) ? { path: to, syntax: globalThis.acorn.parse(files.get(to).source, { ...parser.options, sourceFile: to }) } : { path: to, missing: true };
   };
   const { answer, blocked } = write(root, { ...frontend, revision: frontend.revision ?? revision });
-  return { ...answer, links: blocked };
+  if (!rings || !answer.written) return { ...answer, links: blocked };
+  return { ...answer, ...outside(answer.written, blocked) };
 })(request);

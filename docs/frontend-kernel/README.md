@@ -406,9 +406,10 @@ wrote every part, and every place the rules left as code, grouped by kind. Press
 is asked, nothing in the repository changes, and the page says that nothing has been compared with the file yet.
 
 **What the rules reach today.** On December 13 all 157 remaining files were read without an error. Two convert whole, and
-269 of their 1,093 functions do. Most of what is left is calls, and most of those are to a function in another file that
-still holds something left as code. Revision 25 links each function by itself, so it no longer matters what else its file
-still holds. That alone took 10,226 places left to 8,740.
+281 of their 1,097 functions do. Most of what is left is calls, and most of those are to a function in another file that
+still holds something left as code. Two revisions changed only how files link, and took the places left from 10,226 to
+7,691. Revision 25 links each function by itself, whatever else its file still holds. Revision 26 links through files that
+link to each other: `icon`, which 23 files call in 369 places, had been converted all along and was passed over.
 
 **How we checked what they write.** We ran the repository's tests on the original files and recorded each call to a
 function the rules had written whole, then replayed the calls through the SEJ. Of 3,549 calls to 57 functions, five
@@ -444,6 +445,22 @@ fixtures the project has at that point through the frontend kernel:
 | With the reservation taken out | 12 available | 0 available | No answer from the store. Try again. | 1 available, the last one | Reads the inventory |
 
 Each draft was read in about a tenth of a second. This was run here, not in a client: the IDE's screen isn't built yet.
+
+### The first conversions on staging
+
+Catalogue generation 58 serves `parse-frontend-syntax`, activated on December 13 by run
+`8399e891-9a8d-4526-9f01-9a3d00fb27d2` with both of its fixtures passing. The desktop app from this checkout then
+converted four files through it, signed in as the owner, with nothing answered locally:
+
+| File | Files it links to | Press to drawn | What came back |
+| --- | ---: | ---: | --- |
+| `circuit/execution-cursor.js` | 0 | 38 s | 3 of 3 functions |
+| `sej/model.js` | 0 | 25 s | 5 of 5 functions |
+| `workbench/runs.js` | 0 | 23 s | 6 of 10 functions, 26 places left |
+| `agent/page.js` | 76 | 33 s | 111 places left |
+
+The same program takes under a second here for the first three, and two to six seconds for the last. Size hardly changes
+the time on staging, so nearly all of it is the run's own overhead.
 
 ### Every source carries its spec
 

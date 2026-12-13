@@ -472,6 +472,18 @@ const resolutionOf = (provider, k, run) => {
 };
 /** @param {any} source @param {any} fixture @param {{ world?: Record<string, any>, kernels?: { kernels?: any[], profiles?: Record<string, any> }, kernel?: string }} [o] */
 export function fixtureRunOf(source, fixture, o = {}) {
+  const execution = fixtureSteps(source, fixture, o);
+  let next = execution.next();
+  while (!next.done) next = execution.next();
+  return next.value;
+}
+
+// One execution for both the synchronous checks and the visible board. Suspend
+// immediately before each operation that actually runs, including nested runs.
+// The observer receives names only, never a carrier or a provider's payload.
+/** @param {any} source @param {any} fixture @param {{ world?: Record<string, any>, kernels?: { kernels?: any[], profiles?: Record<string, any> }, kernel?: string }} [o]
+ * @param {string[]} [path] @returns {Generator<{path:string[],index:number,provider?:string},any,void>} */
+export function* fixtureSteps(source, fixture, o = {}, path = []) {
   // The run is resolved through a kernel (the one the capability's profile selects, o.kernel, else the first the host keeps), as a real run is.
   const runKernel = o.kernel ?? o.kernels?.kernels?.[0]?.id ?? null;
   const named = Object.fromEntries((source.named ?? []).map((/** @type {any} */ t) => [t.id, t]));
@@ -508,6 +520,13 @@ export function fixtureRunOf(source, fixture, o = {}) {
   /** @type {any} */
   let caught = null;
   for (const st of source.steps ?? []) {
+    if (!st.statement && !st.runs && st.provider && st.when && preview(st.when, { input }, named).value !== true) {
+      steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] });
+      put(st.name, null);
+      continue;
+    }
+    const here = [...path, st.name];
+    yield { path: here, index: steps.length, provider: st.provider };
     // A statement can't run in the design: the fixture answers in its place, as it does for a call.
     if (st.statement) {
       const answer = fixture.answers?.[st.name];
@@ -527,7 +546,7 @@ export function fixtureRunOf(source, fixture, o = {}) {
         caught = { step: st.name, side: 'refused' in r ? 'refused' : 'unread', errors: [{ at: '', message: 'refused' in r ? String(r.refused) : 'no source of scenario ' + st.runs }] };
         break;
       }
-      const run = fixtureRunOf(inner, { label: fixture.label + ' / ' + st.runs, given: r.value && typeof r.value === 'object' && !Array.isArray(r.value) ? r.value : {}, answers: nf.answers ?? {}, expect: nf.expect ?? null }, { ...o, kernel: runKernel ?? undefined });
+      const run = yield* fixtureSteps(inner, { label: fixture.label + ' / ' + st.runs, given: r.value && typeof r.value === 'object' && !Array.isArray(r.value) ? r.value : {}, answers: nf.answers ?? {}, expect: nf.expect ?? null }, { ...o, kernel: runKernel ?? undefined }, here);
       steps.push({ name: st.name, kind: 'scenario', scenario: st.runs, run });
       if (run.caught || run.outcome === null || (nf.expect && run.outcome !== nf.expect.outcome)) {
         caught = { step: st.name, side: 'scenario', errors: run.caught ? run.caught.errors : [{ at: '', message: st.runs + ' ended at ' + (run.outcome ?? 'no outcome') }] };
@@ -544,8 +563,6 @@ export function fixtureRunOf(source, fixture, o = {}) {
       put(st.name, r.value);
       continue;
     }
-    // A call made only when its condition holds (`when`): when it doesn't, the provider is not called and the step answers nothing.
-    if (st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); put(st.name, null); continue; }
     const c = contractsOf(st.provider), mock = fixture.answers?.[st.name];
     const call = (/** @type {any} */ scope, /** @type {any} */ answer, /** @type {any} */ item) => {
       const r = st.expression ? preview(st.expression, scope, named) : st.carrier ? { value: carried(carrier, st.carrier.request) } : { value: null };

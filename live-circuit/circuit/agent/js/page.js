@@ -934,6 +934,29 @@ function frontendAction(t, onBoard) {
   if (onBoard) root.querySelector('.fk-board')?.scrollIntoView({ block: 'nearest' });
 }
 if (FRONTEND) {
+  // Inspect and the fixture strip share the same board. Let the inspector
+  // drive its ties as the kernel advances, and keep only a completed selection.
+  root.addEventListener('sej-fixture', event => {
+    if (!fk || !(event.target instanceof Element) || !event.target.closest('.fk-cpane')) return;
+    const { id, index, bind } = /** @type {CustomEvent} */ (event).detail;
+    const page = fk, before = page.S, src = frontend.boardSource(page.D, before);
+    if (src?.id !== id) return;
+    const chosen = frontend.apply(page.D, before, `fx:${id}:${index}`);
+    const item = frontend.sourceBoard(page.D, chosen, src).runs[index];
+    if (!item) return;
+    const token = ++playing;
+    const current = () => token === playing && page === fk && page.S === before;
+    const step = (/** @type {number} */ at) => { if (current()) drawFrontend({ ...chosen, fxAt: at }); };
+    bind({ current, step, cancel: () => { if (current()) drawFrontend(); },
+      finish: (/** @type {any} */ result) => {
+        if (!current()) return;
+        if (result.run && item.outcome === result.run.outcome && item.holds === result.run.holds &&
+            (result.state === 'success' && item.ok || result.state === 'failure' && !item.ok)) page.S = chosen;
+        drawFrontend();
+      },
+    });
+    step(-1);
+  });
   root.addEventListener('click', frontendClick);
   root.addEventListener('change', e => {
     const el = e.target;

@@ -40,7 +40,11 @@
     "notRun",
     "answers",
     "executed",
-    "summary"
+    "summary",
+    "responseMismatch",
+    "running",
+    "cancel",
+    "traceMissing"
   ],
   "properties": {
     "$schema": {
@@ -148,6 +152,10 @@
     "executed": {
       "$ref": "#/$defs/word"
     },
+    "responseMismatch": { "$ref": "#/$defs/word" },
+    "running": { "$ref": "#/$defs/word" },
+    "cancel": { "$ref": "#/$defs/word" },
+    "traceMissing": { "$ref": "#/$defs/word" },
     "summary": {
       "$ref": "#/$defs/word"
     }

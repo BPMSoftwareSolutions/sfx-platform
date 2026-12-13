@@ -6,6 +6,7 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { CIRCUIT_FILES } from '../../../live-circuit/circuit/web-assets.mjs';
 import { CIRCUIT, mine } from '../compose.mjs';
+import { attachmentOf } from './attachment.mjs';
 
 const circuitPrefix = '/circuit/';
 const scripts = file => file.endsWith('.js') || file.endsWith('.mjs');
@@ -216,8 +217,26 @@ export async function graphOf(reader, targets) {
   }
   // The conversation names only the requested file's sources. Attach the
   // dependency closure after writing them, without retyping imported helpers.
+  // The file with every file it links to, as the app attaches them.
+  const relativeOf = new Map([...ids].map(([relative, id]) => [id, relative]));
+  const attached = id => attachmentOf({ name: id, path: relativeOf.get(id), source: fileOf(id).source });
+  const merged = linked => writing => ({ ...writing, sources: { ...writing.sources, ...linked?.sources }, trace: { ...writing.trace, ...linked?.trace } });
+  let every = null;
+  function everyFile() {
+    const [first, ...rest] = [...files.keys()];
+    every ??= reader.linked({ file: attached(first), links: rest.map(attached), every: true }).every;
+    return every;
+  }
   function write(id, frontend) {
     if (!dependencies.has(id)) throw Error('Source outside the requested dependency closure: ' + id);
+    if (reader.linked) {
+      const closure = new Set([id]);
+      for (const one of closure) for (const dependency of dependencies.get(one)) closure.add(dependency);
+      closure.delete(id);
+      const { linked, links = [], ...answer } = frontend ? reader.linked({ file: attached(id), links: [...closure].map(attached), frontend }) : everyFile()[id];
+      unresolved.set(id, links);
+      return { answer, complete: merged(linked) };
+    }
     const { source, imports } = fileOf(id);
     const links = Object.create(null);
     const linked = new Map();

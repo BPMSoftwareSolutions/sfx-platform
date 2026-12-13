@@ -652,6 +652,12 @@
         "n": 25,
         "says": "Link each name a file takes from another by itself: a function written whole links whatever else its file still holds as code."
       }
+    },
+    {
+      "revision": {
+        "n": 26,
+        "says": "Link through files that link to each other: a ring is read in rounds, each linking what the one before it wrote whole."
+      }
     }
   ]
 }

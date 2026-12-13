@@ -34,5 +34,9 @@
   "notRun": "Not run",
   "answers": "Fixture answers",
   "executed": "Executed steps",
-  "summary": "Verified fixtures"
+  "summary": "Verified fixtures",
+  "responseMismatch": "The returned response differs from the recorded expectation.",
+  "running": "Running fixture",
+  "cancel": "Stop",
+  "traceMissing": "The displayed circuit does not include the operation the fixture reached."
 }

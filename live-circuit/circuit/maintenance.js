@@ -95,11 +95,12 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // it adds to changes.
   let sourceDetails=null;
   function prepare() {
-    const deck=runtime.state.deck,details=state.document?.capabilityId===deck?.capabilityId ? state.document : null;
+    const deck=runtime.state.deck ?? state.command,details=state.document?.capabilityId===deck?.capabilityId ? state.document : null;
     if(source===deck && sourceDetails===details && model) return;
     source=deck;sourceDetails=details;model=circuitParts(deck);scene=null;error=null;ready=false;dot.key='';
     if(deck) try { scene=scenarioConsole(deck,[],details); } catch(e) { error=e.message; }
-    if(deck) {
+    // A command declaration has no estate playback evidence.
+    if(deck && deck===runtime.state.deck) {
       scenes.set(sceneKey(deck.capabilityId,deck.scenarioId),{state:'ready',deck});
       if(deck.scenarioId===deck.rootScenarioId) scenes.set(sceneKey(deck.capabilityId,null),{state:'ready',deck});
     }
@@ -754,7 +755,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(scene) try {
       // In the estate look, until the run's circuits are available at this position, the declaration stands alone.
       shown=lk==='estate' && now && !drawn ? scene.drawing(look) : traced(lk,drawn ?? scene.drawing(look,docs.runs));
-      view.show({...input,circuit:{views:{[lk]:shown},components:levels,dock:agentDock}},scene.cap);
+      view.show({...input,circuit:{views:{[lk]:shown},components:levels,dock:agentDock}},scene.cap,deck?.inspect);
       if(drawn) statuses(now);
       ready=true;
     } catch(e) { error=e.message; shown=null; }

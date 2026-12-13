@@ -536,7 +536,7 @@ function verifyHtml(D, S, src) {
   const acts = m ? `${runBtn(D, S)}${parts && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(D.surface.parity.showDiff)}</span>`, 'act') : ''}` : '';
   const beside = parts && S.diff ? `<div class="fk-bp fk-diffpane" style="grid-area:diff">${diffHtml(D, m, rev)}</div>` : '';
   const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(M.runs.length ? fill(W.idle, { kernel: D.kernel.kernel.word }) : W.runsNone)}</b></div><small>${esc(M.runs.length ? W.idleRun : W.idleNone)}</small></div>`;
-  return boardHtml(M, { W: { ...W, head }, summary, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: differs ? 'difference' : tone === 'green' ? 'verified' : 'fixture', acts: inspectButton({ id: src.id, resolve: () => ({ ...inspectSource(D, S, src), doc: M.doc }) }) + acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
+  return boardHtml(M, { W: { ...W, head }, summary, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: differs ? 'difference' : tone === 'green' ? 'verified' : 'fixture', acts: inspectButton({ id: src.id, board: el => el.closest('.fk-cpane')?.querySelector('.fk-csvg svg') ?? null, resolve: () => ({ ...inspectSource(D, S, src), doc: M.doc }) }) + acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
     draw: (/** @type {any} */ b, /** @type {Map<string, string>} */ lights) => D.E.drawCircuit(b.lay, { D: D.E.D, c: b.doc, cap: b.id, inspect: false, sel: null, related: new Set(), lights }) });
 }
 /** A parity action as the view says it. @param {any} D @param {any} a */

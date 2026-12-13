@@ -227,3 +227,17 @@ test('a class converted from the list is counted by its ports and its view', () 
   // No project says who answers ledger.read, so the check is the one port left as code.
   assert.deepEqual([d.kind, d.functions, d.whole], ['component', 4, 3]);
 });
+
+test('files that link to each other link function by function, and one that truly goes round stays code', async () => {
+  const a = "import { twice, round } from './b.js';\nexport const one = (n) => n + 1;\nexport const three = (n) => one(twice(n));\nexport const turn = (n) => (n > 9 ? n : round(n));\n";
+  const b = "import { one, turn } from './a.js';\nexport const twice = (n) => one(n) * 2;\nexport const round = (n) => turn(n + 1);\n";
+  const at = (name, source) => attachmentOf({ name, path: name, source });
+  const answer = program.read({ file: at('a.js', a), links: [at('b.js', b)], frontend }), w = answer.written;
+  assert.deepEqual(Object.keys(w.app.ports).filter(p => w.app.ports[p].source).sort(), ['one', 'three']);
+  assert.ok(w.holes.every(h => h.source.endsWith('-turn') || h.node === 'ImportSpecifier'), JSON.stringify(w.holes));
+  assert.deepEqual(answer.links.map(x => x.names), [['round']]);
+  // What it runs in the other file comes with it, so it can be run where it stands.
+  const sources = { ...w.sources, ...answer.linked.sources }, api = standIn({ app: w.app, original: { ...w.original, out: { three: w.original.out.three } } },
+    () => createKernel({ app: w.app, sources, profiles: {}, hosts: {}, synchronous: true }));
+  for (const n of [0, 1, 2.5]) assert.equal(api.three(n), (n + 1) * 2 + 1);
+});

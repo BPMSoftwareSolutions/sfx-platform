@@ -18,6 +18,34 @@ const kindOf=platform=>Object.entries(C.platforms).find(([,p])=>p.binds?.include
 const rowsOf=(details,set)=>(details?.sets?.[set] ?? []).filter(r=>r.row_state==null || r.row_state==='ROW');
 const boundaryOf=deck=>deck.observationMap?.boundaries?.find(b=>b.scenarioId===deck.scenarioId);
 
+// API commands live in the active catalogue, outside the estate's scenario reader.
+// Project only the declared root and its bindings from activeRead's verified documents.
+// No slides, evidence or execution policy are implied by a declaration.
+export function commandScene(active,{capabilityId,namespaceId,scenarioId}) {
+  const entry=active.originals.get(capabilityId);
+  if(!entry) throw new Error('CAPABILITY_NOT_FOUND');
+  const {document:doc,fixtures}=entry,c=active.circuits[capabilityId];
+  if(namespaceId && namespaceId!==doc.namespaceId) throw new Error('CAPABILITY_NAMESPACE_MISMATCH');
+  if(scenarioId && scenarioId!==doc.rootScenarioId) throw new Error('SCENARIO_NOT_FOUND');
+  const graph=doc.graphSource,root=graph.scenarios.find(s=>s.scenarioId===doc.rootScenarioId);
+  const authority=graph.executionAuthorities.find(a=>a.id===root.event.executionAuthorityId);
+  const variants=c.then.variants.map(v=>({nodeId:v.id,variantId:v.id,classification:v.classification}));
+  const boundary={scenarioId:root.scenarioId,inputNodeId:root.input.inputId,inputContractId:c.given.contract,
+    eventNodeId:c.event.id,outcomeNodeId:root.outcome.outcomeId,outcomeContractId:c.then.contract,variants};
+  const nodes=authority.operations.map((op,i)=>({id:op.operationId,kind:'operation',label:c.operations[i].name,
+    ordinal:i+1,authorityId:authority.id,scenarioId:root.scenarioId}));
+  if(!nodes.length || new Set(nodes.map(n=>n.id)).size!==nodes.length || !variants.length ||
+    ![boundary.inputNodeId,boundary.eventNodeId,boundary.outcomeNodeId,...nodes.map(n=>n.id),...variants.map(v=>v.nodeId)]
+      .every(id=>typeof id==='string' && id)) throw new Error('HOST_CATALOG_INCOMPLETE');
+  const operationBindings=c.operations.map((op,i)=>({nodeId:nodes[i].id,ordinal:i+1,portId:op.slot,platformId:op.provider,providerId:op.provider}));
+  nodes.push({kind:'input',id:boundary.inputNodeId},{kind:'event',id:c.event.id},{kind:'outcome',id:boundary.outcomeNodeId},
+    ...variants.map(v=>({kind:'variant',id:v.nodeId})),
+    ...c.providers.map(p=>({kind:'provider',id:'provider:'+p.id,label:p.name})));
+  return {capabilityId,namespaceId:doc.namespaceId,scenarioId:root.scenarioId,readAt:c.source.read,
+    generation:active.manifest.generation,definition:c.source.definition,nodes,operationBindings,observationMap:{boundaries:[boundary]},
+    inspect:()=>({doc:c,cases:fixtures})};
+}
+
 // The capability one or more scenario reads draw: the first read's input, every operation of each in
 // the order they ran, and the last one's outcome; and what the details read adds, where it answered.
 //   → { document, scenes: Map<component key, published scene node id>, calls: Map<operation ordinal, port node id> }

@@ -13,6 +13,7 @@ import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objec
 import { mountPane, consoleSlots } from './explorer-shell.js';
 import { mountSprite } from './console-blocks.js';
 import { C } from './console-data.js';
+import { commandScene } from './console-documents.js';
 import { mountShell } from './shell.js';
 import { keptRead } from './workspace-reads.js';
 import kinds from './experience/data/kinds.json' with { type: 'json' };
@@ -25,7 +26,7 @@ const params = initialExperience && history.state?.circuit ? new URL(history.sta
 const requestedFrom = p => ({ detail: p.get('detail'), pointer: p.get('pointer') ?? '', run: p.get('run'), child: p.get('child') });
 const state = { capability: params.get('capability') ?? (params.has('run') ? '' : params.get('cap') ?? ''), namespace: params.get('namespace') ?? '', scenario: params.get('scenario') ?? '',
   catalog: [], catalogAt: null, catalogError: null, catalogRetry: null, document: null, ws: null, detailsError: null, detailsMs: null, sceneError: null,
-  serial: 0, sceneSerial: 0, health: null };
+  serial: 0, sceneSerial: 0, command: null, health: null };
 // The unavailable state belongs to the reader that failed.
 const read = path => json(path).catch(() => ({ ok: false, status: 0 }));
 const readError = result => result.body?.error?.code ?? (typeof result.body?.error === 'string' ? result.body.error : result.status ? `HTTP ${result.status}` : 'connection unavailable');
@@ -77,13 +78,11 @@ function declaration(path, refresh = false) {
       return new Promise(resolve => { queued.push({ url, resolve }); pump(); });
     })();
     declarations.set(url.href, promise);
-    if (url.href !== ordinary.href) {
-      promise.then(result => {
-        if (declarations.get(url.href) !== promise) return;
-        declarations.delete(url.href);
-        if (result.ok) declarations.set(ordinary.href, promise);
-      });
-    }
+    promise.then(result => {
+      if (declarations.get(url.href) !== promise) return;
+      if (!result.ok || url.href !== ordinary.href) declarations.delete(url.href);
+      if (result.ok && url.href !== ordinary.href) declarations.set(ordinary.href, promise);
+    });
   }
   return declarations.get(url.href);
 }
@@ -167,7 +166,7 @@ function scenario() {
 async function open(refresh = false, requested = {}) {
   if (refresh) { declarations.clear(); retainedSince = null; }
   const serial = ++state.serial;
-  Object.assign(state, { document: null, ws: null, detailsError: null, detailsMs: null });
+  Object.assign(state, { document: null, ws: null, command: null, detailsError: null, detailsMs: null });
   render();
   // No capability selected: the estate home follows every run the API host
   // publishes, whatever capability it executes.
@@ -183,12 +182,31 @@ async function open(refresh = false, requested = {}) {
     else try { state.document = r.body; state.ws = workspace(r.body); state.namespace ||= r.body.namespaceId ?? ''; }
     catch (error) { state.detailsError = error.message; }
     render();
+    return r;
   });
-  await Promise.allSettled([details, readScene(refresh, requested)]);
+  await Promise.allSettled([details, readScene(refresh, requested, details)]);
 }
-async function readScene(refresh = false, requested = {}) {
+// A successful estate read always wins. Only a missing capability and a missing
+// scene together can select an API command. Never substitute today's declaration
+// for a run, a drill-down or a refused read.
+async function readCommand(result, details, requested, serial) {
+  if (result.status !== 404 || !['CELL_EXECUTION_FAILED', 'CAPABILITY_NOT_FOUND'].includes(readError(result)) ||
+      requested.run || requested.child || requested.pin || requested.detail || requested.pointer) return null;
+  const missing = await details;
+  if (serial !== state.sceneSerial || missing?.status !== 404 || readError(missing) !== 'CAPABILITY_NOT_FOUND') return null;
+  const selection = { capabilityId: state.capability, namespaceId: state.namespace, scenarioId: state.scenario };
+  state.detailsError = null;
+  runtime.clear('Reading the active API catalogue…'); render();
+  const { ACTIVE, activeRead } = await import('./api-catalogue/js/publication.js');
+  if (serial !== state.sceneSerial) return null;
+  const answer = await bodyOf(read(ACTIVE));
+  if (serial !== state.sceneSerial) return null;
+  return commandScene(activeRead(answer, new Date().toISOString()), selection);
+}
+async function readScene(refresh = false, requested = {}, details) {
   const serial = ++state.sceneSerial;
   pendingSelection = requested;
+  state.command = null;
   state.sceneError = null;
   runtime.clear('Reading the circuit…'); render();
   const q = new URLSearchParams({ capabilityId: state.capability });
@@ -202,7 +220,18 @@ async function readScene(refresh = false, requested = {}) {
   const r = await declaration(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
   if (serial !== state.sceneSerial) return;
   if (!r.ok) {
-    state.sceneError = readError(r); runtime.clear(`Circuit unavailable (${state.sceneError}).`);
+    let command, reason = readError(r);
+    try { command = await readCommand(r, details, requested, serial); }
+    catch (error) { reason = error.message; }
+    if (serial !== state.sceneSerial) return;
+    if (command) {
+      state.command = command;
+      state.namespace ||= command.namespaceId;
+      runtime.clear('');
+    } else {
+      state.sceneError = reason;
+      runtime.clear(`Circuit unavailable (${reason}).`);
+    }
     runtime.selectInput({ capabilityId: state.capability, namespaceId: state.namespace }, requested.run);
   }
   else {
@@ -349,7 +378,8 @@ function renderStatus() {
     ? `kernel ${state.health.kernelLanguage ?? ''} ${String(state.health.kernelDigest ?? '').replace('sha256:', '').slice(0, 12)}`.trim() : null].filter(Boolean).join(' · ') }));
   if (d) parts.push(el('span', { text: `Details read ${new Date(d.readAt).toLocaleTimeString()} · ${state.detailsMs} ms · reading ${String(d.readingDefinitionSha256 ?? '').slice(0, 12)} · estate ${d.estateModelPk}` }));
   else if (state.detailsError) parts.push(el('span', { class: 'error', text: `Details: ${state.detailsError}` }));
-  else if (state.capability) parts.push(el('span', { text: 'Reading capability details…' }));
+  else if (state.command) parts.push(el('span', { text: `API catalogue · generation ${state.command.generation} · ${state.command.definition.slice(7, 19)} · ${state.command.operationBindings.length} operations` }));
+  else if (state.capability && !state.sceneError) parts.push(el('span', { text: 'Reading capability details…' }));
   if (deck) parts.push(el('span', { text: `Circuit: database scene ${deck.snapshotDigest?.slice(0, 12) ?? ''} · read ${deck.readAt ? new Date(deck.readAt).toLocaleTimeString() : 'time not reported'}` }));
   else if (state.sceneError) parts.push(el('span', { class: 'error', text: `Circuit: ${state.sceneError}` }));
   if (!state.capability) parts.push(el('span', { text: 'Estate home · following runs across the estate' }));
