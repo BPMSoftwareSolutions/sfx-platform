@@ -56,6 +56,10 @@
     {
       "n": 114,
       "says": "Keep a variable assigned under a guard, so a chain of guarded assignments grows by one step each."
+    },
+    {
+      "n": 115,
+      "says": "Join or add by the operands a plus is given, when its form does not show them as text or numbers."
     }
   ],
   "rules": [
@@ -2533,6 +2537,131 @@
                     "AssignmentExpression"
                   ],
                   "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 115,
+          "says": "Join or add by the operands a plus is given.",
+          "sej": {
+            "$tool": {
+              "number": [
+                "Number",
+                "parseInt",
+                "parseFloat",
+                "Math.*",
+                "Date.now",
+                ".indexOf",
+                ".lastIndexOf",
+                ".findIndex",
+                ".findLastIndex",
+                ".charCodeAt",
+                ".codePointAt",
+                ".getTime",
+                ".valueOf"
+              ],
+              "rules": [
+                {
+                  "id": "plus-by-type",
+                  "of": "node",
+                  "says": "A plus that is not text or numbers by its form joins when either operand is text and adds otherwise, as JavaScript does.",
+                  "node": [
+                    "BinaryExpression"
+                  ],
+                  "operator": [
+                    "+"
+                  ],
+                  "where": [
+                    {
+                      "either": [
+                        "left",
+                        "right"
+                      ],
+                      "number": false
+                    }
+                  ],
+                  "sej": {
+                    "op": "let",
+                    "bindings": {
+                      "$left": {
+                        "$": "left"
+                      },
+                      "$right": {
+                        "$": "right"
+                      }
+                    },
+                    "value": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "$left",
+                              "path": ""
+                            }
+                          },
+                          "right": "string"
+                        },
+                        "then": true,
+                        "else": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "$right",
+                              "path": ""
+                            }
+                          },
+                          "right": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "join",
+                        "separator": "",
+                        "value": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "node-text",
+                              "value": {
+                                "op": "path",
+                                "from": "$left",
+                                "path": ""
+                              }
+                            },
+                            {
+                              "op": "node-text",
+                              "value": {
+                                "op": "path",
+                                "from": "$right",
+                                "path": ""
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "else": {
+                        "op": "fraction-add",
+                        "left": {
+                          "op": "path",
+                          "from": "$left",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "$right",
+                          "path": ""
+                        }
+                      }
+                    }
+                  }
                 }
               ]
             }

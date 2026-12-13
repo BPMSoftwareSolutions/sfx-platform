@@ -10,7 +10,8 @@
 //                                       returned or threw
 //
 // A library's example names an export (call) and its arguments: JSON values, or {"$text": path} and {"$json": path}
-// for a repository file's text or document. JavaScript's undefined crosses the boundary as null, as a port's JSON does.
+// for a repository file's text or document. {"$text": path, "replace": [[find, with]]} gives the text with every find
+// replaced, for an input that differs from a kept file in a named way. JavaScript's undefined crosses the boundary as null, as a port's JSON does.
 //   import { parityOf } from './parity.mjs';  parityOf(original, writtenFile, examples)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -152,7 +153,7 @@ async function run([written, original, ...args]) {
 /** A library's export called on its original (side 'original') or on a writing, as one example names it. */
 async function call([side, original, payload]) {
   const { call: name, args } = JSON.parse(fs.readFileSync(payload, 'utf8'));
-  const given = args.map((/** @type {any} */ a) => a && typeof a === 'object' && typeof a.$text === 'string' ? fs.readFileSync(path.join(ROOT, a.$text), 'utf8')
+  const given = args.map((/** @type {any} */ a) => a && typeof a === 'object' && typeof a.$text === 'string' ? (a.replace ?? []).reduce((/** @type {string} */ t, /** @type {[string, string]} */ [find, put]) => t.split(find).join(put), fs.readFileSync(path.join(ROOT, a.$text), 'utf8'))
     : a && typeof a === 'object' && typeof a.$json === 'string' ? JSON.parse(fs.readFileSync(path.join(ROOT, a.$json), 'utf8')) : a);
   let library;
   if (side === 'original') library = await import(pathToFileURL(original).href);

@@ -9,7 +9,7 @@
 // Examples: [{ label, args, files?, cwd? }], `{sandbox}` in an argument naming the example's empty folder, or
 // { examples, cases } with cases as tools/kernel/fixtures.mjs describes them.
 // A library's example names the export it calls: { label, call, args }, its arguments JSON values or {"$text": path}
-// and {"$json": path} for a repository file; parity compares what each side returned or threw.
+// (with "replace": [[find, with]] for a named variation) and {"$json": path} for a repository file; parity compares what each side returned or threw.
 // `retire` makes exactly two changes: the adjacent <name>.sej.json, and the unchanged original moved to
 // tools/retirement/<path>. It then starts the tool by its own address through the loader and compares each example
 // with what the original did; a difference puts the original back.

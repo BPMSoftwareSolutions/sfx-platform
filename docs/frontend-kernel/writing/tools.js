@@ -53,11 +53,32 @@ if (toolRule) {
       default: return false;
     }
   };
+  // Whether an expression is a number by its form alone.
+  const isNumber = n => {
+    switch (n?.type) {
+      case 'Literal': return typeof n.value === 'number';
+      case 'ParenthesizedExpression': return isNumber(n.expression);
+      case 'UnaryExpression': return ['-', '+'].includes(n.operator);
+      case 'UpdateExpression': return true;
+      case 'BinaryExpression': return ['-', '*', '/', '%', '**'].includes(n.operator) ||
+        (n.operator === '+' && isNumber(n.left) && isNumber(n.right));
+      case 'MemberExpression': return !n.computed && n.property.name === 'length';
+      case 'CallExpression': {
+        const b = bindingOf(n.callee), names = tool.number ?? [];
+        if (b) return names.includes(b.join('.'));
+        const d = dotted(n.callee);
+        return names.includes(d) || names.some(x => x.endsWith('.*') && d.startsWith(x.slice(0, -1))) ||
+          (!n.callee.computed && !!n.callee.property && names.includes('.' + n.callee.property.name));
+      }
+      default: return false;
+    }
+  };
   const holds = (node, w) => {
     if (w.either) return w.either.some(key => holds(node, { ...w, either: null, at: key }));
     const n = at(node, w.at);
     if ('is' in w) return n !== null && typeof n === 'object' ? sameValue(n, w.is) : n === w.is;
     if (w.text) return isText(n);
+    if ('number' in w) return isNumber(n) === w.number;
     if (w.literal) return n?.type === 'Literal' && !n.regex && typeof n.value === w.literal && !(w.without && n.value.includes(w.without));
     if (w.import) return same(bindingOf(n), w.import);
     if (w.unclassified) return typeof n === 'string' && !classified.test(n);
