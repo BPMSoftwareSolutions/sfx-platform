@@ -8,6 +8,7 @@ import { fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
 import { hostsOf } from '../../live-circuit/circuit/kernel/js/hosts.js';
 import { verifiedSources } from '../../live-circuit/circuit/kernel/js/boot.js';
 import { documentOf } from './retire.mjs';
+import { resolveInputs } from './retained.mjs';
 import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 import { CIRCUIT, KERNEL, ROOT, kept, mine, modules, runsDigest, serving, text } from './compose.mjs';
 
@@ -149,7 +150,8 @@ function importsCycle({ sources }) {
 // manifest entry. The generated document carries its own reading and examples.
 async function inspectDocument(row, location) {
   const { proof, ...doc } = read(location);
-  const { written, sources, parity, manifest, evidence, boundary } = doc;
+  const { written, sources, parity, manifest, boundary } = doc;
+  const evidence = resolveInputs(doc.evidence);
   const { reading, trace, holes, examples, fixtures, writer } = evidence;
   const { module: id, revision, original } = written;
   const library = original.kind === 'library', script = original.kind === 'script' || library;
@@ -211,6 +213,7 @@ async function inspectDocument(row, location) {
   if (script && !library && (hash(row.checks) !== hash(['script']) || !callers.includes('circuit/' + evidence.scenario.entry)))
     throw Error('Missing entry check');
   row.fingerprint = fingerprint(row, { importedBy: callers, imports: doc.imports, entry: evidence.scenario?.entry }, boundary, { examples }, fixtures, manifest.sources);
+  if (doc.evidence.retained) row.fingerprint = hash([row.fingerprint, fileDigest(path.join(ROOT, 'tools/frontend-kernel/retained.mjs'))]);
   const approval = boundary.approval;
   row.approved = approval?.original === row.digest && approval.writing === row.writing &&
     approval.boundary === row.boundary && (script || approval.mount === hash(boundary.mount));

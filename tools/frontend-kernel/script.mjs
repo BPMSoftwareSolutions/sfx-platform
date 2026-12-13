@@ -13,6 +13,7 @@ import { CIRCUIT_FILES, moduleScript } from '../../live-circuit/circuit/web-asse
 import { CIRCUIT, text } from './compose.mjs';
 import { sha256, canonical } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { inventoryOf, inspect, documentFile } from './migration.mjs';
+import { resolveInputs } from './retained.mjs';
 
 const row = await inspect(inventoryOf().find(item => item.file === process.argv[2]));
 if (!row.match || !row.covered || row.uncovered.length || row.missingHosts.length || row.holes || row.problem)
@@ -199,7 +200,7 @@ async function overlap(page, scenario) {
   }
 }
 
-const { scenario } = doc.evidence;
+const { scenario } = resolveInputs(doc.evidence);
 const downloads = createDownloadHandler();
 const server = createServer(async (req, res) => {
   const address = new URL(req.url, 'http://localhost');

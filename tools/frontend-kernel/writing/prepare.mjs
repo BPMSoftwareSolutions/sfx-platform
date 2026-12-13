@@ -8,6 +8,7 @@ import { documentFile } from '../migration.mjs';
 import { inventory, qualifyModules } from './modules.mjs';
 import { graphOf } from './graph.mjs';
 import { valueCandidate } from './candidate.mjs';
+import { bindInputs } from '../retained.mjs';
 
 const options = process.argv.slice(2);
 const approved = options.includes('--approved');
@@ -22,6 +23,7 @@ const answer = graph.read(file);
 if (!answer.written || answer.written.holes.length)
   throw Error(file + ' still needs writing: ' + (answer.code ?? answer.written.holes.length + ' gaps'));
 const calls = [];
+const references = [];
 const seen = new Set();
 for (const journal of journals) {
   for (const line of fs.readFileSync(journal, 'utf8').split(/\r?\n/).filter(Boolean)) {
@@ -33,11 +35,13 @@ for (const journal of journals) {
     if (seen.has(key)) continue;
     seen.add(key);
     const { export: name, test: from, args } = row;
+    if (row.retained) references.push(...row.retained);
     calls.push({ name, from, args, ...(row.failure ? { failure: row.failure } : { result: row.result }) });
   }
 }
 const doc = await valueCandidate({ file, relative, answer, ...reader,
   imports: graph.imports(file), callers: graph.callers(file), calls });
+doc.evidence = bindInputs(doc.evidence, references);
 const signature = { original: doc.parity.copy.digest, writing: doc.written.revision.digest,
   boundary: doc.manifest.sources[0].boundary };
 if (approved) doc.boundary.approval = signature;
