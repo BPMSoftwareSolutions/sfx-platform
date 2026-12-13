@@ -1,0 +1,2412 @@
+{
+  "file": "tools/run-inspection/build.mjs",
+  "retired": "tools/retirement/run-inspection/build.mjs",
+  "original": "sha256:69414c65401a05090fd65c68b800c8402961c6efb8894be0521247374e154387",
+  "writer": {
+    "command": "read-code-into-circuit",
+    "revision": 110,
+    "modules": 10,
+    "bundle": "sha256:c519b06f82152b780d11ad82eb6fe72b9bcc5ec1e1732e4027aa2eba1896894c",
+    "tools": "sha256:f18e0a502e50c9063cebca42295c9f7d82ef46c16af8ee4a07ddbc7aa988b42a"
+  },
+  "written": {
+    "n": 110,
+    "sources": {
+      "tools-run-inspection-build-start": {
+        "id": "tools-run-inspection-build-start",
+        "intent": "Start the tool on the address of its own module.",
+        "given": [
+          {
+            "name": "url"
+          }
+        ],
+        "steps": [
+          {
+            "name": "dir-1",
+            "expression": {
+              "op": "node-url",
+              "method": "href",
+              "args": {
+                "op": "array",
+                "items": [
+                  "./",
+                  {
+                    "op": "path",
+                    "path": "url"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "read-text-1",
+            "provider": "files",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "read": {
+                  "op": "node-url",
+                  "method": "fileURLToPath",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "node-url",
+                        "method": "href",
+                        "args": {
+                          "op": "array",
+                          "items": [
+                            "inputs/trace-append-port.json",
+                            {
+                              "op": "path",
+                              "path": "dir-1"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "as": "text"
+              }
+            }
+          },
+          {
+            "name": "when-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": "read-text-1.error"
+                  }
+                },
+                "right": "null"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "error-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "read-text-1.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "read-text-1.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "read-text-1.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "read-text-1.error.code"
+                  }
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "base-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-1"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "let",
+                "bindings": {
+                  "$1": {
+                    "op": "parse-json",
+                    "value": {
+                      "op": "path",
+                      "path": "read-text-1.text"
+                    }
+                  }
+                },
+                "value": {
+                  "op": "path",
+                  "from": "$1",
+                  "path": "semantics"
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "next-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-1"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "merge",
+                "values": [
+                  {
+                    "op": "path",
+                    "path": "base-1"
+                  },
+                  {
+                    "op": "object",
+                    "fields": {
+                      "configuration": {
+                        "op": "merge",
+                        "values": [
+                          {
+                            "op": "path",
+                            "path": "base-1.configuration"
+                          },
+                          {
+                            "op": "object",
+                            "fields": {
+                              "expression": {
+                                "op": "merge",
+                                "values": [
+                                  {
+                                    "op": "path",
+                                    "path": "base-1.configuration.expression"
+                                  },
+                                  {
+                                    "op": "object",
+                                    "fields": {
+                                      "fields": {
+                                        "op": "merge",
+                                        "values": [
+                                          {
+                                            "op": "path",
+                                            "path": "base-1.configuration.expression.fields"
+                                          },
+                                          {
+                                            "op": "object",
+                                            "fields": {
+                                              "dispatchRequest": {
+                                                "op": "merge",
+                                                "values": [
+                                                  {
+                                                    "op": "path",
+                                                    "path": "base-1.configuration.expression.fields.dispatchRequest"
+                                                  },
+                                                  {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "fields": {
+                                                        "op": "merge",
+                                                        "values": [
+                                                          {
+                                                            "op": "path",
+                                                            "path": "base-1.configuration.expression.fields.dispatchRequest.fields"
+                                                          },
+                                                          {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "statement": {
+                                                                "op": "merge",
+                                                                "values": [
+                                                                  {
+                                                                    "op": "path",
+                                                                    "path": "base-1.configuration.expression.fields.dispatchRequest.fields.statement"
+                                                                  },
+                                                                  {
+                                                                    "op": "object",
+                                                                    "fields": {
+                                                                      "value": {
+                                                                        "op": "node-method",
+                                                                        "method": "replace",
+                                                                        "value": {
+                                                                          "op": "path",
+                                                                          "path": "base-1.configuration.expression.fields.dispatchRequest.fields.statement.value"
+                                                                        },
+                                                                        "args": {
+                                                                          "op": "array",
+                                                                          "items": [
+                                                                            " SELECT (SELECT N'APPENDED'",
+                                                                            {
+                                                                              "op": "format",
+                                                                              "template": " DECLARE @events nvarchar(max)=(SELECT value FROM OPENJSON(@input) WHERE [key]=N'nativeEvents'); EXEC evidence.index_run_call_chain_chunk @run_id=@run_id,@first_cursor=@first,@last_cursor=@last,@record_count=@count,@source_digest=@digest,@events_json=@events; SELECT (SELECT N'APPENDED'",
+                                                                              "values": {}
+                                                                            }
+                                                                          ]
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "else": {
+                "op": "path",
+                "path": "base-1"
+              }
+            }
+          },
+          {
+            "name": "when-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-1"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "node-method",
+                  "method": "includes",
+                  "value": {
+                    "op": "path",
+                    "path": "next-1.configuration.expression.fields.dispatchRequest.fields.statement.value"
+                  },
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      "EXEC evidence.index_run_call_chain_chunk"
+                    ]
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-3",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": true,
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-2"
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "when-1"
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "else": false
+              }
+            }
+          },
+          {
+            "name": "error-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-2"
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "when-1"
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "else": false
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": "Error",
+                  "message": "Append statement amendment missing",
+                  "code": null
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-1"
+              }
+            }
+          },
+          {
+            "name": "sql-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-3"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "format",
+                "template": "-- 02: Execute in sidefx AFTER completing 01 in sfx-identity.\n-- The original trace chunk append and its outcome are unchanged.\n-- Carry the encoder's actual source events in its result, then project in the SAME SQL call.\nSET NOCOUNT ON;\nDECLARE @dependency nvarchar(max),@programPath nvarchar(400);\nSELECT @dependency=JSON_QUERY(definition_json,'$.semantics') FROM analysis.v_selected_semantic_definition\n WHERE estate_model_pk=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1)\n AND object_kind=N'DEPENDENCY' AND namespace_id=N'sidefx:dependencies' AND declared_id=N'sfx-api-run-trace';\nSELECT @programPath=N'$.operations['+[key]+N'].programs.csharp' FROM OPENJSON(@dependency,'$.operations')\n WHERE JSON_VALUE(value,'$.operationId')=N'encode-chunk';\nIF NOT EXISTS(SELECT 1 FROM OPENJSON(@dependency,@programPath) WHERE JSON_VALUE(value,'$.arguments[0].value')=N'nativeEvents')\nBEGIN\n DECLARE @appendPath nvarchar(400)=N'append '+@programPath;\n SET @dependency=JSON_MODIFY(@dependency,@appendPath,JSON_QUERY(N'{\"invocation\":\"value.Add\",\"arguments\":[{\"op\":\"literal\",\"value\":\"nativeEvents\"},{\"op\":\"path\",\"from\":\"scope\",\"path\":\"events\"}]}'));\n DECLARE @dependencyChange nvarchar(max)=(SELECT N'declared-change.v1' contractId,N'model-declare-semantic-object' changeKind,\n  JSON_QUERY((SELECT N'model-declare-semantic-object-change.v1' contractId,N'DEPENDENCY' object_kind,N'sidefx:dependencies' namespace_id,\n   N'sfx-api-run-trace' declared_id,JSON_QUERY(@dependency) semantics_json,N'read-harness-authoring-state' verificationCapabilityId,\n   JSON_QUERY(N'{\"input\":{\"changeKind\":\"model-declare-semantic-object\"},\"expected\":{\"status\":\"READ\",\"matchingKindCount\":1}}') preflight,\n   JSON_QUERY(N'{\"resolvedDisposition\":\"DECLARED\"}') route FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) payload FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\n EXEC model.apply_declared_change @input=@dependencyChange;\nEND;\n-- The executable provider carries a pinned copy of the dependency program.\n-- Advance that copy and its normalized provider binding with the existing writer.\nDECLARE @provider nvarchar(max)=analysis.fn_estate_provider_semantics(N'sfx-api-run-trace-encode'),@dependencyDigest nvarchar(80),@providerDigest varchar(64);\nSELECT @dependencyDigest=N'sha256:'+LOWER(CONVERT(varchar(64),definition_digest,2)) FROM analysis.v_selected_semantic_definition\n WHERE estate_model_pk=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1)\n AND object_kind=N'DEPENDENCY' AND namespace_id=N'sidefx:dependencies' AND declared_id=N'sfx-api-run-trace';\nSELECT TOP(1) @providerDigest=LOWER(CONVERT(varchar(64),pd.definition_digest,2))\n FROM model.provider_definition pd JOIN model.provider p ON p.provider_pk=pd.provider_pk\n WHERE p.provider_id=N'sfx-api-run-trace-encode' ORDER BY pd.provider_definition_pk DESC;\nIF JSON_VALUE(@provider,'$.dependency.definitionDigest')<>@dependencyDigest\n OR NOT EXISTS(SELECT 1 FROM OPENJSON(@provider,'$.providerProfiles[0].operations[0].program') WHERE JSON_VALUE(value,'$.arguments[0].value')=N'nativeEvents')\nBEGIN\n SET @provider=JSON_MODIFY(@provider,'$.dependency.definitionDigest',@dependencyDigest);\n SET @provider=JSON_MODIFY(@provider,'$.profile.sourceAuthorityDigest',@dependencyDigest);\n SET @provider=JSON_MODIFY(@provider,'$.providerProfiles[0].operations[0].program',JSON_QUERY(@dependency,@programPath));\n DECLARE @profiles nvarchar(max)=JSON_QUERY(@provider,'$.providerProfiles');\n DECLARE @profileDigest nvarchar(80)=N'sha256:'+LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',CONVERT(varbinary(max),CONVERT(varchar(max),@profiles COLLATE Latin1_General_100_BIN2_UTF8))),2));\n SET @provider=JSON_MODIFY(@provider,'$.profile.profileDigest',@profileDigest);\n DECLARE @providerChange nvarchar(max)=(SELECT N'declared-change.v1' contractId,N'model-declare-provider-identity' changeKind,\n  JSON_QUERY((SELECT N'model-declare-provider-identity-change.v1' contractId,N'sfx-api-run-trace-encode' provider_id,\n   JSON_QUERY(@provider) catalog_json,@providerDigest expected_digest,N'read-harness-authoring-state' verificationCapabilityId,\n   JSON_QUERY(N'{\"input\":{\"changeKind\":\"model-declare-provider-identity\"},\"expected\":{\"status\":\"READ\",\"matchingKindCount\":1}}') preflight,\n   JSON_QUERY(N'{\"resolvedDisposition\":\"DECLARED\"}') route FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) payload FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\n EXEC model.apply_declared_change @input=@providerChange;\nEND;\nDECLARE @base nvarchar(max)={0},@next nvarchar(max)={1},@current nvarchar(max);\nSELECT @current=JSON_QUERY(definition_json,'$.semantics') FROM analysis.v_selected_semantic_definition\n WHERE estate_model_pk=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1)\n AND object_kind=N'PORT' AND namespace_id=N'sidefx:capability:append-api-run-trace' AND declared_id=N'append-api-run-trace-append-prepare';\nIF JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.statement.value')=JSON_VALUE(@next,'$.configuration.expression.fields.dispatchRequest.fields.statement.value')\n AND JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.input.op')=N'path'\n AND JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.input.path')=N'' BEGIN SELECT N'ALREADY_APPLIED' status; RETURN; END;\nIF @current IS NULL OR (JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.statement.value') NOT IN(JSON_VALUE(@base,'$.configuration.expression.fields.dispatchRequest.fields.statement.value'),JSON_VALUE(@next,'$.configuration.expression.fields.dispatchRequest.fields.statement.value'))\n AND JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.statement.value')<>{2})\n THROW 51000,N'TRACE_APPEND_BINDING_CHANGED_PRESERVE_CURRENT_WORK',1;\nSET @current=JSON_MODIFY(@current,'$.configuration.expression.fields.dispatchRequest.fields.statement.value',JSON_VALUE(@next,'$.configuration.expression.fields.dispatchRequest.fields.statement.value'));\nSET @next=JSON_MODIFY(@current,'$.configuration.expression.fields.dispatchRequest.fields.input',JSON_QUERY(@next,'$.configuration.expression.fields.dispatchRequest.fields.input'));\nDECLARE @portChange nvarchar(max)=(SELECT N'declared-change.v1' contractId,N'model-replace-port-configuration' changeKind,\n JSON_QUERY((SELECT N'model-replace-port-configuration-change.v1' contractId,N'sidefx:capability:append-api-run-trace' namespace,\n N'append-api-run-trace-append-prepare' port,JSON_QUERY(@next,'$.configuration') configuration_json,N'read-harness-authoring-state' verificationCapabilityId,\n JSON_QUERY(N'{\"input\":{\"changeKind\":\"model-replace-port-configuration\"},\"expected\":{\"status\":\"READ\",\"matchingKindCount\":1}}') preflight,\n JSON_QUERY(N'{\"resolvedDisposition\":\"DECLARED\"}') route FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) payload FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\nEXEC model.apply_declared_change @input=@portChange;\nSELECT N'TRACE_CALL_CHAIN_PROJECTION_BOUND' status;\n",
+                "values": {
+                  "0": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        "N'",
+                        {
+                          "op": "replace",
+                          "value": {
+                            "op": "json-stringify",
+                            "value": {
+                              "op": "path",
+                              "path": "base-1"
+                            }
+                          },
+                          "pattern": "'",
+                          "all": true,
+                          "with": "''"
+                        },
+                        "'"
+                      ]
+                    },
+                    "separator": ""
+                  },
+                  "1": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        "N'",
+                        {
+                          "op": "replace",
+                          "value": {
+                            "op": "json-stringify",
+                            "value": {
+                              "op": "path",
+                              "path": "next-1"
+                            }
+                          },
+                          "pattern": "'",
+                          "all": true,
+                          "with": "''"
+                        },
+                        "'"
+                      ]
+                    },
+                    "separator": ""
+                  },
+                  "2": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        "N'",
+                        {
+                          "op": "replace",
+                          "value": {
+                            "op": "replace",
+                            "value": {
+                              "op": "node-method",
+                              "method": "replace",
+                              "value": {
+                                "op": "node-method",
+                                "method": "replace",
+                                "value": {
+                                  "op": "path",
+                                  "path": "next-1.configuration.expression.fields.dispatchRequest.fields.statement.value"
+                                },
+                                "args": {
+                                  "op": "array",
+                                  "items": [
+                                    "FROM OPENJSON(@input)",
+                                    "FROM OPENJSON(@input,N'$.encoded')"
+                                  ]
+                                }
+                              },
+                              "args": {
+                                "op": "array",
+                                "items": [
+                                  "DECLARE @events nvarchar(max)=(SELECT value FROM OPENJSON(@input) WHERE [key]=N'nativeEvents');",
+                                  "DECLARE @native nvarchar(max)=JSON_QUERY(@input,N'$.native');"
+                                ]
+                              }
+                            },
+                            "find": "@events_json=@events",
+                            "with": "@source_input=@native"
+                          },
+                          "pattern": "'",
+                          "all": true,
+                          "with": "''"
+                        },
+                        "'"
+                      ]
+                    },
+                    "separator": ""
+                  }
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "write-file-1",
+            "provider": "files",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-3"
+              },
+              "then": false,
+              "else": true
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "write": {
+                  "op": "node-url",
+                  "method": "fileURLToPath",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "node-url",
+                        "method": "href",
+                        "args": {
+                          "op": "array",
+                          "items": [
+                            "02-bind-trace-projection.sql",
+                            {
+                              "op": "path",
+                              "path": "dir-1"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "text": {
+                  "op": "path",
+                  "path": "sql-1"
+                }
+              }
+            }
+          },
+          {
+            "name": "when-4",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-3"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "write-file-1.error"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-5",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-3"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-4"
+              }
+            }
+          },
+          {
+            "name": "error-3",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-4"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "write-file-1.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "write-file-1.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "write-file-1.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "write-file-1.error.code"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-2"
+              }
+            }
+          },
+          {
+            "name": "write-file-2",
+            "provider": "files",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-5"
+              },
+              "then": false,
+              "else": true
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "write": {
+                  "op": "node-url",
+                  "method": "fileURLToPath",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "node-url",
+                        "method": "href",
+                        "args": {
+                          "op": "array",
+                          "items": [
+                            "inputs/trace-append-port-amended.json",
+                            {
+                              "op": "path",
+                              "path": "dir-1"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "text": {
+                  "op": "join",
+                  "value": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "indent": 2,
+                        "op": "json-text",
+                        "value": {
+                          "op": "path",
+                          "path": "next-1"
+                        }
+                      },
+                      "\n"
+                    ]
+                  },
+                  "separator": ""
+                }
+              }
+            }
+          },
+          {
+            "name": "when-6",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-5"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "write-file-2.error"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-7",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-5"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-6"
+              }
+            }
+          },
+          {
+            "name": "error-4",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-6"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "write-file-2.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "write-file-2.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "write-file-2.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "write-file-2.error.code"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-3"
+              }
+            }
+          },
+          {
+            "name": "read-text-2",
+            "provider": "files",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-7"
+              },
+              "then": false,
+              "else": true
+            },
+            "each": {
+              "op": "array",
+              "items": [
+                "01-install-identity.sql",
+                "02-bind-trace-projection.sql",
+                "03-activate-trace-projection.sql"
+              ]
+            },
+            "as": "item3",
+            "limit": 4096,
+            "expression": {
+              "op": "object",
+              "fields": {
+                "read": {
+                  "op": "node-url",
+                  "method": "fileURLToPath",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "node-url",
+                        "method": "href",
+                        "args": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "path",
+                              "from": "item3",
+                              "path": ""
+                            },
+                            {
+                              "op": "path",
+                              "path": "dir-1"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "as": "text"
+              }
+            }
+          },
+          {
+            "name": "when-8",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-7"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "some",
+                "from": {
+                  "op": "path",
+                  "path": "read-text-2"
+                },
+                "as": "$refused",
+                "where": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "$refused",
+                        "path": "error"
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": false,
+                  "else": true
+                }
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-9",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-7"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-8"
+              }
+            }
+          },
+          {
+            "name": "error-5",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-8"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "let",
+                          "bindings": {
+                            "$5": {
+                              "op": "let",
+                              "bindings": {
+                                "$4": {
+                                  "op": "find",
+                                  "from": {
+                                    "op": "path",
+                                    "path": "read-text-2"
+                                  },
+                                  "as": "$refused",
+                                  "where": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "type",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "$refused",
+                                          "path": "error"
+                                        }
+                                      },
+                                      "right": "null"
+                                    },
+                                    "then": false,
+                                    "else": true
+                                  }
+                                }
+                              },
+                              "value": {
+                                "op": "path",
+                                "from": "$4",
+                                "path": "error"
+                              }
+                            }
+                          },
+                          "value": {
+                            "op": "path",
+                            "from": "$5",
+                            "path": "name"
+                          }
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "let",
+                      "bindings": {
+                        "$5": {
+                          "op": "let",
+                          "bindings": {
+                            "$4": {
+                              "op": "find",
+                              "from": {
+                                "op": "path",
+                                "path": "read-text-2"
+                              },
+                              "as": "$refused",
+                              "where": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "type",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "$refused",
+                                      "path": "error"
+                                    }
+                                  },
+                                  "right": "null"
+                                },
+                                "then": false,
+                                "else": true
+                              }
+                            }
+                          },
+                          "value": {
+                            "op": "path",
+                            "from": "$4",
+                            "path": "error"
+                          }
+                        }
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "$5",
+                        "path": "name"
+                      }
+                    }
+                  },
+                  "message": {
+                    "op": "let",
+                    "bindings": {
+                      "$6": {
+                        "op": "let",
+                        "bindings": {
+                          "$4": {
+                            "op": "find",
+                            "from": {
+                              "op": "path",
+                              "path": "read-text-2"
+                            },
+                            "as": "$refused",
+                            "where": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "type",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$refused",
+                                    "path": "error"
+                                  }
+                                },
+                                "right": "null"
+                              },
+                              "then": false,
+                              "else": true
+                            }
+                          }
+                        },
+                        "value": {
+                          "op": "path",
+                          "from": "$4",
+                          "path": "error"
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "$6",
+                      "path": "message"
+                    }
+                  },
+                  "code": {
+                    "op": "let",
+                    "bindings": {
+                      "$7": {
+                        "op": "let",
+                        "bindings": {
+                          "$4": {
+                            "op": "find",
+                            "from": {
+                              "op": "path",
+                              "path": "read-text-2"
+                            },
+                            "as": "$refused",
+                            "where": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "type",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$refused",
+                                    "path": "error"
+                                  }
+                                },
+                                "right": "null"
+                              },
+                              "then": false,
+                              "else": true
+                            }
+                          }
+                        },
+                        "value": {
+                          "op": "path",
+                          "from": "$4",
+                          "path": "error"
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "$7",
+                      "path": "code"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-4"
+              }
+            }
+          },
+          {
+            "name": "files-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-9"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    "01-install-identity.sql",
+                    "02-bind-trace-projection.sql",
+                    "03-activate-trace-projection.sql"
+                  ]
+                },
+                "as": "item3",
+                "value": {
+                  "fields": {
+                    "file": {
+                      "op": "path",
+                      "from": "item3",
+                      "path": ""
+                    },
+                    "sha256": {
+                      "op": "node-hash",
+                      "algorithm": "sha256",
+                      "value": {
+                        "op": "let",
+                        "bindings": {
+                          "$8": {
+                            "op": "member-at",
+                            "value": {
+                              "op": "path",
+                              "path": "read-text-2"
+                            },
+                            "key": {
+                              "op": "path",
+                              "from": "item3Index",
+                              "path": ""
+                            }
+                          }
+                        },
+                        "value": {
+                          "op": "path",
+                          "from": "$8",
+                          "path": "text"
+                        }
+                      },
+                      "from": "utf8",
+                      "encoding": "hex"
+                    }
+                  },
+                  "op": "object"
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "write-file-3",
+            "provider": "files",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-9"
+              },
+              "then": false,
+              "else": true
+            },
+            "expression": {
+              "op": "object",
+              "fields": {
+                "write": {
+                  "op": "node-url",
+                  "method": "fileURLToPath",
+                  "args": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "node-url",
+                        "method": "href",
+                        "args": {
+                          "op": "array",
+                          "items": [
+                            "manifest.json",
+                            {
+                              "op": "path",
+                              "path": "dir-1"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "text": {
+                  "op": "join",
+                  "value": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "indent": 2,
+                        "op": "json-text",
+                        "value": {
+                          "fields": {
+                            "format": "run-call-chain-inspection.v1",
+                            "reader": "evidence.inspect_run_call_chain",
+                            "parameters": {
+                              "op": "array",
+                              "items": [
+                                "run_id"
+                              ]
+                            },
+                            "columns": {
+                              "op": "array",
+                              "items": [
+                                "source_snapshot_matches",
+                                "cursor_id",
+                                "event_at",
+                                "capability_id",
+                                "position",
+                                "enclosing_ov3_stage",
+                                "root_execution_id"
+                              ]
+                            },
+                            "installationOrder": {
+                              "op": "path",
+                              "path": "files-1"
+                            },
+                            "hotPathAdditionalCapabilityInvocations": 0,
+                            "modelInvocations": 0
+                          },
+                          "op": "object"
+                        }
+                      },
+                      "\n"
+                    ]
+                  },
+                  "separator": ""
+                }
+              }
+            }
+          },
+          {
+            "name": "when-10",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-9"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "write-file-3.error"
+                    }
+                  },
+                  "right": "null"
+                },
+                "then": false,
+                "else": true
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-11",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-9"
+              },
+              "then": true,
+              "else": {
+                "op": "path",
+                "path": "when-10"
+              }
+            }
+          },
+          {
+            "name": "error-6",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-10"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "write-file-3.error.name"
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": "Error",
+                    "else": {
+                      "op": "path",
+                      "path": "write-file-3.error.name"
+                    }
+                  },
+                  "message": {
+                    "op": "path",
+                    "path": "write-file-3.error.message"
+                  },
+                  "code": {
+                    "op": "path",
+                    "path": "write-file-3.error.code"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "error-5"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "error": {
+                  "op": "path",
+                  "path": "error-6"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "READ_TEXT_REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-1"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "APPEND_STATEMENT_AMENDMENT_MISSING",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-2"
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "when-1"
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "else": false
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "WRITE_FILE_REFUSED",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-4"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "WRITE_FILE_REFUSED_2",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-6"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "READ_TEXT_REFUSED_2",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-8"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "WRITE_FILE_REFUSED_3",
+            "classification": "failure",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-10"
+              },
+              "then": true,
+              "else": false
+            }
+          },
+          {
+            "id": "START_DONE",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      }
+    },
+    "trace": {
+      "tools-run-inspection-build-start": [
+        {
+          "form": "tool",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "tool-start",
+          "n": 110,
+          "line": 1,
+          "at": "dir-1"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "node",
+          "rule": "module-address",
+          "n": 101,
+          "line": 4,
+          "at": "dir-1"
+        },
+        {
+          "form": "op:node-url",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 4,
+          "at": "dir-1"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 4,
+          "at": "dir-1"
+        },
+        {
+          "form": "op:node-url",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 4,
+          "at": "when-1"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 4,
+          "at": "when-1"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "read-text",
+          "n": 101,
+          "line": 4,
+          "at": "read-text-1"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 4,
+          "at": "outcome:READ_TEXT_REFUSED"
+        },
+        {
+          "form": "op:parse-json",
+          "by": "rule",
+          "of": "node",
+          "rule": "json-parse",
+          "n": 101,
+          "line": 5,
+          "at": "base-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 5,
+          "at": "base-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 6,
+          "at": "next-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 6,
+          "at": "next-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 6,
+          "at": "next-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 6,
+          "at": "next-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 6,
+          "at": "next-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 7,
+          "at": "next-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 7,
+          "at": "next-1"
+        },
+        {
+          "form": "op:format",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "template",
+          "n": 1,
+          "line": 7,
+          "at": "next-1"
+        },
+        {
+          "form": "op:node-method",
+          "by": "rule",
+          "of": "node",
+          "rule": "node-method",
+          "n": 105,
+          "line": 7,
+          "at": "next-1"
+        },
+        {
+          "form": "op:merge",
+          "by": "rule",
+          "of": "node",
+          "rule": "member-assignment",
+          "n": 110,
+          "line": 7,
+          "at": "when-2"
+        },
+        {
+          "form": "op:merge",
+          "by": "rule",
+          "of": "node",
+          "rule": "member-assignment",
+          "n": 110,
+          "line": 7,
+          "at": "when-2"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 8,
+          "at": "when-2"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 8,
+          "at": "when-2"
+        },
+        {
+          "form": "op:node-method",
+          "by": "rule",
+          "of": "node",
+          "rule": "node-method",
+          "n": 105,
+          "line": 8,
+          "at": "when-2"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "not",
+          "n": 1,
+          "line": 8,
+          "at": "when-2"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 8,
+          "at": "when-2"
+        },
+        {
+          "form": "when",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 8,
+          "at": "when-2"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 8,
+          "at": "outcome:APPEND_STATEMENT_AMENDMENT_MISSING"
+        },
+        {
+          "form": "op:json-stringify",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "json",
+          "n": 1,
+          "line": 55,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "node",
+          "rule": "text-replace",
+          "n": 101,
+          "line": 4,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:json-stringify",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "json",
+          "n": 1,
+          "line": 55,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "node",
+          "rule": "text-replace",
+          "n": 101,
+          "line": 4,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 63,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 63,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:node-method",
+          "by": "rule",
+          "of": "node",
+          "rule": "node-method",
+          "n": 105,
+          "line": 63,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:node-method",
+          "by": "rule",
+          "of": "node",
+          "rule": "node-method",
+          "n": 105,
+          "line": 63,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "node",
+          "rule": "text-replace-first",
+          "n": 102,
+          "line": 63,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "node",
+          "rule": "text-replace",
+          "n": 101,
+          "line": 4,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:format",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "template",
+          "n": 1,
+          "line": 9,
+          "at": "sql-1"
+        },
+        {
+          "form": "op:node-url",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 75,
+          "at": "when-4"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 75,
+          "at": "when-4"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "write-file",
+          "n": 101,
+          "line": 75,
+          "at": "write-file-1"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 75,
+          "at": "outcome:WRITE_FILE_REFUSED"
+        },
+        {
+          "form": "op:node-url",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 76,
+          "at": "when-6"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 76,
+          "at": "when-6"
+        },
+        {
+          "form": "op:json-text",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "json-indented",
+          "n": 1,
+          "line": 76,
+          "at": "when-6"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "write-file",
+          "n": 101,
+          "line": 76,
+          "at": "write-file-2"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 76,
+          "at": "outcome:WRITE_FILE_REFUSED_2"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 77,
+          "at": "when-8"
+        },
+        {
+          "form": "op:node-url",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 4,
+          "at": "when-8"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 4,
+          "at": "when-8"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "read-text",
+          "n": 101,
+          "line": 4,
+          "at": "read-text-2"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 4,
+          "at": "outcome:READ_TEXT_REFUSED_2"
+        },
+        {
+          "form": "op:node-hash",
+          "by": "rule",
+          "of": "node",
+          "rule": "digest",
+          "n": 107,
+          "line": 4,
+          "at": "files-1"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 77,
+          "at": "files-1"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "node",
+          "rule": "each",
+          "n": 101,
+          "line": 77,
+          "at": "files-1"
+        },
+        {
+          "form": "op:node-url",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 78,
+          "at": "when-10"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "node",
+          "rule": "url-from",
+          "n": 101,
+          "line": 78,
+          "at": "when-10"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 78,
+          "at": "when-10"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 78,
+          "at": "when-10"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 78,
+          "at": "when-10"
+        },
+        {
+          "form": "op:json-text",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "json-indented",
+          "n": 1,
+          "line": 78,
+          "at": "when-10"
+        },
+        {
+          "form": "provider:files",
+          "by": "rule",
+          "of": "node",
+          "rule": "write-file",
+          "n": 101,
+          "line": 78,
+          "at": "write-file-3"
+        },
+        {
+          "form": "failure",
+          "by": "rule",
+          "of": "node",
+          "rule": "failure",
+          "n": 101,
+          "line": 78,
+          "at": "outcome:WRITE_FILE_REFUSED_3"
+        }
+      ]
+    },
+    "holes": [],
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "start": {
+          "says": "Start the tool on the address of its own module.",
+          "source": "tools-run-inspection-build-start",
+          "given": {
+            "op": "object",
+            "fields": {
+              "url": {
+                "op": "path",
+                "from": "event",
+                "path": "url"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "tool",
+      "call": "start",
+      "async": false,
+      "given": "url",
+      "out": {}
+    }
+  },
+  "parity": {
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:06b2ebd6f78ad8752fc919617b07cf1418c9e67369d7a7efb536fd0e2aa5e4ce",
+    "examples": [
+      {
+        "label": "amends the trace append binding and writes its scripts beside itself",
+        "args": [],
+        "observed": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "files": {},
+          "beside": {
+            "02-bind-trace-projection.sql": "sha256:6238b538d5bbbab0201a42b59797be37f65a4d118f56a0bb00f935441df4af5c",
+            "inputs/trace-append-port-amended.json": "sha256:a7ee12f9eb9e44b4119fe27e875bb78b2e4e600f60e3864bb40028caa1a44240",
+            "manifest.json": "sha256:89a110b8a555f618cffcea71639355c414ea46f59865c3e718ddf62639a5ef00"
+          }
+        }
+      }
+    ],
+    "cases": [
+      {
+        "label": "the append statement has no result to amend",
+        "from": "amends the trace append binding and writes its scripts beside itself",
+        "read": "inputs/trace-append-port.json",
+        "answer": {
+          "text": "{\"declared_id\":\"append-api-run-trace-append-prepare\",\"semantics\":{\"portId\":\"append-api-run-trace-append-prepare\",\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"dataSource\":{\"op\":\"literal\",\"value\":\"sfx-identity-database\"},\"statement\":{\"op\":\"literal\",\"value\":\"SELECT 1\"},\"resultColumn\":{\"op\":\"literal\",\"value\":\"value\"},\"input\":{\"op\":\"path\",\"path\":\"\"}}}}}}}}"
+        }
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "label": "amends the trace append binding and writes its scripts beside itself, where read-text-1 is refused: it ends READ_TEXT_REFUSED",
+      "from": "amends the trace append binding and writes its scripts beside itself",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/run-inspection/build.mjs"
+      },
+      "answers": {
+        "read-text-1": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-1\\trace-append-port.json'"
+          }
+        },
+        "write-file-1": {
+          "bytes": 12310
+        },
+        "write-file-2": {
+          "bytes": 2572
+        },
+        "read-text-2": [
+          {
+            "$answer": "sha256:1c479636724dc7f8424edb38cd12fa701c36d631c1d5cf04edcf24d5f05829eb"
+          },
+          {
+            "$answer": "sha256:85f9b4af44cf1acaeae21a1662c1a7fb7353748c3be1c3fa2f0c008d040137ee"
+          },
+          {
+            "$answer": "sha256:0aab1cac6d243d47c73dcb1044d6b6a4d633a71c5fd757640ddecb5c3081e1a2"
+          }
+        ],
+        "write-file-3": {
+          "bytes": 828
+        }
+      },
+      "expect": {
+        "outcome": "READ_TEXT_REFUSED"
+      }
+    },
+    {
+      "label": "the append statement has no result to amend: it ends APPEND_STATEMENT_AMENDMENT_MISSING",
+      "from": "amends the trace append binding and writes its scripts beside itself",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/run-inspection/build.mjs"
+      },
+      "answers": {
+        "read-text-1": {
+          "$answer": "sha256:7d3c375f1ebb2651d253b676019745d50aaf5d2c327a912cf0d9f21309abfae4"
+        },
+        "write-file-1": {
+          "bytes": 12310
+        },
+        "write-file-2": {
+          "bytes": 2572
+        },
+        "read-text-2": [
+          {
+            "$answer": "sha256:1c479636724dc7f8424edb38cd12fa701c36d631c1d5cf04edcf24d5f05829eb"
+          },
+          {
+            "$answer": "sha256:85f9b4af44cf1acaeae21a1662c1a7fb7353748c3be1c3fa2f0c008d040137ee"
+          },
+          {
+            "$answer": "sha256:0aab1cac6d243d47c73dcb1044d6b6a4d633a71c5fd757640ddecb5c3081e1a2"
+          }
+        ],
+        "write-file-3": {
+          "bytes": 828
+        }
+      },
+      "expect": {
+        "outcome": "APPEND_STATEMENT_AMENDMENT_MISSING"
+      }
+    },
+    {
+      "label": "amends the trace append binding and writes its scripts beside itself, where write-file-1 is refused: it ends WRITE_FILE_REFUSED",
+      "from": "amends the trace append binding and writes its scripts beside itself",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/run-inspection/build.mjs"
+      },
+      "answers": {
+        "read-text-1": {
+          "$answer": "sha256:ce26b8f3644f6d4adcbbb88353f7dd8f08883621b94fde8e381e4acd274033c2"
+        },
+        "write-file-1": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-2\\02-bind-trace-projection.sql'"
+          }
+        },
+        "write-file-2": {
+          "bytes": 2572
+        },
+        "read-text-2": [
+          {
+            "$answer": "sha256:1c479636724dc7f8424edb38cd12fa701c36d631c1d5cf04edcf24d5f05829eb"
+          },
+          {
+            "$answer": "sha256:85f9b4af44cf1acaeae21a1662c1a7fb7353748c3be1c3fa2f0c008d040137ee"
+          },
+          {
+            "$answer": "sha256:0aab1cac6d243d47c73dcb1044d6b6a4d633a71c5fd757640ddecb5c3081e1a2"
+          }
+        ],
+        "write-file-3": {
+          "bytes": 828
+        }
+      },
+      "expect": {
+        "outcome": "WRITE_FILE_REFUSED"
+      }
+    },
+    {
+      "label": "amends the trace append binding and writes its scripts beside itself, where write-file-2 is refused: it ends WRITE_FILE_REFUSED_2",
+      "from": "amends the trace append binding and writes its scripts beside itself",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/run-inspection/build.mjs"
+      },
+      "answers": {
+        "read-text-1": {
+          "$answer": "sha256:ce26b8f3644f6d4adcbbb88353f7dd8f08883621b94fde8e381e4acd274033c2"
+        },
+        "write-file-1": {
+          "bytes": 12310
+        },
+        "write-file-2": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-3\\trace-append-port-amended.json'"
+          }
+        },
+        "read-text-2": [
+          {
+            "$answer": "sha256:1c479636724dc7f8424edb38cd12fa701c36d631c1d5cf04edcf24d5f05829eb"
+          },
+          {
+            "$answer": "sha256:85f9b4af44cf1acaeae21a1662c1a7fb7353748c3be1c3fa2f0c008d040137ee"
+          },
+          {
+            "$answer": "sha256:0aab1cac6d243d47c73dcb1044d6b6a4d633a71c5fd757640ddecb5c3081e1a2"
+          }
+        ],
+        "write-file-3": {
+          "bytes": 828
+        }
+      },
+      "expect": {
+        "outcome": "WRITE_FILE_REFUSED_2"
+      }
+    },
+    {
+      "label": "amends the trace append binding and writes its scripts beside itself, where read-text-2 is refused: it ends READ_TEXT_REFUSED_2",
+      "from": "amends the trace append binding and writes its scripts beside itself",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/run-inspection/build.mjs"
+      },
+      "answers": {
+        "read-text-1": {
+          "$answer": "sha256:ce26b8f3644f6d4adcbbb88353f7dd8f08883621b94fde8e381e4acd274033c2"
+        },
+        "write-file-1": {
+          "bytes": 12310
+        },
+        "write-file-2": {
+          "bytes": 2572
+        },
+        "read-text-2": [
+          {
+            "error": {
+              "code": "ENOENT",
+              "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-4\\01-install-identity.sql'"
+            }
+          },
+          {
+            "$answer": "sha256:85f9b4af44cf1acaeae21a1662c1a7fb7353748c3be1c3fa2f0c008d040137ee"
+          },
+          {
+            "$answer": "sha256:0aab1cac6d243d47c73dcb1044d6b6a4d633a71c5fd757640ddecb5c3081e1a2"
+          }
+        ],
+        "write-file-3": {
+          "bytes": 828
+        }
+      },
+      "expect": {
+        "outcome": "READ_TEXT_REFUSED_2"
+      }
+    },
+    {
+      "label": "amends the trace append binding and writes its scripts beside itself, where write-file-3 is refused: it ends WRITE_FILE_REFUSED_3",
+      "from": "amends the trace append binding and writes its scripts beside itself",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/run-inspection/build.mjs"
+      },
+      "answers": {
+        "read-text-1": {
+          "$answer": "sha256:ce26b8f3644f6d4adcbbb88353f7dd8f08883621b94fde8e381e4acd274033c2"
+        },
+        "write-file-1": {
+          "bytes": 12310
+        },
+        "write-file-2": {
+          "bytes": 2572
+        },
+        "read-text-2": [
+          {
+            "$answer": "sha256:1c479636724dc7f8424edb38cd12fa701c36d631c1d5cf04edcf24d5f05829eb"
+          },
+          {
+            "$answer": "sha256:85f9b4af44cf1acaeae21a1662c1a7fb7353748c3be1c3fa2f0c008d040137ee"
+          },
+          {
+            "$answer": "sha256:0aab1cac6d243d47c73dcb1044d6b6a4d633a71c5fd757640ddecb5c3081e1a2"
+          }
+        ],
+        "write-file-3": {
+          "error": {
+            "code": "ENOENT",
+            "message": "ENOENT: no such file or directory, open '{sandbox}\\absent-5\\manifest.json'"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "WRITE_FILE_REFUSED_3"
+      }
+    },
+    {
+      "label": "amends the trace append binding and writes its scripts beside itself: it ends START_DONE",
+      "from": "amends the trace append binding and writes its scripts beside itself",
+      "given": {
+        "url": "file:///c:/lab/repos/sfx-platform/tools/run-inspection/build.mjs"
+      },
+      "answers": {
+        "read-text-1": {
+          "$answer": "sha256:ce26b8f3644f6d4adcbbb88353f7dd8f08883621b94fde8e381e4acd274033c2"
+        },
+        "write-file-1": {
+          "bytes": 12310
+        },
+        "write-file-2": {
+          "bytes": 2572
+        },
+        "read-text-2": [
+          {
+            "$answer": "sha256:1c479636724dc7f8424edb38cd12fa701c36d631c1d5cf04edcf24d5f05829eb"
+          },
+          {
+            "$answer": "sha256:85f9b4af44cf1acaeae21a1662c1a7fb7353748c3be1c3fa2f0c008d040137ee"
+          },
+          {
+            "$answer": "sha256:0aab1cac6d243d47c73dcb1044d6b6a4d633a71c5fd757640ddecb5c3081e1a2"
+          }
+        ],
+        "write-file-3": {
+          "bytes": 828
+        }
+      },
+      "expect": {
+        "outcome": "START_DONE"
+      }
+    }
+  ],
+  "answers": {
+    "sha256:1c479636724dc7f8424edb38cd12fa701c36d631c1d5cf04edcf24d5f05829eb": {
+      "text": "-- Execute once in sfx-identity. Original trace bytes and completed runs are preserved.\nSET NOCOUNT ON;\nIF OBJECT_ID(N'evidence.run_trace_chunk',N'U') IS NULL THROW 51000,N'IDENTITY_EVIDENCE_DATABASE_REQUIRED',1;\nIF OBJECT_ID(N'evidence.run_call_chain_chunk',N'U') IS NULL\n CREATE TABLE evidence.run_call_chain_chunk(\n  run_id varchar(128) COLLATE Latin1_General_100_BIN2 NOT NULL,first_cursor bigint NOT NULL,\n  last_cursor bigint NOT NULL,record_count int NOT NULL,source_digest binary(32) NOT NULL,\n  indexed_at datetimeoffset(7) NOT NULL DEFAULT SYSUTCDATETIME(),\n  CONSTRAINT PK_run_call_chain_chunk PRIMARY KEY(run_id,first_cursor,source_digest));\nIF OBJECT_ID(N'evidence.run_call_chain_call',N'U') IS NULL\n CREATE TABLE evidence.run_call_chain_call(\n  run_id varchar(128) COLLATE Latin1_General_100_BIN2 NOT NULL,cursor_id bigint NOT NULL,\n  first_cursor bigint NOT NULL,source_digest binary(32) NOT NULL,event_at datetimeoffset(7) NULL,\n  capability_id nvarchar(1024) NULL,root_execution_id nvarchar(max) COLLATE Latin1_General_100_BIN2 NULL,\n  parent_execution_id nvarchar(max) COLLATE Latin1_General_100_BIN2 NULL,invoking_cell_id nvarchar(max) NULL,\n  CONSTRAINT PK_run_call_chain_call PRIMARY KEY(run_id,cursor_id,source_digest));\nGO\n-- Internal ingestion: existing trace append operation and one-time historical backfill.\nCREATE OR ALTER PROCEDURE evidence.index_run_call_chain_chunk\n @run_id varchar(128),@first_cursor bigint,@last_cursor bigint,@record_count int,@source_digest binary(32),\n @events_json nvarchar(max)=NULL,@source_input nvarchar(max)=NULL\nAS\nBEGIN\n SET NOCOUNT ON;\n -- Project the original native event array before it becomes Brotli-only evidence.\n IF @events_json IS NULL\n BEGIN\n  IF LEFT(LTRIM(@source_input),1)=N'[' SET @events_json=@source_input;\n  ELSE SELECT TOP(1) @events_json=j.value FROM OPENJSON(@source_input) j\n   WHERE ISJSON(j.value)=1 AND LEFT(LTRIM(j.value),1)=N'[' AND EXISTS(\n    SELECT 1 FROM OPENJSON(CASE WHEN ISJSON(j.value)=1 THEN j.value ELSE N'[]' END)\n    WITH(cursor_id bigint '$.cursor') e WHERE e.cursor_id=@first_cursor);\n END;\n -- Missing projection cannot block the original trace append or masquerade as an empty chain.\n IF @events_json IS NULL RETURN;\n BEGIN TRANSACTION;\n IF NOT EXISTS(SELECT 1 FROM evidence.run_call_chain_chunk WITH(UPDLOCK,HOLDLOCK)\n  WHERE run_id=@run_id COLLATE Latin1_General_100_BIN2 AND first_cursor=@first_cursor AND source_digest=@source_digest)\n BEGIN\n  INSERT evidence.run_call_chain_call(run_id,cursor_id,first_cursor,source_digest,event_at,capability_id,root_execution_id,parent_execution_id,invoking_cell_id)\n  SELECT @run_id,e.cursor_id,@first_cursor,@source_digest,e.event_at,p.capability_id,p.root_id,p.parent_id,p.cell_id\n  FROM OPENJSON(@events_json) WITH(cursor_id bigint '$.cursor',event_at datetimeoffset(7) '$.at',kind nvarchar(100),payload nvarchar(max) AS JSON) e\n  CROSS APPLY OPENJSON(e.payload) WITH(capability_id nvarchar(1024) '$.capabilityId',root_id nvarchar(max) '$.rootExecutionId',parent_id nvarchar(max) '$.parentRootExecutionId',cell_id nvarchar(max) '$.invokingCellId') p\n  WHERE e.kind=N'nested-capability-invocation.v1';\n  INSERT evidence.run_call_chain_chunk(run_id,first_cursor,last_cursor,record_count,source_digest)\n  VALUES(@run_id,@first_cursor,@last_cursor,@record_count,@source_digest);\n END;\n COMMIT TRANSACTION;\nEND;\nGO\nCREATE OR ALTER PROCEDURE evidence.inspect_run_call_chain @run_id varchar(128)\nAS\nBEGIN\n SET NOCOUNT ON;\n DECLARE @source_snapshot_matches bit=0,@capability nvarchar(1024);\n SELECT @run_id=run_id,@capability=capability_id FROM evidence.run WHERE run_id=@run_id;\n IF NOT EXISTS(SELECT 1 FROM evidence.run_trace_chunk WHERE run_id=@run_id)\n  THROW 51000,N'CALL_CHAIN_NATIVE_TRACE_NOT_RETAINED',1;\n IF EXISTS(SELECT 1 FROM evidence.run_trace_chunk t LEFT JOIN evidence.run_call_chain_chunk i\n  ON i.run_id=t.run_id COLLATE Latin1_General_100_BIN2 AND i.first_cursor=t.first_cursor AND i.source_digest=t.content_digest\n  WHERE t.run_id=@run_id AND (i.run_id IS NULL OR i.last_cursor<>t.last_cursor OR i.record_count<>t.record_count))\n  THROW 51000,N'CALL_CHAIN_INDEX_INCOMPLETE_REPAIR_EVIDENCE_INGESTION',1;\n IF NOT EXISTS(SELECT 1 FROM evidence.run_trace_chunk WHERE run_id=@run_id AND HASHBYTES('SHA2_256',content)<>content_digest)\n  SET @source_snapshot_matches=1;\n SELECT c.cursor_id,c.event_at,c.capability_id,c.root_execution_id,c.parent_execution_id,c.invoking_cell_id,\n  CAST(NULL AS nvarchar(max)) enclosing_stage INTO #calls\n FROM evidence.run_call_chain_call c JOIN evidence.run_trace_chunk t ON t.run_id=c.run_id COLLATE SQL_Latin1_General_CP1_CI_AS\n  AND t.first_cursor=c.first_cursor AND t.content_digest=c.source_digest WHERE c.run_id=@run_id COLLATE Latin1_General_100_BIN2;\n ;WITH ancestry AS(\n  SELECT c.cursor_id,c.root_execution_id,c.invoking_cell_id top_cell FROM #calls c\n  WHERE NOT EXISTS(SELECT 1 FROM #calls p WHERE p.root_execution_id=c.parent_execution_id AND p.cursor_id<c.cursor_id)\n  UNION ALL SELECT c.cursor_id,c.root_execution_id,a.top_cell FROM #calls c JOIN ancestry a\n   ON c.parent_execution_id=a.root_execution_id AND c.cursor_id>a.cursor_id\n ) UPDATE c SET enclosing_stage=CASE\n  WHEN LEFT(a.top_cell,LEN(N'cell:mechanic:'+@capability+N'.'))=N'cell:mechanic:'+@capability+N'.'\n  THEN SUBSTRING(a.top_cell,LEN(N'cell:mechanic:'+@capability+N'.')+1,2147483647) ELSE a.top_cell END\n FROM #calls c JOIN ancestry a ON a.cursor_id=c.cursor_id OPTION(MAXRECURSION 0);\n DECLARE @target_cursor bigint=(SELECT MIN(cursor_id) FROM #calls WHERE enclosing_stage=N'act'),@target nvarchar(1024);\n SELECT @target=capability_id FROM #calls WHERE cursor_id=@target_cursor;\n -- Historical display alias only. Selection and call discovery have no domain branch.\n DECLARE @label nvarchar(20)=CASE WHEN @target=N'resolve-equity-market-price-evidence-v2' THEN N'EV2' ELSE N'DISPATCH' END;\n SELECT @source_snapshot_matches source_snapshot_matches,cursor_id,event_at,capability_id,\n  CASE WHEN @target_cursor IS NULL THEN NULL WHEN cursor_id<@target_cursor THEN N'BEFORE_'+@label\n   WHEN cursor_id=@target_cursor THEN @label+N'_START' ELSE N'AFTER_'+@label+N'_START' END position,\n  enclosing_stage enclosing_ov3_stage,root_execution_id\n FROM #calls ORDER BY cursor_id;\nEND;\nGO\n"
+    },
+    "sha256:85f9b4af44cf1acaeae21a1662c1a7fb7353748c3be1c3fa2f0c008d040137ee": {
+      "text": "-- 02: Execute in sidefx AFTER completing 01 in sfx-identity.\n-- The original trace chunk append and its outcome are unchanged.\n-- Carry the encoder's actual source events in its result, then project in the SAME SQL call.\nSET NOCOUNT ON;\nDECLARE @dependency nvarchar(max),@programPath nvarchar(400);\nSELECT @dependency=JSON_QUERY(definition_json,'$.semantics') FROM analysis.v_selected_semantic_definition\n WHERE estate_model_pk=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1)\n AND object_kind=N'DEPENDENCY' AND namespace_id=N'sidefx:dependencies' AND declared_id=N'sfx-api-run-trace';\nSELECT @programPath=N'$.operations['+[key]+N'].programs.csharp' FROM OPENJSON(@dependency,'$.operations')\n WHERE JSON_VALUE(value,'$.operationId')=N'encode-chunk';\nIF NOT EXISTS(SELECT 1 FROM OPENJSON(@dependency,@programPath) WHERE JSON_VALUE(value,'$.arguments[0].value')=N'nativeEvents')\nBEGIN\n DECLARE @appendPath nvarchar(400)=N'append '+@programPath;\n SET @dependency=JSON_MODIFY(@dependency,@appendPath,JSON_QUERY(N'{\"invocation\":\"value.Add\",\"arguments\":[{\"op\":\"literal\",\"value\":\"nativeEvents\"},{\"op\":\"path\",\"from\":\"scope\",\"path\":\"events\"}]}'));\n DECLARE @dependencyChange nvarchar(max)=(SELECT N'declared-change.v1' contractId,N'model-declare-semantic-object' changeKind,\n  JSON_QUERY((SELECT N'model-declare-semantic-object-change.v1' contractId,N'DEPENDENCY' object_kind,N'sidefx:dependencies' namespace_id,\n   N'sfx-api-run-trace' declared_id,JSON_QUERY(@dependency) semantics_json,N'read-harness-authoring-state' verificationCapabilityId,\n   JSON_QUERY(N'{\"input\":{\"changeKind\":\"model-declare-semantic-object\"},\"expected\":{\"status\":\"READ\",\"matchingKindCount\":1}}') preflight,\n   JSON_QUERY(N'{\"resolvedDisposition\":\"DECLARED\"}') route FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) payload FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\n EXEC model.apply_declared_change @input=@dependencyChange;\nEND;\n-- The executable provider carries a pinned copy of the dependency program.\n-- Advance that copy and its normalized provider binding with the existing writer.\nDECLARE @provider nvarchar(max)=analysis.fn_estate_provider_semantics(N'sfx-api-run-trace-encode'),@dependencyDigest nvarchar(80),@providerDigest varchar(64);\nSELECT @dependencyDigest=N'sha256:'+LOWER(CONVERT(varchar(64),definition_digest,2)) FROM analysis.v_selected_semantic_definition\n WHERE estate_model_pk=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1)\n AND object_kind=N'DEPENDENCY' AND namespace_id=N'sidefx:dependencies' AND declared_id=N'sfx-api-run-trace';\nSELECT TOP(1) @providerDigest=LOWER(CONVERT(varchar(64),pd.definition_digest,2))\n FROM model.provider_definition pd JOIN model.provider p ON p.provider_pk=pd.provider_pk\n WHERE p.provider_id=N'sfx-api-run-trace-encode' ORDER BY pd.provider_definition_pk DESC;\nIF JSON_VALUE(@provider,'$.dependency.definitionDigest')<>@dependencyDigest\n OR NOT EXISTS(SELECT 1 FROM OPENJSON(@provider,'$.providerProfiles[0].operations[0].program') WHERE JSON_VALUE(value,'$.arguments[0].value')=N'nativeEvents')\nBEGIN\n SET @provider=JSON_MODIFY(@provider,'$.dependency.definitionDigest',@dependencyDigest);\n SET @provider=JSON_MODIFY(@provider,'$.profile.sourceAuthorityDigest',@dependencyDigest);\n SET @provider=JSON_MODIFY(@provider,'$.providerProfiles[0].operations[0].program',JSON_QUERY(@dependency,@programPath));\n DECLARE @profiles nvarchar(max)=JSON_QUERY(@provider,'$.providerProfiles');\n DECLARE @profileDigest nvarchar(80)=N'sha256:'+LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256',CONVERT(varbinary(max),CONVERT(varchar(max),@profiles COLLATE Latin1_General_100_BIN2_UTF8))),2));\n SET @provider=JSON_MODIFY(@provider,'$.profile.profileDigest',@profileDigest);\n DECLARE @providerChange nvarchar(max)=(SELECT N'declared-change.v1' contractId,N'model-declare-provider-identity' changeKind,\n  JSON_QUERY((SELECT N'model-declare-provider-identity-change.v1' contractId,N'sfx-api-run-trace-encode' provider_id,\n   JSON_QUERY(@provider) catalog_json,@providerDigest expected_digest,N'read-harness-authoring-state' verificationCapabilityId,\n   JSON_QUERY(N'{\"input\":{\"changeKind\":\"model-declare-provider-identity\"},\"expected\":{\"status\":\"READ\",\"matchingKindCount\":1}}') preflight,\n   JSON_QUERY(N'{\"resolvedDisposition\":\"DECLARED\"}') route FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) payload FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\n EXEC model.apply_declared_change @input=@providerChange;\nEND;\nDECLARE @base nvarchar(max)=N'{\"portId\":\"append-api-run-trace-append-prepare\",\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"dataSource\":{\"op\":\"literal\",\"value\":\"sfx-identity-database\"},\"statement\":{\"op\":\"literal\",\"value\":\"SET NOCOUNT ON; DECLARE @run_id varchar(128), @first bigint, @last bigint, @count int, @content64 nvarchar(max), @digest64 nvarchar(200); SELECT @run_id = runId, @first = firstCursor, @last = lastCursor, @count = recordCount, @content64 = content, @digest64 = digest FROM OPENJSON(@input) WITH (runId varchar(128) ''$.runId'', firstCursor bigint ''$.firstCursor'', lastCursor bigint ''$.lastCursor'', recordCount int ''$.recordCount'', content nvarchar(max) ''$.content'', digest nvarchar(200) ''$.digest''); DECLARE @content varbinary(max) = CAST(N'''' AS xml).value(''xs:base64Binary(sql:variable(\\\"@content64\\\"))'', ''varbinary(max)''); DECLARE @digest varbinary(32) = CAST(N'''' AS xml).value(''xs:base64Binary(sql:variable(\\\"@digest64\\\"))'', ''varbinary(32)''); DECLARE @r TABLE(stored bit); INSERT @r EXEC evidence.append_trace_chunk @run_id = @run_id, @writer_id = ''sfx-api'', @first_cursor = @first, @last_cursor = @last, @record_count = @count, @content_digest = @digest, @content = @content; SELECT (SELECT N''APPENDED'' AS status, @run_id AS runId, @first AS firstCursor, @last AS lastCursor, DATALENGTH(@content) AS contentBytes FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;\"},\"resultColumn\":{\"op\":\"literal\",\"value\":\"value\"},\"input\":{\"op\":\"path\",\"path\":\"\"}}}}}}}',@next nvarchar(max)=N'{\"portId\":\"append-api-run-trace-append-prepare\",\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"dataSource\":{\"op\":\"literal\",\"value\":\"sfx-identity-database\"},\"statement\":{\"op\":\"literal\",\"value\":\"SET NOCOUNT ON; DECLARE @run_id varchar(128), @first bigint, @last bigint, @count int, @content64 nvarchar(max), @digest64 nvarchar(200); SELECT @run_id = runId, @first = firstCursor, @last = lastCursor, @count = recordCount, @content64 = content, @digest64 = digest FROM OPENJSON(@input) WITH (runId varchar(128) ''$.runId'', firstCursor bigint ''$.firstCursor'', lastCursor bigint ''$.lastCursor'', recordCount int ''$.recordCount'', content nvarchar(max) ''$.content'', digest nvarchar(200) ''$.digest''); DECLARE @content varbinary(max) = CAST(N'''' AS xml).value(''xs:base64Binary(sql:variable(\\\"@content64\\\"))'', ''varbinary(max)''); DECLARE @digest varbinary(32) = CAST(N'''' AS xml).value(''xs:base64Binary(sql:variable(\\\"@digest64\\\"))'', ''varbinary(32)''); DECLARE @r TABLE(stored bit); INSERT @r EXEC evidence.append_trace_chunk @run_id = @run_id, @writer_id = ''sfx-api'', @first_cursor = @first, @last_cursor = @last, @record_count = @count, @content_digest = @digest, @content = @content; DECLARE @events nvarchar(max)=(SELECT value FROM OPENJSON(@input) WHERE [key]=N''nativeEvents''); EXEC evidence.index_run_call_chain_chunk @run_id=@run_id,@first_cursor=@first,@last_cursor=@last,@record_count=@count,@source_digest=@digest,@events_json=@events; SELECT (SELECT N''APPENDED'' AS status, @run_id AS runId, @first AS firstCursor, @last AS lastCursor, DATALENGTH(@content) AS contentBytes FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;\"},\"resultColumn\":{\"op\":\"literal\",\"value\":\"value\"},\"input\":{\"op\":\"path\",\"path\":\"\"}}}}}}}',@current nvarchar(max);\nSELECT @current=JSON_QUERY(definition_json,'$.semantics') FROM analysis.v_selected_semantic_definition\n WHERE estate_model_pk=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1)\n AND object_kind=N'PORT' AND namespace_id=N'sidefx:capability:append-api-run-trace' AND declared_id=N'append-api-run-trace-append-prepare';\nIF JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.statement.value')=JSON_VALUE(@next,'$.configuration.expression.fields.dispatchRequest.fields.statement.value')\n AND JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.input.op')=N'path'\n AND JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.input.path')=N'' BEGIN SELECT N'ALREADY_APPLIED' status; RETURN; END;\nIF @current IS NULL OR (JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.statement.value') NOT IN(JSON_VALUE(@base,'$.configuration.expression.fields.dispatchRequest.fields.statement.value'),JSON_VALUE(@next,'$.configuration.expression.fields.dispatchRequest.fields.statement.value'))\n AND JSON_VALUE(@current,'$.configuration.expression.fields.dispatchRequest.fields.statement.value')<>N'SET NOCOUNT ON; DECLARE @run_id varchar(128), @first bigint, @last bigint, @count int, @content64 nvarchar(max), @digest64 nvarchar(200); SELECT @run_id = runId, @first = firstCursor, @last = lastCursor, @count = recordCount, @content64 = content, @digest64 = digest FROM OPENJSON(@input,N''$.encoded'') WITH (runId varchar(128) ''$.runId'', firstCursor bigint ''$.firstCursor'', lastCursor bigint ''$.lastCursor'', recordCount int ''$.recordCount'', content nvarchar(max) ''$.content'', digest nvarchar(200) ''$.digest''); DECLARE @content varbinary(max) = CAST(N'''' AS xml).value(''xs:base64Binary(sql:variable(\"@content64\"))'', ''varbinary(max)''); DECLARE @digest varbinary(32) = CAST(N'''' AS xml).value(''xs:base64Binary(sql:variable(\"@digest64\"))'', ''varbinary(32)''); DECLARE @r TABLE(stored bit); INSERT @r EXEC evidence.append_trace_chunk @run_id = @run_id, @writer_id = ''sfx-api'', @first_cursor = @first, @last_cursor = @last, @record_count = @count, @content_digest = @digest, @content = @content; DECLARE @native nvarchar(max)=JSON_QUERY(@input,N''$.native''); EXEC evidence.index_run_call_chain_chunk @run_id=@run_id,@first_cursor=@first,@last_cursor=@last,@record_count=@count,@source_digest=@digest,@source_input=@native; SELECT (SELECT N''APPENDED'' AS status, @run_id AS runId, @first AS firstCursor, @last AS lastCursor, DATALENGTH(@content) AS contentBytes FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;')\n THROW 51000,N'TRACE_APPEND_BINDING_CHANGED_PRESERVE_CURRENT_WORK',1;\nSET @current=JSON_MODIFY(@current,'$.configuration.expression.fields.dispatchRequest.fields.statement.value',JSON_VALUE(@next,'$.configuration.expression.fields.dispatchRequest.fields.statement.value'));\nSET @next=JSON_MODIFY(@current,'$.configuration.expression.fields.dispatchRequest.fields.input',JSON_QUERY(@next,'$.configuration.expression.fields.dispatchRequest.fields.input'));\nDECLARE @portChange nvarchar(max)=(SELECT N'declared-change.v1' contractId,N'model-replace-port-configuration' changeKind,\n JSON_QUERY((SELECT N'model-replace-port-configuration-change.v1' contractId,N'sidefx:capability:append-api-run-trace' namespace,\n N'append-api-run-trace-append-prepare' port,JSON_QUERY(@next,'$.configuration') configuration_json,N'read-harness-authoring-state' verificationCapabilityId,\n JSON_QUERY(N'{\"input\":{\"changeKind\":\"model-replace-port-configuration\"},\"expected\":{\"status\":\"READ\",\"matchingKindCount\":1}}') preflight,\n JSON_QUERY(N'{\"resolvedDisposition\":\"DECLARED\"}') route FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) payload FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\nEXEC model.apply_declared_change @input=@portChange;\nSELECT N'TRACE_CALL_CHAIN_PROJECTION_BOUND' status;\n"
+    },
+    "sha256:0aab1cac6d243d47c73dcb1044d6b6a4d633a71c5fd757640ddecb5c3081e1a2": {
+      "text": "-- Execute in sidefx after 02. Complete the existing declaration's operation binding.\n-- Retains the scenario, operations, original trace writer and all prior evidence.\nSET NOCOUNT ON;\nDECLARE @estate bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1);\nDECLARE @document nvarchar(max),@port nvarchar(max);\nSELECT @document=CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8)\nFROM analysis.v_selected_semantic_definition d JOIN source.content_object co\n ON co.content_digest=TRY_CONVERT(binary(32),JSON_VALUE(d.definition_json,'$.semantics.document_digest'),2)\nWHERE d.estate_model_pk=@estate AND d.object_kind=N'CAPABILITY_DOCUMENT'\n AND d.namespace_id=N'sidefx:capability-documents' AND d.declared_id=N'append-api-run-trace';\nSELECT @port=JSON_QUERY(definition_json,'$.semantics') FROM analysis.v_selected_semantic_definition\nWHERE estate_model_pk=@estate AND object_kind=N'PORT'\n AND namespace_id=N'sidefx:capability:append-api-run-trace' AND declared_id=N'append-api-run-trace-append-prepare';\nDECLARE @path nvarchar(400);\nSELECT @path=N'$.scenarios['+s.[key]+N'].portBindings['+p.[key]+N']'\nFROM OPENJSON(@document,'$.scenarios') s CROSS APPLY OPENJSON(s.value,'$.portBindings') p\nWHERE JSON_VALUE(p.value,'$.portId')=N'append-api-run-trace-append-prepare';\nSET @document=JSON_MODIFY(@document,@path,JSON_QUERY(@port));\n-- The deployed provider authority realizes v2. The kernel image's v1 encoder\n-- is pinned and does not read a revised estate dependency program.\nSELECT @path=N'$.scenarios['+s.[key]+N'].portBindings['+p.[key]+N'].platformCapabilityId'\nFROM OPENJSON(@document,'$.scenarios') s CROSS APPLY OPENJSON(s.value,'$.portBindings') p\nWHERE JSON_VALUE(p.value,'$.portId')=N'append-api-run-trace-encode';\nSET @document=JSON_MODIFY(@document,@path,N'sfx-api-run-trace-encode-port.v2');\nDECLARE @outcome nvarchar(max)=JSON_VALUE(@document,'$.meaning.outcome');\nIF CHARINDEX(N'run-ID-only inspection',@outcome)=0\n SET @document=JSON_MODIFY(@document,'$.meaning.outcome',@outcome+N'; the identity database indexes nested capability calls from those same events for run-ID-only inspection');\n-- The existing writer reconciles canonical meaning, interface and operation rows.\n-- API installation uses the admitted capability-authoring change with this document;\n-- direct SQL installation returns the writer's native result sets.\nEXEC model.declare_capability_document @document=@document;\nSELECT (SELECT N'TRACE_CALL_CHAIN_OPERATION_BOUND' status FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) value;\n"
+    },
+    "sha256:7d3c375f1ebb2651d253b676019745d50aaf5d2c327a912cf0d9f21309abfae4": {
+      "text": "{\"declared_id\":\"append-api-run-trace-append-prepare\",\"semantics\":{\"portId\":\"append-api-run-trace-append-prepare\",\"platformCapabilityId\":\"sda-authority-transformation-port.v1\",\"configuration\":{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"sql-database-reader\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"dataSource\":{\"op\":\"literal\",\"value\":\"sfx-identity-database\"},\"statement\":{\"op\":\"literal\",\"value\":\"SELECT 1\"},\"resultColumn\":{\"op\":\"literal\",\"value\":\"value\"},\"input\":{\"op\":\"path\",\"path\":\"\"}}}}}}}}"
+    },
+    "sha256:ce26b8f3644f6d4adcbbb88353f7dd8f08883621b94fde8e381e4acd274033c2": {
+      "text": "{\n  \"declared_id\": \"append-api-run-trace-append-prepare\",\n  \"semantics\": {\n    \"portId\": \"append-api-run-trace-append-prepare\",\n    \"platformCapabilityId\": \"sda-authority-transformation-port.v1\",\n    \"configuration\": {\n      \"expression\": {\n        \"op\": \"object\",\n        \"fields\": {\n          \"executionTarget\": {\n            \"op\": \"literal\",\n            \"value\": \"sql-database-reader\"\n          },\n          \"executionNamespace\": {\n            \"op\": \"literal\",\n            \"value\": \"sidefx:capabilities\"\n          },\n          \"executionScenario\": {\n            \"op\": \"literal\",\n            \"value\": \"sql-database-reader\"\n          },\n          \"inputType\": {\n            \"op\": \"literal\",\n            \"value\": \"json\"\n          },\n          \"dispatchRequest\": {\n            \"op\": \"object\",\n            \"fields\": {\n              \"dataSource\": {\n                \"op\": \"literal\",\n                \"value\": \"sfx-identity-database\"\n              },\n              \"statement\": {\n                \"op\": \"literal\",\n                \"value\": \"SET NOCOUNT ON; DECLARE @run_id varchar(128), @first bigint, @last bigint, @count int, @content64 nvarchar(max), @digest64 nvarchar(200); SELECT @run_id = runId, @first = firstCursor, @last = lastCursor, @count = recordCount, @content64 = content, @digest64 = digest FROM OPENJSON(@input) WITH (runId varchar(128) '$.runId', firstCursor bigint '$.firstCursor', lastCursor bigint '$.lastCursor', recordCount int '$.recordCount', content nvarchar(max) '$.content', digest nvarchar(200) '$.digest'); DECLARE @content varbinary(max) = CAST(N'' AS xml).value('xs:base64Binary(sql:variable(\\\"@content64\\\"))', 'varbinary(max)'); DECLARE @digest varbinary(32) = CAST(N'' AS xml).value('xs:base64Binary(sql:variable(\\\"@digest64\\\"))', 'varbinary(32)'); DECLARE @r TABLE(stored bit); INSERT @r EXEC evidence.append_trace_chunk @run_id = @run_id, @writer_id = 'sfx-api', @first_cursor = @first, @last_cursor = @last, @record_count = @count, @content_digest = @digest, @content = @content; SELECT (SELECT N'APPENDED' AS status, @run_id AS runId, @first AS firstCursor, @last AS lastCursor, DATALENGTH(@content) AS contentBytes FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;\"\n              },\n              \"resultColumn\": {\n                \"op\": \"literal\",\n                \"value\": \"value\"\n              },\n              \"input\": {\n                \"op\": \"path\",\n                \"path\": \"\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+    }
+  }
+}
