@@ -1,0 +1,680 @@
+{
+  "file": "sej/js/draw.js",
+  "imports": [],
+  "boundary": {
+    "callers": {
+      "agent/app.js": [
+        "esc"
+      ],
+      "agent/group.js": [
+        "esc"
+      ],
+      "agent/inspection.js": [
+        "esc"
+      ],
+      "agent/parts.js": [
+        "esc"
+      ],
+      "agent/repairs.js": [
+        "esc"
+      ],
+      "agent/repo.js": [
+        "esc"
+      ],
+      "agent/reuse.js": [
+        "esc"
+      ],
+      "api-catalogue/app.js": [
+        "esc"
+      ],
+      "api-catalogue/areas.js": [
+        "esc"
+      ],
+      "api-catalogue/art.js": [
+        "esc"
+      ],
+      "api-catalogue/canvas.js": [
+        "esc"
+      ],
+      "api-catalogue/consumer.js": [
+        "esc"
+      ],
+      "api-catalogue/declare-draw.js": [
+        "esc"
+      ],
+      "api-catalogue/dock.js": [
+        "esc"
+      ],
+      "api-catalogue/estimate-draw.js": [
+        "esc"
+      ],
+      "api-catalogue/gcp-draw.js": [
+        "esc"
+      ],
+      "api-catalogue/lens.js": [
+        "esc"
+      ],
+      "api-catalogue/lifecycle-draw.js": [
+        "esc"
+      ],
+      "api-catalogue/sej-view.js": [
+        "esc"
+      ],
+      "api-catalogue/vault.js": [
+        "esc"
+      ],
+      "client/agent/agent.test.mjs": [
+        "esc"
+      ],
+      "client/agent/program.test.mjs": [
+        "esc"
+      ],
+      "client/run-analysis/js/views/object.js": [
+        "esc"
+      ],
+      "client/run-analysis/js/views/package.js": [
+        "esc"
+      ],
+      "client/run-analysis/js/views/session.js": [
+        "esc"
+      ],
+      "client/run-analysis/js/views/sql.js": [
+        "esc"
+      ],
+      "client/run-analysis/js/views/sqlagent.js": [
+        "esc"
+      ],
+      "client/sej/sej.test.mjs": [
+        "esc"
+      ],
+      "client/workbench/js/agentview.js": [
+        "esc"
+      ],
+      "client/workbench/repairs.test.mjs": [
+        "esc"
+      ],
+      "client/workbench/sweep.test.mjs": [
+        "esc"
+      ],
+      "run-analysis-views/absence.js": [
+        "esc"
+      ],
+      "run-analysis-views/analyze.js": [
+        "esc"
+      ],
+      "run-analysis-views/claim.js": [
+        "esc"
+      ],
+      "run-analysis-views/compare.js": [
+        "esc"
+      ],
+      "run-analysis-views/explorer.js": [
+        "esc"
+      ],
+      "run-analysis-views/frame.js": [
+        "esc"
+      ],
+      "run-analysis-views/inspector.js": [
+        "esc"
+      ],
+      "run-analysis-views/newrun.js": [
+        "esc"
+      ],
+      "run-analysis-views/run.js": [
+        "esc"
+      ],
+      "run-analysis-views/tree.js": [
+        "esc"
+      ],
+      "run-analysis/dock.js": [
+        "esc"
+      ],
+      "run-analysis/ui.js": [
+        "esc"
+      ],
+      "sej/dock.js": [
+        "esc"
+      ],
+      "sej/kernels.js": [
+        "esc"
+      ],
+      "sql/sql-draw.js": [
+        "esc"
+      ],
+      "workbench/app.js": [
+        "esc"
+      ],
+      "workbench/components.js": [
+        "esc"
+      ],
+      "workbench/draw.js": [
+        "esc"
+      ],
+      "workbench/estate.js": [
+        "esc"
+      ],
+      "workbench/experience.js": [
+        "esc"
+      ],
+      "workbench/lens.js": [
+        "esc"
+      ],
+      "workbench/mcp.js": [
+        "esc"
+      ],
+      "workbench/ontology.js": [
+        "esc"
+      ],
+      "workbench/panels.js": [
+        "esc"
+      ],
+      "workbench/providers.js": [
+        "esc"
+      ],
+      "workbench/raw.js": [
+        "esc"
+      ],
+      "workbench/repairs.js": [
+        "esc"
+      ],
+      "workbench/sejed.js": [
+        "esc"
+      ],
+      "workbench/strip.js": [
+        "esc"
+      ]
+    },
+    "approval": {
+      "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
+      "writing": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0",
+      "boundary": "sha256:3bbc38b30732ae35f8f54d39aa430681adcc8b744cf9954e0cb8fc92c592f34d"
+    },
+    "checks": [
+      "values"
+    ]
+  },
+  "written": {
+    "$schema": "../contracts/written.schema.json",
+    "module": "sej-js-draw",
+    "revision": {
+      "n": 8,
+      "digest": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0"
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "esc": {
+          "says": "esc",
+          "source": "sej-draw-esc",
+          "given": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "from": "event",
+                "path": "s"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "esc",
+      "out": {
+        "esc": "esc"
+      },
+      "construct": [
+        {
+          "port": "esc",
+          "params": [
+            {
+              "name": "s",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        }
+      ],
+      "throws": {}
+    },
+    "sources": [
+      "sej-draw-esc"
+    ]
+  },
+  "manifest": {
+    "sources": [
+      {
+        "module": "sej-js-draw",
+        "id": "sej-draw-esc",
+        "file": "sej/js/draw.js",
+        "retired": "retirement/sej/js/draw.js",
+        "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
+        "parity": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0",
+        "boundary": "sha256:3bbc38b30732ae35f8f54d39aa430681adcc8b744cf9954e0cb8fc92c592f34d",
+        "digest": "sha256:6f1555733c53fdd332d81ef61d75003400820203178687e3dfcc58eaf96f43c9"
+      }
+    ]
+  },
+  "parity": {
+    "module": "sej-js-draw",
+    "copy": {
+      "digest": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
+      "path": "retirement/sej/js/draw.js"
+    },
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
+    "revisions": [
+      {
+        "n": 8,
+        "digest": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0",
+        "holds": true,
+        "examples": 10,
+        "digestOfExamples": "sha256:47af6c92753906df6aacd1885b41f01e17efe3d002752fee87dfe7016344326e"
+      }
+    ]
+  },
+  "sources": {
+    "sej-draw-esc": {
+      "id": "sej-draw-esc",
+      "intent": "Return the value of esc to its caller.",
+      "given": [
+        {
+          "name": "s"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "pattern": "\"",
+                "all": true,
+                "with": "&quot;",
+                "op": "replace",
+                "value": {
+                  "pattern": ">",
+                  "all": true,
+                  "with": "&gt;",
+                  "op": "replace",
+                  "value": {
+                    "pattern": "<",
+                    "all": true,
+                    "with": "&lt;",
+                    "op": "replace",
+                    "value": {
+                      "pattern": "&",
+                      "all": true,
+                      "with": "&amp;",
+                      "op": "replace",
+                      "value": {
+                        "op": "to-text",
+                        "value": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "s"
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": "",
+                          "else": {
+                            "op": "path",
+                            "path": "s"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "ESC_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "reading": {
+      "file": "sej/draw.js",
+      "digest": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
+      "bytes": 422,
+      "detections": 2
+    },
+    "writer": {
+      "command": "read-code-into-circuit",
+      "authority": "node-syntax-mappings.v1",
+      "revision": 8,
+      "origin": "local declared-provider qualification",
+      "program": "sha256:a85ba7a09b9e4e5a0d5598694da8bce5a10ed167a18fa92a2a19996497c6de6c",
+      "mapping": "sha256:182a74c667b67f627b2cf7efc3910f84325d0a29c446356d54173e5223983145"
+    },
+    "trace": {
+      "sej-draw-esc": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 8,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "to-string",
+          "n": 8,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "text-substitution",
+          "n": 8,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "text-substitution",
+          "n": 8,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "text-substitution",
+          "n": 8,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "text-substitution",
+          "n": 8,
+          "line": 8,
+          "at": "answer"
+        }
+      ]
+    },
+    "holes": [],
+    "examples": [
+      {
+        "from": "/circuit/run-analysis",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:1ef2f4904309f72c50b3626a8573c6cc14d96bfd094d04dcf851b7a883a39bdb",
+            "generated": "sha256:1ef2f4904309f72c50b3626a8573c6cc14d96bfd094d04dcf851b7a883a39bdb"
+          }
+        ]
+      },
+      {
+        "from": "/circuit/run-analysis",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:b2c3d4fe7f6d3e602f3606888d5d5b88cd224f962965b9c80c1c8c3217b121e3",
+            "generated": "sha256:b2c3d4fe7f6d3e602f3606888d5d5b88cd224f962965b9c80c1c8c3217b121e3"
+          }
+        ]
+      },
+      {
+        "from": "/circuit/run-analysis",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:0f9088ea9cbbdee54540da90398d166c1c83ab8cc42d8f9c6d4fd2023f413547",
+            "generated": "sha256:0f9088ea9cbbdee54540da90398d166c1c83ab8cc42d8f9c6d4fd2023f413547"
+          }
+        ]
+      },
+      {
+        "from": "docs/run-analysis/read-run-grain/read-run-grain.sql",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:7307f96e5614cce0e7b623763f3794e13dc11255459433fdbde88197423cfd8e",
+            "generated": "sha256:7307f96e5614cce0e7b623763f3794e13dc11255459433fdbde88197423cfd8e"
+          }
+        ]
+      },
+      {
+        "from": "docs/sla/authoring-sql-inspection/12-inspect-run-field.sql",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:e06971e1188eb023ea1f38d3f5b56a21f903eacab5075645d9764c73ac1222fa",
+            "generated": "sha256:e06971e1188eb023ea1f38d3f5b56a21f903eacab5075645d9764c73ac1222fa"
+          }
+        ]
+      },
+      {
+        "from": "docs/sla/authoring-sql-inspection/12-inspect-run-field.sql",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:b7b83dded7095faf3344ff9bb8f714ce7965bdd95f19fbdc34080660edab32ee",
+            "generated": "sha256:b7b83dded7095faf3344ff9bb8f714ce7965bdd95f19fbdc34080660edab32ee"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/workbench/repairs.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:1e88df15db76c98db74c2639afbd3155bfd5330e129e422e75689b77a2e63a01",
+            "generated": "sha256:1e88df15db76c98db74c2639afbd3155bfd5330e129e422e75689b77a2e63a01"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/workbench/repairs.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:83d5b2290bfcaab2fd0f224a5b6baad3934cf276a79261adb1417dae7438673f",
+            "generated": "sha256:83d5b2290bfcaab2fd0f224a5b6baad3934cf276a79261adb1417dae7438673f"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:12c662a9c1e621f6d20c43d14108ac5e42029f80c9cb9cd93b28ee8e5188076f",
+            "generated": "sha256:12c662a9c1e621f6d20c43d14108ac5e42029f80c9cb9cd93b28ee8e5188076f"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/sej/sej.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "esc",
+            "same": true,
+            "original": "sha256:5addd1fe10aa949d3078d8997cf2afb119ce19cebb6fadcbc515602565f8c6c9",
+            "generated": "sha256:5addd1fe10aa949d3078d8997cf2afb119ce19cebb6fadcbc515602565f8c6c9"
+          }
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "source": "sej-draw-esc",
+        "given": {
+          "s": ""
+        },
+        "answers": {},
+        "label": "sej-draw-esc#ESC_DONE",
+        "from": "/circuit/run-analysis",
+        "expect": {
+          "outcome": "ESC_DONE"
+        }
+      }
+    ],
+    "scenario": {
+      "calls": [
+        {
+          "name": "esc",
+          "args": [
+            ""
+          ],
+          "from": "/circuit/run-analysis"
+        },
+        {
+          "name": "esc",
+          "args": [
+            "All history"
+          ],
+          "from": "/circuit/run-analysis"
+        },
+        {
+          "name": "esc",
+          "args": [
+            "{\"scope\":\"all\"}"
+          ],
+          "from": "/circuit/run-analysis"
+        },
+        {
+          "name": "esc",
+          "args": [
+            "-- read-run-grain: one page of a grain of the identity database (GET /sfx/v1/run-grains/{grain}?query=<query>), the matched population's"
+          ],
+          "from": "docs/run-analysis/read-run-grain/read-run-grain.sql"
+        },
+        {
+          "name": "esc",
+          "args": [
+            "<"
+          ],
+          "from": "docs/sla/authoring-sql-inspection/12-inspect-run-field.sql"
+        },
+        {
+          "name": "esc",
+          "args": [
+            ">"
+          ],
+          "from": "docs/sla/authoring-sql-inspection/12-inspect-run-field.sql"
+        },
+        {
+          "name": "esc",
+          "args": [
+            "The repair agent"
+          ],
+          "from": "live-circuit/circuit/workbench/repairs.test.mjs"
+        },
+        {
+          "name": "esc",
+          "args": [
+            "Repair across the estate"
+          ],
+          "from": "live-circuit/circuit/workbench/repairs.test.mjs"
+        },
+        {
+          "name": "esc",
+          "args": [
+            "Whose runs"
+          ],
+          "from": "live-circuit/circuit/run-analysis/scenes.test.mjs"
+        },
+        {
+          "name": "esc",
+          "args": [
+            "provider-spec-missing"
+          ],
+          "from": "live-circuit/circuit/sej/sej.test.mjs"
+        }
+      ]
+    }
+  },
+  "proof": {
+    "file": "sej/draw.js",
+    "fingerprint": "sha256:0c7e3c181f0cc12d8ec5ce1b81a26c8d008645421ee35d5af79108bc4ff7be47",
+    "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
+    "writing": "sha256:c83c3f52a44d433681b6d39fe77bdb5e5b970f5abe1079feb22fb99945b0daa0",
+    "revision": 8,
+    "boundary": "sha256:3bbc38b30732ae35f8f54d39aa430681adcc8b744cf9954e0cb8fc92c592f34d",
+    "sources": 1,
+    "fixtures": 1,
+    "passed": [
+      "values"
+    ]
+  }
+}

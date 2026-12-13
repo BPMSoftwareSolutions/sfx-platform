@@ -22,8 +22,8 @@ import '../../live-circuit/circuit/kernel/js/operators.js';
 
 // These client graphs can import a retired helper. Register their resolver
 // before Node links the first client, including in a fresh proof process.
-const { activeRead, activationEvidence } = await import('../../live-circuit/circuit/api-catalogue/js/publication.js');
-const { foundationEvidence } = await import('../../live-circuit/circuit/api-catalogue/js/consumer.js');
+export const { activeRead, activationEvidence } = await import('../../live-circuit/circuit/api-catalogue/js/publication.js');
+export const { foundationEvidence } = await import('../../live-circuit/circuit/api-catalogue/js/consumer.js');
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const CIRCUIT = path.join(ROOT, 'live-circuit/circuit');

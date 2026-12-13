@@ -1,5 +1,5 @@
 // Explicit catalogue qualification downloads and checks the declared Acorn archive.
-// Run with node --test tools/frontend-kernel/writing/qualify.mjs from a full checkout.
+// Run with node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/qualify.mjs from a full checkout.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,11 @@ import { fixturesOf } from '../catalogue.mjs';
 import { verifyOutcomes } from '../migration.mjs';
 import { inventory, measure, qualifyModules } from './modules.mjs';
 
-const { read, authority } = await qualifyModules();
+import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
+import { graphOf } from './graph.mjs';
+
+const reader = await qualifyModules();
+const { read, authority } = reader;
 const files = inventory();
 const text = file => fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const json = file => JSON.parse(text(path.join(ROOT, file)));
@@ -115,4 +119,93 @@ test('the same declaration answers actual callers through the frontend kernel an
       assert.equal(await verifyOutcomes({ [source]: src }, [fixture], []), 1);
     }
   }
+});
+
+// Conversion must work unchanged on unrelated names and reuse the machine
+// between calls. These are language-level cases, never migration evidence.
+test('local mutation and collection methods become pure values and folds', () => {
+  const table = [
+    ['let sum = 0; for (const a of x) { if (a < 0) continue; sum += a; } return sum;', [1, -4, 5], 6],
+    ['const out = []; for (const a of x) { if (!a) continue; out.push(a); } return out;', [1, 0, 5], [1, 5]],
+    ['let sum = 0; for (let i = 0; i < x.length; i++) sum += x[i]; return sum;', [2, 3], 5],
+    ['return {...x, a:2};', { b: 4 }, { b: 4, a: 2 }],
+    ['return [0, ...x, 5];', [2, 4], [0, 2, 4, 5]],
+    ['const q = new URLSearchParams(x); return q.get("a");', '?a=b+c', 'b c'],
+    ['const q = new URLSearchParams(x); q.set("a","c"); return q.toString();', '?a=b&d=4&a=8', 'a=c&d=4'],
+    ['const m = new Map(); for (const a of x) m.set(a.id, a.v); return m.get("x");',
+      [{ id: 'x', v: 3 }, { id: 'x', v: 81 }], 81],
+    ['const seen = new Set(); for (const a of x) seen.add(a); return seen.size;', ['a','a','b'], 2],
+    ['return x["a.b"];', { 'a.b': 1 }, 1],
+  ];
+  for (const [body, input, expected] of table) {
+    const w = read('test/library.js', 'export function transform(x) {' + body + '}').written;
+    assert.deepEqual(w.holes, [], body);
+    let constructions = 0;
+    const api = standIn(w, () => {
+      constructions++;
+      return createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true, retainRuns: false });
+    });
+    for (let i = 0; i < 3; i++) assert.deepEqual(api.transform(input), expected, body);
+    assert.equal(constructions, 1);
+  }
+});
+
+test('the declared reader links aliases to a runs step and never substitutes missing imports', async () => {
+  const source = "import {double as twice} from './math.js'; export const answer = n => twice(n) + 1;";
+  assert.deepEqual(reader.index('test/client.js', source), [
+    { specifier: './math.js', bindings: [{ local: 'twice', name: 'double' }] },
+  ]);
+  const dep = read('test/math.js', 'export const double = n => n * 2;').written;
+  const sourceId = dep.app.ports.double.source;
+  const links = { './math.js': { double: { source: sourceId, type: 'function', params: ['n'] } } };
+  const w = read('test/client.js', source, undefined, links).written;
+  assert.deepEqual(w.holes, []);
+  assert(read('test/client.js', source).written.holes.length);
+  const sources = { ...w.sources, ...dep.sources }, id = w.app.ports.answer.source;
+  assert.equal(sources[id].steps[0].runs, sourceId);
+  const k = createKernel({ app: w.app, sources, profiles: {}, hosts: {}, synchronous: true });
+  const run = k.raiseSync('answer', { n: 8 }).run;
+  assert.equal(run.result.value, 17);
+  const cases = [id, sourceId].map(source => ({ source, given: { n: 8 }, answers: {}, label: source,
+    expect: { outcome: sources[source].outcomes[0].id } }));
+  assert.equal(await verifyOutcomes(sources, cases, []), 2);
+});
+
+const graph = await graphOf(reader);
+
+test('installed value modules can be rewritten from their retired originals', () => {
+  for (const [file, location] of inventory({ includeRetired: true })) {
+    if (files.has(file)) continue;
+    const relative = path.relative(path.join(CIRCUIT, 'retirement'), location);
+    const doc = json(path.join('live-circuit/circuit', relative.slice(0, -3) + '.sej.json'));
+    if (!doc.boundary.checks.includes('values')) continue;
+    const answer = graph.read(file);
+    assert.deepEqual(graph.callers(file), doc.boundary.callers, file);
+    assert.deepEqual(graph.imports(file), doc.imports, file);
+    assert(!graph.bootstrap.has(file) && !graph.cycle.has(file), file);
+    assert.equal(doc.evidence.writer.program, reader.bundleDigest, file);
+    assert.equal(doc.evidence.writer.mapping, reader.authority.canonical, file);
+    assert.equal(answer.reading.digest, doc.parity.copy.digest, file);
+    assert.deepEqual(answer.written.sources, doc.sources, file);
+    assert.deepEqual(answer.written.app, doc.written.app, file);
+    assert.deepEqual(answer.written.original, doc.written.original, file);
+    assert.deepEqual(answer.written.trace, doc.evidence.trace, file);
+    assert.deepEqual(answer.written.holes, [], file);
+  }
+});
+
+test('the caller graph protects the kernel bootstrap and recognizes test imports', () => {
+  assert(graph.bootstrap.has('sej/sej.js'));
+  assert(graph.bootstrap.has('sej/model.js'));
+  assert(!graph.bootstrap.has('sej/draw.js'));
+  assert.deepEqual(graph.callers('sej/draw.js')['client/sej/sej.test.mjs'], ['esc']);
+});
+
+test('a declared failure propagates through the value port without poisoning later calls', () => {
+  const w = read('test/check.js', "export function check(x) { if (!x) throw new Error('Missing'); return x; }").written;
+  assert.deepEqual(w.holes, []);
+  const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources,
+    profiles: {}, hosts: {}, synchronous: true, retainRuns: false }));
+  assert.throws(() => api.check(null), /Missing/);
+  assert.equal(api.check('ok'), 'ok');
 });

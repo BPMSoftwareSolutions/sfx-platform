@@ -117,8 +117,44 @@ original inventory id, which stays the same after retirement.
    The automated rehearsal starts each pilot from its original and rejects a changed caller,
    an extra file or an altered original.
 
-The two pilots have retained writer evidence and client checks. Other shapes still require
-qualification. The commands do not publish a declaration or commit changes.
+### Plain module exports
+
+Run Node clients and tests that import browser helpers with the shared resolver. For example,
+`node --import ./tools/frontend-kernel/register.mjs --test live-circuit/circuit/sej/sej.test.mjs`.
+Node's default filesystem resolver cannot open a retired relative JavaScript path. The preload
+uses the registered, verified document at that path and never substitutes its archived original.
+The frontend migration commands register their client imports themselves.
+
+The module writer is a local catalogue proposal. It uses the declared parser and its pinned
+archive. None of these commands publishes or activates a declaration, stages files in the
+working index or commits changes.
+
+1. Use `node tools/frontend-kernel/writing/modules.mjs --inventory` to survey the active files,
+   or give it one inventory ID and `--json` to inspect a writing. The reader follows static
+   imports and links complete pure dependencies with SEJ `runs`. It keeps the sources those
+   calls reach. A gap, a cyclic import or a dependency of the kernel's own startup prevents
+   preparation. An export count alone never qualifies a migration.
+2. Record real calls while running selected tests with the preload. Set `SFX_FRONTEND_RECORD`
+   to a private JSON config with `tests` (repository-relative entrypoints), `output` (a file
+   prefix in an existing private directory) and `targets` (client-relative paths mapped to
+   exported function names mapped to options). See [the recorder](../../../tools/frontend-kernel/record.mjs).
+   Only use inputs safe to retain. Each worker writes a bounded JSONL journal. Failures retain
+   a message digest. Clear the variable before proof. Select calls from the journals without
+   editing their arguments or answers. Keep any export without a real successful example active.
+3. Run `node tools/frontend-kernel/writing/prepare.mjs <inventory-id> <journal> ...`. Supply
+   `--approved` only for a pattern the person has already approved. The original, writing and
+   export boundary are bound to that choice. Each value module reuses a single stateless kernel.
+   Its proof binds the caller names, imported exports, observed calls and implementation of the
+   resolver. Unrelated edits inside a caller do not invalidate a pure function's proof.
+4. `node tools/frontend-kernel/advance.mjs` takes the approved candidates in use-case order.
+   It proves each in both clients and rechecks the installed document, including direct Node
+   caller tests. Its private Git index captures the checkout before each move. Extra edits during
+   a move fail that check and restore the original. The final document holds its own evidence.
+   Give the command inventory IDs to restrict it to those files.
+
+Use `node tools/frontend-kernel/writing/history.mjs` to reproduce the historical writings
+and `node --test tools/frontend-kernel/writing/qualify.mjs` for the proposed rules. The
+historical, file-specific rules are used only to reproduce the earlier revisions.
 
 ## The loop
 
