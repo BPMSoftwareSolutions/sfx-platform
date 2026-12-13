@@ -505,6 +505,37 @@ test('local selectors can receive closures, use the whole list and order ties by
   assert(read('test/refuse.js', 'export const apply = (x, f) => f(x);').written.holes.length);
 });
 
+test('linking a helper refuses initialization with effects or mutable state', () => {
+  const safe = source => reader.declarationsOnly('test/declarations.js', source);
+  assert(safe('const day = 24 * 60, minute = day / 24; export const read = x => x + minute;'));
+  for (const expression of ['let count = 0;', 'const values = new Map(entries);', 'start();',
+    'const t = Date.now();', 'import "./boot.js";', 'const Date = x => x;', 'globalThis.ready = true;'])
+    assert.equal(safe(expression + ' export const read = x => x;'), false, expression);
+});
+
+test('linking a helper leaves unrelated gaps open and verifies transitive exports', async () => {
+  const id = 'run-analysis-views/absence.js';
+  const g = await graphOf(reader, [id]);
+  const w = g.read(id).written;
+  assert.deepEqual(w.holes, []);
+  assert(g.read('run-analysis/ui.js').written.holes.length);
+  assert.deepEqual(Object.keys(w.original.out), ['absence']);
+  const k = createKernel({ app:w.app, sources:w.sources, profiles:{}, hosts:{}, synchronous:true });
+  const api = standIn(w, () => k);
+  const { R } = await import('../../../live-circuit/circuit/run-analysis/js/data.js');
+  assert.match(api.absence(R, { state:'reading' }), /role="status".*#i-hourglass/);
+  assert.match(api.absence(R, { state:'absent', id:'a&b' }), /data-t="absent:a&amp;b"/);
+  assert.match(api.absence(R, { state:'absent', need:'<need>' }), /&lt;need&gt;/);
+  assert.match(api.absence(R, { state:'departs', first:'<first>', key:'r&r' }), /&lt;first&gt;.*r&amp;r/);
+  assert.match(api.absence(R, { state:'refused', code:'<code>', key:'"retry"' }), /&lt;code&gt;.*data-cmd=.*retry/);
+  const broken = await graphOf({ ...reader, index(file, source) {
+    const imports = reader.index(file, source);
+    if (file === 'agent/syntax.js') imports[0].bindings[0].name = 'missingExport';
+    return imports;
+  } }, [id]);
+  assert(broken.read(id).written.holes.length);
+});
+
 test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {
   const cases = [
     ['return x.replace(/ab/g, "x");', 'abbab', 'xbx'],

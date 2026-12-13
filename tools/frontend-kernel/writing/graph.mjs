@@ -179,7 +179,12 @@ export async function graphOf(reader, targets) {
     const { source, imports } = fileOf(id);
     inert.set(id, false);
     const ok = !cycle.has(id) && reader.declarationsOnly?.(id, source) &&
-      imports.every(item => ids.has(item.relative) && declarationsOnly(ids.get(item.relative)));
+      imports.every(item => {
+        const child = ids.get(item.relative);
+        const out = answers.get(child)?.written?.original?.out;
+        return out && item.bindings.length && item.bindings.every(b => Object.hasOwn(out, b.name)) &&
+          declarationsOnly(child);
+      });
     inert.set(id, ok);
     return ok;
   }
