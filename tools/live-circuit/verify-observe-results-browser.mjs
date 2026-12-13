@@ -13,12 +13,11 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 
 const circuit = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../live-circuit/circuit');
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.SFX_PLAYWRIGHT ?? 'playwright-core');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const SESSION = { authenticated: true, principalId: 'p-1', sessionId: 's-1', expiresAt: '2026-11-04T00:00:00Z', observeRequiresSession: true };
 const caller = { principalId: { source: 'session', pointer: '/principalId' }, sessionId: { source: 'session', pointer: '/sessionId' } };
 const PATH = '/circuit/observe-probe';
@@ -121,13 +120,10 @@ const server = http.createServer(async (req, res) => {
     if (run[2] === '/output') return send(200, runs.get(run[1]));
     return send(200, { runId: run[1], state: 'completed' });
   }
-  if (PAGES[url.pathname]) return send(200, await readFile(path.join(circuit, 'page.html')), TYPES['.html']);
-  if (url.pathname.startsWith('/circuit/')) {
-    const file = path.join(circuit, url.pathname.slice('/circuit/'.length));
-    if (!file.startsWith(circuit)) return send(404, { error: 'NOT_FOUND' });
-    try { return send(200, await readFile(file), TYPES[path.extname(file)] ?? 'application/octet-stream'); } catch { return send(404, { error: 'NOT_FOUND' }); }
-  }
-  return send(404, { error: 'NOT_FOUND' });
+  // Match the gateway's module URLs, including the in-memory adapters for retired files.
+  const asset = CIRCUIT_FILES.get(PAGES[url.pathname] ? '/circuit/page.html' : url.pathname);
+  if (!asset) return send(404, { error: 'NOT_FOUND' });
+  return send(200, asset[2] ?? await readFile(path.join(circuit, asset[0])), asset[1]);
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
