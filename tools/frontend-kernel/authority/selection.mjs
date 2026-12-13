@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '../../../');
 const authorityId = foundation.addition.authority;
 const legacyDigest = foundation.addition.basis.digest;
-const authorityJournalKey = `frontend-kernel:authority:${authorityId}:after:${legacyDigest}`;
+export const authorityJournalKey = `frontend-kernel:authority:${authorityId}:after:${legacyDigest}`;
 const readerSql = readFileSync(join(root, 'docs/coding-agent/read-declaration/read-declaration.sql'), 'utf8')
   .replaceAll('\r\n', '\n').trimEnd();
 
@@ -46,6 +46,7 @@ SELECT TOP (1) capability_id, follows, document, ordinal
 FROM model.declaration_document
 WHERE digest = 'sha256:' + @hex COLLATE Latin1_General_100_BIN2
   AND capability_id COLLATE Latin1_General_100_BIN2 LIKE N'frontend-kernel:%'
+  AND HASHBYTES('SHA2_256', CONVERT(varchar(max), document COLLATE Latin1_General_100_BIN2_UTF8)) = @digest
 ORDER BY ordinal DESC;
 IF EXISTS (SELECT 1 FROM @journal)
 BEGIN
@@ -62,10 +63,7 @@ BEGIN
       SET @journalRevisions = ${foundation.addition.basis.revision} + @journalRevisions;
       SET @journalFollows = @legacyAuthorityDigest;
     END;
-    DECLARE @journalBytes bigint = COALESCE(
-      TRY_CONVERT(bigint, JSON_VALUE(@journalDocument, '$.content.bytes')),
-      TRY_CONVERT(bigint, JSON_VALUE(@journalDocument, '$.semantics.artifacts[0].bytes')),
-      DATALENGTH(CONVERT(varchar(max), @journalDocument COLLATE Latin1_General_100_BIN2_UTF8)));
+    DECLARE @journalBytes bigint = DATALENGTH(CONVERT(varchar(max), @journalDocument COLLATE Latin1_General_100_BIN2_UTF8));
     DECLARE @selectedAuthorityDocument nvarchar(max) = (SELECT TOP (1) document FROM model.declaration_document
       WHERE capability_id = N'${authorityJournalKey}' AND digest = @selectedAuthorityDigest ORDER BY ordinal DESC);
     DECLARE @selectedDependencyDigest char(71) = JSON_VALUE(@selectedAuthorityDocument, '$.semantics.frontendParser.canonical');
@@ -94,8 +92,11 @@ END;
   const legacyCurrent = `    END;\n-- The document's bytes are UTF-8:`;
   const legacyRetire = `    END;\n-- The activated reader pins this authority generation; its prior semantic generation is historical now.
 IF @kind = 'AUTHORITY' AND @namespace = N'sidefx:authorities' AND @id = N'${authorityId}'
-   AND @digest <> CONVERT(binary(32), SUBSTRING(@selectedAuthorityDigest, 8, 64), 2)
-  SET @current = 0;
+   AND @digest = CONVERT(binary(32), SUBSTRING(@legacyAuthorityDigest, 8, 64), 2)
+   AND EXISTS (SELECT 1 FROM model.declaration_document WHERE capability_id = N'${authorityJournalKey}'
+       AND digest = @selectedAuthorityDigest AND HASHBYTES('SHA2_256', CONVERT(varchar(max), document COLLATE Latin1_General_100_BIN2_UTF8))
+         = CONVERT(binary(32), SUBSTRING(@selectedAuthorityDigest, 8, 64), 2))
+  BEGIN SET @current = 0; SET @revisions = @revisions + 1; END;
 -- The document's bytes are UTF-8:`;
   sql = requireOnce(sql, legacyCurrent, legacyRetire, 'legacy authority current selection');
   return sql;
@@ -119,7 +120,6 @@ export function readDeclarationSteps(priorSteps) {
 
 const bytesOf = value => {
   if (value instanceof Uint8Array) return Buffer.from(value);
-  if (Buffer.isBuffer(value)) return value;
   throw Error('Provider dependency artifacts must be supplied as byte arrays');
 };
 const digestBytes = bytes => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
@@ -136,7 +136,7 @@ export function storageRecords(providerBytes) {
 
   const records = [
     { key: authorityJournalKey, digest: selectedAuthorityDigest(), document: canonical(mapping) },
-      { key: `frontend-kernel:dependency:${dependency.semantics.dependencyId}:declaration`,
+    { key: `frontend-kernel:dependency:${dependency.semantics.dependencyId}:declaration`,
       digest: hash(dependency), expectedDigest: null, document: canonical(dependency) },
   ];
   for (const artifact of artifacts) {
@@ -155,7 +155,7 @@ export function storageRecords(providerBytes) {
         content: { digest, bytes: bytes.length, encoding: 'base64', value: bytes.toString('base64') },
       };
       records.push({ key: `frontend-kernel:dependency:${dependency.semantics.dependencyId}:artifact:${expected.path}:${digest.slice(7)}`,
-        digest, expectedDigest: null, document: canonical(content) });
+        digest: hash(content), expectedDigest: null, document: canonical(content) });
     }
   }
   return { expectedSelectedAuthorityDigest: legacyDigest, authorityId, records };
@@ -200,7 +200,7 @@ export function storageSql(providerBytes) {
   sql = sql.replace("N'{{authority-id}}'", sqlText(authorityId));
   sql = sql.replace("N'{{authority-journal-key}}'", sqlText(authorityJournalKey));
   if (!sql.includes('/* @generated-records */')) throw Error('Missing generated-records marker');
-  return sql.replace('/* @generated-records */', inserts);
+  return sql.replace('/* @generated-records */', () => inserts);
 }
 
 /** Return the passive estate-reader request for a catalogue command draft. */

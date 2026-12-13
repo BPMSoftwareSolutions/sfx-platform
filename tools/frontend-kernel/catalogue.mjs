@@ -10,6 +10,9 @@ import { activeRead, activationEvidence } from '../../live-circuit/circuit/api-c
 import { foundationEvidence } from '../../live-circuit/circuit/api-catalogue/js/consumer.js';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { ROOT, kept, mine, modules, activeWritings } from './compose.mjs';
+import { readerDraft } from './reader.mjs';
+import { prepareParser } from './parser/declaration.mjs';
+import { providerPlan, identityOf } from './parser/binding.mjs';
 import { turnOf } from '../../live-circuit/circuit/agent/js/frontend-loop.js';
 import { dependency, foundation, hash, proposal } from './mapping.mjs';
 
@@ -104,17 +107,47 @@ function keep(file, data) {
 async function main(args) {
   const [action, runId, digest] = args;
   if (action === 'prepare' && args.length === 1) {
-    const base = await get('declarations/' + foundation.addition.basis.digest);
+    const id = dependency.semantics.realization.providerProfileId;
+    const [base, raw, parser, inspection] = await Promise.all([
+      get('declarations/' + foundation.addition.basis.digest), get('host-catalog/active'), prepareParser(),
+      get('providers/' + id + '/inspection'),
+    ]);
+    const active = activeRead(raw, new Date().toISOString());
+    const identity = identityOf(inspection, id);
+    const draft = readerDraft(active, parser);
     const { candidate, fixtures } = prepare(base);
+    keep('provider-plan.json', providerPlan(parser));
+    keep('catalogue-basis.json', { generation: draft.generation, digest: draft.basis, identity,
+      program: parser.bundleDigest, modules: parser.modulePins });
+    keep('reader-steps.json', draft.reading);
+    keep('reader-invokes.json', draft.calls);
+    keep('selection-steps.json', draft.selection);
+    keep('store-steps.json', draft.store.ports);
+    keep('parser-steps.json', draft.child.ports);
     keep('dependency-proposal.json', dependency);
     keep('authority-proposal.json', candidate);
     keep('reader-fixtures.json', fixtures);
+    console.log('Generation %d, %s %s, candidate %s', draft.generation, id, identity.state, parser.bundleDigest);
     console.log('Prepared %s after %s, %d expected fixtures in %s', base.id, base.digest, fixtures.length, output);
+    return;
+  }
+  if (action === 'profile' && args.length === 2 && /^sha256:[a-f0-9]{64}$/.test(runId)) {
+    const id = dependency.semantics.realization.providerProfileId;
+    const [selected, parser, inspection] = await Promise.all([
+      get('declarations/' + runId), prepareParser(), get('providers/' + id + '/inspection'),
+    ]);
+    if (selected.digest !== runId) throw Error('Wrong parser dependency readback');
+    const identity = identityOf(inspection, id);
+    const provider = identity.digest ? await get('declarations/' + identity.digest) : null;
+    if (identity.digest && provider.digest !== identity.digest) throw Error('Wrong provider readback');
+    const plan = providerPlan(parser, selected, provider);
+    keep('provider-plan.json', plan);
+    console.log('Selected dependency %s, provider %s, binding prepared %s', runId, identity.state, !!plan.binding);
     return;
   }
   if (action !== 'verify' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(runId)
       || !/^sha256:[a-f0-9]{64}$/.test(digest) || args.length !== 3)
-    throw Error('Use prepare or verify <activation run id> <selected authority digest>');
+    throw Error('Use prepare, profile <selected-dependency-digest> or verify <activation run id> <selected authority digest>');
   const [raw, receipt, declaration] = await Promise.all([
     get('host-catalog/active'), get('runs/' + runId + '/output'), get('declarations/' + digest),
   ]);

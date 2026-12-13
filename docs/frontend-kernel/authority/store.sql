@@ -55,9 +55,13 @@ BEGIN TRY
   DECLARE records CURSOR LOCAL FAST_FORWARD FOR SELECT [key], digest, document FROM @records ORDER BY ordinal;
   OPEN records;
   FETCH NEXT FROM records INTO @key, @digest, @document;
+  DECLARE @result TABLE (outcome nvarchar(20), digest char(71));
   WHILE @@FETCH_STATUS = 0
   BEGIN
-    DECLARE @result TABLE (outcome nvarchar(20), digest char(71));
+    DELETE FROM @result;
+    IF HASHBYTES('SHA2_256', CONVERT(varchar(max), @document COLLATE Latin1_General_100_BIN2_UTF8))
+        <> CONVERT(binary(32), SUBSTRING(@digest, 8, 64), 2)
+      THROW 50001, 'DECLARATION_DIGEST_MISMATCH', 1;
     INSERT INTO @result EXEC model.store_declaration
       @capability_id = @key, @digest = @digest, @expected = NULL, @document = @document;
     INSERT INTO @stored ([key], digest, outcome, stored)
@@ -65,7 +69,9 @@ BEGIN TRY
     FROM @result r OUTER APPLY (
       SELECT TOP (1) document FROM model.declaration_document
       WHERE capability_id = @key AND digest = r.digest ORDER BY ordinal DESC) d;
-    IF EXISTS (SELECT 1 FROM @result WHERE outcome = N'STALE_DIGEST')
+    IF (SELECT COUNT(*) FROM @result) <> 1 OR NOT EXISTS (
+      SELECT 1 FROM @stored WHERE [key] = @key AND digest = @digest AND outcome IN (N'STORED', N'UNCHANGED')
+        AND stored COLLATE Latin1_General_100_BIN2 = @document AND DATALENGTH(stored) = DATALENGTH(@document))
     BEGIN
       CLOSE records; DEALLOCATE records;
       ROLLBACK;

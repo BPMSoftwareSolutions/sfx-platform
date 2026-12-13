@@ -61,7 +61,14 @@ export async function buildParserDeclaration({ fetchImpl = fetch } = {}) {
     noDynamicSyntax(file, text);
     modules[name] = text;
   }
-  const bundle = [acorn.toString('utf8'), ...Object.values(modules)].join('\n;\n');
+  const guard = [
+    "if (request.status !== 'READY' || request.memberDigest !== " + JSON.stringify(ACORN_DIGEST),
+    " || request.archiveDigest !== " + JSON.stringify(archive.digest) + ") {",
+    "  ({ contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'REFUSED',",
+    "    code: request.status && request.status !== 'READY' ? request.status : 'DEPENDENCY_NOT_REALIZED' });",
+    "} else {",
+  ].join('\n');
+  const bundle = [guard, acorn.toString('utf8'), ...Object.values(modules), '}'].join('\n;\n');
   const bundleDigest = 'sha256:' + sha256(bundle);
   const modulePins = Object.fromEntries(Object.entries(modules).map(([k, text]) => [k, 'sha256:' + sha256(text)]));
   const program = [
