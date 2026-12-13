@@ -1,0 +1,2936 @@
+{
+  "file": "home.js",
+  "imports": [
+    "download-catalog.mjs"
+  ],
+  "boundary": {
+    "callers": {
+      "circuit/home.html": [
+        "start"
+      ]
+    },
+    "approval": {
+      "original": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
+      "writing": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7",
+      "boundary": "sha256:11443364954494fbd49a1d3078762a8e999e950450039c91b22ab4c2a01d683e"
+    },
+    "checks": [
+      "script"
+    ]
+  },
+  "written": {
+    "$schema": "../contracts/written.schema.json",
+    "module": "home",
+    "revision": {
+      "n": 5,
+      "digest": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7"
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "start": {
+          "says": "start",
+          "source": "home-start",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        }
+      }
+    },
+    "original": {
+      "kind": "script",
+      "call": "start",
+      "async": true,
+      "out": {}
+    },
+    "sources": [
+      "home-start"
+    ]
+  },
+  "manifest": {
+    "sources": [
+      {
+        "module": "home",
+        "id": "home-start",
+        "file": "home.js",
+        "retired": "retirement/home.js",
+        "original": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
+        "parity": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7",
+        "boundary": "sha256:11443364954494fbd49a1d3078762a8e999e950450039c91b22ab4c2a01d683e",
+        "digest": "sha256:df94fbca3b5e9d3beb6bb7463ff64baf7423dd0c27b2fc43152125099aeecf72"
+      }
+    ]
+  },
+  "parity": {
+    "module": "home",
+    "copy": {
+      "path": "retirement/home.js",
+      "digest": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
+      "bytes": 986
+    },
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:f8b7986cae7629daff51a6a9117b04aeab8d7640a0a7665147b8fc28bb48e2c0",
+    "revisions": [
+      {
+        "n": 5,
+        "digest": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7",
+        "holds": true,
+        "examples": 1,
+        "digestOfExamples": "sha256:8149ae8570f8df978533521facb815f0e05fcdaa139c372e2f651f447423fd61"
+      }
+    ]
+  },
+  "sources": {
+    "home-start": {
+      "id": "home-start",
+      "intent": "Handle start in home.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "exchange1",
+          "provider": "exchange",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "operation": "/api/desktop/releases"
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "set",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": "[data-download-summary]"
+                }
+              },
+              "name": "textContent",
+              "value": {
+                "op": "if",
+                "when": {
+                  "op": "length",
+                  "value": {
+                    "op": "map",
+                    "from": {
+                      "op": "filter",
+                      "from": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "array",
+                            "items": [
+                              "windows",
+                              "Windows"
+                            ]
+                          },
+                          {
+                            "op": "array",
+                            "items": [
+                              "macos",
+                              "macOS"
+                            ]
+                          },
+                          {
+                            "op": "array",
+                            "items": [
+                              "linux",
+                              "Linux"
+                            ]
+                          }
+                        ]
+                      },
+                      "as": "item-1",
+                      "where": {
+                        "op": "if",
+                        "when": {
+                          "op": "lookup",
+                          "value": {
+                            "op": "find",
+                            "from": {
+                              "op": "lookup",
+                              "value": {
+                                "op": "lookup",
+                                "value": {
+                                  "op": "path",
+                                  "path": "exchange1",
+                                  "from": "input"
+                                },
+                                "path": "body"
+                              },
+                              "path": "releases"
+                            },
+                            "as": "item-2",
+                            "where": {
+                              "op": "equals",
+                              "left": {
+                                "op": "lookup",
+                                "value": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "item-2"
+                                },
+                                "path": "releaseId"
+                              },
+                              "right": {
+                                "op": "if",
+                                "when": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "exchange1",
+                                          "from": "input"
+                                        },
+                                        "path": "body"
+                                      },
+                                      "path": "defaultPlatformReleases"
+                                    },
+                                    "path": "preview"
+                                  },
+                                  "path": {
+                                    "op": "path",
+                                    "path": "0",
+                                    "from": "item-1"
+                                  }
+                                },
+                                "then": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "exchange1",
+                                          "from": "input"
+                                        },
+                                        "path": "body"
+                                      },
+                                      "path": "defaultPlatformReleases"
+                                    },
+                                    "path": "preview"
+                                  },
+                                  "path": {
+                                    "op": "path",
+                                    "path": "0",
+                                    "from": "item-1"
+                                  }
+                                },
+                                "else": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "exchange1",
+                                        "from": "input"
+                                      },
+                                      "path": "body"
+                                    },
+                                    "path": "defaultReleases"
+                                  },
+                                  "path": "preview"
+                                }
+                              }
+                            }
+                          },
+                          "path": "artifacts"
+                        },
+                        "then": {
+                          "op": "some",
+                          "from": {
+                            "op": "lookup",
+                            "value": {
+                              "op": "find",
+                              "from": {
+                                "op": "lookup",
+                                "value": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "path",
+                                    "path": "exchange1",
+                                    "from": "input"
+                                  },
+                                  "path": "body"
+                                },
+                                "path": "releases"
+                              },
+                              "as": "item-2",
+                              "where": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "path",
+                                    "path": "",
+                                    "from": "item-2"
+                                  },
+                                  "path": "releaseId"
+                                },
+                                "right": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "path",
+                                            "path": "exchange1",
+                                            "from": "input"
+                                          },
+                                          "path": "body"
+                                        },
+                                        "path": "defaultPlatformReleases"
+                                      },
+                                      "path": "preview"
+                                    },
+                                    "path": {
+                                      "op": "path",
+                                      "path": "0",
+                                      "from": "item-1"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "path",
+                                            "path": "exchange1",
+                                            "from": "input"
+                                          },
+                                          "path": "body"
+                                        },
+                                        "path": "defaultPlatformReleases"
+                                      },
+                                      "path": "preview"
+                                    },
+                                    "path": {
+                                      "op": "path",
+                                      "path": "0",
+                                      "from": "item-1"
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "exchange1",
+                                          "from": "input"
+                                        },
+                                        "path": "body"
+                                      },
+                                      "path": "defaultReleases"
+                                    },
+                                    "path": "preview"
+                                  }
+                                }
+                              }
+                            },
+                            "path": "artifacts"
+                          },
+                          "as": "item-3",
+                          "where": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "lookup",
+                                "value": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "item-3"
+                                },
+                                "path": "os"
+                              },
+                              "right": {
+                                "op": "path",
+                                "path": "0",
+                                "from": "item-1"
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "find",
+                                    "from": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "exchange1",
+                                          "from": "input"
+                                        },
+                                        "path": "body"
+                                      },
+                                      "path": "releases"
+                                    },
+                                    "as": "item-2",
+                                    "where": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "item-2"
+                                        },
+                                        "path": "releaseId"
+                                      },
+                                      "right": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "path",
+                                                  "path": "exchange1",
+                                                  "from": "input"
+                                                },
+                                                "path": "body"
+                                              },
+                                              "path": "defaultPlatformReleases"
+                                            },
+                                            "path": "preview"
+                                          },
+                                          "path": {
+                                            "op": "path",
+                                            "path": "0",
+                                            "from": "item-1"
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "path",
+                                                  "path": "exchange1",
+                                                  "from": "input"
+                                                },
+                                                "path": "body"
+                                              },
+                                              "path": "defaultPlatformReleases"
+                                            },
+                                            "path": "preview"
+                                          },
+                                          "path": {
+                                            "op": "path",
+                                            "path": "0",
+                                            "from": "item-1"
+                                          }
+                                        },
+                                        "else": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "exchange1",
+                                                "from": "input"
+                                              },
+                                              "path": "body"
+                                            },
+                                            "path": "defaultReleases"
+                                          },
+                                          "path": "preview"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "path": "publicationState"
+                                },
+                                "right": "published"
+                              },
+                              "then": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "path",
+                                    "path": "",
+                                    "from": "item-3"
+                                  },
+                                  "path": "availability"
+                                },
+                                "right": "available"
+                              },
+                              "else": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "find",
+                                    "from": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "exchange1",
+                                          "from": "input"
+                                        },
+                                        "path": "body"
+                                      },
+                                      "path": "releases"
+                                    },
+                                    "as": "item-2",
+                                    "where": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "item-2"
+                                        },
+                                        "path": "releaseId"
+                                      },
+                                      "right": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "path",
+                                                  "path": "exchange1",
+                                                  "from": "input"
+                                                },
+                                                "path": "body"
+                                              },
+                                              "path": "defaultPlatformReleases"
+                                            },
+                                            "path": "preview"
+                                          },
+                                          "path": {
+                                            "op": "path",
+                                            "path": "0",
+                                            "from": "item-1"
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "path",
+                                                  "path": "exchange1",
+                                                  "from": "input"
+                                                },
+                                                "path": "body"
+                                              },
+                                              "path": "defaultPlatformReleases"
+                                            },
+                                            "path": "preview"
+                                          },
+                                          "path": {
+                                            "op": "path",
+                                            "path": "0",
+                                            "from": "item-1"
+                                          }
+                                        },
+                                        "else": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "exchange1",
+                                                "from": "input"
+                                              },
+                                              "path": "body"
+                                            },
+                                            "path": "defaultReleases"
+                                          },
+                                          "path": "preview"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "path": "publicationState"
+                                },
+                                "right": "published"
+                              }
+                            },
+                            "else": {
+                              "op": "equals",
+                              "left": {
+                                "op": "lookup",
+                                "value": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "item-3"
+                                },
+                                "path": "os"
+                              },
+                              "right": {
+                                "op": "path",
+                                "path": "0",
+                                "from": "item-1"
+                              }
+                            }
+                          }
+                        },
+                        "else": false
+                      }
+                    },
+                    "as": "item-4",
+                    "value": {
+                      "op": "path",
+                      "path": "1",
+                      "from": "item-4"
+                    }
+                  }
+                },
+                "then": {
+                  "op": "join",
+                  "value": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "join",
+                        "value": {
+                          "op": "map",
+                          "from": {
+                            "op": "filter",
+                            "from": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "array",
+                                  "items": [
+                                    "windows",
+                                    "Windows"
+                                  ]
+                                },
+                                {
+                                  "op": "array",
+                                  "items": [
+                                    "macos",
+                                    "macOS"
+                                  ]
+                                },
+                                {
+                                  "op": "array",
+                                  "items": [
+                                    "linux",
+                                    "Linux"
+                                  ]
+                                }
+                              ]
+                            },
+                            "as": "item-1",
+                            "where": {
+                              "op": "if",
+                              "when": {
+                                "op": "lookup",
+                                "value": {
+                                  "op": "find",
+                                  "from": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "exchange1",
+                                        "from": "input"
+                                      },
+                                      "path": "body"
+                                    },
+                                    "path": "releases"
+                                  },
+                                  "as": "item-2",
+                                  "where": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "",
+                                        "from": "item-2"
+                                      },
+                                      "path": "releaseId"
+                                    },
+                                    "right": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "exchange1",
+                                                "from": "input"
+                                              },
+                                              "path": "body"
+                                            },
+                                            "path": "defaultPlatformReleases"
+                                          },
+                                          "path": "preview"
+                                        },
+                                        "path": {
+                                          "op": "path",
+                                          "path": "0",
+                                          "from": "item-1"
+                                        }
+                                      },
+                                      "then": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "exchange1",
+                                                "from": "input"
+                                              },
+                                              "path": "body"
+                                            },
+                                            "path": "defaultPlatformReleases"
+                                          },
+                                          "path": "preview"
+                                        },
+                                        "path": {
+                                          "op": "path",
+                                          "path": "0",
+                                          "from": "item-1"
+                                        }
+                                      },
+                                      "else": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "path",
+                                              "path": "exchange1",
+                                              "from": "input"
+                                            },
+                                            "path": "body"
+                                          },
+                                          "path": "defaultReleases"
+                                        },
+                                        "path": "preview"
+                                      }
+                                    }
+                                  }
+                                },
+                                "path": "artifacts"
+                              },
+                              "then": {
+                                "op": "some",
+                                "from": {
+                                  "op": "lookup",
+                                  "value": {
+                                    "op": "find",
+                                    "from": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "exchange1",
+                                          "from": "input"
+                                        },
+                                        "path": "body"
+                                      },
+                                      "path": "releases"
+                                    },
+                                    "as": "item-2",
+                                    "where": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "item-2"
+                                        },
+                                        "path": "releaseId"
+                                      },
+                                      "right": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "path",
+                                                  "path": "exchange1",
+                                                  "from": "input"
+                                                },
+                                                "path": "body"
+                                              },
+                                              "path": "defaultPlatformReleases"
+                                            },
+                                            "path": "preview"
+                                          },
+                                          "path": {
+                                            "op": "path",
+                                            "path": "0",
+                                            "from": "item-1"
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "path",
+                                                  "path": "exchange1",
+                                                  "from": "input"
+                                                },
+                                                "path": "body"
+                                              },
+                                              "path": "defaultPlatformReleases"
+                                            },
+                                            "path": "preview"
+                                          },
+                                          "path": {
+                                            "op": "path",
+                                            "path": "0",
+                                            "from": "item-1"
+                                          }
+                                        },
+                                        "else": {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "exchange1",
+                                                "from": "input"
+                                              },
+                                              "path": "body"
+                                            },
+                                            "path": "defaultReleases"
+                                          },
+                                          "path": "preview"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "path": "artifacts"
+                                },
+                                "as": "item-3",
+                                "where": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "",
+                                        "from": "item-3"
+                                      },
+                                      "path": "os"
+                                    },
+                                    "right": {
+                                      "op": "path",
+                                      "path": "0",
+                                      "from": "item-1"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "find",
+                                          "from": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "exchange1",
+                                                "from": "input"
+                                              },
+                                              "path": "body"
+                                            },
+                                            "path": "releases"
+                                          },
+                                          "as": "item-2",
+                                          "where": {
+                                            "op": "equals",
+                                            "left": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "",
+                                                "from": "item-2"
+                                              },
+                                              "path": "releaseId"
+                                            },
+                                            "right": {
+                                              "op": "if",
+                                              "when": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "lookup",
+                                                  "value": {
+                                                    "op": "lookup",
+                                                    "value": {
+                                                      "op": "lookup",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "path": "exchange1",
+                                                        "from": "input"
+                                                      },
+                                                      "path": "body"
+                                                    },
+                                                    "path": "defaultPlatformReleases"
+                                                  },
+                                                  "path": "preview"
+                                                },
+                                                "path": {
+                                                  "op": "path",
+                                                  "path": "0",
+                                                  "from": "item-1"
+                                                }
+                                              },
+                                              "then": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "lookup",
+                                                  "value": {
+                                                    "op": "lookup",
+                                                    "value": {
+                                                      "op": "lookup",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "path": "exchange1",
+                                                        "from": "input"
+                                                      },
+                                                      "path": "body"
+                                                    },
+                                                    "path": "defaultPlatformReleases"
+                                                  },
+                                                  "path": "preview"
+                                                },
+                                                "path": {
+                                                  "op": "path",
+                                                  "path": "0",
+                                                  "from": "item-1"
+                                                }
+                                              },
+                                              "else": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "lookup",
+                                                  "value": {
+                                                    "op": "lookup",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "path": "exchange1",
+                                                      "from": "input"
+                                                    },
+                                                    "path": "body"
+                                                  },
+                                                  "path": "defaultReleases"
+                                                },
+                                                "path": "preview"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "path": "publicationState"
+                                      },
+                                      "right": "published"
+                                    },
+                                    "then": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "item-3"
+                                        },
+                                        "path": "availability"
+                                      },
+                                      "right": "available"
+                                    },
+                                    "else": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "find",
+                                          "from": {
+                                            "op": "lookup",
+                                            "value": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "exchange1",
+                                                "from": "input"
+                                              },
+                                              "path": "body"
+                                            },
+                                            "path": "releases"
+                                          },
+                                          "as": "item-2",
+                                          "where": {
+                                            "op": "equals",
+                                            "left": {
+                                              "op": "lookup",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "",
+                                                "from": "item-2"
+                                              },
+                                              "path": "releaseId"
+                                            },
+                                            "right": {
+                                              "op": "if",
+                                              "when": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "lookup",
+                                                  "value": {
+                                                    "op": "lookup",
+                                                    "value": {
+                                                      "op": "lookup",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "path": "exchange1",
+                                                        "from": "input"
+                                                      },
+                                                      "path": "body"
+                                                    },
+                                                    "path": "defaultPlatformReleases"
+                                                  },
+                                                  "path": "preview"
+                                                },
+                                                "path": {
+                                                  "op": "path",
+                                                  "path": "0",
+                                                  "from": "item-1"
+                                                }
+                                              },
+                                              "then": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "lookup",
+                                                  "value": {
+                                                    "op": "lookup",
+                                                    "value": {
+                                                      "op": "lookup",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "path": "exchange1",
+                                                        "from": "input"
+                                                      },
+                                                      "path": "body"
+                                                    },
+                                                    "path": "defaultPlatformReleases"
+                                                  },
+                                                  "path": "preview"
+                                                },
+                                                "path": {
+                                                  "op": "path",
+                                                  "path": "0",
+                                                  "from": "item-1"
+                                                }
+                                              },
+                                              "else": {
+                                                "op": "lookup",
+                                                "value": {
+                                                  "op": "lookup",
+                                                  "value": {
+                                                    "op": "lookup",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "path": "exchange1",
+                                                      "from": "input"
+                                                    },
+                                                    "path": "body"
+                                                  },
+                                                  "path": "defaultReleases"
+                                                },
+                                                "path": "preview"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "path": "publicationState"
+                                      },
+                                      "right": "published"
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "",
+                                        "from": "item-3"
+                                      },
+                                      "path": "os"
+                                    },
+                                    "right": {
+                                      "op": "path",
+                                      "path": "0",
+                                      "from": "item-1"
+                                    }
+                                  }
+                                }
+                              },
+                              "else": false
+                            }
+                          },
+                          "as": "item-4",
+                          "value": {
+                            "op": "path",
+                            "path": "1",
+                            "from": "item-4"
+                          }
+                        },
+                        "separator": " · "
+                      },
+                      " — check packages and requirements."
+                    ]
+                  },
+                  "separator": ""
+                },
+                "else": "No eligible desktop packages are published."
+              }
+            }
+          },
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "lookup",
+                  "value": {
+                    "op": "path",
+                    "path": "exchange1",
+                    "from": "input"
+                  },
+                  "path": "ok"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": false,
+              "else": true
+            },
+            "then": true,
+            "else": false
+          }
+        },
+        {
+          "name": "embody3",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "set",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": "[data-download-summary]"
+                }
+              },
+              "name": "textContent",
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "join",
+                      "value": {
+                        "op": "array",
+                        "items": [
+                          "Desktop downloads unavailable (",
+                          {
+                            "op": "lookup",
+                            "value": {
+                              "op": "object",
+                              "fields": {
+                                "message": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "path",
+                                      "path": "exchange1",
+                                      "from": "input"
+                                    },
+                                    "path": "message"
+                                  },
+                                  "then": {
+                                    "op": "lookup",
+                                    "value": {
+                                      "op": "path",
+                                      "path": "exchange1",
+                                      "from": "input"
+                                    },
+                                    "path": "message"
+                                  },
+                                  "else": {
+                                    "op": "join",
+                                    "value": {
+                                      "op": "array",
+                                      "items": [
+                                        "HTTP ",
+                                        {
+                                          "op": "lookup",
+                                          "value": {
+                                            "op": "path",
+                                            "path": "exchange1",
+                                            "from": "input"
+                                          },
+                                          "path": "status"
+                                        }
+                                      ]
+                                    },
+                                    "separator": ""
+                                  }
+                                }
+                              }
+                            },
+                            "path": "message"
+                          }
+                        ]
+                      },
+                      "separator": ""
+                    },
+                    ")."
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          },
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "lookup",
+                "value": {
+                  "op": "path",
+                  "path": "exchange1",
+                  "from": "input"
+                },
+                "path": "ok"
+              },
+              "then": false,
+              "else": true
+            },
+            "then": true,
+            "else": false
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "reading": {
+      "file": "circuit/home.js",
+      "digest": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
+      "bytes": 986,
+      "detections": 20
+    },
+    "writer": {
+      "command": "read-code-into-circuit",
+      "authority": "node-syntax-mappings.v1",
+      "revision": 5,
+      "origin": "local declared-provider qualification",
+      "program": "sha256:e017b2ea3777b4a13f89a3cde44350159fe84d4962e32774527c977966fc5a59",
+      "mapping": "sha256:69455d66204608931844ac0b317f857989bc0a0824f5cc37a55c2495cc3f267c",
+      "lower": "sha256:c93f77eb6d30b8685c66098e89a13801f789f5630e390a6a1cb4e3c2d331ede4"
+    },
+    "trace": {
+      "home-start": [
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 5,
+          "at": "start",
+          "line": 3
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 3
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 3
+        },
+        {
+          "by": "rule",
+          "form": "TryStatement",
+          "rule": "TryStatement",
+          "n": 5,
+          "at": "start",
+          "line": 4
+        },
+        {
+          "by": "rule",
+          "form": "AwaitExpression",
+          "rule": "AwaitExpression",
+          "n": 5,
+          "at": "start",
+          "line": 5
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 5
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 5
+        },
+        {
+          "by": "rule",
+          "form": "UnaryExpression",
+          "rule": "UnaryExpression",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 5,
+          "at": "start",
+          "line": 8
+        },
+        {
+          "by": "rule",
+          "form": "AwaitExpression",
+          "rule": "AwaitExpression",
+          "n": 5,
+          "at": "start",
+          "line": 8
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 8
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 8
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 10
+        },
+        {
+          "by": "rule",
+          "form": "NewExpression",
+          "rule": "NewExpression",
+          "n": 5,
+          "at": "start",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 10
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 77
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 77
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 78
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 78
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 79
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 79
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 80
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 81
+        },
+        {
+          "by": "rule",
+          "form": "LogicalExpression",
+          "rule": "either",
+          "n": 5,
+          "at": "start",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "LogicalExpression",
+          "rule": "either",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "ChainExpression",
+          "rule": "ChainExpression",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "LogicalExpression",
+          "rule": "either",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "LogicalExpression",
+          "rule": "either",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 84
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 84
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 84
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "equal",
+          "n": 5,
+          "at": "start",
+          "line": 84
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 84
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 84
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 84
+        },
+        {
+          "by": "rule",
+          "form": "ChainExpression",
+          "rule": "ChainExpression",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "LogicalExpression",
+          "rule": "both",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "equal",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "LogicalExpression",
+          "rule": "both",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "equal",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "rule",
+          "form": "ChainExpression",
+          "rule": "ChainExpression",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "equal",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "rule",
+          "form": "ChainExpression",
+          "rule": "ChainExpression",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "AssignmentExpression",
+          "rule": "AssignmentExpression",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "ConditionalExpression",
+          "rule": "ConditionalExpression",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "rule",
+          "form": "AssignmentExpression",
+          "rule": "AssignmentExpression",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 14
+        }
+      ]
+    },
+    "holes": [],
+    "examples": [
+      {
+        "from": "/",
+        "holds": true,
+        "steps": [
+          {
+            "action": "Read desktop catalogue and show eligible platforms",
+            "same": true,
+            "original": "sha256:35a305ce299c0cfd4a784ce67486a650253dee85a3cb3398de3a50f825541e89",
+            "generated": "sha256:35a305ce299c0cfd4a784ce67486a650253dee85a3cb3398de3a50f825541e89"
+          }
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "source": "home-start",
+        "given": {
+          "event": null
+        },
+        "answers": {
+          "exchange1": {
+            "ok": true,
+            "status": 200,
+            "body": {
+              "schema": "desktop-release-catalog.v1",
+              "defaultReleases": {
+                "preview": "desktop-0.2.2-preview"
+              },
+              "releases": [
+                {
+                  "releaseId": "desktop-0.2.0-preview",
+                  "version": "0.2.0",
+                  "channel": "preview",
+                  "publicationState": "published",
+                  "publishedAt": "2026-10-13T20:23:03.113Z",
+                  "qualificationDate": "2026-10-13",
+                  "releaseNotes": [
+                    "Project portfolio and task drilldowns",
+                    "Reviewed project changes with receipts",
+                    "Live parent and child circuit execution",
+                    "Provider contract drafts and local circuit authoring"
+                  ],
+                  "limitations": "Unsigned development packages. Fresh Linux sign-in, broader OS qualification and automatic updates are not established.",
+                  "evidence": [
+                    "desktop/dist/verification-0.2.0.json",
+                    "docs/desktop-project-management.md",
+                    "docs/desktop-ide-milestone.md"
+                  ],
+                  "artifacts": [
+                    {
+                      "artifactId": "desktop-0.2.0-windows-x64-nsis",
+                      "os": "windows",
+                      "architecture": "x64",
+                      "packageFormat": "nsis-exe",
+                      "fileName": "SideFX-0.2.0-win-x64.exe",
+                      "bytes": 114291302,
+                      "sha256": "4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51",
+                      "immutableDownloadUrl": "/download/files/4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51/SideFX-0.2.0-win-x64.exe",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51/SideFX-0.2.0-win-x64.exe",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "unsigned",
+                      "notarizationStatus": "not-applicable",
+                      "qualifiedEnvironments": [
+                        "Local Windows x64: per-user NSIS install, upgrade and installed desktop GUI checks"
+                      ],
+                      "systemRequirements": [
+                        "Intel / AMD 64-bit Windows",
+                        "A user account and access to your SideFX estate",
+                        "Broader Windows version compatibility has not been qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=windows&arch=x64&format=nsis-exe&release=desktop-0.2.0-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51/SideFX-0.2.0-win-x64.exe",
+                        "bytes": 114291302,
+                        "sha256": "4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51",
+                        "checkedAt": "2026-10-13T20:22:49.783Z",
+                        "sourceContentType": "application/vnd.microsoft.portable-executable",
+                        "sourceContentDisposition": null
+                      }
+                    },
+                    {
+                      "artifactId": "desktop-0.2.0-linux-x64-deb",
+                      "os": "linux",
+                      "architecture": "x64",
+                      "packageFormat": "deb",
+                      "fileName": "SideFX-0.2.0-linux-amd64.deb",
+                      "bytes": 101561032,
+                      "sha256": "6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262",
+                      "immutableDownloadUrl": "/download/files/6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262/SideFX-0.2.0-linux-amd64.deb",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262/SideFX-0.2.0-linux-amd64.deb",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "unsigned",
+                      "notarizationStatus": "not-applicable",
+                      "qualifiedEnvironments": [
+                        "Ubuntu 22.04.3 under WSLg: package-manager upgrade and installed desktop GUI checks"
+                      ],
+                      "systemRequirements": [
+                        "Intel / AMD 64-bit Debian-compatible Linux with a desktop session",
+                        "Package manager installs declared GUI dependencies",
+                        "An OS secret-service session is required for sign-in; fresh Linux sign-in is not yet qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=linux&arch=x64&format=deb&release=desktop-0.2.0-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262/SideFX-0.2.0-linux-amd64.deb",
+                        "bytes": 101561032,
+                        "sha256": "6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262",
+                        "checkedAt": "2026-10-13T20:22:54.957Z",
+                        "sourceContentType": "application/vnd.debian.binary",
+                        "sourceContentDisposition": null
+                      }
+                    },
+                    {
+                      "artifactId": "desktop-0.2.0-linux-x64-appimage",
+                      "os": "linux",
+                      "architecture": "x64",
+                      "packageFormat": "appimage",
+                      "fileName": "SideFX-0.2.0-linux-x86_64.AppImage",
+                      "bytes": 128924806,
+                      "sha256": "f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c",
+                      "immutableDownloadUrl": "/download/files/f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c/SideFX-0.2.0-linux-x86_64.AppImage",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c/SideFX-0.2.0-linux-x86_64.AppImage",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "unsigned",
+                      "notarizationStatus": "not-applicable",
+                      "qualifiedEnvironments": [
+                        "Ubuntu 22.04.3 under WSLg: actual FUSE AppImage launch with renderer sandbox enabled"
+                      ],
+                      "systemRequirements": [
+                        "Intel / AMD 64-bit Linux with a desktop session",
+                        "Compatible FUSE runtime and Electron GUI libraries, including libx11-xcb1 and libxcb-randr0",
+                        "An OS secret-service session is required for sign-in; fresh Linux sign-in is not yet qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=linux&arch=x64&format=appimage&release=desktop-0.2.0-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c/SideFX-0.2.0-linux-x86_64.AppImage",
+                        "bytes": 128924806,
+                        "sha256": "f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c",
+                        "checkedAt": "2026-10-13T20:23:03.113Z",
+                        "sourceContentType": "application/octet-stream",
+                        "sourceContentDisposition": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "releaseId": "desktop-0.2.1-preview",
+                  "version": "0.2.1",
+                  "channel": "preview",
+                  "publicationState": "published",
+                  "publishedAt": "2026-10-13T20:25:50.382Z",
+                  "qualificationDate": "2026-10-13",
+                  "releaseNotes": [
+                    "Native Apple silicon and Intel Mac packages",
+                    "Projects, desktop lifecycle and encrypted session storage verified on each native architecture"
+                  ],
+                  "limitations": "Ad-hoc development signatures; no Developer ID or notarization. Gatekeeper public-distribution usability is not established. macOS 13 and broader OS coverage, human file-picker interaction, fresh live sign-in, user-observed nested execution and upgrades from older signed releases remain unqualified. Windows/Linux installed-package qualification remains at 0.2.0; select that release explicitly.",
+                  "evidence": [
+                    "docs/desktop-macos-verification-0.2.1.json",
+                    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38457857693"
+                  ],
+                  "artifacts": [
+                    {
+                      "artifactId": "desktop-0.2.1-macos-arm64-dmg",
+                      "os": "macos",
+                      "architecture": "arm64",
+                      "packageFormat": "dmg",
+                      "fileName": "SideFX-0.2.1-darwin-arm64.dmg",
+                      "bytes": 135296067,
+                      "sha256": "cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14",
+                      "immutableDownloadUrl": "/download/files/cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14/SideFX-0.2.1-darwin-arm64.dmg",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.1/cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14/SideFX-0.2.1-darwin-arm64.dmg",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "ad-hoc",
+                      "notarizationStatus": "not-notarized",
+                      "signing": {
+                        "state": "ad-hoc",
+                        "developerId": false,
+                        "authority": null,
+                        "teamId": "not set",
+                        "hardenedRuntime": true,
+                        "notarization": "not-notarized",
+                        "gatekeeper": "not-qualified-for-public-distribution"
+                      },
+                      "sourceCommit": "c3ecab82363df36f56d27c7ea74e3507fb0a294d",
+                      "qualificationEvidence": {
+                        "recordPath": "docs/desktop-macos-verification-0.2.1.json",
+                        "evidenceFile": "mac-qualification-arm64.json",
+                        "evidenceSha256": "4403fb7fe94821cb35fecd53e834baf1d4a7dcc61cc6fd6e0c8e8dd048bf085d",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38457857693"
+                      },
+                      "qualifiedEnvironments": [
+                        "macOS 15.7.9 (24G830), native arm64: DMG installation, architecture and ad-hoc signature verification, Projects flows, lifecycle, encrypted session storage and same-version reinstall; fixture identity and test-selected file paths"
+                      ],
+                      "systemRequirements": [
+                        "Apple silicon Mac",
+                        "Runtime declares macOS 13 or newer; SideFX tested only on macOS 15.7.9",
+                        "Development package: no Developer ID, not notarized; Gatekeeper usability is not established",
+                        "A SideFX estate connection; fresh live Mac sign-in is not yet qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=macos&arch=arm64&format=dmg&release=desktop-0.2.1-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.1/cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14/SideFX-0.2.1-darwin-arm64.dmg",
+                        "bytes": 135296067,
+                        "sha256": "cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14",
+                        "checkedAt": "2026-10-13T20:25:50.381Z",
+                        "sourceContentType": "application/x-apple-diskimage",
+                        "sourceContentDisposition": null
+                      }
+                    },
+                    {
+                      "artifactId": "desktop-0.2.1-macos-x64-dmg",
+                      "os": "macos",
+                      "architecture": "x64",
+                      "packageFormat": "dmg",
+                      "fileName": "SideFX-0.2.1-darwin-x64.dmg",
+                      "bytes": 140901991,
+                      "sha256": "ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070",
+                      "immutableDownloadUrl": "/download/files/ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070/SideFX-0.2.1-darwin-x64.dmg",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.1/ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070/SideFX-0.2.1-darwin-x64.dmg",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "ad-hoc",
+                      "notarizationStatus": "not-notarized",
+                      "signing": {
+                        "state": "ad-hoc",
+                        "developerId": false,
+                        "authority": null,
+                        "teamId": "not set",
+                        "hardenedRuntime": true,
+                        "notarization": "not-notarized",
+                        "gatekeeper": "not-qualified-for-public-distribution"
+                      },
+                      "sourceCommit": "c3ecab82363df36f56d27c7ea74e3507fb0a294d",
+                      "qualificationEvidence": {
+                        "recordPath": "docs/desktop-macos-verification-0.2.1.json",
+                        "evidenceFile": "mac-qualification-x64.json",
+                        "evidenceSha256": "4d2e593da2348e1353c28025ea4eeb62864520ad1f52e8829c642208ad9ddc41",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38457857693"
+                      },
+                      "qualifiedEnvironments": [
+                        "macOS 15.7.9 (24G830), native x64: DMG installation, architecture and ad-hoc signature verification, Projects flows, lifecycle, encrypted session storage and same-version reinstall; fixture identity and test-selected file paths"
+                      ],
+                      "systemRequirements": [
+                        "Intel Mac",
+                        "Runtime declares macOS 13 or newer; SideFX tested only on macOS 15.7.9",
+                        "Development package: no Developer ID, not notarized; Gatekeeper usability is not established",
+                        "A SideFX estate connection; fresh live Mac sign-in is not yet qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=macos&arch=x64&format=dmg&release=desktop-0.2.1-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.1/ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070/SideFX-0.2.1-darwin-x64.dmg",
+                        "bytes": 140901991,
+                        "sha256": "ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070",
+                        "checkedAt": "2026-10-13T20:28:32.528Z",
+                        "sourceContentType": "application/x-apple-diskimage",
+                        "sourceContentDisposition": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "releaseId": "desktop-0.2.2-preview",
+                  "version": "0.2.2",
+                  "channel": "preview",
+                  "publicationState": "published",
+                  "publishedAt": "2026-10-13T21:27:55.865Z",
+                  "qualificationDate": "2026-10-13",
+                  "releaseNotes": [
+                    "New navy/cyan desktop sign-in with original SFX branding",
+                    "Remote verification before workspace access; encrypted saved-session recovery",
+                    "Same-account draft retention without replaying writes or Run",
+                    "Fresh native Windows, Linux and Apple silicon/Intel Mac installers"
+                  ],
+                  "limitations": "Human-observed live execution and manual screen-reader review remain pending by user choice. Unsigned Windows/Linux; Mac ad-hoc signatures without Developer ID or notarization. Gatekeeper public-distribution usability is unqualified. Real Linux/Mac API sign-in, wider OS coverage, older-release upgrades and automatic updates are unqualified. Linux CI has no encrypted secret-service backend: secure-storage refusal passed; successful Linux persistence is unqualified. AppImage FUSE qualification uses the installed deb Chromium sandbox helper. Standalone AppImage sandbox configuration remains environment-dependent.",
+                  "evidence": [
+                    "docs/desktop-0.2.2-qualification.json",
+                    "docs/desktop-sign-in.md",
+                    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+                  ],
+                  "artifacts": [
+                    {
+                      "artifactId": "desktop-0.2.2-macos-arm64-dmg",
+                      "os": "macos",
+                      "architecture": "arm64",
+                      "packageFormat": "dmg",
+                      "fileName": "SideFX-0.2.2-darwin-arm64.dmg",
+                      "bytes": 135626192,
+                      "sha256": "feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6",
+                      "immutableDownloadUrl": "/download/files/feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6/SideFX-0.2.2-darwin-arm64.dmg",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6/SideFX-0.2.2-darwin-arm64.dmg",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "ad-hoc",
+                      "notarizationStatus": "not-notarized",
+                      "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+                      "qualificationEvidence": {
+                        "path": "docs/desktop-0.2.2-qualification.json",
+                        "sha256": "5aa54baeb7c069dbb771fb8cd5c9b62950e197961b87943311feaaea5c32f1c3",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+                      },
+                      "qualifiedEnvironments": [
+                        "macOS 15.7.9 (24G830), native arm64: DMG install/reinstall, sign-in fixtures, encrypted storage, Projects and provider/circuit workflows."
+                      ],
+                      "systemRequirements": [
+                        "Apple silicon Mac",
+                        "Runtime declares macOS 13 or newer; SideFX tested only on macOS 15.7.9",
+                        "Development package: no Developer ID, not notarized; Gatekeeper usability is not established",
+                        "A SideFX estate connection; fresh live Mac sign-in is not yet qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=macos&arch=arm64&format=dmg&release=desktop-0.2.2-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6/SideFX-0.2.2-darwin-arm64.dmg",
+                        "bytes": 135626192,
+                        "sha256": "feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6",
+                        "checkedAt": "2026-10-13T21:27:48.057Z",
+                        "sourceContentType": "application/x-apple-diskimage",
+                        "sourceContentDisposition": null
+                      }
+                    },
+                    {
+                      "artifactId": "desktop-0.2.2-macos-x64-dmg",
+                      "os": "macos",
+                      "architecture": "x64",
+                      "packageFormat": "dmg",
+                      "fileName": "SideFX-0.2.2-darwin-x64.dmg",
+                      "bytes": 141193221,
+                      "sha256": "a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83",
+                      "immutableDownloadUrl": "/download/files/a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83/SideFX-0.2.2-darwin-x64.dmg",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83/SideFX-0.2.2-darwin-x64.dmg",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "ad-hoc",
+                      "notarizationStatus": "not-notarized",
+                      "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+                      "qualificationEvidence": {
+                        "path": "docs/desktop-0.2.2-qualification.json",
+                        "sha256": "8a4a4756ef71ae699ba87ce99fa6c919649d08a09a2b3a1c8233cf98363cd15f",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+                      },
+                      "qualifiedEnvironments": [
+                        "macOS 15.7.9 (24G830), native x64: DMG install/reinstall, sign-in fixtures, encrypted storage, Projects and provider/circuit workflows."
+                      ],
+                      "systemRequirements": [
+                        "Intel Mac",
+                        "Runtime declares macOS 13 or newer; SideFX tested only on macOS 15.7.9",
+                        "Development package: no Developer ID, not notarized; Gatekeeper usability is not established",
+                        "A SideFX estate connection; fresh live Mac sign-in is not yet qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=macos&arch=x64&format=dmg&release=desktop-0.2.2-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83/SideFX-0.2.2-darwin-x64.dmg",
+                        "bytes": 141193221,
+                        "sha256": "a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83",
+                        "checkedAt": "2026-10-13T21:27:55.865Z",
+                        "sourceContentType": "application/x-apple-diskimage",
+                        "sourceContentDisposition": null
+                      }
+                    },
+                    {
+                      "artifactId": "desktop-0.2.2-linux-x64-deb",
+                      "os": "linux",
+                      "architecture": "x64",
+                      "packageFormat": "deb",
+                      "fileName": "SideFX-0.2.2-linux-amd64.deb",
+                      "bytes": 102135876,
+                      "sha256": "f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565",
+                      "immutableDownloadUrl": "/download/files/f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565/SideFX-0.2.2-linux-amd64.deb",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565/SideFX-0.2.2-linux-amd64.deb",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "unsigned",
+                      "notarizationStatus": "not-applicable",
+                      "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+                      "qualificationEvidence": {
+                        "path": "docs/desktop-0.2.2-qualification.json",
+                        "sha256": "a50edbbbb77a274b74741acfe2ce4a42e5343330f8506654343bfd23bae78b76",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+                      },
+                      "qualifiedEnvironments": [
+                        "Ubuntu 24.04 (6.17.0-1022-azure): actual deb installation and FUSE AppImage with installed Chromium sandbox helper; sign-in/Projects/provider/circuit fixtures. Unavailable secret storage correctly refuses login; persistence not qualified."
+                      ],
+                      "systemRequirements": [
+                        "Intel / AMD 64-bit Debian-compatible Linux with a desktop session",
+                        "Package manager installs declared GUI dependencies",
+                        "An OS secret-service session is required for sign-in; fresh Linux sign-in is not yet qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=linux&arch=x64&format=deb&release=desktop-0.2.2-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565/SideFX-0.2.2-linux-amd64.deb",
+                        "bytes": 102135876,
+                        "sha256": "f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565",
+                        "checkedAt": "2026-10-13T21:29:08.584Z",
+                        "sourceContentType": "application/vnd.debian.binary",
+                        "sourceContentDisposition": null
+                      }
+                    },
+                    {
+                      "artifactId": "desktop-0.2.2-linux-x64-appimage",
+                      "os": "linux",
+                      "architecture": "x64",
+                      "packageFormat": "appimage",
+                      "fileName": "SideFX-0.2.2-linux-x86_64.AppImage",
+                      "bytes": 129236361,
+                      "sha256": "68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c",
+                      "immutableDownloadUrl": "/download/files/68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c/SideFX-0.2.2-linux-x86_64.AppImage",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c/SideFX-0.2.2-linux-x86_64.AppImage",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "unsigned",
+                      "notarizationStatus": "not-applicable",
+                      "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+                      "qualificationEvidence": {
+                        "path": "docs/desktop-0.2.2-qualification.json",
+                        "sha256": "a50edbbbb77a274b74741acfe2ce4a42e5343330f8506654343bfd23bae78b76",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+                      },
+                      "qualifiedEnvironments": [
+                        "Ubuntu 24.04 (6.17.0-1022-azure): actual deb installation and FUSE AppImage with installed Chromium sandbox helper; sign-in/Projects/provider/circuit fixtures. Unavailable secret storage correctly refuses login; persistence not qualified."
+                      ],
+                      "systemRequirements": [
+                        "Intel / AMD 64-bit Linux with a desktop session",
+                        "Compatible FUSE runtime and Electron GUI libraries, including libx11-xcb1 and libxcb-randr0",
+                        "An OS secret-service session is required for sign-in; fresh Linux sign-in is not yet qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=linux&arch=x64&format=appimage&release=desktop-0.2.2-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c/SideFX-0.2.2-linux-x86_64.AppImage",
+                        "bytes": 129236361,
+                        "sha256": "68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c",
+                        "checkedAt": "2026-10-13T21:30:13.656Z",
+                        "sourceContentType": "application/vnd.appimage",
+                        "sourceContentDisposition": null
+                      }
+                    },
+                    {
+                      "artifactId": "desktop-0.2.2-windows-x64-nsis",
+                      "os": "windows",
+                      "architecture": "x64",
+                      "packageFormat": "nsis-exe",
+                      "fileName": "SideFX-0.2.2-win-x64.exe",
+                      "bytes": 113628479,
+                      "sha256": "f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998",
+                      "immutableDownloadUrl": "/download/files/f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998/SideFX-0.2.2-win-x64.exe",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998/SideFX-0.2.2-win-x64.exe",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "unsigned",
+                      "notarizationStatus": "not-applicable",
+                      "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+                      "qualificationEvidence": {
+                        "path": "docs/desktop-0.2.2-qualification.json",
+                        "sha256": "b86482573a7a7f072869c9ba3bee99dc00d6368263b27b191963097ca6ce1668",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+                      },
+                      "qualifiedEnvironments": [
+                        "Windows Server 2025 Datacenter (10.0.26100): actual NSIS installation, sign-in fixtures and DPAPI, Projects and provider/circuit workflows. Real API authentication separately verified on Windows 11."
+                      ],
+                      "systemRequirements": [
+                        "Intel / AMD 64-bit Windows",
+                        "A user account and access to your SideFX estate",
+                        "Broader Windows version compatibility has not been qualified"
+                      ],
+                      "installationGuide": "/download/install?platform=windows&arch=x64&format=nsis-exe&release=desktop-0.2.2-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998/SideFX-0.2.2-win-x64.exe",
+                        "bytes": 113628479,
+                        "sha256": "f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998",
+                        "checkedAt": "2026-10-13T21:31:01.468Z",
+                        "sourceContentType": "application/vnd.microsoft.portable-executable",
+                        "sourceContentDisposition": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "releaseId": "desktop-0.2.3-preview",
+                  "version": "0.2.3",
+                  "channel": "preview",
+                  "publicationState": "published",
+                  "qualificationDate": "2026-10-13",
+                  "releaseNotes": [
+                    "Developer ID signed Mac installers for Intel and Apple silicon",
+                    "Apple notarization with tickets stapled to the app and DMG",
+                    "Native installation, Gatekeeper and encrypted session persistence checks"
+                  ],
+                  "limitations": "Development preview. Hosted macOS runner qualification only; fresh live Mac sign-in, human-observed execution, manual accessibility review, older-release upgrades and automatic updates remain unqualified.",
+                  "evidence": [
+                    "docs/desktop-0.2.3-macos-qualification.json",
+                    "docs/desktop-release-0.2.3.md"
+                  ],
+                  "artifacts": [
+                    {
+                      "artifactId": "desktop-0.2.3-macos-arm64-dmg",
+                      "os": "macos",
+                      "architecture": "arm64",
+                      "packageFormat": "dmg",
+                      "fileName": "SideFX-0.2.3-darwin-arm64.dmg",
+                      "bytes": 136217467,
+                      "sha256": "190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5",
+                      "immutableDownloadUrl": "/download/files/190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5/SideFX-0.2.3-darwin-arm64.dmg",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.3/190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5/SideFX-0.2.3-darwin-arm64.dmg",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "signed",
+                      "notarizationStatus": "notarized",
+                      "qualifiedEnvironments": [
+                        "Native Apple silicon macOS 15.7.9 (24G830): Developer ID, hardened runtime, notarization, Gatekeeper, installation/reinstallation and encrypted persistence passed"
+                      ],
+                      "systemRequirements": [
+                        "Mac with an Apple silicon processor",
+                        "macOS 13 or newer is the runtime minimum; only the recorded hosted macOS version is qualified",
+                        "An enrolled SideFX account and access to your SideFX estate"
+                      ],
+                      "installationGuide": "/download/install?platform=macos&arch=arm64&format=dmg&release=desktop-0.2.3-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.3/190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5/SideFX-0.2.3-darwin-arm64.dmg",
+                        "bytes": 136217467,
+                        "sha256": "190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5",
+                        "checkedAt": "2026-10-14T00:34:56.025Z",
+                        "sourceContentType": "application/x-apple-diskimage",
+                        "sourceContentDisposition": null
+                      },
+                      "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+                      "qualificationEvidence": {
+                        "path": "docs/desktop-0.2.3-macos-qualification.json",
+                        "sha256": "17cd541053f5e2a21b0431428873b6439831e055f6edc2d216ad7e90430b0632",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38487621521"
+                      }
+                    },
+                    {
+                      "artifactId": "desktop-0.2.3-macos-x64-dmg",
+                      "os": "macos",
+                      "architecture": "x64",
+                      "packageFormat": "dmg",
+                      "fileName": "SideFX-0.2.3-darwin-x64.dmg",
+                      "bytes": 141837815,
+                      "sha256": "b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20",
+                      "immutableDownloadUrl": "/download/files/b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20/SideFX-0.2.3-darwin-x64.dmg",
+                      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.3/b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20/SideFX-0.2.3-darwin-x64.dmg",
+                      "availability": "available",
+                      "availabilityReason": "Published package. Review signing and qualification before installing.",
+                      "signatureStatus": "signed",
+                      "notarizationStatus": "notarized",
+                      "qualifiedEnvironments": [
+                        "Native Intel macOS 15.7.9 (24G830): Developer ID, hardened runtime, notarization, Gatekeeper, installation/reinstallation and encrypted persistence passed"
+                      ],
+                      "systemRequirements": [
+                        "Mac with an Intel processor",
+                        "macOS 13 or newer is the runtime minimum; only the recorded hosted macOS version is qualified",
+                        "An enrolled SideFX account and access to your SideFX estate"
+                      ],
+                      "installationGuide": "/download/install?platform=macos&arch=x64&format=dmg&release=desktop-0.2.3-preview",
+                      "publicationVerification": {
+                        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.3/b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20/SideFX-0.2.3-darwin-x64.dmg",
+                        "bytes": 141837815,
+                        "sha256": "b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20",
+                        "checkedAt": "2026-10-14T00:35:02.652Z",
+                        "sourceContentType": "application/x-apple-diskimage",
+                        "sourceContentDisposition": null
+                      },
+                      "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+                      "qualificationEvidence": {
+                        "path": "docs/desktop-0.2.3-macos-qualification.json",
+                        "sha256": "17cd541053f5e2a21b0431428873b6439831e055f6edc2d216ad7e90430b0632",
+                        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38487621521"
+                      }
+                    }
+                  ],
+                  "publishedAt": "2026-10-14T00:35:02.652Z"
+                }
+              ],
+              "defaultPlatformReleases": {
+                "preview": {
+                  "windows": "desktop-0.2.2-preview",
+                  "linux": "desktop-0.2.2-preview",
+                  "macos": "desktop-0.2.3-preview"
+                }
+              }
+            }
+          },
+          "embody2": {
+            "value": true
+          }
+        },
+        "label": "port:start",
+        "from": "/",
+        "expect": {
+          "outcome": "DONE"
+        }
+      }
+    ],
+    "scenario": {
+      "entry": "home.html",
+      "path": "/",
+      "steps": [
+        {
+          "action": "Read desktop catalogue and show eligible platforms",
+          "kind": "goto",
+          "path": "/",
+          "responses": [
+            "/api/desktop/releases"
+          ],
+          "checks": {
+            "summary": [
+              "[data-download-summary]",
+              "text",
+              "Windows · macOS · Linux — check packages and requirements."
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "proof": {
+    "file": "circuit/home.js",
+    "fingerprint": "sha256:c88510f17a4675402ceef205c42f1849cffd763205f6b3b223557b305e305369",
+    "original": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
+    "writing": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7",
+    "revision": 5,
+    "boundary": "sha256:11443364954494fbd49a1d3078762a8e999e950450039c91b22ab4c2a01d683e",
+    "sources": 1,
+    "fixtures": 1,
+    "passed": [
+      "script"
+    ]
+  }
+}

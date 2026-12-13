@@ -1,0 +1,4823 @@
+{
+  "file": "website.js",
+  "imports": [],
+  "boundary": {
+    "callers": {
+      "circuit/home.html": [
+        "start"
+      ],
+      "circuit/operator.html": [
+        "start"
+      ],
+      "circuit/enrollment.html": [
+        "start"
+      ],
+      "circuit/get-started.html": [
+        "start"
+      ],
+      "circuit/enrollment.js": [
+        "clearSecrets"
+      ]
+    },
+    "approval": {
+      "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+      "writing": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+      "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782"
+    },
+    "checks": [
+      "script"
+    ]
+  },
+  "written": {
+    "$schema": "../contracts/written.schema.json",
+    "module": "website",
+    "revision": {
+      "n": 5,
+      "digest": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5"
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "start": {
+          "says": "start",
+          "source": "website-start",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "click-1": {
+          "says": "click-1",
+          "source": "website-click-1",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "keydown-2": {
+          "says": "keydown-2",
+          "source": "website-keydown-2",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "each-3": {
+          "says": "each-3",
+          "source": "website-each-3",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "each-4": {
+          "says": "each-4",
+          "source": "website-each-4",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "click-5": {
+          "says": "click-5",
+          "source": "website-click-5",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "clear-secrets": {
+          "says": "clear-secrets",
+          "source": "website-clear-secrets",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "each-6": {
+          "says": "each-6",
+          "source": "website-each-6",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "each-7": {
+          "says": "each-7",
+          "source": "website-each-7",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "pageshow-8": {
+          "says": "pageshow-8",
+          "source": "website-pageshow-8",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        },
+        "reload-9": {
+          "says": "reload-9",
+          "source": "website-reload-9",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state",
+          "raises": "raises"
+        }
+      }
+    },
+    "original": {
+      "kind": "script",
+      "call": "start",
+      "async": false,
+      "out": {
+        "clearSecrets": "clear-secrets"
+      }
+    },
+    "sources": [
+      "website-click-1",
+      "website-keydown-2",
+      "website-each-3",
+      "website-click-5",
+      "website-each-4",
+      "website-each-6",
+      "website-each-7",
+      "website-clear-secrets",
+      "website-reload-9",
+      "website-pageshow-8",
+      "website-start"
+    ]
+  },
+  "manifest": {
+    "sources": [
+      {
+        "module": "website",
+        "id": "website-click-1",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:fc9bdf4b1dfed79e09a130b7ef24d69936fa62985b33c6472de5e147df598acb"
+      },
+      {
+        "module": "website",
+        "id": "website-keydown-2",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:4b08736f8ed8987d2d5c07432d49059e38efe67d583300983f5096c080a2d60d"
+      },
+      {
+        "module": "website",
+        "id": "website-each-3",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:f960f680ba2ce1f3a584ef41f2008ef15190e17afcc9358f0c58354fecfc3a1f"
+      },
+      {
+        "module": "website",
+        "id": "website-click-5",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:19fbcf3717e47de5e4fa3312825067c175880f9214dfbe23a4a2ce3004ea268b"
+      },
+      {
+        "module": "website",
+        "id": "website-each-4",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:ef5aabf6d438ef2473c407bca57ee4336723a8a52cdd713645b68535a846865c"
+      },
+      {
+        "module": "website",
+        "id": "website-each-6",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:aa2f51d76592502891df58f13b2194a8dba8ea87a90a9fd2b1b058ff3b270542"
+      },
+      {
+        "module": "website",
+        "id": "website-each-7",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:b8f8362c40e3c01c91429a133af3ee6c5a01e45f27e77c9075961ec21a0c62ac"
+      },
+      {
+        "module": "website",
+        "id": "website-clear-secrets",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:f3793d0caf8c8a79f8b5da5fb7405f100fb787c72568c1053cfcc53f5322b728"
+      },
+      {
+        "module": "website",
+        "id": "website-reload-9",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:f74f11e8b13f1c8c199f207316a32a5247561c9d0f45a20fffb7a188bb32be8f"
+      },
+      {
+        "module": "website",
+        "id": "website-pageshow-8",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:5ba37b8131144e5fea933f85ff81f21e1946eb45ef79e4201199fcb83b360c02"
+      },
+      {
+        "module": "website",
+        "id": "website-start",
+        "file": "website.js",
+        "retired": "retirement/website.js",
+        "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+        "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+        "digest": "sha256:56963a84c0301fbafeecfb74e69f8a92718b43ea02a557cbdd1c90a434346cc0"
+      }
+    ]
+  },
+  "parity": {
+    "module": "website",
+    "copy": {
+      "path": "retirement/website.js",
+      "digest": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+      "bytes": 1706
+    },
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:f8b7986cae7629daff51a6a9117b04aeab8d7640a0a7665147b8fc28bb48e2c0",
+    "revisions": [
+      {
+        "n": 5,
+        "digest": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+        "holds": true,
+        "examples": 1,
+        "digestOfExamples": "sha256:94b1ee031a9217a2c531b6be9dd8efadca4d9860791bb36fb37d71b9a9dcbafb"
+      }
+    ]
+  },
+  "sources": {
+    "website-click-1": {
+      "id": "website-click-1",
+      "intent": "Handle click-1 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "read",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": ".menu-toggle"
+                }
+              },
+              "name": "aria-expanded"
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "attribute",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": ".menu-toggle"
+                }
+              },
+              "name": "aria-expanded",
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "lookup",
+                          "value": {
+                            "op": "path",
+                            "path": "embody1",
+                            "from": "input"
+                          },
+                          "path": "value"
+                        },
+                        "right": "true"
+                      },
+                      "then": false,
+                      "else": true
+                    }
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        },
+        {
+          "name": "embody3",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "toggle",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "id": "web-nav"
+                }
+              },
+              "name": "data-open",
+              "value": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "lookup",
+                    "value": {
+                      "op": "path",
+                      "path": "embody1",
+                      "from": "input"
+                    },
+                    "path": "value"
+                  },
+                  "right": "true"
+                },
+                "then": false,
+                "else": true
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-keydown-2": {
+      "id": "website-keydown-2",
+      "intent": "Handle keydown-2 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "attribute",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": ".menu-toggle"
+                }
+              },
+              "name": "aria-expanded",
+              "value": "false"
+            }
+          },
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "lookup",
+                "value": {
+                  "op": "path",
+                  "path": "event",
+                  "from": "input"
+                },
+                "path": "key"
+              },
+              "right": "Escape"
+            },
+            "then": true,
+            "else": false
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "toggle",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "id": "web-nav"
+                }
+              },
+              "name": "data-open",
+              "value": false
+            }
+          },
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "lookup",
+                "value": {
+                  "op": "path",
+                  "path": "event",
+                  "from": "input"
+                },
+                "path": "key"
+              },
+              "right": "Escape"
+            },
+            "then": true,
+            "else": false
+          }
+        },
+        {
+          "name": "embody3",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "focus",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": ".menu-toggle"
+                }
+              }
+            }
+          },
+          "when": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "lookup",
+                "value": {
+                  "op": "path",
+                  "path": "event",
+                  "from": "input"
+                },
+                "path": "key"
+              },
+              "right": "Escape"
+            },
+            "then": true,
+            "else": false
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-each-3": {
+      "id": "website-each-3",
+      "intent": "Handle each-3 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "address1",
+          "provider": "address",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "read": true
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "set",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "textContent",
+              "value": {
+                "op": "lookup",
+                "value": {
+                  "op": "path",
+                  "path": "address1",
+                  "from": "input"
+                },
+                "path": "host"
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-click-5": {
+      "id": "website-click-5",
+      "intent": "Handle click-5 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "read",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "data-reveal"
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "read",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "id": {
+                    "op": "lookup",
+                    "value": {
+                      "op": "path",
+                      "path": "embody1",
+                      "from": "input"
+                    },
+                    "path": "value"
+                  }
+                }
+              },
+              "name": "type"
+            }
+          }
+        },
+        {
+          "name": "embody3",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "set",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "id": {
+                    "op": "lookup",
+                    "value": {
+                      "op": "path",
+                      "path": "embody1",
+                      "from": "input"
+                    },
+                    "path": "value"
+                  }
+                }
+              },
+              "name": "type",
+              "value": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "lookup",
+                    "value": {
+                      "op": "path",
+                      "path": "embody2",
+                      "from": "input"
+                    },
+                    "path": "value"
+                  },
+                  "right": "password"
+                },
+                "then": "text",
+                "else": "password"
+              }
+            }
+          }
+        },
+        {
+          "name": "embody4",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "set",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "textContent",
+              "value": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "lookup",
+                    "value": {
+                      "op": "path",
+                      "path": "embody2",
+                      "from": "input"
+                    },
+                    "path": "value"
+                  },
+                  "right": "password"
+                },
+                "then": "Hide",
+                "else": "Show"
+              }
+            }
+          }
+        },
+        {
+          "name": "embody5",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "attribute",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "aria-pressed",
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "equals",
+                      "left": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "embody2",
+                          "from": "input"
+                        },
+                        "path": "value"
+                      },
+                      "right": "password"
+                    }
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        },
+        {
+          "name": "embody6",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "read",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "id": {
+                    "op": "lookup",
+                    "value": {
+                      "op": "path",
+                      "path": "embody1",
+                      "from": "input"
+                    },
+                    "path": "value"
+                  }
+                }
+              },
+              "name": "id"
+            }
+          }
+        },
+        {
+          "name": "embody7",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "read",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              "label[for=\"",
+                              {
+                                "op": "lookup",
+                                "value": {
+                                  "op": "path",
+                                  "path": "embody6",
+                                  "from": "input"
+                                },
+                                "path": "value"
+                              }
+                            ]
+                          },
+                          "separator": ""
+                        },
+                        "\"]"
+                      ]
+                    },
+                    "separator": ""
+                  }
+                }
+              },
+              "name": "textContent"
+            }
+          }
+        },
+        {
+          "name": "embody8",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "attribute",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "aria-label",
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "lookup",
+                          "value": {
+                            "op": "path",
+                            "path": "embody2",
+                            "from": "input"
+                          },
+                          "path": "value"
+                        },
+                        "right": "password"
+                      },
+                      "then": "Hide ",
+                      "else": "Show "
+                    },
+                    {
+                      "op": "lower-case",
+                      "value": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "embody7",
+                          "from": "input"
+                        },
+                        "path": "value"
+                      }
+                    }
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-each-4": {
+      "id": "website-each-4",
+      "intent": "Handle each-4 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "listen",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "click",
+              "port": "click-5"
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-each-6": {
+      "id": "website-each-6",
+      "intent": "Handle each-6 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "set",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "value",
+              "value": ""
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "set",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "type",
+              "value": "password"
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-each-7": {
+      "id": "website-each-7",
+      "intent": "Handle each-7 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "set",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "textContent",
+              "value": "Show"
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "attribute",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "aria-pressed",
+              "value": "false"
+            }
+          }
+        },
+        {
+          "name": "embody3",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "read",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "data-reveal"
+            }
+          }
+        },
+        {
+          "name": "embody4",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "read",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              "label[for=\"",
+                              {
+                                "op": "lookup",
+                                "value": {
+                                  "op": "path",
+                                  "path": "embody3",
+                                  "from": "input"
+                                },
+                                "path": "value"
+                              }
+                            ]
+                          },
+                          "separator": ""
+                        },
+                        "\"]"
+                      ]
+                    },
+                    "separator": ""
+                  }
+                }
+              },
+              "name": "textContent"
+            }
+          }
+        },
+        {
+          "name": "embody5",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "attribute",
+              "target": {
+                "op": "path",
+                "path": "event.target",
+                "from": "input"
+              },
+              "name": "aria-label",
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    "Show ",
+                    {
+                      "op": "lower-case",
+                      "value": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "embody4",
+                          "from": "input"
+                        },
+                        "path": "value"
+                      }
+                    }
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-clear-secrets": {
+      "id": "website-clear-secrets",
+      "intent": "Handle clear-secrets in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "select",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": "[autocomplete=\"current-password\"], [autocomplete=\"new-password\"]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "select",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": "[data-reveal]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "flat-map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "map",
+                      "from": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "embody1",
+                          "from": "input"
+                        },
+                        "path": "value"
+                      },
+                      "as": "node",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "port": "each-6",
+                          "with": {
+                            "op": "object",
+                            "fields": {
+                              "target": {
+                                "op": "path",
+                                "path": "",
+                                "from": "node"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "op": "map",
+                      "from": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "embody2",
+                          "from": "input"
+                        },
+                        "path": "value"
+                      },
+                      "as": "node",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "port": "each-7",
+                          "with": {
+                            "op": "object",
+                            "fields": {
+                              "target": {
+                                "op": "path",
+                                "path": "",
+                                "from": "node"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "as": "list",
+                "value": {
+                  "op": "path",
+                  "path": "",
+                  "from": "list"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-reload-9": {
+      "id": "website-reload-9",
+      "intent": "Handle reload-9 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "address1",
+          "provider": "address",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "reload": true
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "array",
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-pageshow-8": {
+      "id": "website-pageshow-8",
+      "intent": "Handle pageshow-8 in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "flat-map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "event",
+                          "from": "input"
+                        },
+                        "path": "persisted"
+                      },
+                      "then": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "object",
+                            "fields": {
+                              "port": "clear-secrets"
+                            }
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "array",
+                        "items": []
+                      }
+                    },
+                    {
+                      "op": "if",
+                      "when": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "event",
+                          "from": "input"
+                        },
+                        "path": "persisted"
+                      },
+                      "then": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "object",
+                            "fields": {
+                              "port": "reload-9"
+                            }
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "array",
+                        "items": []
+                      }
+                    }
+                  ]
+                },
+                "as": "list",
+                "value": {
+                  "op": "path",
+                  "path": "",
+                  "from": "list"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "website-start": {
+      "id": "website-start",
+      "intent": "Handle start in website.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "listen",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": ".menu-toggle"
+                }
+              },
+              "name": "click",
+              "port": "click-1"
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "listen",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "id": "web-nav"
+                }
+              },
+              "name": "keydown",
+              "port": "keydown-2"
+            }
+          }
+        },
+        {
+          "name": "embody3",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "select",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": "[data-workspace]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "embody4",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "select",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "css": "[data-reveal]"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "embody5",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "listen",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "window": true
+                }
+              },
+              "name": "pagehide",
+              "port": "clear-secrets"
+            }
+          }
+        },
+        {
+          "name": "embody6",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "listen",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "window": true
+                }
+              },
+              "name": "pageshow",
+              "port": "pageshow-8"
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              },
+              "raises": {
+                "op": "flat-map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "map",
+                      "from": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "embody3",
+                          "from": "input"
+                        },
+                        "path": "value"
+                      },
+                      "as": "node",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "port": "each-3",
+                          "with": {
+                            "op": "object",
+                            "fields": {
+                              "target": {
+                                "op": "path",
+                                "path": "",
+                                "from": "node"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "op": "map",
+                      "from": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "embody4",
+                          "from": "input"
+                        },
+                        "path": "value"
+                      },
+                      "as": "node",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "port": "each-4",
+                          "with": {
+                            "op": "object",
+                            "fields": {
+                              "target": {
+                                "op": "path",
+                                "path": "",
+                                "from": "node"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "as": "list",
+                "value": {
+                  "op": "path",
+                  "path": "",
+                  "from": "list"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "reading": {
+      "file": "circuit/website.js",
+      "digest": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+      "bytes": 1706,
+      "detections": 36
+    },
+    "writer": {
+      "command": "read-code-into-circuit",
+      "authority": "node-syntax-mappings.v1",
+      "revision": 5,
+      "origin": "local declared-provider qualification",
+      "program": "sha256:e017b2ea3777b4a13f89a3cde44350159fe84d4962e32774527c977966fc5a59",
+      "mapping": "sha256:69455d66204608931844ac0b317f857989bc0a0824f5cc37a55c2495cc3f267c",
+      "lower": "sha256:c93f77eb6d30b8685c66098e89a13801f789f5630e390a6a1cb4e3c2d331ede4"
+    },
+    "trace": {
+      "website-click-1": [
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "click-1",
+          "line": 2
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 5,
+          "at": "click-1",
+          "line": 3
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "different",
+          "n": 5,
+          "at": "click-1",
+          "line": 3
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-1",
+          "line": 3
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-1",
+          "line": 3
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-1",
+          "line": 3
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-1",
+          "line": 3
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-1",
+          "line": 4
+        }
+      ],
+      "website-keydown-2": [
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "IfStatement",
+          "rule": "IfStatement",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "equal",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "keydown-2",
+          "line": 6
+        }
+      ],
+      "website-each-3": [
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "each-3",
+          "line": 7
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "each-3",
+          "line": 7
+        },
+        {
+          "by": "rule",
+          "form": "AssignmentExpression",
+          "rule": "AssignmentExpression",
+          "n": 5,
+          "at": "each-3",
+          "line": 7
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "each-3",
+          "line": 7
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "each-3",
+          "line": 7
+        }
+      ],
+      "website-click-5": [
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "click-5",
+          "line": 8
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 5,
+          "at": "click-5",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "equal",
+          "n": 5,
+          "at": "click-5",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 9
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 9
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "rule",
+          "form": "AssignmentExpression",
+          "rule": "AssignmentExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "rule",
+          "form": "ConditionalExpression",
+          "rule": "ConditionalExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "rule",
+          "form": "AssignmentExpression",
+          "rule": "AssignmentExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "rule",
+          "form": "ConditionalExpression",
+          "rule": "ConditionalExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 10
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "click-5",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 11
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 11
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 11
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 11
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "ConditionalExpression",
+          "rule": "ConditionalExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "click-5",
+          "line": 12
+        }
+      ],
+      "website-each-4": [
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "each-4",
+          "line": 8
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "each-4",
+          "line": 8
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-4",
+          "line": 8
+        }
+      ],
+      "website-each-6": [
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        },
+        {
+          "by": "rule",
+          "form": "AssignmentExpression",
+          "rule": "AssignmentExpression",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        },
+        {
+          "by": "rule",
+          "form": "AssignmentExpression",
+          "rule": "AssignmentExpression",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-6",
+          "line": 15
+        }
+      ],
+      "website-each-7": [
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "AssignmentExpression",
+          "rule": "AssignmentExpression",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "text",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "each-7",
+          "line": 16
+        }
+      ],
+      "website-clear-secrets": [
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "clear-secrets",
+          "line": 14
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "clear-secrets",
+          "line": 15
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "clear-secrets",
+          "line": 15
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "clear-secrets",
+          "line": 15
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "clear-secrets",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "clear-secrets",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "clear-secrets",
+          "line": 16
+        }
+      ],
+      "website-reload-9": [
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "address",
+          "n": 5,
+          "at": "reload-9",
+          "line": 19
+        }
+      ],
+      "website-pageshow-8": [
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        },
+        {
+          "by": "rule",
+          "form": "IfStatement",
+          "rule": "IfStatement",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        },
+        {
+          "by": "rule",
+          "form": "BlockStatement",
+          "rule": "BlockStatement",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "pageshow-8",
+          "line": 19
+        }
+      ],
+      "website-start": [
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 5,
+          "at": "start",
+          "line": 1
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 1
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 1
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 1
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 1
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "start",
+          "line": 2
+        },
+        {
+          "by": "rule",
+          "form": "ChainExpression",
+          "rule": "ChainExpression",
+          "n": 5,
+          "at": "start",
+          "line": 2
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 2
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 2
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 2
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "ChainExpression",
+          "rule": "ChainExpression",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 6
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "start",
+          "line": 7
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 7
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 7
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "start",
+          "line": 8
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 8
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 8
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "start",
+          "line": 18
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 18
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 18
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 18
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 5,
+          "at": "start",
+          "line": 19
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 5,
+          "at": "start",
+          "line": 19
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 5,
+          "at": "start",
+          "line": 19
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 5,
+          "at": "start",
+          "line": 19
+        }
+      ]
+    },
+    "holes": [],
+    "examples": [
+      {
+        "from": "/operator/enrollment",
+        "holds": true,
+        "steps": [
+          {
+            "action": "Open enrollment page",
+            "same": true,
+            "original": "sha256:e962d394ad384fd2e3be8e7e2f67c9876216f68894992d20fb2311a1b64633d9",
+            "generated": "sha256:e962d394ad384fd2e3be8e7e2f67c9876216f68894992d20fb2311a1b64633d9"
+          },
+          {
+            "action": "Open mobile menu",
+            "same": true,
+            "original": "sha256:7b4afca0d25f97517ab3b22926da46ea059c3a888430b13f2cfc56cfffbfdc4f",
+            "generated": "sha256:7b4afca0d25f97517ab3b22926da46ea059c3a888430b13f2cfc56cfffbfdc4f"
+          },
+          {
+            "action": "Close mobile menu with toggle",
+            "same": true,
+            "original": "sha256:e7fa4ac34ebfaa7612eab2983c1501ba4abcf0ce575dfc9eb02a672a86e26f5b",
+            "generated": "sha256:e7fa4ac34ebfaa7612eab2983c1501ba4abcf0ce575dfc9eb02a672a86e26f5b"
+          },
+          {
+            "action": "Reopen mobile menu",
+            "same": true,
+            "original": "sha256:86ffb35e8eb50e269f601233b285abcbee13fd505cd8de3589eb7491a8a2edc9",
+            "generated": "sha256:86ffb35e8eb50e269f601233b285abcbee13fd505cd8de3589eb7491a8a2edc9"
+          },
+          {
+            "action": "Close mobile menu with Escape",
+            "same": true,
+            "original": "sha256:da6c899d943a9553cb9e490944195201727df622f557f3343eaf5917d9d0db28",
+            "generated": "sha256:da6c899d943a9553cb9e490944195201727df622f557f3343eaf5917d9d0db28"
+          },
+          {
+            "action": "Reveal first password field",
+            "same": true,
+            "original": "sha256:70f862ef9052f8bf00ad87ad293ac0da636b1f5e772b7fca57f7173a365b962d",
+            "generated": "sha256:70f862ef9052f8bf00ad87ad293ac0da636b1f5e772b7fca57f7173a365b962d"
+          },
+          {
+            "action": "Hide first password field",
+            "same": true,
+            "original": "sha256:d8329110e7ddede22ed255eeef855e90750917cce44728f94023cedc86089c20",
+            "generated": "sha256:d8329110e7ddede22ed255eeef855e90750917cce44728f94023cedc86089c20"
+          },
+          {
+            "action": "Reveal password confirmation",
+            "same": true,
+            "original": "sha256:b53b3ba14e257cae76ef34c8c137e0af77f89efae40592ae53720f80a175e67d",
+            "generated": "sha256:b53b3ba14e257cae76ef34c8c137e0af77f89efae40592ae53720f80a175e67d"
+          },
+          {
+            "action": "Hide password confirmation",
+            "same": true,
+            "original": "sha256:b004fe0f17fd89c96f3dc9379c0d79b697e67a8ece6899cf946e4e2f1db1cf9c",
+            "generated": "sha256:b004fe0f17fd89c96f3dc9379c0d79b697e67a8ece6899cf946e4e2f1db1cf9c"
+          },
+          {
+            "action": "Reveal first field before leaving",
+            "same": true,
+            "original": "sha256:ad9d082cb434a0d4047f162329cff223cbbe4e3eb91c9a7ca0e1af8205661bb0",
+            "generated": "sha256:ad9d082cb434a0d4047f162329cff223cbbe4e3eb91c9a7ca0e1af8205661bb0"
+          },
+          {
+            "action": "Reveal confirmation before leaving",
+            "same": true,
+            "original": "sha256:19a56bdf628d57f22f288ea6074ac528f425f37a956806f930e0ab738c45cd1f",
+            "generated": "sha256:19a56bdf628d57f22f288ea6074ac528f425f37a956806f930e0ab738c45cd1f"
+          },
+          {
+            "action": "Follow access help and observe native pagehide cleanup",
+            "same": true,
+            "original": "sha256:14f535c73a4809550f082e2d20d4036c3847922c572ee4485676ed77c44c6443",
+            "generated": "sha256:14f535c73a4809550f082e2d20d4036c3847922c572ee4485676ed77c44c6443"
+          },
+          {
+            "action": "Return to enrollment through browser history",
+            "same": true,
+            "original": "sha256:a2c10383342ee13854a9cf83bf88500939e3d9896550294557b870fd1f575ef4",
+            "generated": "sha256:a2c10383342ee13854a9cf83bf88500939e3d9896550294557b870fd1f575ef4"
+          },
+          {
+            "action": "Reveal a field before a persisted pageshow event",
+            "same": true,
+            "original": "sha256:16e4503339a03a5a4ccb05c87d2a90612fd6aa0511c8eafd8e63eb55b76a6330",
+            "generated": "sha256:16e4503339a03a5a4ccb05c87d2a90612fd6aa0511c8eafd8e63eb55b76a6330"
+          },
+          {
+            "action": "Dispatch a persisted pageshow and observe reload and cleanup",
+            "same": true,
+            "original": "sha256:223e7e62dd35b2331a53f2f82553a7afaf2e5285f12b81ae3ed236b8493155ce",
+            "generated": "sha256:223e7e62dd35b2331a53f2f82553a7afaf2e5285f12b81ae3ed236b8493155ce"
+          }
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "source": "website-start",
+        "given": {
+          "event": null
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          },
+          "embody2": {
+            "value": true
+          },
+          "embody3": {
+            "value": [
+              {
+                "css": "[data-workspace]",
+                "index": 0
+              }
+            ]
+          },
+          "embody4": {
+            "value": [
+              {
+                "css": "[data-reveal]",
+                "index": 0
+              },
+              {
+                "css": "[data-reveal]",
+                "index": 1
+              }
+            ]
+          },
+          "embody5": {
+            "value": true
+          },
+          "embody6": {
+            "value": true
+          }
+        },
+        "label": "port:start",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-each-3",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-workspace]",
+              "index": 0
+            }
+          }
+        },
+        "answers": {
+          "address1": {
+            "host": "127.0.0.1:60824"
+          },
+          "embody2": {
+            "value": true
+          }
+        },
+        "label": "port:each-3",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-each-4",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-reveal]",
+              "index": 0
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          }
+        },
+        "label": "port:each-4",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-each-4",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-reveal]",
+              "index": 1
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          }
+        },
+        "label": "port:each-4",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-pageshow-8",
+        "given": {
+          "event": {
+            "target": {
+              "window": true
+            },
+            "persisted": false
+          }
+        },
+        "answers": {},
+        "label": "port:pageshow-8",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-clear-secrets",
+        "given": {
+          "event": null
+        },
+        "answers": {
+          "embody1": {
+            "value": [
+              {
+                "css": "[autocomplete=\"current-password\"], [autocomplete=\"new-password\"]",
+                "index": 0
+              },
+              {
+                "css": "[autocomplete=\"current-password\"], [autocomplete=\"new-password\"]",
+                "index": 1
+              }
+            ]
+          },
+          "embody2": {
+            "value": [
+              {
+                "css": "[data-reveal]",
+                "index": 0
+              },
+              {
+                "css": "[data-reveal]",
+                "index": 1
+              }
+            ]
+          }
+        },
+        "label": "port:clear-secrets",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-each-6",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[autocomplete=\"current-password\"], [autocomplete=\"new-password\"]",
+              "index": 0
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          },
+          "embody2": {
+            "value": true
+          }
+        },
+        "label": "port:each-6",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-each-6",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[autocomplete=\"current-password\"], [autocomplete=\"new-password\"]",
+              "index": 1
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          },
+          "embody2": {
+            "value": true
+          }
+        },
+        "label": "port:each-6",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-each-7",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-reveal]",
+              "index": 0
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          },
+          "embody2": {
+            "value": true
+          },
+          "embody3": {
+            "value": "password"
+          },
+          "embody4": {
+            "value": "Password"
+          },
+          "embody5": {
+            "value": true
+          }
+        },
+        "label": "port:each-7",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-each-7",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-reveal]",
+              "index": 1
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          },
+          "embody2": {
+            "value": true
+          },
+          "embody3": {
+            "value": "confirmation"
+          },
+          "embody4": {
+            "value": "Confirm password"
+          },
+          "embody5": {
+            "value": true
+          }
+        },
+        "label": "port:each-7",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-click-1",
+        "given": {
+          "event": {
+            "target": {
+              "css": ".menu-toggle"
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": "false"
+          },
+          "embody2": {
+            "value": true
+          },
+          "embody3": {
+            "value": true
+          }
+        },
+        "label": "port:click-1",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-click-1",
+        "given": {
+          "event": {
+            "target": {
+              "css": ".menu-toggle"
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": "true"
+          },
+          "embody2": {
+            "value": true
+          },
+          "embody3": {
+            "value": true
+          }
+        },
+        "label": "port:click-1",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-keydown-2",
+        "given": {
+          "event": {
+            "target": {
+              "id": "web-nav"
+            },
+            "key": "Escape"
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          },
+          "embody2": {
+            "value": true
+          },
+          "embody3": {
+            "value": true
+          }
+        },
+        "label": "port:keydown-2",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-click-5",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-reveal]",
+              "index": 0
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": "password"
+          },
+          "embody2": {
+            "value": "password"
+          },
+          "embody3": {
+            "value": true
+          },
+          "embody4": {
+            "value": true
+          },
+          "embody5": {
+            "value": true
+          },
+          "embody6": {
+            "value": "password"
+          },
+          "embody7": {
+            "value": "Password"
+          },
+          "embody8": {
+            "value": true
+          }
+        },
+        "label": "port:click-5",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-click-5",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-reveal]",
+              "index": 0
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": "password"
+          },
+          "embody2": {
+            "value": "text"
+          },
+          "embody3": {
+            "value": true
+          },
+          "embody4": {
+            "value": true
+          },
+          "embody5": {
+            "value": true
+          },
+          "embody6": {
+            "value": "password"
+          },
+          "embody7": {
+            "value": "Password"
+          },
+          "embody8": {
+            "value": true
+          }
+        },
+        "label": "port:click-5",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-click-5",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-reveal]",
+              "index": 1
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": "confirmation"
+          },
+          "embody2": {
+            "value": "password"
+          },
+          "embody3": {
+            "value": true
+          },
+          "embody4": {
+            "value": true
+          },
+          "embody5": {
+            "value": true
+          },
+          "embody6": {
+            "value": "confirmation"
+          },
+          "embody7": {
+            "value": "Confirm password"
+          },
+          "embody8": {
+            "value": true
+          }
+        },
+        "label": "port:click-5",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-click-5",
+        "given": {
+          "event": {
+            "target": {
+              "css": "[data-reveal]",
+              "index": 1
+            }
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": "confirmation"
+          },
+          "embody2": {
+            "value": "text"
+          },
+          "embody3": {
+            "value": true
+          },
+          "embody4": {
+            "value": true
+          },
+          "embody5": {
+            "value": true
+          },
+          "embody6": {
+            "value": "confirmation"
+          },
+          "embody7": {
+            "value": "Confirm password"
+          },
+          "embody8": {
+            "value": true
+          }
+        },
+        "label": "port:click-5",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-start",
+        "given": {
+          "event": null
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          },
+          "embody2": {
+            "value": true
+          },
+          "embody3": {
+            "value": []
+          },
+          "embody4": {
+            "value": []
+          },
+          "embody5": {
+            "value": true
+          },
+          "embody6": {
+            "value": true
+          }
+        },
+        "label": "port:start",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-pageshow-8",
+        "given": {
+          "event": {
+            "target": {
+              "window": true
+            },
+            "persisted": true
+          }
+        },
+        "answers": {},
+        "label": "port:pageshow-8",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "website-reload-9",
+        "given": {
+          "event": null
+        },
+        "answers": {
+          "address1": {
+            "host": "127.0.0.1:60824"
+          }
+        },
+        "label": "port:reload-9",
+        "from": "/operator/enrollment",
+        "expect": {
+          "outcome": "DONE"
+        }
+      }
+    ],
+    "scenario": {
+      "entry": "enrollment.html",
+      "path": "/operator/enrollment",
+      "viewport": {
+        "width": 780,
+        "height": 900
+      },
+      "abortReads": [
+        "/api/operator/v1/admission"
+      ],
+      "steps": [
+        {
+          "action": "Open enrollment page",
+          "kind": "goto",
+          "path": "/operator/enrollment",
+          "checks": {
+            "menuExpanded": [
+              ".menu-toggle",
+              "attr:aria-expanded",
+              "false"
+            ],
+            "navOpen": [
+              "#web-nav",
+              "attr:data-open",
+              null
+            ],
+            "navVisible": [
+              "#web-nav",
+              "visible",
+              false
+            ],
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "password"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Show"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Show password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "password"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Show"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Show confirm password"
+            ],
+            "workspace": [
+              "[data-workspace]",
+              "hostMatches",
+              true
+            ],
+            "accessNotice": [
+              "#status",
+              "text",
+              "Operator access could not be checked. Reload before enrolling."
+            ]
+          }
+        },
+        {
+          "action": "Open mobile menu",
+          "kind": "click",
+          "selector": ".menu-toggle",
+          "checks": {
+            "menuExpanded": [
+              ".menu-toggle",
+              "attr:aria-expanded",
+              "true"
+            ],
+            "navOpen": [
+              "#web-nav",
+              "attr:data-open",
+              ""
+            ],
+            "navVisible": [
+              "#web-nav",
+              "visible",
+              true
+            ]
+          }
+        },
+        {
+          "action": "Close mobile menu with toggle",
+          "kind": "click",
+          "selector": ".menu-toggle",
+          "checks": {
+            "menuExpanded": [
+              ".menu-toggle",
+              "attr:aria-expanded",
+              "false"
+            ],
+            "navOpen": [
+              "#web-nav",
+              "attr:data-open",
+              null
+            ],
+            "navVisible": [
+              "#web-nav",
+              "visible",
+              false
+            ]
+          }
+        },
+        {
+          "action": "Reopen mobile menu",
+          "kind": "click",
+          "selector": ".menu-toggle",
+          "checks": {
+            "menuExpanded": [
+              ".menu-toggle",
+              "attr:aria-expanded",
+              "true"
+            ],
+            "navOpen": [
+              "#web-nav",
+              "attr:data-open",
+              ""
+            ],
+            "navVisible": [
+              "#web-nav",
+              "visible",
+              true
+            ]
+          }
+        },
+        {
+          "action": "Close mobile menu with Escape",
+          "kind": "press",
+          "selector": "#web-nav a[href=\"/#platform\"]",
+          "key": "Escape",
+          "checks": {
+            "menuExpanded": [
+              ".menu-toggle",
+              "attr:aria-expanded",
+              "false"
+            ],
+            "navOpen": [
+              "#web-nav",
+              "attr:data-open",
+              null
+            ],
+            "navVisible": [
+              "#web-nav",
+              "visible",
+              false
+            ],
+            "menuFocused": [
+              ".menu-toggle",
+              "focused",
+              true
+            ]
+          }
+        },
+        {
+          "action": "Reveal first password field",
+          "kind": "click",
+          "selector": "[data-reveal=\"password\"]",
+          "checks": {
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "text"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "true"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Hide"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Hide password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "password"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Show"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Show confirm password"
+            ]
+          }
+        },
+        {
+          "action": "Hide first password field",
+          "kind": "click",
+          "selector": "[data-reveal=\"password\"]",
+          "checks": {
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "password"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Show"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Show password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "password"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Show"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Show confirm password"
+            ]
+          }
+        },
+        {
+          "action": "Reveal password confirmation",
+          "kind": "click",
+          "selector": "[data-reveal=\"confirmation\"]",
+          "checks": {
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "password"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Show"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Show password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "text"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "true"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Hide"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Hide confirm password"
+            ]
+          }
+        },
+        {
+          "action": "Hide password confirmation",
+          "kind": "click",
+          "selector": "[data-reveal=\"confirmation\"]",
+          "checks": {
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "password"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Show"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Show password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "password"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Show"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Show confirm password"
+            ]
+          }
+        },
+        {
+          "action": "Reveal first field before leaving",
+          "kind": "click",
+          "selector": "[data-reveal=\"password\"]",
+          "checks": {
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "text"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "true"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Hide"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Hide password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "password"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Show"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Show confirm password"
+            ]
+          }
+        },
+        {
+          "action": "Reveal confirmation before leaving",
+          "kind": "click",
+          "selector": "[data-reveal=\"confirmation\"]",
+          "checks": {
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "text"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "true"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Hide"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Hide password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "text"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "true"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Hide"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Hide confirm password"
+            ]
+          }
+        },
+        {
+          "action": "Follow access help and observe native pagehide cleanup",
+          "kind": "click",
+          "selector": "footer a[href=\"/get-started\"]",
+          "path": "/get-started",
+          "capture": {
+            "event": "pagehide",
+            "checks": {
+              "passwordType": [
+                "#password",
+                "attr:type",
+                "password"
+              ],
+              "passwordEmpty": [
+                "#password",
+                "empty",
+                true
+              ],
+              "passwordPressed": [
+                "[data-reveal=\"password\"]",
+                "attr:aria-pressed",
+                "false"
+              ],
+              "passwordText": [
+                "[data-reveal=\"password\"]",
+                "text",
+                "Show"
+              ],
+              "passwordLabel": [
+                "[data-reveal=\"password\"]",
+                "attr:aria-label",
+                "Show password"
+              ],
+              "confirmationType": [
+                "#confirmation",
+                "attr:type",
+                "password"
+              ],
+              "confirmationEmpty": [
+                "#confirmation",
+                "empty",
+                true
+              ],
+              "confirmationPressed": [
+                "[data-reveal=\"confirmation\"]",
+                "attr:aria-pressed",
+                "false"
+              ],
+              "confirmationText": [
+                "[data-reveal=\"confirmation\"]",
+                "text",
+                "Show"
+              ],
+              "confirmationLabel": [
+                "[data-reveal=\"confirmation\"]",
+                "attr:aria-label",
+                "Show confirm password"
+              ]
+            }
+          },
+          "checks": {
+            "heading": [
+              "h1",
+              "text",
+              "Get started with SideFX"
+            ]
+          }
+        },
+        {
+          "action": "Return to enrollment through browser history",
+          "kind": "back",
+          "path": "/operator/enrollment",
+          "checks": {
+            "menuExpanded": [
+              ".menu-toggle",
+              "attr:aria-expanded",
+              "false"
+            ],
+            "navOpen": [
+              "#web-nav",
+              "attr:data-open",
+              null
+            ],
+            "navVisible": [
+              "#web-nav",
+              "visible",
+              false
+            ],
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "password"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Show"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Show password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "password"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Show"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Show confirm password"
+            ],
+            "workspace": [
+              "[data-workspace]",
+              "hostMatches",
+              true
+            ],
+            "accessNotice": [
+              "#status",
+              "text",
+              "Operator access could not be checked. Reload before enrolling."
+            ]
+          }
+        },
+        {
+          "action": "Reveal a field before a persisted pageshow event",
+          "kind": "click",
+          "selector": "[data-reveal=\"password\"]",
+          "checks": {
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "text"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "true"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Hide"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Hide password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "password"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Show"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Show confirm password"
+            ]
+          }
+        },
+        {
+          "action": "Dispatch a persisted pageshow and observe reload and cleanup",
+          "kind": "dispatchTransition",
+          "event": "pageshow",
+          "persisted": true,
+          "path": "/operator/enrollment",
+          "responses": [
+            "/operator/enrollment"
+          ],
+          "capture": {
+            "event": "pageshow",
+            "trusted": false,
+            "checks": {
+              "passwordType": [
+                "#password",
+                "attr:type",
+                "password"
+              ],
+              "passwordEmpty": [
+                "#password",
+                "empty",
+                true
+              ],
+              "passwordPressed": [
+                "[data-reveal=\"password\"]",
+                "attr:aria-pressed",
+                "false"
+              ],
+              "passwordText": [
+                "[data-reveal=\"password\"]",
+                "text",
+                "Show"
+              ],
+              "passwordLabel": [
+                "[data-reveal=\"password\"]",
+                "attr:aria-label",
+                "Show password"
+              ],
+              "confirmationType": [
+                "#confirmation",
+                "attr:type",
+                "password"
+              ],
+              "confirmationEmpty": [
+                "#confirmation",
+                "empty",
+                true
+              ],
+              "confirmationPressed": [
+                "[data-reveal=\"confirmation\"]",
+                "attr:aria-pressed",
+                "false"
+              ],
+              "confirmationText": [
+                "[data-reveal=\"confirmation\"]",
+                "text",
+                "Show"
+              ],
+              "confirmationLabel": [
+                "[data-reveal=\"confirmation\"]",
+                "attr:aria-label",
+                "Show confirm password"
+              ]
+            }
+          },
+          "checks": {
+            "menuExpanded": [
+              ".menu-toggle",
+              "attr:aria-expanded",
+              "false"
+            ],
+            "navOpen": [
+              "#web-nav",
+              "attr:data-open",
+              null
+            ],
+            "navVisible": [
+              "#web-nav",
+              "visible",
+              false
+            ],
+            "passwordType": [
+              "#password",
+              "attr:type",
+              "password"
+            ],
+            "passwordEmpty": [
+              "#password",
+              "empty",
+              true
+            ],
+            "passwordPressed": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "passwordText": [
+              "[data-reveal=\"password\"]",
+              "text",
+              "Show"
+            ],
+            "passwordLabel": [
+              "[data-reveal=\"password\"]",
+              "attr:aria-label",
+              "Show password"
+            ],
+            "confirmationType": [
+              "#confirmation",
+              "attr:type",
+              "password"
+            ],
+            "confirmationEmpty": [
+              "#confirmation",
+              "empty",
+              true
+            ],
+            "confirmationPressed": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-pressed",
+              "false"
+            ],
+            "confirmationText": [
+              "[data-reveal=\"confirmation\"]",
+              "text",
+              "Show"
+            ],
+            "confirmationLabel": [
+              "[data-reveal=\"confirmation\"]",
+              "attr:aria-label",
+              "Show confirm password"
+            ],
+            "workspace": [
+              "[data-workspace]",
+              "hostMatches",
+              true
+            ],
+            "accessNotice": [
+              "#status",
+              "text",
+              "Operator access could not be checked. Reload before enrolling."
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "proof": {
+    "file": "circuit/website.js",
+    "fingerprint": "sha256:0b4339f8e6885cc7155da72b21f67d1581e57822ab65853ecdaf56c413e40c65",
+    "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
+    "writing": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
+    "revision": 5,
+    "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+    "sources": 11,
+    "fixtures": 20,
+    "passed": [
+      "script"
+    ]
+  }
+}
