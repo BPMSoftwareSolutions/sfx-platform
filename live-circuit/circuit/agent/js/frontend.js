@@ -67,7 +67,7 @@ const note = (words, g = 'info') => `<p class="ed-note">${icon(g)}<span>${esc(wo
  * scenes and the needs they reach.
  * @param {{ W: any, cm: any, kernel: any, inventory: any, uses: any, modules: Record<string, any>, written: Record<string, any>, parity: Record<string, any>,
  *   fixtures: Record<string, any>, sources: Record<string, any>, digests: { kernel: string, hosts: string }, mechanics?: any,
- *   readings?: Record<string, any>, code?: Record<string, string>, needs?: any[], scenes?: Record<string, any>, authored?: Record<string, any>,
+ *   readings?: Record<string, any>, traces?: Record<string, any>, code?: Record<string, string>, needs?: any[], scenes?: Record<string, any>, authored?: Record<string, any>,
  *   manifest: any }} o
  */
 export function dataOf(o) {
@@ -102,7 +102,7 @@ export function dataOf(o) {
       code: o.code?.[m.file] ?? null,
       members: r?.members ?? [],
       reading: r ? { nodes: r.nodes, plain: r.plain, model: r.model, found: r.found } : null,
-      authored: o.authored?.[id] ?? {},
+      authored: o.authored?.[id] ?? {}, trace: o.traces?.[m.file] ?? null,
     };
   }
   return {
@@ -121,11 +121,11 @@ export function dataOf(o) {
 /**
  * The state at an address (the screen, the folder open, the file open) or at a scene's start. On a file's page parity shows the last
  * revision kept; in a scene it shows what the person ran.
- * @param {any} D @param {{ scene?: string, screen?: string, folder?: string | null, file?: string | null }} at
+ * @param {any} D @param {{ scene?: string, screen?: string, conversation?: string | null, folder?: string | null, file?: string | null }} at
  */
 export function initial(D, at) {
   const sc = at.scene ? D.scenes[at.scene] : null;
-  const base = { scene: at.scene ?? null, at: 0, screen: sc?.start.screen ?? at.screen ?? 'files', folder: at.folder ?? D.inventory.folders[0]?.id ?? null, file: at.file ?? null,
+  const base = { conversation: at.conversation ?? null, scene: at.scene ?? null, at: 0, screen: sc?.start.screen ?? at.screen ?? 'files', folder: at.folder ?? D.inventory.folders[0]?.id ?? null, file: at.file ?? null,
     dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: /** @type {number | null} */ (null), diff: false, lives: [], fixture: null, approved: false, mech: null };
   if (sc) return base;
   const m = moduleOfFile(D, base.file);
@@ -230,6 +230,7 @@ export function addressOf(S) {
   const q = new URLSearchParams({ frontend: S.screen });
   if (S.screen === 'files' && S.folder) q.set('folder', S.folder);
   if (S.screen === 'file' && S.file) q.set('file', S.file);
+  if (S.conversation) q.set('conversation', S.conversation);
   return `/circuit/agent?${q}`;
 }
 
@@ -396,7 +397,8 @@ function mechanicsHtml(D, S, m) {
     const here = R.found.filter((/** @type {any} */ f) => f.of === g.id);
     const rules = g.rules.map((/** @type {any} */ r) => { const n = here.filter((/** @type {any} */ f) => f.rule === r.id).length; return `<div class="fk-rule${n ? ' is-found' : ''}"><h5>${icon('braces')}<b>${esc(r.id)}</b><small>${esc(n ? fill(W.foundN, { n }) : W.none)}</small></h5><pre class="sej-out">${paint(D, null, JSON.stringify(r, null, 2))}</pre></div>`; }).join('');
     // Where each detection was written: the forms the edits made by now trace to this rule at this line.
-    const made = historyOf(D, S).slice(0, S.at).flatMap((/** @type {any} */ b) => m.authored[b.id] ?? []);
+    const made = m.trace ? Object.entries(m.trace).flatMap(([source, forms]) =>
+      forms.map((/** @type {any} */ form) => ({ source, parts: [form.at], forms: [form] }))) : historyOf(D, S).slice(0, S.at).flatMap((/** @type {any} */ b) => m.authored[b.id] ?? []);
     const dets = here.map((/** @type {any} */ d) => {
       const r = g.rules.find((/** @type {any} */ x) => x.id === d.rule), into = [...new Set(made.flatMap((/** @type {any} */ e) => e.forms.filter((/** @type {any} */ f) => f.by === 'rule' && f.of === d.of && f.rule === d.rule && f.line === d.line).map(() => `${e.source} › ${e.parts.join(', ')}`)))];
       const forms = [...(r?.sej?.op ?? []), ...(r?.sej?.provider ?? []).map((/** @type {string} */ x) => `provider ${x}`), ...(r?.sej?.field ?? []).map((/** @type {string} */ x) => `field ${x}`), ...(r?.sej?.when ? ['when'] : []), ...(r?.sej?.failure ? ['failure'] : []), ...(r?.sej?.commit ? ['commit'] : []), ...(r?.sej?.out ? ['out port'] : [])];
@@ -405,7 +407,7 @@ function mechanicsHtml(D, S, m) {
     detail = `<div class="fk-two fk-mechdetail"><div><h4>${icon('braces')}<span>${esc(W.rules)}</span><small>${esc(g.becomes)}</small></h4>${rules}</div><div><h4>${icon('inspect')}<span>${esc(W.found)}</span><small>${esc(fill(W.foundN, { n: here.length }))}</small></h4>${here.length ? `<ol class="rp-list fk-dets">${dets}</ol>` : note(W.none)}</div></div>`;
   }
   const line = fill(W.parsed, { parser: M.parser.word, version: M.parser.version, nodes: R.nodes, found: R.found.length, plain: R.plain, model: R.model.length });
-  return `<section class="fk-mechanics">${lens('violet', 'inspect', W.head, W.about, `<p class="rp-proof">${icon('digest')}<span>${esc(line)}</span>${guide('info', M.parser.word, M.parser.says, 'icon-only')}</p><div class="tiles fk-mechs">${tiles}</div>${detail}`)}</section>`;
+  return `<section class="fk-mechanics">${lens('violet', 'inspect', W.head, W.about, `<p class="rp-proof">${icon('digest')}<span>${esc(line)}</span>${M.parser.authority ? `<code>${esc(M.parser.authority.digest)}</code>` : ''}${guide('info', M.parser.word, M.parser.says, 'icon-only')}</p><div class="tiles fk-mechs">${tiles}</div>${detail}`)}</section>`;
 }
 /** A file's code in colour, each line its own row, the lines a picked mechanic was found on lit. @param {any} D @param {string | null} lang @param {string} text @param {number} from @param {Map<number, string>} lit */
 function paintLines(D, lang, text, from, lit) {

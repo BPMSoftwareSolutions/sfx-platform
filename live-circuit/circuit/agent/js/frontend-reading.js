@@ -18,8 +18,10 @@ export function readingOf(record, run, need, manifest) {
     || hash(answer) !== f.observation.expectedDigest) return null;
   const pins = manifest.sources.filter((/** @type {any} */ p) => 'circuit/' + p.file === answer.file);
   const writing = answer.written;
-  if (pins.length && (!writing || pins.length !== Object.keys(writing.sources).length || pins.some((/** @type {any} */ p) =>
-    p.original !== f.input.digest || p.parity !== hash(writing.sources) || !Object.hasOwn(writing.sources, p.id)))) return null;
+  const parity = writing && hash(writing.sources);
+  if (writing && (!pins.length || pins.length !== Object.keys(writing.sources).length)) return null;
+  if (pins.length && (!writing || pins.some((/** @type {any} */ p) =>
+    p.original !== f.input.digest || p.parity !== parity || !Object.hasOwn(writing.sources, p.id)))) return null;
   return { ...answer, source };
 }
 
@@ -27,7 +29,7 @@ export function readingOf(record, run, need, manifest) {
  * @param {any} doc @param {any} pin @param {any} need @param {Map<string,any>} contracts */
 export function selectedRules(doc, pin, need, contracts) {
   const { authority, basis, canonical: expected } = need.addition;
-  if (problems(contracts.get('contracts/declaration.schema.json'), doc).length
+  if (!doc || problems(contracts.get('contracts/declaration.schema.json'), doc).length
       || !doc.current || doc.kind !== 'AUTHORITY' || doc.namespace !== 'sidefx:authorities'
       || doc.id !== authority || doc.id !== pin.id || doc.digest !== pin.digest || doc.digest === basis.digest
       || doc.revision !== pin.revision || doc.revision !== doc.revisions
@@ -53,6 +55,7 @@ export async function fromConversation(conversation, need, manifest, contracts, 
   if (!mechanics) return {};
   /** @type {Record<string, any>} */
   const readings = {}, code = {}, traces = {};
+  const count = need.fixtures.filter((/** @type {any} */ f) => f.input.revision == null).length;
   const seen = new Set();
   for (const { run, object } of lines) {
     if (object.digest !== pin.digest || object.revision !== pin.revision || seen.has(run)) continue;
@@ -62,7 +65,7 @@ export async function fromConversation(conversation, need, manifest, contracts, 
     readings[answer.file] = answer.reading;
     code[answer.file] = answer.source;
     if (answer.written) traces[answer.file] = answer.written.trace;
-    if (Object.keys(readings).length === need.fixtures.filter((/** @type {any} */ f) => f.input.revision == null).length) break;
+    if (Object.keys(readings).length === count) break;
   }
   return { mechanics, readings, code, traces };
 }

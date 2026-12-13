@@ -75,7 +75,23 @@ export function revisionsOf(id) {
     out.push({ ...w, sources });
   }
   if (out.length !== written.length) throw new Error(`${id}: missing writing`);
-  return out;
+  if (!readingPath) return out;
+  active ??= activeWritings(JSON.parse(fs.readFileSync(readingPath, 'utf8')));
+  return withAnswers(out, active[id]);
+}
+
+/** Use the actual observed executable, boundary and credits at every revision on
+ * the bench. Only the accepted spec sentences come from the scene.
+ * @param {any[]} rows @param {Map<number,any>} results */
+export function withAnswers(rows, results) {
+  return rows.map(row => {
+    const answer = results.get(row.n);
+    const sources = Object.fromEntries(Object.entries(row.sources).map(([key, src]) => {
+      const { feature, examples, ...executable } = answer.sources[key];
+      return [key, { ...executable, feature: src.feature }];
+    }));
+    return { ...row, app: answer.app, original: answer.original, trace: answer.trace, sources };
+  });
 }
 
 /** Check every observation before a tool writes any file. The executable digest excludes
@@ -148,14 +164,7 @@ let active;
 /** Only the active authority may advance a scene to a later writing. @param {string} id */
 export function serving(id) {
   const revisions = revisionsOf(id);
-  if (!readingPath) return revisions.filter((r) => !r.again).at(-1);
-  active ??= activeWritings(JSON.parse(fs.readFileSync(readingPath, 'utf8')));
-  const last = revisions.at(-1), result = active[id].get(last.n);
-  const sources = Object.fromEntries(Object.entries(last.sources).map(([key, src]) => {
-    const { feature, examples, ...executable } = result.sources[key];
-    return [key, { ...executable, feature: src.feature }];
-  }));
-  return { ...last, app: result.app, original: result.original, sources };
+  return (readingPath ? revisions : revisions.filter((r) => !r.again)).at(-1);
 }
 
 /** The e-th example's input, as it was composed when the evidence was kept. @param {string} id @param {number} e */

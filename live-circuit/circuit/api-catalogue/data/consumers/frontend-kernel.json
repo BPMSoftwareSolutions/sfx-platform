@@ -74,7 +74,7 @@
           "digest": "sha256:d1306432667dc1e57f4c92afddcdc8916b9742d4d91d211f35a16d6818b86b9d",
           "canonical": "sha256:961ad36f2fa5a1d9207fa10e398a05ed9ef4412532f188250301e1c0f94d1175"
         },
-        "canonical": "sha256:d54ac836e0abbc15b40708eafc72021dee243db95271ca698b0ba6c7af20655c"
+        "canonical": "sha256:12b3cd23c57f936f7ee79219b7f9a3603f24ec95075c5c32ef870aac0dcad261"
       },
       "fixtures": [
         {
@@ -87,8 +87,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:ba96a3cf90f13134e67e17c8fed7e27f94e3f926e17e59a8ff6f046c50d38ced",
-            "expectedDigest": "sha256:242b52241587b7c066215e311055341b89b352fb37a3e7a6b62682dd63531e58"
-          }
+            "expectedDigest": "sha256:91e3fa824e2686d3349c244ba4b79c93c48d5e377caf0a7276e813a5bb5079db"
+          },
+          "label": "circuit/circuit-runtime.js"
         },
         {
           "from": "navigation#detect",
@@ -100,8 +101,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:5f6d9fa61165c62ed49f16f6f927965c7c46fc210228bb2b9d863e0e3cfcbf58",
-            "expectedDigest": "sha256:24afe023ccf75d32fa07ad1a2570adce1d44e074c6f0d3ea95ff9296d9772515"
-          }
+            "expectedDigest": "sha256:8047e8183e0f8b9591385af3686fb9329b3f787acae689c36e130e073b3bf293"
+          },
+          "label": "circuit/console-blocks.js"
         },
         {
           "from": "navigation#detect",
@@ -113,8 +115,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:d18c86fe1e717f751f8748c6998c434423bd7d8e0a7bb5542fcb9548983f60fc",
-            "expectedDigest": "sha256:d8bf16f921c110d00fba684d10a685e868f4253ee1f6b5df3261dccb87f5ef36"
-          }
+            "expectedDigest": "sha256:037bfed3d225e3d0c6d045db5dfdfcbbb930c3657065a8e2d9ad99703c0d4287"
+          },
+          "label": "circuit/console-data.js"
         },
         {
           "from": "navigation#detect",
@@ -126,8 +129,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:cffdcfb82e9f232295b25877595b785ac8668f6a473255169f4705168a93c208",
-            "expectedDigest": "sha256:1dd9c639bd82b5859af739b3b3886018bf72a21e89ce79e65840fc2c68c8e994"
-          }
+            "expectedDigest": "sha256:925553a2841496cd47680f0524bd1ddfd1365e65468c7bdd8aeec171e82d25e6"
+          },
+          "label": "circuit/console-documents.js"
         },
         {
           "from": "navigation#detect",
@@ -139,8 +143,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:f146dd532a320fbb28c2130b88d391b9552fdb38c1d9853812dd9377ae44b114",
-            "expectedDigest": "sha256:7499564f3bdd90b91b8aeaa605f7b0ea639b25b44fd7bf92e9b1b1724d35d04d"
-          }
+            "expectedDigest": "sha256:e807785a89304ddbf425834596aff5fe0fe2cb4bdb52472f80ce8e9ab5417e6b"
+          },
+          "label": "circuit/contract-check.js"
         },
         {
           "from": "navigation#detect",
@@ -152,8 +157,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:919f41d2bf38112281c01ad614d5c279f77ce52b46061251184eca41fcd3a0e8",
-            "expectedDigest": "sha256:86bad5be05918f7f35ed7309b0805b918ec0981a54ebbb331e623cc2a8dee5a4"
-          }
+            "expectedDigest": "sha256:4b7c80f14999f1ccff8c4ffe4ff16afedb17d24f4df7e2136c1321075b6e088d"
+          },
+          "label": "circuit/deck-trace.js"
         },
         {
           "from": "navigation#detect",
@@ -165,8 +171,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:94b93a7ada0f8324c63c03bd8086e2480e1416600d41be66d66ca64aa7396613",
-            "expectedDigest": "sha256:18a3e64aa8c3af8e3f6bfb9d6075754b82fd15efd8a41a00d2737a2fd37ca514"
-          }
+            "expectedDigest": "sha256:2b4a2546c0748e468a65e6b028f9726893b8cc09e4850c1645855c839ad63113"
+          },
+          "label": "circuit/dom.js"
         },
         {
           "from": "navigation#detect",
@@ -178,8 +185,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:ff30d94072f97ea0044a760b571946b56ab15fe350eef6e9276ae6fe0b2d74eb",
-            "expectedDigest": "sha256:44d5a45917fb446d45b8dfcc2c1f60a32dba7fff8c3d33646f9395864284f720"
-          }
+            "expectedDigest": "sha256:8563383cdd93b186f89f418b116b589d00a6506cb9a1b0d8c68542e811eb50d1"
+          },
+          "label": "circuit/execution-cursor.js"
         },
         {
           "from": "navigation#detect",
@@ -191,8 +199,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:09af3593be9c2c9dec47ec42b32bacf18fcfe1c91cc7640d02607a0b3a1703fe",
-            "expectedDigest": "sha256:69e7dfe75fa76646d75f5f97ef4a0653488e399efc124a5ae7a2a1b3df0b76c0"
-          }
+            "expectedDigest": "sha256:3646e6461e0fbb2bcc90efa0f342b60d1d93366830ce400c611ae783b7d42d26"
+          },
+          "label": "circuit/navigation.js"
         },
         {
           "from": "navigation#detect",
@@ -205,8 +214,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:d5ff4385f45c2abe8b43d78195c2da71d5a0d56ecc446b27eedcce909cfe3e1a",
-            "expectedDigest": "sha256:6dffbd6b8ff289f3633c258be3a68e9bd6a873ac22ff22cee4b9f644c08ba561"
-          }
+            "expectedDigest": "sha256:2cd20fc13a7c99f512fe9a9317de9ae95686cdb58786403c27cfaa6dcde3d967"
+          },
+          "label": "circuit/navigation.js · revision 1"
         },
         {
           "from": "navigation#detect",
@@ -219,8 +229,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:99008908bc53591295c30294510f1f087f86f6c9795a0827d769d4dc7121c549",
-            "expectedDigest": "sha256:504bd08cebeee938f0cc233108a5fa6a684f4955f7eb55a666cefb32d53ae66e"
-          }
+            "expectedDigest": "sha256:fac0aaea8a4877b4ca79727a47598a11ac2bd48a23f1422d517e6c072a51a504"
+          },
+          "label": "circuit/navigation.js · revision 2"
         },
         {
           "from": "navigation#detect",
@@ -233,8 +244,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:b6b2cf8bf1b07e7248b2287f28ceda3a8637c300b51ff54878eb2ace320bbbec",
-            "expectedDigest": "sha256:51f1060b01b843300291051f1fc3ccbae9b9e6ef00d553371331871ef27d755b"
-          }
+            "expectedDigest": "sha256:c2179f7451cd6dbb67110c85194422e4e8a61ef20710b3aa61b08b9699ea8dde"
+          },
+          "label": "circuit/navigation.js · revision 3"
         },
         {
           "from": "navigation#detect",
@@ -246,8 +258,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:f1b174cb6a79d74e43f6e1df8661c547cb041905d9118d459188e9bdd5bb4091",
-            "expectedDigest": "sha256:224fdecba66d2d1c24235833e61d124310c0fbbfe4d2bd967a317166b653c914"
-          }
+            "expectedDigest": "sha256:4b17992947cdda914a0f1caf687deb832624c3d1a5ca3afd9927ef9570a209c9"
+          },
+          "label": "circuit/nested-execution.js"
         },
         {
           "from": "navigation#detect",
@@ -259,8 +272,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:7f50ef9a19a7dfe4be4da5bdc0d0a74cf715cc7747d7236fbeac4999209e4683",
-            "expectedDigest": "sha256:4b21e80a121647d8ee90bc442a5dabc638f5149f1bb72ca34c5c6ce787348696"
-          }
+            "expectedDigest": "sha256:bab985ce3b1f6ab192deb82111c347eae3c78f3032a09a6c3449fdaf2602dbb4"
+          },
+          "label": "circuit/observe-panel.js"
         },
         {
           "from": "navigation#detect",
@@ -272,8 +286,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:6d2624778375a7b7b720e772f7b7b22eb1a4e75bb86aa2e3cb0bcd93ac72c925",
-            "expectedDigest": "sha256:9b3a8eb1ea6701eb6b1d2fe8e6457cc769f22287f4327252e36f9fe17634ffef"
-          }
+            "expectedDigest": "sha256:ec70dac3d3defdfe6f03a6b1b13ed115c117c129c61d12f83ff723de082e6c65"
+          },
+          "label": "circuit/page-runtime.js"
         },
         {
           "from": "playback-clock#detect",
@@ -285,8 +300,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:850bf98a142d48a71475ab6ef03147c2da53bd39bc80b98b64b879c293caef32",
-            "expectedDigest": "sha256:7ed86878c2f2cab114ae5e36417fa87ff87b41d79bb4ea73cfea2decbeafae27"
-          }
+            "expectedDigest": "sha256:618b4541d0c7a65ead186d7315cff7b8c033a4c093959982ada07991bb711d1c"
+          },
+          "label": "circuit/playback-clock.js"
         },
         {
           "from": "playback-clock#detect",
@@ -299,8 +315,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:40d29bf3c0d0478cf998a73926a408a24fd127404cbaa5c1659040e5fad427c9",
-            "expectedDigest": "sha256:e51525cc5b7dcade39630114f02983d2a7ef6b2a5d30dc47a197ab808b17bbe5"
-          }
+            "expectedDigest": "sha256:7a17b63ed6a0ebc840c2349273123ead2a91565f861f18e232be36a433dba734"
+          },
+          "label": "circuit/playback-clock.js · revision 2"
         },
         {
           "from": "playback-clock#detect",
@@ -313,8 +330,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:71af409c9716e31d83919e336164f85251a7700ce2c327cddc14c8d8ab4addfe",
-            "expectedDigest": "sha256:32f39069b9bb01992d5f782b11f7bcfb35bf69aaa50c3d2f8d730bb1fb1b5c8c"
-          }
+            "expectedDigest": "sha256:364e1d5df4871fd9b3be7eb0116b3cbf7ea8cc588bb919eed4ce59d520c10036"
+          },
+          "label": "circuit/playback-clock.js · revision 3"
         },
         {
           "from": "navigation#detect",
@@ -326,8 +344,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:b099f50e67ecfeb35fb42eff6539aabe2b8b8d668f08fb1e7d4d229371de7bfd",
-            "expectedDigest": "sha256:e196068decdb484efcf6a02986bdaef99f878199666fb24dd892ea0c0428569a"
-          }
+            "expectedDigest": "sha256:d9694d4cf155d15c520eab0eef635a7c87492dbf13525ca6ab1154249e053389"
+          },
+          "label": "circuit/run-context.js"
         },
         {
           "from": "navigation#detect",
@@ -339,8 +358,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:3296c2e45a2c0482d616d8291eb546b7ffcd2778facabf33703bb53e819cdd50",
-            "expectedDigest": "sha256:503cad965b72eaee54378c7a4c42e614fdd026bc1c327ae6e70bcc277ff4e91f"
-          }
+            "expectedDigest": "sha256:90e6bd90f6b50a33f96507f616477951197e6eeee16f4bdf63624d8238204143"
+          },
+          "label": "circuit/run-surfaces.js"
         },
         {
           "from": "navigation#detect",
@@ -352,8 +372,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:9842e8338971274599fe69f97f1f3f8ebf07bae1d616d446f0a2dc557f9ea59f",
-            "expectedDigest": "sha256:db2b7e44259d6e3ed1eccd43198ceeee9531f62691607ee7203cbf01627d9646"
-          }
+            "expectedDigest": "sha256:15cd546bcdda63d1eb835d984f397b613e8b784b396143ce0793cd13f4f8a49a"
+          },
+          "label": "circuit/site.js"
         },
         {
           "from": "navigation#detect",
@@ -365,8 +386,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:bb7e8983bed429bf8dbdb409d074b1305feca6ccbaa16fb7b0ca6924e36a599f",
-            "expectedDigest": "sha256:e8cc5ea5fbe4e48bb00b1df067c265dbc4018f54235fdcd9133d5354bba9ee76"
-          }
+            "expectedDigest": "sha256:995bda4c8659c37eb246750aef1a0b954cc9960798558f142373bd75069df1f3"
+          },
+          "label": "circuit/traversal.js"
         },
         {
           "from": "navigation#detect",
@@ -378,8 +400,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:320044fa308f816f74d55ef9b63112e0c6f2c63ebedd45bf7a2f3fee57743492",
-            "expectedDigest": "sha256:4e6a52c0fadf512174fba1d9003f92d9ad0e2c340277183377c1184279d7ad77"
-          }
+            "expectedDigest": "sha256:967e04a5ea56f44dad5e9a1d1e0cd4676d87b960c9cde1dddb500cd422d82d6c"
+          },
+          "label": "circuit/ui-components.js"
         },
         {
           "from": "navigation#detect",
@@ -391,8 +414,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:08bb6ed8ef7a42be70ee4ae3d75df2482016088249ffe315143ebdba93bff971",
-            "expectedDigest": "sha256:afe4d232a65dd9627a1fb96f27870c75f5d99f37ab9b75ac40d8f90c1477b725"
-          }
+            "expectedDigest": "sha256:8f48d5695b333637f8f7c9c0394035ff9f60d5d4a169880aa21cad1c3588d84f"
+          },
+          "label": "circuit/view-runtime.js"
         },
         {
           "from": "navigation#detect",
@@ -404,8 +428,9 @@
           "observation": {
             "command": "read-code-into-circuit",
             "inputDigest": "sha256:86d0956fca2b7088c25314d239771b12bd44d49973609610e085026e61a177bd",
-            "expectedDigest": "sha256:0f460ac7f59b0be6b13d692b88b193df7e5969c69073488430bd6fefeb5a6599"
-          }
+            "expectedDigest": "sha256:495678e76b9639dff86ac11e70da3f039320dba5a95b80b9c3f3faf3145f2ca5"
+          },
+          "label": "circuit/workspace-reads.js"
         }
       ]
     }

@@ -1,14 +1,16 @@
 // The estate writes the SEJ. Verify the kept writing, its forms and the scene's selections independently.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { kept as evidence, modules as ids, moduleOf, revisionsOf, checkedWritings, activeWritings, observedWritings } from '../../../../tools/frontend-kernel/compose.mjs';
-import { mechanicsOf, proposal } from '../../../../tools/frontend-kernel/mapping.mjs';
+import { kept as evidence, modules as ids, moduleOf, revisionsOf, checkedWritings, activeWritings, observedWritings, withAnswers } from '../../../../tools/frontend-kernel/compose.mjs';
+import { dependency, mechanicsOf, proposal } from '../../../../tools/frontend-kernel/mapping.mjs';
 import { attachment, vector } from '../../../../tools/frontend-kernel/catalogue.mjs';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { problems } from '../../contract-check.js';
 import { contracts } from '../js/data.js';
+import { fromConversation, readingOf } from '../js/frontend-reading.js';
+import { addressOf } from '../js/frontend.js';
 import { W as MW } from '../../workbench/js/data.js';
 import { OPERATORS as CODING } from '../js/operators.js';
 import { OPERATORS as MINE } from '../../kernel/js/operators.js';
@@ -150,12 +152,17 @@ test('Consumers requires the exact reading and every writing, including repeat r
     inputs.add(f.observation.inputDigest);
   }
   assert.equal(inputs.size, cases.length);
+  assert.equal(new Set(foundation.fixtures.map((/** @type {any} */ f) => f.label)).size, cases.length);
 });
 
 const base = JSON.parse(readFileSync(new URL('../../../../docs/frontend-kernel/design/node-syntax-mappings.v1.r2.json', import.meta.url), 'utf8'));
 const candidate = proposal(M, base);
 test('the mapping follows the selected Node revision and preserves every existing mapping', () => {
-  const { frontend, ...keptNode } = candidate.definition.semantics;
+  const { frontend, frontendQuestions, frontendParser, ...keptNode } = candidate.definition.semantics;
+  assert.deepEqual(frontendQuestions, contracts.get('frontend/contracts/frontend-turn.schema.json'));
+  assert.equal(frontendParser.canonical, hash(dependency));
+  assert.equal(frontendParser.dependencyId, dependency.address.id);
+  assert.deepEqual(dependency.semantics.operations[0].programs.node[0].arguments[1].value, M.parser.options);
   assert.deepEqual(keptNode, base.declaration.semantics);
   assert.equal(candidate.follows, base.digest);
   assert.equal(hash(candidate.definition), foundation.addition.canonical);
@@ -183,7 +190,15 @@ test('only the selected forward declaration can supply mechanics, and only obser
     return { command: f.observation.command, input: { frontend }, outcome: expected };
   });
   const results = observedWritings(records, mapping);
-  for (const m of modules) assert.deepEqual([...results[m.id].keys()], kept.written[m.id].map(w => w.n));
+  for (const m of modules) {
+    const rows = revisionsOf(m.id);
+    assert.deepEqual([...results[m.id].keys()], kept.written[m.id].map(w => w.n));
+    for (const [i, r] of withAnswers(rows, results[m.id]).entries()) {
+      assert.equal(r.app, results[m.id].get(r.n).app);
+      assert.equal(r.trace, results[m.id].get(r.n).trace);
+      assert.deepEqual(r.sources, rows[i].sources);
+    }
+  }
   const i = records.findIndex((/** @type {any} */ row) => row.outcome.written);
   const change = (/** @type {any} */ patch) => observedWritings(records.map((/** @type {any} */ row, /** @type {number} */ j) =>
     i === j ? { ...row, outcome: { ...row.outcome, ...patch } } : row), mapping);
@@ -191,6 +206,35 @@ test('only the selected forward declaration can supply mechanics, and only obser
   assert.throws(() => change({ authority: { ...records[i].outcome.authority, revision: 2 } }), /authority/);
   assert.throws(() => change({ written: { n: 2 } }), /revision/);
   assert.throws(() => change({ written: { n: 3, sources: {} } }), /Default/);
+});
+
+test('the file page reads a mapping once and only accepts results pinned to the run, file and served executable', async () => {
+  const next = { ...base, revision: 3, revisions: 3, follows: base.digest, digest: hash(candidate.definition), declaration: candidate.definition };
+  const { id, revision, digest } = next;
+  const line = { kind: 'reading', object: { id, revision, digest }, run: 'reading-1' };
+  const conversation = { turns: [{ lines: [line, line, { ...line, kind: 'forms', run: 'ignored' }] }] };
+  const m = modules.find(row => row.id === 'playback-clock');
+  const source = readFileSync(new URL('../../' + m.copy, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const manifest = JSON.parse(readFileSync(new URL('../../kernel/manifest.json', import.meta.url), 'utf8'));
+  const { expected } = vector(m.file, undefined);
+  const record = { runId: line.run, status: 'READ', output: { ...expected, source } };
+  const reads = [];
+  const result = await fromConversation(conversation, foundation, manifest, contracts, async (as, key) => {
+    reads.push([as, key]);
+    return as === 'declaration' ? next : record;
+  });
+  assert.deepEqual(reads, [['declaration', digest], ['run', line.run]]);
+  assert.equal(result.mechanics.parser.authority.digest, digest);
+  assert.equal(result.readings[m.file].found.length, 82);
+  assert.equal(result.code[m.file], source);
+  assert.deepEqual(result.traces[m.file], expected.written.trace);
+  assert.equal(addressOf({ screen: 'files', conversation: 'c-1' }), '/circuit/agent?frontend=files&conversation=c-1');
+  assert.deepEqual(await fromConversation(conversation, foundation, manifest, contracts, async () => base), {});
+  assert.deepEqual(await fromConversation({ turns: [] }, foundation, manifest, contracts, async () => assert.fail()), {});
+  for (const patch of [{ runId: 'different' }, { status: 'REFUSED' }, { output: { ...expected, source: source + ' ' } },
+    { output: { ...expected, source, written: null } }, { output: { ...expected, source, authority: null } }])
+    assert.equal(readingOf({ ...record, ...patch }, line.run, foundation, manifest), null);
+  assert.equal(readingOf(record, line.run, foundation, { sources: [] }), null);
 });
 
 const active = process.env.SFX_FRONTEND_READING;

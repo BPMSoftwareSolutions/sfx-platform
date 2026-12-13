@@ -10,7 +10,8 @@ import { activeRead, activationEvidence } from '../../live-circuit/circuit/api-c
 import { foundationEvidence } from '../../live-circuit/circuit/api-catalogue/js/consumer.js';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { ROOT, kept, mine, modules, activeWritings } from './compose.mjs';
-import { foundation, hash, proposal } from './mapping.mjs';
+import { turnOf } from '../../live-circuit/circuit/agent/js/frontend-loop.js';
+import { dependency, foundation, hash, proposal } from './mapping.mjs';
 
 // All twenty files at one revision, independent of checkout EOLs or later edits.
 const commit = 'c9659083b4293666e7102d267c125a095b7d37e0';
@@ -46,9 +47,7 @@ export function vector(file, revision) {
     authority, parser: a.parser, file, reading: r };
   if (!r || (!m && revision !== undefined)) throw Error('Unknown observation: ' + file);
   if (m) {
-    const { names, failures, specs } = m.model;
-    const types = Object.fromEntries(Object.entries(specs).map(([key, spec]) => [key,
-      Object.fromEntries(Object.entries(spec.input).map(([name, field]) => [name, field.type]))]));
+    const { names, failures, types } = turnOf(m.model);
     frontend.model = { names, failures, types };
     const active = a.revisions.at(-1).n;
     const w = kept().written[m.id].find((/** @type {any} */ entry) => entry.n === (revision ?? active));
@@ -107,6 +106,7 @@ async function main(args) {
   if (action === 'prepare' && args.length === 1) {
     const base = await get('declarations/' + foundation.addition.basis.digest);
     const { candidate, fixtures } = prepare(base);
+    keep('dependency-proposal.json', dependency);
     keep('authority-proposal.json', candidate);
     keep('reader-fixtures.json', fixtures);
     console.log('Prepared %s after %s, %d expected fixtures in %s', base.id, base.digest, fixtures.length, output);

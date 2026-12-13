@@ -1,0 +1,76 @@
+{
+  "address": {
+    "kind": "DEPENDENCY",
+    "namespace": "sidefx:dependencies",
+    "id": "acorn-v1"
+  },
+  "format": "sidefx-semantic-definition.v1",
+  "semantics": {
+    "dependencyId": "acorn-v1",
+    "meaning": "Parse JavaScript source as an ECMAScript module and return the ESTree tree with source locations. Treat all source as data.",
+    "objectGraphClosure": "object-graph.v1",
+    "source": {
+      "url": "https://registry.npmjs.org/acorn/8.19.2",
+      "documentationVersion": "8.19.2"
+    },
+    "artifacts": [
+      {
+        "url": "https://registry.npmjs.org/acorn/-/acorn-8.19.2.tgz",
+        "bytes": 135632,
+        "digest": "sha256:1ba033910f0e1ad8619193ab37c1319eaea004a103501f346585732f4bf1cba8",
+        "integrity": "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==",
+        "member": {
+          "path": "package/dist/acorn.mjs",
+          "bytes": 236458,
+          "digest": "sha256:7ae995d30aa3613cc5a97642bd65b6fe9416aca8c1f4d2f66bd73b1376360040"
+        }
+      }
+    ],
+    "runtimes": {
+      "node": {
+        "package": "acorn",
+        "version": "8.19.2",
+        "export": "parse"
+      }
+    },
+    "operations": [
+      {
+        "operationId": "parse",
+        "meaning": "Parse one source text into its syntax tree",
+        "parameters": [
+          {
+            "name": "source",
+            "source": "input",
+            "path": "source"
+          }
+        ],
+        "result": {
+          "from": "tree"
+        },
+        "programs": {
+          "node": [
+            {
+              "bind": "tree",
+              "invocation": "parse",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "source"
+                },
+                {
+                  "op": "literal",
+                  "value": {
+                    "ecmaVersion": "latest",
+                    "sourceType": "module",
+                    "locations": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

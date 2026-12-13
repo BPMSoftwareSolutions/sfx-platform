@@ -32,6 +32,7 @@ import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
 import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
 import * as frontend from './frontend.js';
+import { fromConversation } from './frontend-reading.js';
 import { conversionHtml } from './repairs.js';
 
 const C = W.commands, LOOK = W.look;
@@ -634,7 +635,7 @@ function exportConversation() {
 // ------------------------------------------------------------------ Frontend kernel, a view of the coding agent's place
 
 /** The screen, the folder and the file the address names. */
-const frontendAt = () => { const q = new URL(location.href).searchParams; return { screen: q.get('frontend') ?? 'files', folder: q.get('folder'), file: q.get('file') }; };
+const frontendAt = () => { const q = new URL(location.href).searchParams; return { conversation: q.get(KEY), screen: q.get('frontend') ?? 'files', folder: q.get('folder'), file: q.get('file') }; };
 /** A text's digest as the kernel's documents name one: its lines ended as the repository keeps them. @param {string} text */
 const shaOf = async (text) => `sha256:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.replace(/\r\n/g, '\n'))))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 /**
@@ -644,6 +645,7 @@ const shaOf = async (text) => `sha256:${[...new Uint8Array(await crypto.subtle.d
  * read-code-into-circuit) once the catalogue answers them: until then each file says it is not read.
  */
 async function frontendRead() {
+  const selection = frontendAt();
   const get = (/** @type {string} */ p) => fetch(p, { credentials: 'same-origin', cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(`${p} answered ${r.status}`); return r; });
   const json = (/** @type {string} */ p) => get(p).then((r) => r.json());
   try {
@@ -653,8 +655,24 @@ async function frontendRead() {
     const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
     const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
       byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
-    const D = frontend.dataOf({ W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
-    fk = { D, S: { ...frontend.initial(D, frontendAt()), dock: !!dockBody } };
+    const data = { W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } };
+    const D = frontend.dataOf(data);
+    fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
+    if (selection.conversation) {
+      drawFrontend();
+      const id = selection.conversation;
+      const read = async (/** @type {string} */ path) => {
+        const r = await call(path).catch(() => null);
+        return r?.status === 200 ? r.body : null;
+      };
+      const conv = await read(`/workspace/conversations/${encodeURIComponent(id)}`);
+      if (conv?.conversationId !== id || !held('contracts/conversation.schema.json', conv).ok) return;
+      const consumer = await json('/circuit/api-catalogue/data/consumers/frontend-kernel.json');
+      const need = consumer.makes.find((/** @type {any} */ m) => m.kind === 'foundation');
+      const result = await fromConversation(conv, need, manifest, contracts, (as, key) => read(OUTPUT_PATH(as, key)));
+      if (fk?.D !== D || frontendAt().conversation !== id) return;
+      fk.D = frontend.dataOf({ ...data, ...result });
+    }
   } catch (err) { fkFailed = String(/** @type {any} */ (err)?.message ?? err); }
   drawFrontend();
 }
@@ -673,7 +691,7 @@ function drawFrontend() {
   }
   // The trail: the coding agent's place, then Frontend kernel, then the screen or the file open.
   const S1 = fk?.S, view = W.frontend.shell.views.find((/** @type {any} */ v) => v.id === S1?.screen);
-  const steps = [{ href: '/circuit/agent?frontend=files', label: H.label, glyph: H.glyph }, ...(S1?.screen === 'file' && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : view ? [{ href: frontend.addressOf(S1), label: view.label, glyph: view.glyph }] : [])];
+  const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...(S1?.screen === 'file' && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : view ? [{ href: frontend.addressOf(S1), label: view.label, glyph: view.glyph }] : [])];
   const said = JSON.stringify(steps);
   if (said !== shownSteps) { shownSteps = said; shell.update({ steps, subject: H.label }); }
   const list = listOf(S, W), json = JSON.stringify(list);
@@ -751,7 +769,12 @@ if (FRONTEND) {
     if ((e.key === 'Enter' || e.key === ' ') && el.dataset?.t && el.tagName !== 'BUTTON' && el.tagName !== 'TEXTAREA') { e.preventDefault(); frontendClick(e); }
   });
   // Back and forward walk the view's addresses.
-  window.addEventListener('popstate', () => { if (fk) { fk.S = { ...frontend.initial(fk.D, frontendAt()), dock: fk.S.dock }; drawFrontend(); } });
+  window.addEventListener('popstate', () => {
+    if (!fk) return;
+    if (fk.S.conversation !== frontendAt().conversation) { fk = null; void frontendRead(); return; }
+    fk.S = { ...frontend.initial(fk.D, frontendAt()), dock: fk.S.dock };
+    drawFrontend();
+  });
   theme.follow(() => { if (fk || fkFailed) drawFrontend(); });
 }
 

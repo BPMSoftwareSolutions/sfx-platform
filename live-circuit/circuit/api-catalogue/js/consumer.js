@@ -426,7 +426,7 @@ export function consumerLensOf(S, D) {
       const source = evidence.run ? '<a href="/circuit/explorer?run=' + encodeURIComponent(evidence.run) + '">' +
         esc(fill(F.observed, { run: evidence.run })) + '</a>' : esc(F.unverified);
       const results = m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) =>
-        '<li>' + esc((f.observation?.command ?? m.commands[0]) + ' · ' + f.from + ' → ' + f.outcome + ' · ' + (evidence.matches[i] ? F.matched : F.pending)) + '</li>').join('');
+        '<li>' + esc((f.observation?.command ?? m.commands[0]) + ' · ' + (f.label ?? f.from) + ' → ' + f.outcome + ' · ' + (evidence.matches[i] ? F.matched : F.pending)) + '</li>').join('');
       extra = '<p class="ed-note">' + esc(fill(F.coverage, evidence)) + '</p><p class="ed-note">' + source
         + '</p><ul>' + results + '</ul><p class="ed-note">' + esc(F.declare) + '</p>' + extra;
       for (const id of m.commands) {
