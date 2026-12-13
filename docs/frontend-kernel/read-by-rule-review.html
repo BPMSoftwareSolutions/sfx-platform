@@ -48,7 +48,8 @@
   section p:last-child {margin-bottom: 0}
   .comparison {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: .8rem}
   .comparison div {background: var(--paper); border: 1px solid var(--line); border-radius: .35rem; padding: .85rem}
-  .comparison code {display: block; margin: .5rem 0}
+  .comparison div > code {display: block; margin: .5rem 0}
+  mark span, .comparison small code {white-space: nowrap}
   mark {color: var(--warn); background: var(--wash); text-decoration: underline; text-underline-offset: .16em}
   ol {margin: .5rem 0; padding-left: 1.3rem}
   li {padding: .2rem 0}
@@ -112,40 +113,41 @@
   <details>
     <summary>2. Verify the binding <small>Local program identity available</small></summary>
     <section>
-      <p>Follow the port to its selected profile, the Node operation <code>read</code> and its dependency. Compare the selected program digest with the one the child run actually used.</p>
-      <div class="label">Locally qualified program</div>
+      <p>The local test used the Node operation <code>read</code>. This digest identifies the program it tested.</p>
+      <div class="label">Program tested locally</div>
       <code>sha256:22d2a6119734cabc692350a9ed6a4a7e41eba428f16b5296e906b2cc64457e50</code>
-      <p>The local record establishes which program was tested. A live binding and the child run must supply their own evidence.</p>
+      <p>To verify the live binding, follow the port to its selected profile and dependency. Compare the selected program digest with the digest from the child run. This example has no live run to compare.</p>
     </section>
   </details>
   <details>
     <summary>3. Trace a file <small>Playback clock</small></summary>
     <section>
-      <p>Compare the parent and child file digests. Open a detection and follow the highlighted line to its rule and SEJ form. Then compare both answers at writing revision 3.</p>
-      <div class="label">Retained expectations for playback-clock.js</div>
-      <p>713 syntax nodes · 82 detections · 10 sources. Several detections can refer to one node. Counts alone cannot show whether the correct rule wrote each form.</p>
+      <p>What happens when a frame starts at time zero? Follow the highlighted expression to the step the rule wrote.</p>
+      <div class="label">Saved reading of playback-clock.js</div>
+      <p>713 syntax nodes · 82 detections · 10 sources. Several detections can refer to one node. Line 58 illustrates two of them.</p>
       <div class="comparison">
         <div>
           <b>Source · gap · line 58</b>
-          <code>const next = <mark>this.timeline.frames[this.index]?.at ?? this.position</mark>;</code>
-          <small>The highlighted span is the <code style="display:inline">nullish</code> detection. The separate optional access ends at <b>at</b>.</small>
+          <code>const next = <mark>this.timeline.frames[this.index]<span>?.at</span> <span>?? this.position</span></mark>;</code>
+          <small>The optional access ends at <code>?.at</code>. The <code>nullish</code> rule covers the whole highlight.</small>
         </div>
         <div>
-          <b>Retained SEJ · writing revision 3</b>
+          <b>Generated SEJ · writing revision 3</b>
           <code>playback-clock-gap → next-1</code>
-          <small>Rule <b>nullish</b>, revision 1, wrote the <b>if</b>, <b>equals</b> and <b>type</b> forms. The fallback reads <b>playbackClock.position</b>.</small>
+          <small>Revision 1 of the <b>nullish</b> rule wrote the <b>if</b>, <b>equals</b> and <b>type</b> forms. The step uses <b>playbackClock.position</b> when the time is missing.</small>
         </div>
       </div>
-      <p>Verify that a missing time falls back to the current position and a time of zero stays zero.
-        <a href="../../live-circuit/circuit/retirement/playback-clock.js#L58">Open the original</a> ·
+      <p>Open the SEJ and find <code>next-1</code>. Check that it tests for a missing value so that zero stays zero. This example shows the translation. It does not run the clock.</p>
+      <p><a href="../../live-circuit/circuit/retirement/playback-clock.js#L58">Open the original</a> ·
         <a href="../../live-circuit/circuit/playback-clock.sej.json">Open the installed SEJ</a></p>
     </section>
   </details>
   <details>
     <summary>4. Reconcile activation <small>0 of 25 required matches</small></summary>
     <section>
-      <p>The local program matched 25 expected answers. The generation 57 activation supplied no matching successful observations for this need. Its existing refusal case cannot prove the reader worked. This does not mean 25 executions failed.</p>
-      <p>Open each required case by file and writing revision. Compare the manifest input with the retained answer and the actual result at the receipt’s ordinal. Count each matched case once.</p>
+      <p><b>Local test.</b> The program returned all 25 expected answers.</p>
+      <p><b>Staging.</b> Generation 57 had one reader case. It expected a refusal. Its activation receipt supplied none of the 25 successful answers required here.</p>
+      <p>To check a new activation, compare each file and writing revision with the input in the manifest, the expected answer and the result at the corresponding position in the receipt. Count each match once.</p>
       <div class="label">Catalogue digest</div>
       <code>sha256:e0e3763fa0ee1dbadfe635b92c2c2cce2adc3e4a87d2cc68ce3a8ac0668b9040</code>
       <div class="label">Activation run</div>

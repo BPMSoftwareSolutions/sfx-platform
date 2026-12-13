@@ -1,344 +1,410 @@
-# The frontend kernel: the record of its adoption
+# What the frontend kernel runs and how we checked it
 
-Dated record, from 2026-12-12. It is kept up to date as each step lands. The current guide is
-[the frontend kernel skill](../implementation-skills/frontend-kernel/README.md), and the
-[product contract](../sla/product-contract.md) governs through its row *Frontend kernel*.
+**Adoption record · December 12–13, 2026**
 
-The adopted design is retained as local evidence. All implementation and tests use sfx-platform's own
-source and that evidence. No other checkout is required.
+The console uses SEJ for navigation and replay in both the browser and desktop.
+The owner approved the switch to SEJ for replay. The original JavaScript files are in
+[retirement](../../live-circuit/circuit/retirement/) so the team can still compare the
+two implementations.
 
-The frontend kernel, `node-page`, is part of the SFX platform. It is not the SDA kernel. It follows the SDA kernel's Node
-law by design, and never runs on, asks anything of or changes the SDA kernel.
+**The browser tests and the catalogue checks answer different questions.** In local
+browser tests, the converted files behaved like the originals on every example at the
+selected revisions. On staging, catalogue generation 57 supplied none of the 25 results
+needed to verify the proposed reader. Its only reader case expected a refusal.
 
-[The request](../request-frontend-kernel-backends-2026-12-12.md) says where each need lands. Only `read-by-rule` is
-another owner's.
+To check a file yourself, [open the comparison page](#the-bench). To see why a
+successful inspection can leave a question open, [review the provider example](read-by-rule.md#walk-the-recorded-inspection).
 
 ## Adoption status
 
-| Step | Result through 2026-12-13 | Still required |
+This table follows the original integration plan. The counts describe that plan and
+the checks recorded here. For an individual file, use the
+[lifecycle guide](../implementation-skills/frontend-kernel/README.md#one-file-at-a-time).
+
+| Step | What happened | What still needs verification |
 | --- | --- | --- |
-| 1. Product contract and guides | The writing and replacement rules are recorded in the contract, agent notes, skill and [request](../request-frontend-kernel-backends-2026-12-12.md). | |
-| 2. Kernel and sources | The bench runs 14 sources from the retained writing. Browser parity and both fixture paths pass at the selected revisions. | |
-| 3. View and replay | The Files, file and Kernel screens use the shared agent dock. Both scenes replay through the page's own steps. | Check the published readings in both clients. |
-| 4. Read by rule | The candidate mapping and dependency, 25 complete expected fixtures, activation check and conversation read path are prepared. Generation 57 matched 0 of 25. | Admit the parser and mapping through the catalogue, implement the rule reader and writer in declarations and prove every case before activation. Then regenerate, pin navigation at revision 3, rerun parity and verify both clients. |
-| 5. Conversation | The [one-file conversion](sej-authoring.md#generate-sej-from-one-javascript-file) used staging `ask-model` with a locally qualified reader for the clock and an exported function. [Both receipt sequences](#model-rounds-on-2026-12-13) replayed successfully. | After step 4, walk the clock in the live dock and inspect the individual runs and correction in Run Analysis. |
-| 6. Replacement | The shared console uses 10 clock sources and 4 navigation sources. Both originals are in [retirement](../../live-circuit/circuit/retirement/) for parity. [Caller checks](#the-first-console-import) pass in Chromium and Electron. | The live catalogue and conversation checks remain separate. |
-| 7. Owner verification | Pending. | Local proof and the owner's word to push. |
-| 8. Remaining 179 files | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the ordered inventory. | Start with page startup, including the exported-function boundary and the address and keep hosts. |
+| 1. Rules for conversion | The [product contract](../sla/product-contract.md), agent notes, [implementation guide](../implementation-skills/frontend-kernel/README.md) and [request](../request-frontend-kernel-backends-2026-12-12.md) describe who writes the SEJ and who approves retirement. | The *Frontend kernel* row of the product contract governs each migration. |
+| 2. Run the SEJ | The comparison page ran 14 sources. The browser examples matched at the selected revisions. Both ways of running fixtures reached all 19 expected outcomes. | [See the comparisons by revision](#browser-parity-and-fixtures). |
+| 3. Review a file | Both saved scenes replayed through the Files, file and Kernel screens and the shared agent dock. | Check the published readings in both clients. |
+| 4. Read by rule | The team prepared the mapping, dependency, 25 expected cases, activation check and conversation view. | [Verify the provider and reader](#outstanding-live-work), then regenerate the sources, select revision 3 for navigation, repeat the browser comparison and check both clients. |
+| 5. Ask the model | The [one-file conversion](sej-authoring.md#generate-sej-from-one-javascript-file) used a local reader and staging `ask-model`. [Both sequences of model replies](#model-rounds-on-2026-12-13) replayed successfully. | After step 4, use the live dock to convert the clock. Inspect each run and the correction in Run Analysis. |
+| 6. Replace the pilots | The console uses 10 clock sources and 4 navigation sources. [Local checks](#the-first-console-import) exercised the callers in Chromium and Electron. | Catalogue activation and the live conversation have their own checks. |
+| 7. Owner review | The owner approved the replay change. The wider review remains open. | Show the local proof and obtain the owner's decision on pushing the work. |
+| 8. Convert the remaining files | The original plan counted 179 other files and started with page startup, exported functions and the address and keep providers. | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the inventory in use-case order. The original count describes the starting point. |
+
+## What a reviewer saw
+
+### Agent review of the local design example
+
+On December 13, a coding agent opened the [review example](read-by-rule-review.html)
+in Chromium and inspected the rendered screens. The agent used a 1,280-pixel-wide
+window in the light theme and a 375-pixel-wide window in the dark theme.
+
+| What the agent did | What appeared on the screen | What the agent could verify |
+| --- | --- | --- |
+| Opened the provider inspection | The page showed `READ`, `ABSENT` and **Unverified**. The independent provider list was missing. | The page distinguished the reported state from the evidence available to check it. Whether the provider existed remained open. |
+| Expanded **Trace a file** | The page highlighted the expression on line 58 of the clock and showed `playback-clock-gap` → `next-1`. The wide view put them side by side. The narrow view stacked them. | The agent saw the narrow layout split `?.at` across lines. After the layout adjustment, the operator stayed together in both views. |
+| Expanded **Reconcile activation** | The example showed 25 matching local answers and 0 of 25 required matches for generation 57. | The two results were distinguishable on screen. The agent opened a saved example without contacting staging. |
+
+A separate programmatic comparison checked the highlighted expression against the
+[retired clock](../../live-circuit/circuit/retirement/playback-clock.js#L58) and the
+step against the [installed SEJ](../../live-circuit/circuit/playback-clock.sej.json).
+The example displays a translation. The [console replay tests](#the-first-console-import)
+exercised the running clock.
+
+### What the earlier replay showed
+
+In a separate browser walkthrough, selecting the drawing effect in navigation highlighted
+19 lines. Selecting fallback in the clock highlighted three. Both selections matched
+the recorded reading in dark and light themes. The earlier record identifies the
+observations but does not say who performed that walkthrough.
+
+The [coverage record](../coverage/frontend-kernel.evidence.json) covers the saved replay
+in both clients and themes. It includes 18 screens and 76 clean captures. All six panel
+checks included restoring the panel's size after a reload. The capture count describes
+the automated coverage. It tells us nothing about how many people reviewed the screens.
 
 ## What was run
 
-The original files under `live-circuit/circuit/` matched the retained reading.
+The two original files under `live-circuit/circuit/` matched the digests recorded when
+the reader examined them.
 
 | File | SHA-256 |
 | --- | --- |
 | `navigation.js` | `a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e` |
 | `playback-clock.js` | `c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b` |
 
-Each scene selects parts of the writing. The retained edits replay through `applySejEdits`. Their executable
-forms must match the corresponding writing by digest. The module data keeps the model's contribution,
-examples, controls and cases. The writer supplies the state, ports, views and original call shape.
+Each scene shows selected parts of the SEJ that the writer generated. The replay applies
+the saved edits with `applySejEdits` and checks the executable content against the
+writer's digest. The writer supplies state, ports, views and the way the original file
+was called. The module data records the model's contribution, examples, controls and cases.
 
 | File | Detections | Rule credits | Plain read credits | Model credits | Sources | Fixtures |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Navigation | 102 | 110 | 33 | 14 | 4 | 6 |
 | Playback clock | 82 | 215 | 283 | 15 | 10 | 13 |
 
-Credits count the forms in the edits across each scene. A form can occur in several edits. Neither writing
-has a hole. Of 39 beats, 14 carry computed edits. The [coverage evidence](../coverage/frontend-kernel.evidence.json)
-covers 18 screens and 76 clean captures across browser and desktop, including both themes.
-All six panel checks include restoring a size after a reload. This evidence covers the retained replay.
-In a separate browser walk, selecting the drawing effect in navigation highlighted 19 lines and selecting
-fallback in the clock highlighted three. Both selections matched the reading in dark and light.
+A detection is a pattern the reader recognized in the code. A credit records who or
+what wrote a form in an edit. Plain reads translate simple syntax directly. Of 39
+scene beats, 14 include edits computed from the generated SEJ. The writer left no
+unresolved code in either pilot.
+
+The reading test counts the forms each edit selected at its writing revision,
+including corrections. A form can appear in several edits. Adding up the final
+trace alone would miss earlier changes and could count repeated forms twice.
+The test also checks the traces from the active catalogue when available.
 
 ### Browser parity and fixtures
 
-`tools/frontend-kernel/parity.mjs` compared markup, outputs, timers and faults at 124 steps in headless
-Chromium. A difference calls for a writing rule revision. Every file is then written and compared again.
+Browser parity means the original and the SEJ behaved the same way in every example
+tested. `tools/frontend-kernel/parity.mjs` compared markup, outputs, timers and faults
+at 124 steps in headless Chromium. The first differences showed which rules needed work.
 
-| File | Rules | Examples | Steps | Result |
+| File | Writing revision | Examples | Steps | What the comparison showed |
 | --- | ---: | ---: | ---: | --- |
-| Navigation | 1 | 3 | 20 | Each example first differed at step 2. |
+| Navigation | 1 | 3 | 20 | All three examples first differed at step 2. |
 | Navigation | 2 | 3 | 20 | All matched after `entries` preserved declaration order. |
-| Navigation | 3 | 3 | 20 | All matched on the repeat writing. |
-| Playback clock | 2 | 2 | 32 | The speed example first differed at step 2 and the stepping example at step 7. |
+| Navigation | 3 | 3 | 20 | All matched again when the writer regenerated the file. |
+| Playback clock | 2 | 2 | 32 | Speed first differed at step 2. Stepping first differed at step 7. |
 | Playback clock | 3 | 2 | 32 | All matched after fraction arithmetic preserved browser time. |
 
-The scene selections pin navigation at revision 2 (`8e4094c6…`) and the clock at revision 3
-(`aa31e7e1…`). Navigation's repeat writing at revision 3 (`7fe6c3a4…`) has its own parity result.
-`kernel/manifest.json` identifies the pilot bench candidates by digest, boundary, original and parity. Each live SEJ document carries its own pins.
-A changed source or missing proof stops loading. A pin confers no replacement approval.
+When a comparison differs, revise the shared rule, regenerate every file and rerun
+the comparison. Keep the generated SEJ intact.
 
-All 19 fixtures reached their declared outcomes through both `fixtureRun` and the shared engine's
-`fixtureRunOf`. Together they reach every outcome. A turn now completes all the ports it raised
-before returning. Queued callers await `raise`. The clock uses `raiseSync` through the same interpreter.
+The saved scenes select navigation revision 2 (`8e4094c6…`) and clock revision 3
+(`aa31e7e1…`). Navigation revision 3 (`7fe6c3a4…`) has a separate result.
+`kernel/manifest.json` identifies each pilot candidate by digest, call boundary,
+original file and browser comparison. Each installed SEJ document carries its own
+references. The loader stops if a source changes or proof is missing.
+
+Both `fixtureRun` and the shared engine's `fixtureRunOf` ran all 19 fixtures. Each
+reached its declared outcome. Together they covered every outcome in the two files.
+The interpreter now completes all the port calls a turn started before it returns.
+Queued callers await `raise`. The clock uses `raiseSync` in the same interpreter.
+
+These results establish which examples matched and which outcomes the fixtures reached.
+Approval to replace a file is a separate decision.
 
 ### Catalogue evidence
 
-On 2026-12-12, the staging catalogue read returned generation 57
-(`sha256:e0e3763fa0ee1dbadfe635b92c2c2cce2adc3e4a87d2cc68ce3a8ac0668b9040`).
-The `read-code-into-circuit` declaration at
-`sha256:332ada52ed0c7cb73fdc6dd1642bbe401ea3bebd1539c9550f5f6b71cfa4daae`
-listed one fixture. Retained run `1775cdaf-0440-aceb-896b-5157d2f7c894` reached `READ` and returned
-program constructs and calls. That result lacks the revisioned writing and form trace needed here.
+On December 12, staging returned catalogue generation 57. The following records
+identify what the agent could check.
 
-On web release `599d4d7`, the [consumer](../../live-circuit/circuit/api-catalogue/data/consumers/frontend-kernel.json)
-and the verifier both showed 0 of 25 required observations in activation run
-`5c49695e-2adb-9b63-8e1f-13fb2177c85d`. The reader's one activation case expected a refusal
-(`AGENT_CODE_INVALID`). It supplies no successful reading. No new generation was published or activated.
+| Record | What it showed |
+| --- | --- |
+| Active catalogue | `sha256:e0e3763fa0ee1dbadfe635b92c2c2cce2adc3e4a87d2cc68ce3a8ac0668b9040` |
+| `read-code-into-circuit` declaration | `sha256:332ada52ed0c7cb73fdc6dd1642bbe401ea3bebd1539c9550f5f6b71cfa4daae` listed one fixture. |
+| Reader run `1775cdaf-0440-aceb-896b-5157d2f7c894` | `READ` returned program constructs and calls. The answer lacked the generated SEJ by revision and the trace of who wrote each form. |
+| Activation run `5c49695e-2adb-9b63-8e1f-13fb2177c85d` | On web release `599d4d7` the [consumer](../../live-circuit/circuit/api-catalogue/data/consumers/frontend-kernel.json) and the verifier found **0 of 25** required matches. The one reader case expected `AGENT_CODE_INVALID`, a refusal. |
 
-The Consumers file picker accepted 25 fixtures on web release `93a411c`. After changing the
-parser member and refreshing the authority and observation digests, I staged all 25 again on
-`e43407f`. Changes showed one local edit to the fixtures of `read-code-into-circuit` and no
-page refusal. Publishing that edit alone would still run the old reader.
-The list can be regenerated and staged again from the [guide](../implementation-skills/frontend-kernel/README.md#catalogue-preparation-and-admission).
+**What happened in the catalogue UI.** On web release `93a411c`, the Consumers file
+picker accepted all 25 fixtures. After the parser file changed and the authority and
+observation digests were refreshed, the reviewer staged the 25 cases again on `e43407f`.
+The Changes view showed one local edit to the fixtures of `read-code-into-circuit`
+and no refusal. The reviewer saw the draft. There was no publication or activation.
+Publishing the fixtures alone would still use the old reader.
+
+The [catalogue guide](../implementation-skills/frontend-kernel/README.md#catalogue-preparation-and-admission)
+explains how to regenerate the list and stage it again.
 
 ### Step 4 preparation
 
-The [read-by-rule design](read-by-rule.md) follows one file from the declared parser
-through the revised reader. It shows how the catalogue proves all 25 cases and what
-the person can verify before each change takes effect.
+The [read-by-rule design](read-by-rule.md) describes how a reviewer could trace one
+file from the parser to the generated SEJ. The [original request](../request-frontend-kernel-backends-2026-12-12.md)
+assigns the reading rules to the estate and API catalogue. The platform owns the
+remaining frontend work.
 
-The [mapping read](design/node-syntax-mappings.v1.r2.json) is the `read-declaration` result for
-`node-syntax-mappings.v1` from declaration run `6f9ae005-6f14-a461-5f96-82efd5cc30fc`.
-The estate selected revision 2 with digest
-`sha256:d1306432667dc1e57f4c92afddcdc8916b9742d4d91d211f35a16d6818b86b9d`.
-The proposal keeps the existing TypeScript mappings and adds the frontend detection, plain,
-writing and boundary rules, three writing revisions and the model's question contract. Its
-canonical JSON hash identifies the proposal for comparison. Only the estate's readback
-can identify the selected definition by its storage digest.
+#### Which rules and files did the team use?
 
-The [parser dependency proposal](design/acorn-v1.json) pins Acorn 8.19.2. The archive's SHA-512
-matched the [registry record](https://registry.npmjs.org/acorn/8.19.2). The SHA-256 values of the
-archive and its `package/dist/acorn.js` member are checked in memory. This UMD member lets the
-declared Node program use a fixed script literal. Source text only goes to Acorn as data.
-Neither client loads this program.
+- **Rules.** In [declaration run `6f9ae005-6f14-a461-5f96-82efd5cc30fc`](design/node-syntax-mappings.v1.r2.json),
+  `read-declaration` returned revision 2 of `node-syntax-mappings.v1`. The selected digest
+  was `sha256:d1306432667dc1e57f4c92afddcdc8916b9742d4d91d211f35a16d6818b86b9d`.
+  The proposed revision preserves the TypeScript mappings. It adds frontend detection,
+  plain reads, call boundaries, three writing revisions and the model's question contract.
+  Hashing the canonical JSON lets us compare proposals. Only the definition read back
+  from the estate establishes which digest the estate selected.
+- **Parser.** The [dependency proposal](design/acorn-v1.json) specifies Acorn 8.19.2.
+  The archive's SHA-512 matched the [registry record](https://registry.npmjs.org/acorn/8.19.2).
+  The program checks the SHA-256 digests of the archive and `package/dist/acorn.js`
+  in memory. The UMD file lets Node run a fixed script and pass the JavaScript under
+  review to Acorn as data. Neither client loads that program.
+- **Files.** The 20 original inputs match Git revision `c9659083b4293666e7102d267c125a095b7d37e0`.
+  By the time of the comparison, `console-blocks.js`, `console-data.js` and
+  `console-documents.js` had changed in the checkout. The [preparation tool](../../tools/frontend-kernel/catalogue.mjs)
+  checks the original byte count and digest before creating each attachment.
 
-All 20 files match Git revision `c9659083b4293666e7102d267c125a095b7d37e0`. The current copies
-of `console-blocks.js`, `console-data.js` and `console-documents.js` have changed. The
-[preparation tool](../../tools/frontend-kernel/catalogue.mjs) checks each original byte length
-and digest before composing its attachment. The 25 expected answers include the default
-revision for each converted file and five explicit writing requests. No file contents or
-expected answers are bundled into the consumer. It compares the complete canonical input
-and output digests against the observed activation results. It lists the file and revision
-for each comparison.
-
-The retained edits credit 110 forms to rules, 33 to plain reads and 14 to the model for
-navigation. The corresponding counts for playback are 215, 283 and 15. Count the forms
-selected by each edit at its writing revision, including mends. Summing the final trace
-would lose earlier edits and double-count repeated forms. The reading test checks these
-counts on the retained replay and applies the same test to the observed traces when present.
+The 25 cases include 20 default reads and five requests for specific writing revisions.
+The default reads for both pilots include the generated SEJ. The consumer lists each
+file and revision and compares the digests of the complete inputs and answers against
+the activation results. It carries neither the files nor the expected answers.
 
 #### Local qualification of the reader
 
-The [Node program](../../tools/frontend-kernel/parser/declaration.mjs) composes the pinned Acorn
-member, [detection](reading/detect.js), [writing](writing/lower.js) and the [answer](parser/answer.js).
-It runs only the admitted program text. The source under review supplies no executable instruction.
-The [catalogue revision](../../tools/frontend-kernel/reader.mjs) keeps ordinary requests on the
-existing reader. For frontend requests its three estate reads measure the original file, check
-the archive and member against the dependency, and read the mapping selected by this generation.
-The last crossing calls `parse-frontend-syntax`. The complete result comes back to the caller.
-The [storage proposal](authority/README.md) uses the existing passive persistence contract.
+The local test called the generated [Node program](../../tools/frontend-kernel/parser/declaration.mjs)
+directly, using the unchanged Node provider resolver at
+`d7727c36dab2a2fb961868c225432981bf6f2bef`. It supplied the original bytes and
+proposed mapping in memory, outside the browser and desktop. The program combines
+Acorn with the [detector](reading/detect.js), [writer](writing/lower.js) and
+[answer code](parser/answer.js).
 
-I exercised the generated entry directly with the unchanged Node declared-provider resolver at
-`d7727c36dab2a2fb961868c225432981bf6f2bef`, outside the clients. The check supplied measured
-input bytes and the proposed mapping in memory. It did not run the SQL, admit a provider,
-exercise a language crossing or activate anything. The [local record](parser/local-qualification.json)
-keeps only the digests and counts. The 25 complete answers matched the 25 expected answers,
-also after canonicalizing the mapping. All 20 optional source returns matched the original
-file digests. A changed artifact digest, an undeclared revision and a model reply with steps
-were rejected. The retained-source browser run still holds at revisions 2 and 3 for navigation
-and 3 for playback. The 19 fixtures still reach all outcomes.
+| What the test checked | What it observed |
+| --- | --- |
+| Complete answers | All 25 matched, including after the mapping was put into canonical order. |
+| Optional source text | All 20 returned files matched the original digests. |
+| Invalid inputs | The program rejected a changed artifact digest, an undeclared revision and a model reply that supplied steps. |
 
-The first comparison exposed a recursive call inside a nested listener. The writer now finds
-recursion across those closures while it limits the search for local bindings to their scope.
-The second exposed the dependence of names and credits on JSON property order. Templates now
-visit operands in expression order, including the receiver before its callback binding. These
-changes bring the candidate implementation into agreement with the three existing revisions.
+The [local record](parser/local-qualification.json) keeps digests and counts. This test
+did not execute the SQL, register a provider, cross a language boundary or activate a
+catalogue generation.
+
+The comparisons exposed two defects. The writer missed a recursive call inside a
+nested listener. It now follows calls across those closures while looking for local
+bindings only in their own scope. Names and credits also depended on JSON property
+order. The templates now visit operands in expression order, including the receiver
+before the callback binding. With those fixes the candidate reproduced all three
+writing revisions.
 
 #### Outstanding live work
 
-The staging inspection for `frontend-parser-v1` returned `provider_state = ABSENT` again on 2026-12-13.
-**Provider absence remains unverified.** The recorded `READ` establishes that the inspection
-answered. We have no independent, complete selection for the same scope and snapshot in this
-record. See the [visual comparison](read-by-rule.md#walk-the-recorded-inspection).
-Generation 57 has no `parse-frontend-syntax` command. Its activation matches **0 of 25**
-required observations. Neither fact establishes provider absence. The current
-`author-capability` command stores a capability document. It does not register the dependency,
-its port, the provider and its binding. A stored document alone cannot make a profile callable.
-The catalogue finding `authors-through-estate-writers` excludes an indirect call to
-`apply-declared-change` or an estate writer from a catalogue command.
+On December 13, the staging inspection again reported `provider_state = ABSENT` for
+`frontend-parser-v1`. **The provider's absence is unverified.** The inspection returned
+`READ`, but the record lacks a complete, independent provider list for the same scope
+and snapshot. The missing `parse-frontend-syntax` command and the 0 of 25 matches in
+generation 57 leave that question open too. See [how to check the inspection](read-by-rule.md#walk-the-recorded-inspection).
 
-The next live operation needs a catalogue path that admits the generated provider declaration
-and selects its binding. The [profile generator](../../tools/frontend-kernel/parser/binding.mjs)
-requires real selected dependency and provider digests before emitting that binding. Check the
-stored declarations against the returned text, verify the Node operation and its child command,
-then revise the reads and prove all 25 answers through the catalogue. No candidate document
-or local qualification is accepted as an activation. Only the verified generation can feed
-source regeneration, parity and the two live file checks.
+The remaining work has three parts.
+
+1. **Check what the estate selected.** Verify the dependency, port, provider and
+   binding. The [profile generator](../../tools/frontend-kernel/parser/binding.mjs)
+   needs the selected dependency and provider digests before it can produce the
+   binding. At the recorded generation, `author-capability` stored a capability
+   document. It did not register these four declarations. The catalogue check
+   `authors-through-estate-writers` rules out calling `apply-declared-change` or an
+   estate writer indirectly.
+2. **Verify the declared reader.** Compare the stored declarations with the text
+   returned through the [storage contract](authority/README.md). Check the Node
+   operation and its child command. The [proposed revision](../../tools/frontend-kernel/reader.mjs)
+   preserves ordinary requests. For frontend requests it measures the file, checks
+   the archive and parser bytes, reads the selected mapping and calls the child.
+   Check that the caller receives the complete answer.
+3. **Verify activation and both clients.** Require all 25 matching observations in
+   the active catalogue. Only then use that generation to regenerate the pilot
+   sources, repeat the browser comparisons and inspect both files in live conversations.
 
 ### Model rounds on 2026-12-13
 
-The CLI used the selected staging user and the published `ask-model` operation.
-The JavaScript stayed local. The [read-only replay commands](sej-authoring.md#verify-model-runs)
-list the runs in order. Each replay checked the question digest, the receipt and its preceding run IDs.
+The CLI sent the questions to staging through the signed-in user's `ask-model`
+operation. The JavaScript and the reader stayed local. The
+[read-only replay commands](sej-authoring.md#verify-model-runs) list the runs in order.
+Each replay checked the question digest, the receipt and the IDs of the preceding runs.
 
-| Original | Rule revision | Result |
+| File | Writing revision | What the agent received and checked |
 | --- | ---: | --- |
-| `circuit/experience-fill.js` | 22 | The first response failed JSON parsing. The next question returned the `contract` check. Two matching valid replies produced one source. Its stand-in matched 15 recorded calls and the fixture passed through both runners. |
-| `circuit/playback-clock.js` | 3 | Two matching replies supplied feature sentences for the 10 sources. The existing names, input types and crash predicates were already established. The executable digest matched the installed file and all 13 fixtures passed through both runners. |
+| `circuit/experience-fill.js` | 22 | The first reply was invalid JSON. The agent sent back the failed `contract` check. Two matching valid replies produced one source. The replacement matched 15 recorded calls, and the fixture passed through both runners. |
+| `circuit/playback-clock.js` | 3 | Two matching replies supplied feature descriptions for 10 sources. Names, input types and checks for crashes were already established. The executable digest matched the installed file. All 13 fixtures passed through both runners. |
 
-Two earlier clock replies ended without closing the root object. Both failed. For a qualified
-writing the question now places the two empty lists before the nested spec. No reply is repaired
-or accepted on the strength of an HTTP success. In a separate Chromium replay, all eight controls
-matched the retired clock on each of two retained captures with 1,875 and 613 receipts.
+Two earlier clock replies omitted the closing brace of the outer object. The agent
+rejected both. For an already verified translation, the question now lists the two
+empty arrays before the nested feature description. The agent validates every reply,
+even after a successful HTTP request, and never repairs the model's JSON.
 
-These runs exercised the model through the CLI. The file dock requires a conversation reading
-from the selected mapping. Its live check, including a model attempt to write an executable form,
-remains open. Only the local rejection test exercised that case.
+The CLI runs establish what the model returned. The live dock still needs a conversation
+that uses the selected mapping. Only a local test checked that the agent rejects a model
+attempt to write an executable form. The live review should show the rejected reply,
+the failed check and the next question in Run Analysis.
 
-### Migration invariant
-
-The [SEJ authoring guide](sej-authoring.md) shows how to check one source or module against
-the [repository schema](../../.sej.schema.json) before running parity checks.
-
-A qualified migration adds **one SEJ document** and moves the original **unchanged** into
-`retirement/` with the same relative path. The caller, tests, asset map, manifests and
-documentation stay untouched. If the existing loader or writer cannot express the boundary,
-qualify that shared change separately before retiring the file.
-
-The shared browser and desktop asset map resolves the original JavaScript address to named
-exports backed by the adjacent SEJ document. The generated import wiring exists only in memory.
-The console keeps its original imports. The loader verifies the document, source and original
-digests, the parity result, the kernel and the providers. It never executes a retired fallback.
-
-The migration tests rehearse each move independently against a temporary Git tree containing
-the original and the real caller. `node tools/frontend-kernel/migrate.mjs diff <file> <base>`
-checks the entire change against the tree immediately before that migration.
+## How the console uses the converted files
 
 ### The first console import
 
-The owner approved switching replay to SEJ while retaining the original for parity. Both clients
-share [the caller](../../live-circuit/circuit/circuit-runtime.js). It uses the pinned revision 3
-writing of `playback-clock.js` while the new catalogue reading still awaits admission. The
-original remains available to the comparison bench. Replay never falls back to it.
+The owner approved using SEJ for replay and keeping the original clock for comparison.
+Both clients share [the caller](../../live-circuit/circuit/circuit-runtime.js), which
+uses revision 3 of `playback-clock.js`. The comparison page can load the retired clock.
+The console never falls back to it.
 
-[Boot](../../live-circuit/circuit/kernel/js/boot.js) checks the source and boundary digests,
-parity, kernel and host code, and provider profiles before constructing a
-[stand-in](../../live-circuit/circuit/kernel/js/stand-in.js). Each clock gets an independent
-state document. Only offsets and frame indexes go into that document. This keeps the 4 MB
-capture in the console, which applies the original records by index. The kernel discards the
-intermediate steps of completed turns on this path.
-
-The stand-in matched both examples at all 32 actions, including callbacks, timer cancellation,
-errors and the getter. Separate checks exercise silent rate restoration, immediate reads after a
-step, reset before applying receipts, invalid numeric inputs and isolation between clocks.
-Non-finite JavaScript numbers become JSON null at the port so the source selects its declared
-failure. The current boundary identifies one trailing method callback. A method with several
-callbacks needs an ordered parameter mapping from the writer.
-
-`node tools/frontend-kernel/replay.mjs` compares the actual console controls in Chromium
-against the original clock outside the page. It checks the receipt prefix at each action,
-the displayed position and rate, and that the page requests the single clock document with ten sources and no retired implementation.
+**What the browser test did.** `node tools/frontend-kernel/replay.mjs` drove the
+console in Chromium and ran the original clock outside the page. It paused, stepped,
+sought forward and back, changed speed, resumed, checked a timer tick and went to the
+end. At each action it compared playback state, including position, rate and the
+receipts processed so far. The page requested one clock document containing ten
+sources. It made no request for the retired implementation.
 
 | Retained run | Frames | Receipts | Actions matched |
 | --- | ---: | ---: | ---: |
 | Replay timing fidelity | 1,898 | 1,875 | 8 of 8 |
 | UI landing acceptance | 626 | 613 | 8 of 8 |
 
-The Electron console test also passed with the retained run through its run strip, including
-continuous motion, pause, step, seek and return to live. These are local client checks. They
-supply no evidence of catalogue activation or deployment.
+The Electron test used the console's run strip to check continuous motion, pause,
+step, seek and return to live. These were local client checks. They establish no
+deployment or catalogue activation.
+
+**What the code checks covered.** The replacement matched the original across 32
+actions in two examples, including callbacks, timer cancellation, errors and the
+getter. Separate checks covered silent rate restoration, immediate reads after a
+step, resetting before applying receipts, invalid numbers and isolation between clocks.
+
+[Boot](../../live-circuit/circuit/kernel/js/boot.js) checks the sources, call boundary,
+browser result, kernel and host code, and provider profiles before constructing the
+[stand-in](../../live-circuit/circuit/kernel/js/stand-in.js). The stand-in gives existing
+callers the same interface. Each clock keeps only offsets and frame indexes in its own
+state. The console keeps the 4 MB capture and applies the original records by index.
+The kernel discards intermediate steps when a turn finishes on this path.
+
+At the port, non-finite numbers become JSON null so the source can select its declared
+failure. The clock's call boundary recognizes one trailing callback. A method with
+several callbacks would need the writer to map their parameters in order.
 
 ### Navigation and file retirement
 
-The owner's instruction is to move a working original into retirement. The active console
-uses the four pinned sources at revision 2. Its full detail mounts in a region. The inspector
-uses the same view's single top-level `nav` element through `embody`, with only the navigation
-data and the selected id. This covers the old `relatedLinks` call without duplicating the link
-logic. The original view is retained unchanged. Its relative import of `dom.js` resolves to
-the one active helper, which other callers still use.
+The console uses four navigation sources at revision 2. The full detail view mounts in
+a page region. The inspector uses the same view's top-level `nav` element through
+`embody`, supplying only the navigation data and the selected ID. This preserves the
+old `relatedLinks` behavior without duplicating the link logic. The original view in
+retirement still resolves its relative import of `dom.js` to the active helper shared
+with other callers.
 
-`node tools/frontend-kernel/navigation.mjs` compared all 20 detail actions, 157 standalone
-calls and 418 clicked link targets with the original. A separate consumer page loaded only
-the SEJ implementation and matched 3 complete details and 34 inspector panels, with no
-request to the retirement folder. Browser parity also passed at revision 3. The catalogue
-gate for promoting the new writing remains in place.
+`node tools/frontend-kernel/navigation.mjs` compared 20 detail actions, 157 standalone
+calls and 418 clicked link targets with the original. A separate page loaded only
+the SEJ implementation. Its three complete details and 34 inspector panels matched,
+and the page made no request to the retirement folder.
 
-Use [the lifecycle guide](../implementation-skills/frontend-kernel/README.md#one-file-at-a-time)
-for further files. The [clock](../../live-circuit/circuit/playback-clock.sej.json) and
-[navigation](../../live-circuit/circuit/navigation.sej.json) documents contain the approved
-caller bindings and proof. The earlier separate receipts and approval list are historical.
-Rechecks write to ignored artifacts. Only the two pilots have qualified caller checks.
-Their retained evidence covers the exports used by the console. It does not qualify other
-modules or activate the catalogue reading.
+Navigation also matched in browser tests at revision 3. The console still uses revision 2
+pending the catalogue check. The [clock](../../live-circuit/circuit/playback-clock.sej.json)
+and [navigation](../../live-circuit/circuit/navigation.sej.json) documents carry the
+approved caller bindings and proof. The evidence here covers the exports those two
+pilots use in the console. Each additional module needs its own caller checks.
+
+### Migration invariant
+
+A migration adds one adjacent SEJ document with its `$schema` reference and proof.
+It moves the JavaScript unchanged to the same relative path under `retirement/`.
+Callers, tests, asset maps, manifests and documentation stay untouched. If the loader
+or writer needs a change, qualify that shared work separately.
+
+Both clients use the shared asset map to resolve the original JavaScript address to
+the named exports in the SEJ document. The loader creates the import connections in
+memory. It verifies the document, sources, original file, browser result, kernel and
+providers before use.
+
+The [SEJ authoring guide](sej-authoring.md) covers the [repository schema](../../.sej.schema.json).
+Migration tests rehearse each move in a temporary Git tree with the original and its
+real caller. `node tools/frontend-kernel/migrate.mjs diff <file> <base>` compares the
+whole change with the tree just before that move. Rechecks write to ignored artifacts.
+The earlier separate receipts and approval list remain historical records.
 
 ## The bench
 
-The parity bench is served by both clients at `/circuit/kernel/parity.html`. Opened at `?module=<id>&example=<n>`, it
-loads that example from what the clients serve:
+To compare the original with its SEJ, open `/circuit/kernel/parity.html` in either client.
+Add `?module=<id>&example=<n>` to choose an example. The page uses the input saved with
+that browser result.
 
-- a view is opened on both sides, for a person to press;
-- a machine's steps are replayed and listed, each with what both sides keep, what they handed out and the timers they set.
+- For a view, try the same control on both sides and compare what appears.
+- For a state machine, follow the replay step by step. Compare each side's state,
+  outputs and timers.
 
-Locally, `node tools/frontend-kernel/parity.mjs --serve` serves it at `http://127.0.0.1:4791` and prints each example's
-address.
+For a local comparison, run `node tools/frontend-kernel/parity.mjs --serve`.
+It starts the page at `http://127.0.0.1:4791` and prints the address of each example.
 
 ## What sfx-platform keeps beyond the design
 
-These are changes the plan leaves open. Each follows the design where it can:
+The implementation and tests use this repository's code and saved evidence. No other
+checkout is required. The following details explain where the platform implements
+decisions the original plan left open.
 
-- `kernel/registry.json` lists the kernel's documents and contracts, as every folder's registry does, and
-  `web-assets.mjs` serves them from it. The registry has its own contract.
-- `kernel/data/vectors.json` and its contract hold the vectors the request lists. `kernel/kernel.test.mjs` evaluates
-  each one against JavaScript's own answer.
-- `sej/contracts/kernels.schema.json` accepts a host provider's profile beside the estate's. The shared engine's
-  `fixtureRunOf` names a host profile (`node-page/<host>`) in a call's resolution.
-- A parity result keeps the input each example ran on. That way the bench and the view open it from served files, and
-  never from the kept evidence.
-- The inventory contract's date is a pattern, because the platform's contract check knows no `format`. The module
-  contract's `copy` names the console's own file.
-- A source is kept without `$schema`. The registry holds it to `sej-source`.
-- `tools/frontend-kernel/compose.mjs` is what the sources, parity and fixtures tools share, and so do the tests.
-- The view's words keep two of the platform's own: the dock's note while no conversion round is served
-  (`dock.unavailable`), and a count of sources (`parity.sources`) where the design typed one. Its look names the
-  language a parity difference is painted in for each kind of original (`parting`), and how long Try it waits for its
-  page (`live.frameLoad`, the design's `player.frameLoad`).
-- The view's words keep three more for the dock's lines: the reading line (`dock.read`), and the replacement's
-  reply and what was checked (`replace.reply`, `replace.checked`). In a replay nothing runs, so no line names a run, or
-  an object a run would hold (a code or SEJ part, or the proposal). The conversation page draws a `reading` or `forms`
-  line as it draws a `did` line.
-- The view's scene contract carries the design's `action` and the platform's `sej-edit` inline, because the
-  platform's contract check follows only a contract's own references.
-- The view stands inside the surfaces that scope its looks (`.wb-surface`, `.fk-app`), with `#fk.app` within, as the
-  design's app stands in its document: a scoped rule styles its root's descendants.
-- Try it is the kernel's own page, `kernel/live.html` and `kernel/js/live.js`, read from what the client serves. The
-  view keeps it in a frame over the file page's live pane and posts each control pressed.
-- The one splitter (`sej/js/splitter.js`) stands a handle whole just inside a panel that clips what overflows it, where
-  the design's panels would cut it in half. In a scrolling panel the handle moves with what the panel shows, on both
-  axes, so a bottom edge's handle stays on the visible edge.
-- The shared drawing marks each provider with the kernel that runs it and how (`data-kernel`, `data-through`), as
-  the layout assigned them. The capture tool reads each capture's providers and kernels from that drawing.
-- Try it says a failed read in its own page, and stops there. A read cut off when the view takes its frame away
-  throws nothing.
-- The capture tool reaches a scene's screen through `agent/frontend/replay.mjs` (the scenes test's data and
-  beats) and draws it with `agent/frontend-capture.js`. Neither is served.
-- The coverage gate takes the design's kernels rule (the coverage and evidence contracts and the verifier at the
-  plan's pin), and the contracts check finds the frontend kernel's contracts in the kernel and in the view.
+### Documents and checks
 
-`docs/frontend-kernel/design/scenes.json.gz` is the kept evidence: 207,146 bytes (1,995,385 bytes of JSON). It holds:
+| Where | What it does |
+| --- | --- |
+| `kernel/registry.json` and `web-assets.mjs` | The registry lists the documents and contracts the clients serve. It has its own contract. The registry checks each individual source against `sej-source`. The enclosing migration document carries the schema reference. |
+| `kernel/data/vectors.json` and `kernel/kernel.test.mjs` | The document and contract define the requested cases. The test compares each result with JavaScript's own answer. |
+| `sej/contracts/kernels.schema.json` | The schema accepts host provider profiles alongside the estate's profiles. The shared engine's `fixtureRunOf` identifies the profile used for a call as `node-page/<host>`. |
+| Inventory and module contracts | The date uses a pattern because the validator lacks `format` support. The module's `copy` field identifies the console's own file. |
+| `tools/frontend-kernel/compose.mjs` | The source, parity and fixture tools share the same preparation code with the tests. |
+| Scene contract | The contract includes `action` and `sej-edit` inline because the validator follows references only within a single contract. |
 
-- both scenes;
-- each module's examples, composed as the design composes them;
-- the reading of the 20 files: 52,184 nodes, 6,121 detections, 46,168 read plainly, three left to the model;
-- the detection, plain, writing and boundary rules, and each retained writing revision;
-- each edit's form trace;
-- the needs, each with the beats that reach it.
+### What appears on screen
 
-It is never served.
+- **File view.** `dock.unavailable` explains why the agent cannot start a conversion.
+  `parity.sources` shows the number of sources. `parting` selects how to highlight a
+  difference for each kind of original file.
+- **Conversation.** `dock.read` describes the reading. `replace.reply` and `replace.checked`
+  describe the reply and the checks. The page renders `reading` and `forms` lines like
+  a `did` line. Replaying a scene admits no run, so those lines have no live run ID
+  or reference to a code part, SEJ part or proposal stored by a run.
+- **Try it.** The file view embeds `kernel/live.html` and `kernel/js/live.js` in a
+  frame and forwards the controls you press. `live.frameLoad` sets the wait for that
+  page to load. The design calls this `player.frameLoad`. A failed read displays an
+  error in the frame and stops. Removing the frame during a read raises no error.
+- **Layout.** The view places `#fk.app` inside `.wb-surface` and `.fk-app` so scoped
+  styles apply to their descendants. The shared `sej/js/splitter.js` keeps the full
+  handle inside the panel. It follows scrolling on both axes so the handle stays visible.
+
+### How to interpret the saved replay
+
+`docs/frontend-kernel/design/scenes.json.gz` contains 207,146 compressed bytes
+and 1,995,385 bytes of JSON. The clients never serve this archive. It contains both
+scenes, the modules' examples, rules for detection, plain reads, writing and boundaries,
+each saved writing revision, the origin of each form in each edit and the needs associated
+with each beat.
+
+Across the 20 files, the reader examined 52,184 syntax nodes. It reported 6,121
+detections, read 46,168 nodes directly and left three for the model. One node can
+produce several detections, so adding those counts gives a misleading total.
+
+The capture tool uses `agent/frontend/replay.mjs` to reach the same beat as the
+scene test and `agent/frontend-capture.js` to draw it. Neither file ships in the clients.
+The drawing marks each provider with the assigned kernel and how the call reaches it
+(`data-kernel` and `data-through`). The capture tool reads those marks from the drawing.
+The coverage check uses the design's kernel rule, contracts and verifier at the revision
+specified by the plan. The contract check covers both the kernel and the view.
 
 ## The kernels in every circuit
 
-`sej/data/kernels.json` gains `node-page` and a profile for each of the thirteen hosts. It keeps the kernels it already
-holds, Node, C# and Python. The design's set also has Java. sfx-platform's kernels document does not, and
-`node-page` doesn't need it.
+The SFX platform runs converted files in the page through `node-page`. It follows the
+SDA runtime kernel's Node rules without calling or changing that kernel. The proposed
+estate reader has a separate job. It runs the declared Node operation that translates
+the original file.
+
+`sej/data/kernels.json` lists `node-page` and profiles for its thirteen hosts alongside
+Node, C# and Python. The design also listed Java. This implementation requires only the
+languages and profiles in the platform's document.
