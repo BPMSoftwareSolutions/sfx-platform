@@ -25,6 +25,7 @@ import { authorRequestOf, authoredOf, statusOf } from './js/consumer.js';
 import { publishableOf } from './js/model.js';
 import { publicationOf, activationEvidence } from './js/publication.js';
 import { sha256 } from './js/sha256.js';
+import { canonical } from '../sej/js/declaration.js';
 import { liveD, retainedActive } from './retained.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
@@ -631,6 +632,13 @@ test('only matching observed results in the active revision satisfy the complete
   const D = { ...liveD(retainedActive(), [...estateIds]), active, catalogue: { activation: activationEvidence(active, [record]) } };
   assert.equal(statusOf({}, D, m), 'served');
   assert.equal(statusOf({}, { ...D, active: earlier }, m), 'open');
+  const digest = (/** @type {any} */ v) => 'sha256:' + sha256(canonical(v));
+  const binding = { command: observation.command, inputDigest: digest(observation.input), expectedDigest: digest(observation.expected) };
+  const byDigest = (/** @type {any} */ patch) => ({ ...m, fixtures: [{ observation: { ...binding, ...patch } }] });
+  assert.equal(statusOf({}, D, byDigest({})), 'served');
+  for (const patch of [{ inputDigest: digest(null) }, { expectedDigest: digest(null) },
+    { input: observation.input }, { expected: observation.expected }, { command: 'other' }])
+    assert.equal(statusOf({}, D, byDigest(patch)), 'open');
   assert.equal(statusOf({}, D, { ...m, commands: [...m.commands, 'missing'] }), 'open');
   assert.equal(statusOf({}, D, { ...m, fixtures: [...m.fixtures, { observation: { ...observation, input: {}, expected: {} } }] }), 'open');
   for (const patch of [{ passed: false }, { authorityRevision: 'other' }, { capabilityId: 'other' }, { outcome: null }, { failure: {} }]) {

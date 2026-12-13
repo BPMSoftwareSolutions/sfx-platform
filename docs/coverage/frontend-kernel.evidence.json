@@ -3,8 +3,8 @@
  "plan": "frontend-kernel",
  "map": "sha256:a7604b7f1aa0cc1c9ed39b8c36040078bc38dfdf1758926622f216b56bf6fad9",
  "platform": {
-  "commit": "aa0003fe0f65",
-  "at": "2026-12-13T02:19:28.149Z"
+  "commit": "40a4fca02314",
+  "at": "2026-12-13T02:34:36.028Z"
  },
  "runs": [
   {
@@ -59,8 +59,8 @@
    "id": "frontend-kernel-scenes",
    "tool": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
    "client": "node",
-   "started": "2026-12-13T02:17:10.839Z",
-   "ended": "2026-12-13T02:17:21.149Z",
+   "started": "2026-12-13T02:34:28.530Z",
+   "ended": "2026-12-13T02:34:35.848Z",
    "log": {
     "path": ".coverage/frontend-kernel/frontend-kernel-scenes.log",
     "sha256": "d73a314b72ad1d12bfd80fae2753dcaa10fc641246704f19370829bad6be7c29"

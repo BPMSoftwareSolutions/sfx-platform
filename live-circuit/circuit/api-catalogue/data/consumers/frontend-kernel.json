@@ -47,9 +47,9 @@
       ],
       "contract": "profiles",
       "word": "Mechanics detected by rule, and the SEJ written by rule",
-      "about": "Each file is read by digest. Compare its reading and every revision of the rule-written sources, boundary, form credits and holes with the kept evidence. Each comparison uses canonical SHA-256, excluding the feature sentences from the sources.",
+      "about": "Each file is read by digest. Compare the complete request and answer by canonical SHA-256, including the original bytes, mapping, detections, sources, boundary, credits and holes. The default writing must also match the active revision.",
       "addition": {
-        "authority": "node-syntax-mappings",
+        "authority": "node-syntax-mappings.v1",
         "parser": {
           "word": "acorn",
           "version": "8.19.2"
@@ -68,7 +68,13 @@
             "n": 3,
             "says": "Arithmetic writes the fraction operators: the browser’s time isn’t whole milliseconds, and the kernels’ arithmetic is whole numbers. The clock’s parity asked for it."
           }
-        ]
+        ],
+        "basis": {
+          "revision": 2,
+          "digest": "sha256:d1306432667dc1e57f4c92afddcdc8916b9742d4d91d211f35a16d6818b86b9d",
+          "canonical": "sha256:961ad36f2fa5a1d9207fa10e398a05ed9ef4412532f188250301e1c0f94d1175"
+        },
+        "canonical": "sha256:d54ac836e0abbc15b40708eafc72021dee243db95271ca698b0ba6c7af20655c"
       },
       "fixtures": [
         {
@@ -80,13 +86,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/circuit-runtime.js",
-              "digest": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2"
-            },
-            "expected": {
-              "reading": "sha256:7f27f0a004e20485f377cf20d48dd844bcee3537aa867d3dc64e3e57a5829c8b"
-            }
+            "inputDigest": "sha256:ba96a3cf90f13134e67e17c8fed7e27f94e3f926e17e59a8ff6f046c50d38ced",
+            "expectedDigest": "sha256:242b52241587b7c066215e311055341b89b352fb37a3e7a6b62682dd63531e58"
           }
         },
         {
@@ -98,13 +99,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/console-blocks.js",
-              "digest": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b"
-            },
-            "expected": {
-              "reading": "sha256:a5c321f07b1e4acd0d478cce896c97815ec3e65c444ceb3d3ab410d3d6b309e3"
-            }
+            "inputDigest": "sha256:5f6d9fa61165c62ed49f16f6f927965c7c46fc210228bb2b9d863e0e3cfcbf58",
+            "expectedDigest": "sha256:24afe023ccf75d32fa07ad1a2570adce1d44e074c6f0d3ea95ff9296d9772515"
           }
         },
         {
@@ -116,13 +112,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/console-data.js",
-              "digest": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7"
-            },
-            "expected": {
-              "reading": "sha256:349b15cf7035077cc87b6671c5fa2158c606cff7ec3ec3204d30dfcf138e9efb"
-            }
+            "inputDigest": "sha256:d18c86fe1e717f751f8748c6998c434423bd7d8e0a7bb5542fcb9548983f60fc",
+            "expectedDigest": "sha256:d8bf16f921c110d00fba684d10a685e868f4253ee1f6b5df3261dccb87f5ef36"
           }
         },
         {
@@ -134,13 +125,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/console-documents.js",
-              "digest": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2"
-            },
-            "expected": {
-              "reading": "sha256:cda960059027322554719c54d49a0923a3ff1f5c592ebe04b3d7873386112e67"
-            }
+            "inputDigest": "sha256:cffdcfb82e9f232295b25877595b785ac8668f6a473255169f4705168a93c208",
+            "expectedDigest": "sha256:1dd9c639bd82b5859af739b3b3886018bf72a21e89ce79e65840fc2c68c8e994"
           }
         },
         {
@@ -152,13 +138,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/contract-check.js",
-              "digest": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4"
-            },
-            "expected": {
-              "reading": "sha256:1ee08f4182fa9582b2be3b747577d5b6f3923685e9fa80b785624e51031fcd36"
-            }
+            "inputDigest": "sha256:f146dd532a320fbb28c2130b88d391b9552fdb38c1d9853812dd9377ae44b114",
+            "expectedDigest": "sha256:7499564f3bdd90b91b8aeaa605f7b0ea639b25b44fd7bf92e9b1b1724d35d04d"
           }
         },
         {
@@ -170,13 +151,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/deck-trace.js",
-              "digest": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a"
-            },
-            "expected": {
-              "reading": "sha256:deb34b21c09a5fb55b4ac490cde1128a1b84fa35e5817481fdb9fe1001f1e387"
-            }
+            "inputDigest": "sha256:919f41d2bf38112281c01ad614d5c279f77ce52b46061251184eca41fcd3a0e8",
+            "expectedDigest": "sha256:86bad5be05918f7f35ed7309b0805b918ec0981a54ebbb331e623cc2a8dee5a4"
           }
         },
         {
@@ -188,13 +164,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/dom.js",
-              "digest": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249"
-            },
-            "expected": {
-              "reading": "sha256:82b5a0503fc2a27a258c84ec5ad2e412c2fb49cd545a2b1cabd83959a8db6eb4"
-            }
+            "inputDigest": "sha256:94b93a7ada0f8324c63c03bd8086e2480e1416600d41be66d66ca64aa7396613",
+            "expectedDigest": "sha256:18a3e64aa8c3af8e3f6bfb9d6075754b82fd15efd8a41a00d2737a2fd37ca514"
           }
         },
         {
@@ -206,13 +177,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/execution-cursor.js",
-              "digest": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017"
-            },
-            "expected": {
-              "reading": "sha256:b93d1dee324e013ba4e5407873b31f2a4eadf38628436f2f2cd02ecf03afab9f"
-            }
+            "inputDigest": "sha256:ff30d94072f97ea0044a760b571946b56ab15fe350eef6e9276ae6fe0b2d74eb",
+            "expectedDigest": "sha256:44d5a45917fb446d45b8dfcc2c1f60a32dba7fff8c3d33646f9395864284f720"
           }
         },
         {
@@ -224,13 +190,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/navigation.js",
-              "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e"
-            },
-            "expected": {
-              "reading": "sha256:93cca43f3952b2db38bfa1f202e2d8c997af4e958d5116bddabd8cf08fe4d812"
-            }
+            "inputDigest": "sha256:09af3593be9c2c9dec47ec42b32bacf18fcfe1c91cc7640d02607a0b3a1703fe",
+            "expectedDigest": "sha256:69e7dfe75fa76646d75f5f97ef4a0653488e399efc124a5ae7a2a1b3df0b76c0"
           }
         },
         {
@@ -243,18 +204,8 @@
           "outcome": "WRITTEN",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/navigation.js",
-              "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-              "revision": 1
-            },
-            "expected": {
-              "reading": "sha256:93cca43f3952b2db38bfa1f202e2d8c997af4e958d5116bddabd8cf08fe4d812",
-              "sources": "sha256:d6712d3e1a138889a4555dc87d3a85fb3933442160f052cdca5fbb470c95bdae",
-              "boundary": "sha256:f929f3e255b008c8ca1e0ddf494d6483968f2d5d441bb7cbbb8a0aa87e66d246",
-              "trace": "sha256:b66655f935800a0355b855c4cf9c7b56e14591133316a214841dbdecb5542077",
-              "holes": []
-            }
+            "inputDigest": "sha256:d5ff4385f45c2abe8b43d78195c2da71d5a0d56ecc446b27eedcce909cfe3e1a",
+            "expectedDigest": "sha256:6dffbd6b8ff289f3633c258be3a68e9bd6a873ac22ff22cee4b9f644c08ba561"
           }
         },
         {
@@ -267,18 +218,8 @@
           "outcome": "WRITTEN",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/navigation.js",
-              "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-              "revision": 2
-            },
-            "expected": {
-              "reading": "sha256:93cca43f3952b2db38bfa1f202e2d8c997af4e958d5116bddabd8cf08fe4d812",
-              "sources": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
-              "boundary": "sha256:f929f3e255b008c8ca1e0ddf494d6483968f2d5d441bb7cbbb8a0aa87e66d246",
-              "trace": "sha256:b08f0795beb3bf096380014853009dbe7edf2171ce01f001d57dacadb00e4c5b",
-              "holes": []
-            }
+            "inputDigest": "sha256:99008908bc53591295c30294510f1f087f86f6c9795a0827d769d4dc7121c549",
+            "expectedDigest": "sha256:504bd08cebeee938f0cc233108a5fa6a684f4955f7eb55a666cefb32d53ae66e"
           }
         },
         {
@@ -291,18 +232,8 @@
           "outcome": "WRITTEN",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/navigation.js",
-              "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-              "revision": 3
-            },
-            "expected": {
-              "reading": "sha256:93cca43f3952b2db38bfa1f202e2d8c997af4e958d5116bddabd8cf08fe4d812",
-              "sources": "sha256:7fe6c3a4a4905a2ce1bd54b296dd4823e15c6d607ee9955d62cc09454274564c",
-              "boundary": "sha256:f929f3e255b008c8ca1e0ddf494d6483968f2d5d441bb7cbbb8a0aa87e66d246",
-              "trace": "sha256:b23413e79b468e156da542ab86e7d4e91235248b735c3525e0038958b5188adf",
-              "holes": []
-            }
+            "inputDigest": "sha256:b6b2cf8bf1b07e7248b2287f28ceda3a8637c300b51ff54878eb2ace320bbbec",
+            "expectedDigest": "sha256:51f1060b01b843300291051f1fc3ccbae9b9e6ef00d553371331871ef27d755b"
           }
         },
         {
@@ -314,13 +245,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/nested-execution.js",
-              "digest": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e"
-            },
-            "expected": {
-              "reading": "sha256:f6cb710d3c1d841238075b855c2a40f9be8ee7d5f367e87725093fc3ac9d5d0c"
-            }
+            "inputDigest": "sha256:f1b174cb6a79d74e43f6e1df8661c547cb041905d9118d459188e9bdd5bb4091",
+            "expectedDigest": "sha256:224fdecba66d2d1c24235833e61d124310c0fbbfe4d2bd967a317166b653c914"
           }
         },
         {
@@ -332,13 +258,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/observe-panel.js",
-              "digest": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79"
-            },
-            "expected": {
-              "reading": "sha256:9d0fd8f233f8060ae6bb916fc7956c96d158895e4efe53c78375b98e4b38a2ab"
-            }
+            "inputDigest": "sha256:7f50ef9a19a7dfe4be4da5bdc0d0a74cf715cc7747d7236fbeac4999209e4683",
+            "expectedDigest": "sha256:4b21e80a121647d8ee90bc442a5dabc638f5149f1bb72ca34c5c6ce787348696"
           }
         },
         {
@@ -350,13 +271,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/page-runtime.js",
-              "digest": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba"
-            },
-            "expected": {
-              "reading": "sha256:54d39df6b964a2d80772f4d9f27f7deeb4d0524522434b522ee1be98143575c5"
-            }
+            "inputDigest": "sha256:6d2624778375a7b7b720e772f7b7b22eb1a4e75bb86aa2e3cb0bcd93ac72c925",
+            "expectedDigest": "sha256:9b3a8eb1ea6701eb6b1d2fe8e6457cc769f22287f4327252e36f9fe17634ffef"
           }
         },
         {
@@ -368,13 +284,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/playback-clock.js",
-              "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b"
-            },
-            "expected": {
-              "reading": "sha256:8619b5e3b6dc7930f61eab6ae1e9b98c4fe415e537d65809d420427734cc5fd9"
-            }
+            "inputDigest": "sha256:850bf98a142d48a71475ab6ef03147c2da53bd39bc80b98b64b879c293caef32",
+            "expectedDigest": "sha256:7ed86878c2f2cab114ae5e36417fa87ff87b41d79bb4ea73cfea2decbeafae27"
           }
         },
         {
@@ -387,18 +298,8 @@
           "outcome": "WRITTEN",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/playback-clock.js",
-              "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
-              "revision": 2
-            },
-            "expected": {
-              "reading": "sha256:8619b5e3b6dc7930f61eab6ae1e9b98c4fe415e537d65809d420427734cc5fd9",
-              "sources": "sha256:185442b3cbc6e584b9e07ce59c9f7453bbc4807485d5e61e0ba1e4058b68899c",
-              "boundary": "sha256:aee4de531c9fc8c52ee4119073d4d4a53041c7bfc23e05d7c56c0cfd958605ac",
-              "trace": "sha256:9885df5f4a3a7012bf85f7ffc88452f0a66c610e6d3916790d861037e52bf3f8",
-              "holes": []
-            }
+            "inputDigest": "sha256:40d29bf3c0d0478cf998a73926a408a24fd127404cbaa5c1659040e5fad427c9",
+            "expectedDigest": "sha256:e51525cc5b7dcade39630114f02983d2a7ef6b2a5d30dc47a197ab808b17bbe5"
           }
         },
         {
@@ -411,18 +312,8 @@
           "outcome": "WRITTEN",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/playback-clock.js",
-              "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
-              "revision": 3
-            },
-            "expected": {
-              "reading": "sha256:8619b5e3b6dc7930f61eab6ae1e9b98c4fe415e537d65809d420427734cc5fd9",
-              "sources": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0",
-              "boundary": "sha256:aee4de531c9fc8c52ee4119073d4d4a53041c7bfc23e05d7c56c0cfd958605ac",
-              "trace": "sha256:c08fcff1ddfd75682716632a6e6eea628c5c9ef345f60ebcc6b1bf06af387663",
-              "holes": []
-            }
+            "inputDigest": "sha256:71af409c9716e31d83919e336164f85251a7700ce2c327cddc14c8d8ab4addfe",
+            "expectedDigest": "sha256:32f39069b9bb01992d5f782b11f7bcfb35bf69aaa50c3d2f8d730bb1fb1b5c8c"
           }
         },
         {
@@ -434,13 +325,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/run-context.js",
-              "digest": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96"
-            },
-            "expected": {
-              "reading": "sha256:48ca328e9672777a5a969684ef983e24ce47ed90e4b3f4862bb2c20257d2532f"
-            }
+            "inputDigest": "sha256:b099f50e67ecfeb35fb42eff6539aabe2b8b8d668f08fb1e7d4d229371de7bfd",
+            "expectedDigest": "sha256:e196068decdb484efcf6a02986bdaef99f878199666fb24dd892ea0c0428569a"
           }
         },
         {
@@ -452,13 +338,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/run-surfaces.js",
-              "digest": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf"
-            },
-            "expected": {
-              "reading": "sha256:bc247f945e21df0320b9cb968ba1b55bf03ff90f22d7249b2cec5ac42617d101"
-            }
+            "inputDigest": "sha256:3296c2e45a2c0482d616d8291eb546b7ffcd2778facabf33703bb53e819cdd50",
+            "expectedDigest": "sha256:503cad965b72eaee54378c7a4c42e614fdd026bc1c327ae6e70bcc277ff4e91f"
           }
         },
         {
@@ -470,13 +351,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/site.js",
-              "digest": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e"
-            },
-            "expected": {
-              "reading": "sha256:1d9ff7ec35fadcfcc0dc4520a83c77bdd3bec546b072573acef70d34a11d8613"
-            }
+            "inputDigest": "sha256:9842e8338971274599fe69f97f1f3f8ebf07bae1d616d446f0a2dc557f9ea59f",
+            "expectedDigest": "sha256:db2b7e44259d6e3ed1eccd43198ceeee9531f62691607ee7203cbf01627d9646"
           }
         },
         {
@@ -488,13 +364,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/traversal.js",
-              "digest": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e"
-            },
-            "expected": {
-              "reading": "sha256:5411f1eb577bae17bc99d5c3463aff92741a2759e5bdeba695cb7997351eee77"
-            }
+            "inputDigest": "sha256:bb7e8983bed429bf8dbdb409d074b1305feca6ccbaa16fb7b0ca6924e36a599f",
+            "expectedDigest": "sha256:e8cc5ea5fbe4e48bb00b1df067c265dbc4018f54235fdcd9133d5354bba9ee76"
           }
         },
         {
@@ -506,13 +377,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/ui-components.js",
-              "digest": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01"
-            },
-            "expected": {
-              "reading": "sha256:55aca6c4f9231a26fc4946940ad396b7fb5c5777039933f03bdab1eaf6163cfa"
-            }
+            "inputDigest": "sha256:320044fa308f816f74d55ef9b63112e0c6f2c63ebedd45bf7a2f3fee57743492",
+            "expectedDigest": "sha256:4e6a52c0fadf512174fba1d9003f92d9ad0e2c340277183377c1184279d7ad77"
           }
         },
         {
@@ -524,13 +390,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/view-runtime.js",
-              "digest": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187"
-            },
-            "expected": {
-              "reading": "sha256:69fbbcfa547c9ce64aafcc053a63154eb28e137950a29daab1ffd6fec1c67d06"
-            }
+            "inputDigest": "sha256:08bb6ed8ef7a42be70ee4ae3d75df2482016088249ffe315143ebdba93bff971",
+            "expectedDigest": "sha256:afe4d232a65dd9627a1fb96f27870c75f5d99f37ab9b75ac40d8f90c1477b725"
           }
         },
         {
@@ -542,13 +403,8 @@
           "outcome": "READ",
           "observation": {
             "command": "read-code-into-circuit",
-            "input": {
-              "file": "circuit/workspace-reads.js",
-              "digest": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14"
-            },
-            "expected": {
-              "reading": "sha256:d436e8828ebaf651737521c5a2f0386bbc11d0c5b1677e22ebe8b6cd3088c32b"
-            }
+            "inputDigest": "sha256:86d0956fca2b7088c25314d239771b12bd44d49973609610e085026e61a177bd",
+            "expectedDigest": "sha256:0f460ac7f59b0be6b13d692b88b193df7e5969c69073488430bd6fefeb5a6599"
           }
         }
       ]

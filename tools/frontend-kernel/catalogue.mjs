@@ -1,0 +1,135 @@
+// @ts-check
+// Build the Consumer's candidate and its complete *expected* wire fixtures. Nothing
+// here executes JavaScript from a fixture, reads an AST or admits a catalogue run.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { sessionStore } from '../../clients/api/session-store.mjs';
+import { activeRead, activationEvidence } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
+import { foundationEvidence } from '../../live-circuit/circuit/api-catalogue/js/consumer.js';
+import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
+import { ROOT, kept, mine, modules, activeWritings } from './compose.mjs';
+import { foundation, hash, proposal } from './mapping.mjs';
+
+// All twenty files at one revision, independent of checkout EOLs or later edits.
+const commit = 'c9659083b4293666e7102d267c125a095b7d37e0';
+const output = path.join(ROOT, 'artifacts/frontend-kernel');
+const records = modules().map(id => mine('modules/' + id + '.json'));
+const command = foundation.commands[0];
+
+/** @param {string} file */
+function original(file) {
+  return execFileSync('git', ['show', commit + ':live-circuit/' + file], { cwd: ROOT });
+}
+
+/** @param {string} file @param {Buffer} bytes */
+export function attachment(file, bytes) {
+  const r = kept().reading[file], text = bytes.toString('utf8');
+  if (!r || bytes.length !== r.bytes || !Buffer.from(text).equals(bytes) || sha256(text) !== r.digest)
+    throw Error('Wrong original file: ' + file);
+  return { name: file, digest: r.digest, content: bytes.toString('base64') };
+}
+
+/** The default request exercises the current writing too, where a writing is kept.
+ * Keep the model's spec sentences and all executable outputs out of the request.
+ * @param {string} file @param {number | undefined} revision */
+export function vector(file, revision) {
+  const r = kept().reading[file], m = records.find(v => v.file === file);
+  const a = foundation.addition;
+  const authority = { id: a.authority, revision: a.basis.revision + 1, canonical: a.canonical };
+  const selection = revision === undefined ? {} : { revision };
+  /** @type {any} */
+  const frontend = { includeSource: false, ...selection };
+  /** @type {any} */
+  const expected = { contractId: 'agent-occurrence.v1', command, status: revision === undefined ? 'READ' : 'WRITTEN', code: null,
+    authority, parser: a.parser, file, reading: r };
+  if (!r || (!m && revision !== undefined)) throw Error('Unknown observation: ' + file);
+  if (m) {
+    const { names, failures, specs } = m.model;
+    const types = Object.fromEntries(Object.entries(specs).map(([key, spec]) => [key,
+      Object.fromEntries(Object.entries(spec.input).map(([name, field]) => [name, field.type]))]));
+    frontend.model = { names, failures, types };
+    const active = a.revisions.at(-1).n;
+    const w = kept().written[m.id].find((/** @type {any} */ entry) => entry.n === (revision ?? active));
+    if (!w) throw Error('Unknown writing revision: ' + file);
+    const { n, sources, app, original, trace, holes } = w;
+    expected.written = { n, sources, app, original, trace, holes };
+  }
+  return { frontend, expected };
+}
+
+/** @param {(file:string)=>Buffer} [read] */
+export function fixturesOf(read = original) {
+  const files = new Map(Object.keys(kept().reading).map(file => [file, attachment(file, read(file))]));
+  return foundation.fixtures.map((/** @type {any} */ f) => {
+    const { file, revision, digest } = f.input;
+    const { frontend, expected } = vector(file, revision);
+    if (digest !== files.get(file)?.digest) throw Error('Stale consumer file: ' + file);
+    const input = { file: files.get(file), frontend };
+    return { input, expected };
+  });
+}
+
+/** @param {any} base */
+export function prepare(base) {
+  const candidate = proposal(kept().mechanics, base);
+  if (hash(candidate.definition) !== foundation.addition.canonical) throw Error('Stale consumer mapping');
+  const fixtures = fixturesOf();
+  for (const [i, { input, expected }] of fixtures.entries()) {
+    const w = foundation.fixtures[i].observation;
+    if (w.command !== command || w.inputDigest !== hash(input) || w.expectedDigest !== hash(expected))
+      throw Error('Stale consumer observation: ' + foundation.fixtures[i].from);
+  }
+  return { candidate, fixtures };
+}
+
+/** Use the installed CLI's selected session for published reads only.
+ * @param {string} resource */
+async function get(resource) {
+  const session = sessionStore(), { endpoint } = session.selected();
+  if (endpoint !== 'https://api-staging.sidefx.io') throw Error('Select the staging API first');
+  const response = await fetch(endpoint + '/sfx/v1/' + resource, { redirect: 'error',
+    headers: { Authorization: 'Bearer ' + session.read(endpoint).token }, signal: AbortSignal.timeout(120000) });
+  if (!response.ok) throw Error(resource + ': HTTP ' + response.status);
+  return response.json();
+}
+
+/** @param {string} file @param {any} data */
+function keep(file, data) {
+  fs.mkdirSync(output, { recursive: true });
+  fs.writeFileSync(path.join(output, file), JSON.stringify(data) + '\n');
+}
+
+/** @param {string[]} args */
+async function main(args) {
+  const [action, runId, digest] = args;
+  if (action === 'prepare' && args.length === 1) {
+    const base = await get('declarations/' + foundation.addition.basis.digest);
+    const { candidate, fixtures } = prepare(base);
+    keep('authority-proposal.json', candidate);
+    keep('reader-fixtures.json', fixtures);
+    console.log('Prepared %s after %s, %d expected fixtures in %s', base.id, base.digest, fixtures.length, output);
+    return;
+  }
+  if (action !== 'verify' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(runId)
+      || !/^sha256:[a-f0-9]{64}$/.test(digest) || args.length !== 3)
+    throw Error('Use prepare or verify <activation run id> <selected authority digest>');
+  const [raw, receipt, declaration] = await Promise.all([
+    get('host-catalog/active'), get('runs/' + runId + '/output'), get('declarations/' + digest),
+  ]);
+  if (receipt.runId !== runId || declaration.digest !== digest) throw Error('Readback identity mismatch');
+  const active = activeRead(raw, new Date().toISOString());
+  const catalogue = { activation: activationEvidence(active, [receipt]) };
+  const match = foundationEvidence({ active, catalogue }, foundation);
+  console.log('Generation %d, %s revision %d, %d/%d matching observations',
+    active.manifest.generation, declaration.id, declaration.revision, match.passed, match.total);
+  const answer = { active: raw, receipts: [receipt], declaration };
+  activeWritings(answer);
+  const file = 'reading-' + active.manifest.generation + '.json';
+  keep(file, answer);
+  console.log('Verified the active writing in ' + path.join(output, file));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  main(process.argv.slice(2)).catch(err => { console.error(err.message); process.exitCode = 1; });

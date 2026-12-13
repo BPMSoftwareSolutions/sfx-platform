@@ -16,7 +16,7 @@ import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { activeRead, activationEvidence } from '../../live-circuit/circuit/api-catalogue/js/publication.js';
 import { foundationEvidence } from '../../live-circuit/circuit/api-catalogue/js/consumer.js';
-import { problems } from '../../live-circuit/circuit/contract-check.js';
+import { foundation, hash, mechanicsOf } from './mapping.mjs';
 import { applySejEdits } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import '../../live-circuit/circuit/kernel/js/operators.js';
@@ -103,26 +103,42 @@ export function checkedWritings(answer) {
 
 /** @param {any} answer */
 export function activeWritings(answer) {
-  const agent = path.join(CIRCUIT, 'agent/frontend/contracts/mechanics.schema.json');
-  const consumer = path.join(CIRCUIT, 'api-catalogue/data/consumers/frontend-kernel.json');
-  const foundation = JSON.parse(fs.readFileSync(consumer, 'utf8')).makes.find((/** @type {any} */ m) => m.kind === 'foundation');
-  // Use the catalogue's own ordinal, run and generation checks. The retained scenes cannot supply a receipt.
   const active = activeRead(answer.active, answer.active?.catalogDigest);
   const catalogue = { activation: activationEvidence(active, answer.receipts ?? []) };
   const proof = foundationEvidence({ active, catalogue }, foundation);
   if (!proof.served) throw new Error(`Activation has ${proof.passed}/${proof.total} matching observations`);
-  const errors = problems(JSON.parse(fs.readFileSync(agent, 'utf8')), answer.mechanics);
-  if (errors.length) throw new Error(errors.join('\n'));
-  const m = answer.mechanics, p = m.parser;
-  if (p.authority.id !== foundation.addition.authority || sha256(canonical(m.writes)) !== foundation.addition.rules)
-    throw new Error('Unexpected mapping authority or writing rules');
-  for (const key of ['word', 'version', 'options']) {
-    if (canonical(p[key]) !== canonical(kept().mechanics.parser[key])) throw new Error(`Parser differs: ${key}`);
+  const mapping = mechanicsOf(answer.declaration, kept().mechanics);
+  return observedWritings(proof.observed, mapping);
+}
+
+/** Extract only the answers the active receipt proved, never a second copy of the
+ * results alongside the receipt. Default requests must agree with the last revision.
+ * @param {any[]} observed @param {any} mapping */
+export function observedWritings(observed, mapping) {
+  const files = new Map(modules().map(id => [mine(`modules/${id}.json`).file, id]));
+  const latest = mapping.writes.revisions.at(-1).n;
+  const { id, revision } = mapping.parser.authority;
+  const selected = { id, revision, canonical: foundation.addition.canonical };
+  /** @type {Record<string, any>} */
+  const reading = {}, written = {};
+  for (const [i, f] of foundation.fixtures.entries()) {
+    const { file, revision: n } = f.input, record = observed[i], result = record?.outcome;
+    const module = files.get(file);
+    if (record?.command !== f.observation.command || result?.status !== f.outcome || result.code !== null
+        || result.file !== file || result.reading?.digest !== f.input.digest || hash(result.authority) !== hash(selected)
+        || hash(result.parser) !== hash(foundation.addition.parser) || hash(result.reading) !== hash(kept().reading[file]))
+      throw Error('Reading or authority differs: ' + f.from);
+    if (n === undefined) reading[file] = result.reading;
+    if (!module) continue;
+    const w = result.written;
+    if (w?.n !== (n ?? latest)) throw Error('Wrong writing revision: ' + f.from);
+    if (n !== undefined) (written[module] ??= []).push(w);
+    else {
+      const explicit = observed.find(r => r.outcome.file === file && r.input.frontend.revision === latest);
+      if (!explicit || hash(explicit.outcome.written) !== hash(w)) throw Error('Default writing differs: ' + file);
+    }
   }
-  for (const key of ['mechanics', 'effects', 'reads', 'model', 'writes']) {
-    if (canonical(m[key]) !== canonical(kept().mechanics[key])) throw new Error(`Mapping differs: ${key}`);
-  }
-  return checkedWritings(answer);
+  return checkedWritings({ reading, written });
 }
 
 const readingPath = process.env.SFX_FRONTEND_READING;

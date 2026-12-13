@@ -1,7 +1,9 @@
 // The estate writes the SEJ. Verify the kept writing, its forms and the scene's selections independently.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { kept as evidence, modules as ids, moduleOf, revisionsOf, checkedWritings, activeWritings } from '../../../../tools/frontend-kernel/compose.mjs';
+import { kept as evidence, modules as ids, moduleOf, revisionsOf, checkedWritings, activeWritings, observedWritings } from '../../../../tools/frontend-kernel/compose.mjs';
+import { mechanicsOf, proposal } from '../../../../tools/frontend-kernel/mapping.mjs';
+import { attachment, vector } from '../../../../tools/frontend-kernel/catalogue.mjs';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
@@ -129,23 +131,66 @@ const foundation = consumer.makes.find((/** @type {any} */ m) => m.kind === 'fou
 const hash = (/** @type {any} */ v) => sha256(canonical(v));
 test('Consumers requires the exact reading and every writing, including repeat revisions and credits', () => {
   assert.equal(foundation.addition.rules, hash(writer));
-  const expected = [];
+  assert.deepEqual(foundation.addition.revisions, writer.revisions);
+  const cases = [];
   for (const [file, r] of Object.entries(R)) {
     const input = { file, digest: r.digest };
-    const reading = hash(r);
-    expected.push({ input, expected: { reading } });
+    cases.push(input);
     const m = modules.find((x) => x.file === file);
-    if (!m) continue;
-    for (const w of kept.written[m.id]) expected.push({
-      input: { ...input, revision: w.n },
-      expected: { reading, sources: w.digest, boundary: hash({ app: w.app, original: w.original }), trace: hash(w.trace), holes: w.holes },
-    });
+    if (m) for (const w of kept.written[m.id]) cases.push({ ...input, revision: w.n });
   }
-  assert.deepEqual(foundation.fixtures.map((/** @type {any} */ f) => {
+  assert.deepEqual(foundation.fixtures.map((/** @type {any} */ f) => f.input), cases);
+  const inputs = new Set();
+  for (const f of foundation.fixtures) {
+    const { expected } = vector(f.input.file, f.input.revision);
     assert.equal(f.observation.command, foundation.commands[0]);
-    assert.deepEqual(f.input, f.observation.input);
-    return { input: f.input, expected: f.observation.expected };
-  }), expected);
+    assert.equal(f.observation.expectedDigest, hash(expected), f.from);
+    assert.equal(f.outcome, expected.status);
+    assert.match(f.observation.inputDigest, /^sha256:[a-f0-9]{64}$/);
+    inputs.add(f.observation.inputDigest);
+  }
+  assert.equal(inputs.size, cases.length);
+});
+
+const base = JSON.parse(readFileSync(new URL('../../../../docs/frontend-kernel/design/node-syntax-mappings.v1.r2.json', import.meta.url), 'utf8'));
+const candidate = proposal(M, base);
+test('the mapping follows the selected Node revision and preserves every existing mapping', () => {
+  const { frontend, ...keptNode } = candidate.definition.semantics;
+  assert.deepEqual(keptNode, base.declaration.semantics);
+  assert.equal(candidate.follows, base.digest);
+  assert.equal(hash(candidate.definition), foundation.addition.canonical);
+  assert.equal(Object.hasOwn(frontend.parser, 'module'), false);
+  assert.deepEqual(frontend.writes, writer);
+  assert.deepEqual(frontend.reads, M.reads);
+  assert.deepEqual(frontend.mechanics, M.mechanics);
+  assert.deepEqual(frontend.effects, M.effects);
+  assert.throws(() => proposal(M, { ...base, current: false }), /superseded/);
+  assert.throws(() => proposal(M, { ...base, digest: base.follows }), /basis/);
+  assert.throws(() => mechanicsOf(base, M), /forward/);
+  assert.throws(() => attachment(modules[0].file, Buffer.from('')), /Wrong original/);
+});
+
+test('only the selected forward declaration can supply mechanics, and only observed writings feed the importer', () => {
+  // Exercise the join in isolation. This supplies no activation and cannot advance a source.
+  const next = { ...base, revision: 3, revisions: 3, follows: base.digest,
+    digest: hash(candidate.definition), declaration: candidate.definition };
+  const mapping = mechanicsOf(next, M);
+  assert.deepEqual(mapping.parser.authority, { id: next.id, revision: next.revision, digest: next.digest });
+  for (const patch of [{ current: false }, { revision: 4 }, { follows: base.follows },
+    { digest: base.digest }, { declaration: base.declaration }]) assert.throws(() => mechanicsOf({ ...next, ...patch }, M));
+  const records = foundation.fixtures.map((/** @type {any} */ f) => {
+    const { frontend, expected } = vector(f.input.file, f.input.revision);
+    return { command: f.observation.command, input: { frontend }, outcome: expected };
+  });
+  const results = observedWritings(records, mapping);
+  for (const m of modules) assert.deepEqual([...results[m.id].keys()], kept.written[m.id].map(w => w.n));
+  const i = records.findIndex((/** @type {any} */ row) => row.outcome.written);
+  const change = (/** @type {any} */ patch) => observedWritings(records.map((/** @type {any} */ row, /** @type {number} */ j) =>
+    i === j ? { ...row, outcome: { ...row.outcome, ...patch } } : row), mapping);
+  assert.throws(() => change({ status: 'REFUSED' }), /Reading/);
+  assert.throws(() => change({ authority: { ...records[i].outcome.authority, revision: 2 } }), /authority/);
+  assert.throws(() => change({ written: { n: 2 } }), /revision/);
+  assert.throws(() => change({ written: { n: 3, sources: {} } }), /Default/);
 });
 
 const active = process.env.SFX_FRONTEND_READING;

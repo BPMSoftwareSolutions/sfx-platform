@@ -27,6 +27,7 @@ import { picHtml, rowTile } from './art.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from '../../sql/sql.js';
 import { sameValue } from './publication.js';
+import { canonical } from '../../sej/js/declaration.js';
 import { sha256 } from './sha256.js';
 import { stripsOf } from './sej-view.js';
 import { declBehind, declNext, declOf, declStatus, declsBehind } from './declare.js';
@@ -82,13 +83,24 @@ export function foundationEvidence(D, m) {
   const receipt = proof && a?.catalogDigest && proof.catalogDigest === a.catalogDigest ? proof : null;
   const ids = new Set(a?.manifest.capabilities.map((/** @type {any} */ c) => c.capabilityId));
   const commands = m.commands ?? [];
-  const matches = m.fixtures.map((/** @type {any} */ f) => {
+  // Keep large attachments and whole answers out of the client. Hash each passed wire value
+  // at most once, only when a consumer binds the observation by digest.
+  /** @type {Map<any, string>} */
+  const hashes = new Map();
+  const digest = (/** @type {any} */ v) => {
+    if (!hashes.has(v)) hashes.set(v, 'sha256:' + sha256(canonical(v)));
+    return hashes.get(v);
+  };
+  const observed = m.fixtures.map((/** @type {any} */ f) => {
     const w = f.observation ?? { command: commands[0], input: f.input, expected: { outcome: f.outcome } };
-    return commands.includes(w.command) && !!receipt?.passed.some((/** @type {any} */ r) =>
-      r.command === w.command && sameValue(r.input, w.input) && sameValue(r.outcome, w.expected));
+    return commands.includes(w.command) && receipt?.passed.find((/** @type {any} */ r) =>
+      r.command === w.command && (w.inputDigest || w.expectedDigest
+        ? !('input' in w || 'expected' in w) && digest(r.input) === w.inputDigest && digest(r.outcome) === w.expectedDigest
+        : sameValue(r.input, w.input) && sameValue(r.outcome, w.expected)));
   });
+  const matches = observed.map(Boolean);
   const passed = matches.filter(Boolean).length;
-  return { run: receipt?.runId, matches, passed, total: matches.length,
+  return { run: receipt?.runId, observed, matches, passed, total: matches.length,
     served: passed > 0 && passed === matches.length && commands.every((/** @type {string} */ id) => ids.has(id)) };
 }
 

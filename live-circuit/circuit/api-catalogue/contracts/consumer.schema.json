@@ -386,25 +386,51 @@
       "description": "A fixture taken from the consumer's own example at a beat of its use cases: the input given, and the outcome the run ends at (a command's) or the answer every kernel gives (a foundation's).",
       "properties": {
         "observation": {
-          "description": "Exact activation fixture for a behavior whose command uses a different wire shape from the scene.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "command",
-            "input",
-            "expected"
-          ],
-          "properties": {
-            "command": {
-              "$ref": "#/$defs/id"
+          "description": "Exact activation fixture, inline or by the canonical SHA-256 of the complete request and answer. Large attachments stay out of the consumer document.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "command",
+                "input",
+                "expected"
+              ],
+              "properties": {
+                "command": {
+                  "$ref": "#/$defs/id"
+                },
+                "input": {
+                  "type": "object"
+                },
+                "expected": {
+                  "type": "object"
+                }
+              }
             },
-            "input": {
-              "type": "object"
-            },
-            "expected": {
-              "type": "object"
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "command",
+                "inputDigest",
+                "expectedDigest"
+              ],
+              "properties": {
+                "command": {
+                  "$ref": "#/$defs/id"
+                },
+                "inputDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "expectedDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              }
             }
-          }
+          ]
         },
         "from": {
           "$ref": "#/$defs/beat"
