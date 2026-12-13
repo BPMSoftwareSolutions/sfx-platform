@@ -8,21 +8,22 @@ import { documentFile } from '../migration.mjs';
 import { inventory, qualifyModules } from './modules.mjs';
 import { graphOf } from './graph.mjs';
 import { valueCandidate } from './candidate.mjs';
+import { fromCalls } from './generate.mjs';
 import { bindInputs } from '../retained.mjs';
 import { validateSEJ } from '../validate-sej.mjs';
 
 const options = process.argv.slice(2);
+const index = options.indexOf('--turn');
+if (index >= 0 && (!options[index + 1] || options[index + 1].startsWith('--'))) throw Error('Missing turn file');
+const turnFile = index >= 0 ? options.splice(index, 2)[1] : undefined;
 const approved = options.includes('--approved');
 const [file, ...journals] = options.filter(s => s !== '--approved');
 const location = inventory().get(file);
-if (!location || !journals.length) throw Error('Use prepare.mjs folder/file.js calls.jsonl [...] [--approved]');
+if (!location || !journals.length) throw Error('Use prepare.mjs folder/file.js calls.jsonl [...] [--turn reply.json] [--approved]');
 const relative = path.relative(CIRCUIT, location).split(path.sep).join('/');
 const reader = await qualifyModules(), graph = await graphOf(reader, [file]);
 if (graph.bootstrap.has(file)) throw Error('The frontend kernel imports this module during startup');
 if (graph.cycle.has(file)) throw Error('Cyclic module imports');
-const answer = graph.read(file);
-if (!answer.written || answer.written.holes.length)
-  throw Error(file + ' still needs writing: ' + (answer.code ?? answer.written.holes.length + ' gaps'));
 const calls = [];
 const references = [];
 const seen = new Set();
@@ -40,8 +41,18 @@ for (const journal of journals) {
     calls.push({ name, from, args, callbacks: row.callbacks, ...(row.failure ? { failure: row.failure } : { result: row.result }) });
   }
 }
-const doc = await valueCandidate({ file, relative, answer, ...reader,
-  imports: graph.imports(file), callers: graph.callers(file), calls });
+async function prepare() {
+  if (turnFile) {
+    const turn = JSON.parse(fs.readFileSync(turnFile, 'utf8'));
+    return fromCalls({ file, relative, reader, graph, calls }, async () => turn);
+  }
+  const answer = graph.read(file);
+  if (!answer.written || answer.written.holes.length)
+    throw Error(file + ' still needs writing: ' + (answer.code ?? answer.written.holes.length + ' gaps'));
+  return valueCandidate({ file, relative, answer, ...reader,
+    imports: graph.imports(file), callers: graph.callers(file), calls });
+}
+const doc = await prepare();
 doc.evidence = bindInputs(doc.evidence, references);
 const signature = { original: doc.parity.copy.digest, writing: doc.written.revision.digest,
   boundary: doc.manifest.sources[0].boundary };

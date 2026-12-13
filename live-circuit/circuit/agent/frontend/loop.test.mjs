@@ -1,12 +1,90 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkTurn, rounds, turnOf } from '../js/frontend-loop.js';
+import { checkTurn, generate, rounds, turnOf } from '../js/frontend-loop.js';
 import { kept, mine, moduleOf, modules, serving } from '../../../../tools/frontend-kernel/compose.mjs';
+import { foundation } from '../../../../tools/frontend-kernel/mapping.mjs';
+import { validateSEJ } from '../../../../tools/frontend-kernel/validate-sej.mjs';
 
 for (const id of modules()) {
   const m = moduleOf(id), writing = serving(id);
   const context = { ...writing, reading: kept().reading[m.file], mechanics: kept().mechanics, fixtures: mine(`fixtures/${id}.json`).fixtures };
   const turn = turnOf(m.model);
+  const authority = { id: foundation.addition.authority, revision: foundation.addition.basis.revision + 1,
+    canonical: foundation.addition.canonical };
+  const selection = { file: m.file, digest: context.reading.digest, revision: writing.n, authority,
+    mechanics: context.mechanics, fixtures: context.fixtures };
+  const bare = kept().written[id].find(w => w.n === writing.n);
+  const answer = { file: m.file, contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit',
+    status: 'WRITTEN', code: null, authority, reading: context.reading, written: bare };
+
+  test(id + ': the bare writing and accepted sentences produce the complete delivered sources', async () => {
+    assert.ok(Object.values(bare.sources).every(s => !s.feature && !s.examples));
+    const bad = structuredClone(turn);
+    bad.failures[0].when.op += '-unknown';
+    const wrong = structuredClone(turn);
+    Object.values(wrong.feature.specs)[0].scenarios[0].ends += '_OTHER';
+    const replies = [bad, wrong, turn, structuredClone(turn)];
+    const questions = [], requests = [];
+    const result = await generate(selection, async request => {
+      requests.push(request);
+      return structuredClone(answer);
+    }, async question => {
+      questions.push(question);
+      return replies.shift();
+    });
+    assert.deepEqual(questions.map(q => q.failed), [null, 'form', 'spec', null]);
+    assert.equal(questions[0].counts.detections, context.reading.found.length);
+    for (const q of questions) {
+      assert.deepEqual(Object.keys(q).sort(), ['counts', 'failed', 'holes', 'outline']);
+      assert.ok(!JSON.stringify(q).includes(bad.failures[0].when.op));
+      for (const source of Object.values(q.outline))
+        assert.deepEqual(Object.keys(source).sort(), ['inputs', 'outcomes', 'providers', 'success']);
+    }
+    const { names, failures, types } = turn;
+    assert.deepEqual(requests, [{ names: {}, failures: [], types: {} }, { names, failures, types }].map(model => ({
+      file: m.file, digest: selection.digest, frontend: { revision: writing.n, includeSource: false, model },
+    })));
+    assert.equal(result.failed, undefined);
+    assert.deepEqual(result.written.sources, writing.sources);
+    assert.deepEqual(result.written.trace, bare.trace);
+    for (const source of Object.values(result.written.sources)) validateSEJ(source, 'source');
+  });
+
+  test(id + ': reject stale or incomplete readings and previously populated specs before asking', async () => {
+    const mutate = [
+      a => { a.file += '.js'; }, a => { a.reading.digest = ''; }, a => { a.authority.revision--; },
+      a => { a.written.n++; }, a => { a.source = m.file; },
+      a => { a.written.trace = {}; }, a => { a.written.sources = writing.sources; },
+    ];
+    for (const change of mutate) {
+      const stale = structuredClone(answer);
+      change(stale);
+      assert.deepEqual(await generate(selection, async () => stale, async () => assert.fail('asked')),
+        { failed: 'reading' });
+    }
+    const drift = structuredClone(answer);
+    drift.reading.plain++;
+    const reads = [answer, drift];
+    assert.deepEqual(await generate(selection, async () => reads.shift(), async () => turn), { failed: 'reading' });
+  });
+
+  test(id + ': no untrusted share reaches the writer and a hole never becomes SEJ', async () => {
+    const privateValue = x => x === turn.failures[0].why;
+    let calls = 0;
+    const read = async () => { calls++; return answer; };
+    assert.deepEqual(await generate({ ...selection, privateValue }, read, async () => turn), { failed: 'classified' });
+    assert.equal(calls, 1);
+    const missing = structuredClone(answer);
+    const line = context.reading.found[0].line;
+    const kind = 'CallExpression';
+    missing.written.holes = [{ line, node: kind, text: turn.failures[0].why }];
+    const holes = [{ line, kind, reading: turn.failures[0].when }];
+    const result = await generate(selection, async () => missing, async given => {
+      assert.deepEqual(given.holes, [{ line, kind }]);
+      return { ...turn, holes };
+    });
+    assert.deepEqual(result, { failed: 'holes', holes });
+  });
   test(`${id}: the accepted model share agrees with the writing and the spec`, () => {
     assert.equal(checkTurn(turn, context), null);
   });

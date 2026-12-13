@@ -116,6 +116,10 @@
     {
       "n": 129,
       "says": "A loop body may print more than once: an item's prints, in body order, are one list of outputs."
+    },
+    {
+      "n": 130,
+      "says": "A read in a loop inside a staged loop is one step over every pair of an outer item and its inner items; each inner item's answer is at its pair's place. A list's reduce is a fold. A pattern written in place replaces, execs and matches as Node does. Number(value) converts as JavaScript does, and filter(Boolean) keeps the items it holds true."
     }
   ],
   "rules": [
@@ -3209,6 +3213,191 @@
                     "ForOfStatement"
                   ],
                   "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 130,
+          "says": "Reads in nested loops; reduce; regex replace, exec and match; Number; filter(Boolean).",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "nested-reads",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A read in a loop inside a staged loop reads once for every pair of an outer item and its inner items, in the order Node reads them, when the inner list depends on nothing but the outer item; each inner item's answer is at its pair's place in that list.",
+                  "node": [
+                    "ForOfStatement"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "reduce",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A list's reduce with an initial value: one fold over the list, the callback's value, given the value so far, the item and its index, the next value.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {
+                    "op": "fold"
+                  }
+                },
+                {
+                  "id": "pattern-replace",
+                  "of": "node",
+                  "says": "A text with the first match of a pattern written in place, or every match when the pattern is global, replaced by a text, $ patterns and all, as Node replaces it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".replace"
+                  ],
+                  "args": 2,
+                  "gives": "text",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "pattern": true
+                    },
+                    {
+                      "at": "arguments.1",
+                      "literal": "string"
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-pattern",
+                    "method": "replace",
+                    "value": {
+                      "$": "callee.object"
+                    },
+                    "pattern": {
+                      "$value": "arguments.0.regex.pattern"
+                    },
+                    "flags": {
+                      "$value": "arguments.0.regex.flags"
+                    },
+                    "with": {
+                      "$": "arguments.1"
+                    }
+                  }
+                },
+                {
+                  "id": "pattern-exec",
+                  "of": "node",
+                  "says": "The first match of a pattern written in place in a text: the match and its groups, a group that took part in nothing null; no match is null.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".exec"
+                  ],
+                  "args": 1,
+                  "gives": "optional",
+                  "where": [
+                    {
+                      "at": "callee.object",
+                      "pattern": true
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-pattern",
+                    "method": "exec",
+                    "value": {
+                      "$": "arguments.0"
+                    },
+                    "pattern": {
+                      "$value": "callee.object.regex.pattern"
+                    },
+                    "flags": {
+                      "$value": "callee.object.regex.flags"
+                    }
+                  }
+                },
+                {
+                  "id": "pattern-match",
+                  "of": "node",
+                  "says": "A text's match of a pattern written in place: every match when the pattern is global, else the first match and its groups; no match is null.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".match"
+                  ],
+                  "args": 1,
+                  "gives": "optional",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "pattern": true
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-pattern",
+                    "method": "match",
+                    "value": {
+                      "$": "callee.object"
+                    },
+                    "pattern": {
+                      "$value": "arguments.0.regex.pattern"
+                    },
+                    "flags": {
+                      "$value": "arguments.0.regex.flags"
+                    }
+                  }
+                },
+                {
+                  "id": "number-of",
+                  "of": "node",
+                  "says": "Number(value): the number JavaScript converts the value to.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Number"
+                  ],
+                  "args": 1,
+                  "gives": "number",
+                  "sej": {
+                    "op": "node-number",
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "filter-boolean",
+                  "of": "node",
+                  "says": "A list's filter(Boolean): the items JavaScript holds true, in order.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".filter"
+                  ],
+                  "args": 1,
+                  "gives": "list",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "name": "Boolean"
+                    }
+                  ],
+                  "sej": {
+                    "op": "filter",
+                    "from": {
+                      "$": "callee.object"
+                    },
+                    "as": "$kept",
+                    "where": {
+                      "op": "path",
+                      "from": "$kept",
+                      "path": ""
+                    }
+                  }
                 }
               ]
             }

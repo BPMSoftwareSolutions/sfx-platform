@@ -1,6 +1,8 @@
 # Scene and screen coverage
 
-A current guide. Five integration plans were written for this repository in sfx-website at `5172b181`, each with a coverage map: the shared SEJ engine, API catalogue maintenance, the coding agent, run analysis and the capability experience. A sixth, the frontend kernel, was written at `a4bee991` with its map, and with the kernels rule its map names (every provider a circuit draws under its runtime kernel), which the gate takes from that pin. A map lists every scene, chapter and beat of the plan's designs, the hooks each beat acts on, every screen and each capture it needs (client, theme and width), every declared panel of each surface, and every contract and stylesheet the plan adopts. A plan is done only when its gate exits 0.
+A current guide. Five integration plans were written for this repository in sfx-website at `5172b181`, each with a coverage map. They cover the shared SEJ engine, API catalogue maintenance, the coding agent, run analysis and the capability experience. The frontend kernel plan at `a4bee991` introduced the rule that every provider a circuit draws stands under its runtime kernel. Platform commit `aa0003fe` adopted the revised frontend kernel map from `b88a5391`.
+
+A map lists every scene, chapter and beat of the plan's designs, the hooks each beat acts on, every screen and each capture it needs (client, theme and width), every declared panel of each surface, and every contract and stylesheet the plan adopts. A plan is done only when its gate exits 0.
 
 ```
 docs/coverage/

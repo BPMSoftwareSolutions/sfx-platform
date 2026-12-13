@@ -11,14 +11,15 @@ import { variableOf } from './panels.mjs';
 
 const DOCS = path.join(ROOT, 'docs/coverage');
 const PLANS = fs.readdirSync(DOCS).filter((f) => /^[a-z0-9-]+\.json$/.test(f) && !f.endsWith('.schema.json')).map((f) => f.slice(0, -5));
-// The digest each plan's coverage section names for its map (sfx-website 5172b181, docs/<plan>-integration.md; the frontend kernel's at a4bee991).
+// Map digests from the adopted sfx-website integration plans at 5172b181.
+// Platform aa0003fe adopted the revised frontend-kernel map from b88a5391.
 const NAMED = {
   'sej-engine': 'sha256:2d0343b5',
   'api-catalogue-maintenance': 'sha256:3b338980',
   'coding-agent': 'sha256:96214003',
   'run-analysis': 'sha256:ecf957f6',
   'capability-experience': 'sha256:5812e152',
-  'frontend-kernel': 'sha256:0cca0a9e',
+  'frontend-kernel': 'sha256:a7604b7f1aa0cc1c9ed39b8c36040078bc38dfdf1758926622f216b56bf6fad9',
 };
 const C = contracts();
 const zero = '0'.repeat(64), at = '2026-12-12T00:00:00Z';

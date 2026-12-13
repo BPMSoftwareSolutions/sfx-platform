@@ -155,6 +155,23 @@ export function sejProblems(document, profile = 'document') {
     equal('$.evidence.reading.digest', evidence.reading.digest, parity.copy.digest);
     for (const [i, fixture] of evidence.fixtures.entries())
       checkOutcome(fixture.source, fixture.expect.outcome, '$.evidence.fixtures[' + i + ']');
+    if (evidence.turn) {
+      const { names, types, failures, feature } = evidence.turn;
+      const ids = keys.filter(id => evidence.trace[id]?.some(t => t.by === 'model'));
+      equal('$.evidence.turn.types', Object.keys(types).sort(), ids);
+      equal('$.evidence.turn.feature.specs', Object.keys(feature.specs).sort(), ids);
+      for (const id of ids) {
+        const src = sources[id];
+        equal('$.evidence.turn.types.' + id, types[id], Object.fromEntries(src.given.map(g => [g.name, g.type])));
+        equal('$.evidence.turn.names.' + id, names[id + '#done'], src.outcomes.find(o => o.classification === 'success')?.id);
+        equal('$.evidence.turn.feature.specs.' + id, feature.specs[id]?.title, src.feature?.title);
+      }
+      for (const [i, f] of failures) {
+        checkOutcome(f.source, f.id, '$.evidence.turn.failures[' + i + ']');
+        if (ids.includes(f.source)) equal('$.evidence.turn.failures[' + i + '].when', f.when,
+          sources[f.source].outcomes.find(o => o.id === f.id && o.classification === 'failure')?.when);
+      }
+    }
   }
   if (proof) {
     equal('$.proof.passed', proof.passed, boundary.checks);

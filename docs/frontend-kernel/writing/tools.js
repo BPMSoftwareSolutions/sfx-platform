@@ -243,6 +243,7 @@ if (toolRule) {
     if ('number' in w) return isNumber(n) === w.number;
     if (w.literal) return n?.type === 'Literal' && !n.regex && typeof n.value === w.literal && !(w.without && n.value.includes(w.without));
     if (w.import) return same(bindingOf(n), w.import);
+    if (w.name) return n?.type === 'Identifier' && n.name === w.name;
     if (w.unclassified) return typeof n === 'string' && !classified.test(n);
     // Arguments that are values: no function, pattern literal or spread.
     if (w.plain) return Array.isArray(n) && n.every(x => !fn(x) && !x.regex && x.type !== 'SpreadElement');
@@ -852,8 +853,39 @@ if (toolRule) {
     if (loop.round === 2) loop.failures.push({ when: bool(when), error });
     s.c.thrown = test(s, or(s.c.thrown, when));
   };
+  // A read in a loop inside a staged loop: one step reads for every pair of an outer item and its inner items, in the
+  // order Node reads them, and each inner item's answer is at its pair's place in that list.
+  const nestedRead = (s, node, r) => {
+    const loop = s.loop, parent = loop.parent, t = r.sej, top = s.c.top;
+    const through = x => inlined(inlined(x, s.c.steps), parent.steps ?? []);
+    const request = through(fillTool(s, node, t.request)), list = through(loop.list);
+    if (free(request).some(v => v !== loop.as && v !== parent.as) || free(list).some(v => v !== parent.as))
+      return scalar(hole(s, node));
+    const items = choose(nothing(list), empty, list);
+    const key = node.start + ' ' + JSON.stringify(renamed(request, { [loop.as]: '#inner' }));
+    let name = parent.reads.get(key);
+    if (!name) {
+      name = number(top, r.id);
+      parent.reads.set(key, name);
+      const pair = fresh('pair').slice(1);
+      top.steps.push({ name, provider: t.provider, ...(parent.when === true ? {} : { when: parent.when }),
+        each: { op: 'flat-map', from: parent.list, as: parent.as, value: { op: 'map', from: items, as: loop.as,
+          value: object({ outer: path('', parent.as), inner: path('', loop.as) }) } },
+        as: pair, limit: tool.limit,
+        expression: { op: 'let', bindings: { [parent.as]: path('outer', pair), [loop.as]: path('inner', pair) }, value: request } });
+    }
+    mark(s, node, r, 'provider:' + t.provider);
+    s.c.forms.at(-1).at = name;
+    const earlier = fresh('earlier');
+    const before = { op: 'length', value: { op: 'flat-map', as: parent.as, value: items, from: { op: 'filter', from: parent.list,
+      as: earlier, where: { op: 'greater-than', left: path('', parent.as + 'Index'), right: path('', earlier + 'Index') } } } };
+    const answer = { op: 'member-at', value: path(name), key: { op: 'add', left: before, right: path('', loop.as + 'Index') } };
+    if (r.refusal === 'throws') loopFailure(s, test(s, and(guard(s), not(nothing(member(answer, 'error'))))), refusalOf(member(answer, 'error')));
+    return scalar(t.answer ? member(answer, t.answer) : null, r.gives);
+  };
   const loopRead = (s, node, r) => {
     const loop = s.loop, t = r.sej, top = s.c.top;
+    if (loop.parent && ruleOf('nested-reads') && !loop.parent.parent) return nestedRead(s, node, r);
     if (loop.parent) return scalar(hole(s, node));
     let request = inlined(fillTool(s, node, t.request), s.c.steps);
     if (free(request).some(v => v !== loop.as)) return scalar(hole(s, node));
@@ -893,6 +925,8 @@ if (toolRule) {
     const loop = { when: bool(guard(s)), list, as, item: fresh('item').slice(1), reads: new Map(), effects: [], failures: [], round: 0, parent };
     function round(sub) {
       loop.round++;
+      // What the body keeps, so a loop inside it can write a kept value where it is used.
+      loop.steps = sub.c.steps;
       const env = scope(sub.env);
       bind(sub, env, item, scalar(path('', as)));
       if (index) bind(sub, env, index, scalar(path('', as + 'Index')));
@@ -1063,6 +1097,19 @@ if (toolRule) {
     if (sub.c.throws.length || sub.c.raises.length || sub.c.steps.some(k => k.provider)) return scalar(hole(s, node));
     mark(s, node, ruleOf('each'), 'op:map');
     return scalar({ op: 'map', from: list, as: item, value: wrap(sub, emit(sub, node, result)) });
+  };
+  // list.reduce(callback, initial): one fold over the list from the initial value; the callback, called with the
+  // value so far, the item and its index, gives the next value. A callback that reads, fails or throws is not folded.
+  const reduceOf = (s, node) => {
+    const [arg, initial] = node.arguments;
+    const v = arg.type === 'Identifier' ? lookup(s.env, arg.name)?.get(arg.name) : fn(arg) ? closure(arg, s.env) : null;
+    if (v?.kind !== 'fn' || v.node.params.length > 3 || v.node.async || v.node.generator ||
+        v.node.params.some(p => p.type !== 'Identifier')) return scalar(hole(s, node));
+    const list = expression(s, node.callee.object), start = expression(s, initial), item = fresh('item'), into = fresh('acc');
+    const sub = inner(s), result = invoke(sub, v, [scalar(path('', into)), scalar(path('', item)), scalar(path('', item + 'Index'))]);
+    if (sub.c.throws.length || sub.c.raises.length || sub.c.steps.some(k => k.provider)) return scalar(hole(s, node));
+    mark(s, node, ruleOf('reduce'), 'op:fold');
+    return scalar({ op: 'fold', from: list, as: item, into, initial: start, value: wrap(sub, emit(sub, node, result)) });
   };
 
   // A read of the file the statement before it wrote, in the same scope with nothing between, answers the bytes
@@ -1316,6 +1363,9 @@ if (toolRule) {
         // A callback that takes its item apart by a pattern is mapped here, where each name is read from the item.
         if (f && (usesEach(f.body, h.env) || failsIn(f.body) || (ruleOf('map-pattern-items') && f.params.some(p => p.type !== 'Identifier')))) return eachMap(s, node);
         if (f && node.arguments[0].type === 'Identifier') return mapNamed(s, node);
+        if (ruleOf('reduce') && node.callee.type === 'MemberExpression' && !node.callee.computed && !node.optional &&
+            node.callee.property.name === 'reduce' && node.arguments.length === 2 && !node.arguments.some(a => a.type === 'SpreadElement'))
+          return reduceOf(s, node);
         break;
       }
     }

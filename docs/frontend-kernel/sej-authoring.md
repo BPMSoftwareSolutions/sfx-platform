@@ -4,6 +4,68 @@ Start with the canonical feature spec. Use the [SEJ schema](../../.sej.schema.js
 single source while you work, then check the assembled module when its other sources are available.
 The [product contract](../sla/product-contract.md) governs migration and retirement.
 
+## Generate SEJ from one JavaScript file
+
+Use the [coding agent's conversion loop](../../live-circuit/circuit/agent/js/frontend-loop.js).
+The reader takes the original JavaScript and the selected mapping. The agent answers only
+the [turn contract](../../live-circuit/circuit/agent/frontend/contracts/frontend-turn.schema.json).
+The loop gets a fresh writing from the reader and projects the feature spec from that writing.
+
+To practise on one file, run either command from the repository root.
+
+```sh
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/generate.mjs question circuit/playback-clock.js
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/generate.mjs rehearse circuit/playback-clock.js
+```
+
+`question` accepts a frontend inventory ID, including an active file. It prints the model's
+input. Keep the JavaScript, example values, recorded calls and classified data out of the
+model conversation. A `rehearse` run uses the retained answers for the clock or
+`circuit/navigation.js`. It regenerates the sources from the retired JavaScript, verifies the
+recorded parity digest, runs every fixture through both paths and checks the assembled candidate
+against the installed module. Add `--json` for the candidate without the installation proof.
+Both commands qualify the local parser declaration and leave the checkout unchanged.
+
+### Answer a conversion turn
+
+Use the person's stated purpose and the outline. Return one JSON object containing these five fields.
+
+| Field | What to supply |
+| --- | --- |
+| `names` | For each success, map `<source>#done` to an uppercase outcome ID. Keep the other outcome IDs unless the conversation supplies a thrown-message slot. |
+| `types` | Map every source ID to its input names and types. Use an empty object for a source with no inputs. |
+| `feature` | Supply status, baseline, providers and one spec per source. For each provider key copy its kind and any spec reference, then add `says`. Describe each input and final outcome. Give every outcome a scenario whose `ends` names it. The loop derives contracts, event IDs, provider steps, classifications and fixture links. |
+| `failures` | Include only observed crash conditions with their source, outcome ID, reason and predicate. Use operators admitted by the selected mapping. |
+| `holes` | Supply readings only for the listed lines and syntax kinds in order. A reading is a proposal. An unresolved hole keeps the original active. |
+
+Keep the reply stable once it passes. If `failed` names a check, correct that part in the same
+conversation. The loop returns only the first failing check. It stops when the reply repeats.
+Changing just a sentence reuses the writing and the observations. A repeated failure cannot
+produce a candidate.
+
+### Prepare an exported-function module
+
+Use the [recorder workflow](../implementation-skills/frontend-kernel/README.md) to capture
+real calls. Pass the agent's answer as `--turn` alongside the journal for that file.
+
+```sh
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/prepare.mjs <inventory-id> <calls.jsonl> --turn <reply.json>
+```
+
+The command compares the original exports with their SEJ stand-ins. The candidate carries
+the accepted answer in `evidence.turn` so a fresh checkout can repeat the conversion from
+the retired original. The journal and reply files are temporary inputs. Approval, proof
+and retirement stay separate. Only the adjacent `*.sej.json` and the unchanged JavaScript
+moved to `retirement/` belong in a migration.
+
+To check this path without preparing a file, run the single exported-function case. It
+uses the console's calls to `experience-fill.js`, supplies a new answer and repeats the
+conversion from the answer kept in the candidate.
+
+```sh
+node --import ./tools/frontend-kernel/register.mjs --test --test-name-pattern="agent generation" tools/frontend-kernel/writing/qualify.mjs
+```
+
 ## Check one file
 
 Run these commands from the repository root. The first checks a draft source. The second checks

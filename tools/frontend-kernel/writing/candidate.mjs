@@ -103,7 +103,7 @@ function collect(sources, fixtures, id, given, run, from) {
  * observation provenance, and optionally the recorded return value.
  * An approval, when provided, must already name the three exact digests.
  */
-export async function valueCandidate({ file, relative, answer, authority, bundleDigest, callers, imports = [], calls, approved }) {
+export async function valueEvidence({ file, relative, answer, authority, bundleDigest, callers, imports = [], calls, approved }) {
   assert.ok(filename.test(relative) && !relative.startsWith('retirement/'), 'Invalid module path');
   assert.ok(answer?.file === file && answer.command === 'read-code-into-circuit', 'Wrong reading');
   const { app, original, sources, trace, holes, n } = answer.written ?? {};
@@ -184,7 +184,7 @@ export async function valueCandidate({ file, relative, answer, authority, bundle
   await verifyOutcomes(sources, fixtureList, examples);
 
   const boundary = { callers, approval: approved || {}, checks: ['values'] };
-  const doc = documentOf({
+  return {
     file: relative, imports, written, sources, boundary,
     parity: {
       copy: { digest: originalDigest },
@@ -192,9 +192,6 @@ export async function valueCandidate({ file, relative, answer, authority, bundle
       hosts: sha256(text(path.join(KERNEL, 'js/hosts.js'))),
       revisions: [{ ...revision, holds: true, examples }],
     },
-  });
-  return {
-    ...doc,
     evidence: {
       reading: { file, digest: originalDigest, bytes: Buffer.byteLength(sourceText), detections: answer.reading.found.length },
       writer: {
@@ -204,4 +201,9 @@ export async function valueCandidate({ file, relative, answer, authority, bundle
       trace, holes, examples, fixtures: fixtureList, scenario: { calls: callList },
     },
   };
+}
+
+export async function valueCandidate(options) {
+  const result = await valueEvidence(options);
+  return { ...documentOf(result), evidence: result.evidence };
 }

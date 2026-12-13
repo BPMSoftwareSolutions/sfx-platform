@@ -81,7 +81,7 @@ const node = [
   op('node-bytes', { value, from: word }, ['from']),
   op('node-buffer', { method: named('length', 'toString'), value, args }, ['args']),
   op('node-member', { value, key: operands }),
-  op('node-pattern', { method: named('split', 'test'), value, pattern: text, flags: { type: 'string', pattern: '^[dgimsuy]*$' } }),
+  op('node-pattern', { method: named('split', 'test', 'replace', 'exec', 'match'), value, pattern: text, flags: { type: 'string', pattern: '^[dgimsuy]*$' }, with: value }, ['with']),
   op('node-text', { value, absent: text }, ['absent']),
   op('node-format', { args, line: bool }, ['line']),
   op('node-method', { method, value, args }),
@@ -91,6 +91,7 @@ const node = [
     'deflateRawSync', 'inflateRawSync', 'unzipSync'), base64: operands, text: operands }, ['base64', 'text'],
     { oneOf: [required('base64'), required('text')] }),
   op('node-json', { value }),
+  op('node-number', { value }),
   op('node-map node-set', { method: named('from', 'get', 'has', 'size', 'keys', 'values', 'entries', 'set', 'add', 'delete', 'clear', 'push'), value, args }, ['args']),
 ];
 
@@ -123,6 +124,7 @@ function expression(groups) {
 
 const written = read('kernel/contracts/written.schema.json');
 const source = read('sej/contracts/sej-source.schema.json');
+const turn = read('agent/frontend/contracts/frontend-turn.schema.json');
 const pins = read('kernel/contracts/manifest.schema.json').properties.sources;
 // The shared manifest also covers active files. These pins describe a retirement.
 if (!pins.items.required.includes('retired')) pins.items.required.push('retired');
@@ -198,6 +200,10 @@ const scenario = {
   oneOf: [required('calls'), required('entry', 'path', 'args'), required('entry', 'path', 'steps')],
 };
 const evidence = record({
+  // Keep the accepted reply with the migration so it can be regenerated from
+  // the retired file without a conversation, a scene or a separate sidecar.
+  turn: { ...record(Object.fromEntries(turn.required.map(key => [key, key === 'holes' ? noHoles :
+    importsOf(turn.$defs[key], { sej: 'expression' })]))), title: turn.title },
   writer: record({ command: { const: 'read-code-into-circuit' }, authority: word, origin: word, revision: positive,
     mapping: digest, program: digest, lower: digest }, ['command', 'authority', 'origin', 'revision', 'mapping', 'program']),
   reading: record({ file: js, digest, bytes: natural, detections: natural }),

@@ -22,9 +22,12 @@
  *   node-assert {op, strict, method, args}    the message node:assert (or node:assert/strict) fails with, else null
  *   node-object {op, method, args}            Object.keys, values, entries, fromEntries or hasOwn, in the order
  *                                              Node keeps an object's keys (SEJ's own object operators sort them)
- *   node-pattern {op, method, value, pattern, flags}
- *                                              a pattern written in place: text.split(pattern) or pattern.test(text),
- *                                              with its own flags, as Node answers it
+ *   node-pattern {op, method, value, pattern, flags, with?}
+ *                                              a pattern written in place: text.split(pattern), pattern.test(text),
+ *                                              text.replace(pattern, with), pattern.exec(text) or text.match(pattern),
+ *                                              with its own flags, as Node answers it; a match is its list of texts,
+ *                                              a group that took part in nothing is null, and no match is null
+ *   node-number {op, value}                   Number(value), as Node converts it
  *   node-math  {op, method, args}             Math.ceil, floor, round, trunc, max, min, abs, sign, pow, sqrt, log2 or
  *                                              log10, as Node answers it
  *   node-array {op, length}                   Array.from({ length }): that many empty items, length read as Node reads
@@ -189,8 +192,18 @@ export const OPERATORS = {
     try { pattern = new RegExp(x.pattern, x.flags); } catch { refused('UNKNOWN_PATTERN'); }
     if (x.method === 'split') return value.split(/** @type {RegExp} */ (pattern));
     if (x.method === 'test') return /** @type {RegExp} */ (pattern).test(value);
+    if (x.method === 'replace') {
+      const by = ev(x.with);
+      if (typeof by !== 'string') refused('OPERAND_NOT_TEXT');
+      return value.replace(/** @type {RegExp} */ (pattern), by);
+    }
+    if (x.method === 'exec' || x.method === 'match') {
+      const found = x.method === 'exec' ? /** @type {RegExp} */ (pattern).exec(value) : value.match(/** @type {RegExp} */ (pattern));
+      return found ? [...found].map(v => v ?? null) : null;
+    }
     return refused('UNKNOWN_PATTERN_METHOD');
   },
+  'node-number': (x, ev) => Number(ev(x.value)),
   'node-text': (x, ev) => {
     const v = ev(x.value);
     return v === null && typeof x.absent === 'string' ? x.absent : String(v);

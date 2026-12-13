@@ -11,6 +11,9 @@ import { ROOT, CIRCUIT } from '../compose.mjs';
 import { hash } from '../mapping.mjs';
 import { fixturesOf } from '../catalogue.mjs';
 import { verifyOutcomes } from '../migration.mjs';
+import { resolveInputs } from '../retained.mjs';
+import { validateSEJ } from '../validate-sej.mjs';
+import { fromCalls } from './generate.mjs';
 import { inventory, latest, measure, qualifyModules } from './modules.mjs';
 
 import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
@@ -210,6 +213,49 @@ test('the declared reader links aliases to a runs step and never substitutes mis
 
 let graph;
 
+test('agent generation from one exported function uses its recorded calls and no prior spec', async () => {
+  const file = 'circuit/experience-fill.js', relative = 'experience-fill.js';
+  const { evidence } = json('live-circuit/circuit/experience-fill.sej.json');
+  const { calls } = resolveInputs(evidence).scenario;
+  const focused = await graphOf(reader, [file]);
+  const inputs = { reader, file, relative, graph: focused, calls };
+  const result = await fromCalls(inputs, async ({ outline, failed, holes }) => {
+    assert.equal(failed, null);
+    assert.deepEqual(holes, []);
+    const [id] = Object.keys(outline);
+    assert.deepEqual(outline[id].inputs, ['template', 'values']);
+    return {
+      names: { [id + '#done']: 'FILLED' }, types: { [id]: { template: 'string', values: 'object' } },
+      failures: [], holes: [],
+      feature: { status: 'proposed-for-review', baseline: 'Observed console calls', providers: {}, specs: {
+        [id]: {
+          title: 'Fill a console template', purpose: 'Keep optional text when all its values are available.',
+          story: { as: 'a console reader', want: 'to see the available details in a link',
+            soThat: 'I can follow it without reading empty optional text' },
+          input: { template: 'The console text with named fields.', values: 'The values by field name.' },
+          responsibility: 'Fill named fields and decide which optional text to keep.',
+          outcomes: { FILLED: 'The caller receives the filled text.' },
+          scenarios: [{ id: 'fill', title: 'Fill a link from the console',
+            given: ['the text and field values the console supplied'], when: ['the console requests a label'], ends: 'FILLED' }],
+          levels: [],
+        },
+      } },
+    };
+  });
+  const [id] = result.written.sources;
+  assert.equal(result.$schema, '../../.sej.schema.json');
+  assert.equal(result.evidence.examples.length, calls.length);
+  assert.equal(result.evidence.fixtures[0].expect.outcome, 'FILLED');
+  assert.deepEqual(result.sources[id].feature.scenarios[0].fixtures, [result.evidence.fixtures[0].label]);
+  assert(!result.proof && !result.boundary.approval.original);
+  assert.deepEqual(await fromCalls(inputs, async () => result.evidence.turn), result);
+  const wrong = structuredClone(result);
+  wrong.evidence.turn.types[id].template = 'number';
+  assert.throws(() => validateSEJ(wrong, 'candidate'), /turn.types/);
+  wrong.evidence.turn.holes.push({});
+  assert.throws(() => validateSEJ(wrong, 'candidate'), /turn.holes/);
+});
+
 test('installed value modules can be rewritten at their recorded rule revision', async () => {
   graph ??= await graphOf(reader);
   const writers = new Map();
@@ -228,6 +274,19 @@ test('installed value modules can be rewritten at their recorded rule revision',
     const prior = n === latest ? reader : await qualifyModules(n, archive);
     const historical = n === latest ? graph : await graphOf(prior, documents.keys());
     for (const [file, doc] of documents) {
+      if (doc.evidence.turn) {
+        const { scenario, turn } = resolveInputs(doc.evidence);
+        const rebuilt = await fromCalls({ reader: prior, graph: historical, file, relative: doc.file,
+          calls: scenario.calls }, async () => turn);
+        assert.deepEqual(rebuilt.sources, doc.sources, file);
+        assert.deepEqual(rebuilt.written, doc.written, file);
+        assert.deepEqual(rebuilt.evidence.trace, doc.evidence.trace, file);
+        assert.deepEqual(rebuilt.evidence.writer, doc.evidence.writer, file);
+        assert.deepEqual(rebuilt.parity, doc.parity, file);
+        assert.deepEqual(rebuilt.boundary.callers, doc.boundary.callers, file);
+        assert.deepEqual(rebuilt.imports, doc.imports, file);
+        continue;
+      }
       const answer = historical.read(file);
       assert.deepEqual(graph.callers(file), doc.boundary.callers, file);
       assert.deepEqual(historical.imports(file), doc.imports, file);

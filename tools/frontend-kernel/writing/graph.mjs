@@ -192,9 +192,10 @@ export async function graphOf(reader, targets) {
     inert.set(id, ok);
     return ok;
   }
-  function read(id) {
+  // The conversation names only the requested file's sources. Attach the
+  // dependency closure after writing them, without retyping imported helpers.
+  function write(id, frontend) {
     if (!dependencies.has(id)) throw Error('Source outside the requested dependency closure: ' + id);
-    if (answers.has(id)) return answers.get(id);
     const { source, imports } = fileOf(id);
     const links = Object.create(null);
     const linked = new Map();
@@ -234,14 +235,24 @@ export async function graphOf(reader, targets) {
       }
     }
     importsOf.set(id, links);
-    const answer = reader.read(id, source, undefined, links);
-    if (answer.written) addRuns(answer.written, linked);
+    const answer = reader.read(id, source, frontend, links);
+    function complete(writing) {
+      const result = { ...writing, sources: { ...writing.sources }, trace: { ...writing.trace } };
+      addRuns(result, linked);
+      return result;
+    }
+    return { answer, complete };
+  }
+  function read(id) {
+    if (answers.has(id)) return answers.get(id);
+    const { answer, complete } = write(id);
+    if (answer.written) answer.written = complete(answer.written);
     answers.set(id, answer);
     return answer;
   }
 
   return {
-    read, paths, bootstrap, cycle,
+    read, write, paths, bootstrap, cycle,
     index: id => fileOf(id).imports,
     unresolved(id) { read(id); return unresolved.get(id); },
     imports: id => [...new Set(fileOf(id).imports.map(item => item.relative)

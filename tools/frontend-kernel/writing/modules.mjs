@@ -62,11 +62,18 @@ export function moduleProposal(revision = latest) {
 // Mirror the declared parser operation locally with exactly its sandbox options.
 // The proposal uses the existing authority basis. Its digest is not an activation.
 export async function qualifyModules(revision = latest, fetchImpl = fetch) {
-  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: revision, fetchImpl });
-  const { definition } = moduleProposal(revision);
+  const base = kept().mechanics;
+  const pilot = base.writes.revisions.some(r => r.n === revision);
+  const { definition } = pilot ? proposal(structuredClone(base)) : moduleProposal(revision);
+  const { entry, dependency, bundleDigest } = await buildParserDeclaration({ moduleBindings: pilot ? 0 : revision, fetchImpl });
   const mapping = definition.semantics.frontend;
   const { authority: id, basis } = foundation.addition;
   const authority = { id, revision: basis.revision + 1, canonical: hash(definition) };
+  if (pilot) {
+    const pins = json(new URL('../../../docs/frontend-kernel/parser/local-qualification.json', import.meta.url));
+    assert.equal(authority.canonical, foundation.addition.canonical, 'Unqualified frontend mapping');
+    assert.equal(bundleDigest, pins.program, 'Unqualified parser declaration');
+  }
   const [compile, run] = entry.operations[0].program;
   const [archive] = dependency.artifacts;
   const program = new Script(compile.arguments[0].value);
@@ -91,7 +98,7 @@ export async function qualifyModules(revision = latest, fetchImpl = fetch) {
       frontend: { revision, includeSource:false, model: { names:{}, failures:[], types:{} } } });
     return result.written?.original?.kind === 'initialization' && result.written.original.inert === true;
   }
-  return { read, index, declarationsOnly, authority, bundleDigest };
+  return { read, index, declarationsOnly, authority, bundleDigest, mechanics: mapping };
 }
 
 export function inventory({ includeRetired = false } = {}) {

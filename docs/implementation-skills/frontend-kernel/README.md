@@ -3,7 +3,8 @@
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its row
 *Frontend kernel*. The dated record of the adoption, with every mend and its status, is
 [docs/frontend-kernel/README.md](../../frontend-kernel/README.md).
-The [SEJ authoring guide](../../frontend-kernel/sej-authoring.md) covers source drafts,
+For a Node.js-to-SEJ request, start with [one file and the coding agent's turn contract](../../frontend-kernel/sej-authoring.md#generate-sej-from-one-javascript-file).
+Use the rule reader for every executable form. The [SEJ authoring guide](../../frontend-kernel/sej-authoring.md) also covers source drafts,
 operator operands and validating a single module against the [JSON Schema](../../../.sej.schema.json).
 
 The console's own files become SEJ, and a kernel runs that SEJ in the page. That kernel is the frontend kernel,
@@ -146,7 +147,9 @@ working index or commits changes.
    Only use inputs safe to retain. Each worker writes a bounded JSONL journal. Failures retain
    a message digest. Clear the variable before proof. Select calls from the journals without
    editing their arguments or answers. Keep any export without a real successful example active.
-3. Run `node tools/frontend-kernel/writing/prepare.mjs <inventory-id> <journal> ...`. Supply
+3. Run `node tools/frontend-kernel/writing/prepare.mjs <inventory-id> <journal> ...`. Add
+   `--turn <reply.json>` to check the agent's answer, generate the spec and keep the accepted
+   turn inside the candidate. Supply
    `--approved` only for a pattern the person has already approved. The original, writing and
    export boundary are bound to that choice. Each value module reuses a single stateless kernel.
    Its proof binds the caller names, imported exports, observed calls and implementation of the

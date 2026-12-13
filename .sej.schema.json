@@ -3335,6 +3335,291 @@
         "fixtures"
       ],
       "properties": {
+        "turn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "names",
+            "types",
+            "feature",
+            "failures",
+            "holes"
+          ],
+          "properties": {
+            "names": {
+              "type": "object",
+              "description": "Each outcome's name, by <source>#done (the success) or <source>#<thrown message>.",
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9.-]*#.+$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              }
+            },
+            "types": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": {
+                  "enum": [
+                    "string",
+                    "number",
+                    "integer",
+                    "boolean",
+                    "array",
+                    "object"
+                  ]
+                }
+              }
+            },
+            "feature": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "baseline",
+                "providers",
+                "specs"
+              ],
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "baseline": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "providers": {
+                  "type": "object",
+                  "description": "What each host provider is asked for, by provider or by provider.request.",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "says"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string"
+                      },
+                      "spec": {
+                        "type": "string"
+                      },
+                      "says": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      }
+                    }
+                  }
+                },
+                "specs": {
+                  "type": "object",
+                  "description": "Each source's spec sentences, by source id.",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "title",
+                      "purpose",
+                      "story",
+                      "input",
+                      "responsibility",
+                      "outcomes",
+                      "scenarios",
+                      "levels"
+                    ],
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "purpose": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      },
+                      "story": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "as",
+                          "want",
+                          "soThat"
+                        ],
+                        "properties": {
+                          "as": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 400
+                          },
+                          "want": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 400
+                          },
+                          "soThat": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 400
+                          }
+                        }
+                      },
+                      "input": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        }
+                      },
+                      "responsibility": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 400
+                      },
+                      "outcomes": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        }
+                      },
+                      "scenarios": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "title",
+                            "given",
+                            "when",
+                            "ends"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]*$"
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "given": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 400
+                              }
+                            },
+                            "when": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 400
+                              }
+                            },
+                            "ends": {
+                              "type": "string",
+                              "pattern": "^[A-Z][A-Z0-9_]*$"
+                            },
+                            "then": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 400
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "levels": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "sli",
+                            "slo",
+                            "measures"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9-]*$"
+                            },
+                            "sli": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 400
+                            },
+                            "slo": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "measures": {
+                              "type": "string",
+                              "pattern": "^(run|outcome:[A-Z][A-Z0-9_]*|step:[a-z$][a-zA-Z0-9$-]*)$"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "failures": {
+              "type": "array",
+              "description": "Each failure the code met only by crashing, declared as an outcome: the condition it meets, and why the code crashed there.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source",
+                  "id",
+                  "when",
+                  "why"
+                ],
+                "properties": {
+                  "source": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]*$"
+                  },
+                  "when": {
+                    "$ref": "#/$defs/expression"
+                  },
+                  "why": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            },
+            "holes": {
+              "type": "array",
+              "maxItems": 0
+            }
+          },
+          "title": "The model's share of a frontend conversion"
+        },
         "writer": {
           "type": "object",
           "additionalProperties": false,
@@ -4818,6 +5103,7 @@
             "node-array",
             "node-zlib",
             "node-json",
+            "node-number",
             "node-map",
             "node-set"
           ]
@@ -6412,7 +6698,10 @@
               "method": {
                 "enum": [
                   "split",
-                  "test"
+                  "test",
+                  "replace",
+                  "exec",
+                  "match"
                 ]
               },
               "value": {
@@ -6424,6 +6713,9 @@
               "flags": {
                 "type": "string",
                 "pattern": "^[dgimsuy]*$"
+              },
+              "with": {
+                "$ref": "#/$defs/toolOperand"
               }
             }
           }
@@ -6687,6 +6979,38 @@
           },
           "then": {
             "title": "node-json",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-number"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-number",
             "type": "object",
             "additionalProperties": false,
             "required": [
