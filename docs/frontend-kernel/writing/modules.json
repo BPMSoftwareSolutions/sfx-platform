@@ -507,6 +507,17 @@
         "elements": "map",
         "Date.parse": { "op": "instant", "digits": 3 }
       }
+    },
+    {
+      "revision": {
+        "n": 14,
+        "says": "Write recursive list transformations with explicit captured inputs and carry local state through callbacks."
+      },
+      "transforms": {
+        "invoke": "call",
+        "collect": "fold",
+        "round": { "op": "fixed", "digits": 0 }
+      }
     }
   ]
 }
