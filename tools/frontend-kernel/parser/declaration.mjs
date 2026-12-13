@@ -123,6 +123,17 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         .replace('!fn(d.init) && !constant(d.init)', '!fn(d.init) && !constant(d.init) && !privateSets.has(d.init)')
         .replace(inspect, () => '          if (inspectRecord(x, inspectExpression)) return false;\n' + inspect);
     }
+    if (moduleBindings >= 13) {
+      const file = 'writing/iteration.js';
+      const iteration = (await readFile(path.join(ROOT, 'docs/frontend-kernel', file), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax(file, iteration);
+      const start = '  const out = Object.create(null)';
+      const inspect = '          if (inspectRecord(x, inspectExpression)) return false;';
+      assert.equal(writer.split(start).length, 2);
+      assert.equal(writer.split(inspect).length, 2);
+      writer = writer.replace(start, () => iteration + '\n' + start)
+        .replace(inspect, () => '          if (inspectIteration(x, inspectExpression)) return false;\n' + inspect);
+    }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const links = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax('writing/imports.js', links);

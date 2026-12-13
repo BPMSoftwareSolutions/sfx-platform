@@ -9948,7 +9948,7 @@
   },
   "proof": {
     "file": "circuit/place.js",
-    "fingerprint": "sha256:de45593c29a46ece69e49edf876a79665318a4fec652fbaf20667604e382b42b",
+    "fingerprint": "sha256:614fbda4a09262a6fc75608276a3c2d917135609d4366206641b46c8f7519363",
     "original": "sha256:18c7b855882bff391b9fb411027c770215359037424288c60c745344fa1c1a19",
     "writing": "sha256:b8fbf5e588e0640e270f7cd81bd9d6c0ab04c1336c8e1b3de860f7b210a88232",
     "revision": 7,
@@ -9959,14 +9959,34 @@
       "script"
     ],
     "carriedFrom": {
-      "fingerprint": "sha256:290e2f45080f99b3693eefd0af45572346edfe13c780d655d61a8e2ca47a2d7a",
-      "identicalPackage": {
-        "base": "bda68362825279e8aaa1b9626464e9da14f3e53a",
-        "input": "deploy/frontend/prepare.mjs",
-        "previous": "sha256:a50e02223ac7699c595dc11d159dce356a76ddc14b6eada638d78631df0bd86c",
-        "next": "sha256:40c617e94672073672cfcaaf2ebf5b5b6f15dc57f8def247bd4682a100b5cff0",
-        "files": 727,
-        "package": "sha256:6d5542072b2fafbc1b3b20914be771d9f7f545bf35c6d3a518626e59c9fb2c2f"
+      "fingerprint": "sha256:de45593c29a46ece69e49edf876a79665318a4fec652fbaf20667604e382b42b",
+      "identicalInputs": {
+        "base": "0ab125e81ffbd7356b5b75a662e4aca852db3349",
+        "delta": {
+          "migration.mjs": {
+            "before": "sha256:04188cdf1b087aaa92536d940003b0be8b9061f62b0b6e241364ee06ac1aa318",
+            "next": "sha256:aa719427a057d5546096df979d1721850a43aa1aa4e93c89586b8d1258c131fe"
+          },
+          "script.mjs": {
+            "before": "sha256:a4a1b560c3d40f7f474636d7c0fd1df61204890ab74e503382acded4c9e40891",
+            "next": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1"
+          },
+          "retained.mjs": {
+            "next": "sha256:683d1c7cc9a45a8d6ee04dff264f138bfb88687dcef7a75d0c32acaddd70fd03"
+          }
+        },
+        "method": "Compared validators on inline evidence by identity and reproduced both fixture paths. Prior client observations retained."
+      },
+      "carriedFrom": {
+        "fingerprint": "sha256:290e2f45080f99b3693eefd0af45572346edfe13c780d655d61a8e2ca47a2d7a",
+        "identicalPackage": {
+          "base": "bda68362825279e8aaa1b9626464e9da14f3e53a",
+          "input": "deploy/frontend/prepare.mjs",
+          "previous": "sha256:a50e02223ac7699c595dc11d159dce356a76ddc14b6eada638d78631df0bd86c",
+          "next": "sha256:40c617e94672073672cfcaaf2ebf5b5b6f15dc57f8def247bd4682a100b5cff0",
+          "files": 727,
+          "package": "sha256:6d5542072b2fafbc1b3b20914be771d9f7f545bf35c6d3a518626e59c9fb2c2f"
+        }
       }
     }
   }

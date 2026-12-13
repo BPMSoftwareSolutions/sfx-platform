@@ -1006,7 +1006,7 @@
   },
   "proof": {
     "file": "sej/draw.js",
-    "fingerprint": "sha256:850f2c98792804504d6e4f290522cbf1e3fa729929b490451ac1320ad7779b3e",
+    "fingerprint": "sha256:39101b495f3438a03e4e5d06dbb37608e21c980ffb3866486fe0ea9d0c92fafb",
     "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
     "writing": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
     "revision": 9,
@@ -1015,6 +1015,26 @@
     "fixtures": 1,
     "passed": [
       "values"
-    ]
+    ],
+    "carriedFrom": {
+      "fingerprint": "sha256:850f2c98792804504d6e4f290522cbf1e3fa729929b490451ac1320ad7779b3e",
+      "identicalInputs": {
+        "base": "0ab125e81ffbd7356b5b75a662e4aca852db3349",
+        "delta": {
+          "migration.mjs": {
+            "before": "sha256:04188cdf1b087aaa92536d940003b0be8b9061f62b0b6e241364ee06ac1aa318",
+            "next": "sha256:aa719427a057d5546096df979d1721850a43aa1aa4e93c89586b8d1258c131fe"
+          },
+          "script.mjs": {
+            "before": "sha256:a4a1b560c3d40f7f474636d7c0fd1df61204890ab74e503382acded4c9e40891",
+            "next": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1"
+          },
+          "retained.mjs": {
+            "next": "sha256:683d1c7cc9a45a8d6ee04dff264f138bfb88687dcef7a75d0c32acaddd70fd03"
+          }
+        },
+        "method": "Compared validators on inline evidence by identity and reproduced both fixture paths. Prior client observations retained."
+      }
+    }
   }
 }

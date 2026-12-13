@@ -24,6 +24,10 @@
     {
       "n": 106,
       "says": "Print any values as console prints them, end the process with process.exit, destructure a list, choose a switch case that does not fall through, and spread objects into an object."
+    },
+    {
+      "n": 107,
+      "says": "Read a loop that reads, fails or writes as stages, forEach as a loop, Buffer.from of a text, a digest of bytes or an encoded text, a Buffer's length and text, and a member chosen by a computed key."
     }
   ],
   "rules": [
@@ -2018,6 +2022,215 @@
                   "explicit": true,
                   "sej": {
                     "op": "merge"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 107,
+          "says": "Read a loop that reads, fails or writes as stages, forEach as a loop, Buffer.from of a text, a digest of bytes or an encoded text, a Buffer's length and text, and a member chosen by a computed key.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "digest",
+                  "of": "node",
+                  "says": "The digest of a text or of bytes.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".digest"
+                  ],
+                  "args": 1,
+                  "gives": "text",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "literal": "string"
+                    },
+                    {
+                      "at": "callee.object.callee.property.name",
+                      "is": "update"
+                    },
+                    {
+                      "at": "callee.object.callee.object.callee",
+                      "import": [
+                        "node:crypto",
+                        "createHash"
+                      ]
+                    },
+                    {
+                      "at": "callee.object.callee.object.arguments.0",
+                      "literal": "string"
+                    },
+                    {
+                      "at": "callee.object.arguments.length",
+                      "is": 1
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-hash",
+                    "algorithm": {
+                      "$value": "callee.object.callee.object.arguments.0.value"
+                    },
+                    "value": {
+                      "$": "callee.object.arguments.0"
+                    },
+                    "from": {
+                      "$from": "callee.object"
+                    },
+                    "encoding": {
+                      "$value": "arguments.0.value"
+                    }
+                  }
+                },
+                {
+                  "id": "digest-encoded",
+                  "of": "node",
+                  "says": "The digest of a text in an encoding.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".digest"
+                  ],
+                  "args": 1,
+                  "gives": "text",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "literal": "string"
+                    },
+                    {
+                      "at": "callee.object.callee.property.name",
+                      "is": "update"
+                    },
+                    {
+                      "at": "callee.object.callee.object.callee",
+                      "import": [
+                        "node:crypto",
+                        "createHash"
+                      ]
+                    },
+                    {
+                      "at": "callee.object.callee.object.arguments.0",
+                      "literal": "string"
+                    },
+                    {
+                      "at": "callee.object.arguments.length",
+                      "is": 2
+                    },
+                    {
+                      "at": "callee.object.arguments.1",
+                      "literal": "string"
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-hash",
+                    "algorithm": {
+                      "$value": "callee.object.callee.object.arguments.0.value"
+                    },
+                    "value": {
+                      "$": "callee.object.arguments.0"
+                    },
+                    "from": {
+                      "$from": "callee.object"
+                    },
+                    "encoding": {
+                      "$value": "arguments.0.value"
+                    }
+                  }
+                },
+                {
+                  "id": "bytes-of-text",
+                  "of": "node",
+                  "says": "A text's bytes.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Buffer.from"
+                  ],
+                  "args": 1,
+                  "gives": "bytes",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "text": true
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-bytes",
+                    "value": {
+                      "$": "arguments.0"
+                    }
+                  }
+                },
+                {
+                  "id": "bytes-of-encoded-text",
+                  "of": "node",
+                  "says": "A text's bytes in an encoding.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Buffer.from"
+                  ],
+                  "args": 2,
+                  "gives": "bytes",
+                  "where": [
+                    {
+                      "at": "arguments.1",
+                      "literal": "string"
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-bytes",
+                    "value": {
+                      "$": "arguments.0"
+                    },
+                    "from": {
+                      "$value": "arguments.1.value"
+                    }
+                  }
+                },
+                {
+                  "id": "loop",
+                  "of": "node",
+                  "says": "A loop whose body reads, fails or writes: reads for every item first, then each item until the first that fails, then the writes of the items before it.",
+                  "node": [
+                    "ForOfStatement",
+                    "CallExpression"
+                  ],
+                  "explicit": true,
+                  "sej": {}
+                },
+                {
+                  "id": "buffer",
+                  "of": "node",
+                  "says": "A Buffer's length or its text, as Node answers them.",
+                  "node": [
+                    "MemberExpression",
+                    "CallExpression"
+                  ],
+                  "explicit": true,
+                  "sej": {
+                    "op": "node-buffer"
+                  }
+                },
+                {
+                  "id": "member-by-key",
+                  "of": "node",
+                  "says": "The member a computed key names, as JavaScript reads it.",
+                  "node": [
+                    "MemberExpression"
+                  ],
+                  "explicit": true,
+                  "sej": {
+                    "op": "node-member"
                   }
                 }
               ]

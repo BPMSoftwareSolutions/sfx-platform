@@ -495,6 +495,18 @@
           "split": "matches-all"
         }
       }
+    },
+    {
+      "revision": {
+        "n": 13,
+        "says": "Write indexed iteration, updates to local records, prefix substitutions and millisecond instants."
+      },
+      "iteration": {
+        "forEach": "fold",
+        "update": "merge",
+        "elements": "map",
+        "Date.parse": { "op": "instant", "digits": 3 }
+      }
     }
   ]
 }

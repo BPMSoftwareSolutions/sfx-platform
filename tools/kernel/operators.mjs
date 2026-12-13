@@ -12,6 +12,9 @@
  *   node-hash  {op, algorithm, value, from?, encoding}
  *                                              createHash(algorithm).update(value, from).digest(encoding)
  *   node-format {op, args, line?}             util.format(...args), as console.log writes it (and a newline)
+ *   node-bytes {op, value, from?}              Buffer.from(value, from), as base64: a text's bytes
+ *   node-buffer {op, method, value, args}     a Buffer's length or toString(encoding), the Buffer given as base64
+ *   node-member {op, value, key}              value[key]: an object's own property, a list's item or a text's character
  *   node-text  {op, value, absent?}            String(value): a list joined with commas, an object [object Object];
  *                                              absent, for a value JavaScript holds as undefined, in place of null
  *   node-method {op, method, value, args}     a text's or a list's own pure method (endsWith, split, includes,
@@ -43,6 +46,7 @@ const TEXT_METHODS = new Set(['endsWith', 'startsWith', 'includes', 'indexOf', '
 const LIST_METHODS = new Set(['includes', 'indexOf', 'lastIndexOf', 'at', 'join', 'concat', 'flat']);
 const ASSERTS = new Set(['equal', 'notEqual', 'strictEqual', 'notStrictEqual', 'deepEqual', 'notDeepEqual', 'deepStrictEqual',
   'notDeepStrictEqual', 'match', 'doesNotMatch', 'ok']);
+const ENCODINGS = new Set(['utf8', 'utf-8', 'base64', 'base64url', 'hex', 'latin1', 'binary', 'ascii', 'ucs2', 'utf16le']);
 const OBJECT = new Set(['keys', 'values', 'entries', 'fromEntries', 'hasOwn']);
 
 /** @param {any} list */
@@ -80,7 +84,30 @@ export const OPERATORS = {
     if (typeof value !== 'string') refused('OPERAND_NOT_TEXT');
     if (!HASHES.has(x.algorithm)) refused('UNKNOWN_HASH');
     if (!['hex', 'base64', 'base64url'].includes(x.encoding)) refused('UNKNOWN_ENCODING');
-    return createHash(x.algorithm).update(value, x.from === 'base64' ? 'base64' : 'utf8').digest(x.encoding);
+    if (x.from !== undefined && !ENCODINGS.has(x.from)) refused('UNKNOWN_ENCODING');
+    return createHash(x.algorithm).update(value, x.from ?? 'utf8').digest(x.encoding);
+  },
+  'node-bytes': (x, ev) => {
+    const value = ev(x.value);
+    if (typeof value !== 'string') refused('OPERAND_NOT_TEXT');
+    if (x.from !== undefined && !ENCODINGS.has(x.from)) refused('UNKNOWN_ENCODING');
+    return Buffer.from(value, x.from ?? 'utf8').toString('base64');
+  },
+  'node-buffer': (x, ev) => {
+    const value = ev(x.value), args = x.args === undefined ? [] : ev(x.args);
+    if (typeof value !== 'string') refused('OPERAND_NOT_TEXT');
+    const bytes = Buffer.from(value, 'base64');
+    if (x.method === 'length') return bytes.length;
+    if (x.method !== 'toString' || (args[0] !== undefined && !ENCODINGS.has(args[0]))) refused('UNKNOWN_BUFFER_METHOD');
+    return bytes.toString(args[0] ?? 'utf8');
+  },
+  'node-member': (x, ev) => {
+    const value = ev(x.value), key = ev(x.key);
+    if (value === null || value === undefined) refused('OPERAND_NOT_OBJECT');
+    if (typeof value !== 'object' && typeof value !== 'string') return null;
+    const own = typeof value === 'string' || Array.isArray(value) ? key in Object(value) && !(typeof key === 'string' && isNaN(Number(key)) && key !== 'length')
+      : Object.hasOwn(value, key);
+    return own ? value[key] ?? null : null;
   },
   'node-text': (x, ev) => {
     const v = ev(x.value);

@@ -108,17 +108,20 @@ export async function fixturesOf(written, results, cases = []) {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-absent-'));
   try {
     const files = hostsOf().files;
+    let trials = 0;
     for (const base of bases) {
       if (outcomes.every((/** @type {string} */ o) => found.has(o))) break;
       const run = (await runBoth(written, base)).local;
       for (const step of run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && s.provider === 'files' && !s.skipped)) {
         const request = step.calls[0]?.request, key = PATHS.find(k => typeof request?.[k] === 'string');
         if (!key) continue;
-        const answer = hide(files({ ...request, [key]: path.join(empty, 'absent', path.basename(request[key])) }, {}), [empty, pathToFileURL(empty).href], SANDBOX);
+        const absent = path.join(empty, 'absent-' + ++trials, path.basename(request[key]));
+        const answer = hide(files({ ...request, [key]: absent }, {}), [empty, pathToFileURL(empty).href], SANDBOX);
         if (!answer.error) continue;
         const answers = { ...base.answers, [step.name]: step.each ? [answer, ...base.answers[step.name].slice(1)] : answer };
         const trial = { ...base, answers, expect: null };
-        const ends = (await runBoth(written, trial)).local.outcome;
+        const tried = (await runBoth(written, trial)).local, ends = tried.outcome;
+        if (process.env.NODE_TOOL_DEBUG) console.error('refuse', step.name, '->', ends, JSON.stringify(tried.caught)?.slice(0, 300));
         if (!ends || found.has(ends)) continue;
         found.set(ends, { ...base, label: `${base.from}, where ${step.name} is refused: it ends ${ends}`, answers, expect: { outcome: ends } });
       }

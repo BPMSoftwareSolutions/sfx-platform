@@ -83,7 +83,7 @@ test('untranslated operations never create callable substitutes or qualify a par
     'export const custom = (String, v) => String(v);',
     'export function* rows() { yield 1; }',
     'export const build = x => new Map(x);',
-    'export const text = x => x.replace(/ab/g, "x");',
+    'export const text = x => x.replace(/(ab)/g, "$1");',
     'export { run } from "./dep.js";',
     'import { load } from "./other.js"; export function show() { return load(); }',
     'globalThis.sideEffect();',
@@ -201,9 +201,10 @@ test('the declared reader links aliases to a runs step and never substitutes mis
   assert.equal(await verifyOutcomes(sources, cases, []), 2);
 });
 
-const graph = await graphOf(reader);
+let graph;
 
 test('installed value modules can be rewritten at their recorded rule revision', async () => {
+  graph ??= await graphOf(reader);
   const writers = new Map([[latest, { reader, graph }]]);
   for (const [file, location] of inventory({ includeRetired: true })) {
     if (files.has(file)) continue;
@@ -231,7 +232,8 @@ test('installed value modules can be rewritten at their recorded rule revision',
   }
 });
 
-test('the caller graph protects the kernel bootstrap and recognizes test imports', () => {
+test('the caller graph protects the kernel bootstrap and recognizes test imports', async () => {
+  graph ??= await graphOf(reader);
   assert(graph.bootstrap.has('sej/sej.js'));
   assert(graph.bootstrap.has('sej/model.js'));
   assert(!graph.bootstrap.has('sej/draw.js'));
@@ -247,8 +249,49 @@ test('a declared failure propagates through the value port without poisoning lat
   assert.equal(api.check('ok'), 'ok');
 });
 
+test('record operations preserve guarded reads, list order and record keys', () => {
+  for (const [source, input, expected] of [
+    ['export function get(x) { let v = null; try { const p = JSON.parse(x); v = p.id; } catch {} return v; }', '{"id":42}', 42],
+    ['export function get(x) { let v = null; try { const p = JSON.parse(x); v = p.id; } catch {} return v; }', '{', null],
+    ['export const get = x => [...x].sort((a,b) => b.n - a.n).map(r => r.id);',
+      [{ id: 'a', n: 2 }, { id: 'b', n: 3 }, { id: 'c', n: 2 }], ['b', 'a', 'c']],
+    ['const keys = new Set(["ok"]); export const get = x => keys.has(x);', 'ok', true],
+    ['export const get = x => Object.fromEntries(x.map(([k,v]) => [k,v+1]));', [['a.b', 1]], { 'a.b': 2 }],
+    ['export const get = x => x.split(".").reduce((a,v) => a+v.length, 0);', 'a..bc.', 3],
+  ]) {
+    const w = read('other/records.js', source).written;
+    assert.deepEqual(w.holes, [], source);
+    const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
+    assert.deepEqual(api.get(input), expected, source);
+  }
+});
+
+test('indexed iteration only updates locally constructed records', () => {
+  for (const [body, input, expected] of [
+    ['const byKey={}; x.forEach((a,i)=>{byKey[a]=i;}); return byKey;', ['a.b','a','a.b'], { 'a.b': 2, a: 1 }],
+    ['const rows=x.map(v=>({v})); for(const r of rows){let n=0; for(let i=0;i<r.v;i++) n++; r.count=n;} return rows;',
+      [0,2], [{v:0,count:0},{v:2,count:2}]],
+    ['const out=[]; x.forEach((a,i)=>{for(const v of a) out.push([i,v]);}); return out;', [[2],[],[3,4]], [[0,2],[2,3],[2,4]]],
+    ['return Date.parse(x);', '2026-12-07T20:00:00.123456Z', Date.parse('2026-12-07T20:00:00.123456Z')],
+    ['return x.replace(/^tag:[a-z]+:/, "");', 'tag:abc:42', '42'],
+  ]) {
+    const w = read('other/iteration.js', 'export function get(x){' + body + '}').written;
+    assert.deepEqual(w.holes, [], body);
+    const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
+    assert.deepEqual(api.get(input), expected, body);
+  }
+  for (const body of ['x.value=2; return x;', 'for(const v of x) v.n=0; return x;',
+    'const o={}; const p=o; o.x=1; return p;', 'x.forEach(async v=>v); return x;',
+    'const rows=x.map(v=>v); for(const r of rows) r.n=2; return rows;']) {
+    const w = read('other/iteration.js', 'export function get(x){' + body + '}').written;
+    assert(w.holes.length && !w.app.ports.get, body);
+  }
+});
+
 test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {
   const cases = [
+    ['return x.replace(/ab/g, "x");', 'abbab', 'xbx'],
+    ['return /foo/i.test(x);', 'FOO', true],
     ['return /^\\/[\\w-]{1,12}$/.test(x);', '/allowed', true],
     ['return /^\\/[\\w-]{1,12}$/.test(x);', '/x?z', false],
     ['return x.replace(/\\{([a-z]+)\\}/g, (m,k) => k === "a" ? "{b}" : m);', '🎵 {a}/{b}', '🎵 {b}/{b}'],
@@ -264,7 +307,7 @@ test('pattern callbacks preserve unmatched text, nested captures and query inter
     const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
     assert.equal(api.processValue(input), expected, body);
   }
-  for (const body of ['x.replace(/a*/g, m => m)', '/foo/i.test(x)', 'x.replace(/(a)/g, (m, a, offset) => offset)',
+  for (const body of ['x.replace(/a*/g, m => m)', '/foo/ig.test(x)', 'x.replace(/(a)/g, (m, a, offset) => offset)',
     'x.replace(/a/g, m => { x = m; return m; })']) {
     const w = read('other/test.js', 'export const check = x => ' + body + ';').written;
     assert(w.holes.length && !w.app.ports.check, body);
