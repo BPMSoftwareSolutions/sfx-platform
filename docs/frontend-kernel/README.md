@@ -61,7 +61,7 @@ the recorded reading in dark and light themes. The earlier record identifies the
 observations but does not say who performed that walkthrough.
 
 The [coverage record](../coverage/frontend-kernel.evidence.json) covers the saved replay
-in both clients and themes. It includes 18 screens and 76 clean captures. All six panel
+in both clients and themes. It includes 23 screens and 98 clean captures. All six panel
 checks included restoring the panel's size after a reload. The record counts the
 screens the tool captured. It leaves open which ones a reviewer inspected.
 
@@ -369,6 +369,21 @@ app starts in 0.2 seconds and still refuses a document that changed since.
   digests covered the circuit. Here the band grows to hold them.
 - *On a phone the board stacks*, and the open file's name scrolls in its own bar. Before this change
   that name stretched the file page past the screen.
+
+**The coverage gate**, on December 13, from the state the checks above describe:
+
+```
+frontend-kernel/navigation: 21/21 beats held, 4/4 screens captured
+frontend-kernel/playback-clock: 18/18 beats held, 4/4 screens captured
+frontend-kernel/load: 15/15 beats held, 5/5 screens captured
+screens of no scene: 10/10 captured
+frontend-kernel: 54/54 beats held, 23/23 screens captured, 0 findings
+frontend-kernel: complete
+```
+
+**On staging**, at release `93d1796`, both documents the scene opens loaded with their seven checks
+holding, and both footer fixtures ran to their outcomes with every tie holding. Files took about 5
+seconds to open there, cached or not: the page asks for nearly 300 files each time.
 
 ### The specs are still missing
 

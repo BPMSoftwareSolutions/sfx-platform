@@ -87,7 +87,7 @@ The gates at `93d8fa9`, 2026-12-12:
 | `run-analysis` | 61 of 119 | 0 of 142 | 0 of 9 | 0 of 7 | 0 of 1 | 1 |
 | `capability-experience` | no scenes | 0 of 400 | 0 of 5 | 0 of 7 | 0 of 1 | no evidence yet |
 
-The sixth plan, `frontend-kernel`, at its own gate on 2026-12-12: complete. 39 of 39 beats held, 76 of 76 captures clean, 6 of 6
+The sixth plan, `frontend-kernel`, at its own gate on 2026-12-13, over the map of its third scene: complete. 54 of 54 beats held, 98 of 98 captures clean, 6 of 6
 panels, 11 of 11 contracts and 1 of 1 stylesheet, and every provider drawn stands under its runtime kernel, wired once.
 
 The work, in order. Each item is done when its plan's gate reports no finding of that kind.
