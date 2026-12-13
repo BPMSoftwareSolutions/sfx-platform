@@ -237,6 +237,7 @@ test('the file page reads a mapping once and only accepts results pinned to the 
   assert.equal(result.readings[m.file].found.length, 82);
   assert.equal(result.code[m.file], source);
   assert.deepEqual(result.traces[m.file], expected.written.trace);
+  assert.deepEqual(result.writings[m.file], { run: line.run, written: expected.written });
   assert.equal(addressOf({ screen: 'files', conversation: 'c-1' }), '/circuit/agent?frontend=files&conversation=c-1');
   assert.deepEqual(await fromConversation(conversation, foundation, manifest, contracts, async () => base), { readFailed: true });
   assert.deepEqual(await fromConversation({ turns: [] }, foundation, manifest, contracts, async () => assert.fail()), {});

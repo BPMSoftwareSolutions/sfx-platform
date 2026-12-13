@@ -250,10 +250,14 @@ export function conversionHtml(D, S, o = {}) {
       const word = record.failed ? r.rejected : record.checked ? r.checked : r.active;
       return `<li class="rp-item">${link(record.run, fill(word, { n: i + 1, check: record.failed }))}</li>`;
     });
-    const action = c?.running ? press('convert:stop', e(r.stop), 'act') :
+    for (const [source, forms] of Object.entries(d.live.verified.written.trace)) {
+      const marks = marksHtml(D, { forms, names: [], spec: !!c?.sources?.[source] });
+      rows.push(`<li class="rp-item fk-turn">${ic('braces')}<div><small class="fk-edit">${e(source)}</small>${marks}</div></li>`);
+    }
+    const action = c?.running ? (c.stopped ? '' : press('convert:stop', e(r.stop), 'act')) :
       c?.sources ? '' : press('convert:start', e(fill(r.start, { file: d.live.file })), 'act primary');
     const state = c?.sources ? r.ready : c?.failed ? fill(r.error, { check: c.failed }) :
-      c?.stopped ? r.stopped : c?.running ? r.active : r.about;
+      c?.stopped ? (c.running ? r.stopping : r.stopped) : c?.running ? r.active : r.about;
     return `<aside class="ag-dock fk-dock" aria-label="${e(W.title)}">${head}${link(d.live.verified.run, r.reading)}
       <ol class="rp-list fk-turns">${rows.join('')}</ol><div aria-live="polite">${note(state)}</div><span class="opts">${action}</span></aside>`;
   }
@@ -297,7 +301,7 @@ function marksHtml(D, a) {
   const { guide } = frontend.parts, W = D.surface.mechanics, rules = new Map();
   for (const f of a.forms.filter((/** @type {any} */ x) => x.by === 'rule')) { const k = `${f.of}/${f.rule}/${f.n}`; rules.set(k, [...(rules.get(k) ?? []), f]); }
   const chips = [...rules.values()].map((fs) => { const g = D.mechanics ? frontend.mechOf(D, fs[0].of) : null; return guide(g?.glyph ?? 'info', `${g?.word ?? fs[0].of} · ${fs[0].rule}`, fill(W.byRule, { n: fs[0].n, line: [...new Set(fs.map((/** @type {any} */ f) => f.line))].join(', '), forms: fs.map((/** @type {any} */ f) => f.form).join(', ') }), 'icon-only'); });
-  const read = a.forms.filter((/** @type {any} */ x) => x.by === 'read'), model = a.forms.filter((/** @type {any} */ x) => x.by === 'model');
+  const read = a.forms.filter((/** @type {any} */ x) => x.by === 'read' || x.by === 'plain'), model = a.forms.filter((/** @type {any} */ x) => x.by === 'model');
   if (read.length) chips.push(guide('eye', W.read, read.map((/** @type {any} */ f) => f.form).join(', '), 'icon-only'));
   const modelSays = [...a.names, ...model.map((/** @type {any} */ f) => f.form), ...(a.spec ? [W.spec] : [])];
   if (modelSays.length) chips.push(guide('sparkle', W.model, modelSays.join(', '), `icon-only${model.length ? ' tone-violet' : ''}`));

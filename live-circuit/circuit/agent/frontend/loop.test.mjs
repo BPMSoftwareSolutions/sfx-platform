@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkTurn, generate, rounds, turnOf } from '../js/frontend-loop.js';
+import { randomUUID } from 'node:crypto';
+import { checkTurn, completeReading, conversationRounds, generate, modelReply, rounds, turnOf } from '../js/frontend-loop.js';
+import { apply, canConvert, initial, sourcesAt, targets } from '../js/frontend.js';
+import { conversionHtml } from '../js/repairs.js';
+import { dataOfKept } from './replay.mjs';
 import { kept, mine, moduleOf, modules, serving } from '../../../../tools/frontend-kernel/compose.mjs';
 import { foundation } from '../../../../tools/frontend-kernel/mapping.mjs';
 import { validateSEJ } from '../../../../tools/frontend-kernel/validate-sej.mjs';
+
+function envelope({ input }, structuredValue) {
+  const { requestId, requestLineage } = input;
+  return { carrierType: 'governed-model-response-evidence.v1', disposition: 'MODEL_RESPONSE_OBTAINED', requestId,
+    receipt: { requestId, requestLineage, httpStatus: 200 }, response: { format: 'json', structuredValue } };
+}
 
 for (const id of modules()) {
   const m = moduleOf(id), writing = serving(id);
@@ -16,6 +26,82 @@ for (const id of modules()) {
   const bare = kept().written[id].find(w => w.n === writing.n);
   const answer = { file: m.file, contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit',
     status: 'WRITTEN', code: null, authority, reading: context.reading, written: bare };
+
+  test(id + ': only a matching conversation reading enables the live dock', async () => {
+    const d = dataOfKept(), module = d.modules[id];
+    const s = { ...initial(d, { screen: 'file', file: m.file, conversation: 'selected' }), dock: true };
+    d.mechanics = { ...d.mechanics, parser: { ...d.mechanics.parser, authority } };
+    assert.equal(canConvert(d, s), false);
+    assert.doesNotMatch(conversionHtml(d, s), /convert:start/);
+    const run = randomUUID();
+    module.verified = { run, written: bare };
+    for (const patch of [{ verified: null }, { verified: { run } }, { digest: '' }, { digest: run },
+      { pinned: {} }, { verified: { run, written: { ...bare, holes: [{}] } } }, { app: {} }]) {
+      const stale = { ...module, ...patch };
+      assert.deepEqual(await completeReading(stale, d.mechanics, s.conversation, () => assert.fail('admitted')),
+        { failed: 'reading' });
+    }
+    assert.equal(canConvert({ ...d, readFailed: true }, s), false);
+    assert.equal(canConvert(d, { ...s, conversation: null }), false);
+    assert.equal(canConvert(d, { ...s, scene: m.scene }), false);
+    assert.ok(targets(d, s).has('convert:start'));
+    const dock = conversionHtml(d, s);
+    assert.match(dock, /convert:start/);
+    assert.doesNotMatch(dock, /undefined|NaN/);
+    assert.ok(dock.includes(d.surface.mechanics.model) && dock.includes(d.surface.mechanics.read));
+    for (const source of Object.keys(bare.sources)) assert.ok(dock.includes(source));
+    const records = [{ run, checked: true, failed: 'form' }];
+    const active = { ...s, conversion: { running: true, records } };
+    assert.match(conversionHtml(d, active), /Round 1 returned for correction · form/);
+    assert.ok(targets(d, active).has('convert:stop'));
+    active.conversion.stopped = true;
+    assert.doesNotMatch(conversionHtml(d, active), /convert:(start|stop)/);
+    assert.ok(!targets(d, active).has('convert:stop'));
+    const ready = { ...s, conversion: { records, sources: writing.sources } };
+    assert.equal(sourcesAt(d, ready), writing.sources);
+    assert.equal(apply(d, ready, 'view:files').conversion, null);
+    assert.equal(apply(d, ready, 'file:' + d.modules[modules().find(other => other !== id)].file).conversion, null);
+  });
+
+  test(id + ': independent model runs converge on checked words without exposing predicates or rejected text', async () => {
+    const d = dataOfKept(), module = d.modules[id];
+    module.verified = { run: randomUUID(), written: bare };
+    const valid = { ...turn, failures: [] };
+    const wrong = { ...valid, feature: { ...turn.feature, status: 'rejected-status' } };
+    const replies = [wrong, valid, structuredClone(valid)], requests = [], records = [];
+    const result = await completeReading(module, { ...d.mechanics, parser: { authority } }, 'selected', async admission => {
+      assert.ok(replies.length);
+      requests.push(admission);
+      return { runId: randomUUID(), output: envelope(admission, replies.shift()) };
+    }, record => records.push(record));
+    assert.deepEqual(result.sources, writing.sources);
+    assert.deepEqual(records.map(r => r.failed), [null, 'spec', null]);
+    assert.equal(new Set(records.map(r => r.request)).size, 3);
+    for (const [index, { input }] of requests.entries()) {
+      assert.deepEqual(input.requestLineage, records.slice(0, index).map(r => r.run));
+      const messages = input.modelRequest.interaction.messages;
+      const question = JSON.parse(messages[1].content);
+      assert.equal(question.failed, records[index].failed);
+      assert.equal(question.counts.detections, context.reading.found.length);
+      const frame = JSON.parse(messages[0].content.split('\n').at(-1));
+      assert.deepEqual(frame.types, turn.types);
+      assert.deepEqual(frame.names, turn.names);
+      assert.deepEqual(Object.keys(frame.feature.providers).sort(), Object.keys(turn.feature.providers).sort());
+      if (index === 2) assert.deepEqual(frame.feature, valid.feature);
+      const sent = JSON.stringify(messages);
+      for (const denied of ['rejected-status', turn.failures[0].why, module.code, JSON.stringify(context.fixtures[0].given)])
+        assert.ok(!sent.includes(denied));
+    }
+    const request = requests.at(-1), output = envelope(request, valid);
+    assert.equal(modelReply(output, requests[0]), undefined);
+    assert.equal(modelReply({ ...output, receipt: { ...output.receipt, requestLineage: [] } }, request), undefined);
+    assert.equal(modelReply({ ...output, receipt: { ...output.receipt, httpStatus: 422 } }, request), undefined);
+    assert.equal(modelReply({ ...output, disposition: 'RESPONSE_FORMAT_NOT_SATISFIED' }, request), null);
+    const runId = randomUUID();
+    const ask = conversationRounds(selection, async a => ({ runId, output: envelope(a, valid) }));
+    assert.deepEqual(await ask({ outline: {} }), valid);
+    assert.equal(await ask({ outline: {} }), undefined);
+  });
 
   test(id + ': the bare writing and accepted sentences produce the complete delivered sources', async () => {
     assert.ok(Object.values(bare.sources).every(s => !s.feature && !s.examples));

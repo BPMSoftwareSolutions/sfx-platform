@@ -198,6 +198,7 @@
       "status": "proposed-for-review",
       "start": "Generate SEJ for {file}",
       "stop": "Stop after this round",
+      "stopping": "Finishing this round. No further rounds will start.",
       "about": "Use the verified reading and ask for the remaining feature sentences. Each round runs through the selected model. This leaves the installed file unchanged.",
       "reading": "Reading run",
       "active": "Checking the model’s reply…",

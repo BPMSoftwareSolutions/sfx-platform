@@ -14,6 +14,7 @@ import { verifyOutcomes } from '../migration.mjs';
 import { resolveInputs } from '../retained.mjs';
 import { validateSEJ } from '../validate-sej.mjs';
 import { fromCalls } from './generate.mjs';
+import { modelFromCalls } from './model.mjs';
 import { inventory, latest, measure, qualifyModules } from './modules.mjs';
 
 import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
@@ -219,6 +220,10 @@ test('agent generation from one exported function uses its recorded calls and no
   const { calls } = resolveInputs(evidence).scenario;
   const focused = await graphOf(reader, [file]);
   const inputs = { reader, file, relative, graph: focused, calls };
+  // Fail locally before requesting a session, much less a model run.
+  const verify = { action: 'verify', runs: [], report: () => assert.fail('unexpected model receipt') };
+  await assert.rejects(modelFromCalls({ ...inputs, calls: [] }, verify), /observed success/);
+  await assert.rejects(modelFromCalls(inputs, verify), /ordered run IDs/);
   const result = await fromCalls(inputs, async ({ outline, failed, holes }) => {
     assert.equal(failed, null);
     assert.deepEqual(holes, []);

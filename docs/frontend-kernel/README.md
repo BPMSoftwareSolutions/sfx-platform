@@ -15,13 +15,13 @@ another owner's.
 
 ## Adoption status
 
-| Step | Local result on 2026-12-12 | Still required |
+| Step | Result through 2026-12-13 | Still required |
 | --- | --- | --- |
 | 1. Product contract and guides | The writing and replacement rules are recorded in the contract, agent notes, skill and [request](../request-frontend-kernel-backends-2026-12-12.md). | |
 | 2. Kernel and sources | The bench runs 14 sources from the retained writing. Browser parity and both fixture paths pass at the selected revisions. | |
 | 3. View and replay | The Files, file and Kernel screens use the shared agent dock. Both scenes replay through the page's own steps. | Check the published readings in both clients. |
 | 4. Read by rule | The candidate mapping and dependency, 25 complete expected fixtures, activation check and conversation read path are prepared. Generation 57 matched 0 of 25. | Admit the parser and mapping through the catalogue, implement the rule reader and writer in declarations and prove every case before activation. Then regenerate, pin navigation at revision 3, rerun parity and verify both clients. |
-| 5. Conversation | The [one-file conversion](sej-authoring.md#generate-sej-from-one-javascript-file) regenerates both pilots from JavaScript and retained answers. An exported-function conversion also reproduces its candidate from the accepted turn and recorded calls. | Connect the admitted conversation and verify real `ask-model` rounds in Run Analysis. |
+| 5. Conversation | The [one-file conversion](sej-authoring.md#generate-sej-from-one-javascript-file) used staging `ask-model` with a locally qualified reader for the clock and an exported function. [Both receipt sequences](#model-rounds-on-2026-12-13) replayed successfully. | After step 4, walk the clock in the live dock and inspect the individual runs and correction in Run Analysis. |
 | 6. Replacement | The shared console uses 10 clock sources and 4 navigation sources. Both originals are in [retirement](../../live-circuit/circuit/retirement/) for parity. [Caller checks](#the-first-console-import) pass in Chromium and Electron. | The live catalogue and conversation checks remain separate. |
 | 7. Owner verification | Pending. | Local proof and the owner's word to push. |
 | 8. Remaining 179 files | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the ordered inventory. | Start with page startup, including the exported-function boundary and the address and keep hosts. |
@@ -95,6 +95,10 @@ The list can be regenerated and staged again from the [guide](../implementation-
 
 ### Step 4 preparation
 
+The [read-by-rule design](read-by-rule.md) follows one file from the declared parser
+through the revised reader. It shows how the catalogue proves all 25 cases and what
+the person can verify before each change takes effect.
+
 The [mapping read](design/node-syntax-mappings.v1.r2.json) is the `read-declaration` result for
 `node-syntax-mappings.v1` from declaration run `6f9ae005-6f14-a461-5f96-82efd5cc30fc`.
 The estate selected revision 2 with digest
@@ -154,7 +158,7 @@ changes bring the candidate implementation into agreement with the three existin
 
 #### Outstanding live work
 
-The staging inspection for `frontend-parser-v1` returned `provider_state = ABSENT` on 2026-12-12.
+The staging inspection for `frontend-parser-v1` returned `provider_state = ABSENT` again on 2026-12-13.
 The `READ` status of that inspection says the inspection succeeded. Generation 57 has no
 `parse-frontend-syntax` command. Its activation still matches **0 of 25**. The current
 `author-capability` command stores a capability document. It does not register the dependency,
@@ -169,6 +173,26 @@ stored declarations against the returned text, verify the Node operation and its
 then revise the reads and prove all 25 answers through the catalogue. No candidate document
 or local qualification is accepted as an activation. Only the verified generation can feed
 source regeneration, parity and the two live file checks.
+
+### Model rounds on 2026-12-13
+
+The CLI used the selected staging user and the published `ask-model` operation.
+The JavaScript stayed local. The [read-only replay commands](sej-authoring.md#verify-model-runs)
+list the runs in order. Each replay checked the question digest, the receipt and its preceding run IDs.
+
+| Original | Rule revision | Result |
+| --- | ---: | --- |
+| `circuit/experience-fill.js` | 22 | The first response failed JSON parsing. The next question returned the `contract` check. Two matching valid replies produced one source. Its stand-in matched 15 recorded calls and the fixture passed through both runners. |
+| `circuit/playback-clock.js` | 3 | Two matching replies supplied feature sentences for the 10 sources. The existing names, input types and crash predicates were already established. The executable digest matched the installed file and all 13 fixtures passed through both runners. |
+
+Two earlier clock replies ended without closing the root object. Both failed. For a qualified
+writing the question now places the two empty lists before the nested spec. No reply is repaired
+or accepted on the strength of an HTTP success. In a separate Chromium replay, all eight controls
+matched the retired clock on each of two retained captures with 1,875 and 613 receipts.
+
+These runs exercised the model through the CLI. The file dock requires a conversation reading
+from the selected mapping. Its live check, including a model attempt to write an executable form,
+remains open. Only the local rejection test exercised that case.
 
 ### Migration invariant
 

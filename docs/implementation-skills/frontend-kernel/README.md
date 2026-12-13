@@ -149,7 +149,11 @@ working index or commits changes.
    editing their arguments or answers. Keep any export without a real successful example active.
 3. Run `node tools/frontend-kernel/writing/prepare.mjs <inventory-id> <journal> ...`. Add
    `--turn <reply.json>` to check the agent's answer, generate the spec and keep the accepted
-   turn inside the candidate. Supply
+   turn inside the candidate. For a requested live conversion use
+   [`--model ask` or `--model verify`](../../frontend-kernel/sej-authoring.md#prepare-an-exported-function-module)
+   with the same calls. An ask admits at most one new run. Verify consumes only retained runs.
+   For a retired module [replay the receipts](../../frontend-kernel/sej-authoring.md#verify-model-runs)
+   without preparing or installing anything. Supply
    `--approved` only for a pattern the person has already approved. The original, writing and
    export boundary are bound to that choice. Each value module reuses a single stateless kernel.
    Its proof binds the caller names, imported exports, observed calls and implementation of the
@@ -354,6 +358,13 @@ the original digest and match the fixture answer in all other fields. Fixtures r
 `includeSource: false` because the input already holds the bytes. Opening the page admits no run.
 A missing, stale or unverifiable result supplies no detections. The client never draws from the
 local fixture file or the catalogue's activation receipt.
+
+On a file with a verified writing, **Generate SEJ** asks for a proposed spec. Compare the
+source credits in the dock and open each round in Run Analysis. The clock and navigation
+already have qualified names, types and crash checks. The dock keeps their executable forms
+fixed and displays the proposed sentences in memory only. **Stop after this round** prevents
+the next admission. Changing files or conversations also ends the sequence. The dock cannot
+approve a replacement or move a file.
 
 ### Regeneration
 

@@ -13,7 +13,11 @@ import { bindInputs } from '../retained.mjs';
 import { validateSEJ } from '../validate-sej.mjs';
 
 const options = process.argv.slice(2);
+const modelIndex = options.indexOf('--model');
+const model = modelIndex >= 0 ? options.splice(modelIndex).slice(1) : null;
 const index = options.indexOf('--turn');
+if (model && index >= 0) throw Error('Choose one answer source, --turn or --model');
+if (model && !['ask', 'verify'].includes(model[0])) throw Error('Expected --model ask|verify [ordered run IDs] last');
 if (index >= 0 && (!options[index + 1] || options[index + 1].startsWith('--'))) throw Error('Missing turn file');
 const turnFile = index >= 0 ? options.splice(index, 2)[1] : undefined;
 const approved = options.includes('--approved');
@@ -46,6 +50,17 @@ async function prepare() {
     const turn = JSON.parse(fs.readFileSync(turnFile, 'utf8'));
     return fromCalls({ file, relative, reader, graph, calls }, async () => turn);
   }
+  if (model) {
+    const { modelFromCalls } = await import('./model.mjs');
+    const [action, ...runs] = model;
+    const report = record => console.log(JSON.stringify(record));
+    const result = await modelFromCalls({ file, relative, reader, graph, calls }, { action, runs, report });
+    if (result.pending) {
+      report({ file, revision: graph.read(file).written.n, ...result });
+      return;
+    }
+    return result.value;
+  }
   const answer = graph.read(file);
   if (!answer.written || answer.written.holes.length)
     throw Error(file + ' still needs writing: ' + (answer.code ?? answer.written.holes.length + ' gaps'));
@@ -53,14 +68,16 @@ async function prepare() {
     imports: graph.imports(file), callers: graph.callers(file), calls });
 }
 const doc = await prepare();
-doc.evidence = bindInputs(doc.evidence, references);
-const signature = { original: doc.parity.copy.digest, writing: doc.written.revision.digest,
-  boundary: doc.manifest.sources[0].boundary };
-if (approved) doc.boundary.approval = signature;
-const contents = JSON.stringify(doc, null, 2) + '\n';
-validateSEJ(JSON.parse(contents), 'candidate');
-const output = documentFile(relative, false);
-fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.writeFileSync(output, contents);
-console.log(file, { approved, calls: calls.length, callers: Object.keys(doc.boundary.callers).length,
-  sources: doc.written.sources.length, fixtures: doc.evidence.fixtures.length, signature });
+if (doc) {
+  doc.evidence = bindInputs(doc.evidence, references);
+  const signature = { original: doc.parity.copy.digest, writing: doc.written.revision.digest,
+    boundary: doc.manifest.sources[0].boundary };
+  if (approved) doc.boundary.approval = signature;
+  const contents = JSON.stringify(doc, null, 2) + '\n';
+  validateSEJ(JSON.parse(contents), 'candidate');
+  const output = documentFile(relative, false);
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, contents);
+  console.log(file, { approved, calls: calls.length, callers: Object.keys(doc.boundary.callers).length,
+    sources: doc.written.sources.length, fixtures: doc.evidence.fixtures.length, signature });
+}

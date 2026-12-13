@@ -768,10 +768,11 @@ async function convertFile(page) {
   if (!frontend.canConvert(D, state) || state.conversion?.running) return;
   const module = frontend.moduleOf(D, state);
   const current = state.conversion = /** @type {any} */ ({ running: true, records: [] });
-  const here = () => fk === page && page.S.conversion === current && page.S.screen === 'file' && page.S.file === module.file;
+  const here = () => fk === page && page.D === D && page.S.conversion === current && page.S.screen === 'file' &&
+    page.S.file === module.file && page.S.conversation === state.conversation;
   const finishRound = (/** @type {string | null} */ failed) => {
     const last = current.records.at(-1);
-    if (last) Object.assign(last, { checked: true, failed });
+    if (last && !last.checked) Object.assign(last, { checked: true, failed });
   };
   drawFrontend();
   try {
@@ -781,12 +782,10 @@ async function convertFile(page) {
         current.records.push({ run });
         if (here()) drawFrontend();
       });
-    }, record => {
-      const previous = current.records.at(-2);
-      if (previous) Object.assign(previous, { failed: record.failed, checked: true });
-    });
-    if (!here() || current.stopped) return;
+    }, undefined, finishRound);
+    if (!here()) return;
     finishRound(result.failed ?? null);
+    if (current.stopped && !result.sources) return;
     current.failed = result.failed;
     current.sources = result.sources;
   } catch {

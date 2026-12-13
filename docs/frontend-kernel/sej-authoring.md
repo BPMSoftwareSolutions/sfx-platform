@@ -34,7 +34,7 @@ Use the person's stated purpose and the outline. Return one JSON object containi
 | --- | --- |
 | `names` | For each success, map `<source>#done` to an uppercase outcome ID. Keep the other outcome IDs unless the conversation supplies a thrown-message slot. |
 | `types` | Map every source ID to its input names and types. Use an empty object for a source with no inputs. |
-| `feature` | Supply status, baseline, providers and one spec per source. For each provider key copy its kind and any spec reference, then add `says`. Describe each input and final outcome. Give every outcome a scenario whose `ends` names it. The loop derives contracts, event IDs, provider steps, classifications and fixture links. |
+| `feature` | Set status to `proposed-for-review`. Supply a baseline, providers and one spec per source. For each provider key copy its kind and any spec reference, then add `says`. Describe each input and final outcome. Give every outcome a scenario whose `ends` names it. The loop derives contracts, event IDs, provider steps, classifications and fixture links. |
 | `failures` | Include only observed crash conditions with their source, outcome ID, reason and predicate. Use operators admitted by the selected mapping. |
 | `holes` | Supply readings only for the listed lines and syntax kinds in order. A reading is a proposal. An unresolved hole keeps the original active. |
 
@@ -52,6 +52,21 @@ real calls. Pass the agent's answer as `--turn` alongside the journal for that f
 node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/prepare.mjs <inventory-id> <calls.jsonl> --turn <reply.json>
 ```
 
+For a live conversion, use the signed-in staging account and put `--model` last.
+Do this only when the person has asked for model work. Each `ask` starts at most one
+new model run. A pending result gives the ordered IDs to append on the next invocation.
+Keep the file, calls and rules unchanged. A completed sequence prepares the candidate.
+
+```sh
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/prepare.mjs <inventory-id> <calls.jsonl> --model ask
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/prepare.mjs <inventory-id> <calls.jsonl> --model ask <prior-run-ids...>
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/prepare.mjs <inventory-id> <calls.jsonl> --model verify <all-run-ids...>
+```
+
+The last command prepares the same candidate from a completed sequence without admitting
+another run. An unresolved writing or a missing successful observation for an export stops
+the request before it reaches the model. The proof still replays the actual calls.
+
 The command compares the original exports with their SEJ stand-ins. The candidate carries
 the accepted answer in `evidence.turn` so a fresh checkout can repeat the conversion from
 the retired original. The journal and reply files are temporary inputs. Approval, proof
@@ -65,6 +80,25 @@ conversion from the answer kept in the candidate.
 ```sh
 node --import ./tools/frontend-kernel/register.mjs --test --test-name-pattern="agent generation" tools/frontend-kernel/writing/qualify.mjs
 ```
+
+### Verify model runs
+
+For a retired file, use [model.mjs](../../tools/frontend-kernel/writing/model.mjs).
+These commands read retained staging outputs and regenerate the SEJ in memory. They
+require a staging session and leave the checkout unchanged. Pin the writing revision
+when replaying an older exported-function conversion.
+
+```sh
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/model.mjs verify circuit/playback-clock.js 97591a6b-99d3-e011-0714-28d7b090a249 dd8b6e01-944d-09b5-b7fb-197404f3ccf1
+node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing/model.mjs verify circuit/experience-fill.js --revision 22 7b95c76f-3d97-7fae-795c-9848d04526d1 e9f6526d-1669-0f94-e0a2-d666a2eaa2a6 97f09b55-b589-a593-48e6-65e6547f00c4
+```
+
+The clock uses its established names and types. The model supplies fresh spec sentences.
+The reader keeps the established crash checks local. The exported-function path starts
+with the bare writing and checks the completed spec against the caller observations.
+The published command reads `modelRequest.interaction.messages` directly from the admission
+input. Each question is bound to the original digest, rule revision, messages and prior runs.
+Only accepted words can appear in a later question. Invalid JSON sends back `contract`.
 
 ## Check one file
 

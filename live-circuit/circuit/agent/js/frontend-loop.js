@@ -214,7 +214,7 @@ export async function rounds(context, ask) {
 
 /** Bind the governed model request to the selected reading and the preceding
  * run. Only the harness's outline crosses into the model conversation.
- * @param {any} given @param {{digest: string, revision: number, conversation?: string}} selection
+ * @param {any} given @param {{digest: string, revision: number, conversation?: string, established?: boolean}} selection
  * @param {string[]} lineage @param {any} [accepted] */
 export function modelAdmission(given, selection, lineage, accepted) {
   const role = W.frontend.dock.round;
@@ -226,14 +226,14 @@ export function modelAdmission(given, selection, lineage, accepted) {
   const words = (/** @type {string[]} */ keys) => Object.fromEntries(keys.map(k => [k, '']));
   // The frame contains only declared slots. It carries no example arguments,
   // suggested expressions, rejected text or default claims of a successful run.
-  const frame = {
+  const frame = /** @type {any} */ ({
     names: Object.fromEntries(Object.entries(/** @type {Record<string,any>} */ (given.outline)).map(([id, s]) => [id + '#done', s.success])),
     types: map(given.outline, s => words(s.inputs)), failures: [], holes: [],
     feature: { status: role.status, baseline: '', providers: {}, specs: map(given.outline, s => ({
       ...words(spec.required), story: words(spec.properties.story.required), input: words(s.inputs), outcomes: words(s.outcomes),
       scenarios: s.outcomes.map((/** @type {string} */ ends) => ({ id: '', title: '', given: [], when: [], ends })), levels: [],
     })) },
-  };
+  });
   if (accepted) {
     frame.names = accepted.names;
     frame.types = accepted.types;
@@ -242,6 +242,12 @@ export function modelAdmission(given, selection, lineage, accepted) {
   if (!accepted?.feature) for (const source of Object.values(given.outline)) {
     for (const { key, kind, spec } of source.providers)
       frame.feature.providers[key] = { kind, ...(spec ? { spec } : {}), says: '' };
+  }
+  // When the executable is already qualified, put the two closed lists
+  // before the nested spec, in both the schema and the example order.
+  if (selection.established) {
+    schema.required = ['names', 'types', 'failures', 'holes', 'feature'];
+    schema.properties = Object.fromEntries(schema.required.map((/** @type {string} */ k) => [k, schema.properties[k]]));
   }
   const messages = [
     { role: 'system', content: [role.instruction, JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
@@ -264,6 +270,7 @@ export function modelReply(output, admission) {
   const result = output?.contractId === role.outcome ? output.payload : output;
   if (result?.carrierType !== 'governed-model-response-evidence.v1' || result.requestId !== admission.input.requestId ||
       result.receipt?.requestId !== result.requestId || !same(result.receipt.requestLineage, admission.input.requestLineage) ||
+      (result.receipt.httpStatus != null && result.receipt.httpStatus !== 200) ||
       result.response?.format !== 'json') return undefined;
   if (result.disposition === 'RESPONSE_FORMAT_NOT_SATISFIED') return null;
   if (result.disposition !== 'MODEL_RESPONSE_OBTAINED' || !result.response.structuredValue) return undefined;
@@ -288,25 +295,44 @@ export function conversationRounds(selection, invoke, observe = () => {}) {
   };
 }
 
+/** Compare only the executable, including the call boundary. Retained specs
+ * and examples belong to the previous conversation.
+ * @param {any} module @param {any} writing */
+function matchesWriting(module, writing) {
+  if (!writing?.sources || !module?.pinned || !Number.isSafeInteger(writing.n) || writing.holes?.length !== 0 ||
+      !Object.keys(writing.sources).length || !same(writing.app, module.app) || !same(writing.original, module.original)) return false;
+  return same(map(module.pinned, ({ feature, examples, ...rest }) => rest), writing.sources);
+}
+
+/** @param {any} module @param {any} mechanics @param {string} conversation */
+export function verifiedWriting(module, mechanics, conversation) {
+  const w = module?.verified?.written;
+  return !!(conversation && module?.verified?.run && mechanics?.parser?.authority && module.reading &&
+    module.digest && module.digest === module.parity?.copy?.digest && matchesWriting(module, w) &&
+    w.trace && keysMatch(w.trace, w.sources) && Object.values(w.trace).every(forms => Array.isArray(forms) && forms.length));
+}
+
 /** Continue a verified conversation reading. It already has a rule writing
  * with the previously established crash predicates. They never enter a prompt.
  * @param {any} module @param {any} mechanics @param {string} conversation
- * @param {(admission: any) => Promise<any>} invoke @param {(record: any) => void} observe */
-export async function completeReading(module, mechanics, conversation, invoke, observe) {
+ * @param {(admission: any) => Promise<any>} invoke @param {(record: any) => void} [observe]
+ * @param {(failed: string | null) => void} [checked] */
+export async function completeReading(module, mechanics, conversation, invoke, observe, checked) {
+  if (!verifiedWriting(module, mechanics, conversation)) return { failed: 'reading' };
   const verified = module.verified;
-  if (!conversation || !verified?.run || !mechanics?.parser?.authority || !module.reading) return { failed: 'reading' };
-  const selection = { digest: module.digest, revision: verified.written.n, conversation };
-  return completeWriting(module, mechanics, verified.written, conversationRounds(selection, invoke, observe));
+  const selection = { digest: module.digest, revision: verified.written.n, conversation, established: true };
+  const ask = conversationRounds(selection, invoke, observe);
+  return completeWriting(module, mechanics, verified.written, (given, accepted) => {
+    checked?.(given.failed);
+    return ask(given, accepted);
+  });
 }
 
 /** Check a fresh writing against the executable it will describe.
  * @param {any} module @param {any} mechanics @param {any} writing
  * @param {(given: any, accepted?: any) => Promise<any>} ask */
 export async function completeWriting(module, mechanics, writing, ask) {
-  if (!writing || writing.holes.length || !keysMatch(writing.sources, module.pinned) ||
-      !same(writing.app, module.app) || !same(writing.original, module.original)) return { failed: 'reading' };
-  const executable = map(module.pinned, ({ feature, examples, ...rest }) => rest);
-  if (!same(executable, writing.sources)) return { failed: 'reading' };
+  if (!matchesWriting(module, writing)) return { failed: 'reading' };
   const context = { ...writing, reading: module.reading, mechanics, fixtures: module.fixtures,
     established: module.model.failures };
   // Reuse only the previously qualified names and types. The provider still
@@ -328,7 +354,9 @@ export async function completeWriting(module, mechanics, writing, ask) {
  * @param {any} selection @param {(request: any) => Promise<any>} read @param {(given: any, accepted?: any) => Promise<any>} ask */
 export async function generate(selection, read, ask) {
   const { file, digest, revision, authority, mechanics, fixtures, privateValue } = selection;
-  const command = W.commands.commands.find((/** @type {any} */ c) => c.reads?.includes('.js')).id;
+  const extension = /\.[^.]+$/.exec(file.toLowerCase())?.[0];
+  const command = W.commands.commands.find((/** @type {any} */ c) => c.reads?.includes(extension))?.id;
+  if (!command) return { failed: 'reading' };
   /** @param {any} model */
   async function write(model) {
     const answer = await read({ file, digest, frontend: { revision, includeSource: false, model } });
@@ -367,7 +395,7 @@ export async function generate(selection, read, ask) {
       if (!answer.failed) {
         if (!same(answer.reading, first.reading) || !keysMatch(answer.written.sources, context.sources) || answer.written.holes.length)
           return { failed: 'reading' };
-        if (typeof fixtures === 'function') context.fixtures = await fixtures(answer);
+        if (fixtures && !Array.isArray(fixtures)) context.fixtures = await fixtures(answer);
       }
     }
     if (answer.failed) return answer;

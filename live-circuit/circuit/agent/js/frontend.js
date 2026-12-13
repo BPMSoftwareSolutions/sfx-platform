@@ -38,6 +38,7 @@ import { icon } from '../../workbench/js/lens.js';
 import { paintOf, languageOf, valuesOf } from './syntax.js';
 import { OPERATORS as CODING } from './operators.js';
 import { OPERATORS as MINE } from '../../kernel/js/operators.js';
+import { verifiedWriting } from './frontend-loop.js';
 
 /** @param {any} v */
 export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -68,7 +69,7 @@ const note = (words, g = 'info') => `<p class="ed-note">${icon(g)}<span>${esc(wo
  * @param {{ W: any, cm: any, kernel: any, inventory: any, uses: any, modules: Record<string, any>, written: Record<string, any>, parity: Record<string, any>,
  *   fixtures: Record<string, any>, sources: Record<string, any>, digests: { kernel: string, hosts: string }, mechanics?: any,
  *   readFailed?: boolean, readings?: Record<string, any>, traces?: Record<string, any>, code?: Record<string, string>, needs?: any[], scenes?: Record<string, any>, authored?: Record<string, any>,
- *   manifest: any }} o
+ *   writings?: Record<string, any>, manifest: any }} o
  */
 export function dataOf(o) {
   const X = o.cm.x, K = X.kernels;
@@ -190,9 +191,9 @@ export function apply(D, s0, t) {
   const [k, ...rest] = t.split(':'), id = rest.join(':');
   if (t === 'agent') s.dock = !s.dock;
   else if (t === 'ask:go') s.asked = true;
-  else if (t === 'view:files') { s.screen = 'files'; s.sel = null; }
-  else if (t === 'view:kernel') { s.screen = 'kernel'; s.sel = null; }
-  else if (k === 'folder') { s.screen = 'files'; s.folder = id; }
+  else if (t === 'view:files') { s.screen = 'files'; s.sel = null; s.conversion = null; }
+  else if (t === 'view:kernel') { s.screen = 'kernel'; s.sel = null; s.conversion = null; }
+  else if (k === 'folder') { s.screen = 'files'; s.folder = id; s.conversion = null; }
   else if (k === 'file') {
     // A file opened on the live page shows the parity its last revision kept.
     if (!s.scene && s.file !== id) Object.assign(s, { conversion: null, asked: false, member: null, source: null, mech: null, diff: false, lives: [], fixture: null, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
@@ -267,7 +268,9 @@ export function targets(D, S) {
   if (S.dock) {
     if (!S.asked && S.scene) { out.add('input:ask'); out.add('ask:go'); }
     if (canConvert(D, S)) {
-      if (S.conversion?.running) out.add('convert:stop');
+      if (S.conversion?.running) {
+        if (!S.conversion.stopped) out.add('convert:stop');
+      }
       else if (!S.conversion?.sources) out.add('convert:start');
     }
     for (const n of needsShown(D, S)) out.add(`need:${n.id}`);
@@ -641,8 +644,7 @@ export function dockOf(D, S) {
 /** @param {any} D @param {any} S */
 export function canConvert(D, S) {
   if (S.scene || S.screen !== 'file' || !S.conversation || !D.mechanics || D.readFailed) return false;
-  const m = moduleOf(D, S);
-  return !!(m?.verified?.run && m.reading && m.verified.written?.holes.length === 0);
+  return verifiedWriting(moduleOf(D, S), D.mechanics, S.conversation);
 }
 
 /** @param {any} D */
