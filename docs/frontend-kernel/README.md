@@ -472,13 +472,37 @@ Every beat is played on a clean screen, and after each one the view draws exactl
 `kernel/js/kernel.js` itself to the same state and the same page. A press traced to what it drew opens at one line, and each of
 the four views given the whole screen leaves the others out of reach and comes back as it was.
 
+**The preview's frame** (December 13). A revision runs in [`kernel/preview.html`](../../live-circuit/circuit/kernel/preview.html),
+a sandboxed frame the page keeps over the preview pane. The page posts the revision's app and sources, each provider's profile,
+the fixture's answers and the presses made (`ide.js` `previewRun`). The frame runs them on `node-page` (`createKernel`) and draws
+what the run drew with the kernel's own drawer ([`kernel/js/embodied.js`](../../live-circuit/circuit/kernel/js/embodied.js)),
+the same one the IDE's pane uses. A press is the browser's own. Its default is prevented, and only its target (`ui:<name>`) goes
+back to the page. [`preview.test.mjs`](../../live-circuit/circuit/agent/frontend/preview.test.mjs) (Test 10, 5 tests) holds
+this over every view tree the kept runs draw: no excluded element or attribute is drawn, a link goes nowhere, the frame reaches
+no module the kernel doesn't, and no line of a project's code reaches it.
+
+**Project, live** (December 13, in both apps). Project is a view of Frontend kernel. With no project chosen it lists the
+person's coding agent projects (`list-agent-conversations`), and each opens at its address. A project's draft is what it holds,
+plus every `edit` line of its conversations folded over that in order:
+- What it holds is the repository its record names, read from that run's output.
+- What it declares about itself (entry, intent, operations, examples, fixtures, live grant) is its own `project.json` among its
+  files. Each member is held to the project contract.
+
+Opening admits nothing. A draft no reading was kept for draws its files and its source, and says on the board why it can't be
+read yet. Run circuit is drawn disabled. The editor is read only and says why: an edit becomes a line only once
+`send-agent-message` keeps edit lines. The conversation contract has the four line kinds (`edit`, `revision`, `finding`,
+`receipt`), and the view's look has Project's five panels. On staging (`b30d8a1`), the web app and the desktop app from this
+checkout both open the owner's one project, "Coding agent catalogue verification", which holds no files yet.
+
 **Still open.**
-- The preview draws inline, as the design does. Decision 15 puts it in a sandboxed frame of its own (`kernel/preview.html`),
-  checked by `agent/frontend/preview.test.mjs`.
-- A live project has no edits yet. An edit is a conversation line, and the served `send-agent-message` keeps only a message's
-  text, attachment and routing, so its steps need revising in the API catalogue to keep one.
-- The five catalogue needs (`project-reading`, `source-links`, `reachable-properties`, `fallback-finding`,
-  `page-expectation`) are not declared yet, and Run live waits for a capability that runs one revision.
+- `project-reading`: the program reads a project from its entry at rules 27, and the console's own `navigation.js` with
+  `dom.js` reads whole (4 sources, no holes). Revision 27 is being chained into `parse-frontend-syntax`'s provider, with that
+  project as a fixture, for generation 61.
+- `send-agent-message` keeps only a message's text, attachment and routing. Its steps need revising in the API catalogue to
+  keep edit, revision, finding and receipt lines. Until then no draft changes live and the editor stays read only.
+- `source-links`, `reachable-properties`, `fallback-finding` and `page-expectation` are worked out in the page from the reading
+  (`project.js` `provenOf`, `hopsOf`). They are not yet declared in the catalogue's answer. Run live waits for a capability that
+  runs one revision.
 
 ### The first conversions on staging
 
