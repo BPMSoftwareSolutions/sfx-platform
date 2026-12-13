@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/two-turn-route/record-qualification.mjs",
   "retired": "tools/retirement/estate-engineering/two-turn-route/record-qualification.mjs",
   "original": "sha256:b53b6fe1f7dc24eb14076c9ae34b4402e59af2072fc28956fbda50ac2bd023ea",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../../.sej.schema.json",
   "file": "tools/run-inspection/build.mjs",
   "retired": "tools/retirement/run-inspection/build.mjs",
   "original": "sha256:69414c65401a05090fd65c68b800c8402961c6efb8894be0521247374e154387",

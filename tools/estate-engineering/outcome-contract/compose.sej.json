@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/outcome-contract/compose.mjs",
   "retired": "tools/retirement/estate-engineering/outcome-contract/compose.mjs",
   "original": "sha256:e886bd06e825588002f5d59441f5508c1bf46fbd86dc4006381fcb93561197d7",

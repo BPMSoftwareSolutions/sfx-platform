@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../../.sej.schema.json",
   "file": "sej/js/draw.js",
   "imports": [],
   "boundary": {
@@ -1006,7 +1007,7 @@
   },
   "proof": {
     "file": "sej/draw.js",
-    "fingerprint": "sha256:96999321e91c340cd386e3a530c26b218f690790c37637cc695b9deb4b6d3468",
+    "fingerprint": "sha256:10b23feb429a9b6d5a7578ca791fc97b4372b001893879a498bb9ccb697f5416",
     "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
     "writing": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
     "revision": 9,
@@ -1015,6 +1016,11 @@
     "fixtures": 1,
     "passed": [
       "values"
-    ]
+    ],
+    "carriedFrom": {
+      "fingerprint": "sha256:96999321e91c340cd386e3a530c26b218f690790c37637cc695b9deb4b6d3468",
+      "base": "fa5fd91ab1cff8eda6a73a2ffd4ea26124aa35ab",
+      "method": "Added only the root schema reference. The verified writing, caller boundary, approval and client observations are unchanged. Both fixture paths passed."
+    }
   }
 }

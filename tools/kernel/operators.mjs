@@ -29,12 +29,16 @@
  *                                              log10, as Node answers it
  *   node-array {op, length}                   Array.from({ length }): that many empty items, length read as Node reads
  *                                              it (whole, never below 0); a list past ten million items is refused
+ *   node-zlib  {op, method, base64 | text}    one of node:zlib's synchronous functions, without options, over bytes
+ *                                              (base64) or a text's bytes, answered as base64; bytes it cannot read
+ *                                              are refused with the code Node gives
  */
 import path from 'node:path';
 import { createHash, getHashes } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert';
 import { format } from 'node:util';
+import * as zlib from 'node:zlib';
 import { declare } from '../../live-circuit/circuit/sej/js/sej.js';
 
 /** A refusal, carrying its code. @param {string} code @returns {never} */
@@ -57,6 +61,8 @@ const ENCODINGS = new Set(['utf8', 'utf-8', 'base64', 'base64url', 'hex', 'latin
 const OBJECT = new Set(['keys', 'values', 'entries', 'fromEntries', 'hasOwn']);
 const MATH = new Set(['ceil', 'floor', 'round', 'trunc', 'max', 'min', 'abs', 'sign', 'pow', 'sqrt', 'log2', 'log10']);
 const ITEMS = 10_000_000;
+const ZLIB = new Set(['brotliCompressSync', 'brotliDecompressSync', 'gzipSync', 'gunzipSync', 'deflateSync', 'inflateSync',
+  'deflateRawSync', 'inflateRawSync', 'unzipSync']);
 
 /** @param {any} list */
 const texts = list => {
@@ -110,6 +116,14 @@ export const OPERATORS = {
     if (x.method === 'length') return bytes.length;
     if (x.method !== 'toString' || (args[0] !== undefined && !ENCODINGS.has(args[0]))) refused('UNKNOWN_BUFFER_METHOD');
     return bytes.toString(args[0] ?? 'utf8');
+  },
+  'node-zlib': (x, ev) => {
+    if (!ZLIB.has(x.method)) refused('UNKNOWN_ZLIB_METHOD');
+    const bytes = 'base64' in x, value = ev(bytes ? x.base64 : x.text);
+    if (typeof value !== 'string') refused('OPERAND_NOT_TEXT');
+    const input = Buffer.from(value, bytes ? 'base64' : 'utf8');
+    try { return /** @type {any} */ (zlib)[x.method](input).toString('base64'); }
+    catch (e) { return refused(/** @type {any} */ (e).code ?? 'ZLIB_FAILED'); }
   },
   'node-member': (x, ev) => {
     const value = ev(x.value), key = ev(x.key);

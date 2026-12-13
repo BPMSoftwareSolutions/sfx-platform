@@ -76,6 +76,14 @@
     {
       "n": 119,
       "says": "Read back the bytes a statement just wrote, iterate a list's entries with their indexes, and make a value its text with String. A map callback that takes its item apart by a pattern reads each name from the item."
+    },
+    {
+      "n": 120,
+      "says": "Compress and decompress bytes with node:zlib's synchronous functions, and read the text of bytes given in place, not held by a name."
+    },
+    {
+      "n": 121,
+      "says": "Evaluate block callbacks on short literal lists in order, preserving each iteration's reads and updates to outer bindings."
     }
   ],
   "rules": [
@@ -2870,6 +2878,102 @@
                     "CallExpression"
                   ],
                   "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 120,
+          "says": "Compress and decompress bytes with node:zlib; the text of bytes given in place.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "zlib",
+                  "of": "node",
+                  "says": "Bytes compressed or decompressed by one of node:zlib's synchronous functions, without options, as Node gives them.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "imports": [
+                    [
+                      "node:zlib",
+                      "brotliCompressSync"
+                    ],
+                    [
+                      "node:zlib",
+                      "brotliDecompressSync"
+                    ],
+                    [
+                      "node:zlib",
+                      "gzipSync"
+                    ],
+                    [
+                      "node:zlib",
+                      "gunzipSync"
+                    ],
+                    [
+                      "node:zlib",
+                      "deflateSync"
+                    ],
+                    [
+                      "node:zlib",
+                      "inflateSync"
+                    ],
+                    [
+                      "node:zlib",
+                      "deflateRawSync"
+                    ],
+                    [
+                      "node:zlib",
+                      "inflateRawSync"
+                    ],
+                    [
+                      "node:zlib",
+                      "unzipSync"
+                    ]
+                  ],
+                  "args": 1,
+                  "gives": "bytes",
+                  "sej": {
+                    "op": "node-zlib",
+                    "method": {
+                      "$import": "callee"
+                    },
+                    "$data": "arguments.0"
+                  }
+                },
+                {
+                  "id": "bytes-text",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "The text of bytes a rule gives in place, in the encoding named, as a Buffer's toString gives it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 121,
+          "says": "Map a short list of literal values through a synchronous block in order.",
+          "sej": {
+            "$tool": {
+              "literalMapLimit": 16,
+              "rules": [
+                {
+                  "id": "literal-callbacks",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "Bind a literal item and its index for each call, keeping the returned values in list order.",
+                  "node": ["CallExpression"],
+                  "callee": [".map"],
+                  "args": 1,
+                  "sej": { "op": "array" }
                 }
               ]
             }

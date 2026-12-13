@@ -23,7 +23,7 @@ import { change, qualifyTools, toolSource } from './writing.mjs';
 import { INSTANT, besideOf, parityOf, spellings } from './parity.mjs';
 import { fixturesOf, kept, verifyFixtures } from './fixtures.mjs';
 import { profilesOf } from './hosts.mjs';
-import { validateSEJ } from '../frontend-kernel/validate-sej.mjs';
+import { schemaReference, validateSEJ } from '../frontend-kernel/validate-sej.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const candidateOf = (/** @type {string} */ file) => path.join(ROOT, 'artifacts/node-tool/candidates', file.replace(/\.m?js$/, '.sej.json'));
@@ -51,6 +51,7 @@ async function candidate(file, examplesFile) {
     const count = await verifyFixtures(written, fixtures, answers);
     console.log('fixtures', count, fixtures.map(f => f.expect.outcome).join(', '));
     const document = {
+      $schema: schemaReference(file),
       file, retired: retiredOf(file), original: sha256(source),
       writer: { command: 'read-code-into-circuit', revision, modules: change.modules, bundle: bundleDigest, tools: toolsDigest },
       written,

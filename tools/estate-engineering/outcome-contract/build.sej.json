@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/outcome-contract/build.mjs",
   "retired": "tools/retirement/estate-engineering/outcome-contract/build.mjs",
   "original": "sha256:95f279c0a356d5d4e0ba1e1995b4eec4b40c68ea7388ada7eedc84e20c22aba0",
@@ -32511,7 +32512,7 @@
       "linked": {
         "./compose.mjs": {
           "document": "tools/estate-engineering/outcome-contract/compose.sej.json",
-          "digest": "sha256:da111f4dc1b8423fb5fdc16b86e2c05ec3e4388a933b51bab7e817aa3a09d051"
+          "digest": "sha256:07747637bdfb579c4f6c808ba475b4bdfa2917e562cfab4c2936a55c08c66123"
         }
       }
     }

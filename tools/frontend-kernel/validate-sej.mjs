@@ -39,6 +39,11 @@ const targets = { document: schema };
 for (const profile of ['source', 'toolSource', 'candidate'])
   targets[profile] = { $defs: schema.$defs, $ref: '#/$defs/' + profile };
 
+// A candidate keeps its final address even when prepared in a scratch folder.
+export function schemaReference(repositoryFile) {
+  return path.posix.relative(path.posix.dirname('/' + repositoryFile), '/.sej.schema.json');
+}
+
 export function sejProblems(document, profile = 'document') {
   if (!Object.hasOwn(targets, profile)) throw Error('Unknown SEJ profile');
   const errors = problems(targets[profile], document);
@@ -82,6 +87,7 @@ export function sejProblems(document, profile = 'document') {
   }
   const { written, file } = document;
   const tool = Object.hasOwn(document, 'retired');
+  equal('$.$schema', document.$schema, schemaReference(tool ? file : 'live-circuit/circuit/' + file));
   const sources = tool ? written.sources : document.sources;
   const at = tool ? '$.written.sources' : '$.sources';
   const keys = Object.keys(sources).sort();

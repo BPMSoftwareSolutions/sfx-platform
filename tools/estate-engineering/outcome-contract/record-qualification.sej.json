@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/outcome-contract/record-qualification.mjs",
   "retired": "tools/retirement/estate-engineering/outcome-contract/record-qualification.mjs",
   "original": "sha256:0c99cbd5bd4bcb6a35502c87fbbdf53102ac06156759dfb0d51d3f8fbb6a9942",

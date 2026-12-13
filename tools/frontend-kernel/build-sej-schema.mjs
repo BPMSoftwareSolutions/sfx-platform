@@ -22,6 +22,8 @@ const named = (...names) => ({ enum: names });
 const condition = (key, match, then) => ({ if: { required: [key], properties: { [key]: match } }, then });
 const unique = (items, min = 1) => ({ ...list(items, min), uniqueItems: true });
 const js = { type: 'string', pattern: '^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.js$' };
+const schemaLink = { type: 'string', pattern: '^(?:\\.\\./)+\\.sej\\.schema\\.json$',
+  description: 'Relative path from the installed module to the repository SEJ schema.' };
 const toolPath = prefix => ({ type: 'string', pattern: '^tools/' + prefix + '(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.m?js$' });
 const retired = { type: 'string', pattern: '^retirement/(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.js$' };
 const noHoles = { type: 'array', maxItems: 0 };
@@ -85,6 +87,9 @@ const node = [
   op('node-method', { method, value, args }),
   op('node-assert', { method, strict: bool, args }),
   op('node-array', { length: operands }),
+  op('node-zlib', { method: named('brotliCompressSync', 'brotliDecompressSync', 'gzipSync', 'gunzipSync', 'deflateSync', 'inflateSync',
+    'deflateRawSync', 'inflateRawSync', 'unzipSync'), base64: operands, text: operands }, ['base64', 'text'],
+    { oneOf: [required('base64'), required('text')] }),
 ];
 
 const guidance = new Map([
@@ -221,10 +226,11 @@ const proof = record({
 const sourceMap = name => ({ ...map(ref(name), 1), propertyNames: id });
 const candidate = {
   ...record({
+    $schema: schemaLink,
     file: js, imports: unique({ type: 'string', pattern: '^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.m?js$' }, 0),
     written: ref('written'), sources: sourceMap('source'), manifest: record({ sources: pins }),
     boundary: ref('boundary'), parity: ref('parity'), evidence: ref('evidence'), proof: ref('proof'),
-  }, ['file', 'imports', 'written', 'sources', 'manifest', 'boundary', 'parity']),
+  }, ['$schema', 'file', 'imports', 'written', 'sources', 'manifest', 'boundary', 'parity']),
   description: 'A frontend migration before installation. The two original pilots keep evidence in the kernel registry.',
   if: { properties: { boundary: { properties: { checks: { enum: [
     ['navigation', 'desktop-console'], ['stand-in', 'console-replay', 'desktop-console'],
@@ -261,6 +267,7 @@ const toolExample = record({
     ['status', 'stdout', 'stderr', 'files']),
 }, ['label', 'observed']);
 const tool = record({
+  $schema: schemaLink,
   file: toolPath('(?!retirement/|kernel/)'), retired: toolPath('retirement/'),
   original: digest, writer: record({ command: { const: 'read-code-into-circuit' }, revision: positive, modules: positive, bundle: digest, tools: digest }),
   written: record({ n: positive, holes: noHoles, original: toolOriginal, trace: ref('trace'),

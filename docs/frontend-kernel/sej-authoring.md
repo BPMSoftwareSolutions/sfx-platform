@@ -25,9 +25,11 @@ points to the first step, inside the expression that supplies the field `s`.
 | A frontend candidate awaiting approval or proof | `--candidate` | `#/$defs/candidate` |
 | An installed `*.sej.json` module | Give the file path alone | Root, selecting `#/$defs/frontend` or `#/$defs/tool` |
 
-VS Code associates installed modules with the root schema through the workspace settings.
-For another editor, select the matching fragment of `.sej.schema.json` externally. Leave the
-generated document unchanged. Running the validator without arguments checks all installed
+Every generated module begins with a `$schema` reference relative to its final location.
+For example, `live-circuit/circuit/footer.sej.json` points to `../../.sej.schema.json`.
+The writer computes the path, including when the candidate is still in a temporary folder.
+For a standalone draft, select the matching fragment in the table above.
+Running the validator without arguments checks all installed
 modules under `live-circuit/circuit` and `tools`.
 
 ## Read a source

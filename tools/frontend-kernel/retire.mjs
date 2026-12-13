@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { verifiedSources } from '../../live-circuit/circuit/kernel/js/boot.js';
+import { schemaReference } from './validate-sej.mjs';
 
 const encode = doc => Buffer.from(JSON.stringify(doc, null, 2) + '\n');
 const digest = bytes => sha256(bytes.toString('utf8').replace(/\r\n/g, '\n'));
@@ -20,6 +21,7 @@ export function documentOf({ file, imports, written, sources, parity, boundary }
     boundary: sha256(canonical(written)), digest: sha256(canonical(sources[id])),
   })) };
   return {
+    $schema: schemaReference('live-circuit/circuit/' + file),
     file, imports, boundary, written, manifest,
     parity: { module, copy, kernel: parity.kernel, hosts: parity.hosts,
       revisions: [{ ...revision, holds: true, examples: run.examples.length, digestOfExamples: sha256(canonical(run.examples)) }] },
@@ -51,7 +53,7 @@ export function retire(root, row, doc, verify) {
     throw Error('Retirement is not qualified');
   const { proof, ...payload } = doc;
   const { file, written, sources, parity, manifest, boundary } = payload;
-  if (file !== row.relative || file.startsWith('retirement/') ||
+  if (file !== row.relative || payload.$schema !== schemaReference('live-circuit/circuit/' + file) || file.startsWith('retirement/') ||
       !/^(?:[a-z0-9][a-z0-9.-]*\/)*[a-z0-9][a-z0-9.-]*\.js$/.test(file)) throw Error('Wrong file');
   const base = fs.realpathSync(root), original = path.join(base, file);
   if (fs.realpathSync(original) !== original || !fs.statSync(original).isFile()) throw Error('Unexpected original');

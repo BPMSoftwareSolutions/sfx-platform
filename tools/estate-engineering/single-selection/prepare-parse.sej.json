@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/single-selection/prepare-parse.mjs",
   "retired": "tools/retirement/estate-engineering/single-selection/prepare-parse.mjs",
   "original": "sha256:c0b3699d197d368cbec4266ddb81c5c6c8f9b71681c08d4e22495cbf6c967322",

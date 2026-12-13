@@ -1,4 +1,5 @@
 {
+  "$schema": "../../.sej.schema.json",
   "file": "tools/capability-composition/plan.mjs",
   "retired": "tools/retirement/capability-composition/plan.mjs",
   "original": "sha256:791ece9a669cb1abf45c893d9b0663a90b06e1ab3aac6636c0b2673bdd932666",

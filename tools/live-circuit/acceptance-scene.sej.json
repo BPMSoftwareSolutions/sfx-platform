@@ -1,4 +1,5 @@
 {
+  "$schema": "../../.sej.schema.json",
   "file": "tools/live-circuit/acceptance-scene.mjs",
   "retired": "tools/retirement/live-circuit/acceptance-scene.mjs",
   "original": "sha256:43986ed1546be94d315156e20d26510fd68db7d303b518b019db28741f264890",

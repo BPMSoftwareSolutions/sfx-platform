@@ -114,6 +114,8 @@ if (toolRule) {
       ? !node.callee?.computed && node.callee?.property?.name === name.slice(1)
       : dotted(node.callee) === name && !builtins.has(name.split('.')[0]))) return false;
     if (r.import && !same(bindingOf(['CallExpression', 'NewExpression'].includes(node.type) ? node.callee : node), r.import)) return false;
+    // One of several functions a module exports, whatever name the file imports it by.
+    if (r.imports && !r.imports.some(b => same(bindingOf(node.callee), b))) return false;
     if (r.member && (node.computed || !r.member.includes(dotted(node)))) return false;
     if (r.within && (node.computed || dotted(node.object) !== r.within)) return false;
     if (r.target && (node.left?.type !== 'MemberExpression' || !r.target.includes(dotted(node.left)))) return false;
@@ -181,6 +183,8 @@ if (toolRule) {
       if ('$cwd' in x) return hoisted(s, node, ruleOf('folder'));
       if ('$property' in x) return node.property.name;
       if ('$name' in x) return at(node, x.$name).name;
+      // The name a module exports a function by, not the name the file imports it as.
+      if ('$import' in x) return bindingOf(at(node, x.$import))[1];
       // An update's encoding: base64 for bytes, whatever is named; else the one named, utf8 when it is absent.
       if ('$from' in x) {
         const u = at(node, x.$from), key = x.$from + '.arguments.';
@@ -992,6 +996,33 @@ if (toolRule) {
             if (callee.property.name !== 'toString' || node.arguments.length > 1 || !ruleOf('buffer')) return scalar(hole(s, node));
             mark(s, node, ruleOf('buffer'), 'op:node-buffer');
             return scalar({ op: 'node-buffer', method: 'toString', value: v.expr, args: array(node.arguments.map(a => expression(s, a))) }, 'text');
+          }
+        }
+        // The text of bytes a rule gives in place, not held by a name: Buffer.from(x, 'base64').toString('hex').
+        if (ruleOf('bytes-text') && callee.type === 'MemberExpression' && !callee.computed && callee.property.name === 'toString' &&
+          node.arguments.length <= 1 && toolRuleOf(callee.object)?.gives === 'bytes') {
+          const v = read(s, callee.object);
+          if (v.kind === 'bytes') {
+            mark(s, node, ruleOf('bytes-text'), 'op:node-buffer');
+            return scalar({ op: 'node-buffer', method: 'toString', value: v.expr, args: array(node.arguments.map(a => expression(s, a))) }, 'text');
+          }
+        }
+        // A block can update enclosing bindings between reads. For a bounded
+        // literal list the writer knows every item and can preserve that order.
+        const literalMap = ruleOf('literal-callbacks');
+        if (literalMap && s.c === s.c.top && matches(literalMap, node) && callee.object.type === 'ArrayExpression') {
+          const items = callee.object.elements, callback = node.arguments[0];
+          if (items.length && items.length <= tool.literalMapLimit &&
+              items.every(x => x?.type === 'Literal' && !x.regex && !x.bigint) &&
+              callback.type === 'ArrowFunctionExpression' && !callback.async && callback.body.type === 'BlockStatement' &&
+              callback.params.length <= 2 && callback.params.every(p => p.type === 'Identifier')) {
+            mark(s, node, literalMap, 'op:array');
+            const fn = closure(callback, s.env);
+            const results = items.map((x, i) => {
+              const value = emit(s, node, invoke(s, fn, [read(s, x), scalar(i)]));
+              return keep(s, 'item', choose(guard(s), value, null))();
+            });
+            return scalar(array(results));
           }
         }
         const h = matches(ruleOf('each'), node) && helper(s, node.arguments[0]), f = h?.f;

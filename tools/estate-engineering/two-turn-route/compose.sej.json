@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/two-turn-route/compose.mjs",
   "retired": "tools/retirement/estate-engineering/two-turn-route/compose.mjs",
   "original": "sha256:29f2ded417ac30fea439f1bbe5f5407afc6165b17812951d24fdfa58fb9eaf0e",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../../.sej.schema.json",
   "file": "tools/capability-composition/clone-inputs.mjs",
   "retired": "tools/retirement/capability-composition/clone-inputs.mjs",
   "original": "sha256:826fe86775ba955e6c9e953815819144415c5b946e240dbedbde30be1eab2ad8",

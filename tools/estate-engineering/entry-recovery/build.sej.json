@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/entry-recovery/build.mjs",
   "retired": "tools/retirement/estate-engineering/entry-recovery/build.mjs",
   "original": "sha256:f3d120332361c7e167f8251be1cb200b270ee4435ce110a684ef4bb2bf7cd912",
@@ -25564,7 +25565,7 @@
       "linked": {
         "./compose.mjs": {
           "document": "tools/estate-engineering/entry-recovery/compose.sej.json",
-          "digest": "sha256:5a33be62ec470da01e9beedd9b5f7453912a48eaa618a8d2b5dac78a53258fab"
+          "digest": "sha256:acac89ce6a795902e19df90e81e8ee0b1c9875294380a8e7bda0a289deb343f0"
         }
       }
     }

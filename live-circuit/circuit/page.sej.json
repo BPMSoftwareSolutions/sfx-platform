@@ -1,4 +1,5 @@
 {
+  "$schema": "../../.sej.schema.json",
   "file": "page.js",
   "imports": [
     "page-runtime.js",
@@ -9629,7 +9630,7 @@
   },
   "proof": {
     "file": "circuit/page.js",
-    "fingerprint": "sha256:9da61b7923c2ffcf7e53fc232397a683470c48d12726a8c9bf2fae4c9b0bdb5e",
+    "fingerprint": "sha256:924fb1fad992c0567e40c8940ac736f0dc4a1b6ca754fd23b9d7a3b0ee84b2a1",
     "original": "sha256:590856b2dd029cb2ab9c4e21fbef08608d5e04acfe0b01cd1827534b35ac956d",
     "writing": "sha256:0e6e64cd2ca8f969bff563e7b16144c258ad8b50ba67820708524efae2d14480",
     "revision": 6,
@@ -9640,74 +9641,79 @@
       "script"
     ],
     "carriedFrom": {
-      "fingerprint": "sha256:d1baf8e74596dd2dce212aa53bf555c282e616f6728571d3ce0d417556f65351",
-      "base": "11222b1b47dc715394fa94f0f32efbeb33fc4701",
-      "delta": {
-        "live-circuit/circuit/kernel/js/stand-in.js": {
-          "before": "sha256:915109096d43982aba98b6382cb6b3ab1c8a6fa6f0e412fc7c72e94b9736b829",
-          "next": "sha256:c0b83677c81cbf7a89330a311b93049bb280d1241c570c642fc1c8d9d6a70a32",
-          "outsideValuePorts": "sha256:689b20ac15130f638aa74003fb179600ece86ca9667e8021bc3c41a65718d735"
-        },
-        "tools/frontend-kernel/script.mjs": {
-          "before": "sha256:c279de6b5f52e108da23deabb5bab1861c3d5b00a34280c3e7d31cbf80f7f3e7",
-          "next": "sha256:312000c633199ad36e8a2c64165cf358277b844ea94ff82a62a93438e480a7ec",
-          "outsideValuePorts": "sha256:b59b55da0a83c045da3b938bded93964ec1707f66bf77cca6de7914d871d7d3f"
-        }
-      },
-      "method": "Non-value boundary. Compared the unchanged branch of both programs and replayed both fixture paths. Original client observations retained.",
+      "fingerprint": "sha256:9da61b7923c2ffcf7e53fc232397a683470c48d12726a8c9bf2fae4c9b0bdb5e",
+      "base": "fa5fd91ab1cff8eda6a73a2ffd4ea26124aa35ab",
+      "method": "Added only the root schema reference. The verified writing, caller boundary, approval and client observations are unchanged. Both fixture paths passed.",
       "carriedFrom": {
-        "fingerprint": "sha256:b75405f8a68e4b17ce2a663f6ffb1565d59be20d3fd79af1f40a8f491be3487b",
-        "unchangedOperators": {
-          "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
-          "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
-          "added": "locale-sort",
-          "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
-        },
-        "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths.",
-        "carriedFrom": {
-          "fingerprint": "sha256:274e588087668471ac4f3dd7748b3e3aa246ad1fe5cf9d0371a4eedf5461a194",
-          "base": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a",
-          "delta": {
-            "live-circuit/circuit/kernel/js/stand-in.js": {
-              "before": "sha256:0aacb5ba4ef1cda88addd94179accef8be77e239277008e2a09eeb0394322651",
-              "next": "sha256:915109096d43982aba98b6382cb6b3ab1c8a6fa6f0e412fc7c72e94b9736b829",
-              "outsideValuePorts": "sha256:689b20ac15130f638aa74003fb179600ece86ca9667e8021bc3c41a65718d735"
-            },
-            "tools/frontend-kernel/script.mjs": {
-              "before": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1",
-              "next": "sha256:c279de6b5f52e108da23deabb5bab1861c3d5b00a34280c3e7d31cbf80f7f3e7",
-              "outsideValuePorts": "sha256:b59b55da0a83c045da3b938bded93964ec1707f66bf77cca6de7914d871d7d3f"
-            }
+        "fingerprint": "sha256:d1baf8e74596dd2dce212aa53bf555c282e616f6728571d3ce0d417556f65351",
+        "base": "11222b1b47dc715394fa94f0f32efbeb33fc4701",
+        "delta": {
+          "live-circuit/circuit/kernel/js/stand-in.js": {
+            "before": "sha256:915109096d43982aba98b6382cb6b3ab1c8a6fa6f0e412fc7c72e94b9736b829",
+            "next": "sha256:c0b83677c81cbf7a89330a311b93049bb280d1241c570c642fc1c8d9d6a70a32",
+            "outsideValuePorts": "sha256:689b20ac15130f638aa74003fb179600ece86ca9667e8021bc3c41a65718d735"
           },
-          "method": "Non-value boundary. Compared the unchanged branch of both programs and replayed both fixture paths. Original client observations retained.",
+          "tools/frontend-kernel/script.mjs": {
+            "before": "sha256:c279de6b5f52e108da23deabb5bab1861c3d5b00a34280c3e7d31cbf80f7f3e7",
+            "next": "sha256:312000c633199ad36e8a2c64165cf358277b844ea94ff82a62a93438e480a7ec",
+            "outsideValuePorts": "sha256:b59b55da0a83c045da3b938bded93964ec1707f66bf77cca6de7914d871d7d3f"
+          }
+        },
+        "method": "Non-value boundary. Compared the unchanged branch of both programs and replayed both fixture paths. Original client observations retained.",
+        "carriedFrom": {
+          "fingerprint": "sha256:b75405f8a68e4b17ce2a663f6ffb1565d59be20d3fd79af1f40a8f491be3487b",
+          "unchangedOperators": {
+            "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
+            "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
+            "added": "locale-sort",
+            "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
+          },
+          "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths.",
           "carriedFrom": {
-            "fingerprint": "sha256:6227c2325768b215ddca40e3843556ed7c39d00512a1fc262314d5d0dc274edd",
-            "identicalInputs": {
-              "base": "0ab125e81ffbd7356b5b75a662e4aca852db3349",
-              "delta": {
-                "migration.mjs": {
-                  "before": "sha256:04188cdf1b087aaa92536d940003b0be8b9061f62b0b6e241364ee06ac1aa318",
-                  "next": "sha256:aa719427a057d5546096df979d1721850a43aa1aa4e93c89586b8d1258c131fe"
-                },
-                "script.mjs": {
-                  "before": "sha256:a4a1b560c3d40f7f474636d7c0fd1df61204890ab74e503382acded4c9e40891",
-                  "next": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1"
-                },
-                "retained.mjs": {
-                  "next": "sha256:683d1c7cc9a45a8d6ee04dff264f138bfb88687dcef7a75d0c32acaddd70fd03"
-                }
+            "fingerprint": "sha256:274e588087668471ac4f3dd7748b3e3aa246ad1fe5cf9d0371a4eedf5461a194",
+            "base": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a",
+            "delta": {
+              "live-circuit/circuit/kernel/js/stand-in.js": {
+                "before": "sha256:0aacb5ba4ef1cda88addd94179accef8be77e239277008e2a09eeb0394322651",
+                "next": "sha256:915109096d43982aba98b6382cb6b3ab1c8a6fa6f0e412fc7c72e94b9736b829",
+                "outsideValuePorts": "sha256:689b20ac15130f638aa74003fb179600ece86ca9667e8021bc3c41a65718d735"
               },
-              "method": "Compared validators on inline evidence by identity and reproduced both fixture paths. Prior client observations retained."
+              "tools/frontend-kernel/script.mjs": {
+                "before": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1",
+                "next": "sha256:c279de6b5f52e108da23deabb5bab1861c3d5b00a34280c3e7d31cbf80f7f3e7",
+                "outsideValuePorts": "sha256:b59b55da0a83c045da3b938bded93964ec1707f66bf77cca6de7914d871d7d3f"
+              }
             },
+            "method": "Non-value boundary. Compared the unchanged branch of both programs and replayed both fixture paths. Original client observations retained.",
             "carriedFrom": {
-              "fingerprint": "sha256:3ed0fe4b3a427f3c555d8a260e7d445749d403e765faec5cf18002ddb68c6579",
-              "identicalPackage": {
-                "base": "bda68362825279e8aaa1b9626464e9da14f3e53a",
-                "input": "deploy/frontend/prepare.mjs",
-                "previous": "sha256:a50e02223ac7699c595dc11d159dce356a76ddc14b6eada638d78631df0bd86c",
-                "next": "sha256:40c617e94672073672cfcaaf2ebf5b5b6f15dc57f8def247bd4682a100b5cff0",
-                "files": 727,
-                "package": "sha256:6d5542072b2fafbc1b3b20914be771d9f7f545bf35c6d3a518626e59c9fb2c2f"
+              "fingerprint": "sha256:6227c2325768b215ddca40e3843556ed7c39d00512a1fc262314d5d0dc274edd",
+              "identicalInputs": {
+                "base": "0ab125e81ffbd7356b5b75a662e4aca852db3349",
+                "delta": {
+                  "migration.mjs": {
+                    "before": "sha256:04188cdf1b087aaa92536d940003b0be8b9061f62b0b6e241364ee06ac1aa318",
+                    "next": "sha256:aa719427a057d5546096df979d1721850a43aa1aa4e93c89586b8d1258c131fe"
+                  },
+                  "script.mjs": {
+                    "before": "sha256:a4a1b560c3d40f7f474636d7c0fd1df61204890ab74e503382acded4c9e40891",
+                    "next": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1"
+                  },
+                  "retained.mjs": {
+                    "next": "sha256:683d1c7cc9a45a8d6ee04dff264f138bfb88687dcef7a75d0c32acaddd70fd03"
+                  }
+                },
+                "method": "Compared validators on inline evidence by identity and reproduced both fixture paths. Prior client observations retained."
+              },
+              "carriedFrom": {
+                "fingerprint": "sha256:3ed0fe4b3a427f3c555d8a260e7d445749d403e765faec5cf18002ddb68c6579",
+                "identicalPackage": {
+                  "base": "bda68362825279e8aaa1b9626464e9da14f3e53a",
+                  "input": "deploy/frontend/prepare.mjs",
+                  "previous": "sha256:a50e02223ac7699c595dc11d159dce356a76ddc14b6eada638d78631df0bd86c",
+                  "next": "sha256:40c617e94672073672cfcaaf2ebf5b5b6f15dc57f8def247bd4682a100b5cff0",
+                  "files": 727,
+                  "package": "sha256:6d5542072b2fafbc1b3b20914be771d9f7f545bf35c6d3a518626e59c9fb2c2f"
+                }
               }
             }
           }

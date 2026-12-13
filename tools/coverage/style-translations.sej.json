@@ -1,4 +1,5 @@
 {
+  "$schema": "../../.sej.schema.json",
   "file": "tools/coverage/style-translations.mjs",
   "retired": "tools/retirement/coverage/style-translations.mjs",
   "original": "sha256:bebf07753a9ddb959b4cd01648b360652f9915517b53b5d41f6e24f394b4a25d",

@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/structured-objective/compose-controller.mjs",
   "retired": "tools/retirement/estate-engineering/structured-objective/compose-controller.mjs",
   "original": "sha256:7fbcb77627fe21dba8f9aea259592e4d9911f22e1760c2738562a5317e495e33",

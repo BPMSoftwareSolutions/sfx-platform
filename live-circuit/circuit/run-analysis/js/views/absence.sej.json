@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../../../.sej.schema.json",
   "file": "run-analysis/js/views/absence.js",
   "imports": [
     "run-analysis/js/ui.js",
@@ -34197,7 +34198,7 @@
   },
   "proof": {
     "file": "run-analysis-views/absence.js",
-    "fingerprint": "sha256:5689085c19ff1c3fbf785a3fcd6902438bdb7bb357a49985806b764c34776811",
+    "fingerprint": "sha256:9a73539979a37a359d2829ed1111134b4a49f5621d07daedd259a63095589217",
     "original": "sha256:1e2c0a79b5e6e1dd405b08d2e96149b137f5952d26dd79c3fc4137e49fb200a7",
     "writing": "sha256:d8b4a90908a39503dcb62eb5196d955b049241ece987d5c2094e27c21d873b38",
     "revision": 21,
@@ -34206,6 +34207,11 @@
     "fixtures": 1,
     "passed": [
       "values"
-    ]
+    ],
+    "carriedFrom": {
+      "fingerprint": "sha256:5689085c19ff1c3fbf785a3fcd6902438bdb7bb357a49985806b764c34776811",
+      "base": "fa5fd91ab1cff8eda6a73a2ffd4ea26124aa35ab",
+      "method": "Added only the root schema reference. The verified writing, caller boundary, approval and client observations are unchanged. Both fixture paths passed."
+    }
   }
 }

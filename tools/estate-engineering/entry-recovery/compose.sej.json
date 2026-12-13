@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/entry-recovery/compose.mjs",
   "retired": "tools/retirement/estate-engineering/entry-recovery/compose.mjs",
   "original": "sha256:b6651fa17330d43b8d10a40a4d2b862d623b2aa85ef6db2c5c954979ff47cc58",

@@ -2269,6 +2269,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "$schema",
         "file",
         "imports",
         "written",
@@ -2278,6 +2279,11 @@
         "parity"
       ],
       "properties": {
+        "$schema": {
+          "type": "string",
+          "pattern": "^(?:\\.\\./)+\\.sej\\.schema\\.json$",
+          "description": "Relative path from the installed module to the repository SEJ schema."
+        },
         "file": {
           "type": "string",
           "pattern": "^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.js$"
@@ -3750,6 +3756,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "$schema",
         "file",
         "retired",
         "original",
@@ -3760,6 +3767,11 @@
         "answers"
       ],
       "properties": {
+        "$schema": {
+          "type": "string",
+          "pattern": "^(?:\\.\\./)+\\.sej\\.schema\\.json$",
+          "description": "Relative path from the installed module to the repository SEJ schema."
+        },
         "file": {
           "type": "string",
           "pattern": "^tools/(?!retirement/|kernel/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.m?js$"
@@ -4765,7 +4777,8 @@
             "node-format",
             "node-method",
             "node-assert",
-            "node-array"
+            "node-array",
+            "node-zlib"
           ]
         }
       },
@@ -6556,6 +6569,66 @@
                 "$ref": "#/$defs/toolOperand"
               }
             }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-zlib"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-zlib",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "enum": [
+                  "brotliCompressSync",
+                  "brotliDecompressSync",
+                  "gzipSync",
+                  "gunzipSync",
+                  "deflateSync",
+                  "inflateSync",
+                  "deflateRawSync",
+                  "inflateRawSync",
+                  "unzipSync"
+                ]
+              },
+              "base64": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "text": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "base64"
+                ]
+              },
+              {
+                "required": [
+                  "text"
+                ]
+              }
+            ]
           }
         }
       ]

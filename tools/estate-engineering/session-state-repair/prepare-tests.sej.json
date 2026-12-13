@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../.sej.schema.json",
   "file": "tools/estate-engineering/session-state-repair/prepare-tests.mjs",
   "retired": "tools/retirement/estate-engineering/session-state-repair/prepare-tests.mjs",
   "original": "sha256:d1fd348c796c239d4f85b5b79dd30cbcd8ce326a94c64358e18fe40b58acbf52",
