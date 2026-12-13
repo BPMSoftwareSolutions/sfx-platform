@@ -205,7 +205,9 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {}, do
         doc.unread = { ...doc.unread, '/event': 'unpublished', '/given/fields': 'unpublished', '/providers': 'unpublished' };
       }
     }
-    return { doc: { ...doc, id }, source: graph?.sej?.[id], world: graph?.sej };
+    // Keep the field paths printed by the scenario, including dotted names.
+    const given = (exact ?? (capabilityDoc?.scenario.id === id ? capabilityDoc : null))?.given ?? doc.given;
+    return { doc: { ...doc, id, given }, source: graph?.sej?.[id], world: graph?.sej };
   }
 
   function inspectCapabilities(host, scope) {

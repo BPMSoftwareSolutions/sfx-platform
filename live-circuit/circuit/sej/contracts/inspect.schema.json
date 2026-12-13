@@ -35,6 +35,7 @@
     "kernel",
     "unmatched",
     "noSteps",
+    "disagrees",
     "noResult",
     "notRun",
     "answers",
@@ -130,6 +131,9 @@
       "$ref": "#/$defs/word"
     },
     "noSteps": {
+      "$ref": "#/$defs/word"
+    },
+    "disagrees": {
       "$ref": "#/$defs/word"
     },
     "noResult": {

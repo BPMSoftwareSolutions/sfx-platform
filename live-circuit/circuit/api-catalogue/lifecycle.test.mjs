@@ -29,7 +29,7 @@ import { A, contracts, registry } from './js/data.js';
 import { W, holds, registryData } from '../workbench/js/data.js';
 import { initial } from './js/app.js';
 import { focusOf, worldOf } from './js/dock.js';
-import { endedRun, fixtureOf, lcOptsOf, lcWorldOf, main, placeOf, runOf, specStageOf, viewOf } from './js/lifecycle.js';
+import { blueprintOf, inspectBlueprint, endedRun, fixtureOf, lcOptsOf, lcWorldOf, main, placeOf, runOf, specStageOf, viewOf } from './js/lifecycle.js';
 import { sceneD } from './design-answers.mjs';
 import { lifecyclePlayer } from './lifecycle-replay.mjs';
 import { problems } from '../contract-check.js';
@@ -126,6 +126,23 @@ if (rec) for (const id of Object.keys(bundle.scenes)) {
 }
 
 // ------------------------------------------------------------------ the documents
+
+test('every Lifecycle board with fixtures draws exactly the outcomes it can verify', () => {
+  const state = { kept: {} };
+  const ids = Object.keys(d.circuits).filter(id => d.sources[id]?.examples?.length);
+  assert.ok(ids.length);
+  for (const id of ids) {
+    const doc = blueprintOf(D, state, id), { source } = inspectBlueprint(D, state, id);
+    assert.deepEqual(problems(d.contracts.circuit, doc), [], id);
+    const ends = (/** @type {any[]} */ items) => items.map(({ id, classification }) => [id, classification]);
+    assert.deepEqual(ends(doc.then.variants), ends(source.outcomes), id);
+    const draft = structuredClone(doc);
+    draft.then.variants.pop();
+    const changed = inspectBlueprint(D, { kept: { [id]: draft } }, id);
+    assert.deepEqual(ends(changed.source.outcomes), ends(draft.then.variants), id);
+    assert.equal(changed.source.examples, source.examples);
+  }
+});
 
 test('every Lifecycle document holds its contract', async () => {
   // And so do the runs, scenes, circuits and SEJ sources the view and its replays read.

@@ -5,7 +5,7 @@
   // in place. An operation of a package is the step that requires its provider.
   const componentRule = binding.component, componentOf = id => componentRule.rules.find(r => r.id === id);
   const project = request.project ?? null, requires = [];
-  const onlyClass = syntax.body.every(x => !x.type.startsWith('Export') || x.declaration?.type === 'ClassDeclaration') && machine?.type === 'ClassDeclaration' && !machine.superClass ? machine : null;
+  const onlyClass = componentRule && syntax.body.every(x => !x.type.startsWith('Export') || x.declaration?.type === 'ClassDeclaration') && machine?.type === 'ClassDeclaration' && !machine.superClass ? machine : null;
   let drawing = null;
   function componentInspect() { return false; }
   function linkFile(tree, at, env, held) {
@@ -85,6 +85,23 @@
     const prefix = project?.id ?? file.replace(/\.m?js$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-');
     const started = start, finished = scanFinish, asked = project?.outcomes ?? [];
     start = (port, callbacks) => { const s = started(port, callbacks); s.c.id = prefix + '-' + kebab(port); return s; };
+    // Each source carries the transformations it calls, and those they call.
+    const transformations = new Map((binding.named ?? []).map(t => [t.id, t]));
+    function carried(s, id) {
+      const needed = new Map();
+      (function include(form) {
+        if (!form || typeof form !== 'object') return;
+        if (form.op === 'call' && !needed.has(form.target) && transformations.has(form.target)) {
+          const t = transformations.get(form.target), from = s.c.forms.length;
+          needed.set(t.id, t);
+          credit(s, onlyClass, rule, t.expression);
+          claim(s.c, 'named:' + t.id, from);
+          include(t.expression);
+        }
+        Object.values(form).forEach(include);
+      })([sources[id].steps, [...named.values()].map(x => x?.expression)]);
+      return [...needed.values()];
+    }
     // Where what the person asked for says how a run can end, those are its ends.
     finish = (s, port, answer, inputs, intent) => {
       const id = finished(s, port, answer, inputs, intent), mine = asked.filter(o => o.source === id);
@@ -92,6 +109,8 @@
         sources[id].outcomes = [...sources[id].outcomes.filter(o => o.classification === 'failure'), ...mine.map(o => ({ id: o.id, classification: o.classification ?? 'success', when: o.when }))];
         trace[id].push(...mine.map(o => ({ form: 'outcome', by: 'intent', at: 'outcome:' + o.id })));
       }
+      const shared = carried(s, id);
+      if (shared.length) sources[id].named = shared;
       return id;
     };
     for (const [key, r] of entries(componentRule.reflects)) boundary.view.reflects[key] ??= r;
@@ -124,7 +143,7 @@
       claim(s.c, 'drawn');
       const heard = s.instance.listeners.length > 0;
       const source = finish(s, port, path('drawn'), [typed(state), ...(heard ? [typed('instances')] : [])], b.drawSays.replace('{name}', name));
-      if (named.size) sources[source].named = [...named.values()];
+      if (named.size) sources[source].named = [...named.values(), ...(sources[source].named ?? [])];
       views.push({ region, source, when: is(path(state, 'state'), 'object'),
         given: object({ [state]: path(state, 'state'), ...(heard ? { instances: path(state + '.instances', 'state') } : {}) }) });
     }

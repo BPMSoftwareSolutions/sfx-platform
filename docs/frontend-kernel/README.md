@@ -405,8 +405,10 @@ reads them as data by the rules it declares, and writes the SEJ. The page then s
 wrote every part, and every place the rules left as code, grouped by kind. Pressing a kind marks its lines. No model
 is asked, nothing in the repository changes, and the page says that nothing has been compared with the file yet.
 
-**What the rules reach today.** On December 13 all 157 remaining files were read without an error. Two convert whole,
-21 have ten places or fewer left, and most of what is left is calls: 6,866 of them in 138 files.
+**What the rules reach today.** On December 13 all 157 remaining files were read without an error. Two convert whole, and
+269 of their 1,093 functions do. Most of what is left is calls, and most of those are to a function in another file that
+still holds something left as code. Revision 25 links each function by itself, so it no longer matters what else its file
+still holds. That alone took 10,226 places left to 8,740.
 
 **How we checked what they write.** We ran the repository's tests on the original files and recorded each call to a
 function the rules had written whole, then replayed the calls through the SEJ. Of 3,549 calls to 57 functions, five
@@ -420,8 +422,28 @@ functions answered wrongly. Each came from a general fault, and [rules revision 
 | `profiles?.[id]` with no `id` | Refused the missing key | Finds nothing |
 | A callback that fills a list declared outside it | Lost the list without saying so | Stays code, and is listed |
 
-All 3,546 calls to the 56 functions still written now match. No test calls the other 205 converted functions, so
-they are unproven. [These tests](../../tools/frontend-kernel/writing/linked.test.mjs) hold each case.
+All 3,546 calls to the 56 functions still written now match. No test calls the other converted functions, so they
+are unproven. [These tests](../../tools/frontend-kernel/writing/linked.test.mjs) hold each case.
+
+### A project of new code reads as circuits
+
+The design's next screen is an IDE: a project's JavaScript on one side, its circuit on the other, redrawn as the code
+changes. Its first project, *Stock lookup*, is two files that keep state, draw a panel and ask a store's inventory.
+Rules revision 24 reads it. A class is its own machine: each method is a port on the state it keeps, and the method
+that draws is its view. A file beside it is read in place, each line credited to its own file. A call of a package's
+operation is a step that requires the provider the project names for it, or stays marked at its line where none is named.
+
+On December 13 we put each of the scene's four drafts through these rules, with nothing left as code, and ran the
+fixtures the project has at that point through the frontend kernel:
+
+| Draft | Twelve units | No units | Lookup unavailable | The last one | What it can reach |
+| --- | --- | --- | --- | --- | --- |
+| As the agent first writes it | 12 available | 0 available | **0 available**, where you asked for no answer | | Reads the inventory |
+| After the fix | 12 available | 0 available | No answer from the store. Try again. | | Reads the inventory |
+| With the words for the last one | 12 available | 0 available | No answer from the store. Try again. | | **Also reserves a unit** |
+| With the reservation taken out | 12 available | 0 available | No answer from the store. Try again. | 1 available, the last one | Reads the inventory |
+
+Each draft was read in about a tenth of a second. This was run here, not in a client: the IDE's screen isn't built yet.
 
 ### Every source carries its spec
 

@@ -64,6 +64,26 @@ function exportsOf(answer, selected) {
   return Object.fromEntries(bindings);
 }
 
+// From revision 25 a name links by itself: its function was written whole, whatever else its file still holds as code.
+function exportsAlone(answer, names) {
+  const written = answer?.written;
+  if (written?.original.kind !== 'library') return {};
+  const bindings = {};
+  for (const name of names) {
+    const port = written.original.out[name], descriptor = written.original.construct.find(entry => entry.port === port);
+    const id = written.app.ports[port]?.source, source = id && written.sources[id];
+    if (!descriptor || !source || descriptor.type !== 'function' || descriptor.returnArgument || descriptor.projectArguments || !written.trace[id]?.length) continue;
+    if (!descriptor.params.every(param => param.mode === 'value') || written.holes.some(h => h.source === id)) continue;
+    const { steps, named, outcomes } = source;
+    const pure = steps.length === 1 && steps[0].expression && !steps[0].runs && !steps[0].provider &&
+      outcomes.length === 1 && outcomes[0].when === true && outcomes[0].classification === 'success';
+    bindings[name] = { source: id, params: descriptor.params.map(param => param.name), type: descriptor.type,
+      ...(pure ? { transform: { expression: steps[0].expression, named: named ?? [] } } : {}),
+      ...(outcomes.some(o => o.classification === 'failure') ? { fallible: true } : {}) };
+  }
+  return bindings;
+}
+
 function addRuns(written, linked) {
   const { sources, trace } = written;
   const queue = Object.values(sources);
@@ -88,6 +108,8 @@ function addRuns(written, linked) {
     }
   }
 }
+
+const latestOf = reader => reader.mechanics?.writes.revisions.at(-1).n ?? 0;
 
 export async function graphOf(reader, targets) {
   const assets = new Set([...CIRCUIT_FILES.keys()].filter(route => route.startsWith(circuitPrefix))
@@ -225,8 +247,12 @@ export async function graphOf(reader, targets) {
         available = exportsOf(answer, names);
       }
       if (!available || [...names].some(name => !Object.hasOwn(available, name))) {
-        blocked.push({ dependency, reason: available ? 'missing export' : 'incomplete dependency' });
-        continue;
+        const alone = latestOf(reader) >= 25 ? exportsAlone(read(dependency), names) : {}, left = [...names].filter(name => !Object.hasOwn(alone, name));
+        if (left.length) blocked.push({ dependency, reason: available ? 'missing export' : 'incomplete dependency' });
+        if (left.length === names.size) continue;
+        available = alone;
+        answer = read(dependency);
+        for (const name of left) names.delete(name);
       }
       links[specifier] = Object.fromEntries([...names].map(name => [name, available[name]]));
       for (const [key, child] of Object.entries(answer.written.sources)) {

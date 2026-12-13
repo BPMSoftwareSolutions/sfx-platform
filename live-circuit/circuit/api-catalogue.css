@@ -894,7 +894,8 @@ body.is-expanded .stage.has-below > .below { display: none; }
 /* The platform's own, after the design's: the stage lays the view out as a grid (the canvas, what is beneath it, and beside them a beat that
    happened in a sibling design), the drawing zooms, and what the page draws that the design has no rule for: a press switched on, a press
    that is not available yet, a tone, a mark the backend must add, nothing to draw, and the panel that links to a sibling design's place. */
-.stage.v-lifecycle.has-below { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: start; position: relative; }
+/* The stage scrolls. Its lower panels must never shrink the circuit row to zero and cover its controls. */
+.stage.v-lifecycle.has-below { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: max-content max-content; align-content: start; position: relative; }
 .stage.v-lifecycle > .canvas { grid-column: 1; grid-row: 1; overflow: visible; cursor: default; touch-action: auto; background: none; min-height: 0; }
 .stage.v-lifecycle > .below { grid-column: 1; grid-row: 2; height: auto; max-height: none; overflow: visible; display: block; }
 .stage.v-lifecycle button.on { background: var(--raise); border-color: var(--cyan); }

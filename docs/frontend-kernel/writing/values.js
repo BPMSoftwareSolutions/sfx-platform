@@ -1,7 +1,8 @@
   // What JavaScript does with a value whose kind the code does not show: what
   // counts as true, what + does, where an optional chain stops and what a
   // missing key finds. A kind is taken from the form alone, never guessed.
-  const valuesRule = binding.values, valuesRead = read;
+  // A writing at an earlier revision has none of this, and is written as it was.
+  const valuesRule = binding.values ?? { answers: {}, predicates: [], callbacks: [], changes: [] }, valuesRead = read;
   const known = { boolean: 'boolean', number: 'number', string: 'text' };
   const answers = new Map(Object.entries(valuesRule.answers).flatMap(([kind, names]) => names.map(name => [name, kind])));
   const initial = new Map(), tested = new WeakSet(), read23 = new WeakSet();
@@ -80,7 +81,7 @@
     return out;
   }
   function valuesInspect() { return false; }
-  read = function readValue(s, x) {
+  if (binding.values) read = function readValue(s, x) {
     const again = node => { read23.add(node); try { return read(s, node); } finally { read23.delete(node); } };
     if (escaping.has(x)) return scalar(hole(s, x));
     if (!x || read23.has(x)) { if (x) read23.delete(x); return valuesRead(s, x); }

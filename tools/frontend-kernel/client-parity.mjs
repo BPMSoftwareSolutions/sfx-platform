@@ -205,7 +205,11 @@ async function walk(start) {
     await selection.scrollIntoViewIfNeeded();
     await shot('inspection');
     await open('/circuit/api-catalogue?view=lifecycle&sel=capability:compare-kernel-evidence');
-    await inspect(page.locator('.lc-drawing'));
+    const lifecycle = page.locator('.lc-drawing');
+    await lifecycle.locator('[data-sej-inspect]').first().waitFor();
+    const boardOutcomes = await lifecycle.locator('[data-t^="variant:"]').evaluateAll(parts =>
+      parts.map(part => part.getAttribute('data-t').slice('variant:'.length)));
+    await inspect(lifecycle);
     assert.equal(await inspector.locator('option').count(), 2);
     await inspector.locator('[data-all]').click();
     results.lifecycle = await inspector.locator('[data-verdict]').evaluateAll(rows => rows.map(r => [
@@ -214,6 +218,9 @@ async function walk(start) {
     assert.deepEqual(results.lifecycle.map(r => r.slice(0, 3)), [
       ['success', 'COMPARABLE', 'COMPARABLE'], ['failure', 'DIFFERS', 'DIFFERS']
     ]);
+    for (const [, expected, observed] of results.lifecycle) {
+      assert.ok(boardOutcomes.includes(expected) && boardOutcomes.includes(observed), 'verified outcomes must be on the board');
+    }
     await shot('lifecycle');
     await inspector.locator('select').selectOption('1');
     assert.equal(await inspector.locator('[data-verdict]').count(), 0);
@@ -221,6 +228,16 @@ async function walk(start) {
     assert.equal(await inspector.locator('[data-verdict=failure]').count(), 1);
     await inspector.locator('header button').click();
     await inspector.waitFor({ state: 'hidden' });
+    // A retained published scenario with no executable examples still opens on its own board.
+    const scene = JSON.parse(readFileSync(new URL('../../docs/replay-timing-fidelity/scene.json', import.meta.url)));
+    await context.route('**/workspace/circuits/' + scene.capabilityId + '/scenario*', route => route.fulfill({ json: scene }));
+    await open('/circuit/explorer?capability=' + scene.capabilityId + '&look=wide&at=circuit&n=1');
+    await inspect(page.locator('.cm-tools'));
+    results.explorer = await inspector.locator('header strong').innerText();
+    assert.equal(results.explorer, scene.scenarioId);
+    assert.equal(await inspector.locator('[data-verify]').count(), 0);
+    await shot('explorer');
+    await closeInspector();
     assert.deepEqual(errors, []);
     return results;
   } catch (e) {

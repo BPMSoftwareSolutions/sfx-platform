@@ -223,6 +223,22 @@ test('Revise its steps names the commands it invokes: each is that command\'s pu
   assert.deepEqual(JSON.parse(S2.form.invokes), [callee.capabilityId, other.capabilityId]);
   assert.ok(targetIn(view(S2, D2), 'ok').disabled, 'as declared, it changes nothing');
 });
+test('a revision that answers differently brings the fixtures that replace its own, and otherwise they stand', () => {
+  const D = page(5), i = 1, id = documents[i].document.capabilityId, cases = [{ input: { a: 1 }, expected: { b: 2 } }];
+  let S = act(step(initial(D, {}), { sel: 'command:' + id }, D), { click: 'act:steps' }, D);
+  assert.equal(S.form.cases, '', 'left blank, the ones it has stay');
+  for (const [wrong, code] of [['{', 'JSON_INVALID'], ['[]', 'HOST_CATALOG_FIXTURE_INVALID'], ['[{"input":{}}]', 'HOST_CATALOG_FIXTURE_INVALID'], ['[{"input":{},"expected":null}]', 'HOST_CATALOG_FIXTURE_INVALID']]) {
+    const bad = step(S, { form: { cases: wrong } }, D);
+    assert.match(view(bad, D), new RegExp(code), wrong);
+    assert.ok(targetIn(view(bad, D), 'ok').disabled, wrong);
+  }
+  S = act(step(S, { form: { cases: JSON.stringify(cases) } }, D), { click: 'ok' }, D);
+  assert.deepEqual(S.changes.map(ch => [ch.cap, ch.verb, ch.field]), [[id, 'set', 'cases']]);
+  const p = publicationOf(restoreChanges(initial(D, {}), JSON.parse(JSON.stringify(savedChanges(S)))), D);
+  assert.deepEqual(p.capabilities[i], { document: documents[i].document, fixtures: cases });
+  assert.deepEqual(p.capabilities.filter((_, j) => j !== i).map(x => x.fixtures), entries.slice(0, p.capabilities.length).filter((_, j) => j !== i).map(x => x.fixtures));
+  assert.deepEqual(JSON.parse(act(step(S, { sel: 'command:' + id }, D), { click: 'act:steps' }, D).form.cases), cases);
+});
 test('a new command of declared steps names the commands it invokes', () => {
   const D = page(5), callee = documents[3].document;
   const ports = JSON.stringify([{ name: 'answer', platform: 'sda-authority-transformation-port.v1', configuration: { expression: { op: 'path', path: '' } } }]);

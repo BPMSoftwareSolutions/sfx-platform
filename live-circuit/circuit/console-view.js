@@ -4,7 +4,7 @@ import {circuitOf} from './workbench/js/circuit-of.js';
 import {inspectButton,inspectSvg} from './sej/js/inspect.js';
 
 const inspection=(cap,id=cap.scenario.id)=>({id:`console:${cap.id}:${id}`,name:id,
-  resolve:()=>({doc:{...circuitOf(cap),id}})});
+  resolve:()=>({doc:{...circuitOf(cap),id,given:cap.given}})});
 
 // One persistent SVG per displayed drawing. Opening a level changes focus and
 // the lens without restarting the run, the chip reveal or the camera animation.

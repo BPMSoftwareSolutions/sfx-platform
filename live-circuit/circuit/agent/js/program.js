@@ -142,6 +142,20 @@ const pathOf = (P) => P.file.path ?? P.file.name;
 const drawWith = (ctx, W) => ({ D: ctx.cm.x.D, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(ctx.L, l, t), icon: (/** @type {string} */ g) => icon(g, 'wb-i-xs') });
 /** The program's SEJ source at a revision, its feature spec with it, as the reading answers it; else at its last revision. @param {any} P @param {number} n */
 export const sourceAt = (P, n) => revOf(P, n).source ?? P.revisions[P.revisions.length - 1].source ?? null;
+/** A historical drawing can verify only its own source. Pin the other chips
+ * in a group to the same reading before resolving nested scenarios.
+ * @param {any} ctx @param {any} P @param {number} n @param {any} [peers] @param {any} [pins] */
+export function inspectProgram(ctx, P, n, peers, pins) {
+  const world = worldOf(ctx, P);
+  const pin = (/** @type {any} */ Q, /** @type {number} */ revision) => {
+    const source = Q.revisions.find((/** @type {any} */ r) => r.n === revision)?.source;
+    delete world[Q.built.cap];
+    if (source) world[source.id] = source;
+    return source;
+  };
+  if (pins) for (const id of Object.keys(pins)) if (peers[id]) pin(peers[id], pins[id]);
+  return { source: pin(P, n), world, revision: n };
+}
 /** The program's SEJ source at its last revision. @param {any} P */
 const lastSource = (P) => P.revisions[P.revisions.length - 1].source ?? null;
 /**
@@ -307,7 +321,7 @@ function circuitSvg(ctx, P, n, o = {}) {
   const lay = E.layoutCircuit(c, R.roles, E.D.look.layout, { edit: false, ...kernelsAt(ctx, P, n) });
   const sel = o.sel && lay.parts.some((/** @type {any} */ x) => x.t === o.sel) ? o.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
-  const svg = E.drawCircuit(lay, { D: E.D, c, cap: P.built.cap, inspect: () => ({ source: sourceAt(P, n), world: worldOf(ctx, P), revision: n, ...kernelsAt(ctx, P, n) }), sel, related, lights: o.lights ?? new Map(), lit: false, observed: o.observed ?? null });
+  const svg = E.drawCircuit(lay, { D: E.D, c, cap: P.built.cap, inspect: () => ({ ...inspectProgram(ctx, P, n), ...kernelsAt(ctx, P, n) }), sel, related, lights: o.lights ?? new Map(), lit: false, observed: o.observed ?? null });
   const parts = new Map(lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add').map((/** @type {any} */ x) => [esc(x.t), x.t]));
   const buttons = String(svg).replace(/data-t="([^"]*)" data-cmd="[^"]*"/g, (m, t) => (parts.has(t) ? `data-t="${t}" data-cmd="${esc(JSON.stringify({ open: `${KEY}/part:${parts.get(t)}` }))}"` : m)).replace(/ data-cmd="(?![^"]*@@KEY@@)[^"]*"/g, '');
   return `<div class="ca-bp wb-surface" data-circuit="${esc(P.programId)}:${n}" role="figure" aria-label="${esc(fill(ctx.W.surface.program.built.aria, { cap: P.built.cap, n }))}">${buttons}</div>`;

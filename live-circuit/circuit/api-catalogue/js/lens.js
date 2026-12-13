@@ -254,6 +254,13 @@ function runOf(S, D) {
 
 // ------------------------------------------------------------------ editors
 
+/** The fixtures a revision puts in place of the ones the command has: each its input and the answer it expects, or null where they stay. @param {any} text */
+export function casesIn(text) {
+  if (!String(text ?? '').trim()) return null;
+  const cases = JSON.parse(String(text)), object = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
+  if (!Array.isArray(cases) || !cases.length || !cases.every((x) => object(x) && object(x.input) && object(x.expected))) throw Error('HOST_CATALOG_FIXTURE_INVALID');
+  return cases.map(({ input, expected }) => ({ input, expected }));
+}
 /** The values an editor opens with. @param {any} S @param {any} D @param {string} id @param {string | null} key */
 export function formOf(S, D, id, key) {
   const c = key ? commandOf(S.E, key) : null;
@@ -261,7 +268,7 @@ export function formOf(S, D, id, key) {
   const who = Object.fromEntries(Object.keys(D.kinds.callers).map((k) => [`who:${k}`, c ? (c.callers.includes(k) ? 'yes' : 'no') : k === 'user' ? 'yes' : 'no']));
   if (id === 'fixture') { const v = S.E.circuits[key ?? '']?.then?.variants ?? []; return { input: '{}', outcome: v.find((/** @type {any} */ x) => x.classification === 'success')?.id ?? v[0]?.id ?? '' }; }
   if (id === 'route') return { method: c?.route?.method ?? D.kinds.methods[0], path: c?.route?.path ?? '', ...who };
-  if (id === 'steps') return { ports: JSON.stringify(c?.steps ?? declaredSteps(D, key), null, 1), invokes: JSON.stringify(c?.invokes ?? declaredInvokes(D, key)) };
+  if (id === 'steps') return { ports: JSON.stringify(c?.steps ?? declaredSteps(D, key), null, 1), invokes: JSON.stringify(c?.invokes ?? declaredInvokes(D, key)), cases: c?.cases ? JSON.stringify(c.cases, null, 1) : '' };
   if (id === 'new') return { template: D.kinds.templates[0].id, id: '', target: '', domain: Object.keys(D.kinds.domains)[0], method: D.kinds.methods[0], path: '', ...who };
   return {};
 }
@@ -328,10 +335,11 @@ export function editorOf(S, D, more = { html: '', off: false }) {
   } else if (ed.id === 'steps') {
     // The steps as published or staged, revised as JSON: each step's name, platform and configuration, checked as Publish rebuilds the document.
     const cmd = commandOf(S.E, ed.key), was = cmd.steps ?? declaredSteps(D, ed.key), wasInvokes = cmd.invokes ?? declaredInvokes(D, ed.key);
-    let steps = null, invokes = null, error = '';
+    let steps = null, invokes = null, cases = null, error = '';
     try {
       steps = JSON.parse(String(f.ports ?? ''));
       invokes = invokesIn(f.invokes);
+      cases = casesIn(f.cases);
       revisedOf(D.active.originals.get(ed.key).document, steps, invokedOf(invokes, publishedFor(D), ed.key));
     } catch (e) {
       steps = null;
@@ -339,8 +347,9 @@ export function editorOf(S, D, more = { html: '', off: false }) {
     }
     body.push(h(fill(W.steps.title, { id: ed.key }), 'assembly'), `<p class="ed-note">${esc(W.steps.note)}</p>`, input(S, 'ports', W.steps.ports, { ...jsonIn(D), area: true, hint: W.steps.portsHint }));
     body.push(input(S, 'invokes', W.steps.invokes, { ...jsonIn(D), hint: W.steps.invokesHint }));
+    body.push(input(S, 'cases', W.steps.cases, { ...jsonIn(D), area: true, hint: W.steps.casesHint }));
     if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
-    body.push(foot(D, W.steps.ok, !steps || (JSON.stringify(steps) === JSON.stringify(was) && JSON.stringify(invokes) === JSON.stringify(wasInvokes))));
+    body.push(foot(D, W.steps.ok, !steps || (JSON.stringify(steps) === JSON.stringify(was) && JSON.stringify(invokes) === JSON.stringify(wasInvokes) && JSON.stringify(cases) === JSON.stringify(cmd.cases ?? null))));
   } else if (ed.id === 'retire') {
     body.push(h(fill(W.retire.title, { id: ed.key }), 'archive'), `<p class="ed-note">${esc(W.retire.note)}</p>`, foot(D, W.retire.ok, false, true));
   } else if (ed.id === 'new') {
@@ -405,11 +414,13 @@ export function commitOf(S, D) {
     return { edits, add: null, sel: S.sel };
   }
   if (ed.id === 'steps') {
-    // Each of the steps and what the command invokes, staged when it changes.
+    // Each of the steps, what the command invokes and the fixtures that replace its own, staged when it changes.
     const cmd = commandOf(S.E, ed.key), steps = JSON.parse(String(f.ports)), invokes = invokesIn(f.invokes);
     const edits = [];
     if (JSON.stringify(steps) !== JSON.stringify(cmd.steps ?? declaredSteps(D, ed.key))) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'steps', value: steps });
     if (JSON.stringify(invokes) !== JSON.stringify(cmd.invokes ?? declaredInvokes(D, ed.key))) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'invokes', value: invokes });
+    const cases = casesIn(f.cases);
+    if (JSON.stringify(cases) !== JSON.stringify(cmd.cases ?? null)) edits.push({ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'cases', value: cases });
     return { edits, add: null, sel: S.sel };
   }
   if (ed.id === 'retire') return { edits: [{ verb: 'remove', cap: ed.key, kind: 'command', key: ed.key }], add: null, sel: S.sel };

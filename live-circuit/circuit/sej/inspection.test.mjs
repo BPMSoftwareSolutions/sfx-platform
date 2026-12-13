@@ -1,0 +1,67 @@
+// The actual comparison circuit and examples used by API catalogue's Lifecycle.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import source from '../api-catalogue/data/sej/compare-kernel-evidence.json' with { type: 'json' };
+import { circuitDocOfSej } from './js/from-sej.js';
+import { inspectionOf, verifyFixture } from './js/inspection.js';
+import { inspectButton, inspectSvg } from './js/inspect.js';
+
+const [same, different] = source.examples;
+const view = inspectionOf({ source });
+
+test('a board retains its own writing, even with another revision of the same ID in view', () => {
+  const doc = circuitDocOfSej(source);
+  const shadow = { ...source, examples: [different] };
+  const world = { [source.id]: shadow };
+  const left = inspectionOf({ doc, world });
+  const right = inspectionOf({ doc: circuitDocOfSej(shadow), world });
+  assert.equal(left.source, source);
+  assert.equal(right.source, shadow);
+  assert.equal(left.examples.length, 2);
+  assert.deepEqual(right.examples, [different]);
+  assert.equal(JSON.stringify(doc).includes(same.label), false);
+});
+
+test('even matching expectations cannot prove a result absent from the displayed board', () => {
+  const doc = circuitDocOfSej(source);
+  doc.then.variants = doc.then.variants.filter(end => end.id !== same.expect.outcome);
+  const result = verifyFixture(inspectionOf({ doc }), same);
+  assert.equal(result.run.holds, true);
+  assert.equal(result.state, 'failed');
+  assert.ok(result.reason);
+});
+
+test('the panel and the miniature do not read inputs or execute a fixture while drawing', () => {
+  const target = { id: source.id, resolve: () => assert.fail('premature resolution') };
+  for (const markup of [inspectButton(target), inspectSvg(target, 0, 0)]) {
+    assert.match(markup, /aria-label="Inspect compare-kernel-evidence"/);
+    assert.ok(!markup.includes(same.label));
+  }
+  const outline = inspectionOf({ doc: structuredClone(circuitDocOfSej(source)) });
+  assert.deepEqual(outline.examples, []);
+  assert.equal(verifyFixture(outline, same).state, 'notRun');
+});
+
+test('only a declared success verifies, even when a failure matches its expectation', () => {
+  const a = verifyFixture(view, same), b = verifyFixture(view, different);
+  assert.equal(a.state, 'success');
+  assert.equal(a.run.kernel, 'node');
+  assert.equal(a.run.steps[0].resolution.kernel, 'node');
+  assert.equal(b.state, 'failure');
+  assert.equal(b.run.holds, true);
+  assert.equal(verifyFixture(view, { ...same, expect: different.expect }).state, 'failed');
+  assert.equal(verifyFixture(view, { ...same, answers: {} }).run.caught.side, 'unmocked');
+});
+
+test('no kernel, no expectation, or only a reference is explicitly unrun', () => {
+  for (const result of [
+    verifyFixture({ ...view, kernels: { kernels: [] } }, same),
+    verifyFixture({ ...view, kernel: 'unavailable' }, same),
+    verifyFixture(view, { ...same, expect: null }),
+    verifyFixture(view, { ...same, given: { $retainedInput: source.id } })
+  ]) {
+    assert.equal(result.state, 'notRun');
+    assert.equal(result.run, null);
+    assert.ok(result.reason);
+  }
+});

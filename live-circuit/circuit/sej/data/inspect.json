@@ -29,6 +29,7 @@
   "kernel": "Kernel",
   "unmatched": "No expected outcome",
   "noSteps": "No steps were supplied.",
+  "disagrees": "The returned outcome or its classification does not match the displayed circuit.",
   "noResult": "The run did not return a successful answer.",
   "notRun": "Not run",
   "answers": "Fixture answers",

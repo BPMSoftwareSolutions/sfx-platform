@@ -16,7 +16,7 @@
  */
 import { fill } from './parts.js';
 import { esc } from '../../sej/js/draw.js';
-import { kernelsAt, sourceAt, worldOf } from './program.js';
+import { inspectProgram, kernelsAt } from './program.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -149,7 +149,7 @@ export function groupSvg(ctx, R, n, Ps, o = {}) {
     if (trigger) out.push(CM.glyph(trigger.glyph, c.x + 12, c.y + 9, 18, 'chip-g'));
     out.push(`<text class="chip-name" x="${c.x + 40}" y="${c.y + 23}">${esc(CM.cut(c.P.built.cap, c.w - 260, 14))}</text>`);
     out.push(`<text class="chip-go" x="${c.x + c.w - 12}" y="${c.y + 22}" text-anchor="end">${esc(triggerWords(W, c.P, callers))}</text>`);
-    out.push(`<svg x="${c.x + L.chip.inset}" y="${c.y + L.chip.head}" width="${c.w - L.chip.inset * 2}" height="${L.chip.body}" viewBox="0 0 ${c.lay.w} ${c.lay.h}" preserveAspectRatio="xMidYMid meet">${String(CM.drawCircuit(c.lay, { D: CM.D, c: c.c, cap: c.P.built.cap, inspect: () => ({ source: sourceAt(c.P, c.pn), world: worldOf(ctx, c.P), revision: c.pn, ...c.K }), mini: true, lights, lit: false })).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>').replace(/ data-cmd="[^"]*"/g, '')}</svg>`);
+    out.push(`<svg x="${c.x + L.chip.inset}" y="${c.y + L.chip.head}" width="${c.w - L.chip.inset * 2}" height="${L.chip.body}" viewBox="0 0 ${c.lay.w} ${c.lay.h}" preserveAspectRatio="xMidYMid meet">${String(CM.drawCircuit(c.lay, { D: CM.D, c: c.c, cap: c.P.built.cap, inspect: () => ({ ...inspectProgram(ctx, c.P, c.pn, Ps, pins), ...c.K }), mini: true, lights, lit: false })).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>').replace(/ data-cmd="[^"]*"/g, '')}</svg>`);
     const first = live ? said : fill(c.same === c.of ? W.same : W.differs, { n: c.pn, same: c.same, of: c.of });
     // A member reused from the code is called by the modules the reading found calling it.
     const calledBy = c.P.entry.class && c.P.entry.member ? reading.members?.find((/** @type {any} */ m) => m.member === `${c.P.entry.class}.${c.P.entry.member}`)?.calledBy ?? [] : [];

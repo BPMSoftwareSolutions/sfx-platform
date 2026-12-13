@@ -1187,6 +1187,31 @@ and no page raised a script error. The only failed reads were Run analysis's gra
   opened. The tests cover it.
 - **The inspector:** the first row of each grain staging answers held no JSON document. The tests cover it.
 
+## Inspecting a scenario circuit, 2026-12-13
+
+Every scenario board, including a miniature and each side of a comparison, offers **Inspect** in
+the browser and on desktop. The inspector shows the scenario, its inputs, steps and outcomes.
+A reader can follow the board without leaving the page. If a view carries only an outline, the
+reader can still inspect it and see which evidence is missing.
+
+**Run fixture** uses the selected example. **Run all** checks the examples for that scenario.
+Each run resolves through the shared SEJ engine with the supplied provider answers. Opening the
+inspector admits no live operation. Results show the expected and observed outcomes, the
+kernel and the steps reached. A matching failure is shown separately. Only a declared success
+with a usable answer verifies. An input available only by reference cannot be replayed here.
+
+Use `sej/js/inspect.js` for both full drawings and compact controls. Resolve the displayed
+revision, its dependencies, kernel and examples together. Never attach another revision's
+proof by matching the scenario name. On Lifecycle the SEJ that is run also produces the
+drawing and the starting document for a trial. A saved trial is read from its own declaration.
+
+For a visual check, open **Coding agent → Frontend kernel → navigation.sej.json** and inspect
+the render-detail circuit. Compare the labels on the board with both rows after **Run all**.
+The successful row shows `DRAWN` twice and the expected failure shows `NOT_DRAWN` twice.
+On **API catalogue → Lifecycle**, open `compare-kernel-evidence`. Both `COMPARABLE` and
+`DIFFERS` must be visible on that board and match their respective results. Changing the
+fixture clears the prior result. Closing the dialog returns to the original board.
+
 ## The shared SEJ engine, 2026-12-11
 
 Adopted from sfx-website `7d555c59` (`docs/sej-engine-integration.md`, with the engine in

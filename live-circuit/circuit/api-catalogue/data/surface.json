@@ -187,7 +187,8 @@
     "route": "route",
     "callers": "callers",
     "steps": "steps",
-    "invokes": "commands it invokes"
+    "invokes": "commands it invokes",
+    "cases": "the fixtures that replace its own"
   },
   "lens": {
     "aria": "What is open",
@@ -520,6 +521,8 @@
       "portsHint": "Each step has name, platform and configuration, or name, kind and configuration; and its scenario where the command has several. The last step returns the response.",
       "invokes": "Commands it invokes in another language (JSON array)",
       "invokesHint": "The commands its steps run on another kernel, by id, such as [\"parse-node-syntax\"]. Each must be published. Leave blank for none.",
+      "cases": "Fixtures in place of its own (JSON array, optional)",
+      "casesHint": "For a revision that answers differently: each fixture’s input and the answer it expects. Leave blank to keep the ones it has.",
       "invalid": "Check the steps ({code}).",
       "ok": "Stage the steps"
     },

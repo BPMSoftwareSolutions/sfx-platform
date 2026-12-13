@@ -18,7 +18,8 @@
 import { preview } from '../../sej/js/sej.js';
 import { stripOfPairs } from '../../sej/js/sej-strip.js';
 import { gherkinOf, structureOfGherkin, scaffoldOfFeature, undecidedOf, featureFindingsOf, telemetryOf } from '../../sej/js/feature.js';
-import { fixtureRunOf, scaffoldSej, applySejEdits } from '../../sej/js/from-sej.js';
+import { sourceOfCircuit } from '../../sej/js/dock.js';
+import { circuitDocOfSej, fixtureRunOf, scaffoldSej, applySejEdits } from '../../sej/js/from-sej.js';
 import { repairPlanOf } from '../../sej/js/repair.js';
 import { fill } from '../../sej/js/model.js';
 import { problems } from '../../contract-check.js';
@@ -110,8 +111,34 @@ export function partAct(D, L, t) {
   return { ...L, frame: null, part: { title: t, value }, modal: 'part' };
 }
 
+// A retained outline can predate the executable writing. Draw the writing when
+// present, including its approved edits. A trial starts from this very document.
+const blueprints = new WeakMap();
+/** @param {any} D @param {any} L @param {string} id */
+export function blueprintOf(D, L, id) {
+  const source = lcWorldOf(D, L)[id];
+  if (!source) return D.lifecycle.circuits[id];
+  if (!blueprints.has(source)) blueprints.set(source, {
+    ...circuitDocOfSej(source, { derives: D.engine.sej.derives }), $schema: 'contracts/lifecycle-circuit.schema.json',
+  });
+  return blueprints.get(source);
+}
+
+/** An edited trial must never run the unchanged source on behalf of the draft.
+ * @param {any} D @param {any} L @param {string} id */
+export function inspectBlueprint(D, L, id) {
+  const world = { ...lcWorldOf(D, L) };
+  for (const [key, doc] of Object.entries(L.kept ?? {})) {
+    if (JSON.stringify(doc) === JSON.stringify(blueprintOf(D, L, key))) continue;
+    const original = world[key];
+    const source = sourceOfCircuit({ circuits: { [key]: doc }, roles: [] }, D.engine, key);
+    world[key] = { ...source, examples: source.examples ?? original?.examples, providers: source.providers ?? original?.providers };
+  }
+  return fixtureContext(D, world[id], world);
+}
+
 /** The circuit a revision is tried on, as text, and what is said of it. @param {any} D @param {any} L @param {string} id */
-const trialOf = (D, L, id) => ({ id, text: L.kept[id] ? JSON.stringify(L.kept[id], null, 2) : JSON.stringify(D.lifecycle.circuits[id], null, 2), said: L.kept[id] ? 'draft' : 'original' });
+const trialOf = (D, L, id) => ({ id, text: L.kept[id] ? JSON.stringify(L.kept[id], null, 2) : JSON.stringify(blueprintOf(D, L, id), null, 2), said: L.kept[id] ? 'draft' : 'original' });
 
 /**
  * A revision of a circuit kept in this tab, once it holds the circuit contract and names only the slots and providers it declares; what is
@@ -157,7 +184,7 @@ export function lcAct(D, L, t) {
     return x ? { ...L, part: { title: x.word, value: x }, modal: 'part' } : L;
   }
   if (t.startsWith('trial:')) return d.circuits[t.slice(6)] ? { ...L, modal: 'trial', trial: trialOf(D, L, t.slice(6)) } : L;
-  if (t === 'reset') return L.trial ? { ...L, kept: Object.fromEntries(Object.entries(L.kept).filter(([k]) => k !== L.trial.id)), trial: { ...L.trial, text: JSON.stringify(d.circuits[L.trial.id], null, 2), said: 'original' } } : L;
+  if (t === 'reset') return L.trial ? { ...L, kept: Object.fromEntries(Object.entries(L.kept).filter(([k]) => k !== L.trial.id)), trial: { ...L.trial, text: JSON.stringify(blueprintOf(D, L, L.trial.id), null, 2), said: 'original' } } : L;
   if (/^(receipt|detail):/.test(t)) return { ...L, modal: t };
   if (t.startsWith('use:') && t.slice(4) !== L.use && d.uses.uses.some((/** @type {any} */ u) => u.id === t.slice(4))) {
     // Another use case: its own subject, and the run read stays open only where it is that use case's.

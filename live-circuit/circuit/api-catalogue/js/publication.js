@@ -195,8 +195,9 @@ export function publicationOf(S, D) {
     }
     const circuit = S.E.circuits[id];
     if (adding && !circuit?.authored) throw Error('HOST_CATALOG_DECLARATION_INVALID');
-    const fixtures = prior?.fixtures ?? [];
-    const appended = cmd.fixtures.slice(fixtures.length).map((/** @type {any} */ f) => {
+    // A revision that answers differently brings the fixtures that replace the published ones. Otherwise they stand, and only new ones are added.
+    const replaced = Array.isArray(cmd.cases), fixtures = replaced ? [] : prior?.fixtures ?? [];
+    const appended = [...(replaced ? cmd.cases : []), ...cmd.fixtures.slice(prior?.fixtures?.length ?? 0)].map((/** @type {any} */ f) => {
       if (!object(f.input) || !object(f.expected)) throw Error('HOST_CATALOG_FIXTURE_INVALID');
       return { input: f.input, expected: f.expected };
     });

@@ -29,7 +29,7 @@ export function inspectionOf(context) {
     label: f.label ?? f.from ?? f.outcome, given: f.input, answers: f.answers, expect: { outcome: f.outcome },
   }));
   const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
-  return { doc, source, world, kernels, kernel, examples, revision: context.revision ?? doc?.source?.authority?.version };
+  return { doc, source, world, kernels, kernel, examples, revision: context.revision ?? (doc?.source?.authority?.version || undefined) };
 }
 
 /** @param {any} view @param {any} fixture */
@@ -60,6 +60,9 @@ export function verifyFixture(view, fixture) {
     const run = fixtureRunOf(source, structuredClone(fixture), { world, kernel, kernels });
     const end = source.outcomes?.find((/** @type {any} */ o) => o.id === run.outcome);
     if (!run.kernel || run.caught || !run.holds || !end) return { state: 'failed', run };
+    const shown = view.doc?.then?.variants;
+    if (shown && !shown.some((/** @type {any} */ o) => o.id === end.id && o.classification === end.classification))
+      return { state: 'failed', reason: W.disagrees, run };
     if (end.classification === 'failure') return { state: 'failure', run };
     if (end.classification !== 'success' || unsuccessful(run.result) || unsuccessful(run.outcome))
       return { state: 'failed', reason: W.noResult, run };

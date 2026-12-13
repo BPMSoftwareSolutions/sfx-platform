@@ -4,19 +4,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { createKernel } from '../../../live-circuit/circuit/kernel/js/kernel.js';
+import { createKernel, runSource } from '../../../live-circuit/circuit/kernel/js/kernel.js';
 import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
 import { closureOf, convertedOf, leftOf, linksIn, linkedPath } from '../../../live-circuit/circuit/agent/js/converted.js';
 import { CIRCUIT } from '../compose.mjs';
 import { fixturesOf } from '../catalogue.mjs';
 import { graphOf } from './graph.mjs';
 import { attachmentOf, linkedReader } from './linked.mjs';
-import { inventory, latest, qualifyModules } from './modules.mjs';
+import { inventory, latest, moduleProposal, qualifyModules } from './modules.mjs';
 
-const downloads = new Map();
+// One download for the whole file. Every reader still checks the archive's bytes itself.
+let bytes;
 async function archive(url, options) {
-  if (!downloads.has(url)) downloads.set(url, fetch(url, options));
-  return (await downloads.get(url)).clone();
+  bytes ??= await (await fetch(url, options)).arrayBuffer();
+  return new Response(bytes.slice(0));
 }
 const program = await linkedReader({ fetchImpl: archive });
 const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
@@ -69,6 +70,13 @@ test('the twenty-five pinned cases answer the same through this program', () => 
     assert.ok(mapping.writes.revisions.some(r => r.n === latest));
     const answer = program.read({ file: { ...input.file, path: input.file.name }, links: [], frontend });
     assert.deepEqual(answer.reading, expected.reading, input.file.name);
+  }
+});
+test('a command that still declares earlier rules is answered as before by the newest program', async () => {
+  const before = moduleProposal(22).definition.semantics.frontend, earlier = await qualifyModules(22, archive);
+  for (const [name, source] of [['test/a.js', 'export function held(v) { return v ? 1 : 2; }'], ['src/panel.js', PANEL], ['test/b.js', "export const line = (a) => a + '.';"]]) {
+    const answer = program.read({ file: file(name, source), links: [], frontend, declared: { mapping: before, authority: { id: 'earlier', revision: 22, canonical: 'sha256:0' } } });
+    assert.deepEqual(answer.written, earlier.read(name, source, { ...frontend, revision: 22 }).written, name);
   }
 });
 test('it measures every attached file itself', () => {
@@ -196,6 +204,23 @@ test('its circuits run on a fixture and end where the project says a run can end
     assert.deepEqual(asked, [{ place: '2', sku: 'A-1' }]);
     assert.equal(kernel.state().panel.stock.units, units);
   }
+});
+test('its view draws what it keeps, and says so after a run', async () => {
+  const w = component([file('src/units.js', UNITS)]), { kernel } = opened(w, { held: 14, kept: 2 });
+  const words = n => n == null ? '' : typeof n !== 'object' ? String(n) : Array.isArray(n) ? n.map(words).join(' ') : n.text != null ? String(n.text) : words(n.children);
+  async function drawn() {
+    let request;
+    const run = await runSource(w.sources['parts-draw'], { panel: kernel.state().panel }, { resolve: (_, asked) => { request = asked; return { answer: { drawn: true } }; },
+      contractsOf: () => ({ request: null, answer: null }), resolutionOf: () => ({}), world: w.sources });
+    assert.equal(run.caught, null);
+    return request.view;
+  }
+  await kernel.raise('load', { part: { sku: 'A-1' }, places: [{ id: '4', name: 'Four' }, { id: '2', name: 'Two' }] });
+  const before = await drawn();
+  assert.match(words(before), /Four Two Check Pick a place\./);
+  assert.deepEqual(before[0].children.map(b => [b.attrs['aria-pressed'], b.on.click.with]), [['true', { place: '4' }], ['false', { place: '2' }]]);
+  await kernel.raise('check', {});
+  assert.match(words(await drawn()), /12 available/);
 });
 test('a class converted from the list is counted by its ports and its view', () => {
   const answer = program.read({ file: file('src/panel.js', PANEL), links: [file('src/units.js', UNITS)], frontend }), d = convertedOf({ answer, code: PANEL, path: 'src/panel.js', run: 'r' });
