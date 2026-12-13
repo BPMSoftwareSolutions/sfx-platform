@@ -199,8 +199,14 @@ written, so module writings do not change.
    the tool by its own address and compares every example with what the original did. A difference puts the
    original back.
 
+A library of tools (a module with exports) is read with each export as its own port. Its example names the export
+it calls and its arguments: `{ label, call, args }`, an argument a JSON value or `{"$text": path}` / `{"$json": path}`
+for a repository file. Parity compares what each side returned or threw. The resolver gives a retired library's
+exports to every importer. A process that starts a tool or imports a library without the resolver, such as a test's
+`execFileSync` of a build, sees it once the resolver is registered for it: `NODE_OPTIONS=--import=./tools/frontend-kernel/register.mjs`.
+
 A file is left in place while a test reads its text, as `modular/packet.test.mjs` reads `prepare-tests.mjs`. It is
-also left while something starts it without the resolver, such as a CI workflow. Where JavaScript and SEJ differ, a
+also left while something starts it without the resolver that cannot be given one, such as a CI workflow. Where JavaScript and SEJ differ, a
 tools rule keeps JavaScript's behaviour:
 
 - A path that is not given reaches Node as `undefined`.

@@ -37,10 +37,14 @@ After installation, resume [the same verification](resume-input.json) and [the o
 Build and maintenance checks (offline text tooling):
 
 ```powershell
+$env:NODE_OPTIONS = "--import=./tools/frontend-kernel/register.mjs"
 node tools/estate-engineering/two-turn-route/build.mjs
 node --test tools/estate-engineering/two-turn-route/package.test.mjs
 node tools/estate-engineering/check-maintenance.mjs
 ```
+
+The compose library and the qualification tools run as SEJ on the frontend kernel. The resolver is registered
+for every process these start, the test's own build among them.
 
 `prepare-tests.mjs` only generates qualification text. Its fixture mode requires the existing isolated `SfxTypedLoopFixture` and refuses any other database. Never execute `regression-tests.sql` against the estate. The four owner scripts above are the installation path.
 
