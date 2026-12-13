@@ -778,8 +778,10 @@ if (toolRule) {
       return scalar(hole(s, node));
     const list = expression(s, node.callee.object);
     const item = fresh('item').slice(1), env = scope(outer), ctx = { list, item, name: null, when: bool(guard(s)) };
+    const items = shaped() ? peek(s, node.callee.object)?.items ?? null : null;
+    const partShape = at => at === '' ? items : /^\d+$/.test(at) ? items?.items ?? null : items?.fields?.[at] ?? null;
     f.params.forEach((p, i) => i ? env.vars.set(p.name, scalar(path('', item + 'Index')))
-      : parts(p).forEach(([at, name]) => env.vars.set(name, scalar(path(at, item)))));
+      : parts(p).forEach(([at, name]) => env.vars.set(name, withShape(scalar(path(at, item)), partShape(at)))));
     // A body of constants, assertions and failures, and a return: each constant is its value, written where it is
     // used. Every item is computed, then the first item's first failure is raised, as the map would have thrown it.
     let body = f.body;
@@ -1056,6 +1058,8 @@ if (toolRule) {
       node = { ...node, right: e.list, left: { type: 'ForEachParameters', item: e.item, index: e.index } };
     }
     const v = e ? e.item : node.left?.declarations?.[0]?.id ?? node.left, index = e ? e.index : null;
+    // Each item has the shape the list's items have.
+    if (shaped() && node.type === 'ForOfStatement' && v) pending.set(v, peek(s, node.right)?.items ?? null);
     // The item taken apart by a pattern binds each name from it, as a name binds the whole item.
     const named = v?.type === 'Identifier' || (ruleOf('loop-patterns') && ['ObjectPattern', 'ArrayPattern'].includes(v?.type));
     if (s.loop && s.c.top && node.type === 'ForOfStatement' && named && effectsIn(s, node.body))
@@ -1120,7 +1124,8 @@ if (toolRule) {
     const v = lookup(s.env, node.arguments[0].name).get(node.arguments[0].name);
     if (v.node.params.length > 2 || v.node.async || v.node.generator) return scalar(hole(s, node));
     const list = expression(s, node.callee.object), item = fresh('item');
-    const sub = inner(s), result = invoke(sub, v, [scalar(path('', item)), scalar(path('', item + 'Index'))]);
+    const items = shaped() ? peek(s, node.callee.object)?.items ?? null : null;
+    const sub = inner(s), result = invoke(sub, v, [withShape(scalar(path('', item)), items), scalar(path('', item + 'Index'))]);
     if (sub.c.throws.length || sub.c.raises.length || sub.c.steps.some(k => k.provider)) return scalar(hole(s, node));
     mark(s, node, ruleOf('each'), 'op:map');
     return scalar({ op: 'map', from: list, as: item, value: wrap(sub, emit(sub, node, result)) });
@@ -1288,6 +1293,19 @@ if (toolRule) {
             return scalar({ op: 'node-buffer', method: 'length', value: v.expr });
           }
         }
+        // A Buffer held in a field or an item: its length is Node's, and nothing else of it is read as a text's.
+        if (shaped() && node.object.type !== 'Identifier' && peek(s, node.object)?.kind === 'bytes') {
+          if (key !== 'length' || !ruleOf('buffer')) return scalar(hole(s, node));
+          mark(s, node, ruleOf('list-shapes'), 'op:node-buffer');
+          return scalar({ op: 'node-buffer', method: 'length', value: expression(s, node.object) });
+        }
+        // value?.length: nothing when the value is null or undefined, else its length as JavaScript reads the member.
+        if (node.optional && key === 'length' && ruleOf('optional-length')) {
+          mark(s, node, ruleOf('optional-length'), 'op:node-member');
+          const id = fresh('measured'), at = path('', id);
+          return scalar({ op: 'let', bindings: { [id]: expression(s, node.object) },
+            value: choose(nothing(at), null, { op: 'node-member', value: at, key: 'length' }) });
+        }
         const parts = ruleOf('url-part');
         if (!parts.url.includes(key)) break;
         const base = read(s, node.object);
@@ -1375,6 +1393,13 @@ if (toolRule) {
             return scalar({ op: 'node-buffer', method: 'toString', value: v.expr, args: array(node.arguments.map(a => expression(s, a))) }, 'text');
           }
         }
+        // The text of bytes held in a field or an item: image.bytes.toString('base64').
+        if (shaped() && callee.type === 'MemberExpression' && !callee.computed && callee.object.type !== 'Identifier' &&
+            peek(s, callee.object)?.kind === 'bytes') {
+          if (callee.property.name !== 'toString' || node.arguments.length > 1 || !ruleOf('buffer')) return scalar(hole(s, node));
+          mark(s, node, ruleOf('list-shapes'), 'op:node-buffer');
+          return scalar({ op: 'node-buffer', method: 'toString', value: expression(s, callee.object), args: array(node.arguments.map(a => expression(s, a))) }, 'text');
+        }
         // The text of bytes a rule gives in place, not held by a name: Buffer.from(x, 'base64').toString('hex').
         if (ruleOf('bytes-text') && callee.type === 'MemberExpression' && !callee.computed && callee.property.name === 'toString' &&
           node.arguments.length <= 1 && toolRuleOf(callee.object)?.gives === 'bytes') {
@@ -1429,6 +1454,165 @@ if (toolRule) {
     mark(s, node, ruleOf('collections'), 'op:' + op);
     const value = node.of ? expression(s, node.of) : literal([]);
     return scalar({ op, method: node.method, value, ...(node.args.length ? { args: array(node.args.map(a => expression(s, a))) } : {}) });
+  };
+  // Shapes: what is known of a value's fields and items (a Buffer, held as base64, among them), carried where syntax
+  // alone cannot see them: a name's declaration, a loop's carried values, a loop's items and a mapped item. Every
+  // other value's shape is read from its syntax (peek). EMPTY is a list with no items yet; null is nothing known.
+  // Where two values meet (a loop's rounds, a guarded change), only what both hold is kept.
+  const EMPTY = Object.freeze({ empty: true });
+  const shaped = () => inTool && !!ruleOf('list-shapes');
+  let heapNow = null;
+  const meet = (a, b) => {
+    if (a === EMPTY) return b ?? null;
+    if (b === EMPTY) return a ?? null;
+    if (!a || !b) return null;
+    const out = {};
+    if (a.kind && a.kind === b.kind) out.kind = a.kind;
+    if (a.fields && b.fields) {
+      const fields = {};
+      for (const k of Object.keys(a.fields)) if (Object.hasOwn(b.fields, k)) { const m = meet(a.fields[k], b.fields[k]); if (m) fields[k] = m; }
+      if (Object.keys(fields).length) out.fields = fields;
+    }
+    for (const k of ['items', 'values']) if (a[k] !== undefined && b[k] !== undefined) { const m = meet(a[k], b[k]); if (m) out[k] = m; }
+    return Object.keys(out).length ? out : null;
+  };
+  const meetAll = list => list.reduce((a, b) => meet(a, b), EMPTY);
+  const shapeOf = v => {
+    if (!v) return null;
+    if (v.shape !== undefined) return v.shape;
+    if (v.kind === 'record' && v.fields) {
+      const fields = Object.fromEntries([...v.fields].map(([k, x]) => [k, shapeOf(x)]).filter(([, x]) => x));
+      return Object.keys(fields).length ? { fields } : null;
+    }
+    if (v.kind === 'list') return { items: itemsOf(heapNow?.get(v.id + '.items')) };
+    if (v.kind === 'sequence') return { items: itemsOf(v) };
+    return typeof v.kind === 'string' && Object.hasOwn(v, 'expr') ? { kind: v.kind } : null;
+  };
+  const partItems = p => Object.hasOwn(p, 'spread') ? (p.shape?.items ?? null) : shapeOf(p.value);
+  const itemsOf = seq => seq?.parts ? meetAll(seq.parts.map(partItems)) : null;
+  // A collection's shape names it (map, set); only a value's own kind (bytes, text, ...) becomes its kind.
+  const ownKind = shape => shape?.kind && !['map', 'set'].includes(shape.kind) ? shape.kind : null;
+  const withShape = (v, shape) => !shape || shape === EMPTY || !v || !Object.hasOwn(v, 'expr') || v.shape !== undefined ? v
+    : { ...v, shape, ...(ownKind(shape) && !v.kind ? { kind: ownKind(shape) } : {}) };
+  const collectionShape = (s, node) => {
+    const base = node.of && node.method !== 'from' ? peek(s, node.of) : null, [k, v] = node.args;
+    if (node.method === 'from') {
+      const from = node.of ? peek(s, node.of) : null;
+      return node.kind === 'Map' ? { kind: 'map', values: node.of ? from?.values ?? null : EMPTY }
+        : { kind: 'set', items: node.of ? from?.items ?? null : EMPTY };
+    }
+    if (node.kind === 'Map') switch (node.method) {
+      case 'set': return { kind: 'map', values: meet(base?.values ?? null, peek(s, v)) };
+      case 'push': return { kind: 'map', values: meet(base?.values ?? null, { items: peek(s, v) }) };
+      case 'delete': return base;
+      case 'clear': return { kind: 'map', values: EMPTY };
+      case 'get': return base?.values ?? null;
+      case 'values': return { items: base?.values ?? null };
+      default: return null;
+    }
+    switch (node.method) {
+      case 'add': return { kind: 'set', items: meet(base?.items ?? null, peek(s, k)) };
+      case 'delete': return base;
+      case 'clear': return { kind: 'set', items: EMPTY };
+      case 'values': case 'keys': return { items: base?.items ?? null };
+      default: return null;
+    }
+  };
+  // A value's shape from its syntax alone, reading nothing.
+  const peek = (s, node) => {
+    switch (node?.type) {
+      case 'Identifier': return shapeOf(lookup(s.env, node.name)?.get(node.name));
+      case 'ChainExpression': case 'ParenthesizedExpression': return peek(s, node.expression);
+      case 'ToolValue': return node.kind ? { kind: node.kind } : null;
+      case 'ToolCollection': return collectionShape(s, node);
+      case 'MemberExpression':
+        if (node.computed) return node.property.type === 'Literal' && typeof node.property.value === 'number' ? peek(s, node.object)?.items ?? null : null;
+        return peek(s, node.object)?.fields?.[node.property.name] ?? null;
+      case 'ObjectExpression': {
+        let fields = {};
+        for (const p of node.properties) {
+          // A spread or a computed key may replace any field written before it.
+          if (p.type === 'SpreadElement') { fields = { ...(peek(s, p.argument)?.fields ?? {}) }; continue; }
+          if (p.type !== 'Property' || p.computed || p.kind !== 'init') { fields = {}; continue; }
+          const k = keyOf(p.key), v = peek(s, p.value);
+          if (v && v !== EMPTY) fields[k] = v; else delete fields[k];
+        }
+        return Object.keys(fields).length ? { fields } : null;
+      }
+      case 'ArrayExpression':
+        return { items: meetAll(node.elements.map(e => !e ? null : e.type === 'SpreadElement' ? peek(s, e.argument)?.items ?? null : peek(s, e))) };
+      case 'ConditionalExpression': return meet(peek(s, node.consequent), peek(s, node.alternate));
+      case 'LogicalExpression': return ['??', '||'].includes(node.operator) ? meet(peek(s, node.left), peek(s, node.right)) : null;
+      case 'CallExpression': {
+        if (toolRuleOf(node)?.gives === 'bytes') return { kind: 'bytes' };
+        const c = node.callee;
+        if (c.type !== 'MemberExpression' || c.computed) return null;
+        const m = c.property.name, items = () => peek(s, c.object)?.items;
+        if (m === 'flat' && (!node.arguments.length || node.arguments[0]?.value === 1)) {
+          const it = items();
+          return it === EMPTY ? { items: EMPTY } : it?.items !== undefined ? { items: it.items } : null;
+        }
+        if (['filter', 'slice', 'toSorted', 'toReversed'].includes(m)) { const it = items(); return it !== undefined ? { items: it } : null; }
+        if (['find', 'findLast', 'at'].includes(m)) { const it = items(); return it === EMPTY ? null : it ?? null; }
+        return null;
+      }
+      default: return null;
+    }
+  };
+  const shapeRead = read;
+  read = function toolShapeRead(s, node) {
+    const v = shapeRead(s, node);
+    if (!shaped()) return v;
+    heapNow = s.c.heap;
+    if (!['ObjectExpression', 'ArrayExpression', 'ToolCollection', 'MemberExpression', 'CallExpression', 'ConditionalExpression',
+      'LogicalExpression', 'ChainExpression'].includes(node?.type)) return v;
+    return withShape(v, peek(s, node));
+  };
+  // A name keeps the shape its declaration gives it; a pattern gives each name the shape of its part.
+  const pending = new WeakMap(), declared = new WeakMap();
+  visit(syntax, x => { if (x.type === 'VariableDeclarator' && x.init) declared.set(x.id, x.init); });
+  const shapeBind = bind;
+  bind = function toolShapeBind(s, env, p, value) {
+    if (shaped()) {
+      heapNow = s.c.heap;
+      const shape = pending.has(p) ? pending.get(p) : declared.has(p) ? peek(s, declared.get(p)) : null;
+      value = withShape(value, shape);
+      const whole = value?.shape;
+      if (whole && p.type === 'ObjectPattern') for (const q of p.properties) if (q.type === 'Property' && !q.computed) pending.set(q.value, whole.fields?.[keyOf(q.key)] ?? null);
+      if (whole && p.type === 'ArrayPattern') for (const e of p.elements) if (e) pending.set(e, whole.items ?? null);
+      if (whole && p.type === 'AssignmentPattern') pending.set(p.left, meet(whole, peek(s, p.right)));
+    }
+    return shapeBind(s, env, p, value);
+  };
+  // A loop's carried value has the shape every round leaves it with; a carried list's new items, the shape of the
+  // items a round adds.
+  const shapeInstall = install;
+  install = function toolShapeInstall(carry, ref) {
+    if (!shaped()) return shapeInstall(carry, ref);
+    const shapes = carry.map(x => {
+      const now = x.map.get(x.key);
+      return x.seq ? (now?.parts ? meetAll(now.parts.slice(x.head?.length ?? 0).map(partItems)) : null) : meet(shapeOf(x.before), shapeOf(now));
+    });
+    shapeInstall(carry, ref);
+    carry.forEach((x, i) => {
+      const v = x.map.get(x.key), shape = shapes[i];
+      if (!shape) return;
+      if (x.seq) { const last = v?.parts?.at(-1); if (last && Object.hasOwn(last, 'spread')) last.shape = { items: shape }; }
+      else if (v && Object.hasOwn(v, 'expr') && v.shape === undefined && shape !== EMPTY) { v.shape = shape; if (ownKind(shape) && !v.kind) v.kind = ownKind(shape); }
+    });
+  };
+  // A guarded change keeps what both the old value and the new hold.
+  const shapeAssign = assign;
+  assign = function toolShapeAssign(s, target, value, node) {
+    if (!shaped() || target.type !== 'Identifier') return shapeAssign(s, target, value, node);
+    const map = lookup(s.env, target.name), prior = map?.get(target.name);
+    const out = shapeAssign(s, target, value, node);
+    const now = map?.get(target.name);
+    if (now && now !== value && Object.hasOwn(now, 'expr') && now.shape === undefined) {
+      const shape = meet(shapeOf(prior), shapeOf(value));
+      if (shape && shape !== EMPTY) now.shape = shape;
+    }
+    return out;
   };
   const startsTool = () => !syntax.body.some(x => x.type.startsWith('Export')) &&
     syntax.body.some(x => !['ImportDeclaration', 'FunctionDeclaration', 'EmptyStatement'].includes(x.type));

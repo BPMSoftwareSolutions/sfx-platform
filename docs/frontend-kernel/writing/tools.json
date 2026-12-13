@@ -136,6 +136,10 @@
     {
       "n": 134,
       "says": "A list mapped through a callback whose body is constants and a return writes each constant where it is used."
+    },
+    {
+      "n": 135,
+      "says": "A value's fields and items keep the kinds they were given (a Buffer among them) through lists, a loop's carried values, a Map's or a Set's entries, flat, find and the items a loop or a map is given. value?.length is nothing when the value is null or undefined."
     }
   ],
   "rules": [
@@ -3623,6 +3627,39 @@
                     "CallExpression"
                   ],
                   "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 135,
+          "says": "Field and item kinds carried through lists; value?.length.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "list-shapes",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "What is known of a value's fields and items is carried where the value goes: a name's declaration, a list's pushed items, a loop's carried values, a Map's or a Set's entries, spread, flat, filter, find, and each item a loop or a map is given. Where two values meet only what both hold is kept. A Buffer in a field or an item is read as a Buffer: its length and its text.",
+                  "node": [
+                    "MemberExpression",
+                    "CallExpression"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "optional-length",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "value?.length: nothing when the value is null or undefined, else the member length as JavaScript reads it (a text's or a list's length, an object's own length).",
+                  "node": [
+                    "MemberExpression"
+                  ],
+                  "sej": {
+                    "op": "node-member"
+                  }
                 }
               ]
             }
