@@ -430,6 +430,38 @@
           }
         }
       ]
+    },
+    {
+      "revision": {
+        "n": 10,
+        "says": "Translate literal regular expressions and their value callbacks, collection predicates, and string interpolation."
+      },
+      "patterns": {
+        "methods": {
+          "test": "test",
+          "replace": "replace",
+          "matchAll": "list"
+        },
+        "flags": [
+          "",
+          "u",
+          "g",
+          "gu",
+          "ug"
+        ],
+        "matcher": "matches-all",
+        "text": "string-value",
+        "predicates": {
+          "every": "every",
+          "some": "some",
+          "find": "find",
+          "filter": "filter"
+        },
+        "interpolation": {
+          "URLSearchParams": "query-string"
+        },
+        "literalEquality": "structural-equals"
+      }
     }
   ]
 }

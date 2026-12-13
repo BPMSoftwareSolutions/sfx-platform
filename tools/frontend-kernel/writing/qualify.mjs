@@ -218,3 +218,27 @@ test('a declared failure propagates through the value port without poisoning lat
   assert.throws(() => api.check(null), /Missing/);
   assert.equal(api.check('ok'), 'ok');
 });
+
+test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {
+  const cases = [
+    ['return /^\\/[\\w-]{1,12}$/.test(x);', '/allowed', true],
+    ['return /^\\/[\\w-]{1,12}$/.test(x);', '/x?z', false],
+    ['return x.replace(/\\{([a-z]+)\\}/g, (m,k) => k === "a" ? "{b}" : m);', '🎵 {a}/{b}', '🎵 {b}/{b}'],
+    ['const has = k => k !== "z"; return x.replace(/\\[([^\\]]*)\\]/g, (_,v) => [...v.matchAll(/\\{([a-z]+)\\}/g)].every(([,k]) => has(k)) ? v : "");',
+      'yes[{a} and {b}]no[{z}]', 'yes{a} and {b}no'],
+    ['const q = new URLSearchParams(x); if (x.add) q.set("a", "a&b"); return `?${q}`;',
+      { add: true, a: 'a' }, '?add=true&a=a%26b'],
+    ['return x !== "" ? String(x) : "empty";', ['z', 'k'], 'z,k'],
+  ];
+  for (const [body, input, expected] of cases) {
+    const w = read('other/test.js', 'export function processValue(x){' + body + '}').written;
+    assert.deepEqual(w.holes, [], body);
+    const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
+    assert.equal(api.processValue(input), expected, body);
+  }
+  for (const body of ['x.replace(/a*/g, m => m)', '/foo/i.test(x)', 'x.replace(/(a)/g, (m, a, offset) => offset)',
+    'x.replace(/a/g, m => { x = m; return m; })']) {
+    const w = read('other/test.js', 'export const check = x => ' + body + ';').written;
+    assert(w.holes.length && !w.app.ports.check, body);
+  }
+});

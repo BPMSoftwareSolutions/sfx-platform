@@ -1,0 +1,1777 @@
+{
+  "file": "experience-fill.js",
+  "imports": [],
+  "boundary": {
+    "callers": {
+      "circuit/experience-data.js": [
+        "fill"
+      ],
+      "circuit/live-watch.js": [
+        "fill"
+      ]
+    },
+    "approval": {
+      "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
+      "writing": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
+      "boundary": "sha256:4878de6f27cd7d9d508b36286a4df2a899a96acf5fa12830135714b7833ea4c1"
+    },
+    "checks": [
+      "values"
+    ]
+  },
+  "written": {
+    "$schema": "../contracts/written.schema.json",
+    "module": "experience-fill",
+    "revision": {
+      "n": 10,
+      "digest": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068"
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "fill": {
+          "says": "fill",
+          "source": "circuit-experience-fill-fill",
+          "given": {
+            "op": "object",
+            "fields": {
+              "template": {
+                "op": "path",
+                "from": "event",
+                "path": "template"
+              },
+              "values": {
+                "op": "path",
+                "from": "event",
+                "path": "values"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "fill",
+      "out": {
+        "fill": "fill"
+      },
+      "construct": [
+        {
+          "port": "fill",
+          "params": [
+            {
+              "name": "template",
+              "mode": "value"
+            },
+            {
+              "name": "values",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        }
+      ],
+      "throws": {}
+    },
+    "sources": [
+      "circuit-experience-fill-fill"
+    ]
+  },
+  "manifest": {
+    "sources": [
+      {
+        "module": "experience-fill",
+        "id": "circuit-experience-fill-fill",
+        "file": "experience-fill.js",
+        "retired": "retirement/experience-fill.js",
+        "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
+        "parity": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
+        "boundary": "sha256:4878de6f27cd7d9d508b36286a4df2a899a96acf5fa12830135714b7833ea4c1",
+        "digest": "sha256:bf9806766717edea8654ca55362d4ef0ab6c7a36aabf8a24a5182b5b96ae85db"
+      }
+    ]
+  },
+  "parity": {
+    "module": "experience-fill",
+    "copy": {
+      "digest": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
+      "path": "retirement/experience-fill.js"
+    },
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
+    "revisions": [
+      {
+        "n": 10,
+        "digest": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
+        "holds": true,
+        "examples": 15,
+        "digestOfExamples": "sha256:4dd553999a2090db9938c38d8fe53cf58d90295680024b976158ab958e5d4a23"
+      }
+    ]
+  },
+  "sources": {
+    "circuit-experience-fill-fill": {
+      "id": "circuit-experience-fill-fill",
+      "intent": "Return the value of fill to its caller.",
+      "given": [
+        {
+          "name": "template"
+        },
+        {
+          "name": "values"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "let",
+                "bindings": {
+                  "$text7": {
+                    "op": "let",
+                    "bindings": {
+                      "$text2": {
+                        "target": "string-value",
+                        "op": "call",
+                        "value": {
+                          "op": "path",
+                          "path": "template"
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "if",
+                      "when": {
+                        "op": "greater-than",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "matches-all",
+                            "pattern": "\\[([^[\\]]*)\\]",
+                            "value": {
+                              "op": "path",
+                              "from": "$text2",
+                              "path": ""
+                            }
+                          }
+                        },
+                        "right": 0
+                      },
+                      "then": {
+                        "op": "join",
+                        "value": {
+                          "op": "map",
+                          "as": "$match1",
+                          "from": {
+                            "op": "matches-all",
+                            "pattern": "(?:\\[([^[\\]]*)\\])|([\\s\\S])",
+                            "value": {
+                              "op": "path",
+                              "from": "$text2",
+                              "path": ""
+                            }
+                          },
+                          "value": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "$match1",
+                                  "path": "groups.1"
+                                }
+                              },
+                              "right": "null"
+                            },
+                            "then": {
+                              "op": "call",
+                              "target": "string-value",
+                              "value": {
+                                "op": "if",
+                                "when": {
+                                  "op": "every",
+                                  "from": {
+                                    "op": "flat-map",
+                                    "from": {
+                                      "op": "array",
+                                      "items": [
+                                        {
+                                          "op": "map",
+                                          "as": "$match4",
+                                          "from": {
+                                            "op": "matches-all",
+                                            "pattern": "\\{([a-zA-Z]+)\\}",
+                                            "value": {
+                                              "op": "path",
+                                              "from": "$match1",
+                                              "path": "groups.0"
+                                            }
+                                          },
+                                          "value": {
+                                            "op": "array",
+                                            "items": [
+                                              {
+                                                "op": "path",
+                                                "from": "$match4",
+                                                "path": "match"
+                                              },
+                                              {
+                                                "op": "path",
+                                                "from": "$match4",
+                                                "path": "groups.0"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "as": "$part",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "$part",
+                                      "path": ""
+                                    }
+                                  },
+                                  "as": "$element5",
+                                  "where": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "equals",
+                                          "left": {
+                                            "op": "type",
+                                            "value": {
+                                              "op": "member-at",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "values"
+                                              },
+                                              "key": {
+                                                "op": "path",
+                                                "from": "$element5",
+                                                "path": "1"
+                                              }
+                                            }
+                                          },
+                                          "right": "null"
+                                        },
+                                        "then": false,
+                                        "else": true
+                                      },
+                                      "then": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "equals",
+                                          "left": {
+                                            "op": "type",
+                                            "value": {
+                                              "op": "member-at",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "values"
+                                              },
+                                              "key": {
+                                                "op": "path",
+                                                "from": "$element5",
+                                                "path": "1"
+                                              }
+                                            }
+                                          },
+                                          "right": "null"
+                                        },
+                                        "then": false,
+                                        "else": true
+                                      },
+                                      "else": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "equals",
+                                          "left": {
+                                            "op": "type",
+                                            "value": {
+                                              "op": "member-at",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "values"
+                                              },
+                                              "key": {
+                                                "op": "path",
+                                                "from": "$element5",
+                                                "path": "1"
+                                              }
+                                            }
+                                          },
+                                          "right": "null"
+                                        },
+                                        "then": false,
+                                        "else": true
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "structural-equals",
+                                        "left": {
+                                          "op": "member-at",
+                                          "value": {
+                                            "op": "path",
+                                            "path": "values"
+                                          },
+                                          "key": {
+                                            "op": "path",
+                                            "from": "$element5",
+                                            "path": "1"
+                                          }
+                                        },
+                                        "right": ""
+                                      },
+                                      "then": false,
+                                      "else": true
+                                    },
+                                    "else": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "equals",
+                                          "left": {
+                                            "op": "type",
+                                            "value": {
+                                              "op": "member-at",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "values"
+                                              },
+                                              "key": {
+                                                "op": "path",
+                                                "from": "$element5",
+                                                "path": "1"
+                                              }
+                                            }
+                                          },
+                                          "right": "null"
+                                        },
+                                        "then": false,
+                                        "else": true
+                                      },
+                                      "then": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "equals",
+                                          "left": {
+                                            "op": "type",
+                                            "value": {
+                                              "op": "member-at",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "values"
+                                              },
+                                              "key": {
+                                                "op": "path",
+                                                "from": "$element5",
+                                                "path": "1"
+                                              }
+                                            }
+                                          },
+                                          "right": "null"
+                                        },
+                                        "then": false,
+                                        "else": true
+                                      },
+                                      "else": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "equals",
+                                          "left": {
+                                            "op": "type",
+                                            "value": {
+                                              "op": "member-at",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "values"
+                                              },
+                                              "key": {
+                                                "op": "path",
+                                                "from": "$element5",
+                                                "path": "1"
+                                              }
+                                            }
+                                          },
+                                          "right": "null"
+                                        },
+                                        "then": false,
+                                        "else": true
+                                      }
+                                    }
+                                  }
+                                },
+                                "then": {
+                                  "op": "path",
+                                  "from": "$match1",
+                                  "path": "groups.0"
+                                },
+                                "else": ""
+                              }
+                            },
+                            "else": {
+                              "op": "path",
+                              "from": "$match1",
+                              "path": "match"
+                            }
+                          }
+                        },
+                        "separator": ""
+                      },
+                      "else": {
+                        "op": "path",
+                        "from": "$text2",
+                        "path": ""
+                      }
+                    }
+                  }
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "matches-all",
+                        "pattern": "\\{([a-zA-Z]+)\\}",
+                        "value": {
+                          "op": "path",
+                          "from": "$text7",
+                          "path": ""
+                        }
+                      }
+                    },
+                    "right": 0
+                  },
+                  "then": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "as": "$match6",
+                      "from": {
+                        "op": "matches-all",
+                        "pattern": "(?:\\{([a-zA-Z]+)\\})|([\\s\\S])",
+                        "value": {
+                          "op": "path",
+                          "from": "$text7",
+                          "path": ""
+                        }
+                      },
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "$match6",
+                              "path": "groups.1"
+                            }
+                          },
+                          "right": "null"
+                        },
+                        "then": {
+                          "op": "call",
+                          "target": "string-value",
+                          "value": {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
+                                "op": "if",
+                                "when": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "member-at",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "values"
+                                        },
+                                        "key": {
+                                          "op": "path",
+                                          "from": "$match6",
+                                          "path": "groups.0"
+                                        }
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": false,
+                                  "else": true
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "member-at",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "values"
+                                        },
+                                        "key": {
+                                          "op": "path",
+                                          "from": "$match6",
+                                          "path": "groups.0"
+                                        }
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": false,
+                                  "else": true
+                                },
+                                "else": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "member-at",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "values"
+                                        },
+                                        "key": {
+                                          "op": "path",
+                                          "from": "$match6",
+                                          "path": "groups.0"
+                                        }
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": false,
+                                  "else": true
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "structural-equals",
+                                  "left": {
+                                    "op": "member-at",
+                                    "value": {
+                                      "op": "path",
+                                      "path": "values"
+                                    },
+                                    "key": {
+                                      "op": "path",
+                                      "from": "$match6",
+                                      "path": "groups.0"
+                                    }
+                                  },
+                                  "right": ""
+                                },
+                                "then": false,
+                                "else": true
+                              },
+                              "else": {
+                                "op": "if",
+                                "when": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "member-at",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "values"
+                                        },
+                                        "key": {
+                                          "op": "path",
+                                          "from": "$match6",
+                                          "path": "groups.0"
+                                        }
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": false,
+                                  "else": true
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "member-at",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "values"
+                                        },
+                                        "key": {
+                                          "op": "path",
+                                          "from": "$match6",
+                                          "path": "groups.0"
+                                        }
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": false,
+                                  "else": true
+                                },
+                                "else": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "member-at",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "values"
+                                        },
+                                        "key": {
+                                          "op": "path",
+                                          "from": "$match6",
+                                          "path": "groups.0"
+                                        }
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": false,
+                                  "else": true
+                                }
+                              }
+                            },
+                            "then": {
+                              "target": "string-value",
+                              "op": "call",
+                              "value": {
+                                "op": "member-at",
+                                "value": {
+                                  "op": "path",
+                                  "path": "values"
+                                },
+                                "key": {
+                                  "op": "path",
+                                  "from": "$match6",
+                                  "path": "groups.0"
+                                }
+                              }
+                            },
+                            "else": {
+                              "op": "path",
+                              "from": "$match6",
+                              "path": "match"
+                            }
+                          }
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "$match6",
+                          "path": "match"
+                        }
+                      }
+                    },
+                    "separator": ""
+                  },
+                  "else": {
+                    "op": "path",
+                    "from": "$text7",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "FILL_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "reading": {
+      "file": "circuit/experience-fill.js",
+      "digest": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
+      "bytes": 694,
+      "detections": 6
+    },
+    "writer": {
+      "command": "read-code-into-circuit",
+      "authority": "node-syntax-mappings.v1",
+      "revision": 10,
+      "origin": "local declared-provider qualification",
+      "program": "sha256:1fd67225fe2d1bbfc09ddcda2014a0f6959e86cfed6512dee09968f10314f489",
+      "mapping": "sha256:919dbcd9114b0c0c52aef2b22d2af590049d0996d95f80cdf71522a105a73aaf"
+    },
+    "trace": {
+      "circuit-experience-fill-fill": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "answer"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "to-string",
+          "n": 10,
+          "line": 6,
+          "at": "answer"
+        },
+        {
+          "form": "pattern:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 6,
+          "at": "answer"
+        },
+        {
+          "form": "pattern:list",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 6,
+          "at": "answer"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 6,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:every",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 6,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 6,
+          "at": "answer"
+        },
+        {
+          "form": "pattern:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 6,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-something",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "and",
+          "n": 1,
+          "line": 5,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 7,
+          "at": "answer"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "to-string",
+          "n": 10,
+          "line": 7,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 7,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 10,
+          "line": 4,
+          "at": "named:string-value"
+        }
+      ]
+    },
+    "holes": [],
+    "examples": [
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:b691b029bde25b97927639cc70d82c21d4510635b94d325705452b558355b418",
+            "generated": "sha256:b691b029bde25b97927639cc70d82c21d4510635b94d325705452b558355b418"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:9464bd7fd8c16ceee612073b7bd020f7a2b87df846afb698af6fd570831a2d36",
+            "generated": "sha256:9464bd7fd8c16ceee612073b7bd020f7a2b87df846afb698af6fd570831a2d36"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:3a4b38ee159b0d3b82cfd4e6c307a11b8ecf7333f70f445ada0ba08d2de80ab6",
+            "generated": "sha256:3a4b38ee159b0d3b82cfd4e6c307a11b8ecf7333f70f445ada0ba08d2de80ab6"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:e71c3c9c191dad06c96af4c97072dfdb817d1e67fcc520c4c53c0a63a4271164",
+            "generated": "sha256:e71c3c9c191dad06c96af4c97072dfdb817d1e67fcc520c4c53c0a63a4271164"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:6277529772fe469254f1e49546bfe33e4cf69adb640d65f7a2e008893e72a447",
+            "generated": "sha256:6277529772fe469254f1e49546bfe33e4cf69adb640d65f7a2e008893e72a447"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:22f20e2ceaf5fd55e452583a68778aad4b3ac189edd968eb816f06fc3015fbfb",
+            "generated": "sha256:22f20e2ceaf5fd55e452583a68778aad4b3ac189edd968eb816f06fc3015fbfb"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:0e5710cebc7991b8fd2f813c9348d5afa60ce266262fdfee27cb18feda9b829f",
+            "generated": "sha256:0e5710cebc7991b8fd2f813c9348d5afa60ce266262fdfee27cb18feda9b829f"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:24275bf16cbb9a40c895b7c0425ca0177250ad407d71366f55ff5666f3ab6bfc",
+            "generated": "sha256:24275bf16cbb9a40c895b7c0425ca0177250ad407d71366f55ff5666f3ab6bfc"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:b0409e4017f08f733915f7213ebe6606fadfe418aaa2e2de31c93fa5855dc59b",
+            "generated": "sha256:b0409e4017f08f733915f7213ebe6606fadfe418aaa2e2de31c93fa5855dc59b"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:11d5177842452eed065f42bd4fc0bbd0edb182821874bdf559b106951be48c84",
+            "generated": "sha256:11d5177842452eed065f42bd4fc0bbd0edb182821874bdf559b106951be48c84"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:7b1f7fc31ec6ee376fc6c3c2d97fbbce512362f134b81ce9bfc8d75647208765",
+            "generated": "sha256:7b1f7fc31ec6ee376fc6c3c2d97fbbce512362f134b81ce9bfc8d75647208765"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:84a69b11574ba47814ed3a30c365db6740f9e66451fb74e3650c054db5fcff23",
+            "generated": "sha256:84a69b11574ba47814ed3a30c365db6740f9e66451fb74e3650c054db5fcff23"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:7a91632c1d16c0a52b63f09e869e441a1ae92ff24019ca75839b0b3365199e61",
+            "generated": "sha256:7a91632c1d16c0a52b63f09e869e441a1ae92ff24019ca75839b0b3365199e61"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:e72433e0d3b4141806e7028a8604530cec4b567157e5ea1b80b14d1751c39f02",
+            "generated": "sha256:e72433e0d3b4141806e7028a8604530cec4b567157e5ea1b80b14d1751c39f02"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/experience-derive.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:94c748b35771c7f375ac6f52d898356dc5d3f72dfb010ba183f7569b470481b6",
+            "generated": "sha256:94c748b35771c7f375ac6f52d898356dc5d3f72dfb010ba183f7569b470481b6"
+          }
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "source": "circuit-experience-fill-fill",
+        "given": {
+          "template": "Its document does not read its {k} ({why}), so the {k} this contract names ({has}) is not held to it.",
+          "values": {
+            "k": "authority version",
+            "why": "Not published",
+            "has": 125006
+          }
+        },
+        "answers": {},
+        "label": "circuit-experience-fill-fill#FILL_DONE",
+        "from": "live-circuit/circuit/experience-export.test.mjs",
+        "expect": {
+          "outcome": "FILL_DONE"
+        }
+      }
+    ],
+    "scenario": {
+      "calls": [
+        {
+          "name": "fill",
+          "args": [
+            "Its document does not read its {k} ({why}), so the {k} this contract names ({has}) is not held to it.",
+            {
+              "k": "authority version",
+              "why": "Not published",
+              "has": 125006
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "given {field}",
+            {
+              "field": "objective"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "Scenario {scenario} is not drawn by this contract ({n} operations); a run entering it draws them by derive's rules.",
+            {
+              "scenario": "request-capability-from-objective-v3-deterministic-summary",
+              "n": 1
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "{op} beat",
+            {
+              "op": "prepare-catalogue"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "{op} shows {label}",
+            {
+              "op": "select",
+              "label": "Chosen"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "end {variant}",
+            {
+              "variant": "RETURNED"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "result {label}",
+            {
+              "label": "Status"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "Run {short} returned {variant}, which {contract} does not declare: it is drawn as the unmatched end.",
+            {
+              "short": "321bffd5",
+              "variant": "completed",
+              "contract": "http-exchange-result.v1"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "stage {id}",
+            {
+              "id": "analyze"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "region {id}",
+            {
+              "id": "sources"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "region {id} shows {label}",
+            {
+              "id": "sources",
+              "label": "Financial data from Finance15"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "{where} item {label}",
+            {
+              "where": "region sources shows What Finance15 returned, in dollars",
+              "label": "EBITDA"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "{where} fact {label}",
+            {
+              "where": "region sources shows What the analysts say",
+              "label": "Recommendation"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "{where} tone {is}",
+            {
+              "where": "analyze shows Financial health checks against their rules",
+              "is": "PASS"
+            }
+          ],
+          "from": "live-circuit/circuit/experience-export.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "{op}: {says} {route}",
+            {
+              "op": "ask-system-one-root-invoke-port-part-2",
+              "says": "It calls through a port, and it is bound to none.",
+              "route": "author-capability binds it to its provider."
+            }
+          ],
+          "from": "live-circuit/circuit/experience-derive.test.mjs"
+        }
+      ]
+    }
+  },
+  "proof": {
+    "file": "circuit/experience-fill.js",
+    "fingerprint": "sha256:1be54f22a9c894b37d688d0ddcc57e21efe67150b6116aabf46eae3460c2ff13",
+    "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
+    "writing": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
+    "revision": 10,
+    "boundary": "sha256:4878de6f27cd7d9d508b36286a4df2a899a96acf5fa12830135714b7833ea4c1",
+    "sources": 1,
+    "fixtures": 1,
+    "passed": [
+      "values"
+    ]
+  }
+}

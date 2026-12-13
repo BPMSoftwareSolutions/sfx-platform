@@ -25,12 +25,13 @@ export function moduleProposal(revision = latest) {
   for (const update of change.updates) {
     if (update.revision.n > revision) break;
     const sej = structuredClone(boundary.revisions.at(-1).sej);
-    for (const [id, template] of Object.entries(update.templates)) {
+    for (const [id, template] of Object.entries(update.templates ?? {})) {
       const rule = sej.$module.rules.find(r => r.id === id);
       assert(rule, 'Unknown module rule ' + id);
       rule.sej = template;
     }
-    sej.$module.named = update.named;
+    if (update.named) sej.$module.named = update.named;
+    if (update.patterns) sej.$module.patterns = update.patterns;
     boundary.revisions.push({ ...update.revision, sej });
     mechanics.writes.revisions.push(update.revision);
   }

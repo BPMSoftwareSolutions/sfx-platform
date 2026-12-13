@@ -81,6 +81,18 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       assert.equal(writer.split(end).length, 2, 'The source completion changed');
       writer = writer.replace(end, () => named + end);
     }
+    if (moduleBindings >= 10) {
+      const file = 'writing/patterns.js';
+      const patterns = (await readFile(path.join(ROOT, 'docs/frontend-kernel', file), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax(file, patterns);
+      const start = '  const out = Object.create(null)';
+      const inspect = '          if (x.type === \'NewExpression\') {';
+      assert.equal(writer.split(start).length, 2, 'The module context changed');
+      assert.equal(writer.split(inspect).length, 2, 'The expression inspection changed');
+      writer = writer.replace(start, () => patterns + start).replace(inspect, () =>
+        '          if (inspectPattern(x, inspectExpression)) return false;\n' +
+        '          if (x.type === "CallExpression" && localClosures.has(x.callee.name) && !definitions.has(x.callee.name)) return;\n' + inspect);
+    }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const links = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax('writing/imports.js', links);

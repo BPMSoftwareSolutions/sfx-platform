@@ -1,0 +1,346 @@
+// A tool: a module whose top-level statements run when it starts. Each Node
+// built-in it uses is read by rule (sej.$tool.rules): an operation becomes the
+// step of a node-tool host provider, a computation an operator. A refusal the
+// original throws is a failure, and a try statement catches its block's
+// failures. Nothing here applies outside a tool's start unless a rule's form
+// is a plain computation.
+const toolRule = enabled.find(r => r.sej?.$tool);
+if (toolRule) {
+  const tool = toolRule.sej.$tool;
+  const toolRules = tool.rules.map(r => ({ ...r, n: toolRule.n }));
+  const ruleOf = id => toolRules.find(r => r.id === id);
+  const classified = new RegExp(tool.classified, 'i');
+  const asynchronous = ['exchange', 'timer'];
+  // Each Node built-in import, by local name: its module and the name it binds ('*' for the module itself).
+  const builtins = new Map();
+  for (const item of syntax.body) {
+    if (item.type !== 'ImportDeclaration' || !item.source.value.startsWith('node:')) continue;
+    for (const spec of item.specifiers) builtins.set(spec.local.name, { from: item.source.value,
+      name: spec.type === 'ImportSpecifier' ? keyOf(spec.imported) : '*' });
+  }
+  const at = (node, key) => key.split('.').reduce((x, k) => x?.[k], node);
+  // The Node built-in a callee or member names: [module, dotted name].
+  const bindingOf = node => {
+    const parts = [];
+    let x = node;
+    while (x?.type === 'MemberExpression' && !x.computed) { parts.unshift(x.property.name); x = x.object; }
+    const b = x?.type === 'Identifier' && builtins.get(x.name);
+    if (!b) return null;
+    const name = b.name === '*' ? parts.join('.') : [b.name, ...parts].join('.');
+    return name ? [b.from, name] : null;
+  };
+  const sameValue = (n, v) => {
+    if (v === null || typeof v !== 'object') return n?.type === 'Literal' && !n.regex && n.value === v;
+    return n?.type === 'ObjectExpression' && n.properties.length === Object.keys(v).length && n.properties.every(p =>
+      p.type === 'Property' && !p.computed && p.kind === 'init' && Object.hasOwn(v, keyOf(p.key)) && sameValue(p.value, v[keyOf(p.key)]));
+  };
+  // Whether an expression is text by its form alone.
+  const isText = n => {
+    switch (n?.type) {
+      case 'Literal': return typeof n.value === 'string';
+      case 'TemplateLiteral': return true;
+      case 'ParenthesizedExpression': return isText(n.expression);
+      case 'BinaryExpression': return n.operator === '+' && (isText(n.left) || isText(n.right));
+      case 'CallExpression': {
+        const b = bindingOf(n.callee);
+        if (b) return tool.text.includes(b.join('.'));
+        return tool.text.includes(dotted(n.callee)) ||
+          (!n.callee.computed && !!n.callee.property && tool.text.includes('.' + n.callee.property.name));
+      }
+      default: return false;
+    }
+  };
+  const holds = (node, w) => {
+    if (w.either) return w.either.some(key => holds(node, { ...w, either: null, at: key }));
+    const n = at(node, w.at);
+    if ('is' in w) return n !== null && typeof n === 'object' ? sameValue(n, w.is) : n === w.is;
+    if (w.text) return isText(n);
+    if (w.literal) return n?.type === 'Literal' && !n.regex && typeof n.value === w.literal && !(w.without && n.value.includes(w.without));
+    if (w.import) return same(bindingOf(n), w.import);
+    if (w.unclassified) return typeof n === 'string' && !classified.test(n);
+    if (w.regex) {
+      if (!n?.regex || !/^g?$/.test(n.regex.flags)) return false;
+      try { return !!new RegExp(n.regex.pattern, 'u'); } catch { return false; }
+    }
+    return false;
+  };
+  const matches = (r, node) => {
+    if (!r.node.includes(node.type)) return false;
+    if (r.operator && !r.operator.includes(node.operator)) return false;
+    if (r.args !== undefined && node.arguments?.length !== r.args) return false;
+    if (node.arguments?.some(a => a.type === 'SpreadElement')) return false;
+    if (r.callee && !r.callee.some(name => name.startsWith('.')
+      ? !node.callee?.computed && node.callee?.property?.name === name.slice(1)
+      : dotted(node.callee) === name && !builtins.has(name.split('.')[0]))) return false;
+    if (r.import && !same(bindingOf(['CallExpression', 'NewExpression'].includes(node.type) ? node.callee : node), r.import)) return false;
+    if (r.member && (node.computed || !r.member.includes(dotted(node)))) return false;
+    if (r.within && (node.computed || dotted(node.object) !== r.within)) return false;
+    if (r.target && (node.left?.type !== 'MemberExpression' || !r.target.includes(dotted(node.left)))) return false;
+    if (r.meta && !(node.object?.type === 'MetaProperty' && !node.computed && node.property?.name === r.meta)) return false;
+    if (r.new && !r.new.includes(node.callee?.name)) return false;
+    if (r.url && (node.computed || !r.url.includes(node.property?.name))) return false;
+    return (r.where ?? []).every(w => holds(node, w));
+  };
+  // The rules apply only while a tool's start is written: a module's exports keep their own revision.
+  let inTool = false;
+  const toolRuleOf = node => inTool ? toolRules.find(r => !r.explicit && matches(r, node)) : undefined;
+  const baseRuleFor = ruleFor;
+  ruleFor = (node, receiver) => toolRuleOf(node) ?? baseRuleFor(node, receiver);
+
+  const nothing = x => is(x, 'null');
+  // Variables an expression uses that only an enclosing expression binds.
+  const free = (expr, names = []) => {
+    const used = new Set(), bound = new Set();
+    (function walk(x) {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) return x.forEach(walk);
+      if (x.op === 'path' && typeof x.from === 'string' && (x.from.startsWith('$') || names.includes(x.from))) used.add(x.from);
+      if (typeof x.as === 'string') { bound.add(x.as); bound.add(x.as + 'Index'); }
+      if (typeof x.into === 'string') bound.add(x.into);
+      if (x.op === 'let') for (const k of Object.keys(x.bindings ?? {})) bound.add(k);
+      for (const v of Object.values(x)) walk(v);
+    })(expr);
+    return [...used].filter(name => !bound.has(name));
+  };
+  // Texts joined as JavaScript joins them; a part that is not text by its form is written as its text.
+  const concatText = (s, node, parts) => {
+    const items = [];
+    const add = n => {
+      if (n.type === 'BinaryExpression' && n.operator === '+' && isText(n)) { add(n.left); add(n.right); return; }
+      if (n.type === 'Literal' && typeof n.value === 'string') { items.push(n.value); return; }
+      const e = expression(s, n);
+      items.push(isText(n) ? e : { op: 'to-text', value: e });
+    };
+    for (const p of parts) typeof p === 'string' ? items.push(p) : add(at(node, p.$));
+    const joined = items.reduce((list, x) => typeof x === 'string' && typeof list.at(-1) === 'string'
+      ? [...list.slice(0, -1), list.at(-1) + x] : [...list, x], []);
+    return joined.length === 1 && typeof joined[0] === 'string' ? joined[0] : { op: 'join', value: array(joined), separator: '' };
+  };
+  const fillTool = (s, node, spec) => {
+    const memo = new Map();
+    const valueOf = key => {
+      if (!memo.has(key)) memo.set(key, key === 'object' && node.type === 'MemberExpression' ? read(s, node.object) : read(s, at(node, key)));
+      return memo.get(key);
+    };
+    const fill = x => {
+      if (!x || typeof x !== 'object') return x;
+      if (Array.isArray(x)) return x.map(fill);
+      if ('$' in x) return emit(s, node, valueOf(x.$));
+      if ('$value' in x) return literal(at(node, x.$value));
+      if ('$path' in x) {
+        const v = valueOf(x.$path), e = emit(s, node, v);
+        return v.kind === 'url' ? { op: 'node-url', method: 'fileURLToPath', args: array([e]) } : e;
+      }
+      if ('$args' in x) return array([...x.$args.map(fill), ...node.arguments.map((_, i) => emit(s, node, valueOf('arguments.' + i)))]);
+      if ('$cwd' in x) return hoisted(s, node, ruleOf('folder'));
+      if ('$property' in x) return node.property.name;
+      if ('$flag' in x) return at(node, 'arguments.0.regex.flags').includes(x.$flag);
+      if ('$concat' in x) return concatText(s, node, x.$concat);
+      const out = {};
+      for (const [k, v] of Object.entries(x)) {
+        if (k !== '$data') { out[k] = fill(v); continue; }
+        const d = valueOf(v);
+        out[d.kind === 'bytes' ? 'base64' : 'text'] = emit(s, node, d);
+      }
+      return out;
+    };
+    return fill(spec);
+  };
+  // A read whose answer cannot change during a run is asked once, before anything else.
+  const hoisted = (s, node, r) => {
+    const top = s.c.top;
+    if (!top) return hole(s, node);
+    const request = fillTool(s, node, r.sej.request), key = JSON.stringify([r.sej.provider, request]);
+    let name = top.hoisted.get(key);
+    if (!name) {
+      name = number(top, r.id);
+      top.steps.unshift({ name, provider: r.sej.provider, expression: request });
+      top.hoisted.set(key, name);
+    }
+    mark(s, node, r, 'provider:' + r.sej.provider);
+    return path(name + '.' + r.sej.answer);
+  };
+  const labels = new Map();
+  const raise = (s, node, when, error, label) => {
+    const c = s.c;
+    if (when === false) return;
+    if (c.inline) return hole(s, node);
+    const count = (labels.get(label) ?? 0) + 1;
+    labels.set(label, count);
+    mark(s, node, ruleOf('failure'), 'failure');
+    c.throws.push({ message: count > 1 ? label + ' ' + count : label, when, form: c.forms.at(-1) });
+    c.thrown = test(s, or(c.thrown, when));
+    c.error = keep(s, 'error', choose(when, error, c.error ?? null))();
+  };
+  const provide = (s, node, r) => {
+    const t = r.sej, top = s.c.top;
+    if (!top) return scalar(hole(s, node));
+    if (r.hoist) return scalar(hoisted(s, node, r), r.gives);
+    if (r.awaited && s.awaiting !== node) return scalar(hole(s, node));
+    const each = r.each ? s.each : null;
+    if (s.c.inline) return scalar(hole(s, node));
+    const request = fillTool(s, node, t.request), vars = free(request, each ? [each.item, each.item + 'Index'] : []);
+    if (each ? each.name || !vars.length || vars.some(v => v !== each.item && v !== each.item + 'Index') : vars.length)
+      return scalar(hole(s, node));
+    const name = number(s.c, r.id), when = guard(s);
+    s.c.steps.push({ name, provider: t.provider, ...(when === true ? {} : { when }),
+      ...(each ? { each: each.list, as: each.item, limit: tool.limit } : {}), expression: request });
+    mark(s, node, r, 'provider:' + t.provider);
+    claim(s.c, name, s.c.forms.length - 1);
+    if (asynchronous.includes(t.provider) || r.awaited) top.async = true;
+    let answer = path(name);
+    if (each) {
+      each.name = name;
+      answer = { op: 'member-at', value: path(name), key: path('', each.item + 'Index') };
+    }
+    if (r.refusal === 'throws') {
+      const refused = path('error', '$refused');
+      const failed = each ? { op: 'some', from: path(name), as: '$refused', where: not(nothing(refused)) } : not(nothing(path(name + '.error')));
+      const error = each ? member({ op: 'find', from: path(name), as: '$refused', where: not(nothing(refused)) }, 'error') : path(name + '.error');
+      raise(s, node, test(s, and(when, failed)), object({ name: 'Error', message: member(error, 'message'), code: member(error, 'code') }), r.id + ' refused');
+    }
+    return scalar(t.answer ? member(answer, t.answer) : null, r.gives);
+  };
+  const baseExpand = expand;
+  expand = function toolExpand(s, node, r, receiver, base) {
+    if (!toolRules.includes(r)) return baseExpand(s, node, r, receiver, base);
+    if (r.sej.provider) return provide(s, node, r);
+    const value = fillTool(s, node, r.sej);
+    credit(s, node, r);
+    return scalar(value, r.gives);
+  };
+
+  // A caught failure: its name, its message and its code, and nothing else.
+  const errorValue = error => ({ kind: 'record', error,
+    fields: new Map(['name', 'message', 'code'].map(k => [k, scalar(member(error, k))])) });
+  const toolThrow = (s, node) => {
+    const arg = node.argument, when = guard(s);
+    const made = ['NewExpression', 'CallExpression'].includes(arg?.type) && arg.callee.type === 'Identifier' &&
+      tool.errors.includes(arg.callee.name) && !lookup(s.env, arg.callee.name) && arg.arguments.length === 1;
+    if (made) {
+      const m = arg.arguments[0], plain = m.type === 'Literal' && typeof m.value === 'string';
+      const message = plain ? m.value : isText(m) ? expression(s, m) : { op: 'to-text', value: expression(s, m) };
+      return raise(s, node, when, object({ name: arg.callee.name, message, code: null }), plain ? m.value : 'failure');
+    }
+    const caught = arg?.type === 'Identifier' && lookup(s.env, arg.name)?.get(arg.name);
+    if (caught?.error) return raise(s, node, when, caught.error, 'rethrown');
+    return hole(s, node);
+  };
+  const toolTry = (s, node) => {
+    const c = s.c;
+    if (c.inline) return hole(s, node);
+    mark(s, node, ruleOf('catch'), 'catch');
+    const before = { thrown: c.thrown, error: c.error, count: c.throws.length };
+    const pc = test(s, and(s.pc, not(c.thrown)));
+    c.thrown = false;
+    statement({ ...s, pc }, node.block);
+    const caught = c.thrown, error = c.error;
+    if (node.handler) {
+      for (const t of c.throws.splice(before.count)) t.form.form = 'caught';
+      c.thrown = before.thrown;
+      c.error = before.error;
+      const env = scope(s.env), param = node.handler.param;
+      if (param && param.type !== 'Identifier') hole(s, param);
+      else if (param) env.vars.set(param.name, errorValue(error));
+      if (caught !== false) statement({ ...s, env, pc: test(s, and(pc, caught)) }, node.handler.body);
+    } else c.thrown = test(s, or(before.thrown, caught));
+    if (node.finalizer) {
+      const thrown = c.thrown, kept = c.error;
+      c.thrown = false;
+      statement({ ...s, pc }, node.finalizer);
+      const failed = c.thrown;
+      c.thrown = test(s, or(thrown, failed));
+      if (failed === false) c.error = kept;
+    }
+  };
+  const baseStatement = statement;
+  statement = function toolStatement(s, node) {
+    if (!s.c.top) return baseStatement(s, node);
+    if (node.type === 'ThrowStatement') return toolThrow(s, node);
+    if (node.type === 'TryStatement') return toolTry(s, node);
+    return baseStatement(s, node);
+  };
+
+  // A list mapped through one provider's read: that read is asked once for each item.
+  const usesEach = body => {
+    let found = false;
+    visit(body, x => { if (x.type === 'CallExpression' && toolRules.some(r => r.each && r.sej.provider && matches(r, x))) found = true; });
+    return found;
+  };
+  const eachMap = (s, node) => {
+    const f = node.arguments[0];
+    if (s.c.inline || f.async || f.params.length > 2 || f.params.some(p => p.type !== 'Identifier')) return scalar(hole(s, node));
+    const list = expression(s, node.callee.object);
+    const item = fresh('item').slice(1), env = scope(s.env), ctx = { list, item, name: null };
+    f.params.forEach((p, i) => env.vars.set(p.name, scalar(path('', i ? item + 'Index' : item))));
+    const value = expression({ ...s, env, each: ctx }, f.body);
+    mark(s, node, ruleOf('each'), 'op:map');
+    return scalar({ op: 'map', from: list, as: item, value });
+  };
+  const baseRead = read;
+  read = function toolRead(s, node) {
+    if (!node || !s.c.top) return baseRead(s, node);
+    switch (node.type) {
+      case 'MemberExpression': {
+        const r = toolRuleOf(node);
+        if (r) return expand(s, node, r);
+        if (node.computed) break;
+        const key = node.property.name;
+        if (node.object.type === 'Identifier') {
+          const v = lookup(s.env, node.object.name)?.get(node.object.name);
+          if (v?.error && !v.fields.has(key)) return scalar(hole(s, node));
+        }
+        const parts = ruleOf('url-part');
+        if (!parts.url.includes(key)) break;
+        const base = read(s, node.object);
+        if (base.kind === 'url') {
+          mark(s, node, parts, 'op:node-url');
+          return scalar(key === 'href' ? base.expr : { op: 'node-url', method: key, args: array([base.expr]) }, 'text');
+        }
+        if (base.kind === 'record') return base.fields.get(key) ?? scalar(null);
+        if (!Object.hasOwn(base, 'expr')) return scalar(hole(s, node));
+        mark(s, node, null, 'op:path');
+        return scalar(member(base.expr, key));
+      }
+      case 'AwaitExpression':
+        mark(s, node, ruleOf('await'), 'await');
+        return read({ ...s, awaiting: node.argument }, node.argument);
+      case 'AssignmentExpression': {
+        const r = toolRuleOf(node);
+        if (r) return expand(s, node, r);
+        break;
+      }
+      case 'CallExpression': {
+        const f = node.arguments[0];
+        if (matches(ruleOf('each'), node) && fn(f) && f.body.type !== 'BlockStatement' && usesEach(f.body)) return eachMap(s, node);
+        break;
+      }
+    }
+    return baseRead(s, node);
+  };
+
+  const startsTool = () => !syntax.body.some(x => x.type.startsWith('Export')) &&
+    syntax.body.some(x => !['ImportDeclaration', 'FunctionDeclaration', 'EmptyStatement'].includes(x.type));
+  const toolBoundary = () => {
+    const s = start(tool.port);
+    s.c.id = file.replace(/\.m?js$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-') + '-' + tool.port;
+    Object.assign(s.c, { top: s.c, hoisted: new Map(), error: null, async: false });
+    mark(s, syntax, toolRule, 'tool');
+    for (const item of syntax.body) if (item.type === 'FunctionDeclaration') s.env.vars.set(item.id.name, closure(item, s.env, item.id.name));
+    for (const item of syntax.body) {
+      if (item.type !== 'ImportDeclaration') statement(s, item);
+      else if (!item.source.value.startsWith('node:')) hole(s, item);
+    }
+    const id = finish(s, tool.port, object({}), [tool.given], toolRule.says);
+    sources[id].steps.at(-1).expression = object({ error: s.c.error ?? null });
+    for (const form of trace[id]) if (form.by === 'read') form.by = 'plain';
+    ports[tool.port] = { says: toolRule.says, source: id, given: object(events([tool.given])), commit: '', answer: 'state' };
+    return { kind: 'tool', call: tool.port, async: s.c.async, given: tool.given, out: {} };
+  };
+  if (revision !== undefined && startsTool()) {
+    inTool = true;
+    const original = toolBoundary();
+    inTool = false;
+    return { n, sources, trace, holes, app: { state: {}, views, ports }, original };
+  }
+}
