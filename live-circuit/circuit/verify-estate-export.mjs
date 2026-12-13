@@ -5,7 +5,9 @@
 //   exit 0: it reproduces and ties out; 1: it reproduces, with findings; 2: it does not reproduce, departs from its
 //   contract, or cannot be read.
 import { readFile } from 'node:fs/promises';
-import { verifyExport, RULES } from './estate-export.js';
+// Register the client resolver before linking any transitive browser imports.
+import '../../tools/frontend-kernel/register.mjs';
+const { verifyExport, RULES } = await import('./estate-export.js');
 
 const file = process.argv[2];
 if (!file) { console.error('Usage: node live-circuit/circuit/verify-estate-export.mjs <export.json>'); process.exit(2); }

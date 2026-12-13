@@ -69,7 +69,8 @@ test('every file the page reaches is served at its address, and no kept evidence
     const text = await readFile(new URL(f, here), 'utf8');
     for (const [, spec] of text.matchAll(/^import [^;]*? from '(\.[^']+)'/gm)) {
       const target = new URL(spec, new URL(f, here)).pathname.replace(/^.*\/live-circuit\/circuit\//, '');
-      assert(served.has(target), `${f} imports ${spec}, which is not served`);
+      // An import names the public module URL, including when backed by a SEJ adapter.
+      assert(CIRCUIT_FILES.has('/circuit/' + target), `${f} imports ${spec}, which is not served`);
     }
   }
   for (const [route, [file]] of CIRCUIT_FILES) assert(!/scenes\.json|design\//.test(file), `${route} serves kept evidence (${file})`);

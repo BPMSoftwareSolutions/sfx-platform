@@ -133,7 +133,10 @@ working index or commits changes.
    or give it one inventory ID and `--json` to inspect a writing. The reader follows static
    imports and links complete pure dependencies with SEJ `runs`. It keeps the sources those
    calls reach. A gap, a cyclic import or a dependency of the kernel's own startup prevents
-   preparation. An export count alone never qualifies a migration.
+   preparation. An export count alone never qualifies a migration. The summary counts affected
+   files by syntax and unresolved dependency. Its nearest files have no outstanding import
+   or startup restriction. Use `--inventory --json` for every exception, its first line by
+   syntax and the reason for each unresolved import.
 2. Record real calls while running selected tests with the preload. Set `SFX_FRONTEND_RECORD`
    to a private JSON config with `tests` (repository-relative entrypoints), `output` (a file
    prefix in an existing private directory) and `targets` (client-relative paths mapped to

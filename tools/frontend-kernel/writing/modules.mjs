@@ -113,6 +113,15 @@ async function main(args) {
       continue;
     }
     const row = { ...measure(file, answer), bootstrap: graph.bootstrap.has(file), cycle: graph.cycle.has(file) };
+    // Keep the inventory small and safe for review. Locations and syntax
+    // categories identify each exception without copying client source.
+    row.unresolved = graph.unresolved(file);
+    row.syntax = {};
+    for (const { node, line } of answer.written.holes) {
+      const gap = row.syntax[node] ??= { count: 0, firstLine: line };
+      gap.count++;
+      gap.firstLine = Math.min(gap.firstLine, line);
+    }
     report.push(row);
     if (!all) details.push(args.includes('--json') ? answer : {
       file, exports: Object.keys(answer.written.original.out), gaps: answer.written.holes.slice(0, 5)
@@ -120,11 +129,22 @@ async function main(args) {
     });
   }
   const total = field => report.reduce((a, x) => a + x[field], 0);
+  function affected(keys) {
+    const counts = new Map();
+    for (const row of report) for (const key of new Set(keys(row)))
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    return Object.fromEntries([...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).slice(0, 8));
+  }
   const summary = { revision: change.revision.n, files: report.length, functions: total('functions'),
     translated: total('translated'), values: total('values'), filesWithFunctions: report.filter(x => x.translated).length,
     fullyWritten: report.filter(x => x.complete).map(x => x.file),
     bootstrap: report.filter(x => x.bootstrap).map(x => x.file), cycles: report.filter(x => x.cycle).length,
-    errors: report.filter(x => x.error).length };
+    errors: report.filter(x => x.error).length,
+    filesByGap: affected(row => Object.keys(row.syntax ?? {})),
+    filesByUnresolvedDependency: affected(row => (row.unresolved ?? []).map(item => item.dependency)),
+    nearest: report.filter(row => row.gaps && !row.bootstrap && !row.cycle && !row.unresolved.length)
+      .sort((a, b) => a.gaps - b.gaps).slice(0, 5).map(({ file, gaps, syntax }) => ({ file, gaps, syntax: Object.keys(syntax) })),
+  };
   const origin = 'Local qualification only. Client parity and fixture coverage are separate.';
   if (args.includes('--json')) console.log(JSON.stringify({ origin, authority, bundleDigest, summary, report, details }, null, 2));
   else {
@@ -133,7 +153,7 @@ async function main(args) {
       console.log(file, exports.join(', '));
       for (const gap of gaps) console.log(' ', gap.source, 'line', gap.line, gap.node);
     }
-    console.log(summary);
+    console.dir(summary, { depth: null });
   }
 }
 

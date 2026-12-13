@@ -7,8 +7,10 @@
 //   exit 0: it reproduces and ties out; 1: it reproduces, with findings; 2: it does not reproduce, departs from its
 //   contract, cannot be read, or was made with a vocabulary or an authored contract whose digest is not the checkout's.
 import { readFile } from 'node:fs/promises';
-import { verifyExport, RULES } from './experience-export.js';
-import { W, fill } from './experience-data.js';
+// Register the client resolver before linking any transitive browser imports.
+import '../../tools/frontend-kernel/register.mjs';
+const { verifyExport, RULES } = await import('./experience-export.js');
+const { W, fill } = await import('./experience-data.js');
 
 const V = W.export.verify;
 const file = process.argv[2];

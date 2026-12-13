@@ -1,0 +1,215 @@
+{
+  "about": "The frontend kernel's second profile, node-tool: the same kernel engine (live-circuit/circuit/kernel/js/kernel.js) run in a Node process for sfx-platform's own tools. It is part of the SFX platform, not the SDA kernel, and follows the Node kernel law by design. A tool's SEJ asks these host providers for what only a Node process can do. Each answers its request by its contract and never throws: an operation the platform refuses (a missing file, an existing destination, a failed child) is answered as `error` with Node's own code and message, so the SEJ selects its outcome. Pure computation (paths, URLs, digests, JSON, text) is an operator, never a host. A value whose environment name is classified never enters a scenario: the environment answers a reference, and only the process and exchange providers resolve it.",
+  "kernel": {
+    "id": "node-tool",
+    "word": "Node · tool",
+    "language": "node",
+    "runtime": "Node kernel law, in a tool process",
+    "art": "mark-nodejs",
+    "glyph": "braces",
+    "tone": "green"
+  },
+  "classified": {
+    "says": "An environment name that holds a secret's value. Only its reference is held by a scenario, a trace or anything a model reads.",
+    "pattern": "(TOKEN|SECRET|PASSWORD|PASSPHRASE|CREDENTIAL|COOKIE|SESSION|PRIVATE|API_KEY|ACCESS_KEY|_KEY$|^KEY)"
+  },
+  "hosts": [
+    {
+      "id": "files",
+      "word": "Files",
+      "glyph": "file",
+      "effect": "storage",
+      "api": "node:fs, node:fs/promises",
+      "says": "A file or folder by its path, read, written, listed, made, copied or removed, as the tool asked. Text is UTF-8; bytes travel as base64.",
+      "request": {
+        "type": "object",
+        "oneOf": [
+          { "required": ["read", "as"], "additionalProperties": false, "properties": { "read": { "type": "string", "minLength": 1 }, "as": { "enum": ["text", "bytes"] } } },
+          { "required": ["write"], "additionalProperties": false, "properties": { "write": { "type": "string", "minLength": 1 }, "text": { "type": "string" }, "base64": { "type": "string" }, "flag": { "enum": ["w", "wx", "a"] } }, "oneOf": [{ "required": ["text"] }, { "required": ["base64"] }] },
+          { "required": ["exists"], "additionalProperties": false, "properties": { "exists": { "type": "string" } } },
+          { "required": ["list"], "additionalProperties": false, "properties": { "list": { "type": "string", "minLength": 1 }, "kinds": { "type": "boolean" }, "recursive": { "type": "boolean" } } },
+          { "required": ["make"], "additionalProperties": false, "properties": { "make": { "type": "string", "minLength": 1 }, "recursive": { "type": "boolean" } } },
+          { "required": ["temp"], "additionalProperties": false, "properties": { "temp": { "type": "string", "minLength": 1 } } },
+          { "required": ["remove", "via"], "additionalProperties": false, "properties": { "remove": { "type": "string", "minLength": 1 }, "via": { "enum": ["rm", "unlink", "rmdir"] }, "recursive": { "type": "boolean" }, "force": { "type": "boolean" } } },
+          { "required": ["stat"], "additionalProperties": false, "properties": { "stat": { "type": "string", "minLength": 1 } } },
+          { "required": ["copy", "to"], "additionalProperties": false, "properties": { "copy": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 }, "recursive": { "type": "boolean" }, "exclusive": { "type": "boolean" } } },
+          { "required": ["real"], "additionalProperties": false, "properties": { "real": { "type": "string", "minLength": 1 } } }
+        ]
+      },
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string" },
+          "base64": { "type": "string" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "exists": { "type": "boolean" },
+          "names": { "type": "array", "items": { "type": "string" } },
+          "entries": { "type": "array", "items": { "type": "object", "required": ["name", "kind"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "kind": { "enum": ["file", "folder", "link", "other"] } } } },
+          "made": { "type": ["string", "null"] },
+          "path": { "type": "string" },
+          "removed": { "type": "boolean" },
+          "copied": { "type": "boolean" },
+          "kind": { "enum": ["file", "folder", "link", "other"] },
+          "size": { "type": "integer", "minimum": 0 },
+          "modified": { "type": "number" },
+          "error": { "type": "object", "required": ["code", "message"], "additionalProperties": false, "properties": { "code": { "type": "string" }, "message": { "type": "string" } } }
+        }
+      }
+    },
+    {
+      "id": "process",
+      "word": "Process",
+      "glyph": "terminal",
+      "effect": "process",
+      "api": "node:child_process",
+      "says": "A program run to its end with its arguments, never through a shell: its exit status, its signal and what it printed on each piped stream. `env` adds to the tool's own environment; a value may be a classified reference, resolved only here. `stdio` names each stream's handling (pipe, inherit or ignore), as Node's own does.",
+      "request": {
+        "type": "object",
+        "required": ["run", "args"],
+        "additionalProperties": false,
+        "properties": {
+          "run": { "type": "string", "minLength": 1 },
+          "args": { "type": "array", "items": { "type": "string" } },
+          "cwd": { "type": "string", "minLength": 1 },
+          "input": { "type": "string" },
+          "env": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["env"], "additionalProperties": false, "properties": { "env": { "type": "string", "minLength": 1 } } }] } },
+          "stdio": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "enum": ["pipe", "inherit", "ignore"] } },
+          "timeout": { "type": "number", "minimum": 0 },
+          "as": { "enum": ["text", "bytes"] },
+          "limit": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": ["status", "signal", "stdout", "stderr"],
+        "additionalProperties": false,
+        "properties": {
+          "status": { "type": ["integer", "null"] },
+          "signal": { "type": ["string", "null"] },
+          "stdout": { "type": "string" },
+          "stderr": { "type": "string" },
+          "error": { "type": "object", "required": ["code", "message"], "additionalProperties": false, "properties": { "code": { "type": "string" }, "message": { "type": "string" } } }
+        }
+      }
+    },
+    {
+      "id": "environment",
+      "word": "Environment",
+      "glyph": "settings",
+      "effect": "environment",
+      "api": "process.argv, process.env, process.cwd, node:os",
+      "says": "What the tool was started with and where: its arguments, its folder, its platform and an environment value by name. A classified name answers a reference and whether it is set, never its value.",
+      "request": {
+        "type": "object",
+        "oneOf": [
+          { "required": ["read"], "additionalProperties": false, "properties": { "read": { "enum": ["argv", "cwd", "platform", "execPath", "tmpdir", "homedir", "hostname", "pid", "sep", "delimiter", "eol"] } } },
+          { "required": ["env"], "additionalProperties": false, "properties": { "env": { "type": "string", "minLength": 1 } } }
+        ]
+      },
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {},
+          "reference": { "type": "object", "required": ["env"], "additionalProperties": false, "properties": { "env": { "type": "string" } } },
+          "set": { "type": "boolean" }
+        },
+        "oneOf": [{ "required": ["value"] }, { "required": ["reference", "set"] }]
+      }
+    },
+    {
+      "id": "output",
+      "word": "Output",
+      "glyph": "terminal",
+      "effect": "process",
+      "api": "process.stdout, process.stderr, process.exitCode, process.exit",
+      "says": "What the tool prints and how it ends: text written to its output or its errors, its exit code set, or the process ended at once.",
+      "request": {
+        "type": "object",
+        "oneOf": [
+          { "required": ["stdout"], "additionalProperties": false, "properties": { "stdout": { "type": "string" } } },
+          { "required": ["stderr"], "additionalProperties": false, "properties": { "stderr": { "type": "string" } } },
+          { "required": ["exitCode"], "additionalProperties": false, "properties": { "exitCode": { "type": "integer" } } },
+          { "required": ["exit"], "additionalProperties": false, "properties": { "exit": { "type": "integer" } } }
+        ]
+      },
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": { "written": { "type": "integer", "minimum": 0 }, "exitCode": { "type": "integer" } }
+      }
+    },
+    {
+      "id": "exchange",
+      "word": "Exchange",
+      "glyph": "network",
+      "effect": "network",
+      "api": "fetch",
+      "says": "One HTTP request and its answer. A header value may be a classified reference, resolved only here. The answer's body is read as the tool asked.",
+      "request": {
+        "type": "object",
+        "required": ["url"],
+        "additionalProperties": false,
+        "properties": {
+          "url": { "type": "string", "minLength": 1 },
+          "method": { "enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"] },
+          "headers": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["env"], "additionalProperties": false, "properties": { "env": { "type": "string", "minLength": 1 } } }] } },
+          "body": { "type": "string" },
+          "as": { "enum": ["json", "text", "bytes", "none"] },
+          "redirect": { "enum": ["follow", "error", "manual"] },
+          "timeout": { "type": "number", "minimum": 0 }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": { "type": "integer" },
+          "ok": { "type": "boolean" },
+          "headers": { "type": "object" },
+          "body": {},
+          "text": { "type": "string" },
+          "base64": { "type": "string" },
+          "error": { "type": "object", "required": ["code", "message"], "additionalProperties": false, "properties": { "code": { "type": "string" }, "message": { "type": "string" } } }
+        }
+      }
+    },
+    {
+      "id": "clock",
+      "word": "Clock",
+      "glyph": "clock",
+      "effect": "clock",
+      "api": "performance.now, Date.now",
+      "says": "The time, handed to the scenario that asks for it: `now` for a duration, `wall` for the date. A fixture can hand it any time.",
+      "request": { "type": "object", "required": ["read"], "additionalProperties": false, "properties": { "read": { "enum": ["now", "wall"] } } },
+      "answer": { "type": "object", "required": ["now"], "additionalProperties": false, "properties": { "now": { "type": "number" } } }
+    },
+    {
+      "id": "timer",
+      "word": "Timer",
+      "glyph": "stopwatch",
+      "effect": "timer",
+      "api": "setTimeout",
+      "says": "A wait of so many milliseconds before the scenario's next step.",
+      "request": { "type": "object", "required": ["wait"], "additionalProperties": false, "properties": { "wait": { "type": "number", "minimum": 0 } } },
+      "answer": { "type": "object", "required": ["waited"], "additionalProperties": false, "properties": { "waited": { "type": "number", "minimum": 0 } } }
+    },
+    {
+      "id": "chance",
+      "word": "Chance",
+      "glyph": "uncertain",
+      "effect": "chance",
+      "api": "node:crypto randomUUID, randomBytes",
+      "says": "A random identity or random bytes, handed to the scenario, so the same input and the same handed value answer the same.",
+      "request": {
+        "type": "object",
+        "oneOf": [
+          { "required": ["uuid"], "additionalProperties": false, "properties": { "uuid": { "const": true } } },
+          { "required": ["bytes"], "additionalProperties": false, "properties": { "bytes": { "type": "integer", "minimum": 1, "maximum": 65536 } } }
+        ]
+      },
+      "answer": { "type": "object", "additionalProperties": false, "properties": { "uuid": { "type": "string" }, "base64": { "type": "string" } } }
+    }
+  ]
+}

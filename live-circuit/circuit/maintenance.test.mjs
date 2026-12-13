@@ -137,14 +137,30 @@ test('web and native packaging serve every module and stylesheet the Explorer pa
     const file = queue.shift();
     if (seen.has(file)) continue;
     seen.add(file);
-    assert.equal(CIRCUIT_FILES.get('/circuit/' + file)?.[0], file, file + ' is served');
+    const asset = CIRCUIT_FILES.get('/circuit/' + file);
+    assert.ok(asset, file + ' is served');
+    const [stored, type, adapter] = asset;
+    if (adapter) {
+      assert.match(type, /^text\/javascript\b/);
+      assert.equal(stored, file.replace(/\.js$/, '.sej.json'));
+      assert.equal(CIRCUIT_FILES.get('/circuit/' + stored)?.[0], stored);
+      assert.match(adapter.toString(), /\b(?:bootDocument|startDocument)\(/);
+      assert.ok(adapter.includes(JSON.stringify('/circuit/' + stored)));
+      const bundle = JSON.parse(await readFile(new URL(stored, import.meta.url), 'utf8'));
+      assert.equal(bundle.file, file);
+      assert.equal(bundle.parity.copy.path, 'retirement/' + file);
+      queue.push(...bundle.imports);
+    } else assert.equal(stored, file);
     if (!/\.m?js$/.test(file)) continue;
-    const source = await readFile(new URL(file, import.meta.url), 'utf8');
-    // Each import resolved from the module that makes it: the experience reaches the shared engine's modules (sej/, workbench/, agent/).
+    // Follow imports from the served module, including absolute kernel imports in adapters.
+    const source = adapter?.toString() ?? await readFile(new URL(file, import.meta.url), 'utf8');
     const at = new URL(file, import.meta.url), root = new URL('./', import.meta.url).href;
-    for (const [, to] of source.matchAll(/(?:from|import\()\s*'(\.{1,2}\/[^']+)'/g)) {
-      const url = new URL(to, at).href;
-      if (url.startsWith(root)) queue.push(url.slice(root.length));
+    for (const [, to] of source.matchAll(/(?:from|import\()\s*['"]((?:\.{1,2}\/|\/circuit\/)[^'"]+)['"]/g)) {
+      if (to.startsWith('/circuit/')) queue.push(to.slice('/circuit/'.length));
+      else {
+        const url = new URL(to, at).href;
+        if (url.startsWith(root)) queue.push(url.slice(root.length));
+      }
     }
   }
   assert(seen.has('console-data.js') && seen.has('contract-check.js') && seen.has('console/registry.json'));

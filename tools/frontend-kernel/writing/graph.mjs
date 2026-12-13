@@ -146,7 +146,7 @@ export async function graphOf(reader) {
     if (dependencies.get(id).some(reachesId)) cycle.add(id);
   }
 
-  const answers = new Map();
+  const answers = new Map(), unresolved = new Map();
   function read(id) {
     if (answers.has(id)) return answers.get(id);
     const { source, imports } = fileOf(id);
@@ -157,14 +157,24 @@ export async function graphOf(reader) {
       if (!bySpecifier.has(item.specifier)) bySpecifier.set(item.specifier, []);
       bySpecifier.get(item.specifier).push(item);
     }
+    const blocked = [];
+    unresolved.set(id, blocked);
     for (const [specifier, records] of bySpecifier) {
       const dependency = ids.get(records[0].relative);
-      if (!dependency || cycle.has(dependency) ||
-          records.some(item => !item.bindings.length || item.bindings.some(binding => binding.name === '*'))) continue;
+      const reason = !dependency ? 'outside graph' : cycle.has(dependency) ? 'cycle' :
+        records.some(item => !item.bindings.length) ? 'side effects' :
+        records.some(item => item.bindings.some(binding => binding.name === '*')) ? 'namespace' : '';
+      if (reason) {
+        blocked.push({ dependency: dependency ?? specifier, reason });
+        continue;
+      }
       const answer = read(dependency);
       const available = exportsOf(answer);
       const names = new Set(records.flatMap(item => item.bindings.map(binding => binding.name)));
-      if (!available || [...names].some(name => !Object.hasOwn(available, name))) continue;
+      if (!available || [...names].some(name => !Object.hasOwn(available, name))) {
+        blocked.push({ dependency, reason: available ? 'missing export' : 'incomplete dependency' });
+        continue;
+      }
       links[specifier] = Object.fromEntries([...names].map(name => [name, available[name]]));
       for (const [key, child] of Object.entries(answer.written.sources)) {
         if (!linked.has(key)) linked.set(key, []);
@@ -180,6 +190,7 @@ export async function graphOf(reader) {
   return {
     read, paths, bootstrap, cycle,
     index: id => fileOf(id).imports,
+    unresolved(id) { read(id); return unresolved.get(id); },
     imports: id => [...new Set(fileOf(id).imports.map(item => item.relative)
       .filter(file => assets.has(file) || ids.has(file)))].sort(),
     callers(id) {
