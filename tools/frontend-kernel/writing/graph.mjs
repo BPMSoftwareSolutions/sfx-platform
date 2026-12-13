@@ -75,7 +75,7 @@ function addRuns(written, linked) {
   }
 }
 
-export async function graphOf(reader) {
+export async function graphOf(reader, targets) {
   const assets = new Set([...CIRCUIT_FILES.keys()].filter(route => route.startsWith(circuitPrefix))
     .map(route => route.slice(circuitPrefix.length)).filter(file => !file.startsWith('retirement/')));
   const ids = new Map();
@@ -96,7 +96,11 @@ export async function graphOf(reader) {
 
   const files = new Map();
   const users = new Map();
-  for (const [relative, id] of ids) {
+  const roots = ['boot', 'kernel', 'hosts', 'stand-in'].map(entry => ids.get('kernel/js/' + entry + '.js'));
+  // A single-file read only needs the forward dependency closure and the
+  // kernel bootstrap. A proof still requires every possible reverse import.
+  function indexSource(relative, id, pending) {
+    if (files.has(id)) return;
     const source = text(paths.get(id));
     let imports;
     try {
@@ -110,12 +114,24 @@ export async function graphOf(reader) {
           fs.existsSync(path.join(CIRCUIT, item.relative))) add(item.relative);
       const dependency = ids.get(item.relative);
       if (!dependency) continue;
+      if (pending) pending.set(item.relative, dependency);
       if (!users.has(dependency)) users.set(dependency, new Map());
       const callers = users.get(dependency);
       if (!callers.has(id)) callers.set(id, new Set());
       for (const binding of item.bindings) callers.get(id).add(binding.name);
     }
   }
+  let indexedAll = false;
+  function indexAll() {
+    if (indexedAll) return;
+    for (const [relative, id] of ids) indexSource(relative, id);
+    indexedAll = true;
+  }
+  if (targets) {
+    const wanted = new Set([...roots, ...targets]);
+    const pending = new Map([...ids].filter(([, id]) => wanted.has(id)));
+    for (const [relative, id] of pending) indexSource(relative, id, pending);
+  } else indexAll();
 
   function fileOf(id) {
     const file = files.get(id);
@@ -130,7 +146,7 @@ export async function graphOf(reader) {
     bootstrap.add(id);
     for (const dependency of dependencies.get(id)) protect(dependency);
   }
-  for (const entry of ['boot', 'kernel', 'hosts', 'stand-in']) protect(ids.get('kernel/js/' + entry + '.js'));
+  for (const entry of roots) protect(entry);
 
   // Cycles are never fed back into the writer as successful dependency links.
   // Discover them by testing reachability within the static import graph.
@@ -148,6 +164,7 @@ export async function graphOf(reader) {
 
   const answers = new Map(), unresolved = new Map();
   function read(id) {
+    if (!dependencies.has(id)) throw Error('Source outside the requested dependency closure: ' + id);
     if (answers.has(id)) return answers.get(id);
     const { source, imports } = fileOf(id);
     const links = Object.create(null);
@@ -195,6 +212,7 @@ export async function graphOf(reader) {
       .filter(file => assets.has(file) || ids.has(file)))].sort(),
     callers(id) {
       fileOf(id);
+      indexAll();
       const callers = users.get(id) ?? new Map();
       return Object.fromEntries([...callers.keys()].sort().map(caller => [caller, [...callers.get(caller)].sort()]));
     },

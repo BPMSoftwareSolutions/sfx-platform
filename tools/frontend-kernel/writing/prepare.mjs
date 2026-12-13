@@ -16,7 +16,7 @@ const [file, ...journals] = options.filter(s => s !== '--approved');
 const location = inventory().get(file);
 if (!location || !journals.length) throw Error('Use prepare.mjs folder/file.js calls.jsonl [...] [--approved]');
 const relative = path.relative(CIRCUIT, location).split(path.sep).join('/');
-const reader = await qualifyModules(), graph = await graphOf(reader);
+const reader = await qualifyModules(), graph = await graphOf(reader, [file]);
 if (graph.bootstrap.has(file)) throw Error('The frontend kernel imports this module during startup');
 if (graph.cycle.has(file)) throw Error('Cyclic module imports');
 const answer = graph.read(file);

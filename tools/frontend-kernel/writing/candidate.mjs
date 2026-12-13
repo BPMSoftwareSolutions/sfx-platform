@@ -25,7 +25,7 @@ function jsonCopy(value, where) {
   return copy;
 }
 
-function observe(api, name, args) {
+function observe(api, name, args, identity) {
   const copy = structuredClone(args);
   let value;
   try {
@@ -36,7 +36,9 @@ function observe(api, name, args) {
   } finally {
     assert.ok(isDeepStrictEqual(copy, args), name + ': changed its arguments');
   }
-  return { value: jsonCopy(value, name + ' result') };
+  const observation = { value: jsonCopy(value, name + ' result') };
+  if (identity) observation.argument = value && typeof value === 'object' ? copy.indexOf(value) : -1;
+  return observation;
 }
 
 function pureSources(sources) {
@@ -139,10 +141,10 @@ export async function valueCandidate({ file, relative, answer, authority, bundle
     assert.ok(entry.type !== 'value' || !call.args.length, 'Arguments given to a value export: ' + name);
     const args = jsonCopy(call.args, name + ' arguments');
     const used = kernel.runs.length;
-    const legacyObservation = observe(legacy, name, args);
-    const generatedObservation = observe(generated, name, args);
+    const legacyObservation = observe(legacy, name, args, entry.returnArgument);
+    const generatedObservation = observe(generated, name, args, entry.returnArgument);
     if (Object.hasOwn(call, 'result'))
-      assert.ok(isDeepStrictEqual(legacyObservation, { value: call.result }), 'Recorded result changed: ' + name);
+      assert.ok(Object.hasOwn(legacyObservation, 'value') && isDeepStrictEqual(legacyObservation.value, call.result), 'Recorded result changed: ' + name);
     if (Object.hasOwn(call, 'failure'))
       assert.ok(Object.hasOwn(legacyObservation, 'error') && sha256(legacyObservation.error) === call.failure,
         'Recorded failure changed: ' + name);
@@ -158,7 +160,7 @@ export async function valueCandidate({ file, relative, answer, authority, bundle
       assert.equal(outcome.classification, 'success', 'Return did not reach success: ' + name);
       successes.add(name);
     }
-    callList.push({ name, args, from });
+    callList.push({ name, args, from, ...(entry.returnArgument ? { identity: true } : {}) });
     examples.push({ from, holds: true, steps: [{
       action: name, same: true,
       original: hash({ action: name, observation: legacyObservation }),

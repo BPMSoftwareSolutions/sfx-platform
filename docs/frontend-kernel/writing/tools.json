@@ -36,6 +36,10 @@
     {
       "n": 109,
       "says": "Digest a text in the encoding a value names, and map a list through a body of constants and a return."
+    },
+    {
+      "n": 110,
+      "says": "Copy a value, change a member of a value the tool made itself, and ask a read in a mapped helper once for each item."
     }
   ],
   "rules": [
@@ -2302,6 +2306,43 @@
                     "encoding": {
                       "$value": "arguments.0.value"
                     }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 110,
+          "says": "Copy a value, and change a member of a value the tool made itself.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "clone",
+                  "of": "node",
+                  "says": "A copy of a value: a value never changes in SEJ, so its copy is the value itself.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "structuredClone"
+                  ],
+                  "args": 1,
+                  "sej": {
+                    "$": "arguments.0"
+                  }
+                },
+                {
+                  "id": "member-assignment",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "Set a member of a value the tool made itself (a parse or a copy), or of a part of it a constant names, where nothing else holds a part of it before its last change.",
+                  "node": [
+                    "AssignmentExpression"
+                  ],
+                  "sej": {
+                    "op": "merge"
                   }
                 }
               ]

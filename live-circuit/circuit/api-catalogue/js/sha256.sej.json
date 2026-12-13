@@ -304,7 +304,7 @@
   },
   "proof": {
     "file": "api-catalogue/sha256.js",
-    "fingerprint": "sha256:ff456d359aab1bb5643471f682a23ac530925a6fe7fa9aeef3828e75df93c53c",
+    "fingerprint": "sha256:24b26f477a756579ba0ae7d8f82ba410051d646dbc5a4134bb7493f8252c6070",
     "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
     "writing": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
     "revision": 11,
@@ -315,24 +315,14 @@
       "values"
     ],
     "carriedFrom": {
-      "fingerprint": "sha256:18ad6c38e866856335bc3dcb6012eef38ccb6ec4a99bb2b32274a2cd11261544",
-      "identicalInputs": {
-        "base": "0ab125e81ffbd7356b5b75a662e4aca852db3349",
-        "delta": {
-          "migration.mjs": {
-            "before": "sha256:04188cdf1b087aaa92536d940003b0be8b9061f62b0b6e241364ee06ac1aa318",
-            "next": "sha256:aa719427a057d5546096df979d1721850a43aa1aa4e93c89586b8d1258c131fe"
-          },
-          "script.mjs": {
-            "before": "sha256:a4a1b560c3d40f7f474636d7c0fd1df61204890ab74e503382acded4c9e40891",
-            "next": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1"
-          },
-          "retained.mjs": {
-            "next": "sha256:683d1c7cc9a45a8d6ee04dff264f138bfb88687dcef7a75d0c32acaddd70fd03"
-          }
-        },
-        "method": "Compared validators on inline evidence by identity and reproduced both fixture paths. Prior client observations retained."
-      }
+      "fingerprint": "sha256:e996c4355fdc1f6ff706b67c73459aef6227601cc7ca76f86a96039f309e9768",
+      "unchangedOperators": {
+        "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
+        "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
+        "added": "locale-sort",
+        "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
+      },
+      "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths."
     }
   }
 }

@@ -32,6 +32,12 @@ export function standIn(module, kernel, references = {}) {
             throw Error(message ?? run.outcome);
           }
           if (!run?.outcome || run.caught || !Object.hasOwn(run.result ?? {}, 'value')) throw Error(name);
+          if (entry.returnArgument && run.result.argument !== null) {
+            // SEJ selects the argument. Only the adapter retains its identity.
+            const i = run.result.argument;
+            if (!Number.isSafeInteger(i) || i < 0 || i >= entry.params.length) throw Error(name);
+            if (args[i] !== null && typeof args[i] === 'object') return args[i];
+          }
           return run.result.value;
         };
         api[name] = entry.type === 'value' ? read() : read;

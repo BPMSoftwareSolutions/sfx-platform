@@ -240,6 +240,25 @@ test('the caller graph protects the kernel bootstrap and recognizes test imports
   assert.deepEqual(graph.callers('sej/draw.js')['client/sej/sej.test.mjs'], ['esc']);
 });
 
+test('a focused reading defers unrelated callers until proof and then checks their complete boundary', async () => {
+  const seen = new Set();
+  const focused = await graphOf({ ...reader, index(id, source) {
+    assert(!seen.has(id), id);
+    seen.add(id);
+    return reader.index(id, source);
+  } }, ['workbench/mcp-of.js', 'api-catalogue/declaration.js']);
+  assert(focused.bootstrap.has('sej/sej.js'));
+  assert(seen.has('api-catalogue/sha256.js'));
+  assert(!seen.has('client/workbench/mcp-of.test.mjs'));
+  const doc = json('live-circuit/circuit/workbench/js/mcp-of.sej.json');
+  const result = focused.read('workbench/mcp-of.js');
+  assert.deepEqual(result.written.holes, []);
+  assert.deepEqual(focused.callers('workbench/mcp-of.js'), doc.boundary.callers);
+  assert(seen.has('client/workbench/mcp-of.test.mjs'));
+  assert.deepEqual(focused.callers('api-catalogue/sha256.js'), json('live-circuit/circuit/api-catalogue/js/sha256.sej.json').boundary.callers);
+  assert.throws(() => focused.read('workbench/page.js'), /outside the requested dependency closure/);
+});
+
 test('a declared failure propagates through the value port without poisoning later calls', () => {
   const w = read('test/check.js', "export function check(x) { if (!x) throw new Error('Missing'); return x; }").written;
   assert.deepEqual(w.holes, []);
@@ -371,6 +390,31 @@ test('text scanning keeps escaped delimiters, Unicode offsets and the first resu
   assert.equal(api.pick(['', 'miss']), null);
   const bad = read('other/loop.js', 'export function loop(x){let n=0;while(x[n]===undefined)n++;return n;}').written;
   assert(bad.holes.length && !bad.app.ports.loop);
+});
+
+test('returning a positional argument preserves identity and a copy stays independent', () => {
+  const w = read('other/projection.js', `
+    export function project(record, clone) { if (!clone) return record; return {...record}; }
+    export function order(items) {
+      const rows=[];
+      for(const item of items){
+        const {ignored, ...rest}=item;
+        if(item.id.endsWith("!")) continue;
+        rows.push(rest);
+      }
+      rows.sort((a,b)=>a.id.localeCompare(b.id));
+      return rows;
+    }
+  `).written;
+  assert.deepEqual(w.holes, []);
+  const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
+  const original = { nested: { ok: true } };
+  assert.equal(api.project(original, false), original);
+  assert.notEqual(api.project(original, true), original);
+  assert.deepEqual(api.project(original, true), original);
+  const ids = ['Z', 'a', 'É', 'b', 'e', 'e'];
+  assert.deepEqual(api.order([...ids, 'skip!'].map((id, i) => ({ id, ignored: true, i }))),
+    ids.map((id, i) => ({ id, i })).sort((a, b) => a.id.localeCompare(b.id)));
 });
 
 test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {

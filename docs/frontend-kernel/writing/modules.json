@@ -542,6 +542,18 @@
         "findIndex": "find",
         "repeat": "iterate"
       }
+    },
+    {
+      "revision": {
+        "n": 17,
+        "says": "Project object rest bindings, text suffixes, caller-owned results and stable ordering by locale-aware keys."
+      },
+      "extension": "projections",
+      "operations": {
+        "keys": "entries",
+        "sort": "sort",
+        "collation": "locale-sort"
+      }
     }
   ]
 }

@@ -1763,7 +1763,7 @@
   },
   "proof": {
     "file": "circuit/experience-fill.js",
-    "fingerprint": "sha256:c58202133dac5a4bd7051dacce9f24b2454176238b10d022d3553eb66142dfa5",
+    "fingerprint": "sha256:5e2bedb31b7cc3cb6f0de128c0d4a2737c8c6da079a83d79e904f187f8ab394e",
     "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
     "writing": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
     "revision": 10,
@@ -1774,24 +1774,14 @@
       "values"
     ],
     "carriedFrom": {
-      "fingerprint": "sha256:d0e39ccc5720d53fda6562a2733ff2d80f991aac7cdb248be2dda01a79f6433f",
-      "identicalInputs": {
-        "base": "0ab125e81ffbd7356b5b75a662e4aca852db3349",
-        "delta": {
-          "migration.mjs": {
-            "before": "sha256:04188cdf1b087aaa92536d940003b0be8b9061f62b0b6e241364ee06ac1aa318",
-            "next": "sha256:aa719427a057d5546096df979d1721850a43aa1aa4e93c89586b8d1258c131fe"
-          },
-          "script.mjs": {
-            "before": "sha256:a4a1b560c3d40f7f474636d7c0fd1df61204890ab74e503382acded4c9e40891",
-            "next": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1"
-          },
-          "retained.mjs": {
-            "next": "sha256:683d1c7cc9a45a8d6ee04dff264f138bfb88687dcef7a75d0c32acaddd70fd03"
-          }
-        },
-        "method": "Compared validators on inline evidence by identity and reproduced both fixture paths. Prior client observations retained."
-      }
+      "fingerprint": "sha256:2fa67c50d8bf1b2aaeceb5503d5a60ba09b483b2e192f8af876d8f50568ba61b",
+      "unchangedOperators": {
+        "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
+        "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
+        "added": "locale-sort",
+        "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
+      },
+      "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths."
     }
   }
 }

@@ -121,7 +121,7 @@ async function main(args) {
     throw Error('Use modules.mjs folder/file.js [folder/file.js ...] [--json] or modules.mjs --inventory [--json]');
   const reader = await qualifyModules();
   const { authority, bundleDigest } = reader;
-  const graph = await graphOf(reader);
+  const graph = await graphOf(reader, all ? undefined : names);
   const report = [], details = [];
   for (const file of all ? files.keys() : names) {
     let answer;

@@ -11,6 +11,7 @@
  *   entries     {op, value}            a member list in the order it was written (an array's by index): Object.entries. The kernels'
  *                                      object-entries sorts its keys, which is canonical but not the order a page shows
  *   json-text   {op, value, indent}    JSON written with an indent, as JSON.stringify(value, null, indent) writes it
+ *   locale-sort {op, value, key}       stable ordering of records by a text field in the client's default locale
  */
 import { declare } from '../../sej/js/sej.js';
 import '../../agent/js/operators.js';
@@ -52,6 +53,13 @@ export const OPERATORS = {
     const v = ev(x.value);
     if (v === null || typeof v !== 'object') refused('OPERAND_NOT_OBJECT');
     return Object.entries(v).map(([key, value]) => ({ key, value }));
+  },
+  'locale-sort': (x, ev) => {
+    const rows = ev(x.value);
+    if (!Array.isArray(rows)) refused('OPERAND_NOT_LIST');
+    if (typeof x.key !== 'string' || rows.some(row => !row || !Object.hasOwn(row, x.key) || typeof row[x.key] !== 'string'))
+      refused('OPERAND_NOT_TEXT');
+    return rows.slice().sort((a, b) => a[x.key].localeCompare(b[x.key]));
   },
   'json-text': (x, ev) => {
     const n = ev(x.indent);

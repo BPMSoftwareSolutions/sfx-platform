@@ -904,6 +904,7 @@
     }
   ],
   "operators": [
+    { "op": "locale-sort", "says": "Order records stably by one text field using the client's default locale.", "need": "frontend-operators" },
     { "op": "query-pairs", "says": "Decode form parameters as ordered pairs, retaining duplicates.", "need": "frontend-operators" },
     { "op": "query-string", "says": "Encode an ordered list of form parameter pairs.", "need": "frontend-operators" },
     { "op": "map-pairs", "says": "Keep the last value for each scalar key in first-insertion order.", "need": "frontend-operators" },

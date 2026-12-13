@@ -369,9 +369,114 @@ if (toolRule) {
       bind(s, env, item, scalar({ op: 'member-at', value: list, key: i }, 'optional'));
     });
   };
+  // A value the tool made itself (a parse or a copy) may change in place, as may each part of it a constant names. A
+  // change sets that member in a new value; a name for a part that holds the member sees the new value, and a name
+  // for the part replaced keeps the old one, as in JavaScript. A change is read only where nothing else can hold a part
+  // of the value before its last change: otherwise it is a hole.
+  const TEXTUAL = new Set(['includes', 'startsWith', 'endsWith', 'indexOf', 'lastIndexOf', 'replace', 'replaceAll', 'trim',
+    'trimStart', 'trimEnd', 'split', 'toLowerCase', 'toUpperCase', 'padStart', 'padEnd', 'charAt', 'join', 'toString', 'localeCompare']);
+  const TRANSFORMS = new Set(['map', 'filter', 'flatMap', 'slice', 'concat']);
+  const chainOf = n => {
+    const keys = [];
+    while (n?.type === 'MemberExpression' && !n.computed && n.property.type === 'Identifier') { keys.unshift(n.property.name); n = n.object; }
+    return n?.type === 'Identifier' ? { base: n.name, keys } : null;
+  };
+  const prefix = (a, b) => a.length <= b.length && a.every((k, i) => k === b[i]);
+  const mutable = (() => {
+    const names = new Map(), roots = new Map(), assigns = [];
+    const made = x => x?.type === 'CallExpression' && x.arguments.length === 1 && (x.callee.type === 'Identifier' ? x.callee.name === 'structuredClone'
+      : x.callee.type === 'MemberExpression' && !x.callee.computed && x.callee.object.name === 'JSON' && x.callee.property.name === 'parse');
+    for (const item of syntax.body) {
+      if (item.type !== 'VariableDeclaration') continue;
+      for (const d of item.declarations) {
+        if (d.id.type !== 'Identifier' || !d.init) continue;
+        if (made(d.init)) { names.set(d.id.name, { root: d.id.name, path: [], at: d.end, node: d }); roots.set(d.id.name, { last: -1, safe: true }); continue; }
+        const c = item.kind === 'const' && chainOf(d.init);
+        if (c && c.keys.length && names.has(c.base)) {
+          const b = names.get(c.base);
+          names.set(d.id.name, { root: b.root, path: [...b.path, ...c.keys], at: d.end, node: d });
+        }
+      }
+    }
+    const scan = st => {
+      if (st.type === 'IfStatement') { scan(st.consequent); if (st.alternate) scan(st.alternate); return; }
+      if (st.type === 'BlockStatement') return st.body.forEach(scan);
+      const e = st.type === 'ExpressionStatement' && st.expression;
+      if (e?.type !== 'AssignmentExpression' || e.operator !== '=') return;
+      const c = chainOf(e.left);
+      if (!c || !c.keys.length || !names.has(c.base)) return;
+      const b = names.get(c.base);
+      assigns.push({ node: e, root: b.root, path: [...b.path, ...c.keys], via: c.base });
+    };
+    syntax.body.forEach(scan);
+    const unsafe = root => { const r = roots.get(root); if (r) r.safe = false; };
+    for (const a of assigns) roots.get(a.root).last = Math.max(roots.get(a.root).last, a.node.end);
+    for (const a of assigns) {
+      // A part replaced: a name for it, or for a part of it, keeps the old part and changes nothing after.
+      for (const [name, x] of names) if (x.root === a.root && x.path.length && x.at < a.node.start && prefix(a.path, x.path) &&
+        assigns.some(b => b.via === name && b.node.start > a.node.start)) unsafe(a.root);
+      // A part given from elsewhere is shared with it: nothing under it changes after.
+      if (chainOf(a.node.right) && assigns.some(b => b.root === a.root && b.node.start > a.node.start && b.path.length > a.path.length && prefix(a.path, b.path)))
+        unsafe(a.root);
+    }
+    const walk = (n, parents) => {
+      if (!n || typeof n.type !== 'string') return;
+      const parent = parents.at(-1);
+      if (n.type === 'Identifier' && names.has(n.name) && !(parent?.type === 'MemberExpression' && parent.property === n && !parent.computed) &&
+          !(parent?.type === 'Property' && parent.key === n && !parent.computed && !parent.shorthand) && !(parent?.type === 'VariableDeclarator' && parent.id === n)) {
+        const x = names.get(n.name), r = roots.get(x.root);
+        if (n.start < r.last || parents.some(p => p.type === 'FunctionDeclaration')) {
+          let top = n, i = parents.length - 1;
+          while (parents[i]?.type === 'MemberExpression' && parents[i].object === top && !parents[i].computed) top = parents[i--];
+          const up = parents[i], keys = chainOf(top)?.keys ?? [], last = keys.at(-1);
+          const own = names.get(up?.type === 'VariableDeclarator' && up.init === top ? up.id.name : '')?.node === up;
+          const target = up?.type === 'AssignmentExpression' && up.left === top && assigns.some(a => a.node === up);
+          const call = up?.type === 'CallExpression' && up.callee === top;
+          const replaced = call && TRANSFORMS.has(last) && assigns.some(a => a.node.right === up && a.root === x.root && a.path.join('.') === [...x.path, ...keys.slice(0, -1)].join('.'));
+          const plain = last === 'length' || (call && TEXTUAL.has(last)) || ['BinaryExpression', 'UnaryExpression', 'TemplateLiteral'].includes(up?.type) ||
+            (['IfStatement', 'ConditionalExpression'].includes(up?.type) && up.test === top) ||
+            (up?.type === 'CallExpression' && up.arguments.includes(top) && (chainOf(up.callee)?.base === 'JSON' && chainOf(up.callee).keys.join('.') === 'stringify' ||
+              ['String', 'Number', 'Boolean'].includes(up.callee.name)));
+          if (parents.some(p => p.type === 'FunctionDeclaration') || !(own || target || replaced || plain)) unsafe(x.root);
+        }
+        if (parent?.type === 'AssignmentExpression' && parent.left === n) unsafe(x.root);
+      }
+      parents.push(n);
+      for (const [k, v] of Object.entries(n)) {
+        if (k === 'loc' || k === 'range') continue;
+        if (Array.isArray(v)) v.forEach(y => walk(y, parents));
+        else if (v && typeof v === 'object') walk(v, parents);
+      }
+      parents.pop();
+    };
+    walk(syntax, []);
+    return { names, roots, assigns, detached: new Set() };
+  })();
+  const toolChange = (s, e, a) => {
+    const r = ruleOf('member-assignment');
+    if (!r || !mutable.roots.get(a.root).safe || s.loop || s.c !== s.c.top || mutable.detached.has(a.via)) return hole(s, e);
+    const vars = lookup(s.env, a.root), current = vars?.get(a.root);
+    if (!current || current.kind === 'record' || !Object.hasOwn(current, 'expr')) return hole(s, e);
+    const value = expression(s, e.right);
+    const set = (obj, [k, ...rest]) => ({ op: 'merge', values: [obj, object({ [k]: rest.length ? set(member(obj, k), rest) : value })] });
+    const when = guard(s);
+    let next = set(current.expr, a.path);
+    if (when !== true) next = choose(when, next, current.expr);
+    const ref = keep(s, a.root, next);
+    write(vars, a.root, scalar(ref()));
+    for (const [name, x] of mutable.names) {
+      if (x.root !== a.root || !x.path.length || x.at > e.start || mutable.detached.has(name)) continue;
+      if (x.path.length < a.path.length && prefix(x.path, a.path)) { const v = lookup(s.env, name); if (v) write(v, name, scalar(member(ref(), x.path.join('.')))); }
+      else if (prefix(a.path, x.path)) mutable.detached.add(name);
+    }
+    credit(s, e, r);
+    mark(s, e, r, 'op:merge');
+  };
   const baseStatement = statement;
   statement = function toolStatement(s, node) {
     if (!s.c.top) return baseStatement(s, node);
+    const change = node.type === 'ExpressionStatement' && mutable.assigns.find(a => a.node === node.expression);
+    if (change) return toolChange(s, node.expression, change);
     if (node.type === 'ExpressionStatement' && eachLoop(s, node)) return;
     // An if statement's test is evaluated only when the statement runs.
     if (node.type === 'IfStatement' && ruleOf('loop')) {
@@ -392,9 +497,18 @@ if (toolRule) {
   };
 
   // A list mapped through one provider's read: that read is asked once for each item.
-  const usesEach = body => {
+  const usesEach = (body, env) => {
     let found = false;
-    visit(body, x => { if (x.type === 'CallExpression' && toolRules.some(r => r.each && r.sej.provider && matches(r, x))) found = true; });
+    const called = new Set();
+    const look = (n, e) => visit(n, x => {
+      if (found || x.type !== 'CallExpression') return;
+      if (toolRules.some(r => r.each && r.sej.provider && matches(r, x))) found = true;
+      else if (x.callee.type === 'Identifier') {
+        const f = lookup(e, x.callee.name)?.get(x.callee.name);
+        if (f?.kind === 'fn' && !called.has(f.node)) { called.add(f.node); look(f.node.body, f.env); }
+      }
+    });
+    look(body, env);
     return found;
   };
   // A helper named in its place is called with the item and its index, as .map calls it.
@@ -661,8 +775,8 @@ if (toolRule) {
             return scalar({ op: 'node-buffer', method: 'toString', value: v.expr, args: array(node.arguments.map(a => expression(s, a))) }, 'text');
           }
         }
-        const f = matches(ruleOf('each'), node) && helper(s, node.arguments[0])?.f;
-        if (f && usesEach(f.body)) return eachMap(s, node);
+        const h = matches(ruleOf('each'), node) && helper(s, node.arguments[0]), f = h?.f;
+        if (f && usesEach(f.body, h.env)) return eachMap(s, node);
         if (f && node.arguments[0].type === 'Identifier') return mapNamed(s, node);
         break;
       }

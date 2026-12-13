@@ -235,18 +235,22 @@ async function compare(client, open) {
         const errors = [];
         page.on('pageerror', e => errors.push(e.message));
         await page.goto(origin + '/qualification');
-        const results = await page.evaluate(async ({ url, calls }) => {
+        // Observations have already round-tripped as JSON. Transfer one
+        // string so the browser driver need not marshal each event field.
+        const results = await page.evaluate(async ({ url, json }) => {
           const api = await import(url);
-          return calls.map(({ name, args }) => {
+          return JSON.parse(json).map(({ name, args, identity }) => {
             if (!Object.hasOwn(api, name)) throw Error('Missing export ' + name);
             try {
               const value = typeof api[name] === 'function' ? api[name](...args) : api[name];
-              return { action: name, observation: { value } };
+              const observation = { value };
+              if (identity) observation.argument = value && typeof value === 'object' ? args.indexOf(value) : -1;
+              return { action: name, observation };
             } catch (error) {
               return { action: name, observation: { error: error.message } };
             }
           });
-        }, { url, calls: scenario.calls });
+        }, { url, json: JSON.stringify(scenario.calls) });
         assert.deepEqual(errors, []);
         observations.push(...results);
       } else if (doc.written.original.kind === 'library') {
@@ -278,10 +282,12 @@ async function compare(client, open) {
   assert.deepEqual(b, a);
   if (row.pattern === 'values' && row.retired) {
     const api = await import(pathToFileURL(path.join(CIRCUIT, row.relative)).href);
-    for (const [i, { name, args }] of scenario.calls.entries()) {
+    for (const [i, { name, args, identity }] of scenario.calls.entries()) {
       let answer;
       try { answer = { value: typeof api[name] === 'function' ? api[name](...args) : api[name] }; }
       catch (error) { answer = { error: error.message }; }
+      if (identity && Object.hasOwn(answer, 'value'))
+        answer.argument = answer.value && typeof answer.value === 'object' ? args.indexOf(answer.value) : -1;
       assert.deepEqual(answer, a[i].observation);
     }
   }
