@@ -466,7 +466,7 @@ export function consumerLensOf(S, D) {
         '<li>' + esc((f.observation?.command ?? m.commands[0]) + ' · ' + (f.label ?? f.from) + ' → ' + f.outcome + ' · ' + (evidence.matches[i] ? F.matched : F.pending)) + '</li>').join('');
       extra = '<p class="ed-note">' + esc(fill(F.coverage, evidence)) + '</p><p class="ed-note">' + source
         + '</p><ul>' + results + '</ul><p class="ed-note">' + esc(F.declare) + '</p>' + extra;
-      if (loadable(m) && !evidence.served && D.active && !S.publishing) {
+      if (loadable(m) && !evidence.served && D.active?.originals.has(m.commands[0]) && !S.publishing) {
         extra += '<label class="fld cn-fx"><span>' + esc(F.load) + '</span><input type="file" accept=".json,application/json" data-fixture-list="' +
           esc(m.id) + '"><small>' + esc(F.loadAbout) + '</small></label>';
       }

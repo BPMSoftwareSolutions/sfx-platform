@@ -125,13 +125,40 @@ docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: sce
 | `agent/frontend/loop.test.mjs` | The harness on the kept rounds and on cases that each break one check |
 | `kernel/guard.test.mjs` | No module holds a word, a path, a source or capability id, or a glyph the sprite lacks |
 
-For the retained replay leave `SFX_FRONTEND_READING` unset. For an active writing, set it for the tools
-and tests to the path of a retained JSON object. Its `active` is the complete active catalogue read,
-`receipts` the catalogue's array of run records, `mechanics` the mapping by authority revision and digest,
-`reading` the file results keyed by path and `written` the lists of writing revisions keyed by module.
-The importer uses the catalogue's own activation checks for every observation. It checks the reading,
-executable forms, boundary, trace and holes before writing. It keeps the accepted spec for each source.
-A run of the importer never publishes a declaration or grants a replacement.
+### Catalogue preparation and admission
+
+For the retained replay leave `SFX_FRONTEND_READING` unset. Use
+`node tools/frontend-kernel/catalogue.mjs prepare` with the installed CLI's staging session to
+compare the current Node authority with its retained predecessor. This requires Git commit
+`c9659083b4293666e7102d267c125a095b7d37e0` in this checkout's history. It writes the proposed
+dependency, proposed authority and `reader-fixtures.json` under ignored `artifacts/frontend-kernel/`.
+These are expected inputs and results. The command makes no writes to staging.
+
+In API catalogue → Consumers → Frontend kernel, open the reading need. **Stage fixtures from JSON**
+compares every pair with the required input and output digests, in order. A mismatched pair, changed
+generation or conflicting answer leaves the draft unchanged. Repeated imports skip existing pairs.
+The draft changes only the command's fixtures. Its steps, the dependency and the authority must also
+be declared and proven before activation. The [adoption record](../../frontend-kernel/README.md#step-4-preparation)
+tracks the outstanding declarations.
+
+After publication and activation on the catalogue page, run
+`node tools/frontend-kernel/catalogue.mjs verify <activation-run-id> <selected-authority-digest>`.
+It reads the active catalogue, receipt and declaration. All three must agree. Each result comes
+from the activation's observed answer joined by generation, ordinal and command to the original
+input. The default writing must match the explicit latest revision. The importer checks the
+reading, executable forms, boundary, trace and holes before writing and keeps the accepted spec
+for each source. An unsuccessful verification exits without producing a new evidence file.
+Set `SFX_FRONTEND_READING` to the successful verification's file for the tools and tests.
+
+A file page opened with `conversation=<id>` reads the selected conversation. The proposed
+`reading` line identifies the mapping through its `authority` object and the run through `run`.
+The page reads that declaration once by digest. The published output must supply `source` with
+the original digest and match the fixture answer in all other fields. Fixtures request
+`includeSource: false` because the input already holds the bytes. Opening the page admits no run.
+A missing, stale or unverifiable result supplies no detections. The client never draws from the
+local fixture file or the catalogue's activation receipt.
+
+### Regeneration
 
 Run these tools in order whenever a scene, rule revision or file changes.
 

@@ -9,6 +9,9 @@ import { gunzipSync } from 'node:zlib';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { problems } from '../../contract-check.js';
 import { contracts } from '../js/data.js';
+import { liveD } from '../../api-catalogue/retained.mjs';
+import { initial, step, view } from '../../api-catalogue/js/app.js';
+import { savedChanges, restoreChanges, publicationOf } from '../../api-catalogue/js/publication.js';
 import { fromConversation, readingOf } from '../js/frontend-reading.js';
 import { addressOf } from '../js/frontend.js';
 import { W as MW } from '../../workbench/js/data.js';
@@ -235,6 +238,51 @@ test('the file page reads a mapping once and only accepts results pinned to the 
     { output: { ...expected, source, written: null } }, { output: { ...expected, source, authority: null } }])
     assert.equal(readingOf({ ...record, ...patch }, line.run, foundation, manifest), null);
   assert.equal(readingOf(record, line.run, foundation, { sources: [] }), null);
+});
+
+test('Consumer stages attachments as one local draft with no partial import, duplicates or activation', () => {
+  const raw = JSON.parse(gunzipSync(readFileSync(new URL(
+    '../../../../docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz', import.meta.url))).toString());
+  const data = liveD(raw, []);
+  // Exercise both files in an ordinary checkout, including a shallow one.
+  const byFile = new Map(modules.map(m => [m.file, m]));
+  const fixtures = foundation.fixtures.filter(f => byFile.has(f.input.file));
+  const rows = fixtures.map(f => {
+    const { file, revision } = f.input, m = byFile.get(file);
+    const bytes = Buffer.from(readFileSync(new URL('../../' + m.copy, import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
+    const { frontend, expected } = vector(file, revision);
+    const input = { file: attachment(file, bytes), frontend };
+    assert.equal(hash(input), f.observation.inputDigest);
+    return { input, expected };
+  });
+  const D = { ...data, consumers: { ...data.consumers, [consumer.id]: { ...consumer, makes: [{ ...foundation, fixtures }] } } };
+  const S = initial(D, { consumer: consumer.id, sel: 'need:' + foundation.id });
+  const batch = { fixtureList: foundation.id, rows };
+  const html = view(S, D);
+  assert.ok(html.includes('data-fixture-list'));
+  for (const f of fixtures) assert.ok(html.includes(f.label));
+  const wrong = structuredClone(rows);
+  wrong.at(-1).expected.status = 'REFUSED';
+  for (const invalid of [wrong, rows.slice(1), [...rows].reverse(), [...rows, rows[0]], null]) {
+    const result = step(S, { ...batch, rows: invalid }, D);
+    assert.equal(result.changes.length, 0);
+    assert.equal(result.E, S.E);
+  }
+  assert.equal(step({ ...S, basis: 'stale' }, batch, D).changes.length, 0);
+  const draft = step(S, batch, D);
+  assert.equal(draft.changes.length, 1);
+  assert.equal(draft.basis, data.active.catalogDigest);
+  assert.equal(draft.pointer, S.pointer);
+  assert.equal(step(draft, batch, D).toast, D.surface.consumer.editor.foundation.present);
+  const saved = JSON.stringify(savedChanges(draft));
+  assert.equal(JSON.parse(saved).changes[0].after, undefined);
+  const restored = restoreChanges(S, JSON.parse(saved));
+  assert.deepEqual(restored.changes, draft.changes);
+  const command = foundation.commands[0];
+  const changed = publicationOf(restored, D).capabilities.find(x => x.document.capabilityId === command);
+  const original = data.active.originals.get(command);
+  assert.deepEqual(changed.document, original.document);
+  assert.deepEqual(changed.fixtures, [...original.fixtures, ...rows]);
 });
 
 const active = process.env.SFX_FRONTEND_READING;

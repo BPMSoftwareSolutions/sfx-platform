@@ -142,7 +142,10 @@ export function savedChanges(S) {
   const changed = new Set(S.changes.map((/** @type {any} */ ch) => ch.cap));
   const commands = S.E.commands.filter((/** @type {any} */ c) => changed.has(c.id));
   const circuits = Object.fromEntries(commands.filter((/** @type {any} */ c) => c._state === 'added').map((/** @type {any} */ c) => [c.id, S.E.circuits[c.id]]));
-  return { changes: S.changes, commands, circuits, basis: S.basis };
+  // Keep the fixture bytes once. The staged command already has the complete list.
+  const changes = S.changes.map((/** @type {any} */ ch) => ch.kind === 'command' && ch.field === 'fixtures' && ch.verb === 'set'
+    ? { ...ch, after: undefined } : ch);
+  return { changes, commands, circuits, basis: S.basis };
 }
 
 /** @param {any} S @param {any} saved */
@@ -155,7 +158,9 @@ export function restoreChanges(S, saved) {
     staged.delete(c.id);
     return replacement ?? c;
   });
-  return { ...S, changes: saved.changes, basis: saved.basis ?? null, found: [],
+  const changes = saved.changes.map((/** @type {any} */ ch) => ch.kind === 'command' && ch.field === 'fixtures' && ch.verb === 'set'
+    ? { ...ch, after: commands.find((/** @type {any} */ c) => c.id === ch.cap)?.fixtures } : ch);
+  return { ...S, changes, basis: saved.basis ?? null, found: [],
     E: { ...S.E, commands: [...commands, ...staged.values()], circuits: { ...S.E.circuits, ...saved.circuits } } };
 }
 

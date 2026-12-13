@@ -102,7 +102,10 @@ experience board in it. The repair agent's dock is the shell's panel, never the 
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
      - In Consumers, a shared behavior opens its command declarations. Publish carries the commands and fixtures.
        The active digest and its successful activation receipt identify the observed answers. A scene fixture may
-       map to a complete wire fixture through `observation`. Otherwise it checks the first command with the scene
+       map to a complete wire fixture through `observation`. Large cases may use `inputDigest` and
+       `expectedDigest` over the complete canonical JSON values. For one command with every case bound
+       by digest, Stage fixtures from JSON validates the entire ordered list before adding any missing
+       pairs to the local draft. Staging grants no run. Without a binding the page checks the first command with the scene
        input and an exact `{outcome}` answer. Keep the requirement open until all commands are active and every
        example matches. Old saved additions are ignored when restoring command drafts.
      - *Author it*, on a consumer's authored need, admits `author-capability` with `{ declaration, expectedDigest: null }` whole at the
