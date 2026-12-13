@@ -45,6 +45,8 @@ export function readingSteps(prior, statements) {
   if (prior?.map(x => x.name).join() !== 'check,measure,parse,parsed,observe,observed,name,named,answer'
     || prior.some((x, i) => i % 2 ? x.platform !== 'generic-capability-invocation.v1' : x.platform !== transform))
     throw Error('Published reading steps changed');
+  if (prior.some(x => x.configuration.expression?.when?.left?.value?.path === 'frontend'))
+    throw Error('Reading already revised');
   const page = prior[2].configuration.expression.bindings?.m;
   if (!page || page.op !== 'if') throw Error('Missing SQL result decoder');
   const stages = {
@@ -58,7 +60,6 @@ export function readingSteps(prior, statements) {
   return prior.map(x => {
     if (x.platform !== transform) return structuredClone(x);
     const old = x.configuration.expression;
-    if (old.op === 'if' && old.when?.left?.value?.path === 'frontend') throw Error('Reading already revised');
     return step(x.name, select(is(frontend, 'object'), stages[x.name], old));
   });
 }

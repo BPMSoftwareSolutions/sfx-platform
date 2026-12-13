@@ -36,6 +36,14 @@ export function selectionSql() {
 -- Frontend-kernel journal records are checked before semantic definitions. Their keys are not capability IDs.
 DECLARE @selectedAuthorityDigest char(71) COLLATE Latin1_General_100_BIN2 = '${pinned}';
 DECLARE @legacyAuthorityDigest char(71) COLLATE Latin1_General_100_BIN2 = '${legacyDigest}';
+DECLARE @basisActive bit = CASE WHEN CONVERT(binary(32), SUBSTRING(@legacyAuthorityDigest, 8, 64), 2) = (
+  SELECT TOP (1) d.definition_digest FROM model.semantic_object so
+  JOIN model.identity_namespace ns ON ns.namespace_pk = so.namespace_pk
+  JOIN model.semantic_object_definition d ON d.semantic_object_pk = so.semantic_object_pk
+  JOIN model.estate_definition ed ON ed.semantic_object_definition_pk = d.semantic_object_definition_pk
+  JOIN source.current_model cm ON cm.estate_model_pk = ed.estate_model_pk AND cm.singleton_id = 1
+  WHERE so.object_kind = 'AUTHORITY' AND ns.namespace_id = N'sidefx:authorities' AND so.declared_id = N'${authorityId}'
+  ORDER BY d.semantic_object_definition_pk DESC) THEN 1 ELSE 0 END;
 DECLARE @journal TABLE (
     journal_key nvarchar(200) COLLATE Latin1_General_100_BIN2 NOT NULL,
     follows char(71) COLLATE Latin1_General_100_BIN2 NULL,
@@ -71,6 +79,7 @@ BEGIN
     DECLARE @selectedDependencyDocument nvarchar(max) = (SELECT TOP (1) document FROM model.declaration_document
       WHERE capability_id = @dependencyKey AND digest = @selectedDependencyDigest ORDER BY ordinal DESC);
     DECLARE @journalCurrent bit = CASE
+      WHEN @basisActive = 0 THEN 0
       WHEN @journalKey = N'${authorityJournalKey}' AND 'sha256:' + @hex COLLATE Latin1_General_100_BIN2 = @selectedAuthorityDigest THEN 1
       WHEN @journalKey = @dependencyKey AND 'sha256:' + @hex COLLATE Latin1_General_100_BIN2 = @selectedDependencyDigest THEN 1
       WHEN @journalKind = 'DEPENDENCY_ARTIFACT' AND EXISTS (
@@ -92,7 +101,7 @@ END;
   const legacyCurrent = `    END;\n-- The document's bytes are UTF-8:`;
   const legacyRetire = `    END;\n-- The activated reader pins this authority generation; its prior semantic generation is historical now.
 IF @kind = 'AUTHORITY' AND @namespace = N'sidefx:authorities' AND @id = N'${authorityId}'
-   AND @digest = CONVERT(binary(32), SUBSTRING(@legacyAuthorityDigest, 8, 64), 2)
+   AND @basisActive = 1 AND @digest = CONVERT(binary(32), SUBSTRING(@legacyAuthorityDigest, 8, 64), 2)
    AND EXISTS (SELECT 1 FROM model.declaration_document WHERE capability_id = N'${authorityJournalKey}'
        AND digest = @selectedAuthorityDigest AND HASHBYTES('SHA2_256', CONVERT(varchar(max), document COLLATE Latin1_General_100_BIN2_UTF8))
          = CONVERT(binary(32), SUBSTRING(@selectedAuthorityDigest, 8, 64), 2))
@@ -114,6 +123,10 @@ export function readDeclarationSteps(priorSteps) {
   if (prepared.length !== 1 || invoked.length !== 1 || answered.length !== 1
       || dataSource !== 'sfx-estate-database' || typeof statement?.value !== 'string')
     throw Error('Published read-declaration steps do not match the known catalogue shape');
+  // Generation 57's statement is the minified estate read. An unseen revision
+  // must be reviewed before the generator extends that read.
+  if (hash(statement.value) !== 'sha256:821b1a2a6949d69e5cc4ff4a41408a03b85dec5771c4b14e6ae0ad27f4204f91')
+    throw Error('Published read-declaration SQL changed');
   statement.value = selectionSql();
   return steps;
 }
