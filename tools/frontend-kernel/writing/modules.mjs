@@ -77,15 +77,21 @@ export async function qualifyModules(revision = latest) {
   }
   function read(file, source, frontend = {
     revision, includeSource: false, model: { names: {}, failures: [], types: {} },
-  }, links = {}) {
-    const result = execute(file, source, { frontend, links });
+  }, links = {}, linkOnly = false) {
+    const result = execute(file, source, { frontend, links, linkOnly });
     if (result.written) {
       for (const source of Object.values(result.written.sources)) assert.deepEqual(problems(schema, source), [], source.id);
     }
     return result;
   }
   const index = (file, source) => execute(file, source, { moduleIndex: true });
-  return { read, index, authority, bundleDigest };
+  function declarationsOnly(file, source) {
+    if (revision < 21) return false;
+    const result = execute(file, source, { checkInitialization: true,
+      frontend: { revision, includeSource:false, model: { names:{}, failures:[], types:{} } } });
+    return result.written?.original?.kind === 'initialization' && result.written.original.inert === true;
+  }
+  return { read, index, declarationsOnly, authority, bundleDigest };
 }
 
 export function inventory({ includeRetired = false } = {}) {

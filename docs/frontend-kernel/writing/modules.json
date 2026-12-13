@@ -588,6 +588,17 @@
         "order": "sort",
         "locale": "locale-sort"
       }
+    },
+    {
+      "revision": {
+        "n": 21,
+        "says": "Link closed named functions from a declaration-only dependency tree without activating incomplete modules."
+      },
+      "extension": "libraries",
+      "operations": {
+        "constructors": ["WeakMap", "WeakSet", "Map", "Set"],
+        "arithmetic": ["+", "-", "*", "/", "%"]
+      }
     }
   ]
 }

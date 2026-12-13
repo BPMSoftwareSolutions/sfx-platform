@@ -31,14 +31,17 @@ function* testFiles(dir = '') {
   }
 }
 
-// A dependency can only contribute its bindings after the whole module is
-// written without gaps, including its initializers and imported modules.
-function exportsOf(answer) {
+// Whole modules link as scenarios. A separate, declaration-only reading can
+// contribute a closed expression for a named import, never a partial module.
+function exportsOf(answer, selected) {
   const written = answer?.written;
-  if (written?.original.kind !== 'library' || written.holes.length || !written.original.construct.length) return;
+  if (written?.original.kind !== 'library' || !written.original.construct.length) return;
+  if (!selected && written.holes.length) return;
+  if (selected && written.holes.some(h => h.source.endsWith('-initialize') && h.node !== 'ImportSpecifier')) return;
   const descriptors = new Map(written.original.construct.map(entry => [entry.port, entry]));
   const bindings = [];
   for (const [name, port] of Object.entries(written.original.out)) {
+    if (selected && !selected.has(name)) continue;
     const descriptor = descriptors.get(port);
     const { source } = written.app.ports[port] ?? {};
     if (!descriptor || !source || !written.sources[source] || !written.trace[source]?.length) return;
@@ -48,11 +51,12 @@ function exportsOf(answer) {
     const pure = type === 'function' && !descriptor.returnArgument && !descriptor.projectArguments &&
       steps.length === 1 && steps[0].expression && !steps[0].runs && !steps[0].provider &&
       outcomes.length === 1 && outcomes[0].when === true && outcomes[0].classification === 'success';
+    if (selected && (!pure || written.holes.some(h => h.source === source))) return;
     bindings.push([name, { source, params: params.map(param => param.name), type,
       ...(pure ? { transform: { expression: steps[0].expression, named: named ?? [] } } : {}),
       ...(outcomes.some(o => o.classification === 'failure') ? { fallible: true } : {}) }]);
   }
-  if (bindings.length !== descriptors.size) return;
+  if (bindings.length !== (selected?.size ?? descriptors.size)) return;
   return Object.fromEntries(bindings);
 }
 
@@ -169,6 +173,16 @@ export async function graphOf(reader, targets) {
   }
 
   const answers = new Map(), unresolved = new Map();
+  const inert = new Map(), importsOf = new Map(), libraries = new Map();
+  function declarationsOnly(id) {
+    if (inert.has(id)) return inert.get(id);
+    const { source, imports } = fileOf(id);
+    inert.set(id, false);
+    const ok = !cycle.has(id) && reader.declarationsOnly?.(id, source) &&
+      imports.every(item => ids.has(item.relative) && declarationsOnly(ids.get(item.relative)));
+    inert.set(id, ok);
+    return ok;
+  }
   function read(id) {
     if (!dependencies.has(id)) throw Error('Source outside the requested dependency closure: ' + id);
     if (answers.has(id)) return answers.get(id);
@@ -191,9 +205,15 @@ export async function graphOf(reader, targets) {
         blocked.push({ dependency: dependency ?? specifier, reason });
         continue;
       }
-      const answer = read(dependency);
-      const available = exportsOf(answer);
       const names = new Set(records.flatMap(item => item.bindings.map(binding => binding.name)));
+      let answer = read(dependency);
+      let available = exportsOf(answer);
+      if (!available && declarationsOnly(dependency)) {
+        if (!libraries.has(dependency)) libraries.set(dependency, reader.read(dependency,
+          fileOf(dependency).source, undefined, importsOf.get(dependency), true));
+        answer = libraries.get(dependency);
+        available = exportsOf(answer, names);
+      }
       if (!available || [...names].some(name => !Object.hasOwn(available, name))) {
         blocked.push({ dependency, reason: available ? 'missing export' : 'incomplete dependency' });
         continue;
@@ -204,6 +224,7 @@ export async function graphOf(reader, targets) {
         linked.get(key).push([child, answer.written.trace[key]]);
       }
     }
+    importsOf.set(id, links);
     const answer = reader.read(id, source, undefined, links);
     if (answer.written) addRuns(answer.written, linked);
     answers.set(id, answer);
