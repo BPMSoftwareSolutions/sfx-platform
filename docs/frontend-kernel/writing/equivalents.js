@@ -8,7 +8,8 @@
       if (!node || typeof node !== 'object') return node;
       if (node.type === 'Identifier') return { identifier: scope.get(node.name) ?? node.name };
       const declare = pattern => {
-        for (const name of names(pattern)) scope.set(name, ++serial);
+        if (pattern?.type === 'Identifier') scope.set(pattern.name, ++serial);
+        else if (pattern?.type === 'ArrayPattern') pattern.elements.forEach(declare);
       };
       const locals = declaration => {
         if (declaration?.type === 'VariableDeclaration')

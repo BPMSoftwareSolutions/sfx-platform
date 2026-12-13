@@ -1,6 +1,7 @@
 // Explicit catalogue qualification downloads and checks the declared Acorn archive.
 // Run with node --import ./tools/frontend-kernel/register.mjs --test tools/frontend-kernel/writing/qualify.mjs from a full checkout.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -29,6 +30,33 @@ test('prior observations retain their detections, sources and credits', () => {
     prior.authority = authority;
     if (prior.written && !input.frontend.revision) prior.written.n = latest;
     assert.equal(hash(answer), hash(prior), name);
+  }
+});
+
+test('operator equivalence requires the entire implementation, including constants and binding scopes', () => {
+  const original = text(inventory({ includeRetired: true }).get('api-catalogue/sha256.js'));
+  const renamed = original.replace('function sha256(', 'function fingerprint(').replace(/\bmsg\b/g, 'octets');
+  const write = source => read('other/digests.js', source).written;
+  const w = write(renamed);
+  assert.deepEqual(w.holes, []);
+  const id = w.app.ports.fingerprint.source;
+  assert.equal(w.sources[id].steps[0].expression.fields.value.op, 'sha256');
+  assert(w.trace[id].some(t => t.by === 'rule' && t.form === 'op:sha256'));
+  const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
+  for (const value of ['', 'é🎵', original])
+    assert.equal(api.fingerprint(value), createHash('sha256').update(value).digest('hex'));
+  for (const changed of [
+    renamed.replace('0x428a2f98', '0x428a2f99'),
+    renamed.replace('>>> 3', '>>> 2'),
+    renamed.replace('.getUint32(', '.getInt32('),
+    renamed.replace('new TextEncoder()', 'new OtherEncoder()'),
+    renamed.replace('rot(w[i - 15], 7)', 'rot(w[i - 2], 7)'),
+    renamed.replace(/\bbits\b/g, 'Math'),
+    renamed + '\nnotify();',
+  ]) {
+    assert.notEqual(changed, renamed);
+    const refused = write(changed);
+    assert(refused.holes.length && !refused.app.ports.fingerprint);
   }
 });
 
