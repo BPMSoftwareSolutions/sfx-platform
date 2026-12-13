@@ -215,7 +215,10 @@ once and passes their JSON values to each export. The initializer has its own ou
 the case's `port` to distinguish a read during initialization from a read during an export call.
 An ordered pattern lookup uses the first matching row. Only literal, stateless patterns qualify. A table
 export restores its declared pattern columns as Node regular expressions. The loader supports these libraries
-for JavaScript importers. A direct SEJ link that cannot pass the initialization data remains a writing gap.
+for JavaScript importers. From revision 127, an SEJ importer resolves the imported address against its own,
+runs the initializer once and passes the result to each linked export. A nested fixture records the initializer's
+host answers. The kernel runs the linked scenario on replay. An import of the regular expressions themselves
+still needs the Node loader because these objects cannot cross a JSON port.
 Run `node --import ./tools/frontend-kernel/register.mjs --test tools/kernel/qualify.mjs` to qualify the rules.
 
 A file that imports a retired library beside it is written against that library's document (tools revision 117).

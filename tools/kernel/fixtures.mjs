@@ -56,9 +56,19 @@ export function expanded(fixtures, answers = {}) {
     .map(([k, v]) => [k, Array.isArray(v) ? v.map(put) : put(v)])) }));
 }
 
-/** Each call's answer, by step: an `each` step's answers in item order. @param {any} run */
-const answersOf = run => Object.fromEntries(run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && !s.skipped)
-  .map((/** @type {any} */ s) => [s.name, s.each ? s.calls.map((/** @type {any} */ c) => c.answer) : s.calls[0]?.answer]));
+/** Keep each scenario's host answers under the step that entered it. The
+ * fixture runs the scenario again on both paths. @param {any} run @returns {Record<string, any>} */
+function answersOf(run) {
+  const answers = Object.create(null);
+  for (const s of run.steps) {
+    if (s.kind === 'scenario' && s.run) {
+      const nested = answersOf(s.run);
+      if (Object.keys(nested).length) answers[s.name] = { answers: nested, expect: { outcome: s.run.outcome } };
+    } else if (s.kind === 'call' && !s.skipped)
+      answers[s.name] = s.each ? s.calls.map((/** @type {any} */ c) => c.answer) : s.calls[0]?.answer;
+  }
+  return answers;
+}
 
 /** The kernels document a shared fixture run resolves through: the node-tool kernel and its providers' profiles. */
 const kernels = () => ({ kernels: [declaration.kernel], profiles: profilesOf() });

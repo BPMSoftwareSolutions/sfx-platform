@@ -104,6 +104,14 @@
     {
       "n": 126,
       "says": "A local Map or Set used only as one holds its entries; each change is an assignment of what Node's collection then holds."
+    },
+    {
+      "n": 127,
+      "says": "Initialize an imported library once at its address and pass the resulting data to its exports."
+    },
+    {
+      "n": 128,
+      "says": "Assert inside a loop, failing at the first item that fails; a function gathering its rest takes it as one list. A loop's item taken apart by a pattern; an inner loop's failure fails its outer item."
     }
   ],
   "rules": [
@@ -3122,6 +3130,61 @@
                   "sej": {
                     "op": "node-map"
                   }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 127,
+          "says": "Link an initialized library through its own scenarios.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "initialize-import", "of": "node", "explicit": true,
+                  "says": "Resolve the library against the importing module URL and run its initializer before the first statement.",
+                  "node": ["ImportDeclaration"], "sej": { "op": "node-url", "method": "href" }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 128,
+          "says": "Asserts in loops; rest parameters.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "assert-in-loop",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "An assertion in a loop body fails the loop at the first item whose assertion fails, as a throw there does.",
+                  "node": [
+                    "ExpressionStatement"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "rest-parameters",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A local function whose last parameter gathers the rest, only ever called directly, takes the trailing arguments of each call as one list.",
+                  "node": [
+                    "RestElement"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "loop-patterns",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A loop whose item is taken apart by a pattern reads, fails and writes as a loop over a name does; an inner loop's failure fails its outer item.",
+                  "node": [
+                    "ForOfStatement"
+                  ],
+                  "sej": {}
                 }
               ]
             }

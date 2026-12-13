@@ -12,6 +12,34 @@ if (toolRule) {
       ...v.sej.$tool.rules.map(r => ({ ...r, n: v.n }))] }), { rules: [] });
   const toolRules = tool.rules;
   const ruleOf = id => toolRules.find(r => r.id === id);
+  // A local function whose last parameter gathers the rest (...items), only ever called directly with no spread: it
+  // takes that rest as one list, each call giving its trailing arguments as one array.
+  if (ruleOf('rest-parameters')) {
+    const gathers = new Map(), refs = [];
+    (function walk(x, p) {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) return x.forEach(y => walk(y, p));
+      const f = x.type === 'VariableDeclarator' && x.id.type === 'Identifier' && fn(x.init) ? x.init : x.type === 'FunctionDeclaration' ? x : null;
+      const name = f && (x.type === 'FunctionDeclaration' ? x.id?.name : x.id.name);
+      const last = f?.params.at(-1);
+      if (name && last?.type === 'RestElement' && last.argument.type === 'Identifier') gathers.set(name, gathers.has(name) ? null : f);
+      if (x.type === 'Identifier') refs.push({ node: x, p });
+      for (const [k, v] of Object.entries(x)) if (k !== 'loc' && v && typeof v === 'object') walk(v, x);
+    })(syntax.body, null);
+    for (const [name, f] of gathers) {
+      const own = refs.filter(r => r.node.name === name);
+      const direct = r => (r.p?.type === 'CallExpression' && r.p.callee === r.node && !r.p.arguments.some(a => a.type === 'SpreadElement')) ||
+        (r.p?.type === 'VariableDeclarator' && r.p.id === r.node) || (r.p?.type === 'FunctionDeclaration' && r.p.id === r.node);
+      if (!f || !own.every(direct)) continue;
+      const at = f.params.length - 1, rest = f.params[at];
+      f.params[at] = rest.argument;
+      for (const r of own) if (r.p.type === 'CallExpression') {
+        const call = r.p, tail = call.arguments.slice(at);
+        call.arguments = [...call.arguments.slice(0, at), { type: 'ArrayExpression', elements: tail,
+          start: tail[0]?.start ?? call.end, end: tail.at(-1)?.end ?? call.end, loc: tail[0]?.loc ?? call.loc }];
+      }
+    }
+  }
   // A local Map or Set used only as one (its methods, its size, spread or iterated) holds its entries: [key, value]
   // pairs or values, in Node's order. Each change is an assignment of the entries Node's own collection leaves, so a
   // loop carries it as it carries any variable. Written into the syntax before anything reads it.
@@ -138,13 +166,21 @@ if (toolRule) {
       name: spec.type === 'ImportSpecifier' ? keyOf(spec.imported) : '*' });
   }
   // Each name imported from a retired library the request links: its port's source, parameters, type and purity.
-  const linked = new Map();
+  const linked = new Map(), initializers = new Map();
+  const initImport = ruleOf('initialize-import');
   for (const item of syntax.body) {
     if (item.type !== 'ImportDeclaration' || item.source.value.startsWith('node:')) continue;
     const exports = request.links?.[item.source.value];
-    for (const spec of item.specifiers)
-      if (spec.type === 'ImportSpecifier' && exports && Object.hasOwn(exports, keyOf(spec.imported)))
-        linked.set(spec.local.name, { ...exports[keyOf(spec.imported)], name: keyOf(spec.imported) });
+    for (const spec of item.specifiers) {
+      if (spec.type !== 'ImportSpecifier' || !exports || !Object.hasOwn(exports, keyOf(spec.imported))) continue;
+      const name = keyOf(spec.imported), target = exports[name], init = target.initialize;
+      if (init && !initImport) continue;
+      if (init && !initializers.has(init.source)) initializers.set(init.source, {
+        ...init, item, key: 'import-' + initializers.size,
+        address: { ...initImport.sej, args: array([item.source.value, path(tool.given)]) },
+      });
+      linked.set(spec.local.name, { ...target, name });
+    }
   }
   const linkedImport = item => !!ruleOf('linked-library') && item.specifiers.length > 0 && item.specifiers.every(x => linked.has(x.local.name));
   const at = (node, key) => key.split('.').reduce((x, k) => x?.[k], node);
@@ -488,7 +524,7 @@ if (toolRule) {
   };
   const toolAssert = (s, node, { method, call, strict }) => {
     const args = call.arguments;
-    if ((s.c.inline && !s.mapped) || !tool.asserts.methods.includes(method) || args.some(x => x.type === 'SpreadElement')) return hole(s, node);
+    if ((s.c.inline && !s.mapped && !(s.loop && ruleOf('assert-in-loop'))) || !tool.asserts.methods.includes(method) || args.some(x => x.type === 'SpreadElement')) return hole(s, node);
     const when = guard(s);
     mark(s, node, ruleOf('assertion'), 'assertion');
     let failed, message;
@@ -867,7 +903,7 @@ if (toolRule) {
     const body = inner(s);
     round(body);
     if (body.frame.live !== true || body.c.raises.length || body.c.throws.length) return hole(s, node);
-    if (parent && (loop.failures.length || [...parent.effects, ...loop.effects].filter(e => e.r.sej.provider === 'output').length > 1))
+    if (parent && ((loop.failures.length && !ruleOf('loop-patterns')) || [...parent.effects, ...loop.effects].filter(e => e.r.sej.provider === 'output').length > 1))
       return hole(s, node);
     credit(s, node, r);
     const fields = nextFields(body, node, carry);
@@ -883,6 +919,8 @@ if (toolRule) {
     install(carry, ref);
     if (parent) {
       if (parent.round === 2) loop.effects.forEach((e, i) => parent.effects.push({ r: e.r, node: e.node, list: ref('#effect' + i), when: bool(guard(s)) }));
+      // An inner loop's failure is its outer item's: that item fails there, and the statements after it do not run.
+      if (loop.failures.length) raise(s, node, test(s, and(guard(s), not(nothing(ref('#failure'))))), ref('#failure'), 'loop failed');
       return;
     }
     loop.effects.forEach((e, i) => {
@@ -944,9 +982,11 @@ if (toolRule) {
       node = { ...node, right: e.list, left: { type: 'ForEachParameters', item: e.item, index: e.index } };
     }
     const v = e ? e.item : node.left?.declarations?.[0]?.id ?? node.left, index = e ? e.index : null;
-    if (s.loop && s.c.top && node.type === 'ForOfStatement' && v?.type === 'Identifier' && effectsIn(s, node.body))
+    // The item taken apart by a pattern binds each name from it, as a name binds the whole item.
+    const named = v?.type === 'Identifier' || (ruleOf('loop-patterns') && ['ObjectPattern', 'ArrayPattern'].includes(v?.type));
+    if (s.loop && s.c.top && node.type === 'ForOfStatement' && named && effectsIn(s, node.body))
       return toolLoop(s, node, v, index, s.loop);
-    if (!s.c.top || s.c !== s.c.top || node.type !== 'ForOfStatement' || v?.type !== 'Identifier' || !effectsIn(s, node.body))
+    if (!s.c.top || s.c !== s.c.top || node.type !== 'ForOfStatement' || !named || !effectsIn(s, node.body))
       return baseIterate(s, node);
     return toolLoop(s, node, v, index);
   };
@@ -1038,20 +1078,36 @@ if (toolRule) {
   // reaches it, so it is written only where no branch decides it, and a library that calls a host only where nothing
   // failed before it. The library's error is this run's failure; its value is the call's.
   const runLinked = (s, node, target, args) => {
-    const r = ruleOf('linked-library');
+    const r = node.type === 'ImportDeclaration' ? initImport : ruleOf('linked-library');
     if (s.c.inline || s.loop || s.mapped || s.each || and(s.pc, s.frame.live) !== true || (!target.pure && guard(s) !== true) ||
       args.length > target.params.length || args.some(a => a.type === 'SpreadElement')) return scalar(hole(s, node));
     const fields = Object.fromEntries(target.params.map((p, i) => [p, i < args.length ? expression(s, args[i]) : null]));
+    if (target.initialize) {
+      const init = initializers.get(target.initialize.source);
+      fields[init.url] = init.address;
+      fields[init.bindings] = s.c.top.imports?.[init.key] ?? path(tool.initialization.bindings + '.' + init.key);
+    }
     const name = number(s.c, 'invoke');
     s.c.steps.push({ name, runs: target.source, expression: object(fields) });
     mark(s, node, r, 'runs:' + target.source);
     claim(s.c, name);
+    if (initImport && target.canFail === false) return scalar(path(name + '.value'));
     const error = path(name + '.error');
     raise(s, node, test(s, and(guard(s), not(nothing(error)))), error, target.name + ' failed');
     // The outcome only propagates the library's failure: the library's own fixtures reach that failure.
     const site = s.c.throws.find(x => x.node === node && x.label === named(target.name + ' failed'));
     if (site) site.linked = target.source;
     return scalar(path(name + '.value'));
+  };
+  const initializeImports = s => {
+    const values = Object.create(null);
+    for (const init of initializers.values()) {
+      const target = { source: init.source, params: [init.url], name: init.key, pure: init.pure, canFail: init.canFail };
+      const arg = { ...init.item, type: 'ToolValue', value: init.address, kind: 'url' };
+      values[init.key] = runLinked(s, init.item, target, [arg]).expr;
+    }
+    s.c.imports = values;
+    return values;
   };
   // The pattern is always a literal from the module, never a string supplied
   // by a caller. Global and sticky patterns have mutable lastIndex state.
@@ -1269,6 +1325,7 @@ if (toolRule) {
     s.c.id = file.replace(/\.m?js$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-') + '-' + tool.port;
     Object.assign(s.c, { top: s.c, hoisted: new Map(), error: null, async: false });
     mark(s, syntax, toolRule, 'tool');
+    if (initializers.size) initializeImports(s);
     for (const item of syntax.body) if (item.type === 'FunctionDeclaration') s.env.vars.set(item.id.name, closure(item, s.env, item.id.name));
     for (const item of syntax.body) {
       if (item.type !== 'ImportDeclaration') statement(s, item);
@@ -1299,7 +1356,7 @@ if (toolRule) {
     const initRule = ruleOf('library-initialize');
     let initialize;
     if (initRule) visit(syntax, node => {
-      if (node.type === 'MetaProperty' || (node.type === 'VariableDeclarator' &&
+      if (initializers.size || node.type === 'MetaProperty' || (node.type === 'VariableDeclarator' &&
           node.init?.type === 'ArrayExpression' && node.init.elements.some(row => row?.properties?.some(p => p.value?.regex))))
         initialize = { ...tool.initialization, url: tool.given, patterns: Object.create(null) };
     });
@@ -1327,6 +1384,7 @@ if (toolRule) {
       const { port, url } = initialize, s = open(port), fields = Object.create(null);
       used.add(port);
       mark(s, syntax, initRule, 'library');
+      if (initializers.size) Object.assign(fields, initializeImports(s));
       for (const item of syntax.body) {
         const d = item.type === 'ExportNamedDeclaration' ? item.declaration : item;
         if (d?.type !== 'VariableDeclaration') continue;

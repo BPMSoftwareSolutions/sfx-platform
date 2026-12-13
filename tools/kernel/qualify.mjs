@@ -1,11 +1,12 @@
 // Focused qualification of the writing rules. Only this explicit suite needs
 // the pinned parser download. Installed SEJ and its fixtures run offline.
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdtempSync, rmSync, truncateSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, truncateSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
+import { fixturesOf, kept, verifyFixtures } from './fixtures.mjs';
 import { startLibrary } from './start.mjs';
 import { qualifyTools } from './writing.mjs';
 
@@ -64,4 +65,33 @@ test('literal pattern tables keep flags and first-match order and reject statefu
   assert.equal(library.label('bc'), 'ending');
   assert.equal(library.label('x'), '');
   for (const flag of ['g', 'y']) assert.ok(write(source.replace('/^a/i', '/^a/' + flag)).holes.length);
+});
+
+test('two imports share one library read and both fixture paths replay the nested answers', async () => {
+  const doc = JSON.parse(readFileSync(new URL('../coverage/panels.sej.json', import.meta.url), 'utf8'));
+  const example = doc.parity.examples.find(e => e.call === 'variableOf');
+  const input = example.args[0];
+  const source = `
+    import { shellPanelOf as lookup, variableOf } from '../coverage/panels.mjs';
+    export function describe(panel) {
+      const item = lookup(panel);
+      const variable = variableOf(panel);
+      return { item, variable };
+    }
+  `;
+  const w = write(source, 127);
+  assert.deepEqual(w.holes, []);
+  const runs = [], url = new URL('../checks/lookup.mjs', import.meta.url).href;
+  const library = startLibrary(w, { url, runs });
+  const variable = JSON.parse(example.observed.stdout).returned;
+  const item = JSON.parse(doc.parity.examples.find(e => e.call === 'shellPanelOf' &&
+    e.args[0].selector === input.selector).observed.stdout).returned;
+  assert.deepEqual(library.describe(input), { item, variable });
+  assert.equal(runs[0].steps.filter(s => s.kind === 'scenario').length, 1);
+  const { fixtures, answers } = kept(await fixturesOf(w, [
+    { label: example.label, call: 'describe', runs, sandbox: tmpdir() },
+  ]));
+  assert.equal(await verifyFixtures(w, fixtures, answers), 2);
+  const missing = pathToFileURL(join(tmpdir(), 'absent', 'tools', 'checks', 'lookup.mjs')).href;
+  assert.throws(() => startLibrary(w, { url: missing }), { code: 'ENOENT' });
 });
