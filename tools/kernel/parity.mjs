@@ -5,6 +5,12 @@
 // own folder, are the same. The tool's folder is put back as it was after each run.
 //
 //   node tools/kernel/parity.mjs run <written.json> <original> [args...]   start a writing as the original would start
+//   node tools/kernel/parity.mjs call <written.json | original> <original> <call.json>
+//                                       call a library's export, on its writing or its original, and print what it
+//                                       returned or threw
+//
+// A library's example names an export (call) and its arguments: JSON values, or {"$text": path} and {"$json": path}
+// for a repository file's text or document. JavaScript's undefined crosses the boundary as null, as a port's JSON does.
 //   import { parityOf } from './parity.mjs';  parityOf(original, writtenFile, examples)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -107,23 +113,30 @@ export function parityOf(original, written, examples) {
   const own = besideOf(path.dirname(path.join(ROOT, original)));
   try {
     return examples.map(example => {
-      const args = example.args.map(a => a.replaceAll(SANDBOX, sandbox));
+      const placed = (/** @type {any} */ v) => typeof v === 'string' ? v.replaceAll(SANDBOX, sandbox) : Array.isArray(v) ? v.map(placed)
+        : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, placed(x)])) : v;
+      const args = (example.args ?? []).map(placed);
+      const payload = path.join(root, 'call.json');
+      if (example.call) fs.writeFileSync(payload, JSON.stringify({ call: example.call, args }));
       const cwd = example.cwd === 'sandbox' ? sandbox : ROOT;
       prepare(sandbox, example.files);
       own.start();
-      const before = { ...observe([path.join(ROOT, original), ...args], cwd, sandbox), beside: own.written() };
+      const before = { ...observe(example.call ? [runner, 'call', 'original', path.join(ROOT, original), payload]
+        : [path.join(ROOT, original), ...args], cwd, sandbox), beside: own.written() };
       own.restore();
       prepare(sandbox, example.files);
       const kept = path.join(root, 'runs.json');
       own.start();
-      const after = { ...observe([runner, 'run', written, path.join(ROOT, original), ...args], cwd, sandbox, { ...process.env, NODE_TOOL_RUNS: kept }), beside: own.written() };
+      const after = { ...observe(example.call ? [runner, 'call', written, path.join(ROOT, original), payload]
+        : [runner, 'run', written, path.join(ROOT, original), ...args], cwd, sandbox, { ...process.env, NODE_TOOL_RUNS: kept }), beside: own.written() };
       own.restore();
       const runs = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')) : [];
       fs.rmSync(kept, { force: true });
       const differs = ['status', 'stdout', 'stderr', 'files', 'beside'].filter(k => JSON.stringify(/** @type {any} */ (before)[k]) !== JSON.stringify(/** @type {any} */ (after)[k]));
       const forms = spellings(sandbox), hide = (/** @type {string} */ s) => forms.reduce((t, f) => t.replaceAll(f, SANDBOX), s);
       const view = (/** @type {any} */ o) => ({ ...o, stdout: hide(o.stdout), stderr: hide(o.stderr) });
-      return { label: example.label, holds: !differs.length, differs, original: view(before), written: view(after), runs, sandbox };
+      return { label: example.label, holds: !differs.length, differs, original: view(before), written: view(after), runs, sandbox,
+        ...(example.call ? { call: example.call } : {}) };
     });
   } finally { own.restore(); fs.rmSync(root, { recursive: true, force: true }); }
 }
@@ -136,5 +149,30 @@ async function run([written, original, ...args]) {
   await startTool(document.written ?? document, pathToFileURL(original).href, { argv: [process.execPath, original, ...args] }, { runs });
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]) && process.argv[2] === 'run')
-  await run(process.argv.slice(3));
+/** A library's export called on its original (side 'original') or on a writing, as one example names it. */
+async function call([side, original, payload]) {
+  const { call: name, args } = JSON.parse(fs.readFileSync(payload, 'utf8'));
+  const given = args.map((/** @type {any} */ a) => a && typeof a === 'object' && typeof a.$text === 'string' ? fs.readFileSync(path.join(ROOT, a.$text), 'utf8')
+    : a && typeof a === 'object' && typeof a.$json === 'string' ? JSON.parse(fs.readFileSync(path.join(ROOT, a.$json), 'utf8')) : a);
+  let library;
+  if (side === 'original') library = await import(pathToFileURL(original).href);
+  else {
+    const { startLibrary } = await import('./start.mjs');
+    const document = JSON.parse(fs.readFileSync(side, 'utf8'));
+    const runs = process.env.NODE_TOOL_RUNS ? [] : undefined;
+    if (runs) process.on('exit', () => fs.writeFileSync(/** @type {string} */ (process.env.NODE_TOOL_RUNS), JSON.stringify(runs)));
+    library = startLibrary(document.written ?? document, { runs });
+  }
+  const exported = library[name];
+  try {
+    const returned = typeof exported === 'function' ? exported(...given) : exported;
+    process.stdout.write(JSON.stringify({ returned: returned ?? null }) + '\n');
+  } catch (e) {
+    const error = /** @type {any} */ (e);
+    process.stdout.write(JSON.stringify({ threw: { name: error?.name ?? 'Error', message: error?.message ?? String(e), code: error?.code ?? null } }) + '\n');
+  }
+}
+
+const entry = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (entry && process.argv[2] === 'run') await run(process.argv.slice(3));
+if (entry && process.argv[2] === 'call') await call(process.argv.slice(3));

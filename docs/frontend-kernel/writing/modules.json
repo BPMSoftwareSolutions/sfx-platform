@@ -574,8 +574,19 @@
       "extension": "walks",
       "operations": {
         "at": "member-at",
-        "walk": "iterate",
-        "membership": "includes"
+        "walk": "iterate"
+      }
+    },
+    {
+      "revision": {
+        "n": 20,
+        "says": "Apply local callback parameters, select the first guarded record in a list and order projections with named comparison functions."
+      },
+      "extension": "selectors",
+      "operations": {
+        "filter": "filter",
+        "order": "sort",
+        "locale": "locale-sort"
       }
     }
   ]

@@ -8,6 +8,8 @@
 // outcome on both kernel paths, and keeps the document under ignored artifacts/node-tool/candidates/.
 // Examples: [{ label, args, files?, cwd? }], `{sandbox}` in an argument naming the example's empty folder, or
 // { examples, cases } with cases as tools/kernel/fixtures.mjs describes them.
+// A library's example names the export it calls: { label, call, args }, its arguments JSON values or {"$text": path}
+// and {"$json": path} for a repository file; parity compares what each side returned or threw.
 // `retire` makes exactly two changes: the adjacent <name>.sej.json, and the unchanged original moved to
 // tools/retirement/<path>. It then starts the tool by its own address through the loader and compares each example
 // with what the original did; a difference puts the original back.
@@ -33,7 +35,7 @@ async function candidate(file, examplesFile) {
   const source = toolSource(file);
   const { read, bundleDigest, toolsDigest, revision } = await qualifyTools();
   const { written } = read(file, source);
-  if (written.original?.kind !== 'tool') throw Error(file + ' is not read as a tool');
+  if (!['tool', 'library'].includes(written.original?.kind)) throw Error(file + ' is not read as a tool or a library');
   if (written.holes.length) throw Error(written.holes.map((/** @type {any} */ h) => `${h.line} ${h.node} ${h.text}`).join('\n'));
   const given = JSON.parse(fs.readFileSync(examplesFile, 'utf8'));
   const examples = Array.isArray(given) ? given : given.examples, cases = Array.isArray(given) ? [] : given.cases ?? [];
@@ -77,9 +79,14 @@ function startedAsOriginal(document) {
         fs.mkdirSync(path.dirname(path.join(sandbox, name)), { recursive: true });
         fs.writeFileSync(path.join(sandbox, name), /** @type {string} */ (text));
       }
-      const args = e.args.map((/** @type {string} */ a) => a.replaceAll('{sandbox}', sandbox));
+      const placed = (/** @type {any} */ v) => typeof v === 'string' ? v.replaceAll('{sandbox}', sandbox) : Array.isArray(v) ? v.map(placed)
+        : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, placed(x)])) : v;
+      const args = (e.args ?? []).map(placed), payload = path.join(root, 'call.json');
+      if (e.call) fs.writeFileSync(payload, JSON.stringify({ call: e.call, args }));
       own.start();
-      const r = spawnSync(process.execPath, [...preloads, path.join(ROOT, document.file), ...args],
+      // A library's export is called at the tool's own address, through the resolver, as the original was called.
+      const r = spawnSync(process.execPath, [...preloads, ...(e.call ? [path.join(ROOT, 'tools/kernel/parity.mjs'), 'call', 'original',
+        path.join(ROOT, document.file), payload] : [path.join(ROOT, document.file), ...args])],
         { cwd: e.cwd === 'sandbox' ? sandbox : ROOT, env: { ...process.env, NODE_TOOL_INSTANT: INSTANT }, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
       const beside = own.written();
       own.restore();

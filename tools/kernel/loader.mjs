@@ -5,7 +5,8 @@
 //
 //   node --import ./tools/frontend-kernel/register.mjs tools/<path>.mjs [args...]
 //
-// starts a retired tool as the original started, and an import of one resolves the same way.
+// starts a retired tool as the original started, and an import of one resolves the same way. A retired library
+// resolves to a module exporting what the original exported, each export answered by the document's writing.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -21,8 +22,16 @@ const digest = (/** @type {URL} */ url) => 'sha256:' + createHash('sha256').upda
 function startOf(url, location) {
   const document = JSON.parse(readFileSync(location, 'utf8'));
   const retired = new URL('retirement/' + url.href.slice(tools.href.length), tools);
-  if (document.written?.original?.kind !== 'tool' || !existsSync(retired) || digest(retired) !== document.original)
+  const kind = document.written?.original?.kind;
+  if (!['tool', 'library'].includes(kind) || !existsSync(retired) || digest(retired) !== document.original)
     throw Error('Not a verified tool document: ' + location.pathname);
+  if (kind === 'library') return [
+    "import {readFileSync} from 'node:fs';",
+    `import {startLibrary} from ${quoted(start)};`,
+    `const library = startLibrary(JSON.parse(readFileSync(new URL(${quoted(location.href)}), 'utf8')).written);`,
+    ...Object.keys(document.written.original.out).map(name => name === 'default' ? 'export default library.default;'
+      : /^[A-Za-z_$][\w$]*$/.test(name) ? `export const ${name} = library[${quoted(name)}];` : ''),
+  ].join('\n');
   return [
     "import {readFileSync} from 'node:fs';",
     `import {startTool} from ${quoted(start)};`,

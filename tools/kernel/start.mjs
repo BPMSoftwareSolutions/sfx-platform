@@ -7,6 +7,11 @@
  *
  *   import { startTool } from './start.mjs';
  *   await startTool(document.written, originalUrl);
+ *
+ * A written library gives each export as the original gave it: a function calls its port with its arguments as one
+ * JSON document and answers its value, or throws as the original threw; a value is its port's answer.
+ *
+ *   const library = startLibrary(document.written);
  */
 import { AssertionError } from 'node:assert';
 import { createKernel } from '../../live-circuit/circuit/kernel/js/kernel.js';
@@ -16,12 +21,12 @@ import './operators.mjs';
 /** @type {Record<string, ErrorConstructor>} */
 const ERRORS = { Error, TypeError, RangeError };
 
-/** @param {any} written @param {any} r */
-function settle(written, r) {
+/** @param {any} written @param {any} r @param {string} [port] */
+function settle(written, r, port = written.original.call) {
   const { run } = r;
   if (!run || run.caught || run.outcome === null) {
     const caught = run?.caught;
-    throw new Error(`${written.app.ports[written.original.call].source} did not finish` +
+    throw new Error(`${written.app.ports[port].source} did not finish` +
       (caught ? ` at ${caught.step} (${caught.side}): ${(caught.errors ?? []).map((/** @type {any} */ e) => e.message).join('; ')}` : ''));
   }
   if (r.failed) {
@@ -52,4 +57,29 @@ export function startTool(written, url, bindings, keep = {}) {
   const kept = (/** @type {any} */ r) => { keep.runs?.push(...k.runs); if (exiting !== undefined) process.exit(exiting); return r; };
   if (written.original.async) return k.raise(port, given).then(kept, e => { kept(null); throw e; }).then(r => settle(written, r));
   return settle(written, kept(k.raiseSync(port, given)));
+}
+
+/**
+ * @param {any} written the document's written module: a library's app, sources and exports
+ * @param {{ runs?: any[] }} [keep] an array that receives the kernel's runs, with every call's request and answer
+ */
+export function startLibrary(written, keep = {}) {
+  if (written.original?.kind !== 'library') throw new Error('Not a written library');
+  const k = createKernel({ app: written.app, sources: written.sources, profiles: profilesOf(), hosts: hostsOf({}),
+    contracts: contractsOf(), synchronous: true, retainRuns: !!keep.runs });
+  /** @type {Record<string, any>} */
+  const library = Object.create(null);
+  for (const [name, port] of Object.entries(/** @type {Record<string, string>} */ (written.original.out))) {
+    const entry = written.original.construct.find((/** @type {any} */ e) => e.port === port);
+    const call = (/** @type {any[]} */ ...args) => {
+      /** @type {Record<string, any>} */
+      const data = Object.create(null);
+      entry.params.forEach((/** @type {any} */ p, /** @type {number} */ i) => { data[p.name] = args[i] === undefined ? null : args[i]; });
+      const r = k.raiseSync(port, data);
+      keep.runs?.push(...k.runs.splice(0));
+      return settle(written, r, port).result.value;
+    };
+    library[name] = entry.type === 'value' ? call() : call;
+  }
+  return library;
 }
