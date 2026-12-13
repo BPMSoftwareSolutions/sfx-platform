@@ -8,7 +8,7 @@ import { stepsOf, revisedOf } from '../../../live-circuit/circuit/api-catalogue/
 import { evaluate } from '../../../live-circuit/circuit/sej/js/sej.js';
 import { readingSteps } from '../reader.mjs';
 import { buildParserDeclaration } from '../parser/declaration.mjs';
-import { identityOf } from '../parser/binding.mjs';
+import { identityOf, providerPlan } from '../parser/binding.mjs';
 import { selectedAuthorityDigest, selectionSql, storageRecords } from '../authority/selection.mjs';
 import { foundation } from '../mapping.mjs';
 import { activeWritings } from '../compose.mjs';
@@ -83,6 +83,38 @@ test('a readable inspection does not by itself establish a provider', () => {
   assert.throws(() => identityOf(inspection, 'other'));
   row.provider_state = 'DECLARED';
   assert.throws(() => identityOf(inspection, id), /identity/);
+});
+
+test('a binding requires current, matching dependency and provider selections in order', () => {
+  const id = 'test-parser', program = { name: 'test' };
+  const operation = { operationId: 'read', meaning: 'Read syntax' };
+  const parser = {
+    entry: { providerProfileId: id, language: 'node', module: 'node:vm', export: 'Script',
+      effectClassification: 'pure', operations: [{ ...operation, program }] },
+    dependency: { dependencyId: id, meaning: 'Read a file', operations: [{ ...operation, programs: { node: program } }] },
+  };
+  const selection = (address, semantics, hex) => ({
+    contractId: 'agent-declaration.v1', ...address, revision: 1, revisions: 1, current: true,
+    digest: 'sha256:' + hex.repeat(64), declaration: { address, semantics },
+  });
+  const first = providerPlan(parser);
+  assert.equal(first.provider, undefined);
+  const dependency = selection(first.dependency.address, parser.dependency, 'a');
+  const second = providerPlan(parser, dependency);
+  assert.equal(second.provider.dependency.definitionDigest, dependency.digest);
+  assert.equal(second.binding, undefined);
+  const provider = selection({ kind: 'PROVIDER', namespace: 'sidefx:providers', id }, second.provider, 'b');
+  const { binding } = providerPlan(parser, dependency, provider);
+  assert.equal(binding.entry.sourceProviderDefinitionDigest, provider.digest);
+  assert.equal(binding.overlay.providerProfileDigest, second.provider.profile.profileDigest);
+  assert.equal(binding.overlay.mechanicId, first.port.id);
+  for (const invalid of [{ current: 'false' }, { revision: undefined, revisions: undefined },
+    { revision: 0, revisions: 0 }, { revisions: 2 }, { contractId: 'other' }]) {
+    assert.throws(() => providerPlan(parser, { ...dependency, ...invalid }), /DEPENDENCY selection/);
+    assert.throws(() => providerPlan(parser, dependency, { ...provider, ...invalid }), /PROVIDER selection/);
+  }
+  assert.throws(() => providerPlan(parser, { ...dependency, digest: 'sha256:' + 'c'.repeat(64) }, provider),
+    /Selected provider differs/);
 });
 
 test('artifact preparation rejects missing or altered input before producing a program', async () => {

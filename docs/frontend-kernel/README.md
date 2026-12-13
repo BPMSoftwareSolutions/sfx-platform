@@ -87,9 +87,10 @@ and the verifier both showed 0 of 25 required observations in activation run
 `5c49695e-2adb-9b63-8e1f-13fb2177c85d`. The reader's one activation case expected a refusal
 (`AGENT_CODE_INVALID`). It supplies no successful reading. No new generation was published or activated.
 
-On web release `93a411c`, the Consumers file picker accepted the prepared list and reported
-25 staged fixtures. Changes showed one edit to the fixtures of `read-code-into-circuit`.
-This was a tab-local draft. Publishing the fixtures alone would still run the old reader.
+The Consumers file picker accepted 25 fixtures on web release `93a411c`. After changing the
+parser member and refreshing the authority and observation digests, I staged all 25 again on
+`e43407f`. Changes showed one local edit to the fixtures of `read-code-into-circuit` and no
+page refusal. Publishing that edit alone would still run the old reader.
 The list can be regenerated and staged again from the [guide](../implementation-skills/frontend-kernel/README.md#catalogue-preparation-and-admission).
 
 ### Step 4 preparation
@@ -105,8 +106,9 @@ can identify the selected definition by its storage digest.
 
 The [parser dependency proposal](design/acorn-v1.json) pins Acorn 8.19.2. The archive's SHA-512
 matched the [registry record](https://registry.npmjs.org/acorn/8.19.2). The SHA-256 values of the
-archive and its module were computed in memory without loading the module. No parser or writer
-is installed in the platform.
+archive and its `package/dist/acorn.js` member are checked in memory. This UMD member lets the
+declared Node program use a fixed script literal. Source text only goes to Acorn as data.
+Neither client loads this program.
 
 All 20 files match Git revision `c9659083b4293666e7102d267c125a095b7d37e0`. The current copies
 of `console-blocks.js`, `console-data.js` and `console-documents.js` have changed. The
@@ -123,24 +125,50 @@ selected by each edit at its writing revision, including mends. Summing the fina
 would lose earlier edits and double-count repeated forms. The reading test checks these
 counts on the retained replay and applies the same test to the observed traces when present.
 
-**Open declarations.** The catalogue's current Author it accepts a capability. Its
-[store](../coding-agent/author-capability/store.sql) appends a finished document to
-`model.declaration_document`. The [declaration read](../coding-agent/read-declaration/read-declaration.sql)
-selects the current authority from the semantic definitions. Storing a capability would leave
-the mapping unchanged. The catalogue's `authors-through-estate-writers` finding rules out
-routing the change through `apply-declared-change`. The following work remains in declarations.
+#### Local qualification of the reader
 
-1. Let the catalogue store and select the finished authority against its predecessor and
-   confirm the resulting revision through `read-declaration`. Admit the dependency's bytes
-   and its Node provider with a declared in-memory realization. The dependency proposal has
-   no verified realization binding yet.
-2. Revise `read-code-into-circuit` to apply those rules and produce the actual observations.
-   Its published parser path currently calls `parse-node-syntax` with TypeScript. The
-   expected fixtures cannot implement the command or supply a run.
-3. Prove the fixtures on every required kernel, publish and activate from the catalogue, then
-   verify the activation and selected mapping. Use the [guide](../implementation-skills/frontend-kernel/README.md)
-   for regeneration and the live checks. No live conversion, replacement or model call follows
-   from a local replay.
+The [Node program](../../tools/frontend-kernel/parser/declaration.mjs) composes the pinned Acorn
+member, [detection](reading/detect.js), [writing](writing/lower.js) and the [answer](parser/answer.js).
+It runs only the admitted program text. The source under review supplies no executable instruction.
+The [catalogue revision](../../tools/frontend-kernel/reader.mjs) keeps ordinary requests on the
+existing reader. For frontend requests its three estate reads measure the original file, check
+the archive and member against the dependency, and read the mapping selected by this generation.
+The last crossing calls `parse-frontend-syntax`. The complete result comes back to the caller.
+The [storage proposal](authority/README.md) uses the existing passive persistence contract.
+
+I exercised the generated entry directly with the unchanged Node declared-provider resolver at
+`d7727c36dab2a2fb961868c225432981bf6f2bef`, outside the clients. The check supplied measured
+input bytes and the proposed mapping in memory. It did not run the SQL, admit a provider,
+exercise a language crossing or activate anything. The [local record](parser/local-qualification.json)
+keeps only the digests and counts. The 25 complete answers matched the 25 expected answers,
+also after canonicalizing the mapping. All 20 optional source returns matched the original
+file digests. A changed artifact digest, an undeclared revision and a model reply with steps
+were rejected. The retained-source browser run still holds at revisions 2 and 3 for navigation
+and 3 for playback. The 19 fixtures still reach all outcomes.
+
+The first comparison exposed a recursive call inside a nested listener. The writer now finds
+recursion across those closures while it limits the search for local bindings to their scope.
+The second exposed the dependence of names and credits on JSON property order. Templates now
+visit operands in expression order, including the receiver before its callback binding. These
+changes bring the candidate implementation into agreement with the three existing revisions.
+
+#### Outstanding live work
+
+The staging inspection for `frontend-parser-v1` returned `provider_state = ABSENT` on 2026-12-12.
+The `READ` status of that inspection says the inspection succeeded. Generation 57 has no
+`parse-frontend-syntax` command. Its activation still matches **0 of 25**. The current
+`author-capability` command stores a capability document. It does not register the dependency,
+its port, the provider and its binding. A stored document alone cannot make a profile callable.
+The catalogue finding `authors-through-estate-writers` excludes an indirect call to
+`apply-declared-change` or an estate writer from a catalogue command.
+
+The next live operation needs a catalogue path that admits the generated provider declaration
+and selects its binding. The [profile generator](../../tools/frontend-kernel/parser/binding.mjs)
+requires real selected dependency and provider digests before emitting that binding. Check the
+stored declarations against the returned text, verify the Node operation and its child command,
+then revise the reads and prove all 25 answers through the catalogue. No candidate document
+or local qualification is accepted as an activation. Only the verified generation can feed
+source regeneration, parity and the two live file checks.
 
 ### Caller requirements before replacement
 

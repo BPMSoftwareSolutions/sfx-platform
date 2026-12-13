@@ -132,7 +132,26 @@ For the retained replay leave `SFX_FRONTEND_READING` unset. Use
 compare the current Node authority with its retained predecessor. This requires Git commit
 `c9659083b4293666e7102d267c125a095b7d37e0` in this checkout's history. It writes the proposed
 dependency, proposed authority and `reader-fixtures.json` under ignored `artifacts/frontend-kernel/`.
-These are expected inputs and results. The command makes no writes to staging.
+It also reads the active catalogue and the provider inspection, checks the pinned archive and
+member, and prepares the provider and declaration steps. These are local candidates. The command
+makes no writes to staging.
+
+- `catalogue-basis.json` identifies the generation, catalogue digest, inspected provider state
+  and program digests. A successful inspection can still say `ABSENT`.
+- `provider-plan.json` begins with the dependency and port. After the dependency is admitted,
+  `node tools/frontend-kernel/catalogue.mjs profile <selected-dependency-digest>` reads it and
+  composes the provider profile. Once the matching provider is selected, the same command
+  reads its declaration and composes the binding. Never substitute a computed hash for an
+  estate readback. The generator cannot register a provider by itself.
+- `store-steps.json` and `parser-steps.json` are the candidate steps of `store-frontend-reading`
+  and `parse-frontend-syntax`. Confirm storage readback with `verifyStorageReadback` and verify
+  the provider and child command before revising the reader. `reader-invokes.json` names the
+  existing parser commands and the new child. The catalogue resolves its invocations from the
+  published commands. The new child must already be available when that revision is staged.
+- `selection-steps.json` and `reader-steps.json` are revisions of `read-declaration` and
+  `read-code-into-circuit`. The revised reader preserves ordinary requests. Regenerate against
+  the current generation whenever a selection changes. Review any changed published SQL
+  before extending the read.
 
 In API catalogue → Consumers → Frontend kernel, open the reading need. **Stage fixtures from JSON**
 compares every pair with the required input and output digests, in order. A mismatched pair, changed

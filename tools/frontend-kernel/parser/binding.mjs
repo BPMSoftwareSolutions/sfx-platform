@@ -15,7 +15,9 @@ export function identityOf(read, id) {
 }
 
 function requireDefinition(read, kind, namespace, id) {
-  if (!read?.current || read.kind !== kind || read.namespace !== namespace || read.id !== id
+  if (read?.contractId !== 'agent-declaration.v1' || read.current !== true
+    || !Number.isSafeInteger(read.revision) || read.revision < 1
+    || read.kind !== kind || read.namespace !== namespace || read.id !== id
     || !/^sha256:[a-f0-9]{64}$/.test(read.digest) || read.revision !== read.revisions
     || hash(read.declaration?.address ?? {}) !== hash({ kind, namespace, id }))
     throw Error('Unverified ' + kind + ' selection');
