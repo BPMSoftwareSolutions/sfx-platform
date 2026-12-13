@@ -6,7 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { ROOT, CIRCUIT } from './compose.mjs';
-import { documentFile, inventoryOf, proofFile } from './migration.mjs';
+import { documentFile, inspect as inspectCandidate, inventoryOf, proofFile } from './migration.mjs';
 import { retire, checkDelta } from './retire.mjs';
 
 const ids = new Set(process.argv.slice(2));
@@ -19,22 +19,20 @@ const inspect = file => JSON.parse(execFileSync(process.execPath, [cli, 'status'
 const run = (...args) => execFileSync(process.execPath, ['--import', './tools/frontend-kernel/register.mjs', ...args],
   { cwd: ROOT, stdio: 'inherit' });
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
-const pending = new Map(JSON.parse(execFileSync(process.execPath, [cli, 'status', '--json'],
-  { cwd: ROOT, encoding: 'utf8', maxBuffer: 4194304 })).map(r => [r.file, r]));
 if (process.env.SFX_FRONTEND_RECORD) throw Error('Recording is separate from retirement');
-for (const { file } of rows) {
+for (const item of rows) {
   try {
-    advance(file);
+    advance(await inspectCandidate(item));
   } catch (error) {
     // An exception stays visible and fails the batch without holding back
     // the next independent, approved file.
-    console.error(file, error.message);
+    console.error(item.file, error.message);
     process.exitCode = 1;
   }
 }
 
-function advance(file) {
-  const before = pending.get(file);
+function advance(before) {
+  const { file } = before;
   if (before.retired || !fs.existsSync(documentFile(before.relative, false))) return;
   if (!before.approved || !['prove', 'retire'].includes(before.stage)) {
     console.log(file, before.next);
@@ -65,12 +63,20 @@ function install(row, retry) {
     }
     retire(CIRCUIT, row, doc, () => {
       verifyDelta();
-      run(cli, 'prove', file);
-      run(cli, 'check', file);
       const tests = Object.keys(doc.boundary.callers)
         .filter(f => f.startsWith('client/') && f.endsWith('.test.mjs'))
         .map(f => path.join(CIRCUIT, f.slice(7)));
+      if (row.pattern === 'values') {
+        // The candidate proof already checked shared contracts, parity and fixtures.
+        // Test the installed URL in both clients and Node, and ship the new asset.
+        run('tools/frontend-kernel/script.mjs', file);
+        tests.unshift('deploy/frontend/prepare.test.mjs');
+      } else run(cli, 'prove', file);
       if (tests.length) run('--test', '--test-reporter=dot', ...tests);
+      // A fresh process verifies both fixture paths and the embedded receipt.
+      const installed = inspect(file);
+      if (installed.stage !== 'retired' || installed.fingerprint !== row.fingerprint)
+        throw Error(file + ': installed proof changed. ' + installed.next);
       verifyDelta();
     });
     console.log(file, 'verified SEJ and byte-identical retirement only, relative to', base);

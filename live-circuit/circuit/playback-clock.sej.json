@@ -10466,7 +10466,7 @@
   },
   "proof": {
     "file": "circuit/playback-clock.js",
-    "fingerprint": "sha256:53275276eec89fc33480194ebe3ac7c5f73e539383f11139232431c62c1c5f3c",
+    "fingerprint": "sha256:e9465dd165434124139a9b288bd06fb70edc312228fe7adc34ab1ed1e43740d1",
     "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
     "writing": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0",
     "revision": 3,
@@ -10477,6 +10477,17 @@
       "stand-in",
       "console-replay",
       "desktop-console"
-    ]
+    ],
+    "carriedFrom": {
+      "fingerprint": "sha256:53275276eec89fc33480194ebe3ac7c5f73e539383f11139232431c62c1c5f3c",
+      "identicalPackage": {
+        "base": "bda68362825279e8aaa1b9626464e9da14f3e53a",
+        "input": "deploy/frontend/prepare.mjs",
+        "previous": "sha256:a50e02223ac7699c595dc11d159dce356a76ddc14b6eada638d78631df0bd86c",
+        "next": "sha256:40c617e94672073672cfcaaf2ebf5b5b6f15dc57f8def247bd4682a100b5cff0",
+        "files": 727,
+        "package": "sha256:6d5542072b2fafbc1b3b20914be771d9f7f545bf35c6d3a518626e59c9fb2c2f"
+      }
+    }
   }
 }

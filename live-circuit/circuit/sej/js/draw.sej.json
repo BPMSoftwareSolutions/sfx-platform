@@ -1006,7 +1006,7 @@
   },
   "proof": {
     "file": "sej/draw.js",
-    "fingerprint": "sha256:799fa083c59fe492688a16b701dd9c440dc125e3a71d3d97363a46af277c91d3",
+    "fingerprint": "sha256:850f2c98792804504d6e4f290522cbf1e3fa729929b490451ac1320ad7779b3e",
     "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
     "writing": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
     "revision": 9,

@@ -4809,7 +4809,7 @@
   },
   "proof": {
     "file": "circuit/website.js",
-    "fingerprint": "sha256:4af78a391e8b9991f3f4d8efdc0a70e9f0239a05d996ed6c42ea238db91b3f1b",
+    "fingerprint": "sha256:63207f13b19db81eea5f6e9a82370be6070786b449fc83df6278b62ab7382ebf",
     "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
     "writing": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
     "revision": 5,
@@ -4818,6 +4818,17 @@
     "fixtures": 20,
     "passed": [
       "script"
-    ]
+    ],
+    "carriedFrom": {
+      "fingerprint": "sha256:4af78a391e8b9991f3f4d8efdc0a70e9f0239a05d996ed6c42ea238db91b3f1b",
+      "identicalPackage": {
+        "base": "bda68362825279e8aaa1b9626464e9da14f3e53a",
+        "input": "deploy/frontend/prepare.mjs",
+        "previous": "sha256:a50e02223ac7699c595dc11d159dce356a76ddc14b6eada638d78631df0bd86c",
+        "next": "sha256:40c617e94672073672cfcaaf2ebf5b5b6f15dc57f8def247bd4682a100b5cff0",
+        "files": 727,
+        "package": "sha256:6d5542072b2fafbc1b3b20914be771d9f7f545bf35c6d3a518626e59c9fb2c2f"
+      }
+    }
   }
 }

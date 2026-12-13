@@ -6427,7 +6427,7 @@
   },
   "proof": {
     "file": "agent/links.js",
-    "fingerprint": "sha256:5091cddbd5651e486ea0146e20a2d2dff03a8b609136eb237a6719c771b5f796",
+    "fingerprint": "sha256:e8d598b0fed64dbc05a20de2fd02ea175aa09abb18bf0497f9f55faa24466a7a",
     "original": "sha256:cfb453c612f48fce47d54749c6e7685fb63dc78618411bd16ad5acced3d46874",
     "writing": "sha256:3ba6c39ed0ee058c1f6626b4b65a22a159bb5bfe75b61ad280f9c4aebbe16cb7",
     "revision": 10,
