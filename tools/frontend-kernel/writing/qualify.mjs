@@ -317,6 +317,62 @@ test('recursive maps keep captured input and state local to one invocation', () 
   }
 });
 
+test('record writes respect branch evaluation and the first matching projection', () => {
+  const w = read('other/branches.js', `
+    const prefix = /^key:/;
+    const parse = x => { try { const y=JSON.parse(x); return y; } catch { return null; } };
+    function first(rows) { for (const row of rows) { const v=row.ok ? row.v : null; if(v) return v; } return null; }
+    export function fields(input, rows) {
+      const log={ initial:true };
+      const note=k=>{log[k]=true;return null;};
+      const a=parse(input) ?? note("missing");
+      const b=a && prefix.test(a) ? first(rows) : note("bad");
+      if(b) delete log.initial;
+      return { a,b,log };
+    }
+  `).written;
+  assert.deepEqual(w.holes, []);
+  const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
+  const rows = [{ ok: false, v: 1 }, { ok: true, v: 2 }, { ok: true, v: 3 }];
+  assert.deepEqual(api.fields('"key:a"', rows), { a: 'key:a', b: 2, log: {} });
+  assert.deepEqual(api.fields('{', rows), { a: null, b: null, log: { initial: true, missing: true, bad: true } });
+  assert.deepEqual(api.fields('"other"', rows), { a: 'other', b: null, log: { initial: true, bad: true } });
+  const refused = read('other/unsafe.js', 'export function drop(x) {delete x.a; return x;}').written;
+  assert(refused.holes.length && !refused.app.ports.drop);
+});
+
+test('text scanning keeps escaped delimiters, Unicode offsets and the first result', () => {
+  const source = String.raw`
+    export function scan(input) {
+      let text='';
+      const parts=[];
+      for(let k=0; k<input.length; k++){
+        const ch=input[k];
+        if(ch==='!' && k+1<input.length){ text+=input[++k]; continue; }
+        if(ch===':'){ parts.push(text); text=''; continue; }
+        text+=ch;
+      }
+      parts.push(text);
+      return parts;
+    }
+    export function pick(list) {
+      for(const line of list) if(line) {
+        const match = /^([a-z]+)=(.*)$/.exec(line.trimEnd());
+        if(match) return match[2];
+      }
+      return null;
+    }
+  `;
+  const w = read('other/scan.js', source).written;
+  assert.deepEqual(w.holes, []);
+  const api = standIn(w, () => createKernel({ app: w.app, sources: w.sources, profiles: {}, hosts: {}, synchronous: true }));
+  assert.deepEqual(api.scan('ab🎵!:c::def!'), ['ab🎵:c', '', 'def!']);
+  assert.equal(api.pick(['', 'miss', 'k=hello  ', 'k=second']), 'hello');
+  assert.equal(api.pick(['', 'miss']), null);
+  const bad = read('other/loop.js', 'export function loop(x){let n=0;while(x[n]===undefined)n++;return n;}').written;
+  assert(bad.holes.length && !bad.app.ports.loop);
+});
+
 test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {
   const cases = [
     ['return x.replace(/ab/g, "x");', 'abbab', 'xbx'],

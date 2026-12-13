@@ -149,6 +149,38 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         .replace("part.type === 'AssignmentExpression' ? part.right : null;",
           "part.type === 'AssignmentExpression' && part.left.type === 'Identifier' ? part.right : null;");
     }
+    if (moduleBindings >= 15) {
+      const file = 'writing/branches.js';
+      const branches = (await readFile(path.join(ROOT, 'docs/frontend-kernel', file), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax(file, branches);
+      const start = '  const out = Object.create(null)';
+      const inspect = '          if (inspectTransform(x, inspectExpression)) return false;';
+      assert.equal(writer.split(start).length, 2);
+      assert.equal(writer.split(inspect).length, 2);
+      writer = writer.replace(start, () => branches + '\n' + start)
+        .replace(inspect, () => '          if (inspectBranch(x, inspectExpression)) return false;\n' + inspect)
+        .replace("!f.body.body.some(x => x.type === 'ReturnStatement' && x.argument)",
+          "!f.body.body.some(x => x.type === 'ReturnStatement' && x.argument || returnsParse(x))");
+    }
+    if (moduleBindings >= 16) {
+      // The local, revisioned writer package supplies the extensions. No
+      // file name or executable content is accepted from a reader request.
+      const folder = path.join(ROOT, 'docs/frontend-kernel/writing');
+      const { updates } = JSON.parse(await readFile(path.join(folder, 'modules.json'), 'utf8'));
+      const start = '  const out = Object.create(null)';
+      const inspect = '          if (inspectBranch(x, inspectExpression)) return false;';
+      assert.equal(writer.split(start).length, 2);
+      assert.equal(writer.split(inspect).length, 2);
+      for (const { revision, extension } of updates) {
+        if (!extension || revision.n > moduleBindings) continue;
+        assert.match(extension, /^[a-z][a-z0-9]*$/);
+        const file = extension + '.js';
+        const body = (await readFile(path.join(folder, file), 'utf8')).replaceAll('\r\n', '\n');
+        noDynamicSyntax('writing/' + file, body);
+        writer = writer.replace(start, () => body + '\n' + start)
+          .replace(inspect, () => '          if (' + extension + 'Inspect(x, inspectExpression)) return false;\n' + inspect);
+      }
+    }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const links = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax('writing/imports.js', links);

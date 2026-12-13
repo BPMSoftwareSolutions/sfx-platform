@@ -32,6 +32,10 @@
     {
       "n": 108,
       "says": "Stage a loop that writes inside a staged loop: its items' writes join the outer item's, in order."
+    },
+    {
+      "n": 109,
+      "says": "Digest a text in the encoding a value names, and map a list through a body of constants and a return."
     }
   ],
   "rules": [
@@ -2235,6 +2239,69 @@
                   "explicit": true,
                   "sej": {
                     "op": "node-member"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 109,
+          "says": "Digest in an encoding a value names, and map through a body of constants and a return.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "digest-encoded-by-value",
+                  "of": "node",
+                  "says": "The digest of a text in the encoding a value names, utf8 when it names none; of bytes, whatever it names.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".digest"
+                  ],
+                  "args": 1,
+                  "gives": "text",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "literal": "string"
+                    },
+                    {
+                      "at": "callee.object.callee.property.name",
+                      "is": "update"
+                    },
+                    {
+                      "at": "callee.object.callee.object.callee",
+                      "import": [
+                        "node:crypto",
+                        "createHash"
+                      ]
+                    },
+                    {
+                      "at": "callee.object.callee.object.arguments.0",
+                      "literal": "string"
+                    },
+                    {
+                      "at": "callee.object.arguments.length",
+                      "is": 2
+                    }
+                  ],
+                  "sej": {
+                    "op": "node-hash",
+                    "algorithm": {
+                      "$value": "callee.object.callee.object.arguments.0.value"
+                    },
+                    "value": {
+                      "$": "callee.object.arguments.0"
+                    },
+                    "from": {
+                      "$from": "callee.object"
+                    },
+                    "encoding": {
+                      "$value": "arguments.0.value"
+                    }
                   }
                 }
               ]

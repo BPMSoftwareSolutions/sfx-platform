@@ -11743,7 +11743,7 @@
   },
   "proof": {
     "file": "workbench/graph-of.js",
-    "fingerprint": "sha256:e9d93f7280054762e5a8b64fcbe1a8890ea38449dd5011a4f68db1875eb15734",
+    "fingerprint": "sha256:af3d3da7b57a6f97a0bd46ccfd1a99ec5aedefb1d49ffb732cd987984e7a5226",
     "original": "sha256:ff6211f9d5b26d30443d2edc7fb3bc927221eacdf150b6aae39089a62be4ce3e",
     "writing": "sha256:53a13361b4775707d41e2d33a94ed5d4f2fc49670c2281bb564ec6d43a50c76d",
     "revision": 12,

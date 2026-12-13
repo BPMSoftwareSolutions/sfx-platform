@@ -24,3 +24,15 @@ test('replay refuses changed digests, unknown keys and paths outside evidence', 
   assert.throws(() => change({ keys: ['__proto__'] }), /Missing retained/);
   assert.throws(() => change({ file: 'docs/maintenance/evidence/../test.json' }), assert.AssertionError);
 });
+
+test('a retained document and a single original line replay by content digest', () => {
+  const file = 'docs/capability-experience/evidence/321bffd5/bodies/003.json';
+  const keys = ['output', 'invocationResult', 'result', 'delivery', 'content'];
+  const text = keys.reduce((v, k) => v[k], JSON.parse(readFileSync(new URL('../../' + file, import.meta.url))));
+  const [line] = text.split(/\r?\n/);
+  const example = { scenario: { calls: [{ args: [text] }, { args: [line] }] }, fixtures: [{ given: { text } }] };
+  const bound = bindInputs(example, [{ file, keys }, { file, keys, slice: [0, line.length] }]);
+  assert.deepEqual(resolveInputs(bound), example);
+  assert.ok(bound.scenario.calls.every(c => c.args[0].$retainedInput));
+  assert.throws(() => bindInputs(example, [{ file, keys, slice: [0, text.length + 1] }]), /text range/);
+});

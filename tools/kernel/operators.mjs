@@ -84,8 +84,9 @@ export const OPERATORS = {
     if (typeof value !== 'string') refused('OPERAND_NOT_TEXT');
     if (!HASHES.has(x.algorithm)) refused('UNKNOWN_HASH');
     if (!['hex', 'base64', 'base64url'].includes(x.encoding)) refused('UNKNOWN_ENCODING');
-    if (x.from !== undefined && !ENCODINGS.has(x.from)) refused('UNKNOWN_ENCODING');
-    return createHash(x.algorithm).update(value, x.from ?? 'utf8').digest(x.encoding);
+    const from = x.from === undefined || typeof x.from === 'string' ? x.from : ev(x.from);
+    if (from !== undefined && !ENCODINGS.has(from)) refused('UNKNOWN_ENCODING');
+    return createHash(x.algorithm).update(value, from ?? 'utf8').digest(x.encoding);
   },
   'node-bytes': (x, ev) => {
     const value = ev(x.value);

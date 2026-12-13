@@ -518,6 +518,30 @@
         "collect": "fold",
         "round": { "op": "fixed", "digits": 0 }
       }
+    },
+    {
+      "revision": {
+        "n": 15,
+        "says": "Preserve short-circuit effects on local records, deletions, guarded parse fallbacks and first matching projections."
+      },
+      "branches": {
+        "entries": "entries",
+        "find": "find",
+        "map": "map"
+      }
+    },
+    {
+      "revision": {
+        "n": 16,
+        "says": "Write text scans, captured matches, guarded loop continuations and searches over ordered lists."
+      },
+      "extension": "scans",
+      "operations": {
+        "trimEnd": { "op": "replace", "pattern": "\\s+$", "with": "" },
+        "exec": "matches-all",
+        "findIndex": "find",
+        "repeat": "iterate"
+      }
     }
   ]
 }

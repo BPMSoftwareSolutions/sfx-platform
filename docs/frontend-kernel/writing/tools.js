@@ -145,10 +145,14 @@ if (toolRule) {
       if ('$cwd' in x) return hoisted(s, node, ruleOf('folder'));
       if ('$property' in x) return node.property.name;
       if ('$name' in x) return at(node, x.$name).name;
-      // An update's encoding: its own, else base64 for bytes, else utf8.
+      // An update's encoding: base64 for bytes, whatever is named; else the one named, utf8 when it is absent.
       if ('$from' in x) {
-        const u = at(node, x.$from);
-        return u.arguments.length === 2 ? u.arguments[1].value : valueOf(x.$from.split('.').concat('arguments', '0').join('.')).kind === 'bytes' ? 'base64' : 'utf8';
+        const u = at(node, x.$from), key = x.$from + '.arguments.';
+        if (valueOf(key + '0').kind === 'bytes') return 'base64';
+        if (u.arguments.length < 2) return 'utf8';
+        if (u.arguments[1].type === 'Literal') return u.arguments[1].value;
+        const named = emit(s, node, valueOf(key + '1'));
+        return choose(nothing(named), 'utf8', named);
       }
       if ('$flag' in x) return at(node, 'arguments.0.regex.flags').includes(x.$flag);
       if ('$concat' in x) return concatText(s, node, x.$concat);
@@ -404,7 +408,16 @@ if (toolRule) {
     const list = expression(s, node.callee.object);
     const item = fresh('item').slice(1), env = scope(outer), ctx = { list, item, name: null };
     f.params.forEach((p, i) => env.vars.set(p.name, scalar(path('', i ? item + 'Index' : item))));
-    const value = expression({ ...s, env, each: ctx }, f.body);
+    // A body of constants and a return: each constant is its value, written where it is used.
+    let body = f.body;
+    if (body.type === 'BlockStatement') {
+      const last = body.body.at(-1), lets = body.body.slice(0, -1);
+      if (last?.type !== 'ReturnStatement' || !last.argument || lets.some(d => d.type !== 'VariableDeclaration' || d.kind !== 'const' ||
+          d.declarations.some(x => x.id.type !== 'Identifier' || !x.init))) return scalar(hole(s, node));
+      for (const d of lets) for (const x of d.declarations) env.vars.set(x.id.name, read({ ...s, env, each: ctx }, x.init));
+      body = last.argument;
+    }
+    const value = expression({ ...s, env, each: ctx }, body);
     mark(s, node, ruleOf('each'), 'op:map');
     return scalar({ op: 'map', from: list, as: item, value });
   };
@@ -649,7 +662,7 @@ if (toolRule) {
           }
         }
         const f = matches(ruleOf('each'), node) && helper(s, node.arguments[0])?.f;
-        if (f && f.body.type !== 'BlockStatement' && usesEach(f.body)) return eachMap(s, node);
+        if (f && usesEach(f.body)) return eachMap(s, node);
         if (f && node.arguments[0].type === 'Identifier') return mapNamed(s, node);
         break;
       }

@@ -12,7 +12,7 @@ const digest = bytes => 'sha256:' + createHash('sha256').update(bytes).digest('h
 const mark = '$retainedInput';
 function selection() {
   const archives = new Map();
-  return ({ file, keys }) => {
+  return ({ file, keys, slice }) => {
     assert.ok(typeof file === 'string' && /^docs\/[a-z0-9-]+\/evidence\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.json(?:\.gz)?$/.test(file));
     assert.ok(Array.isArray(keys) && keys.every(k => typeof k === 'string' || Number.isSafeInteger(k)));
     if (!archives.has(file)) {
@@ -21,19 +21,27 @@ function selection() {
       const bytes = readFileSync(full);
       archives.set(file, JSON.parse(file.endsWith('.gz') ? gunzipSync(bytes, { maxOutputLength: 64 << 20 }) : bytes));
     }
-    const value = keys.reduce((v, key) => {
+    let value = keys.reduce((v, key) => {
       assert.ok(v && typeof v === 'object' && Object.hasOwn(v, key), 'Missing retained input');
       return v[key];
     }, archives.get(file));
+    if (slice !== undefined) {
+      assert.ok(typeof value === 'string' && Array.isArray(slice) && slice.length === 2 &&
+        slice.every(Number.isSafeInteger) && slice[0] >= 0 && slice[0] < slice[1] && slice[1] <= value.length,
+        'Invalid retained text range');
+      value = value.slice(...slice);
+    }
+    assert.ok(value && ['string', 'object'].includes(typeof value), 'Expected retained text, record or list');
     return { value, hash: digest(JSON.stringify(value)) };
   };
 }
 
 function project(evidence, transform) {
   function walk(value) {
-    if (!value || typeof value !== 'object') return value;
+    if (!value || (typeof value !== 'object' && typeof value !== 'string')) return value;
     const target = transform(value);
     if (target !== undefined) return target;
+    if (typeof value === 'string') return value;
     if (Array.isArray(value)) return value.map(walk);
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v)]));
   }
@@ -48,8 +56,7 @@ export function bindInputs(evidence, references) {
   const select = selection(), byValue = new Map();
   for (const ref of references) {
     const { value, hash } = select(ref);
-    assert.ok(value && typeof value === 'object', 'Expected a retained record or list');
-    byValue.set(JSON.stringify(value), { file: ref.file, keys: ref.keys, hash });
+    byValue.set(JSON.stringify(value), { file: ref.file, keys: ref.keys, ...(ref.slice ? { slice: ref.slice } : {}), hash });
   }
   const used = new Set();
   const bound = project(evidence, value => {
@@ -70,7 +77,7 @@ export function resolveInputs(evidence) {
   for (const ref of retained) {
     const { value, hash } = select(ref);
     assert.equal(hash, ref.hash, 'Retained input changed');
-    assert.ok(value && typeof value === 'object' && !values.has(hash));
+    assert.ok(!values.has(hash));
     values.set(hash, value);
   }
   const result = project(body, value => {
