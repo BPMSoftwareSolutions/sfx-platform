@@ -207,6 +207,15 @@ threw. The resolver gives a retired library's
 exports to every importer. A process that starts a tool or imports a library without the resolver, such as a test's
 `execFileSync` of a build, sees it once the resolver is registered for it: `NODE_OPTIONS=--import=./tools/frontend-kernel/register.mjs`.
 
+A file that imports a retired library beside it is written against that library's document (tools revision 117).
+Each call of an export runs that export's port as a step of the importing document, and the writer joins the
+library's sources into it. `original.linked` names each library entered, with its document and digest. A runs step
+runs wherever the run reaches it. So it is written only where no branch decides it, and a library that calls a host
+only where nothing failed before it. The library's error is the importer's failure. That outcome is named in
+`original.linkedFailures`, and it is reached where the library's own fixtures, in the same document, end at a failure
+of that source. Parity starts both sides with the resolver, so the original imports the retired library as every
+importer does.
+
 A file is left in place while a test reads its text, as `modular/packet.test.mjs` reads `prepare-tests.mjs`. It is
 also left while something starts it without the resolver that cannot be given one, such as a CI workflow. Where JavaScript and SEJ differ, a
 tools rule keeps JavaScript's behaviour:
