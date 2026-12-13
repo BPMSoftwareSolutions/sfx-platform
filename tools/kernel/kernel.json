@@ -20,40 +20,316 @@
       "glyph": "file",
       "effect": "storage",
       "api": "node:fs, node:fs/promises",
-      "says": "A file or folder by its path, read, written, listed, made, copied or removed, as the tool asked. Text is UTF-8; bytes travel as base64.",
+      "says": "A file or folder by its path, read, written, listed, made, copied or removed, as the tool asked. Text is UTF-8; bytes travel as base64. A path that is not given (null) is passed to Node as undefined, so Node refuses it as it refuses a missing argument; a refusal names its error class.",
       "request": {
         "type": "object",
         "oneOf": [
-          { "required": ["read", "as"], "additionalProperties": false, "properties": { "read": { "type": "string", "minLength": 1 }, "as": { "enum": ["text", "bytes"] } } },
-          { "required": ["write"], "additionalProperties": false, "properties": { "write": { "type": "string", "minLength": 1 }, "text": { "type": "string" }, "base64": { "type": "string" }, "flag": { "enum": ["w", "wx", "a"] } }, "oneOf": [{ "required": ["text"] }, { "required": ["base64"] }] },
-          { "required": ["exists"], "additionalProperties": false, "properties": { "exists": { "type": "string" } } },
-          { "required": ["list"], "additionalProperties": false, "properties": { "list": { "type": "string", "minLength": 1 }, "kinds": { "type": "boolean" }, "recursive": { "type": "boolean" } } },
-          { "required": ["make"], "additionalProperties": false, "properties": { "make": { "type": "string", "minLength": 1 }, "recursive": { "type": "boolean" } } },
-          { "required": ["temp"], "additionalProperties": false, "properties": { "temp": { "type": "string", "minLength": 1 } } },
-          { "required": ["remove", "via"], "additionalProperties": false, "properties": { "remove": { "type": "string", "minLength": 1 }, "via": { "enum": ["rm", "unlink", "rmdir"] }, "recursive": { "type": "boolean" }, "force": { "type": "boolean" } } },
-          { "required": ["stat"], "additionalProperties": false, "properties": { "stat": { "type": "string", "minLength": 1 } } },
-          { "required": ["copy", "to"], "additionalProperties": false, "properties": { "copy": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 }, "recursive": { "type": "boolean" }, "exclusive": { "type": "boolean" } } },
-          { "required": ["real"], "additionalProperties": false, "properties": { "real": { "type": "string", "minLength": 1 } } }
+          {
+            "required": [
+              "read",
+              "as"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "as": {
+                "enum": [
+                  "text",
+                  "bytes"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "write"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "write": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "base64": {
+                "type": "string"
+              },
+              "flag": {
+                "enum": [
+                  "w",
+                  "wx",
+                  "a"
+                ]
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "text"
+                ]
+              },
+              {
+                "required": [
+                  "base64"
+                ]
+              }
+            ]
+          },
+          {
+            "required": [
+              "exists"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "exists": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "list"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "list": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kinds": {
+                "type": "boolean"
+              },
+              "recursive": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "required": [
+              "make"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "make": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recursive": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "required": [
+              "temp"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "temp": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "remove",
+              "via"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "remove": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "via": {
+                "enum": [
+                  "rm",
+                  "unlink",
+                  "rmdir"
+                ]
+              },
+              "recursive": {
+                "type": "boolean"
+              },
+              "force": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "required": [
+              "stat"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "stat": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "copy",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "copy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recursive": {
+                "type": "boolean"
+              },
+              "exclusive": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "required": [
+              "real"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "real": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
         ]
       },
       "answer": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "text": { "type": "string" },
-          "base64": { "type": "string" },
-          "bytes": { "type": "integer", "minimum": 0 },
-          "exists": { "type": "boolean" },
-          "names": { "type": "array", "items": { "type": "string" } },
-          "entries": { "type": "array", "items": { "type": "object", "required": ["name", "kind"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "kind": { "enum": ["file", "folder", "link", "other"] } } } },
-          "made": { "type": ["string", "null"] },
-          "path": { "type": "string" },
-          "removed": { "type": "boolean" },
-          "copied": { "type": "boolean" },
-          "kind": { "enum": ["file", "folder", "link", "other"] },
-          "size": { "type": "integer", "minimum": 0 },
-          "modified": { "type": "number" },
-          "error": { "type": "object", "required": ["code", "message"], "additionalProperties": false, "properties": { "code": { "type": "string" }, "message": { "type": "string" } } }
+          "text": {
+            "type": "string"
+          },
+          "base64": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "kind"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "file",
+                    "folder",
+                    "link",
+                    "other"
+                  ]
+                }
+              }
+            }
+          },
+          "made": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "copied": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "file",
+              "folder",
+              "link",
+              "other"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modified": {
+            "type": "number"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
@@ -66,30 +342,124 @@
       "says": "A program run to its end with its arguments, never through a shell: its exit status, its signal and what it printed on each piped stream. `env` adds to the tool's own environment; a value may be a classified reference, resolved only here. `stdio` names each stream's handling (pipe, inherit or ignore), as Node's own does.",
       "request": {
         "type": "object",
-        "required": ["run", "args"],
+        "required": [
+          "run",
+          "args"
+        ],
         "additionalProperties": false,
         "properties": {
-          "run": { "type": "string", "minLength": 1 },
-          "args": { "type": "array", "items": { "type": "string" } },
-          "cwd": { "type": "string", "minLength": 1 },
-          "input": { "type": "string" },
-          "env": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["env"], "additionalProperties": false, "properties": { "env": { "type": "string", "minLength": 1 } } }] } },
-          "stdio": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "enum": ["pipe", "inherit", "ignore"] } },
-          "timeout": { "type": "number", "minimum": 0 },
-          "as": { "enum": ["text", "bytes"] },
-          "limit": { "type": "integer", "minimum": 1 }
+          "run": {
+            "type": "string",
+            "minLength": 1
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cwd": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "type": "string"
+          },
+          "env": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "env"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "env": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "stdio": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "enum": [
+                "pipe",
+                "inherit",
+                "ignore"
+              ]
+            }
+          },
+          "timeout": {
+            "type": "number",
+            "minimum": 0
+          },
+          "as": {
+            "enum": [
+              "text",
+              "bytes"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       },
       "answer": {
         "type": "object",
-        "required": ["status", "signal", "stdout", "stderr"],
+        "required": [
+          "status",
+          "signal",
+          "stdout",
+          "stderr"
+        ],
         "additionalProperties": false,
         "properties": {
-          "status": { "type": ["integer", "null"] },
-          "signal": { "type": ["string", "null"] },
-          "stdout": { "type": "string" },
-          "stderr": { "type": "string" },
-          "error": { "type": "object", "required": ["code", "message"], "additionalProperties": false, "properties": { "code": { "type": "string" }, "message": { "type": "string" } } }
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "signal": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
@@ -103,8 +473,41 @@
       "request": {
         "type": "object",
         "oneOf": [
-          { "required": ["read"], "additionalProperties": false, "properties": { "read": { "enum": ["argv", "cwd", "platform", "execPath", "tmpdir", "homedir", "hostname", "pid", "sep", "delimiter", "eol"] } } },
-          { "required": ["env"], "additionalProperties": false, "properties": { "env": { "type": "string", "minLength": 1 } } }
+          {
+            "required": [
+              "read"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "enum": [
+                  "argv",
+                  "cwd",
+                  "platform",
+                  "execPath",
+                  "tmpdir",
+                  "homedir",
+                  "hostname",
+                  "pid",
+                  "sep",
+                  "delimiter",
+                  "eol"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "env"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "env": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         ]
       },
       "answer": {
@@ -112,10 +515,35 @@
         "additionalProperties": false,
         "properties": {
           "value": {},
-          "reference": { "type": "object", "required": ["env"], "additionalProperties": false, "properties": { "env": { "type": "string" } } },
-          "set": { "type": "boolean" }
+          "reference": {
+            "type": "object",
+            "required": [
+              "env"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "env": {
+                "type": "string"
+              }
+            }
+          },
+          "set": {
+            "type": "boolean"
+          }
         },
-        "oneOf": [{ "required": ["value"] }, { "required": ["reference", "set"] }]
+        "oneOf": [
+          {
+            "required": [
+              "value"
+            ]
+          },
+          {
+            "required": [
+              "reference",
+              "set"
+            ]
+          }
+        ]
       }
     },
     {
@@ -128,16 +556,64 @@
       "request": {
         "type": "object",
         "oneOf": [
-          { "required": ["stdout"], "additionalProperties": false, "properties": { "stdout": { "type": "string" } } },
-          { "required": ["stderr"], "additionalProperties": false, "properties": { "stderr": { "type": "string" } } },
-          { "required": ["exitCode"], "additionalProperties": false, "properties": { "exitCode": { "type": "integer" } } },
-          { "required": ["exit"], "additionalProperties": false, "properties": { "exit": { "type": "integer" } } }
+          {
+            "required": [
+              "stdout"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "stdout": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "required": [
+              "stderr"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "stderr": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "required": [
+              "exitCode"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "exitCode": {
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "required": [
+              "exit"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "exit": {
+                "type": "integer"
+              }
+            }
+          }
         ]
       },
       "answer": {
         "type": "object",
         "additionalProperties": false,
-        "properties": { "written": { "type": "integer", "minimum": 0 }, "exitCode": { "type": "integer" } }
+        "properties": {
+          "written": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exitCode": {
+            "type": "integer"
+          }
+        }
       }
     },
     {
@@ -149,29 +625,108 @@
       "says": "One HTTP request and its answer. A header value may be a classified reference, resolved only here. The answer's body is read as the tool asked.",
       "request": {
         "type": "object",
-        "required": ["url"],
+        "required": [
+          "url"
+        ],
         "additionalProperties": false,
         "properties": {
-          "url": { "type": "string", "minLength": 1 },
-          "method": { "enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"] },
-          "headers": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["env"], "additionalProperties": false, "properties": { "env": { "type": "string", "minLength": 1 } } }] } },
-          "body": { "type": "string" },
-          "as": { "enum": ["json", "text", "bytes", "none"] },
-          "redirect": { "enum": ["follow", "error", "manual"] },
-          "timeout": { "type": "number", "minimum": 0 }
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "HEAD",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "env"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "env": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "type": "string"
+          },
+          "as": {
+            "enum": [
+              "json",
+              "text",
+              "bytes",
+              "none"
+            ]
+          },
+          "redirect": {
+            "enum": [
+              "follow",
+              "error",
+              "manual"
+            ]
+          },
+          "timeout": {
+            "type": "number",
+            "minimum": 0
+          }
         }
       },
       "answer": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "status": { "type": "integer" },
-          "ok": { "type": "boolean" },
-          "headers": { "type": "object" },
+          "status": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "headers": {
+            "type": "object"
+          },
           "body": {},
-          "text": { "type": "string" },
-          "base64": { "type": "string" },
-          "error": { "type": "object", "required": ["code", "message"], "additionalProperties": false, "properties": { "code": { "type": "string" }, "message": { "type": "string" } } }
+          "text": {
+            "type": "string"
+          },
+          "base64": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
@@ -182,8 +737,33 @@
       "effect": "clock",
       "api": "performance.now, Date.now",
       "says": "The time, handed to the scenario that asks for it: `now` for a duration, `wall` for the date. A fixture can hand it any time.",
-      "request": { "type": "object", "required": ["read"], "additionalProperties": false, "properties": { "read": { "enum": ["now", "wall"] } } },
-      "answer": { "type": "object", "required": ["now"], "additionalProperties": false, "properties": { "now": { "type": "number" } } }
+      "request": {
+        "type": "object",
+        "required": [
+          "read"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "read": {
+            "enum": [
+              "now",
+              "wall"
+            ]
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "now"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "now": {
+            "type": "number"
+          }
+        }
+      }
     },
     {
       "id": "timer",
@@ -192,8 +772,32 @@
       "effect": "timer",
       "api": "setTimeout",
       "says": "A wait of so many milliseconds before the scenario's next step.",
-      "request": { "type": "object", "required": ["wait"], "additionalProperties": false, "properties": { "wait": { "type": "number", "minimum": 0 } } },
-      "answer": { "type": "object", "required": ["waited"], "additionalProperties": false, "properties": { "waited": { "type": "number", "minimum": 0 } } }
+      "request": {
+        "type": "object",
+        "required": [
+          "wait"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "wait": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "waited"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "waited": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
     },
     {
       "id": "chance",
@@ -205,11 +809,44 @@
       "request": {
         "type": "object",
         "oneOf": [
-          { "required": ["uuid"], "additionalProperties": false, "properties": { "uuid": { "const": true } } },
-          { "required": ["bytes"], "additionalProperties": false, "properties": { "bytes": { "type": "integer", "minimum": 1, "maximum": 65536 } } }
+          {
+            "required": [
+              "uuid"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "uuid": {
+                "const": true
+              }
+            }
+          },
+          {
+            "required": [
+              "bytes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              }
+            }
+          }
         ]
       },
-      "answer": { "type": "object", "additionalProperties": false, "properties": { "uuid": { "type": "string" }, "base64": { "type": "string" } } }
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "base64": {
+            "type": "string"
+          }
+        }
+      }
     }
   ]
 }

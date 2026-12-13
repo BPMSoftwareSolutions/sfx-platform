@@ -11,7 +11,9 @@
  *                                              or one of its parts
  *   node-hash  {op, algorithm, value, from?, encoding}
  *                                              createHash(algorithm).update(value, from).digest(encoding)
- *   node-text  {op, value}                     String(value): a list joined with commas, an object [object Object]
+ *   node-format {op, args, line?}             util.format(...args), as console.log writes it (and a newline)
+ *   node-text  {op, value, absent?}            String(value): a list joined with commas, an object [object Object];
+ *                                              absent, for a value JavaScript holds as undefined, in place of null
  *   node-method {op, method, value, args}     a text's or a list's own pure method (endsWith, split, includes,
  *                                              replace with text arguments, $ patterns and all) as Node answers it
  *   node-assert {op, strict, method, args}    the message node:assert (or node:assert/strict) fails with, else null
@@ -22,6 +24,7 @@ import path from 'node:path';
 import { createHash, getHashes } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert';
+import { format } from 'node:util';
 import { declare } from '../../live-circuit/circuit/sej/js/sej.js';
 
 /** A refusal, carrying its code. @param {string} code @returns {never} */
@@ -79,7 +82,15 @@ export const OPERATORS = {
     if (!['hex', 'base64', 'base64url'].includes(x.encoding)) refused('UNKNOWN_ENCODING');
     return createHash(x.algorithm).update(value, x.from === 'base64' ? 'base64' : 'utf8').digest(x.encoding);
   },
-  'node-text': (x, ev) => String(ev(x.value)),
+  'node-text': (x, ev) => {
+    const v = ev(x.value);
+    return v === null && typeof x.absent === 'string' ? x.absent : String(v);
+  },
+  'node-format': (x, ev) => {
+    const args = ev(x.args);
+    if (!Array.isArray(args)) refused('OPERAND_NOT_LIST');
+    return format(...args) + (x.line ? '\n' : '');
+  },
   'node-method': (x, ev) => {
     const value = ev(x.value), args = ev(x.args);
     const known = typeof value === 'string' ? TEXT_METHODS : Array.isArray(value) ? LIST_METHODS : null;

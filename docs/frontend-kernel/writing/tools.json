@@ -20,6 +20,10 @@
     {
       "n": 105,
       "says": "Read assertions as failures with Node's own messages, and a text's or a list's pure methods as Node answers them."
+    },
+    {
+      "n": 106,
+      "says": "Print any values as console prints them, end the process with process.exit, destructure a list, choose a switch case that does not fall through, and spread objects into an object."
     }
   ],
   "rules": [
@@ -1821,6 +1825,200 @@
                   ],
                   "explicit": true,
                   "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 106,
+          "says": "Print any values as console prints them, end the process with process.exit, destructure a list, choose a switch case that does not fall through, and spread objects into an object.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "log-values",
+                  "of": "node",
+                  "says": "Print values as console.log prints them.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "console.log"
+                  ],
+                  "where": [
+                    {
+                      "at": "arguments",
+                      "plain": true
+                    }
+                  ],
+                  "sej": {
+                    "provider": "output",
+                    "request": {
+                      "op": "object",
+                      "fields": {
+                        "stdout": {
+                          "op": "node-format",
+                          "line": true,
+                          "args": {
+                            "$args": []
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "info-values",
+                  "of": "node",
+                  "says": "Print values as console.info prints them.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "console.info"
+                  ],
+                  "where": [
+                    {
+                      "at": "arguments",
+                      "plain": true
+                    }
+                  ],
+                  "sej": {
+                    "provider": "output",
+                    "request": {
+                      "op": "object",
+                      "fields": {
+                        "stdout": {
+                          "op": "node-format",
+                          "line": true,
+                          "args": {
+                            "$args": []
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "log-error-values",
+                  "of": "node",
+                  "says": "Print values as console.error prints them.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "console.error"
+                  ],
+                  "where": [
+                    {
+                      "at": "arguments",
+                      "plain": true
+                    }
+                  ],
+                  "sej": {
+                    "provider": "output",
+                    "request": {
+                      "op": "object",
+                      "fields": {
+                        "stderr": {
+                          "op": "node-format",
+                          "line": true,
+                          "args": {
+                            "$args": []
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "warn-values",
+                  "of": "node",
+                  "says": "Print values as console.warn prints them.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "console.warn"
+                  ],
+                  "where": [
+                    {
+                      "at": "arguments",
+                      "plain": true
+                    }
+                  ],
+                  "sej": {
+                    "provider": "output",
+                    "request": {
+                      "op": "object",
+                      "fields": {
+                        "stderr": {
+                          "op": "node-format",
+                          "line": true,
+                          "args": {
+                            "$args": []
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "exit",
+                  "of": "node",
+                  "says": "End the process at once with an exit code.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "process.exit"
+                  ],
+                  "args": 1,
+                  "explicit": true,
+                  "sej": {
+                    "provider": "output",
+                    "request": {
+                      "op": "object",
+                      "fields": {
+                        "exit": {
+                          "$": "arguments.0"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "list-pattern",
+                  "of": "node",
+                  "says": "Bind the items of a list by position.",
+                  "node": [
+                    "ArrayPattern"
+                  ],
+                  "explicit": true,
+                  "sej": {}
+                },
+                {
+                  "id": "switch",
+                  "of": "node",
+                  "says": "Choose the case equal to a value; each case ends at its break.",
+                  "node": [
+                    "SwitchStatement"
+                  ],
+                  "explicit": true,
+                  "sej": {}
+                },
+                {
+                  "id": "object-spread",
+                  "of": "node",
+                  "says": "An object made of others spread into it and its own properties, later keys winning.",
+                  "node": [
+                    "ObjectExpression"
+                  ],
+                  "explicit": true,
+                  "sej": {
+                    "op": "merge"
+                  }
                 }
               ]
             }

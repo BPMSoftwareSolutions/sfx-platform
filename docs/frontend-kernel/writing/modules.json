@@ -476,6 +476,25 @@
           "stripPrefix": "sha256:"
         }
       ]
+    },
+    {
+      "revision": {
+        "n": 12,
+        "says": "Write guarded JSON decoding, literal text operations, list callbacks and stable ordering over collected records."
+      },
+      "records": {
+        "parse": "parse-json",
+        "guarded": "try-parse-json",
+        "entries": "object-from-entries",
+        "methods": {
+          "map": "map",
+          "flatMap": "flat-map",
+          "reduce": "fold",
+          "sort": "sort",
+          "replace": "replace",
+          "split": "matches-all"
+        }
+      }
     }
   ]
 }

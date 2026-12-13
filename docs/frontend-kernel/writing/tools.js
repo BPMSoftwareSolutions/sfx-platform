@@ -116,8 +116,10 @@ if (toolRule) {
     const add = n => {
       if (n.type === 'BinaryExpression' && n.operator === '+' && isText(n)) { add(n.left); add(n.right); return; }
       if (n.type === 'Literal' && typeof n.value === 'string') { items.push(n.value); return; }
-      const e = expression(s, n);
-      items.push(isText(n) ? e : { op: tool.join?.op ?? 'to-text', value: e });
+      const v = read(s, n), e = emit(s, n, v);
+      // An item past a list's end is undefined in JavaScript, and joins as 'undefined'.
+      items.push(isText(n) ? e : { op: tool.join?.op ?? 'to-text', value: e,
+        ...(tool.join && v?.kind === 'optional' ? { absent: 'undefined' } : {}) });
     };
     for (const p of parts) typeof p === 'string' ? items.push(p) : add(at(node, p.$));
     const joined = items.reduce((list, x) => typeof x === 'string' && typeof list.at(-1) === 'string'
@@ -209,7 +211,8 @@ if (toolRule) {
       const refused = path('error', '$refused');
       const failed = each ? { op: 'some', from: path(name), as: '$refused', where: not(nothing(refused)) } : not(nothing(path(name + '.error')));
       const error = each ? member({ op: 'find', from: path(name), as: '$refused', where: not(nothing(refused)) }, 'error') : path(name + '.error');
-      raise(s, node, test(s, and(when, failed)), object({ name: 'Error', message: member(error, 'message'), code: member(error, 'code') }), r.id + ' refused');
+      const named = member(error, 'name');
+      raise(s, node, test(s, and(when, failed)), object({ name: choose(nothing(named), 'Error', named), message: member(error, 'message'), code: member(error, 'code') }), r.id + ' refused');
     }
     return scalar(t.answer ? member(answer, t.answer) : null, r.gives);
   };
@@ -298,6 +301,64 @@ if (toolRule) {
     }
     raise(s, node, test(s, and(when, failed)), object({ name: 'AssertionError', message, code: 'ERR_ASSERTION' }), 'assert ' + method);
   };
+  // process.exit(code): the output host ends the process; the run ends there, at its own outcome.
+  const toolExit = (s, node, r) => {
+    const c = s.c, when = guard(s);
+    if (c.inline || when === false) return scalar(hole(s, node));
+    provide(s, node, r);
+    const count = (labels.get('exit') ?? 0) + 1;
+    labels.set('exit', count);
+    c.throws.push({ message: count > 1 ? 'exit ' + count : 'exit', when: bool(when), form: c.forms.at(-1) });
+    c.thrown = test(s, or(c.thrown, when));
+    return scalar(null);
+  };
+  // A switch whose cases each end at a break (or are last): the first case equal to the value, else the default.
+  const caseBody = k => {
+    let body = k.consequent;
+    if (body.length === 1 && body[0].type === 'BlockStatement') body = body[0].body;
+    return body.at(-1)?.type === 'BreakStatement' ? { body: body.slice(0, -1), ends: true } : { body, ends: false };
+  };
+  const toolSwitch = (s, node) => {
+    const cases = node.cases, parts = cases.map(caseBody);
+    let inner = false;
+    for (const p of parts) visit({ type: 'BlockStatement', body: p.body }, x => {
+      if (['ForStatement', 'ForOfStatement', 'ForInStatement', 'WhileStatement', 'DoWhileStatement', 'SwitchStatement'].includes(x.type) || fn(x)) return false;
+      if (x.type === 'BreakStatement' || x.type === 'ContinueStatement') inner = true;
+    });
+    // An empty case shares the next one's body; any other case must end at its break, unless it is the last.
+    if (inner || parts.some((p, i) => p.body.length && !p.ends && i < parts.length - 1)) return hole(s, node);
+    mark(s, node, ruleOf('switch'), 'switch');
+    let value = expression(s, node.discriminant);
+    if (value !== null && typeof value === 'object' && value.op !== 'path') value = keep(s, 'case', choose(guard(s), value, null))();
+    let taken = false, pending = [];
+    const defaults = [];
+    cases.forEach((k, i) => {
+      const p = parts[i];
+      pending.push(k);
+      if (!p.body.length && !p.ends && i < cases.length - 1) return;
+      const tests = pending.filter(x => x.test).map(x => ({ op: 'equals', left: value, right: expression(s, x.test) }));
+      const isDefault = pending.some(x => !x.test);
+      pending = [];
+      if (isDefault) { defaults.push({ tests, body: p.body }); return; }
+      const match = tests.reduce((a, b) => or(a, b), false);
+      const cond = test(s, and(not(taken), match));
+      statement({ ...s, pc: test(s, and(s.pc, cond)) }, { type: 'BlockStatement', body: p.body, start: k.start, end: k.end, loc: k.loc });
+      taken = test(s, or(taken, match));
+    });
+    for (const d of defaults) statement({ ...s, pc: test(s, and(s.pc, not(taken))) }, { type: 'BlockStatement', body: d.body, start: node.start, end: node.end, loc: node.loc });
+  };
+  const baseBind = bind;
+  bind = function toolBind(s, env, p, value) {
+    if (!inTool || p.type !== 'ArrayPattern') return baseBind(s, env, p, value);
+    mark(s, p, ruleOf('list-pattern'), 'list-pattern');
+    let list = emit(s, p, value);
+    if (list !== null && typeof list === 'object' && list.op !== 'path') list = keep(s, 'items', choose(guard(s), list, null))();
+    p.elements.forEach((item, i) => {
+      if (!item) return;
+      if (item.type === 'RestElement') return bind(s, env, item.argument, scalar({ op: 'slice', value: list, from: i }));
+      bind(s, env, item, scalar({ op: 'member-at', value: list, key: i }, 'optional'));
+    });
+  };
   const baseStatement = statement;
   statement = function toolStatement(s, node) {
     if (!s.c.top) return baseStatement(s, node);
@@ -308,6 +369,7 @@ if (toolRule) {
       return baseStatement({ ...s, reads: loop }, node);
     }
     if (node.type === 'ThrowStatement') return toolThrow(s, node);
+    if (node.type === 'SwitchStatement' && ruleOf('switch')) return toolSwitch(s, node);
     const assertion = node.type === 'ExpressionStatement' && assertOf(node.expression);
     if (assertion) return toolAssert(s, node, assertion);
     if (node.type === 'TryStatement') return toolTry(s, node);
@@ -391,7 +453,8 @@ if (toolRule) {
       if (r.refusal === 'throws') {
         const o = loop.s, refused = path('error', '$refused');
         const first = { from: path(name), as: '$refused', where: not(nothing(refused)) };
-        raise(o, node, test(o, and(loop.when, { op: 'some', ...first })), object({ name: 'Error',
+        const named = member(member({ op: 'find', ...first }, 'error'), 'name');
+        raise(o, node, test(o, and(loop.when, { op: 'some', ...first })), object({ name: choose(nothing(named), 'Error', named),
           message: member(member({ op: 'find', ...first }, 'error'), 'message'),
           code: member(member({ op: 'find', ...first }, 'error'), 'code') }), r.id + ' refused');
       }
@@ -451,6 +514,21 @@ if (toolRule) {
         mark(s, node, null, 'op:path');
         return scalar(member(base.expr, key));
       }
+      case 'ObjectExpression': {
+        const spread = ruleOf('object-spread');
+        if (!spread || !node.properties.some(p => p.type === 'SpreadElement')) break;
+        const values = [];
+        let own = [];
+        const flush = () => { if (own.length) values.push(expression(s, { ...node, properties: own })); own = []; };
+        for (const p of node.properties) {
+          if (p.type !== 'SpreadElement') { own.push(p); continue; }
+          flush();
+          values.push(expression(s, p.argument));
+        }
+        flush();
+        mark(s, node, spread, 'op:merge');
+        return scalar({ op: 'merge', values });
+      }
       case 'AwaitExpression':
         mark(s, node, ruleOf('await'), 'await');
         return read({ ...s, awaiting: node.argument }, node.argument);
@@ -460,6 +538,7 @@ if (toolRule) {
         break;
       }
       case 'CallExpression': {
+        if (ruleOf('exit') && matches(ruleOf('exit'), node)) return toolExit(s, node, ruleOf('exit'));
         const f = matches(ruleOf('each'), node) && helper(s, node.arguments[0])?.f;
         if (f && f.body.type !== 'BlockStatement' && usesEach(f.body)) return eachMap(s, node);
         if (f && node.arguments[0].type === 'Identifier') return mapNamed(s, node);

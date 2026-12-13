@@ -38,7 +38,8 @@ export function profilesOf() {
 }
 
 /** @param {any} e */
-const failure = e => ({ error: { code: String(e?.code ?? e?.name ?? 'ERROR'), message: String(e?.message ?? e) } });
+const failure = e => ({ error: { code: String(e?.code ?? e?.name ?? 'ERROR'), message: String(e?.message ?? e),
+  ...(e instanceof Error && e.name !== 'Error' ? { name: e.name } : {}) } });
 /** @param {fs.Stats | fs.Dirent} st */
 const kindOf = st => st.isFile() ? 'file' : st.isDirectory() ? 'folder' : st.isSymbolicLink() ? 'link' : 'other';
 
@@ -54,6 +55,8 @@ export function hostsOf(bindings = {}) {
   return {
     /** @param {any} q */
     files(q) {
+      // JSON has no undefined: a path not given reaches Node as a missing argument does.
+      q = Object.fromEntries(Object.entries(q).map(([k, v]) => [k, v === null ? undefined : v]));
       try {
         if ('read' in q) {
           const bytes = fs.readFileSync(q.read);
