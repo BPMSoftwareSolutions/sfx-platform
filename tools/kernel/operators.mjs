@@ -11,6 +11,8 @@
  *                                              or one of its parts
  *   node-hash  {op, algorithm, value, from?, encoding}
  *                                              createHash(algorithm).update(value, from).digest(encoding)
+ *   node-object {op, method, args}            Object.keys, values, entries, fromEntries or hasOwn, in the order
+ *                                              Node keeps an object's keys (SEJ's own object operators sort them)
  */
 import path from 'node:path';
 import { createHash, getHashes } from 'node:crypto';
@@ -27,6 +29,7 @@ function refused(code) {
 const PATH = new Set(['join', 'resolve', 'dirname', 'basename', 'extname', 'relative', 'normalize', 'isAbsolute', 'toNamespacedPath']);
 const URL_PARTS = new Set(['href', 'pathname', 'search', 'hash', 'host', 'hostname', 'origin', 'protocol', 'port']);
 const HASHES = new Set(getHashes());
+const OBJECT = new Set(['keys', 'values', 'entries', 'fromEntries', 'hasOwn']);
 
 /** @param {any} list */
 const texts = list => {
@@ -64,6 +67,14 @@ export const OPERATORS = {
     if (!HASHES.has(x.algorithm)) refused('UNKNOWN_HASH');
     if (!['hex', 'base64', 'base64url'].includes(x.encoding)) refused('UNKNOWN_ENCODING');
     return createHash(x.algorithm).update(value, x.from === 'base64' ? 'base64' : 'utf8').digest(x.encoding);
+  },
+  'node-object': (x, ev) => {
+    if (!OBJECT.has(x.method)) refused('UNKNOWN_OBJECT_METHOD');
+    const args = ev(x.args);
+    if (!Array.isArray(args) || args[0] === null || args[0] === undefined) refused('OPERAND_NOT_OBJECT');
+    try {
+      return /** @type {any} */ (Object)[x.method](...args);
+    } catch { return refused('OPERAND_NOT_OBJECT'); }
   },
 };
 

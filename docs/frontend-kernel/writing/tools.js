@@ -62,7 +62,7 @@ if (toolRule) {
     if (w.import) return same(bindingOf(n), w.import);
     if (w.unclassified) return typeof n === 'string' && !classified.test(n);
     if (w.regex) {
-      if (!n?.regex || !/^g?$/.test(n.regex.flags)) return false;
+      if (!n?.regex || !/^g?$/.test(n.regex.flags) || (w.flags !== undefined && n.regex.flags !== w.flags)) return false;
       try { return !!new RegExp(n.regex.pattern, 'u'); } catch { return false; }
     }
     return false;
@@ -142,6 +142,8 @@ if (toolRule) {
       if ('$property' in x) return node.property.name;
       if ('$flag' in x) return at(node, 'arguments.0.regex.flags').includes(x.$flag);
       if ('$concat' in x) return concatText(s, node, x.$concat);
+      // A pattern found anywhere in a text, as a whole-text match: [\s\S]*? before it, [\s\S]* after.
+      if ('$search' in x) return '[\\s\\S]*?(?:' + at(node, x.$search).regex.pattern + ')[\\s\\S]*';
       const out = {};
       for (const [k, v] of Object.entries(x)) {
         if (k !== '$data') { out[k] = fill(v); continue; }
@@ -377,6 +379,17 @@ if (toolRule) {
     return baseIterate({ ...s, env }, { ...node, right: { type: 'Identifier', name: key, start: node.right.start, end: node.right.end, loc: node.right.loc } });
   };
 
+  // A pure helper named in .map: called with each item and its index, as .map calls it.
+  const mapNamed = (s, node) => {
+    const v = lookup(s.env, node.arguments[0].name).get(node.arguments[0].name);
+    if (v.node.params.length > 2 || v.node.async || v.node.generator) return scalar(hole(s, node));
+    const list = expression(s, node.callee.object), item = fresh('item');
+    const sub = inner(s), result = invoke(sub, v, [scalar(path('', item)), scalar(path('', item + 'Index'))]);
+    if (sub.c.throws.length || sub.c.raises.length || sub.c.steps.some(k => k.provider)) return scalar(hole(s, node));
+    mark(s, node, ruleOf('each'), 'op:map');
+    return scalar({ op: 'map', from: list, as: item, value: wrap(sub, emit(sub, node, result)) });
+  };
+
   const baseRead = read;
   read = function toolRead(s, node) {
     if (!node || !s.c.top) return baseRead(s, node);
@@ -413,6 +426,7 @@ if (toolRule) {
       case 'CallExpression': {
         const f = matches(ruleOf('each'), node) && helper(s, node.arguments[0])?.f;
         if (f && f.body.type !== 'BlockStatement' && usesEach(f.body)) return eachMap(s, node);
+        if (f && node.arguments[0].type === 'Identifier') return mapNamed(s, node);
         break;
       }
     }

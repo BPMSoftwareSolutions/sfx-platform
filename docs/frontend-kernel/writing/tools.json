@@ -8,6 +8,10 @@
     {
       "n": 102,
       "says": "Read more of a tool by rule: a list or text sliced, a literal text replaced, and a helper that reads mapped over a list, asked for each item. A revision adds rules to the ones before it."
+    },
+    {
+      "n": 103,
+      "says": "Read more of a tool by rule: a pattern literal tested, an object's keys, values and entries in the order Node keeps them, and a helper named in .map."
     }
   ],
   "rules": [
@@ -1571,6 +1575,139 @@
                     "all": true,
                     "with": {
                       "$": "arguments.1"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 103,
+          "says": "Read more of a tool by rule: a pattern literal tested, an object's keys, values and entries in the order Node keeps them, and a helper named in .map.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "pattern-test",
+                  "of": "node",
+                  "says": "Test a text against a pattern literal.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".test"
+                  ],
+                  "args": 1,
+                  "where": [
+                    {
+                      "at": "callee.object",
+                      "regex": "unicode",
+                      "flags": ""
+                    }
+                  ],
+                  "sej": {
+                    "op": "matches",
+                    "value": {
+                      "$": "arguments.0"
+                    },
+                    "pattern": {
+                      "$search": "callee.object"
+                    }
+                  }
+                },
+                {
+                  "id": "object-keys",
+                  "of": "node",
+                  "says": "Object.keys, as Node answers it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Object.keys"
+                  ],
+                  "args": 1,
+                  "sej": {
+                    "op": "node-object",
+                    "method": "keys",
+                    "args": {
+                      "$args": []
+                    }
+                  }
+                },
+                {
+                  "id": "object-values",
+                  "of": "node",
+                  "says": "Object.values, as Node answers it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Object.values"
+                  ],
+                  "args": 1,
+                  "sej": {
+                    "op": "node-object",
+                    "method": "values",
+                    "args": {
+                      "$args": []
+                    }
+                  }
+                },
+                {
+                  "id": "object-entries",
+                  "of": "node",
+                  "says": "Object.entries, as Node answers it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Object.entries"
+                  ],
+                  "args": 1,
+                  "sej": {
+                    "op": "node-object",
+                    "method": "entries",
+                    "args": {
+                      "$args": []
+                    }
+                  }
+                },
+                {
+                  "id": "object-fromentries",
+                  "of": "node",
+                  "says": "Object.fromEntries, as Node answers it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Object.fromEntries"
+                  ],
+                  "args": 1,
+                  "sej": {
+                    "op": "node-object",
+                    "method": "fromEntries",
+                    "args": {
+                      "$args": []
+                    }
+                  }
+                },
+                {
+                  "id": "object-hasown",
+                  "of": "node",
+                  "says": "Object.hasOwn, as Node answers it.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    "Object.hasOwn"
+                  ],
+                  "args": 2,
+                  "sej": {
+                    "op": "node-object",
+                    "method": "hasOwn",
+                    "args": {
+                      "$args": []
                     }
                   }
                 }
