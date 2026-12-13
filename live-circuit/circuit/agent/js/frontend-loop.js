@@ -1,6 +1,8 @@
 // @ts-check
 // The conversation owns admission and persistence. The reader supplies executable forms. The harness projects the checked model share.
-// It never sends code, examples, a rejected value or a model-supplied expression back in a question.
+// The model reads the lines each source was written from, with their comment, so that its sentences say what the code does (the owner,
+// 2026-12-13). It never gets an example, a value a run carried, a rejected reply or an expression it supplied, and nothing is sent when a
+// line holds what could be a credential.
 import { problems } from '../../contract-check.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 import { contracts as sejContracts } from '../../sej/js/data.js';
@@ -42,6 +44,44 @@ const sensitive = (x) => !!x && typeof x === 'object' && (
   !!x['x-classification'] || !!x.schema?.['x-classification'] ||
   Object.keys(x).some((key) => /^(secret|credential|password|token|classified)(value)?$/i.test(key))
 );
+
+/** Text that could hold a credential: a literal given to a name that says so, a bearer, a key block, a connection string, a token's form. */
+const CREDENTIAL = [
+  /\b(?:pass(?:word|wd)?|secret|token|api[-_]?key|credential|authorization)\w*["'`]?\s*[:=]\s*["'`][^"'`\s]{6,}["'`]/i,
+  /\bbearer\s+[A-Za-z0-9._~+/-]{16,}/i, /-----BEGIN [A-Z ]*KEY-----/, /\b(?:AccountKey|Password|Pwd)=[^;\s]{4,}/i,
+  /\b(?:gh[pousr]_|sk-|xox[abprs]-|AKIA|eyJ)[A-Za-z0-9_-]{12,}/,
+];
+/**
+ * What the model reads of each source: the lines of the original it was written from, by the writer's own credit. A line inside a function
+ * brings the whole function, and each piece brings the comment that stands on it. Every line is numbered, and lines are the source's own among
+ * them. Nothing here parses the file: the functions are the reading's.
+ * @param {string} text @param {{ line: number, end: number }[]} members @param {Record<string, { line?: number }[]>} trace
+ * @returns {Record<string, { text: string, lines: number[] }>}
+ */
+export function originalsOf(text, members, trace) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  /** The first line of the comment standing on a line, or the line itself. @param {number} at */
+  const commented = (at) => {
+    let i = at - 1;
+    const above = () => (lines[i - 1] ?? '').trim();
+    if (above().endsWith('*/')) { while (i > 0 && !above().startsWith('/*')) i--; return i > 0 ? i : at; }
+    while (i > 0 && above().startsWith('//')) i--;
+    return i + 1;
+  };
+  return map(trace, (forms) => {
+    const read = [...new Set(forms.map((/** @type {any} */ f) => f.line).filter((/** @type {any} */ n) => Number.isSafeInteger(n) && n > 0 && n <= lines.length))].sort((a, b) => a - b);
+    /** @type {[number, number][]} */
+    const pieces = [];
+    for (const line of read) {
+      const around = members.filter((m) => m.line <= line && line <= m.end).sort((a, b) => (b.end - b.line) - (a.end - a.line))[0];
+      const [from, to] = around ? [around.line, around.end] : [line, line], last = pieces.at(-1);
+      // Lines of one statement stand a line or two apart where the writer read nothing from what is between them.
+      if (last && from <= last[1] + 3) last[1] = Math.max(last[1], to); else pieces.push([from, to]);
+    }
+    const numbered = (/** @type {number} */ from, /** @type {number} */ to) => lines.slice(from - 1, to).map((l, i) => `${from + i}| ${l}`).join('\n');
+    return { text: pieces.map(([from, to]) => numbered(commented(from), to)).join('\n…\n'), lines: read };
+  });
+}
 
 /** The host request and the spec it links to come from the writing, never the reply.
  * @param {any} step @param {any} mechanics */
@@ -174,20 +214,20 @@ export function checkTurn(turn, o) {
 /** One admitted conversation, no automatic runs on open. Only a changed answer needs checking.
  * @param {any} context @param {(given: any, accepted?: any) => Promise<any>} ask @param {(turn: any) => Promise<any>} review */
 async function converse(context, ask, review) {
-  const { reading, sources, holes, mechanics } = context;
+  const { reading, sources, holes, mechanics, originals } = context;
   if (!Number.isSafeInteger(reading.plain) || holes.some((/** @type {any} */ x) =>
     !Number.isSafeInteger(x.line) || typeof (x.kind ?? x.node) !== 'string' ||
     !/^[A-Za-z][A-Za-z0-9]*$/.test(x.kind ?? x.node))) return { failed: 'reading' };
   const given = {
     counts: { detections: reading.found.length, plain: reading.plain, model: reading.model.length },
     holes: holes.map((/** @type {any} */ x) => ({ line: x.line, kind: x.kind ?? x.node })),
-    outline: map(sources, (s) => ({ inputs: s.given.map((/** @type {any} */ x) => x.name),
+    outline: map(sources, (s, id) => ({ ...(originals ? { intent: s.intent, ...(originals[id]?.lines.length ? { original: originals[id].text, lines: originals[id].lines } : {}) } : {}), inputs: s.given.map((/** @type {any} */ x) => x.name),
       success: s.outcomes.find((/** @type {any} */ x) => x.classification === 'success')?.id,
       outcomes: s.outcomes.map((/** @type {any} */ x) => x.id),
       providers: s.steps.filter((/** @type {any} */ step) => step.provider)
         .map((/** @type {any} */ step) => providerOf(step, mechanics)) })),
   };
-  if (classified(given, context)) return { failed: 'classified' };
+  if (classified(given, context) || Object.values(originals ?? {}).some(({ text }) => CREDENTIAL.some((form) => form.test(text)))) return { failed: 'classified' };
   let previous, result, accepted;
   for (;;) {
     const turn = await ask({ ...structuredClone(given), failed: result?.failed ?? null }, accepted);
@@ -213,7 +253,7 @@ export async function rounds(context, ask) {
 }
 
 /** Bind the governed model request to the selected reading and the preceding
- * run. Only the harness's outline crosses into the model conversation.
+ * run. Only the harness's outline crosses into the model conversation: the names and, for a source whose lines are known, those lines.
  * @param {any} given @param {{digest: string, revision: number, conversation?: string, established?: boolean}} selection
  * @param {string[]} lineage @param {any} [accepted] */
 export function modelAdmission(given, selection, lineage, accepted) {
@@ -250,7 +290,7 @@ export function modelAdmission(given, selection, lineage, accepted) {
     schema.properties = Object.fromEntries(schema.required.map((/** @type {string} */ k) => [k, schema.properties[k]]));
   }
   const messages = [
-    { role: 'system', content: [role.instruction, JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
+    { role: 'system', content: [role.instruction, ...(Object.values(given.outline).some((s) => s.original) ? [role.original] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
     { role: 'user', content: JSON.stringify(given) },
   ];
   const { digest, revision, conversation } = selection;
@@ -322,7 +362,8 @@ export async function completeReading(module, mechanics, conversation, invoke, o
   const verified = module.verified;
   const selection = { digest: module.digest, revision: verified.written.n, conversation, established: true };
   const ask = conversationRounds(selection, invoke, observe);
-  return completeWriting(module, mechanics, verified.written, (given, accepted) => {
+  const originals = typeof module.code === 'string' ? originalsOf(module.code, module.members ?? [], verified.written.trace) : undefined;
+  return completeWriting({ ...module, originals }, mechanics, verified.written, (given, accepted) => {
     checked?.(given.failed);
     return ask(given, accepted);
   });
@@ -333,7 +374,7 @@ export async function completeReading(module, mechanics, conversation, invoke, o
  * @param {(given: any, accepted?: any) => Promise<any>} ask */
 export async function completeWriting(module, mechanics, writing, ask) {
   if (!matchesWriting(module, writing)) return { failed: 'reading' };
-  const context = { ...writing, reading: module.reading, mechanics, fixtures: module.fixtures,
+  const context = { ...writing, reading: module.reading, mechanics, fixtures: module.fixtures, originals: module.originals,
     established: module.model.failures };
   // Reuse only the previously qualified names and types. The provider still
   // has to supply a complete turn and its own words for this reading.
@@ -350,10 +391,11 @@ export async function completeWriting(module, mechanics, writing, ask) {
 }
 
 /** The caller owns admission. Bind every writing to one selected authority, file and revision.
- * Only the rule reader sees the file. The model receives the outline through converse.
+ * Only the rule reader sees the file whole. The model receives the outline through converse, with each source's own lines where the caller
+ * hands the file's text.
  * @param {any} selection @param {(request: any) => Promise<any>} read @param {(given: any, accepted?: any) => Promise<any>} ask */
 export async function generate(selection, read, ask) {
-  const { file, digest, revision, authority, mechanics, fixtures, privateValue } = selection;
+  const { file, digest, revision, authority, mechanics, fixtures, privateValue, text } = selection;
   const extension = /\.[^.]+$/.exec(file.toLowerCase())?.[0];
   const command = W.commands.commands.find((/** @type {any} */ c) => c.reads?.includes(extension))?.id;
   if (!command) return { failed: 'reading' };
@@ -378,7 +420,8 @@ export async function generate(selection, read, ask) {
   }
   const first = await write({ names: {}, types: {}, failures: [] });
   if (first.failed) return first;
-  const context = { ...first.written, reading: first.reading, mechanics, fixtures, privateValue };
+  const originals = typeof text === 'string' ? originalsOf(text, first.reading.members ?? [], first.written.trace) : undefined;
+  const context = { ...first.written, reading: first.reading, mechanics, fixtures, privateValue, originals };
   /** @type {any} */
   let answer;
   let last = '';

@@ -19,12 +19,12 @@ const relativeOf = location => path.relative(CIRCUIT, location).split(path.sep).
 
 // A recorded turn can be replayed locally. A failed turn is reported once,
 // without printing it. A connected conversation supplies its own ask function.
-export async function fromCalls({ reader, graph, file, relative, calls }, ask) {
+export async function fromCalls({ reader, graph, file, relative, calls, outlineOnly }, ask) {
   assert(!graph.bootstrap.has(file) && !graph.cycle.has(file), 'Cannot convert a startup or cyclic dependency');
   assert.equal(relativeOf(graph.paths.get(file)), relative, 'Wrong original for the requested module');
   const { authority, mechanics } = reader;
   const revision = mechanics.writes.revisions.at(-1).n;
-  const digest = sha256(text(graph.paths.get(file)));
+  const original = text(graph.paths.get(file)), digest = sha256(original);
   let evidence, complete;
   async function read({ frontend }) {
     const writing = graph.write(file, frontend);
@@ -36,7 +36,8 @@ export async function fromCalls({ reader, graph, file, relative, calls }, ask) {
       imports: graph.imports(file), callers: graph.callers(file) });
     return evidence.evidence.fixtures;
   }
-  const result = await generate({ file, digest, revision, authority, mechanics, fixtures }, read, ask);
+  // A conversation kept from before the model read the lines is replayed as it was asked, over the outline alone.
+  const result = await generate({ file, digest, revision, authority, mechanics, fixtures, ...(outlineOnly ? {} : { text: original }) }, read, ask);
   if (result.failed) throw Error('Conversion failed: ' + result.failed);
   const { sources } = complete(result.written);
   assert.equal(runsDigest(sources), evidence.written.revision.digest, 'Spec changed the writing');

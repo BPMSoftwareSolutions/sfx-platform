@@ -17,9 +17,11 @@ const text = (base, file) => readFileSync(new URL(file, base), 'utf8').replaceAl
 const json = (base, file) => JSON.parse(text(base, file));
 const basePins = json(parser, 'local-qualification.json');
 const kept = JSON.parse(gunzipSync(readFileSync(new URL('../design/scenes.json.gz', writer))));
-const runsDigest = sources => hash(Object.fromEntries(
+// What runs: a source without its spec, whose sentences came later and are no part of a writing.
+const executables = sources => Object.fromEntries(
   Object.entries(sources).map(([id, { feature, examples, ...executable }]) => [id, executable]),
-));
+);
+const runsDigest = sources => hash(executables(sources));
 
 const cohorts = [
   [2, ['navigation']],
@@ -128,8 +130,8 @@ function verifyInstalled(id, revision, source, doc, answer) {
     assert.deepEqual(trace, doc.evidence.trace, label('form trace'));
     assert.deepEqual(holes, doc.evidence.holes, label('installed holes'));
     if (bindings) assert.deepEqual(bindings, doc.boundary.mount, label('mount bindings'));
-    assert.deepEqual(sources, doc.sources, label('source documents'));
-    verifiedSources(doc.manifest, doc.written, doc.parity, sources);
+    assert.deepEqual(sources, executables(doc.sources), label('source documents'));
+    verifiedSources(doc.manifest, doc.written, doc.parity, doc.sources);
   } else {
     const retained = kept.written[id].find(row => row.n === revision);
     assert.deepEqual(Object.keys(sources).sort(), [...doc.written.sources].sort(), label('written sources'));

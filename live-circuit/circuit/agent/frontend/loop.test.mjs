@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { randomUUID } from 'node:crypto';
-import { checkTurn, completeReading, conversationRounds, generate, modelReply, rounds, turnOf } from '../js/frontend-loop.js';
+import { checkTurn, completeReading, conversationRounds, generate, modelReply, originalsOf, rounds, turnOf } from '../js/frontend-loop.js';
 import { apply, canConvert, initial, sourcesAt, targets } from '../js/frontend.js';
 import { conversionHtml } from '../js/repairs.js';
 import { dataOfKept } from './replay.mjs';
@@ -89,8 +89,19 @@ for (const id of modules()) {
       assert.deepEqual(Object.keys(frame.feature.providers).sort(), Object.keys(turn.feature.providers).sort());
       if (index === 2) assert.deepEqual(frame.feature, valid.feature);
       const sent = JSON.stringify(messages);
-      for (const denied of ['rejected-status', turn.failures[0].why, module.code, JSON.stringify(context.fixtures[0].given)])
+      for (const denied of ['rejected-status', turn.failures[0].why, JSON.stringify(module.code), JSON.stringify(context.fixtures[0].given)])
         assert.ok(!sent.includes(denied));
+      // Each source carries the lines it was written from, every line under the number the file gives it.
+      const lines = module.code.split('\n');
+      for (const [source, s] of Object.entries(question.outline)) {
+        assert.equal(s.intent, bare.sources[source].intent);
+        const own = new Set(bare.trace[source].map(f => f.line).filter(Boolean));
+        assert.deepEqual(s.lines ?? [], [...own].sort((a, b) => a - b));
+        for (const row of (s.original ?? '').split('\n').filter(l => l && l !== '…')) {
+          const bar = row.indexOf('| ');
+          assert.equal(row.slice(bar + 2), lines[Number(row.slice(0, bar)) - 1]);
+        }
+      }
     }
     const request = requests.at(-1), output = envelope(request, valid);
     assert.equal(modelReply(output, requests[0]), undefined);
@@ -217,3 +228,25 @@ for (const id of modules()) {
     assert.deepEqual(await rounds(blocked, async () => assert.fail('classified input sent')), { failed: 'classified' });
   });
 }
+
+test('a source brings its own lines, the function around them and its comment, and nothing else of the file', () => {
+  const text = ['import a from "a";', '', '/** Adds one. */', 'function add(n) {', '  const one = 1;', '  return n + one;', '}', 'const other = 2;', '', '', '', '', '// Starts it.', 'start();', 'untraced();'].join('\n');
+  const members = [{ line: 4, end: 7 }];
+  const cut = originalsOf(text, members, { add: [{ line: 6 }, { line: 6 }, {}], start: [{ line: 14 }], none: [{ form: 'function' }] });
+  assert.deepEqual(cut.add, { text: '3| /** Adds one. */\n4| function add(n) {\n5|   const one = 1;\n6|   return n + one;\n7| }', lines: [6] });
+  assert.deepEqual(cut.start, { text: '13| // Starts it.\n14| start();', lines: [14] });
+  assert.deepEqual(cut.none, { text: '', lines: [] });
+});
+
+test('nothing is asked when a line holds what could be a credential', async () => {
+  const [id] = modules(), m = moduleOf(id), writing = serving(id), [source] = Object.keys(writing.sources);
+  const context = { ...writing, reading: kept().reading[m.file], mechanics: kept().mechanics, fixtures: mine(`fixtures/${id}.json`).fixtures };
+  const words = ['const pass', 'word = "', 'correct-horse"'].join('');
+  for (const text of [words, 'Bearer ' + 'a'.repeat(24), '-----BEGIN PRIVATE ' + 'KEY-----', 'Server=x;Pass' + 'word=hunter2;'])
+    assert.deepEqual(await rounds({ ...context, originals: { [source]: { text, lines: [1] } } }, async () => assert.fail('asked')), { failed: 'classified' });
+  // A field or a name that only speaks of one is code like any other.
+  const asked = [];
+  await rounds({ ...context, originals: { [source]: { text: "1| const show = input.type === 'password'; clearSecrets();", lines: [1] } } }, async given => { asked.push(given); return undefined; });
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].outline[source].original.startsWith('1|'), true);
+});

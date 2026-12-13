@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { configuration, execute } from '../../../clients/api/sfx-api.mjs';
-import { completeWriting, conversationRounds, turnOf } from '../../../live-circuit/circuit/agent/js/frontend-loop.js';
+import { completeWriting, conversationRounds, originalsOf, turnOf } from '../../../live-circuit/circuit/agent/js/frontend-loop.js';
 import { W } from '../../../live-circuit/circuit/agent/js/data.js';
 import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { CIRCUIT, mine, modules, runsDigest, text } from '../compose.mjs';
@@ -19,7 +19,9 @@ import { inventory, latest, qualifyModules } from './modules.mjs';
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/;
 
 // Each invocation can consume a list of prior receipts, then admit at most
-// one new round. Never pass a reply file or the observed calls to the service.
+// one new round. Never pass a reply file or the observed calls to the service. The
+// model reads each source's own lines of the original. A conversation retained from
+// before it did is replayed with outlineOnly, as it was asked.
 export async function modelTurns({ digest, revision, established = false, action, runs, report }, convert) {
   assert(['ask', 'verify'].includes(action) && runs.every(id => uuid.test(id)) &&
     new Set(runs).size === runs.length && (action === 'ask' || runs.length),
@@ -86,7 +88,7 @@ export async function modelFromCalls(input, { action, runs, report }) {
   return modelTurns({ digest: answer.reading.digest, revision, action, runs, report }, ask => fromCalls(input, ask));
 }
 
-export async function qualifyModel(file, action, runs, report, requested) {
+export async function qualifyModel(file, action, runs, report, requested, outlineOnly = false) {
   const location = inventory({ includeRetired: true }).get(file);
   assert(location && !inventory().has(file), 'Expected a retired frontend module with observed calls');
   const relative = path.relative(path.join(CIRCUIT, 'retirement'), location).split(path.sep).join('/');
@@ -103,11 +105,12 @@ export async function qualifyModel(file, action, runs, report, requested) {
   const options = { action, runs, report };
   if (pilot) {
     const { names, types, failures } = turnOf(pilot.model);
-    const answer = reader.read(file, text(location), { revision, includeSource: false, model: { names, types, failures } });
+    const source = text(location), answer = reader.read(file, source, { revision, includeSource: false, model: { names, types, failures } });
     assert(answer.written?.holes.length === 0, 'Unresolved writing');
     const result = await modelTurns({ digest, revision, established: true, ...options }, async checked => {
       const { fixtures } = mine('fixtures/' + pilot.id + '.json');
-      const module = { ...pilot, ...installed.written, pinned: installed.sources, reading: answer.reading, fixtures };
+      const originals = outlineOnly ? undefined : originalsOf(source, answer.reading.members, answer.written.trace);
+      const module = { ...pilot, ...installed.written, pinned: installed.sources, reading: answer.reading, fixtures, originals };
       const response = await completeWriting(module, reader.mechanics, answer.written, checked);
       if (response.failed) throw Error('Conversion failed: ' + response.failed);
       const sources = response.sources, writing = runsDigest(sources);
@@ -122,7 +125,7 @@ export async function qualifyModel(file, action, runs, report, requested) {
   }
   const { calls } = resolveInputs(installed.evidence).scenario;
   const graph = await graphOf(reader, [file]);
-  const result = await modelFromCalls({ reader, graph, file, relative, calls }, options);
+  const result = await modelFromCalls({ reader, graph, file, relative, calls, outlineOnly }, options);
   if (result.pending) return { file, revision, ...result };
   const doc = result.value;
   return { file, revision, sources: doc.written.sources.length, writing: doc.written.revision.digest,
@@ -131,10 +134,10 @@ export async function qualifyModel(file, action, runs, report, requested) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const { values, positionals: [action, file, ...runs] } = parseArgs({
-    allowPositionals: true, options: { revision: { type: 'string' } },
+    allowPositionals: true, options: { revision: { type: 'string' }, 'outline-only': { type: 'boolean' } },
   });
   qualifyModel(file, action, runs, record => console.log(JSON.stringify(record)),
-    values.revision === undefined ? undefined : Number(values.revision))
+    values.revision === undefined ? undefined : Number(values.revision), values['outline-only'])
     .then(result => console.log(JSON.stringify(result)))
     .catch(error => { console.error(error.message); process.exitCode = 1; });
 }

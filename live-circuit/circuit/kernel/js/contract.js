@@ -156,9 +156,12 @@ export function contractOf(given) {
         checkOutcome(fixture.source, fixture.expect.outcome, '$.evidence.fixtures[' + i + ']');
       if (evidence.turn) {
         const { names, types, failures, feature } = evidence.turn;
-        const ids = keys.filter(id => evidence.trace[id]?.some(t => t.by === 'model'));
+        // The turn describes every source the module raises or the model wrote a form of. One it doesn't name is another file's, linked whole.
+        const raised = new Set([...Object.values(written.app.ports), ...written.app.views].map(p => p.source));
+        const ids = keys.filter(id => Object.hasOwn(types, id) || raised.has(id) || evidence.trace[id]?.some(t => t.by === 'model'));
         equal('$.evidence.turn.types', Object.keys(types).sort(), ids);
         equal('$.evidence.turn.feature.specs', Object.keys(feature.specs).sort(), ids);
+        for (const id of keys) if (!sources[id].feature) errors.push('$.sources.' + id + '.feature is missing beside its turn');
         for (const id of ids) {
           const src = sources[id];
           equal('$.evidence.turn.types.' + id, types[id], Object.fromEntries(src.given.map(g => [g.name, g.type])));
