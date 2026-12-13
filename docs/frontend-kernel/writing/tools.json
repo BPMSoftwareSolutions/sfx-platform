@@ -48,6 +48,10 @@
     {
       "n": 112,
       "says": "Read a library of tools: each export is its own port, after the module's own declarations, answering its value or the error it failed with."
+    },
+    {
+      "n": 113,
+      "says": "Name one outcome for each place that fails, however often a helper reaches it."
     }
   ],
   "rules": [
@@ -2482,6 +2486,27 @@
                   "says": "Export {name} of a library of tools, after the module's own declarations: it answers its value, or the error it failed with.",
                   "node": [
                     "Program"
+                  ],
+                  "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 113,
+          "says": "Name one outcome for each place that fails.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "failure-site",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A place that fails is one outcome: a helper reaching it again adds to its condition, and its error is the one that call made.",
+                  "node": [
+                    "ThrowStatement",
+                    "ExpressionStatement"
                   ],
                   "sej": {}
                 }

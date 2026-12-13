@@ -208,10 +208,15 @@ if (toolRule) {
     label = named(label);
     if (when === false) return;
     if (c.inline) return hole(s, node);
-    const count = (labels.get(label) ?? 0) + 1;
-    labels.set(label, count);
-    mark(s, node, ruleOf('failure'), 'failure');
-    c.throws.push({ message: count > 1 ? label + ' ' + count : label, when: bool(when), form: c.forms.at(-1) });
+    // One outcome for each place that fails: a helper reaching it again adds to its condition.
+    const site = ruleOf('failure-site') && c.throws.find(x => x.node === node && x.label === label);
+    if (site) site.when = bool(test(s, or(site.when, when)));
+    else {
+      const count = (labels.get(label) ?? 0) + 1;
+      labels.set(label, count);
+      mark(s, node, ruleOf('failure'), 'failure');
+      c.throws.push({ message: count > 1 ? label + ' ' + count : label, when: bool(when), form: c.forms.at(-1), node, label });
+    }
     c.thrown = test(s, or(c.thrown, when));
     c.error = keep(s, 'error', choose(when, error, c.error ?? null))();
   };
