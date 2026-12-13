@@ -79,11 +79,15 @@
     },
     {
       "n": 120,
-      "says": "Compress and decompress bytes with node:zlib's synchronous functions, and read the text of bytes given in place, not held by a name. JSON.parse in a statement fails with the SyntaxError Node throws."
+      "says": "Compress and decompress bytes with node:zlib's synchronous functions, and read the text of bytes given in place, not held by a name."
     },
     {
       "n": 121,
       "says": "Evaluate block callbacks on short literal lists in order, preserving each iteration's reads and updates to outer bindings."
+    },
+    {
+      "n": 122,
+      "says": "JSON.parse in a statement fails with the SyntaxError Node throws, its message and all."
     }
   ],
   "rules": [
@@ -2885,7 +2889,7 @@
         },
         {
           "n": 120,
-          "says": "Compress and decompress bytes with node:zlib; the text of bytes given in place; JSON.parse failing as Node fails.",
+          "says": "Compress and decompress bytes with node:zlib; the text of bytes given in place.",
           "sej": {
             "$tool": {
               "rules": [
@@ -2953,18 +2957,6 @@
                     "CallExpression"
                   ],
                   "sej": {}
-                },
-                {
-                  "id": "json-parse-throws",
-                  "of": "node",
-                  "explicit": true,
-                  "says": "JSON.parse(text) in a statement answers what Node parses, or fails with the SyntaxError Node throws, its message and all.",
-                  "node": [
-                    "CallExpression"
-                  ],
-                  "sej": {
-                    "op": "node-json"
-                  }
                 }
               ]
             }
@@ -2982,15 +2974,31 @@
                   "of": "node",
                   "explicit": true,
                   "says": "Bind a literal item and its index for each call, keeping the returned values in list order.",
+                  "node": ["CallExpression"],
+                  "callee": [".map"],
+                  "args": 1,
+                  "sej": { "op": "array" }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 122,
+          "says": "JSON.parse failing as Node fails.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "json-parse-throws",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "JSON.parse(text) in a statement answers what Node parses, or fails with the SyntaxError Node throws, its message and all.",
                   "node": [
                     "CallExpression"
                   ],
-                  "callee": [
-                    ".map"
-                  ],
-                  "args": 1,
                   "sej": {
-                    "op": "array"
+                    "op": "node-json"
                   }
                 }
               ]
