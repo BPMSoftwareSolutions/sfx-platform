@@ -44,7 +44,7 @@ export function commandScene(active,{capabilityId,namespaceId,scenarioId}) {
     ...c.providers.map(p=>({kind:'provider',id:'provider:'+p.id,label:p.name})));
   return {capabilityId,namespaceId:doc.namespaceId,scenarioId:root.scenarioId,readAt:c.source.read,
     generation:active.manifest.generation,definition:c.source.definition,nodes,operationBindings,observationMap:{boundaries:[boundary]},
-    inspect:()=>({doc:c,cases:fixtures})};
+    inspect:()=>({doc:c,cases:fixtures,wire:true})};
 }
 
 // The capability one or more scenario reads draw: the first read's input, every operation of each in

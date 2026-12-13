@@ -171,6 +171,21 @@ svg g.sej-fixtures:is(:hover,:focus-visible) rect { stroke-width:3; }
 .si-toolbar button:disabled { opacity:.6; cursor:default; }
 .si-toolbar small { font-size:12px; color:var(--ink2,var(--muted,inherit)); flex:1 1 204px; }
 .si-toolbar .si-results:not(:empty) { margin-top:5px; }
+.si-toolbar .si-extra:empty { display:none; }
+.si-toolbar .si-extra { display:flex; gap:6px; flex-wrap:wrap; }
+.si-toolbar [data-ask] { font-weight:600; color:var(--blue,inherit); text-underline-offset:3px; }
+.si-toolbar .si-editor:not(:empty) {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:6px; max-height:32vh; overflow:auto;
+  padding:8px 4px 3px; margin-top:6px; border-top:1px solid var(--line2,var(--line,#435773));
+}
+.si-toolbar .si-editor :is(textarea,input) {
+  box-sizing:border-box; max-width:100%; min-width:0; padding:6px 8px; border-radius:6px; font:inherit;
+  color:inherit; background:var(--bg,var(--panel2,transparent)); border:1px solid var(--line2,var(--line,#435773));
+}
+.si-toolbar .si-editor input { flex:1 1 265px; }
+.si-toolbar .si-editor textarea { display:block; width:100%; resize:vertical; font-family:monospace; }
+.si-toolbar .si-editor > button { justify-self:start; }
+.si-toolbar .si-editor [role=status]:empty { display:none; }
 :where(*:has(> .si-compact)) { position:relative; }
 .si-compact { position:absolute; inset:6px 6px auto; max-height:90%; overflow:auto; z-index:20; box-shadow:0 4px 12px #0002; }
 .si-compact small { display:none; }

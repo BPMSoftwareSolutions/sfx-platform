@@ -384,9 +384,13 @@
       "show",
       "ack",
       "reading",
-      "forms"
+      "forms",
+      "edit",
+      "revision",
+      "finding",
+      "receipt"
      ],
-     "description": "say: what the agent says; did: a compact line of what was done; group: repeated reads or checks counted; difficulty: the discrepancy and the next action; pending: a request a provider has yet to answer, with its last observation; decision: a choice that changes the behaviour, its consequence and the exact revision an approval is for; done: the finish, what changed, what was checked and what is still open; show: an object the person asked to see; ack: a correction taken in at a checkpoint. reading: a file read by rule (read-code-into-circuit), its counts and the reading's run; forms: one SEJ edit the turn wrote, each of its forms with who wrote it, and its names."
+     "description": "say: what the agent says; did: a compact line of what was done; group: repeated reads or checks counted; difficulty: the discrepancy and the next action; pending: a request a provider has yet to answer, with its last observation; decision: a choice that changes the behaviour, its consequence and the exact revision an approval is for; done: the finish, what changed, what was checked and what is still open; show: an object the person asked to see; ack: a correction taken in at a checkpoint. reading: a file read by rule (read-code-into-circuit), its counts and the reading's run; forms: one SEJ edit the turn wrote, each of its forms with who wrote it, and its names. In a project (Frontend kernel › Project): edit: one change to the project's files, the person's or the agent's, folded over its holding in order to make the draft; revision: the draft run on its fixtures where its circuits are new, its number and digest; finding: what the agent found, with what it looked at, all of one revision and each by digest; receipt: a live run admitted for one revision, what it bound and was granted, its outcome and answer. A line holds what changed and digests, never a file it didn't change or a reading."
     },
     "words": {
      "$ref": "#/$defs/words"
@@ -668,6 +672,322 @@
        }
       }
      }
+    },
+    "change": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "file"
+     ],
+     "description": "An edit line's change: the file, and either its lines written whole (a new file's, or one written again), the lines found and the lines put in their place, or the file dropped; with the fixtures the turn adds, each held to the project contract (frontend/contracts/project.schema.json) as the project keeps it. An edit that puts the last change back is an edit like any other.",
+     "properties": {
+      "file": {
+       "type": "string",
+       "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.js$",
+       "maxLength": 200
+      },
+      "write": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "maxLength": 400
+       }
+      },
+      "find": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "maxLength": 400
+       }
+      },
+      "put": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "maxLength": 400
+       }
+      },
+      "drop": {
+       "const": true
+      },
+      "fixtures": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 120
+         }
+        }
+       }
+      }
+     },
+     "oneOf": [
+      {
+       "required": [
+        "write"
+       ],
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "find"
+          ]
+         },
+         {
+          "required": [
+           "put"
+          ]
+         },
+         {
+          "required": [
+           "drop"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "required": [
+        "find",
+        "put"
+       ],
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "write"
+          ]
+         },
+         {
+          "required": [
+           "drop"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "required": [
+        "drop"
+       ],
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "write"
+          ]
+         },
+         {
+          "required": [
+           "find"
+          ]
+         },
+         {
+          "required": [
+           "put"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "revision": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "n",
+      "digest",
+      "fixtures"
+     ],
+     "description": "A revision line's revision: its number (the project's last plus one), its digest over the circuits, their ports and each provider's contract and kernel (js/project.js admissionOf), and how each fixture's run on node-page ended.",
+     "properties": {
+      "n": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "digest": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "fixtures": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "outcome",
+         "ok"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 120
+         },
+         "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "ok": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "finding": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "revision",
+      "board",
+      "circuit",
+      "declared",
+      "runs"
+     ],
+     "description": "A finding line's evidence: what the agent looked at, all of one revision and each by digest: the board as drawn, the circuit, what was declared, and the fixtures' runs. The dock shows it as what it looked at.",
+     "properties": {
+      "revision": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "board": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "circuit": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "declared": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "runs": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       }
+      },
+      "file": {
+       "type": "string",
+       "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.js$",
+       "maxLength": 200
+      },
+      "line": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    },
+    "receipt": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "revision",
+      "bindings",
+      "grant",
+      "outcome",
+      "ms"
+     ],
+     "description": "A receipt line's receipt: the revision run live by its digest, each provider bound by its contract and kernel, what the person granted, beside the outcome and the answer. Any later draft is held to it: it covers the draft, or the draft is a different circuit.",
+     "properties": {
+      "revision": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "bindings": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "port",
+         "provider",
+         "contract",
+         "kernel"
+        ],
+        "properties": {
+         "port": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "kernel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         }
+        }
+       }
+      },
+      "grant": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "scope",
+        "at"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "scope": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         }
+        },
+        "at": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+       }
+      },
+      "outcome": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "answer": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "ms": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
     }
    },
    "allOf": [
@@ -739,6 +1059,62 @@
      "then": {
       "required": [
        "edit"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "edit"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "change"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "revision"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "revision"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "finding"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "finding"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "receipt"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "receipt"
       ]
      }
     }

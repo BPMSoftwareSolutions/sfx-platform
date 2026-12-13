@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/look.json",
   "title": "How the frontend kernel view looks",
-  "description": "agent/frontend/data/look.json: the unit a size is said in, the language a parting is painted in for each kind of original (a view draws markup, a machine answers values), how long the live pane waits for its page to load (the design's player.frameLoad), the width a verification board's band is drawn for and how long its run stands at each step, and the file page's five panels, each under the shared splitter's contract (sej/contracts/panels.schema.json): resizable, hidden to its edge and its size kept. The dock is the shell's panel agent; the design's scene player is its own page's.",
+  "description": "agent/frontend/data/look.json: the unit a size is said in, the language a parting is painted in for each kind of original (a view draws markup, a machine answers values), how long the live pane waits for its page to load (the design's player.frameLoad), the width a verification board's band is drawn for and how long its run stands at each step, the file page's five panels and Project's five (the source beside the board, the file tree, the pane under the board, the preview and the pane beside a wide view), each under the shared splitter's contract (sej/contracts/panels.schema.json): resizable, hidden to its edge and its size kept. The dock is the shell's panel agent; the design's scene player is its own page's.",
   "type": "object",
   "additionalProperties": false,
   "required": [

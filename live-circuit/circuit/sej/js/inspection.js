@@ -5,6 +5,8 @@ import { esc } from './draw.js';
 import { KERNELS } from './kernels.js';
 import { fixtureSteps, writingOfCircuit } from './from-sej.js';
 import { canonical } from './declaration.js';
+import { authorFixtures, boardDrafts } from './fixture-controls.js';
+import { unsuccessful } from './fixture-drafts.js';
 import { sourceOfCircuit } from './dock.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
@@ -19,12 +21,11 @@ function byReference(value) {
 /** @param {any} context @param {any} pin @param {any} fixtures @param {any} operations */
 export function estateExamples(context, pin, fixtures, operations) {
   const { identity, version } = pin, { doc } = context;
-  const refused = (/** @type {string} */ notice) => ({ ...context, world: {}, examples: [], notice });
+  const refused = (/** @type {string} */ notice) => ({ ...context, pin, world: {}, examples: [], notice });
   const matches = (/** @type {any} */ body) => identity.estateModelId != null &&
     body?.capabilityId === identity.capabilityId && String(body.model) === String(identity.estateModelId);
   if (fixtures?.contractId !== 'capability-fixtures.v1' || !Array.isArray(fixtures.fixtures)) return refused(W.readFailed);
   if (!matches(fixtures)) return refused(W.stale);
-  if (!fixtures.fixtures.length) return refused(W.missing);
   if (operations?.contractId !== 'capability-operations.v1' || !Array.isArray(operations.scenarios)) return refused(W.readFailed);
   const scenario = operations.scenarios.find((/** @type {any} */ s) => s.id === version.id);
   if (!matches(operations) || !identity.definitionDigest || identity.capabilityVersionPk == null ||
@@ -75,7 +76,7 @@ export function estateExamples(context, pin, fixtures, operations) {
     }
   }
   const source = { id: version.id, given: doc.given.fields, steps, outcomes: end ? [{ ...end, when: { op: 'literal', value: true } }] : variants };
-  return { ...context, source, world: {}, examples, revision: version.versionPk };
+  return { ...context, pin, source, world: {}, examples, missing, revision: version.versionPk };
 }
 
 /** @param {any} context @param {any} pin @param {AbortSignal} signal */
@@ -88,10 +89,10 @@ export async function readExamples(context, pin, signal) {
   };
   try {
     const fixtures = await get('fixtures');
-    const operations = fixtures?.fixtures?.length ? await get('operations') : null;
+    const operations = Array.isArray(fixtures?.fixtures) ? await get('operations') : null;
     return estateExamples(context, pin, fixtures, operations);
   } catch {
-    return { ...context, world: {}, examples: [], notice: W.readFailed };
+    return { ...context, pin, world: {}, examples: [], notice: W.readFailed };
   }
 }
 
@@ -105,9 +106,9 @@ export function inspectionOf(context) {
   const { doc, D, world = {}, kernel, kernels = KERNELS } = context;
   // The declaration omits the original named expressions and nested runs. Prefer
   // the writing itself, including the exact revision on a comparison board.
-  const published = context.cases?.some((/** @type {any} */ f) => Object.hasOwn(f, 'expected'));
+  const published = context.wire === true || context.cases?.some((/** @type {any} */ f) => Object.hasOwn(f, 'expected'));
   let source = context.source ?? writingOfCircuit(doc) ?? (published ? null : world?.[doc?.id]);
-  if (!source && (doc?.fixtures?.examples?.length || context.cases?.length)) {
+  if (!source && (published || doc?.fixtures?.examples?.length || context.cases?.length)) {
     source = sourceOfCircuit({ circuits: { [doc.id]: doc }, roles: [] }, D, doc.id);
     // An API command with a single RETURNED boundary returns the last
     // operation's answer. Its wire response must still match in full below.
@@ -141,16 +142,6 @@ export function unavailable(view, fixture) {
   if (!fixture.expect?.outcome) return W.unmatched;
   if (!view.kernels?.kernels?.some((/** @type {any} */ k) => k.id === (view.kernel ?? view.kernels.kernels[0]?.id))) return W.unresolved;
   return '';
-}
-
-/** @param {any} result */
-function unsuccessful(result) {
-  if (result == null || (typeof result === 'string' && !result.trim()) ||
-      (typeof result === 'object' && !Object.keys(result).length)) return true;
-  const status = Number(result.statusCode ?? result.status);
-  return (status >= 400 && status < 600) || result.ok === false || !!result.refused ||
-    [result, result.code, result.status, result.outcome, result.error?.code].some(v =>
-      typeof v === 'string' && /^(?:ABSENT|(?:[A-Z0-9_]+_)?NOT_FOUND|REFUSED|FAILED|ERROR)$/i.test(v.trim()));
 }
 
 /** Reaching a declared failure is useful evidence, never a verified success. @param {any} view @param {any} fixture */
@@ -367,15 +358,26 @@ async function play(board, view, fixtures, theme, signal) {
 
 /** @param {HTMLElement} body @param {any} context @param {Element} board @param {AbortSignal} signal @param {()=>void} [dismiss] */
 export function showFixtures(body, context, board, signal, dismiss) {
-  const v = inspectionOf(context), { examples } = v;
+  const v = inspectionOf(context), local = boardDrafts(context);
+  const examples = v.examples = [...v.examples, ...local];
   const options = examples.map((/** @type {any} */ f, /** @type {number} */ i) =>
     `<option value="${i}">${esc(f.label ?? f.source ?? i + 1)} · ${esc(f.expect?.outcome ?? W.unmatched)}</option>`).join('');
   const label = `<strong>${esc(W.picker)}${examples.length ? ' · ' + examples.length : ''}</strong>`;
-  body.innerHTML = options ? `<div class="si-actions">${label}<select aria-label="${esc(W.fixture)}">${options}</select>
+  body.innerHTML = `<div class="si-actions">${label}${options ? `<select aria-label="${esc(W.fixture)}">${options}</select>
     <button type="button" data-verify>${esc(W.run)}</button>${examples.length > 1 ? `<button type="button" data-all>${esc(W.all)}</button>` : ''}
-    <small>${esc(W.about)}</small></div><div class="si-results" role="status"></div>`
-    : `${label}<span role="status">${esc(context.notice ?? W.missing)}</span>`;
+    <small>${esc(W.about)}</small>` : `<span role="status">${esc(context.notice ?? W.missing)}</span>`}</div><div class="si-results" role="status"></div>`;
   const select = body.querySelector('select');
+  authorFixtures(body, v, context, signal, local, index => {
+    if (signal.aborted || !body.isConnected || !board.isConnected) return;
+    if (board.hasAttribute('data-sej-trace')) stopTrace();
+    showFixtures(body, context, board, signal, dismiss);
+    const picker = body.querySelector('select');
+    if (picker && index >= 0) {
+      picker.selectedIndex = index;
+      picker.dispatchEvent(new Event('change'));
+      picker.focus({ preventScroll: true });
+    }
+  });
   if (!select) return;
   const run = /** @type {HTMLButtonElement} */ (body.querySelector('[data-verify]'));
   const all = /** @type {HTMLButtonElement | null} */ (body.querySelector('[data-all]'));

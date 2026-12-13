@@ -454,7 +454,7 @@ export function applySejEdits(world, edits = []) {
  *       caught: { step, side: 'request'|'answer'|'refused'|'unmocked'|'limit', errors } | null, outcome, expect, holds }
  */
 /** What a source on the screen takes, as a JSON Schema: an object of its inputs, each by its schema. @param {any} src */
-const takesOf = (src) => ({
+export const takesOf = (src) => ({
   type: 'object',
   required: (src.given ?? []).filter((/** @type {any} */ f) => f.required !== false).map((/** @type {any} */ f) => f.name),
   properties: Object.fromEntries((src.given ?? []).map((/** @type {any} */ f) => [f.name, f.schema ?? (['string', 'number', 'integer', 'boolean', 'array', 'object'].includes(f.type) ? { type: f.type } : {})])),

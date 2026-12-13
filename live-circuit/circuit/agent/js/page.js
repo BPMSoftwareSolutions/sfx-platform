@@ -28,6 +28,7 @@ import { readEventStream } from '../../observe-panel.js';
 import { morph, paintOnce } from '../../workbench/js/morph.js';
 import { resizable } from '../../sej/js/splitter.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
+import { fixtureRequest } from '../../sej/js/fixture-drafts.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
 import { initial, read, listed, failed, linked, lost, apply, step, render, listOf, channelOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, outputReading, outputRead, outputFailed, programOf } from './app.js';
@@ -77,7 +78,11 @@ const dockSurface = document.createElement('div');
 dockSurface.className = 'ca-surface ca-dock-surface';
 theme.follow((/** @type {string} */ t) => { dockSurface.dataset.theme = t; });
 
-let S = initial(at, keptScreen(at, project), Date.now(), project);
+// A board hands over a request for review. Only Send admits a conversation.
+// Keep the ordinary new-conversation draft separate from this handoff.
+let fixturePrompt = !FRONTEND && !at && !project ? fixtureRequest(new URL(location.href).searchParams) : '';
+let S = initial(at, fixturePrompt ? null : keptScreen(at, project), Date.now(), project);
+if (fixturePrompt) S = step(S, { form: { prompt: fixturePrompt } }, W).S;
 /** The files the person attached, by digest: their bytes go with keep-agent-attachment, never into the state. @type {Map<string, File>} */
 const files = new Map();
 let selection = 0;
@@ -370,6 +375,7 @@ async function fetched(path) {
 window.addEventListener('pagehide', () => { clearTimeout(saving); keep(); });
 function keep() {
   const s = S.screen;
+  if (fixturePrompt && !S.at && !S.project) return;
   try { localStorage.setItem(kept(S.at, S.project), JSON.stringify({ open: s.open, anchor: s.anchor, follow: s.follow, draft: s.draft })); } catch { /* the device keeps nothing more */ }
 }
 
@@ -451,9 +457,14 @@ function opened(id, from) {
   const url = new URL(location.href);
   url.searchParams.set(KEY, id);
   url.searchParams.delete(PROJECT);
+  if (fixturePrompt) {
+    for (const key of ['fixture', 'definition', 'evidence']) url.searchParams.delete(key);
+    fixturePrompt = '';
+  } else {
+    try { localStorage.removeItem(kept(null, from)); } catch { /* nothing kept */ }
+  }
   history.replaceState(null, '', url);
   shownAt = `${id}|`;
-  try { localStorage.removeItem(kept(null, from)); } catch { /* nothing kept */ }
   void readConversation(id);
   follow(true);
 }

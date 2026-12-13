@@ -59,6 +59,51 @@
       "min": 160,
       "max": 1600,
       "size": 680
+    },
+    {
+      "id": "source",
+      "selector": "#fk .fk-idleft",
+      "edge": "right",
+      "variable": "--fk-idleft",
+      "min": 260,
+      "max": 1000,
+      "size": 400
+    },
+    {
+      "id": "tree",
+      "selector": "#fk .fk-idtree",
+      "edge": "bottom",
+      "variable": "--fk-idtree",
+      "min": 60,
+      "max": 500,
+      "size": 132
+    },
+    {
+      "id": "under",
+      "selector": "#fk .fk-idlow",
+      "edge": "top",
+      "variable": "--fk-idlow",
+      "min": 120,
+      "max": 900,
+      "size": 240
+    },
+    {
+      "id": "preview",
+      "selector": "#fk .fk-idprev",
+      "edge": "right",
+      "variable": "--fk-idprev",
+      "min": 200,
+      "max": 900,
+      "size": 300
+    },
+    {
+      "id": "beside",
+      "selector": "#fk .fk-idp.is-beside",
+      "edge": "left",
+      "variable": "--fk-idside",
+      "min": 280,
+      "max": 1000,
+      "size": 440
     }
   ]
 }

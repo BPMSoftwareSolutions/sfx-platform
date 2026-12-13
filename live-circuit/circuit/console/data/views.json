@@ -969,7 +969,7 @@
     "estate-this": "The capability this console maintains",
     "estate-not-captured": "No console of its own here: its blueprint is drawn from its declaration as the estate keeps it",
     "estate-opens": "Opens its console",
-    "estate-inspect": "Inspect ↗",
+    "estate-inspect": "Open circuit ↗",
     "estate-trace": "Execution trace · hover any part for detail",
     "estate-received": "Input received",
     "estate-pending": "Event observed · outcome pending",
