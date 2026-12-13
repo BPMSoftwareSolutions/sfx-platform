@@ -9,7 +9,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 
-const tools = new URL('../', import.meta.url);
+// A Windows drive letter in either case names the same file.
+const same = (/** @type {string} */ href) => href.replace(/^file:\/\/\/([A-Z]):/, (_, d) => 'file:///' + d.toLowerCase() + ':');
+const tools = new URL(same(new URL('../', import.meta.url).href));
 const start = new URL('./start.mjs', import.meta.url).href;
 const generated = new Map();
 const quoted = JSON.stringify;
@@ -33,7 +35,7 @@ function startOf(url, location) {
 export async function resolve(specifier, context, nextResolve) {
   const relative = specifier.startsWith('./') || specifier.startsWith('../') || specifier.startsWith('/');
   if (specifier.startsWith('file:') || (relative && context.parentURL?.startsWith('file:'))) {
-    const url = new URL(specifier, context.parentURL);
+    const url = new URL(same(new URL(specifier, context.parentURL).href));
     url.search = url.hash = '';
     if (generated.has(url.href)) return { url: url.href, shortCircuit: true };
     if (url.href.startsWith(tools.href) && !url.href.startsWith(tools.href + 'retirement/') && /\.m?js$/.test(url.pathname) && !existsSync(url)) {

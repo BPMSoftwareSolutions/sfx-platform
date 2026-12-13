@@ -432,7 +432,11 @@ if (toolRule) {
           const own = names.get(up?.type === 'VariableDeclarator' && up.init === top ? up.id.name : '')?.node === up;
           const target = up?.type === 'AssignmentExpression' && up.left === top && assigns.some(a => a.node === up);
           const call = up?.type === 'CallExpression' && up.callee === top;
-          const replaced = call && TRANSFORMS.has(last) && assigns.some(a => a.node.right === up && a.root === x.root && a.path.join('.') === [...x.path, ...keys.slice(0, -1)].join('.'));
+          // A part replaced by a chain of transforms of itself: the old part is left for the new.
+          let k = i;
+          while (parents[k - 1]?.type === 'MemberExpression' && parents[k - 1].object === parents[k] && !parents[k - 1].computed &&
+            TRANSFORMS.has(parents[k - 1].property.name) && parents[k - 2]?.type === 'CallExpression' && parents[k - 2].callee === parents[k - 1]) k -= 2;
+          const replaced = call && TRANSFORMS.has(last) && assigns.some(a => a.node.right === parents[k] && a.root === x.root && a.path.join('.') === [...x.path, ...keys.slice(0, -1)].join('.'));
           const plain = last === 'length' || (call && TEXTUAL.has(last)) || ['BinaryExpression', 'UnaryExpression', 'TemplateLiteral'].includes(up?.type) ||
             (['IfStatement', 'ConditionalExpression'].includes(up?.type) && up.test === top) ||
             (up?.type === 'CallExpression' && up.arguments.includes(top) && (chainOf(up.callee)?.base === 'JSON' && chainOf(up.callee).keys.join('.') === 'stringify' ||
