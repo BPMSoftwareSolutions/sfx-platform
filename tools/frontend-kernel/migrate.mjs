@@ -1,0 +1,82 @@
+// Status and check are read-only. Proof and retirement cannot approve a file
+// or admit a reader.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { ROOT, CIRCUIT } from './compose.mjs';
+import { retire } from './retire.mjs';
+import { inspect, inventoryOf, proofFile } from './migration.mjs';
+
+const checks = {
+  'stand-in': ['--test', 'live-circuit/circuit/kernel/stand-in.test.mjs'],
+  'console-replay': ['tools/frontend-kernel/replay.mjs'],
+  'desktop-console': ['desktop/test/maintenance-desktop.mjs'],
+};
+function run(...args) {
+  const result = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw Error('Check failed: ' + args.join(' '));
+}
+
+async function prove(row) {
+  if (!['prove', 'approval', 'retire', 'retired'].includes(row.stage)) throw Error(row.file + ': ' + row.next);
+  // A caller check is accepted only for the module the test actually exercises.
+  if (row.module !== 'playback-clock' || row.checks.length !== Object.keys(checks).length ||
+      Object.keys(checks).some(name => !row.checks.includes(name))) throw Error('Register both client checks for ' + row.file);
+  run('--test', 'live-circuit/circuit/kernel/contracts.test.mjs', 'live-circuit/circuit/kernel/parity.test.mjs',
+    'live-circuit/circuit/kernel/fixtures.test.mjs', 'deploy/frontend/prepare.test.mjs');
+  for (const name of row.checks) {
+    if (name === 'desktop-console') run('desktop/scripts/prepare.mjs');
+    run(...checks[name]);
+  }
+  // Read through a new process so no cached module, inventory or authority can mask a change.
+  const current = spawnSync(process.execPath, [process.argv[1], 'status', row.file, '--json'], { cwd: ROOT, encoding: 'utf8' });
+  const after = current.status === 0 && JSON.parse(current.stdout)[0];
+  if (!after || !row.fingerprint || row.fingerprint !== after.fingerprint || after.problem) throw Error('Inputs changed during proof');
+  const file = proofFile(row.module);
+  const receipt = { file: row.file, fingerprint: row.fingerprint, original: row.digest, writing: row.writing,
+    revision: row.revision, boundary: row.boundary, sources: row.sources, fixtures: row.fixtures, passed: row.checks };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(receipt, null, 2) + '\n');
+  console.log('Recorded ' + path.relative(ROOT, file));
+}
+
+const args = process.argv.slice(2);
+const [action = 'status', file, ...extra] = args.filter(arg => arg !== '--json');
+const json = args.includes('--json');
+const selected = inventoryOf().filter(r => !file || r.file === file);
+if (extra.length || !selected.length || !['status', 'next', 'prove', 'check', 'retire'].includes(action) ||
+    (['prove', 'retire'].includes(action) && (!file || json))) throw Error('Use status [folder/file.js] [--json], next, check, prove folder/file.js or retire folder/file.js');
+const rows = await Promise.all(selected.map(inspect));
+const next = rows.find(r => r.problem || (r.retired && r.stage !== 'retired')) ?? rows.find(r => r.stage !== 'retired');
+if (action === 'retire') {
+  const row = rows[0];
+  if (row.stage === 'retired') console.log(row.file + ' is already retired.');
+  else {
+    if (row.stage !== 'retire') throw Error(row.file + ': ' + row.next);
+    retire(CIRCUIT, row, id => {
+      run('tools/frontend-kernel/parity.mjs', id);
+      run('tools/frontend-kernel/migrate.mjs', 'prove', row.file);
+      run('tools/frontend-kernel/migrate.mjs', 'check', row.file);
+    });
+  }
+} else if (action === 'prove') {
+  await prove(rows[0]);
+} else {
+  const list = action === 'next' ? (next ? [next] : []) : rows;
+  if (json) console.log(JSON.stringify(list, null, 2));
+  else {
+    const counts = Object.create(null);
+    for (const r of rows) counts[r.stage] = (counts[r.stage] ?? 0) + 1;
+    console.log('Files:', rows.length, '  Stages:', JSON.stringify(counts));
+    for (const r of list) {
+      if (!file && action !== 'next' && !r.module && !r.problem) continue;
+      console.log(r.file, '[' + r.stage + ']', r.next);
+      if (r.covered) console.log('  Revision ' + r.revision + ', ' + r.sources + ' sources, ' + r.fixtures + ' fixtures verified both ways.');
+    }
+    if (next && !file && action !== 'next') console.log('Next:', next.file, next.next);
+  }
+  // Pending work on an original is expected. A broken retirement or missing file is not.
+  if (action === 'check' && rows.some(r => r.problem || (r.retired && r.stage !== 'retired') ||
+      ['refresh', 'fixtures', 'parity'].includes(r.stage))) process.exitCode = 1;
+}

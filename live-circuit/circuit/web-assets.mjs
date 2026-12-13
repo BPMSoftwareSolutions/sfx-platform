@@ -9,6 +9,7 @@ import sejArt from './sej/data/art.json' with { type: 'json' };
 import agentRegistry from './agent/registry.json' with { type: 'json' };
 import runAnalysisRegistry from './run-analysis/registry.json' with { type: 'json' };
 import kernelRegistry from './kernel/registry.json' with { type: 'json' };
+import kernelManifest from './kernel/manifest.json' with { type: 'json' };
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
@@ -136,7 +137,6 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/deck-trace.js', ['deck-trace.js', 'text/javascript; charset=utf-8']],
   ['/circuit/execution-cursor.js', ['execution-cursor.js', 'text/javascript; charset=utf-8']],
   ['/circuit/traversal.js', ['traversal.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/retirement/playback-clock.js', ['retirement/playback-clock.js', 'text/javascript; charset=utf-8']],
   ['/circuit/login', ['login.html', 'text/html; charset=utf-8']],
   ['/circuit/login.js', ['login.js', 'text/javascript; charset=utf-8']],
   ['/circuit/home', ['home.html', 'text/html; charset=utf-8']],
@@ -175,10 +175,26 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/assets/sfx-logo-wordmark.png', ['assets/sfx-logo-wordmark.png', 'image/png']],
   ['/circuit/assets/sfx-emblem.png', ['assets/sfx-emblem.png', 'image/png']],
 ]);
+// A retired original has one route for comparison. No alias remains at its
+// production address. Multiple sources of a file must agree on the path.
+const retired = new Map();
+for (const pin of kernelManifest.sources) {
+  if (!pin.retired) continue;
+  if (pin.retired !== 'retirement/' + pin.file || !/^(?:[a-z0-9][a-z0-9.-]*\/)*[a-z0-9][a-z0-9.-]*\.js$/.test(pin.file))
+    throw Error('Invalid retirement path: ' + pin.file);
+  retired.set(pin.file, pin.retired);
+}
+for (const pin of kernelManifest.sources) {
+  if (retired.get(pin.file) !== pin.retired) throw Error('Inconsistent retirement: ' + pin.file);
+}
+for (const [file, copy] of retired) {
+  CIRCUIT_FILES.delete('/circuit/' + file);
+  CIRCUIT_FILES.set('/circuit/' + copy, [copy, 'text/javascript; charset=utf-8']);
+}
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'sej', 'kernel', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'run-analysis', 'run-analysis.html', 'run-analysis.css', 'sql', 'sej', 'kernel', 'retirement', 'estate', 'deck', 'decks', 'deck-slide',
   'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

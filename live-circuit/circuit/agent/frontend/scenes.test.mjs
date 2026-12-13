@@ -266,3 +266,11 @@ for (const id of Object.keys(kept.scenes)) {
     assert.deepEqual(out, []);
   });
 }
+
+test('outside a scene the Files view distinguishes retired code from a file that only passed parity', () => {
+  const data = dataOfKept();
+  const page = F.viewHtml(data, F.initial(data, { screen: 'files', folder: 'circuit' }));
+  const row = file => page.split('data-file="' + file + '"')[1].split('</tr>')[0];
+  assert.ok(row('circuit/playback-clock.js').includes(data.surface.files.states.replaced.label));
+  assert.ok(row('circuit/navigation.js').includes(data.surface.files.states.sej.label));
+});

@@ -1,0 +1,162 @@
+// Inventory identity survives retirement. This tool reads declarations and evidence,
+// never JavaScript syntax. A successful scene alone cannot qualify a caller.
+import fs from 'node:fs';
+import path from 'node:path';
+import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
+import { fixtureRunOf } from '../../live-circuit/circuit/sej/js/from-sej.js';
+import { fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
+import { hostsOf } from '../../live-circuit/circuit/kernel/js/hosts.js';
+import { verifiedSources } from '../../live-circuit/circuit/kernel/js/boot.js';
+import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
+import { CIRCUIT, KERNEL, ROOT, kept, mine, modules, runsDigest, serving, text } from './compose.mjs';
+
+const docs = path.join(ROOT, 'docs/frontend-kernel');
+const read = file => JSON.parse(text(file));
+const hash = value => sha256(canonical(value));
+const fileDigest = file => sha256(text(file));
+const decisions = read(path.join(docs, 'migrations.json'));
+const inventory = mine('data/inventory.json');
+const uses = mine('data/uses.json').uses;
+const files = new Map(inventory.folders.flatMap(folder => folder.files.map(([name]) =>
+  [folder.id + '/' + name, path.posix.join(folder.path, name)])));
+const items = new Map(modules().map(id => {
+  const data = mine('modules/' + id + '.json');
+  return [data.file, data];
+}));
+const available = Object.keys(hostsOf(undefined));
+const kernel = mine('data/kernel.json');
+const kernels = read(path.join(CIRCUIT, 'sej/data/kernels.json'));
+const contracts = Object.fromEntries(kernel.hosts.map(h => [h.id, { request: h.request, answer: h.answer }]));
+const hosts = fileDigest(path.join(KERNEL, 'js/hosts.js'));
+const engine = fileDigest(path.join(KERNEL, 'js/kernel.js'));
+const manifest = mine('manifest.json');
+const placed = new Set(uses.flatMap(u => u.files));
+
+export const proofFile = id => path.join(docs, 'proofs', id + '.json');
+export function inventoryOf() {
+  const rows = uses.flatMap(u => (u.rest ? [...files.keys()].filter(f => !placed.has(f)) : u.files)
+    .map(file => ({ file, use: u.id, missingHosts: u.hosts.filter(h => !available.includes(h)) })));
+  if (rows.length !== inventory.total.files || new Set(rows.map(r => r.file)).size !== files.size ||
+      rows.some(r => !files.has(r.file))) throw Error('Each inventory file needs exactly one use case');
+  return rows;
+}
+
+// Run real fixtures both ways. Never credit an outcome from its expected label alone.
+export async function verifyOutcomes(sources, fixtures, examples) {
+  const remaining = new Set(Object.values(sources).flatMap(s => s.outcomes.map(o => s.id + '#' + o.id)));
+  if (!remaining.size || !fixtures.length) throw Error('No fixture coverage');
+  for (const f of fixtures) {
+    const given = Object.fromEntries(Object.entries(f.given).map(([key, v]) => [key, v?.$example === undefined ? v :
+      v.at.split('.').reduce((x, k) => x[k], examples[v.$example].input)]));
+    const source = sources[f.source];
+    const local = await fixtureRun(source, { ...f, given }, { world: sources, contractsOf: p => contracts[p], resolutionOf: p => kernels.profiles[p] });
+    const shared = fixtureRunOf(source, { ...f, given }, { world: sources, kernels, kernel: kernel.kernel.id });
+    if (!local.holds || !shared.holds || shared.kernel !== kernel.kernel.id || local.outcome !== shared.outcome)
+      throw Error(f.source + ' failed ' + f.label);
+    remaining.delete(f.source + '#' + local.outcome);
+  }
+  if (remaining.size) throw Error('Unreached: ' + [...remaining].join(', '));
+  return fixtures.length;
+}
+
+export function nextStep(row) {
+  if (row.problem) return ['repair', row.problem];
+  if (!row.read) return ['read', row.changed ? 'The file changed. Read the current bytes again.' : 'Read the current file through read-code-into-circuit.'];
+  if (row.missingHosts.length) return ['host', 'Implement and prove ' + row.missingHosts.join(', ') + ' against the declared contracts.'];
+  if (!row.module) return ['write', 'Request the rule writing, its boundary and any holes.'];
+  if (row.holes) return ['holes', 'Resolve only the reported holes and feed proved cases back into the rules.'];
+  if (!row.fresh) return ['refresh', 'Regenerate from the selected rules and rerun browser parity.'];
+  if (!row.match) return ['parity', 'Revise the rules and rerun the converted files. Preserve the differing step.'];
+  if (!row.covered) return ['fixtures', 'Prove every outcome through both kernel paths.'];
+  if (row.uncovered.length) return ['boundary', 'Extend the boundary and record calls for ' + row.uncovered.join(', ') + '.'];
+  if (!row.checks?.length) return ['caller', 'Record the callers and exercise the stand-in in both clients.'];
+  if (!row.proven) return ['prove', 'Run migrate.mjs prove ' + row.file + ' on the current caller and writing.'];
+  if (!row.approved) return ['approval', 'Present the original, writing and boundary digests for approval.'];
+  if (!row.retired) return ['retire', 'Move the approved original under retirement/ and refresh its pins.'];
+  return ['retired', 'Keep the original for parity. Recheck when an input changes.'];
+}
+
+function fingerprint(row, m, decision, parity, fixtures, pins) {
+  const paths = [
+    'live-circuit/circuit/kernel/js/stand-in.js', 'live-circuit/circuit/kernel/js/boot.js',
+    'live-circuit/circuit/kernel/js/operators.js', 'live-circuit/circuit/agent/js/operators.js',
+    'live-circuit/circuit/sej/js/sej.js', 'live-circuit/circuit/sej/js/from-sej.js',
+    'live-circuit/circuit/kernel/stand-in.test.mjs', 'tools/frontend-kernel/replay.mjs',
+    'desktop/test/maintenance-desktop.mjs',
+    ...m.importedBy.map(f => 'live-circuit/circuit/' + files.get(f)),
+  ];
+  paths.push('live-circuit/circuit/web-assets.mjs', 'tools/frontend-kernel/migration.mjs',
+    'tools/frontend-kernel/migrate.mjs', 'tools/frontend-kernel/retire.mjs', 'live-circuit/circuit/kernel/fixtures.test.mjs');
+  const inputs = Object.fromEntries(paths.map(file => [file, fileDigest(path.join(ROOT, file))]));
+  return hash({ inputs, original: row.digest, writing: row.writing, boundary: pins[0].boundary,
+    kernel: engine, hosts, profiles: kernels.profiles, contracts, examples: parity.examples,
+    fixtures, rules: kept().mechanics.writes, checks: decision.checks, callers: decision.callers, sources: pins.map(p => [p.id, p.digest]) });
+}
+
+export async function inspect(item) {
+  const { file } = item, relative = files.get(file), m = items.get(file);
+  const row = { ...item, module: m?.id, retired: false, read: false };
+  try {
+    const active = path.join(CIRCUIT, relative), retired = path.join(CIRCUIT, 'retirement', relative);
+    const original = fs.existsSync(active), archived = fs.existsSync(retired);
+    if (original === archived) throw Error(original ? 'Two copies of the original' : 'Original missing');
+    row.retired = archived;
+    if (archived && !m) throw Error('Retired without a writing');
+    row.digest = fileDigest(archived ? retired : active);
+    const reading = kept().reading[file];
+    row.read = reading?.digest === row.digest;
+    row.changed = !!reading && !row.read;
+    if (m) {
+      if (m.copy !== (archived ? 'retirement/' : '') + relative) throw Error('Wrong original path');
+      if (CIRCUIT_FILES.get('/circuit/' + m.copy)?.[0] !== m.copy || (archived && CIRCUIT_FILES.has('/circuit/' + relative)))
+        throw Error('Check the original and parity asset routes');
+      if (!row.read) throw Error('Read the changed original again');
+      const id = m.id, chosen = serving(id);
+      const written = mine('written/' + id + '.json'), parity = mine('parity/' + id + '.json');
+      const fixtures = mine('fixtures/' + id + '.json');
+      const pins = manifest.sources.filter(p => p.module === id);
+      const sources = Object.fromEntries(written.sources.map(s => [s, mine('sources/' + s + '.json')]));
+      row.sources = written.sources.length;
+      row.boundary = hash(written);
+      row.writing = runsDigest(sources);
+      row.revision = chosen.n;
+      row.holes = chosen.holes.length;
+      const run = parity.revisions.find(r => r.n === chosen.n && r.digest === row.writing);
+      row.fresh = !!run && written.module === id && written.revision.n === chosen.n &&
+        written.revision.digest === row.writing && chosen.digest === row.writing && hash(chosen.sources) === hash(sources) &&
+        hash([written.app, written.original]) === hash([chosen.app, chosen.original]) &&
+        parity.kernel === engine && parity.hosts === hosts && parity.copy.digest === row.digest &&
+        parity.copy.path === m.copy && run.examples.length === m.examples.length && !!m.examples.length &&
+        run.examples.every((ex, i) => hash(ex.steps.map(s => s.action)) === hash(m.examples[i].actions));
+      row.match = row.fresh && run.holds && run.examples.every(ex => ex.holds && ex.steps.length &&
+        ex.steps.every(s => s.same && !s.faults.length && s.pressed.a && s.pressed.b && !s.followedHref));
+      if (row.match) {
+        if (pins.some(p => p.file !== relative || (p.retired ?? p.file) !== m.copy)) throw Error('Wrong file pin');
+        verifiedSources(manifest, written, parity, sources);
+        if (fixtures.module === id && fixtures.revision.digest === row.writing && fixtures.revision.n === row.revision) {
+          row.fixtures = await verifyOutcomes(sources, fixtures.fixtures, run.examples);
+          row.covered = true;
+        }
+      }
+      const decision = decisions[file] ?? {};
+      row.uncovered = m.importedBy.flatMap(caller => {
+        const calls = decision.callers?.[caller];
+        return calls?.length ? calls.filter(name => name !== written.original.call) : [caller];
+      });
+      row.checks = decision.checks;
+      if (row.uncovered.length === 0 && !m.importedBy.length) row.uncovered.push('caller');
+      if (row.covered && row.checks?.length) {
+        row.fingerprint = fingerprint(row, m, decision, run, fixtures, pins);
+        const receipt = fs.existsSync(proofFile(id)) && read(proofFile(id));
+        row.proven = receipt?.file === file && receipt.fingerprint === row.fingerprint &&
+          receipt.original === row.digest && receipt.boundary === row.boundary && receipt.writing === row.writing && receipt.revision === row.revision &&
+          receipt.sources === row.sources && receipt.fixtures === row.fixtures && hash(receipt.passed) === hash(row.checks);
+        const approval = decision.approval;
+        row.approved = approval?.original === row.digest && approval.writing === row.writing &&
+          approval.boundary === pins[0].boundary;
+      }
+    }
+  } catch (error) { row.problem = error.message; }
+  [row.stage, row.next] = nextStep(row);
+  return row;
+}

@@ -1,0 +1,27 @@
+{
+  "circuit/navigation.js": {
+    "callers": {
+      "circuit/circuit-runtime.js": [
+        "renderDetail",
+        "relatedLinks"
+      ]
+    }
+  },
+  "circuit/playback-clock.js": {
+    "callers": {
+      "circuit/circuit-runtime.js": [
+        "PlaybackClock"
+      ]
+    },
+    "approval": {
+      "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+      "writing": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0",
+      "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897"
+    },
+    "checks": [
+      "stand-in",
+      "console-replay",
+      "desktop-console"
+    ]
+  }
+}

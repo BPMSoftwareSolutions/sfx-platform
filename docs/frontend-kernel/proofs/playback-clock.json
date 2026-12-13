@@ -1,0 +1,15 @@
+{
+  "file": "circuit/playback-clock.js",
+  "fingerprint": "sha256:acef3075a576747df0a90076de399c6ea6b04c76343cacbfe9d902552fdf96f0",
+  "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+  "writing": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0",
+  "revision": 3,
+  "boundary": "sha256:3e6a517b351040126ed79b2d932ece53b7a6e8246407b68278a7eee3184af897",
+  "sources": 10,
+  "fixtures": 13,
+  "passed": [
+    "stand-in",
+    "console-replay",
+    "desktop-console"
+  ]
+}
