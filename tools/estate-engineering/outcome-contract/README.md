@@ -56,6 +56,7 @@ from fixture model/tool responses. Native fulfillment and SLO attainment remain
 unproved until owner installation and OV3 resumption. Local checks:
 
 ```powershell
+$env:NODE_OPTIONS = "--import=./tools/frontend-kernel/register.mjs"
 node tools/estate-engineering/outcome-contract/build.mjs
 node --test tools/estate-engineering/outcome-contract/package.test.mjs
 node tools/estate-engineering/check-maintenance.mjs

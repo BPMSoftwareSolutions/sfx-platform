@@ -201,7 +201,9 @@ written, so module writings do not change.
 
 A library of tools (a module with exports) is read with each export as its own port. Its example names the export
 it calls and its arguments: `{ label, call, args }`, an argument a JSON value or `{"$text": path}` / `{"$json": path}`
-for a repository file. Parity compares what each side returned or threw. The resolver gives a retired library's
+for a repository file. `{"$text": path, "replace": [[find, with]]}` is that file's text with every `find` replaced: a
+real input missing one anchor reaches an outcome that no kept file reaches. Parity compares what each side returned or
+threw. The resolver gives a retired library's
 exports to every importer. A process that starts a tool or imports a library without the resolver, such as a test's
 `execFileSync` of a build, sees it once the resolver is registered for it: `NODE_OPTIONS=--import=./tools/frontend-kernel/register.mjs`.
 
