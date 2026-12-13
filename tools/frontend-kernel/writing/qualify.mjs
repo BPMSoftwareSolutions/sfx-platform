@@ -536,6 +536,41 @@ test('linking a helper leaves unrelated gaps open and verifies transitive export
   assert(broken.read(id).written.holes.length);
 });
 
+test('UTC dates carry across months, leap days and century boundaries', () => {
+  const w = read('test/calendar.js', `
+    const base = 60;
+    export const scale = base * 60;
+    export const start = Date.UTC(1970,0,1);
+    export function dates(y,m,d) {
+      return Array.from({length:3}, (_,i) => ({
+        iso:new Date(Date.UTC(y,m,d+i)).toISOString(),
+        day:new Date(Date.UTC(y,m,d+i)).getUTCDay()
+      }));
+    }
+    export const display = n => [Math.floor(n), Math.abs(n), n % 60, n.toFixed(2), String(n).padStart(5,'0')];
+    export const update = (v,k,n) => ({...v, [k]: n});
+  `).written;
+  assert.deepEqual(w.holes, []);
+  const k = createKernel({ app:w.app, sources:w.sources, profiles:{}, hosts:{}, synchronous:true });
+  const api = standIn(w, () => k);
+  assert.equal(api.scale, 3600);
+  assert.equal(api.start, 0);
+  for (const [y,m,d] of [[1900,1,28],[2000,1,28],[2024,1,28],[2025,12,0],[1969,11,31],[2026,-15,-7],[99,11,31]]) {
+    assert.deepEqual(api.dates(y,m,d), Array.from({length:3}, (_,i) => {
+      const dt = new Date(Date.UTC(y,m,d+i));
+      return { iso:dt.toISOString(), day:dt.getUTCDay() };
+    }));
+  }
+  for (const n of [-121.25,-0.5,0,9,60.1,3601.125])
+    assert.deepEqual(api.display(n), [Math.floor(n),Math.abs(n),n%60,n.toFixed(2),String(n).padStart(5,'0')]);
+  assert.deepEqual(api.update({ a:1, b:2 }, 'a', 3), { a:3, b:2 });
+  for (const source of ['export const bad = () => new Date().toISOString();',
+    'export const bad = n => Array.from({length:n}, (_,i) => i);',
+    'export const bad = (Date,y) => new Date(Date.UTC(y,0,1)).getUTCDay();',
+    'export const bad = x => Number.isNaN(x);'])
+    assert(read('test/refuse.js', source).written.holes.length, source);
+});
+
 test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {
   const cases = [
     ['return x.replace(/ab/g, "x");', 'abbab', 'xbx'],
