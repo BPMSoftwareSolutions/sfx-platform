@@ -1,0 +1,318 @@
+{
+  "file": "api-catalogue/js/sha256.js",
+  "imports": [],
+  "boundary": {
+    "callers": {
+      "api-catalogue/areas.js": [
+        "sha256"
+      ],
+      "api-catalogue/consumer.js": [
+        "sha256"
+      ],
+      "api-catalogue/declaration.js": [
+        "sha256"
+      ],
+      "api-catalogue/declare.js": [
+        "sha256"
+      ],
+      "api-catalogue/engineering.js": [
+        "sha256"
+      ],
+      "api-catalogue/gcp.js": [
+        "sha256"
+      ],
+      "api-catalogue/lifecycle.js": [
+        "sha256"
+      ],
+      "api-catalogue/model.js": [
+        "sha256"
+      ],
+      "api-catalogue/publication.js": [
+        "sha256"
+      ],
+      "api-catalogue/vault.js": [
+        "sha256"
+      ],
+      "client/api-catalogue/engineering.test.mjs": [
+        "sha256"
+      ],
+      "client/api-catalogue/publication.test.mjs": [
+        "sha256"
+      ],
+      "client/api-catalogue/retained.mjs": [
+        "sha256"
+      ],
+      "client/run-analysis/js/investigation.js": [
+        "sha256"
+      ],
+      "client/run-analysis/js/views/sql.js": [
+        "sha256"
+      ],
+      "run-analysis-views/newrun.js": [
+        "sha256"
+      ],
+      "run-analysis-views/run.js": [
+        "sha256"
+      ],
+      "sql/sql.js": [
+        "sha256"
+      ]
+    },
+    "approval": {
+      "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
+      "writing": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
+      "boundary": "sha256:83e57f6cf7e4372f3da9f67da43bf8d35c104c00ccce69a44a08305c37e259ef"
+    },
+    "checks": [
+      "values"
+    ]
+  },
+  "written": {
+    "$schema": "../contracts/written.schema.json",
+    "module": "api-catalogue-js-sha256",
+    "revision": {
+      "n": 11,
+      "digest": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0"
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "sha256": {
+          "says": "sha256",
+          "source": "api-catalogue-sha256-sha256",
+          "given": {
+            "op": "object",
+            "fields": {
+              "text": {
+                "op": "path",
+                "from": "event",
+                "path": "text"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "sha256",
+      "out": {
+        "sha256": "sha256"
+      },
+      "construct": [
+        {
+          "port": "sha256",
+          "params": [
+            {
+              "name": "text",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        }
+      ],
+      "throws": {}
+    },
+    "sources": [
+      "api-catalogue-sha256-sha256"
+    ]
+  },
+  "manifest": {
+    "sources": [
+      {
+        "module": "api-catalogue-js-sha256",
+        "id": "api-catalogue-sha256-sha256",
+        "file": "api-catalogue/js/sha256.js",
+        "retired": "retirement/api-catalogue/js/sha256.js",
+        "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
+        "parity": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
+        "boundary": "sha256:83e57f6cf7e4372f3da9f67da43bf8d35c104c00ccce69a44a08305c37e259ef",
+        "digest": "sha256:296e95b46519570460ed600a6d1eeeb2e7de201e9a96226f12c25ea8631feb15"
+      }
+    ]
+  },
+  "parity": {
+    "module": "api-catalogue-js-sha256",
+    "copy": {
+      "digest": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
+      "path": "retirement/api-catalogue/js/sha256.js"
+    },
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
+    "revisions": [
+      {
+        "n": 11,
+        "digest": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
+        "holds": true,
+        "examples": 2,
+        "digestOfExamples": "sha256:52b3d26f315a1c3108d59ca28942aa51225bf9ef0925561d16bd435df87929a9"
+      }
+    ]
+  },
+  "sources": {
+    "api-catalogue-sha256-sha256": {
+      "id": "api-catalogue-sha256-sha256",
+      "intent": "Return the value of sha256 to its caller.",
+      "given": [
+        {
+          "name": "text"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "sha256",
+                "value": {
+                  "op": "path",
+                  "path": "text"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "SHA256_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "reading": {
+      "file": "api-catalogue/sha256.js",
+      "digest": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
+      "bytes": 2680,
+      "detections": 12
+    },
+    "writer": {
+      "command": "read-code-into-circuit",
+      "authority": "node-syntax-mappings.v1",
+      "revision": 11,
+      "origin": "local declared-provider qualification",
+      "program": "sha256:03243ea87e1db615a2e860be502e4e15630e81866b2d073569814f7abdcc158c",
+      "mapping": "sha256:ba273508c4572981f7cf6bb081d4be9c91b30261a94cbf39573b63a2a6ab5169"
+    },
+    "trace": {
+      "api-catalogue-sha256-sha256": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 11,
+          "line": 16,
+          "at": "answer"
+        },
+        {
+          "form": "constant:sha256",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 11,
+          "line": 6,
+          "at": "answer"
+        },
+        {
+          "form": "op:sha256",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 11,
+          "line": 16,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 11,
+          "line": 16,
+          "at": "answer"
+        }
+      ]
+    },
+    "holes": [],
+    "examples": [
+      {
+        "from": "live-circuit/circuit/api-catalogue/js/publication.js activeRead docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz parse-node-syntax",
+        "holds": true,
+        "steps": [
+          {
+            "action": "sha256",
+            "same": true,
+            "original": "sha256:9019683192304605fdd29246910f728ab3a32262cfe01fb707741b0f5f20bd72",
+            "generated": "sha256:9019683192304605fdd29246910f728ab3a32262cfe01fb707741b0f5f20bd72"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/api-catalogue/js/publication.js activeRead docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz parse-python-syntax",
+        "holds": true,
+        "steps": [
+          {
+            "action": "sha256",
+            "same": true,
+            "original": "sha256:94ef99dbbe39d84a44bb5b2a1e1512c506193d86c3ec90b172b90fe77ae99842",
+            "generated": "sha256:94ef99dbbe39d84a44bb5b2a1e1512c506193d86c3ec90b172b90fe77ae99842"
+          }
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "source": "api-catalogue-sha256-sha256",
+        "given": {
+          "text": "{\"contractId\":\"sfx-api-host-capability.v1\",\"capabilityId\":\"parse-node-syntax\",\"namespaceId\":\"sidefx:capabilities\",\"rootScenarioId\":\"parse-node-syntax\",\"graphSource\":{\"capabilityId\":\"parse-node-syntax\",\"rootScenarioId\":\"parse-node-syntax\",\"scenarios\":[{\"scenarioId\":\"parse-node-syntax\",\"input\":{\"inputId\":\"parse-node-syntax-request\",\"contract\":{\"contractId\":\"parse-node-syntax-request.v1\"}},\"event\":{\"eventId\":\"parse-node-syntax-requested\",\"executionAuthorityId\":\"parse-node-syntax.v1\"},\"outcome\":{\"outcomeId\":\"parse-node-syntax-outcome\",\"contract\":{\"contractId\":\"source-syntax.v1\"},\"terminal\":true}}],\"scenarioOutcomes\":[{\"scenarioId\":\"parse-node-syntax\",\"variants\":[{\"variantId\":\"RETURNED\",\"classification\":\"success\"}]}],\"transitions\":[],\"executionAuthorities\":[{\"id\":\"parse-node-syntax.v1\",\"owningScenarioId\":\"parse-node-syntax\",\"operations\":[{\"operationId\":\"parse-node-syntax.parse\",\"kind\":\"invoke-port\",\"portId\":\"parse-node-syntax-parse\"}]}],\"interfaceAuthority\":{\"interfaceAuthorityType\":\"consumer-interface-authority.v1\",\"contractValidatorCapabilityId\":\"sda-schema-contract-admission.v1\",\"contractCatalog\":\"contracts/contract-catalog.json\",\"interfaces\":[{\"interfaceId\":\"parse-node-syntax-cli\",\"kind\":\"cli\",\"rootScenarioId\":\"parse-node-syntax\",\"platformCapabilityId\":\"sda-json-cli.v1\",\"configuration\":{\"input\":{\"type\":\"json\",\"contract\":\"parse-node-syntax-request.v1\"},\"display\":{\"select\":\"outcome\",\"as\":\"json\"}}}],\"portBindings\":[{\"portId\":\"parse-node-syntax-parse\",\"platformCapabilityId\":\"typescript-compiler-v1-port.v1\",\"configuration\":{\"providerId\":\"typescript-compiler-v1\",\"dependency\":{\"objectKind\":\"DEPENDENCY\",\"namespace\":\"sidefx:dependencies\",\"id\":\"typescript-compiler-v1\"}}}],\"projectionBindings\":[]},\"semanticTransformations\":[],\"contractAuthorities\":{\"authorityType\":\"consumer-contract-authorities.v1\",\"contracts\":{\"parse-node-syntax-request.v1\":{\"schemaRef\":\"parse-node-syntax-request.v1.schema.json\",\"schema\":{\"type\":\"object\"}},\"source-syntax.v1\":{\"schemaRef\":\"source-syntax.v1.schema.json\",\"schema\":{\"type\":\"object\"}}}},\"edgeGroups\":[]},\"cliConfiguration\":{\"input\":{\"type\":\"json\",\"contract\":\"parse-node-syntax-request.v1\"},\"display\":{\"select\":\"outcome\",\"as\":\"json\"}},\"closure\":[{\"downstream_scenario_id\":\"parse-node-syntax\",\"minimum_depth\":0,\"cycle_detected\":0,\"owning_capability_id\":\"parse-node-syntax\",\"input_id\":\"parse-node-syntax-request\",\"event_id\":\"parse-node-syntax-requested\",\"responsibility\":\"Parse one JavaScript or TypeScript source text into its syntax tree with the TypeScript compiler, in the Node kernel: every node with its kind, position and children, and the number of parse errors. No source is executed.\",\"outcome_id\":\"parse-node-syntax-outcome\",\"scenario_definition_digest\":\"Ya6oHr/WYbxpGBnjGemDgYtRSp0PrcJIu3jZKnhEu80=\"}]}"
+        },
+        "answers": {},
+        "label": "api-catalogue-sha256-sha256#SHA256_DONE",
+        "from": "live-circuit/circuit/api-catalogue/js/publication.js activeRead docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz parse-node-syntax",
+        "expect": {
+          "outcome": "SHA256_DONE"
+        }
+      }
+    ],
+    "scenario": {
+      "calls": [
+        {
+          "name": "sha256",
+          "args": [
+            "{\"contractId\":\"sfx-api-host-capability.v1\",\"capabilityId\":\"parse-node-syntax\",\"namespaceId\":\"sidefx:capabilities\",\"rootScenarioId\":\"parse-node-syntax\",\"graphSource\":{\"capabilityId\":\"parse-node-syntax\",\"rootScenarioId\":\"parse-node-syntax\",\"scenarios\":[{\"scenarioId\":\"parse-node-syntax\",\"input\":{\"inputId\":\"parse-node-syntax-request\",\"contract\":{\"contractId\":\"parse-node-syntax-request.v1\"}},\"event\":{\"eventId\":\"parse-node-syntax-requested\",\"executionAuthorityId\":\"parse-node-syntax.v1\"},\"outcome\":{\"outcomeId\":\"parse-node-syntax-outcome\",\"contract\":{\"contractId\":\"source-syntax.v1\"},\"terminal\":true}}],\"scenarioOutcomes\":[{\"scenarioId\":\"parse-node-syntax\",\"variants\":[{\"variantId\":\"RETURNED\",\"classification\":\"success\"}]}],\"transitions\":[],\"executionAuthorities\":[{\"id\":\"parse-node-syntax.v1\",\"owningScenarioId\":\"parse-node-syntax\",\"operations\":[{\"operationId\":\"parse-node-syntax.parse\",\"kind\":\"invoke-port\",\"portId\":\"parse-node-syntax-parse\"}]}],\"interfaceAuthority\":{\"interfaceAuthorityType\":\"consumer-interface-authority.v1\",\"contractValidatorCapabilityId\":\"sda-schema-contract-admission.v1\",\"contractCatalog\":\"contracts/contract-catalog.json\",\"interfaces\":[{\"interfaceId\":\"parse-node-syntax-cli\",\"kind\":\"cli\",\"rootScenarioId\":\"parse-node-syntax\",\"platformCapabilityId\":\"sda-json-cli.v1\",\"configuration\":{\"input\":{\"type\":\"json\",\"contract\":\"parse-node-syntax-request.v1\"},\"display\":{\"select\":\"outcome\",\"as\":\"json\"}}}],\"portBindings\":[{\"portId\":\"parse-node-syntax-parse\",\"platformCapabilityId\":\"typescript-compiler-v1-port.v1\",\"configuration\":{\"providerId\":\"typescript-compiler-v1\",\"dependency\":{\"objectKind\":\"DEPENDENCY\",\"namespace\":\"sidefx:dependencies\",\"id\":\"typescript-compiler-v1\"}}}],\"projectionBindings\":[]},\"semanticTransformations\":[],\"contractAuthorities\":{\"authorityType\":\"consumer-contract-authorities.v1\",\"contracts\":{\"parse-node-syntax-request.v1\":{\"schemaRef\":\"parse-node-syntax-request.v1.schema.json\",\"schema\":{\"type\":\"object\"}},\"source-syntax.v1\":{\"schemaRef\":\"source-syntax.v1.schema.json\",\"schema\":{\"type\":\"object\"}}}},\"edgeGroups\":[]},\"cliConfiguration\":{\"input\":{\"type\":\"json\",\"contract\":\"parse-node-syntax-request.v1\"},\"display\":{\"select\":\"outcome\",\"as\":\"json\"}},\"closure\":[{\"downstream_scenario_id\":\"parse-node-syntax\",\"minimum_depth\":0,\"cycle_detected\":0,\"owning_capability_id\":\"parse-node-syntax\",\"input_id\":\"parse-node-syntax-request\",\"event_id\":\"parse-node-syntax-requested\",\"responsibility\":\"Parse one JavaScript or TypeScript source text into its syntax tree with the TypeScript compiler, in the Node kernel: every node with its kind, position and children, and the number of parse errors. No source is executed.\",\"outcome_id\":\"parse-node-syntax-outcome\",\"scenario_definition_digest\":\"Ya6oHr/WYbxpGBnjGemDgYtRSp0PrcJIu3jZKnhEu80=\"}]}"
+          ],
+          "from": "live-circuit/circuit/api-catalogue/js/publication.js activeRead docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz parse-node-syntax"
+        },
+        {
+          "name": "sha256",
+          "args": [
+            "{\"contractId\":\"sfx-api-host-capability.v1\",\"capabilityId\":\"parse-python-syntax\",\"namespaceId\":\"sidefx:capabilities\",\"rootScenarioId\":\"parse-python-syntax\",\"graphSource\":{\"capabilityId\":\"parse-python-syntax\",\"rootScenarioId\":\"parse-python-syntax\",\"scenarios\":[{\"scenarioId\":\"parse-python-syntax\",\"input\":{\"inputId\":\"parse-python-syntax-request\",\"contract\":{\"contractId\":\"parse-python-syntax-request.v1\"}},\"event\":{\"eventId\":\"parse-python-syntax-requested\",\"executionAuthorityId\":\"parse-python-syntax.v1\"},\"outcome\":{\"outcomeId\":\"parse-python-syntax-outcome\",\"contract\":{\"contractId\":\"source-syntax.v1\"},\"terminal\":true}}],\"scenarioOutcomes\":[{\"scenarioId\":\"parse-python-syntax\",\"variants\":[{\"variantId\":\"RETURNED\",\"classification\":\"success\"}]}],\"transitions\":[],\"executionAuthorities\":[{\"id\":\"parse-python-syntax.v1\",\"owningScenarioId\":\"parse-python-syntax\",\"operations\":[{\"operationId\":\"parse-python-syntax.parse\",\"kind\":\"invoke-port\",\"portId\":\"parse-python-syntax-parse\"}]}],\"interfaceAuthority\":{\"interfaceAuthorityType\":\"consumer-interface-authority.v1\",\"contractValidatorCapabilityId\":\"sda-schema-contract-admission.v1\",\"contractCatalog\":\"contracts/contract-catalog.json\",\"interfaces\":[{\"interfaceId\":\"parse-python-syntax-cli\",\"kind\":\"cli\",\"rootScenarioId\":\"parse-python-syntax\",\"platformCapabilityId\":\"sda-json-cli.v1\",\"configuration\":{\"input\":{\"type\":\"json\",\"contract\":\"parse-python-syntax-request.v1\"},\"display\":{\"select\":\"outcome\",\"as\":\"json\"}}}],\"portBindings\":[{\"portId\":\"parse-python-syntax-parse\",\"platformCapabilityId\":\"cpython-ast-v1-port.v1\",\"configuration\":{\"providerId\":\"cpython-ast-v1\",\"dependency\":{\"objectKind\":\"DEPENDENCY\",\"namespace\":\"sidefx:dependencies\",\"id\":\"cpython-ast-v1\"}}}],\"projectionBindings\":[]},\"semanticTransformations\":[],\"contractAuthorities\":{\"authorityType\":\"consumer-contract-authorities.v1\",\"contracts\":{\"parse-python-syntax-request.v1\":{\"schemaRef\":\"parse-python-syntax-request.v1.schema.json\",\"schema\":{\"type\":\"object\"}},\"source-syntax.v1\":{\"schemaRef\":\"source-syntax.v1.schema.json\",\"schema\":{\"type\":\"object\"}}}},\"edgeGroups\":[]},\"cliConfiguration\":{\"input\":{\"type\":\"json\",\"contract\":\"parse-python-syntax-request.v1\"},\"display\":{\"select\":\"outcome\",\"as\":\"json\"}},\"closure\":[{\"downstream_scenario_id\":\"parse-python-syntax\",\"minimum_depth\":0,\"cycle_detected\":0,\"owning_capability_id\":\"parse-python-syntax\",\"input_id\":\"parse-python-syntax-request\",\"event_id\":\"parse-python-syntax-requested\",\"responsibility\":\"Parse one Python source text into its syntax tree with CPython\\u0027s ast module, in the Python kernel: every node as its type and fields, with its lines and columns. No source is executed.\",\"outcome_id\":\"parse-python-syntax-outcome\",\"scenario_definition_digest\":\"G7IHraMS0gFskvJAM2S\\u002Bf\\u002B6C54qZnlpSTwpee97oXE4=\"}]}"
+          ],
+          "from": "live-circuit/circuit/api-catalogue/js/publication.js activeRead docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz parse-python-syntax"
+        }
+      ]
+    }
+  },
+  "proof": {
+    "file": "api-catalogue/sha256.js",
+    "fingerprint": "sha256:18ad6c38e866856335bc3dcb6012eef38ccb6ec4a99bb2b32274a2cd11261544",
+    "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
+    "writing": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
+    "revision": 11,
+    "boundary": "sha256:83e57f6cf7e4372f3da9f67da43bf8d35c104c00ccce69a44a08305c37e259ef",
+    "sources": 1,
+    "fixtures": 1,
+    "passed": [
+      "values"
+    ]
+  }
+}
