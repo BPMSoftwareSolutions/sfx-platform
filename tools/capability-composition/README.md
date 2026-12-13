@@ -126,6 +126,6 @@ The [runbook](RUNBOOK.md) is the procedure, with exact commands and expected res
 
 To regenerate the inputs:
 
-1. `node build.mjs <dir>`.
+1. `node --import ../frontend-kernel/register.mjs build.mjs <dir>`, from this folder.
 2. Assemble each request in an estate copy into `<dir>/candidates/`.
-3. `node plan.mjs <dir> <after digests> delivery`.
+3. `node --import ../frontend-kernel/register.mjs plan.mjs <dir> <after digests> delivery`.
