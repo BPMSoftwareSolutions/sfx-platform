@@ -20,9 +20,9 @@
         "digest": "sha256:1ba033910f0e1ad8619193ab37c1319eaea004a103501f346585732f4bf1cba8",
         "integrity": "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==",
         "member": {
-          "path": "package/dist/acorn.mjs",
-          "bytes": 236458,
-          "digest": "sha256:7ae995d30aa3613cc5a97642bd65b6fe9416aca8c1f4d2f66bd73b1376360040"
+          "path": "package/dist/acorn.js",
+          "bytes": 248507,
+          "digest": "sha256:840268a5cb67a29a8a1e69db9fd1ed42bcb21f0ba9946c23e557c108247960dc"
         }
       }
     ],
@@ -71,6 +71,12 @@
           ]
         }
       }
-    ]
+    ],
+    "realization": {
+      "providerProfileId": "frontend-parser-v1",
+      "operationId": "read",
+      "language": "node",
+      "member": "package/dist/acorn.js"
+    }
   }
 }

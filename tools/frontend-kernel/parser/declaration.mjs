@@ -1,0 +1,119 @@
+// Build the parser DEPENDENCY and provider entry from the locally authored, trusted reader
+// modules and the digest-pinned Acorn UMD artifact. This tool never evaluates those bytes.
+import { dependency as parser } from '../mapping.mjs';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const OUT = path.join(ROOT, 'artifacts/frontend-kernel');
+const [archive] = parser.semantics.artifacts;
+const { url: ACORN_URL, member: { path: ACORN_MEMBER, bytes: ACORN_BYTES, digest: ACORN_DIGEST } } = archive;
+
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const sha512 = (bytes) => createHash('sha512').update(bytes).digest('base64');
+const literal = (value) => ({ op: 'literal', value });
+const scope = (path) => ({ op: 'path', from: 'scope', path });
+
+function tarMember(tar, memberName) {
+  // Read only the archive member and its bytes. No package code is loaded or executed.
+  let offset = 0;
+  while (offset + 512 <= tar.length) {
+    const header = tar.subarray(offset, offset + 512);
+    if (header.every(byte => byte === 0)) break;
+    const name = header.subarray(0, 100).toString('utf8').replace(/\0.*$/s, '');
+    const prefix = header.subarray(345, 500).toString('utf8').replace(/\0.*$/s, '');
+    const fullName = prefix ? `${prefix}/${name}` : name;
+    const size = Number.parseInt(header.subarray(124, 136).toString('ascii').replace(/\0.*$/s, '').trim() || '0', 8);
+    const start = offset + 512;
+    if (fullName === memberName) return tar.subarray(start, start + size);
+    offset = start + Math.ceil(size / 512) * 512;
+  }
+  throw new Error(`Pinned package member missing: ${memberName}`);
+}
+
+function noDynamicSyntax(label, source) {
+  if (/\b(?:eval|Function)\s*\(/.test(source) || /\bimport\s*\(/.test(source))
+    throw new Error(`${label} contains a dynamic execution or import form`);
+  if (/^\s*(?:import|export)\b/m.test(source))
+    throw new Error(`${label} must be a classic script for the admitted vm.Script profile`);
+}
+
+export async function buildParserDeclaration({ fetchImpl = fetch } = {}) {
+  const acornResponse = await fetchImpl(ACORN_URL, { redirect: 'error' });
+  if (!acornResponse.ok) throw new Error(`Acorn artifact fetch failed: ${acornResponse.status}`);
+  const compressed = Buffer.from(await acornResponse.arrayBuffer());
+  assert.equal(compressed.length, archive.bytes);
+  assert.equal('sha256:' + sha256(compressed), archive.digest);
+  assert.equal('sha512-' + sha512(compressed), archive.integrity);
+  const tar = gunzipSync(compressed, { maxOutputLength: 2_000_000 });
+  const acorn = tarMember(tar, ACORN_MEMBER);
+  assert.equal(acorn.byteLength, ACORN_BYTES, 'Pinned Acorn UMD byte length differs');
+  assert.equal('sha256:' + sha256(acorn), ACORN_DIGEST, 'Pinned Acorn UMD digest differs');
+
+  const files = { detect: 'reading/detect.js', lower: 'writing/lower.js', answer: 'parser/answer.js' };
+  const modules = {};
+  for (const [name, file] of Object.entries(files)) {
+    const text = (await readFile(path.join(ROOT, 'docs/frontend-kernel', file), 'utf8')).replaceAll('\r\n', '\n');
+    noDynamicSyntax(file, text);
+    modules[name] = text;
+  }
+  const bundle = [acorn.toString('utf8'), ...Object.values(modules)].join('\n;\n');
+  const bundleDigest = 'sha256:' + sha256(bundle);
+  const modulePins = Object.fromEntries(Object.entries(modules).map(([k, text]) => [k, 'sha256:' + sha256(text)]));
+  const program = [
+    { bind: 'script', invocation: 'new Script', arguments: [literal(bundle)] },
+    { bind: 'answer', invocation: 'script.runInNewContext', arguments: [scope('sandbox'),
+      literal({ timeout: 10000, contextCodeGeneration: { strings: false, wasm: false } })] },
+  ];
+  const operation = {
+    operationId: 'read',
+    meaning: 'Parse source as data with Acorn, then read and optionally write it using the pinned trusted mapping modules.',
+    parameters: [{ name: 'sandbox', source: 'input', path: '' }],
+    result: { from: 'answer' },
+  };
+  const dependency = {
+    dependencyId: 'frontend-parser-v1',
+    meaning: 'Digest-pinned Acorn UMD plus the separately SHA-256 pinned frontend detector and writer. Only this admitted trusted bundle is executed in memory; caller source is passed as data to Acorn.',
+    objectGraphClosure: 'object-graph.v1',
+    source: { url: ACORN_URL, documentationVersion: '8.19.2' },
+    artifacts: [
+      archive,
+      { id: 'frontend-parser-v1-trusted-bundle', bytes: Buffer.byteLength(bundle), digest: bundleDigest },
+      ...Object.entries(modules).map(([key, value]) => ({
+        id: 'frontend-parser-v1-' + key, bytes: Buffer.byteLength(value), digest: modulePins[key],
+      })),
+    ],
+    runtimes: { node: { package: 'node:vm', export: 'Script' } },
+    operations: [{ ...operation, programs: { node: program } }],
+    bundleDigest,
+  };
+  const entry = {
+    providerProfileId: 'frontend-parser-v1',
+    language: 'node',
+    module: 'node:vm',
+    export: 'Script',
+    effectClassification: 'observation',
+    operations: [{ ...operation, program }],
+  };
+  const providerBytes = new Map([[ACORN_URL.split('/').at(-1), compressed], [ACORN_MEMBER, acorn]]);
+  return { dependency, entry, modulePins, bundleDigest, providerBytes };
+}
+
+export async function prepareParser() {
+  const result = await buildParserDeclaration();
+  const { dependency, entry } = result;
+  await mkdir(OUT, { recursive: true });
+  await writeFile(path.join(OUT, 'frontend-parser-v1.dependency.json'), JSON.stringify(dependency, null, 2) + '\n');
+  await writeFile(path.join(OUT, 'frontend-parser-v1.entry.json'), JSON.stringify(entry, null, 2) + '\n');
+  return result;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const result = await prepareParser();
+  console.log(JSON.stringify({ dependencyId: result.dependency.dependencyId, bundleDigest: result.bundleDigest,
+    trustedModules: result.modulePins }, null, 2));
+}
