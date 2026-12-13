@@ -88,6 +88,9 @@ if (toolRule) {
   ruleFor = (node, receiver) => toolRuleOf(node) ?? baseRuleFor(node, receiver);
 
   const nothing = x => is(x, 'null');
+  // A step's or an outcome's condition holds only when it is true: a guard over a value is made a boolean.
+  const bool = x => typeof x === 'boolean' || (x?.op === 'if' && typeof x.then === 'boolean' && typeof x.else === 'boolean') ||
+    ['equals', 'some', 'every', 'greater-than', 'includes'].includes(x?.op) ? x : choose(x, true, false);
   // Variables an expression uses that only an enclosing expression binds.
   const free = (expr, names = []) => {
     const used = new Set(), bound = new Set();
@@ -168,7 +171,7 @@ if (toolRule) {
     const count = (labels.get(label) ?? 0) + 1;
     labels.set(label, count);
     mark(s, node, ruleOf('failure'), 'failure');
-    c.throws.push({ message: count > 1 ? label + ' ' + count : label, when, form: c.forms.at(-1) });
+    c.throws.push({ message: count > 1 ? label + ' ' + count : label, when: bool(when), form: c.forms.at(-1) });
     c.thrown = test(s, or(c.thrown, when));
     c.error = keep(s, 'error', choose(when, error, c.error ?? null))();
   };
@@ -182,7 +185,7 @@ if (toolRule) {
     const request = fillTool(s, node, t.request), vars = free(request, each ? [each.item, each.item + 'Index'] : []);
     if (each ? each.name || !vars.length || vars.some(v => v !== each.item && v !== each.item + 'Index') : vars.length)
       return scalar(hole(s, node));
-    const name = number(s.c, r.id), when = guard(s);
+    const name = number(s.c, r.id), when = bool(guard(s));
     s.c.steps.push({ name, provider: t.provider, ...(when === true ? {} : { when }),
       ...(each ? { each: each.list, as: each.item, limit: tool.limit } : {}), expression: request });
     mark(s, node, r, 'provider:' + t.provider);

@@ -1,0 +1,79 @@
+// Parity of a tool and its writing. Each example is a real invocation: its arguments, and the files its sandbox
+// holds before it starts. The original and the writing each run in a fresh Node process from the same sandbox state,
+// the writing on the node-tool profile with the arguments the original was given. They agree when their exit codes,
+// their output, their errors and every file they leave in the sandbox are the same.
+//
+//   node tools/kernel/parity.mjs run <written.json> <original> [args...]   start a writing as the original would start
+//   import { parityOf } from './parity.mjs';  parityOf(original, writtenFile, examples)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const SANDBOX = '{sandbox}';
+const preload = pathToFileURL(fileURLToPath(new URL('./uncaught.mjs', import.meta.url))).href;
+
+/** Every file under a folder, by its relative path, with its bytes' digest. @param {string} root */
+function tree(root) {
+  const out = {};
+  for (const name of fs.readdirSync(root, { recursive: true }).map(String).sort()) {
+    const file = path.join(root, name);
+    if (fs.statSync(file).isFile()) out[name.replaceAll('\\', '/')] = sha256(fs.readFileSync(file).toString('base64'));
+  }
+  return out;
+}
+
+/** An example's sandbox as it is before the tool starts. @param {string} root @param {Record<string, string>} files */
+function prepare(root, files = {}) {
+  fs.rmSync(root, { recursive: true, force: true });
+  fs.mkdirSync(root, { recursive: true });
+  for (const [name, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+    fs.writeFileSync(path.join(root, name), text);
+  }
+}
+
+/** @param {string[]} command @param {string} cwd @param {string} root */
+function observe(command, cwd, root) {
+  const r = spawnSync(process.execPath, ['--import', preload, ...command], { cwd, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
+  assert.equal(r.error, undefined, String(r.error));
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr, files: tree(root) };
+}
+
+/**
+ * @param {string} original repository-relative path of the tool
+ * @param {string} written a file holding the written module (`written` of a reading)
+ * @param {{ label: string, args: string[], files?: Record<string, string>, cwd?: 'root' | 'sandbox' }[]} examples
+ */
+export function parityOf(original, written, examples) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-parity-'));
+  const sandbox = path.join(root, 'sandbox');
+  const runner = fileURLToPath(import.meta.url);
+  try {
+    return examples.map(example => {
+      const args = example.args.map(a => a.replaceAll(SANDBOX, sandbox));
+      const cwd = example.cwd === 'sandbox' ? sandbox : ROOT;
+      prepare(sandbox, example.files);
+      const before = observe([path.join(ROOT, original), ...args], cwd, sandbox);
+      prepare(sandbox, example.files);
+      const after = observe([runner, 'run', written, path.join(ROOT, original), ...args], cwd, sandbox);
+      const differs = ['status', 'stdout', 'stderr', 'files'].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+      const hide = (/** @type {string} */ s) => s.replaceAll(sandbox, SANDBOX);
+      const view = (/** @type {any} */ o) => ({ ...o, stdout: hide(o.stdout), stderr: hide(o.stderr) });
+      return { label: example.label, holds: !differs.length, differs, original: view(before), written: view(after) };
+    });
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+}
+
+async function run([written, original, ...args]) {
+  const { startTool } = await import('./start.mjs');
+  const document = JSON.parse(fs.readFileSync(written, 'utf8'));
+  await startTool(document.written ?? document, pathToFileURL(original).href, { argv: [process.execPath, original, ...args] });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]) && process.argv[2] === 'run')
+  await run(process.argv.slice(3));

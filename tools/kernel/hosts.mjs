@@ -43,7 +43,7 @@ const failure = e => ({ error: { code: String(e?.code ?? e?.name ?? 'ERROR'), me
 const kindOf = st => st.isFile() ? 'file' : st.isDirectory() ? 'folder' : st.isSymbolicLink() ? 'link' : 'other';
 
 /**
- * @param {{ process?: NodeJS.Process, fetch?: typeof fetch, now?: () => number, wall?: () => number }} [bindings]
+ * @param {{ process?: NodeJS.Process, argv?: string[], fetch?: typeof fetch, now?: () => number, wall?: () => number }} [bindings]
  */
 export function hostsOf(bindings = {}) {
   const proc = bindings.process ?? process;
@@ -111,7 +111,7 @@ export function hostsOf(bindings = {}) {
         return isClassified(q.env) ? { reference: { env: q.env }, set: value !== undefined } : { value: value ?? null };
       }
       switch (q.read) {
-        case 'argv': return { value: [...proc.argv] };
+        case 'argv': return { value: [...(bindings.argv ?? proc.argv)] };
         case 'cwd': return { value: proc.cwd() };
         case 'platform': return { value: proc.platform };
         case 'execPath': return { value: proc.execPath };
