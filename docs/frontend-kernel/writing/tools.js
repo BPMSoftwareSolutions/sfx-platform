@@ -545,6 +545,15 @@ if (toolRule) {
   // process.exit(code): the output host ends the process; the run ends there, at its own outcome.
   const toolExit = (s, node, r) => {
     const c = s.c, when = guard(s);
+    // In a staged loop the exit is the item's failure: the items' prints and writes before it are made, then the
+    // process ends with its code.
+    if (s.loop && ruleOf('exit-in-loop') && !s.mapped && !s.each) {
+      if (when === false) return scalar(null);
+      mark(s, node, ruleOf('exit-in-loop'), 'exit');
+      s.loop.exits = true;
+      loopFailure(s, when, object({ exit: expression(s, node.arguments[0]) }));
+      return scalar(null);
+    }
     if (c.inline || s.loop || when === false) return scalar(hole(s, node));
     provide(s, node, r);
     const count = (labels.get('exit') ?? 0) + 1;
@@ -969,6 +978,7 @@ if (toolRule) {
     if (parent) {
       if (parent.round === 2) loop.effects.forEach((e, i) => parent.effects.push({ r: e.r, node: e.node, list: ref('#effect' + i), when: bool(guard(s)) }));
       // An inner loop's failure is its outer item's: that item fails there, and the statements after it do not run.
+      if (loop.exits) parent.exits = true;
       if (loop.failures.length) raise(s, node, test(s, and(guard(s), not(nothing(ref('#failure'))))), ref('#failure'), 'loop failed');
       return;
     }
@@ -982,7 +992,22 @@ if (toolRule) {
         raise(s, e.node, test(s, and(when, { op: 'some', ...first })), refusalOf(member({ op: 'find', ...first }, 'error')), e.r.id + ' refused');
       }
     });
+    if (loop.failures.length && loop.exits && ruleOf('exit-in-loop')) return loopExit(s, node, ref('#failure'));
     if (loop.failures.length) raise(s, node, test(s, and(guard(s), not(nothing(ref('#failure'))))), ref('#failure'), 'loop failed');
+  };
+  // A loop that ended at an item's exit ends the process with its code, after the items' effects; any other failure
+  // is raised as before.
+  const loopExit = (s, node, failed) => {
+    const code = member(failed, 'exit'), failing = and(guard(s), not(nothing(failed)));
+    raise(s, node, test(s, and(failing, nothing(code))), failed, 'loop failed');
+    const when = bool(test(s, and(failing, not(nothing(code))))), r = ruleOf('exit'), name = number(s.c, r.id);
+    s.c.steps.push({ name, provider: 'output', ...(when === true ? {} : { when }), expression: object({ exit: code }) });
+    mark(s, node, r, 'provider:output');
+    claim(s.c, name, s.c.forms.length - 1);
+    const count = (labels.get('exit') ?? 0) + 1;
+    labels.set('exit', count);
+    s.c.throws.push({ message: count > 1 ? 'exit ' + count : 'exit', when, form: s.c.forms.at(-1) });
+    s.c.thrown = test(s, or(s.c.thrown, when));
   };
   const baseIterate = iterate;
   // for (const [index, item] of list.entries()): the list itself, each item given with its index.

@@ -128,6 +128,10 @@
     {
       "n": 132,
       "says": "Boolean(value) holds a value true as JavaScript does, and a text's replace by a pattern written in place may call a callback for each match."
+    },
+    {
+      "n": 133,
+      "says": "An exit inside a staged loop ends the process after the prints and writes of the items before it and of its own item before it, with its code."
     }
   ],
   "rules": [
@@ -3575,6 +3579,26 @@
                     "op": "node-pattern",
                     "method": "pieces"
                   }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 133,
+          "says": "Exit inside a loop.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "exit-in-loop",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "process.exit(code) inside a staged loop is that item's failure: the prints and writes of the items before it, and its own before it, are made, then the process ends with its code.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {}
                 }
               ]
             }
