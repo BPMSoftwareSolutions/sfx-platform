@@ -2,6 +2,7 @@
 // The read is the basis of a publication. Neither the drawing, tab storage nor a
 // publisher receipt can supply a missing member of the active catalogue.
 import { sha256 } from './sha256.js';
+import { canonical } from '../../sej/js/declaration.js';
 import { documentOf, operationOf, domainOf, storedText, revisedOf, stepsOf, invokedOf } from './declaration.js';
 import { activeOf, findingsOf, genId } from './model.js';
 
@@ -91,26 +92,32 @@ export function sameValue(a, b) {
 export function activationEvidence(source, receipts) {
   const { manifest, catalogDigest } = source;
   const record = receipts.find(({ runId, output: r }) => r?.contractId === 'host-catalog-receipt.v1'
-    && r.operation === 'activate' && r.status === 'ACTIVATED' && r.runId === runId && runId
+    && r.operation === 'activate' && r.status === 'ACTIVATED' && typeof runId === 'string' && runId && r.runId === runId
     && r.candidateDigest === catalogDigest && r.generation === manifest.generation
-    && Array.isArray(r.failures) && !r.failures.length && Array.isArray(r.fixtures));
+    && Array.isArray(r.failures) && !r.failures.length && Array.isArray(r.fixtures)
+    && Number.isSafeInteger(r.pointerGenerationAfter) && r.pointerGenerationAfter > 0
+    && Number.isSafeInteger(r.pointerGenerationBefore) && r.pointerGenerationBefore >= 0
+    && r.pointerGenerationAfter !== r.pointerGenerationBefore
+    && Array.isArray(r.writes) && r.writes.some((/** @type {any} */ w) => w?.operation === 'write-pointer'
+      && w.digest === catalogDigest && w.expectedGeneration === r.pointerGenerationBefore && w.objectGeneration === r.pointerGenerationAfter));
   if (!record) return null;
   const { runId, output } = record, revision = `${manifest.generation}@${catalogDigest}`;
   const byOrdinal = new Map();
   for (const f of output.fixtures) {
-    if (!Number.isSafeInteger(f?.fixtureOrdinal) || byOrdinal.has(f.fixtureOrdinal)) return null;
+    if (!Number.isSafeInteger(f?.fixtureOrdinal) || f.fixtureOrdinal < 1 || byOrdinal.has(f.fixtureOrdinal)) return null;
     byOrdinal.set(f.fixtureOrdinal, f);
   }
   let ordinal = 0;
-  const passed = [];
+  const passed = [], mismatched = [];
   for (const c of manifest.capabilities) for (const fixture of c.fixtures) {
     const f = byOrdinal.get(++ordinal);
-    if (f?.runId === runId && f.authorityRevision === revision && f.capabilityId === c.capabilityId
-        && f.passed === true && f.failure === null && sameValue(f.outcome, fixture.expected)) {
-      passed.push({ command: c.capabilityId, input: fixture.input, outcome: f.outcome, ordinal });
-    }
+    if (f?.runId !== runId || f.authorityRevision !== revision || f.capabilityId !== c.capabilityId
+        || f.failure !== null || typeof f.passed !== 'boolean' || !Object.hasOwn(f, 'outcome')) continue;
+    const match = { command: c.capabilityId, input: fixture.input, ordinal };
+    if (!sameValue(f.outcome, fixture.expected)) mismatched.push({ ...match, outcomeDigest: 'sha256:' + sha256(canonical(f.outcome)) });
+    else if (f.passed) passed.push({ ...match, outcome: f.outcome });
   }
-  return { catalogDigest, runId, passed };
+  return { catalogDigest, runId, passed, mismatched };
 }
 
 /** The active read can name a generation before its publication receipt has loaded.

@@ -221,19 +221,19 @@ export function apply(D, s0, t) {
   else if (k === 'folder') { s.screen = 'files'; s.folder = id; s.conversion = null; }
   else if (k === 'file') {
     // A file opened on the live page shows the parity its last revision kept.
-    if (!s.scene && s.file !== id) Object.assign(s, { conversion: null, asked: false, member: null, source: null, mech: null, diff: false, lives: [], tie: null, fx: {}, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
+    if (!s.scene && (s.file !== id || s.screen !== 'file')) Object.assign(s, { conversion: null, asked: false, member: null, source: null, mech: null, diff: false, lives: [], tie: null, fx: {}, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
     s.screen = 'file'; s.file = id; s.sel = null;
   }
   else if (k === 'doc') Object.assign(s, { screen: 'doc', doc: id, source: null, sel: null, tie: null, fx: {}, conversion: null });
   else if (k === 'member') s.member = id;
-  else if (k === 'source') { s.source = id; s.sel = null; }
+  else if (k === 'source') { s.source = id; s.sel = null; s.tie = null; }
   else if (k === 'part') s.sel = id;
   else if (t === 'close') s.sel = null;
   else if (t === 'parity:run') { s.parity = revisionNow(D, s)?.n ?? null; s.diff = false; s.lives = []; }
   else if (t === 'parity:diff') s.diff = true;
-  // A tie pressed stays open until another is. A fixture pressed runs on its source's board, step by step.
+  // A selection belongs to a single comparison. A new fixture starts without a pinned result.
   else if (k === 'tie') s.tie = id;
-  else if (k === 'fx') { const [source, n] = id.split(':'); s.fx = { ...s.fx, [source]: Number(n) }; s.play = source; }
+  else if (k === 'fx') { const [source, n] = id.split(':'); s.fx = { ...s.fx, [source]: Number(n) }; s.play = source; s.tie = null; }
   else if (k === 'mech') s.mech = id;
   else if (k === 'live') s.lives = [...s.lives, id];
   else if (t === 'approve:replace') s.approved = true;
@@ -282,6 +282,10 @@ export function targets(D, S) {
   const m = moduleOf(D, S);
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
+    if (!S.scene) {
+      for (const { file } of comparisonsOf(D)) out.add(`file:${file}`);
+      for (const d of Object.values(D.documents)) out.add(`doc:${d.id}`);
+    }
     const shown = D.inventory.files.filter((/** @type {any} */ f) => f.folder === folderOf(D, S).id).map((/** @type {any} */ f) => f.id);
     for (const id of shown) {
       const d = standsFor(D, S, id);
@@ -303,6 +307,7 @@ export function targets(D, S) {
     for (const x of M.ties) if (x.reached) out.add(`tie:${x.id}`);
   }
   if (S.screen === 'file' && m) {
+    if (!S.scene && D.documents[m.file]) out.add(`doc:${D.documents[m.file].id}`);
     for (const x of m.members) out.add(`member:${x.name}`);
     if (D.mechanics && m.reading) for (const g of mechTiles(D, m)) out.add(`mech:${g.id}`);
     const src = sourcesAt(D, S);
@@ -383,7 +388,14 @@ const docRuns = new WeakMap();
 export function docFixtures(D, d) {
   if (!docRuns.has(d)) {
     const world = runnable(D, d.sources);
-    docRuns.set(d, d.fixtures.map((/** @type {any} */ f) => {
+    // Early documents kept the examples and fixtures in the registered module.
+    // Only use that set when this document and the registered writing agree.
+    const m = D.modules[d.module];
+    const same = !d.fixtures.length && m && d.loads.every((/** @type {any} */ x) => x.holds)
+      && m.copy === d.retired && m.parity?.copy.digest === d.digest && m.revision.digest === d.revision.digest
+      && m.fixtures.length === d.proof?.fixtures && canonical(m.pinned) === canonical(d.sources);
+    const fixtures = same ? m.fixtures.map((/** @type {any} */ f) => ({ ...f, given: givenOf(m, f) })) : d.fixtures;
+    docRuns.set(d, fixtures.map((/** @type {any} */ f) => {
       const named = inputsOf(f);
       return { f, named, run: named.length || !world[f.source] ? null : fixtureRunOf(world[f.source], { label: f.label, given: f.given, answers: f.answers ?? {}, expect: f.expect }, { world, kernels: D.X.kernels, kernel: D.kernel.kernel.id }) };
     }));
@@ -475,14 +487,27 @@ export const runSteps = (D, S) => (S.play && boardSource(D, S)?.id === S.play ? 
  * is opened. @param {any} D @param {any} S @param {any} src
  */
 function verifyHtml(D, S, src) {
-  const W = D.surface.source, M = sourceBoard(D, S, src), reached = M.ties.filter((/** @type {any} */ t) => t.reached), m = docOf(D, S) ? null : moduleOf(D, S);
-  const tone = reached.some((/** @type {any} */ t) => !t.same) ? 'red' : reached.length && reached.length === M.ties.filter((/** @type {any} */ t) => !t.off).length ? 'green' : 'blue';
+  const W = D.surface.source, M = sourceBoard(D, S, src), m = docOf(D, S) ? null : moduleOf(D, S);
+  const summary = { total: 0, matched: 0, different: 0, waiting: 0 };
+  for (const t of M.ties) {
+    if (t.off) continue;
+    summary.total++;
+    if (!t.reached) summary.waiting++;
+    else if (t.same) summary.matched++;
+    else summary.different++;
+  }
+  const selected = M.n == null ? null : M.runs[M.n];
+  const playing = S.fxAt != null;
+  const differs = summary.different || (selected && !playing && !selected.holds);
+  const complete = selected && !playing && !summary.waiting && summary.total > 0;
+  const head = differs ? W.different : playing ? W.running : !selected ? W.head : !complete ? W.pending : selected.ok ? W.matched : W.expectedFailure;
+  const tone = differs ? 'red' : !complete ? 'blue' : selected.ok ? 'green' : 'amber';
   // A difference is read off parity's run on the writing as it stands: once the file is written again, its written tie says the run is old.
   const r = m ? revisionNow(D, S) : null, rev = r && S.parity === r.n ? parityOf(D, S, r.n) : null, parts = !!rev && !rev.holds;
   const acts = m ? `${runBtn(D, S)}${parts && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(D.surface.parity.showDiff)}</span>`, 'act') : ''}` : '';
   const beside = parts && S.diff ? `<div class="fk-bp fk-diffpane" style="grid-area:diff">${diffHtml(D, m, rev)}</div>` : '';
   const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(M.runs.length ? fill(W.idle, { kernel: D.kernel.kernel.word }) : W.runsNone)}</b></div><small>${esc(M.runs.length ? W.idleRun : W.idleNone)}</small></div>`;
-  return boardHtml(M, { W, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: 'verified', acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
+  return boardHtml(M, { W: { ...W, head }, summary, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: differs ? 'difference' : tone === 'green' ? 'verified' : 'fixture', acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
     draw: (/** @type {any} */ b, /** @type {Map<string, string>} */ lights) => D.E.drawCircuit(b.lay, { D: D.E.D, c: b.doc, cap: b.id, sel: null, related: new Set(), lights }) });
 }
 /** A parity action as the view says it. @param {any} D @param {any} a */
@@ -623,6 +648,28 @@ function viewbar(D, S) {
 
 // ------------------------------------------------------------------ Files
 
+/** A use case opens the actual comparison for the file the kernel registered.
+ * @param {any} D */
+function comparisonsOf(D) {
+  return D.uses.flatMap((/** @type {any} */ u) => u.scene ? u.files
+    .filter((/** @type {string} */ file) => moduleOfFile(D, file)?.scene === u.scene)
+    .map((/** @type {string} */ file) => ({ file, title: u.title, glyph: u.glyph })) : []);
+}
+
+/** @param {any} D */
+function reviewLinks(D) {
+  const W = D.surface.files;
+  const links = comparisonsOf(D).map((/** @type {any} */ u) =>
+    btn('file:' + u.file, icon(u.glyph) + '<span>' + esc(u.title) + '</span>', 'act', u.title + ' · ' + u.file)).join('');
+  const docs = Object.values(D.documents).sort((a, b) => a.id.localeCompare(b.id))
+    .map(d => `<option value="doc:${esc(d.id)}">${esc(pathOf(d.id))}</option>`).join('');
+  return `<div class="fk-review">
+    ${links}
+    ${docs ? `<select aria-label="${esc(W.openDoc)}" data-document><option value="">${esc(W.openDoc)}</option>${docs}</select>` : ''}
+    <a class="act" href="${esc(W.catalogue.href)}">${icon('inspect')}<span>${esc(W.catalogue.label)}</span></a>
+  </div>`;
+}
+
 /** @param {any} D @param {any} S */
 function files(D, S) {
   const W = D.surface.files, I = D.inventory;
@@ -645,7 +692,7 @@ function files(D, S) {
   const lit = moduleOf(D, S)?.scene ?? null;
   const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene && u.scene === lit ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
   return `<div class="fk-page">${readingNotice(D)}`
-    + lens('blue', 'folders', W.head, fill(W.line, { files: I.total.files, bytes: size(D, I.total.bytes), listed: I.given }), `<p class="rp-proof">${icon('check-circle')}<span>${esc(fill(W.progress, { done: done.length, files: I.total.files, bytes: size(D, replacedBytes) }))}</span></p>${n ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(D.release ? W.documents : W.documentsHere, { n, commit: D.release ?? '' }))}</span></p>` : ''}<div class="tiles fk-folders">${tiles}</div>`)
+    + lens('blue', 'folders', W.head, fill(W.line, { files: I.total.files, bytes: size(D, I.total.bytes), listed: I.given }), `<p class="rp-proof">${icon('check-circle')}<span>${esc(fill(W.progress, { done: done.length, files: I.total.files, bytes: size(D, replacedBytes) }))}</span></p>${n ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(D.release ? W.documents : W.documentsHere, { n, commit: D.release ?? '' }))}</span></p>` : ''}${S.scene ? '' : reviewLinks(D)}<div class="tiles fk-folders">${tiles}</div>`)
     + lens('plain', folder.glyph, folder.word, `${folder.path || I.root} · ${fill(W.folder, { files: folder.total.files, bytes: size(D, folder.total.bytes) })}`, `<table class="lk-table fk-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`)
     + lens('violet', 'route', W.plan, W.planAbout, `<ol class="tiles fk-plan">${plan}</ol>`)
     + `</div>`;
@@ -691,7 +738,9 @@ function fileScreen(D, S) {
   // The circuit across the top, as Maintenance stands its canvas over the SEJ; a clicked part's SEJ and spec beside it.
   const circuitRow = `<section class="fk-circuitrow${cur && S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit, W.circuitAbout, cur ? `<small>${esc(cur.id)}</small>` : '')}${cur ? circuitHtml(D, S, cur) : note(W.noCircuit)}</div>${cur ? revealHtml(D, S, cur) : ''}</section>`;
 
-  const head = lens(st.tone === 'plain' ? 'blue' : 'green', 'file', m.file, `${size(D, m.bytes)} · ${m.digest.slice(0, 19)}… · ${st.label}`, '');
+  const doc = !S.scene && D.documents[m.file];
+  const open = doc ? btn('doc:' + doc.id, icon('braces') + '<span>' + esc(pathOf(doc.id)) + '</span>', 'act') : '';
+  const head = lens(st.tone === 'plain' ? 'blue' : 'green', 'file', m.file, `${size(D, m.bytes)} · ${m.digest.slice(0, 19)}… · ${st.label}`, open);
   return `<div class="fk-page fk-filepage">${readingNotice(D)}${head}${mechanicsHtml(D, S, m)}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${cur ? verifyHtml(D, S, cur) : ''}${lower(D, S)}</div>`;
 }
 

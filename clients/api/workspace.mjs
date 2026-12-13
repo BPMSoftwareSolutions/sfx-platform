@@ -272,8 +272,25 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     }
     if (path === '/workspace/execution') return Response.json({ configured: true, globalObserver: true });
     if (path === '/events') return forward(path + url.search);
-    // Provider-by-ID exists. The desktop selection also requires the backend to
-    // bind that provider to the requested circuit detail and snapshot digest.
+    // An ID lookup is a report only. It cannot supply a selection for a circuit
+    // detail or snapshot. Discard all result sets except the named identity.
+    const provider = /^\/workspace\/providers\/([a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127})\/inspection$/.exec(path);
+    if (provider && !url.search) {
+      const id = provider[1];
+      const response = await forward('/sfx/v1/providers/' + id + '/inspection');
+      const body = response.ok ? await response.json().catch(() => null) : null;
+      const sets = Array.isArray(body?.resultSets) ? body.resultSets.filter(s => s?.name === body.identityResultSet) : [];
+      const rows = sets.length === 1 && Array.isArray(sets[0].rows) ? sets[0].rows : [];
+      const row = rows[0], state = row?.provider_state;
+      const digest = typeof row?.definition_digest === 'string' ? row.definition_digest.replace(/^sha256:/, '').toLowerCase() : '';
+      if (body?.contractId !== 'provider-inspection.v1' || body.status !== 'READ' || body.providerId !== id
+          || body.identityResultSet !== 'provider_identity' || rows.length !== 1 || row?.provider_id !== id
+          || !(state === 'ABSENT' ? row.definition_digest == null : state === 'DECLARED' && /^[a-f0-9]{64}$/.test(digest)))
+        return Response.json({ error: 'PROVIDER_IDENTITY_UNVERIFIED' }, { status: response.ok ? 502 : response.status });
+      return Response.json({ providerId: id, status: body.status, reported: state,
+        definitionDigest: digest ? 'sha256:' + digest : null });
+    }
+    // The existing detail lookup needs independent selection evidence.
     if (path === '/workspace/provider-inspection')
       return Response.json({ error: 'PROVIDER_SELECTION_READ_NOT_DECLARED' }, { status: 501 });
     // The caller's runs the identity database retains, newest first, of every

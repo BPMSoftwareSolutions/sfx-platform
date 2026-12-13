@@ -39,6 +39,11 @@
     {
       "id": "read-by-rule",
       "kind": "foundation",
+      "inspection": {
+        "namespace": "sidefx:providers",
+        "id": "frontend-parser-v1",
+        "port": "frontend-parser-v1-port.v1"
+      },
       "commands": [
         "read-code-into-circuit"
       ],

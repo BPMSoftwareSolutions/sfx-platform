@@ -74,24 +74,10 @@ async function rewrite({ file, relative, doc }, options) {
   const { calls } = resolveInputs(doc.evidence).scenario;
   const result = await modelFromCalls({ reader, graph, file, relative, calls }, options);
   if (result.pending) return result;
-  const value = ownedSpecs(result.value);
+  const value = result.value;
   value.evidence = bindInputs(value.evidence, doc.evidence.retained ?? []);
   assert.equal(value.evidence.examples.length, doc.evidence.examples.length, 'Another set of examples');
   return { runs: result.runs, value };
-}
-
-/** The spec of each linked source, from the document of the file that owns it: its candidate, else the one that stands. @param {any} doc */
-function ownedSpecs(doc) {
-  const missing = Object.values(doc.sources).filter(src => !src.feature);
-  if (!missing.length) return doc;
-  const sources = { ...doc.sources };
-  for (const src of missing) {
-    const owner = doc.imports.flatMap(file => [documentFile(file, false), path.join(CIRCUIT, file.slice(0, -3) + '.sej.json')])
-      .filter(file => fs.existsSync(file)).map(file => JSON.parse(text(file)).sources[src.id]).find(own => own?.feature);
-    assert(owner, src.id + ' is another file\'s, and that file has no spec yet');
-    sources[src.id] = { ...src, feature: owner.feature };
-  }
-  return { ...doc, sources, manifest: { sources: doc.manifest.sources.map(pin => ({ ...pin, digest: sha256(canonical(sources[pin.id])) })) } };
 }
 
 const typed = doc => Object.values(doc.sources).every(src => src.given.every(g => g.type));

@@ -593,6 +593,16 @@
             "kind": {
               "const": "foundation"
             },
+            "inspection": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["namespace", "id", "port"],
+              "properties": {
+                "namespace": { "type": "string", "minLength": 1 },
+                "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,127}$" },
+                "port": { "type": "string", "minLength": 1 }
+              }
+            },
             "meets": {
               "$ref": "#/$defs/meets"
             },

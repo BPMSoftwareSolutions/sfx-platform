@@ -94,17 +94,72 @@ export function foundationEvidence(D, m) {
     if (!hashes.has(v)) hashes.set(v, wireDigest(v));
     return hashes.get(v);
   };
-  const observed = m.fixtures.map((/** @type {any} */ f) => {
+  // A receipt position can discharge one obligation only. Never consume a row
+  // from another command, substitute an expected answer or count a refusal.
+  const used = new Set();
+  const rows = receipt ? [...receipt.passed, ...(receipt.mismatched ?? [])] : [];
+  const comparisons = m.fixtures.map((/** @type {any} */ f) => {
     const w = f.observation ?? { command: commands[0], input: f.input, expected: { outcome: f.outcome } };
-    return commands.includes(w.command) && receipt?.passed.find((/** @type {any} */ r) =>
-      r.command === w.command && (w.inputDigest || w.expectedDigest
-        ? !('input' in w || 'expected' in w) && digest(r.input) === w.inputDigest && digest(r.outcome) === w.expectedDigest
-        : sameValue(r.input, w.input) && sameValue(r.outcome, w.expected)));
+    const pinned = 'inputDigest' in w || 'expectedDigest' in w;
+    const valid = commands.includes(w.command) && ids.has(w.command)
+      && (!pinned || (!('input' in w || 'expected' in w) && w.inputDigest && w.expectedDigest));
+    const candidates = valid ? rows.filter(r => r.command === w.command && !used.has(r.ordinal)
+      && (pinned ? digest(r.input) === w.inputDigest : sameValue(r.input, w.input))) : [];
+    const match = candidates.find(r => 'outcome' in r && (pinned
+      ? digest(r.outcome) === w.expectedDigest : sameValue(r.outcome, w.expected)));
+    const actual = match ?? candidates[0];
+    const value = match?.outcome;
+    const status = value?.status ?? value?.outcome;
+    const refused = match && (value == null || value === '' || (typeof value === 'object' && !Object.keys(value).length)
+      || (typeof status === 'number' && status >= 400) || status === 'REFUSED' || status === 'NOT_FOUND');
+    const observed = !refused && match ? match : undefined;
+    if (observed) used.add(observed.ordinal);
+    return {
+      command: w.command, observed, ordinal: actual?.ordinal,
+      state: observed ? 'matched' : refused ? 'refused' : actual ? 'different' : 'pending',
+      input: w.inputDigest, expected: w.expectedDigest,
+      actualInput: pinned && actual ? digest(actual.input) : null,
+      actualAnswer: pinned && actual ? actual.outcomeDigest ?? digest(actual.outcome) : null,
+    };
   });
+  const observed = comparisons.map((/** @type {any} */ c) => c.observed);
   const matches = observed.map(Boolean);
   const passed = matches.filter(Boolean).length;
-  return { run: receipt?.runId, observed, matches, passed, total: matches.length,
+  return { run: receipt?.runId, observed, matches, passed, total: matches.length, comparisons,
     served: passed > 0 && passed === matches.length && commands.every((/** @type {string} */ id) => ids.has(id)) };
+}
+
+/** Show only digests and receipt positions. Never render an attachment or a provider's answer.
+ * @param {any} S @param {any} D @param {any} m @param {any} evidence */
+function comparisonOf(S, D, m, evidence) {
+  const W = D.surface.consumer.editor.foundation;
+  const rows = evidence.comparisons;
+  const select = S.comparison;
+  const first = rows.findIndex((/** @type {any} */ r) => !r.observed);
+  const i = select?.make === m.id && select?.digest === D.active?.catalogDigest && rows[select.index]
+    ? select.index : Math.max(0, first);
+  const r = rows[i];
+  if (!r) return `<p class="ed-note">${esc(W.noCases)}</p>`;
+  const link = evidence.run ? '<a href="/circuit/explorer?run=' + encodeURIComponent(evidence.run) + '">' +
+    esc(fill(W.observed, { run: evidence.run })) + '</a>' : esc(W.unverified);
+  const source = D.active ? fill(W.generation, { n: D.active.manifest.generation }) : W.unread;
+  const options = m.fixtures.map((/** @type {any} */ f, /** @type {number} */ n) =>
+    `<option value="${n}"${n === i ? ' selected' : ''}>${n + 1} · ${esc(f.label ?? f.from)} · ${esc(W[rows[n].state])}</option>`).join('');
+  const item = (/** @type {string} */ label, /** @type {string} */ value) =>
+    `<div><span>${esc(label)}</span><code>${esc(value)}</code></div>`;
+  const observed = r.ordinal ? fill(W.position, { n: r.ordinal }) : W.noPosition;
+  const values = r.input ? `<div class="cn-values">
+    <div><b>${esc(W.required)}</b>${item(W.input, r.input)}${item(W.answer, r.expected)}</div>
+    <div><b>${esc(observed)}</b>${r.ordinal ? item(W.input, r.actualInput) + item(W.answer, r.actualAnswer)
+      : `<p>${esc(evidence.run ? W.noPair : W.unverified)}</p>`}</div>
+  </div>` : `<p>${esc(observed)}</p>`;
+  return `<section class="cn-compare" data-result="${r.state}">
+    <header><strong>${esc(source)}</strong><span>${esc(fill(W.coverage, evidence))}</span><span>${link}</span></header>
+    <div class="cn-pick"><label>${esc(W.choose)}<select data-comparison>${options}</select></label>
+      <span>${esc(r.command)} · ${esc(W.expects)} <b>${esc(m.fixtures[i].outcome)}</b></span>
+      <strong role="status">${esc(W[r.state])}</strong></div>
+    ${values}
+  </section>`;
 }
 
 /**
@@ -223,10 +278,15 @@ function stageFixtures(S, D, m, rows) {
  */
 export function consumerStep(T, c, D, S) {
   const W = D.surface.consumer;
-  if (c.consumer) return { ...T, view: 'consumer', consumer: c.consumer, sel: c.sel ?? null, editor: null, panel: null, form: {} };
+  if (c.consumer) return { ...T, view: 'consumer', consumer: c.consumer, sel: c.sel ?? null, comparison: null, editor: null, panel: null, form: {} };
   if (c.show) return { ...T, view: 'catalogue', sel: c.show, editor: null, panel: null, form: {} };
   const C = consumerOf(S, D);
   if (!C) return null;
+  if (c.compare != null && S.view === 'consumer' && S.sel?.startsWith('need:')) {
+    const m = makeFor(C, S.sel.slice(5));
+    if (m?.kind !== 'foundation' || !Number.isInteger(c.compare) || !m.fixtures[c.compare]) return S;
+    return { ...T, comparison: { make: m.id, digest: D.active?.catalogDigest, index: c.compare } };
+  }
   if (c.fixtureList && S.view === 'consumer') {
     const m = makeOf(C, c.fixtureList);
     if (m?.meets.includes(partOf(S.sel).key)) return stageFixtures(T, D, m, c.rows);
@@ -460,12 +520,7 @@ export function consumerLensOf(S, D) {
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
     if (D.liveCatalogue && m.kind === 'foundation') {
       const F = W.editor.foundation, evidence = foundationEvidence(D, m);
-      const source = evidence.run ? '<a href="/circuit/explorer?run=' + encodeURIComponent(evidence.run) + '">' +
-        esc(fill(F.observed, { run: evidence.run })) + '</a>' : esc(F.unverified);
-      const results = m.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) =>
-        '<li>' + esc((f.observation?.command ?? m.commands[0]) + ' · ' + (f.label ?? f.from) + ' → ' + f.outcome + ' · ' + (evidence.matches[i] ? F.matched : F.pending)) + '</li>').join('');
-      extra = '<p class="ed-note">' + esc(fill(F.coverage, evidence)) + '</p><p class="ed-note">' + source
-        + '</p><ul>' + results + '</ul><p class="ed-note">' + esc(F.declare) + '</p>' + extra;
+      extra = comparisonOf(S, D, m, evidence) + '<p class="ed-note">' + esc(F.declare) + '</p>' + extra;
       if (loadable(m) && !evidence.served && D.active?.originals.has(m.commands[0]) && !S.publishing) {
         extra += '<label class="fld cn-fx"><span>' + esc(F.load) + '</span><input type="file" accept=".json,application/json" data-fixture-list="' +
           esc(m.id) + '"><small>' + esc(F.loadAbout) + '</small></label>';

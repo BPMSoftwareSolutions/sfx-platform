@@ -21,7 +21,7 @@ import { requestOf as vaultRequestOf, secretsOf } from './js/vault.js';
 import { cancelRequestOf, execRequestOf, tabOf } from '../sql/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
 import { estimateOf } from './js/bill.js';
-import { authorRequestOf, authoredOf, statusOf } from './js/consumer.js';
+import { authorRequestOf, authoredOf, foundationEvidence, statusOf } from './js/consumer.js';
 import { publishableOf } from './js/model.js';
 import { publicationOf, activationEvidence } from './js/publication.js';
 import { sha256 } from './js/sha256.js';
@@ -621,28 +621,43 @@ test('live behavior opens its commands and cannot stage a manifest addition', ()
 
 test('only matching observed results in the active revision satisfy the complete behavior', async () => {
   /** @param {string} file */
-  const read = async file => JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/' + file + '.json.gz', import.meta.url))).toString());
-  const record = await read('round-3-receipt'), earlier = await read('active-39');
-  // Exercise the join with the unchanged first fixture and the revision identified by the retained receipt.
-  const { generation, candidateDigest: catalogDigest } = record.output;
-  const c = earlier.manifest.capabilities.find((/** @type {any} */ x) => x.fixtures.length);
-  const active = { catalogDigest, manifest: { generation, capabilities: [c] } };
-  const observation = { command: c.capabilityId, ...c.fixtures[0] };
-  const m = { kind: 'foundation', commands: [c.capabilityId], fixtures: [{ observation }] };
-  const D = { ...liveD(retainedActive(), [...estateIds]), active, catalogue: { activation: activationEvidence(active, [record]) } };
+  const read = async file => JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/evidence/2026-12-11/fixture-twins/' + file + '.json.gz', import.meta.url))).toString());
+  const record = await read('activate-receipt-f761c6aa'), active = await read('active-55');
+  const proof = activationEvidence(active, [record]);
+  const D = { ...liveD(retainedActive(), [...estateIds]), active, catalogue: { activation: proof } };
+  const declared = active.manifest.capabilities.flatMap((/** @type {any} */ c) =>
+    c.fixtures.map((/** @type {any} */ f) => ({ command: c.capabilityId, ...f })));
+  const success = record.output.fixtures.find((/** @type {any} */ f) => f.outcome.status === 200);
+  const observation = declared[success.fixtureOrdinal - 1];
+  const m = { kind: 'foundation', commands: [observation.command], fixtures: [{ observation }] };
   assert.equal(statusOf({}, D, m), 'served');
-  assert.equal(statusOf({}, { ...D, active: earlier }, m), 'open');
+  assert.equal(statusOf({}, { ...D, active: retainedActive() }, m), 'open');
+  assert.equal(foundationEvidence(D, { ...m, fixtures: [...m.fixtures, ...m.fixtures] }).passed, 1);
+  // A retained 400, 404 or REFUSED can match its declaration exactly without proving success.
+  for (const status of [400, 404, 'REFUSED']) {
+    const f = record.output.fixtures.find((/** @type {any} */ row) => row.outcome.status === status);
+    const failure = declared[f.fixtureOrdinal - 1];
+    const result = foundationEvidence(D, { commands: [failure.command], fixtures: [{ observation: failure }] });
+    assert.equal(result.served, false);
+    assert.equal(result.comparisons[0].state, 'refused');
+  }
   const digest = (/** @type {any} */ v) => 'sha256:' + sha256(canonical(v));
   const binding = { command: observation.command, inputDigest: digest(observation.input), expectedDigest: digest(observation.expected) };
   const byDigest = (/** @type {any} */ patch) => ({ ...m, fixtures: [{ observation: { ...binding, ...patch } }] });
   assert.equal(statusOf({}, D, byDigest({})), 'served');
+  const row = foundationEvidence(D, byDigest({ expectedDigest: digest(null) })).comparisons[0];
+  assert.equal(row.state, 'different');
+  assert.equal(row.actualAnswer, binding.expectedDigest);
+  assert.equal(row.actualInput, binding.inputDigest);
+  assert.equal(row.ordinal, success.fixtureOrdinal);
+  assert.equal(foundationEvidence(D, byDigest({ inputDigest: digest(null) })).comparisons[0].state, 'pending');
   for (const patch of [{ inputDigest: digest(null) }, { expectedDigest: digest(null) },
     { input: observation.input }, { expected: observation.expected }, { command: 'other' }])
     assert.equal(statusOf({}, D, byDigest(patch)), 'open');
   assert.equal(statusOf({}, D, { ...m, commands: [...m.commands, 'missing'] }), 'open');
   assert.equal(statusOf({}, D, { ...m, fixtures: [...m.fixtures, { observation: { ...observation, input: {}, expected: {} } }] }), 'open');
   for (const patch of [{ passed: false }, { authorityRevision: 'other' }, { capabilityId: 'other' }, { outcome: null }, { failure: {} }]) {
-    const fixtures = [{ ...record.output.fixtures[0], ...patch }];
+    const fixtures = [{ ...success, ...patch }];
     assert.deepEqual(activationEvidence(active, [{ ...record, output: { ...record.output, fixtures } }])?.passed, []);
   }
   record.output.fixtures.push(record.output.fixtures[0]);

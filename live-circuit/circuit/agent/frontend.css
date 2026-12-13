@@ -12,6 +12,11 @@
   .fk-stage > .fk-page { grid-column: 1; min-height: 0; overflow: auto; }
   .fk-page { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 24px; }
   .fk-page > * { flex: none; }
+  .fk-review { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .fk-review a { text-decoration: none; }
+  .fk-review select { max-width: 100%; min-width: 0; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; background: var(--panel); color: var(--ink); border: 1px solid var(--line2); }
+  .fk-review select:focus-visible { outline: 2px solid var(--blue); }
+  .fk-fxstrip .fk-fx:not(.on), .fk-fxstrip .fk-fx.is-playing { --tone: var(--ink2); }
   .fk-page > .lens { border-bottom: 1px solid var(--line); }
   .fk-page h4 { display: flex; align-items: center; gap: 7px; margin: 4px 0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); }
   .fk-page h4 .ic { width: 14px; height: 14px; }
@@ -268,6 +273,10 @@
   mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--violet) 60%, transparent); }
   .fk-tieout .fk-tiesum { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); text-transform: none; letter-spacing: 0; font-size: 11px; }
   .fk-tieout .fk-tiesum .ic { width: 12px; height: 12px; color: var(--green); }
+  .fk-tieout .fk-tiesum:not([data-state="matched"]) .ic { color: var(--ink3); }
+  .fk-tieout .fk-tiesum[data-state="different"] .ic { color: var(--red); }
+  .fk-tieout > h4 { flex-wrap: wrap; height: auto; }
+  .fk-tieout > h4 .fk-tiesum { white-space: normal; overflow: visible; }
   .fk-tieout { gap: 4px; }
   .fk-ties { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; flex: none; }
   .fk-tie.is-pinned { outline: 2px solid var(--gold); outline-offset: -2px; }
@@ -349,6 +358,7 @@
   .fk-fx > .ic { width: 13px; height: 13px; flex: none; color: var(--tone, var(--ink3)); }
   .fk-fx.tone-ok { --tone: var(--green); }
   .fk-fx.tone-amber { --tone: var(--amber); }
+  .fk-fx.tone-red { --tone: var(--red); }
   .fk-fx b { flex: none; font: 600 10px "JetBrains Mono", Consolas, monospace; letter-spacing: .03em; color: var(--tone); }
   .fk-fx .fk-fxl { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Each chip keeps its outcome whole: the strip wraps before an outcome is cut, and the label takes what room is left. */

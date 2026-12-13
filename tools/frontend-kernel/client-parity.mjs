@@ -1,0 +1,162 @@
+// node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/client-parity.mjs [screenshot-directory]
+// Navigate the shipped pages. Only the workspace reads are intercepted, never a renderer or a client asset.
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { webClient, desktopClient } from '../coverage/clients.mjs';
+
+const out = process.argv[2];
+if (out) mkdirSync(out, { recursive: true });
+const retained = name => JSON.parse(gunzipSync(readFileSync(new URL('../../docs/maintenance/evidence/2026-12-11/fixture-twins/' + name + '.json.gz', import.meta.url))));
+const active = retained('active-55'), receipt = retained('activate-receipt-f761c6aa');
+const reader = JSON.parse(readFileSync(new URL('../../live-circuit/circuit/api-catalogue/data/consumers/frontend-kernel.json', import.meta.url)));
+const need = reader.makes[0];
+const agent = '/circuit/agent';
+const words = JSON.parse(readFileSync(new URL('../../live-circuit/circuit/agent/frontend/data/surface.json', import.meta.url)));
+const catalogue = '/circuit/api-catalogue?consumer=' + reader.id + '&sel=need:' + need.id;
+
+async function walk(start) {
+  const C = await start();
+  const { page, context, origin, name } = C;
+  const errors = [], results = {};
+  page.setDefaultTimeout(9000);
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const shot = async id => {
+    if (out) await page.screenshot({ path: path.join(out, name + '-' + id + '.png') });
+  };
+  try {
+    await context.route('**/*', route => {
+      const req = route.request(), u = new URL(req.url());
+      if (req.method() !== 'GET' || u.origin !== origin) {
+        errors.push(req.method() + ' ' + u.pathname);
+        return route.abort();
+      }
+      if (u.pathname === '/workspace/session' && name === 'web') return route.continue();
+      if (u.pathname === '/workspace/host-catalog/active') return route.fulfill({ json: active });
+      if (u.pathname === '/workspace/retained-runs' && u.searchParams.get('capabilityId') === 'publish-host-capabilities')
+        return route.fulfill({ json: { contractId: 'retained-run-list.v1', status: 'READ', runs: [
+          { runId: receipt.runId, capabilityId: u.searchParams.get('capabilityId'), state: 'completed' }
+        ] } });
+      if (u.pathname === '/workspace/runs/' + receipt.runId + '/output') return route.fulfill({ json: receipt });
+      if (u.pathname.startsWith('/workspace/') || u.pathname === '/events' || u.pathname === '/healthz')
+        return route.fulfill({ contentType: 'application/json', body: 'null' });
+      return route.continue();
+    });
+    await C.size(1600, 1000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const open = address => page.goto(origin + address, { waitUntil: 'domcontentloaded' });
+    await open(agent);
+    const entry = page.getByRole('link', { name: words.shell.here.label, exact: true });
+    await entry.waitFor();
+    results.entry = await entry.getAttribute('href');
+    assert.equal(results.entry, agent + '?frontend=files');
+    await shot('entry');
+    await entry.click();
+    const footer = page.locator('button[data-t="doc:footer"]');
+    await footer.waitFor();
+    results.files = await page.locator('tr[data-file] .fk-link[data-t^="doc:"]').allTextContents();
+    await shot('files');
+    await footer.click();
+    const board = page.locator('.fk-board');
+    const heading = board.locator('h2'), summary = board.locator('.fk-tiesum');
+    const check = async (key, title, state) => {
+      await board.locator('.fk-tiesum[data-state="' + state + '"]').waitFor();
+      const selected = board.locator('button.fk-fx[aria-pressed="true"]');
+      const visible = {
+        title: await heading.innerText(), counts: await summary.innerText(),
+        checks: await board.locator('.fk-tie.is-ok').count(),
+        waiting: await board.locator('.fk-tie.is-wait').count(),
+        outcomes: await selected.locator(':scope > b').allTextContents(),
+      };
+      assert.equal(visible.title, title);
+      assert.equal(await board.locator('.fk-tie.is-red').count(), 0);
+      results[key] = visible;
+      await shot(key);
+    };
+    await check('initial', words.source.head, 'waiting');
+    assert.equal(results.initial.checks, 7);
+    assert.equal(results.initial.waiting, 1);
+    assert.deepEqual(results.initial.outcomes, []);
+    const fixture = board.locator('button.fk-fx').first();
+    await fixture.click();
+    await check('run', words.source.matched, 'matched');
+    assert.equal(results.run.checks, 8);
+    assert.equal(results.run.waiting, 0);
+    assert.deepEqual(results.run.outcomes, ['OPEN_DONE']);
+    await board.locator('.fk-tie.is-ok').last().click();
+    await board.locator('.fk-tie.is-pinned').waitFor();
+    const values = board.locator('.fk-callout code');
+    await values.first().waitFor();
+    results.pinned = await values.allTextContents();
+    assert.deepEqual(results.pinned, ['OPEN_DONE', 'OPEN_DONE']);
+    await shot('pinned');
+    await fixture.click();
+    assert.equal(await values.count(), 0);
+    await C.theme('dark');
+    const press = t => page.locator('[data-t="' + t + '"]').first().click();
+    await open(agent + '?frontend=files');
+    await press('view:kernel');
+    await page.locator('.fk-host').first().waitFor();
+    results.hosts = await page.locator('.fk-host .tile-l').allTextContents();
+    assert.ok(results.hosts.length);
+    await shot('kernel');
+    await press('view:files');
+    const documents = page.locator('[data-document]');
+    results.documents = await documents.locator('option[value^="doc:"]').allTextContents();
+    await documents.selectOption('doc:workbench/js/graph-of');
+    await board.waitFor();
+    await shot('graph');
+    for (const module of ['playback-clock', 'navigation']) {
+      await press('view:files');
+      await press('file:circuit/' + module + '.js');
+      const box = page.locator('.fk-live[data-live="' + module + '"]');
+      await box.scrollIntoViewIfNeeded();
+      const frame = page.frameLocator('iframe.fk-frame');
+      await frame.locator('body[data-ready="1"]').waitFor();
+      assert.ok(await page.locator('iframe.fk-frame').isVisible());
+      results[module] = await frame.locator('h4').allTextContents();
+      assert.ok(results[module][0].includes(module + '.js'));
+      await shot(module);
+      await press('doc:' + module);
+      await board.locator('button.fk-fx').first().waitFor();
+      assert.ok(await board.locator('button.fk-fx.tone-amber').count());
+    }
+    const negative = board.locator('button.fk-fx.tone-amber').first();
+    await negative.click();
+    await check('negative', words.source.expectedFailure, 'matched');
+    assert.equal(results.negative.outcomes.length, 1);
+    await press('view:files');
+    const readerLink = page.locator('.fk-review a');
+    assert.equal(await readerLink.getAttribute('href'), catalogue);
+    await readerLink.click();
+    const compare = page.locator('.cn-compare');
+    const picker = compare.locator('[data-comparison]');
+    await picker.waitFor();
+    assert.equal(await picker.locator('option').count(), need.fixtures.length);
+    assert.match(await compare.locator('header').innerText(), new RegExp(receipt.runId));
+    for (const i of [0, need.fixtures.length - 1]) {
+      if (i) await picker.selectOption(String(i));
+      const row = need.fixtures[i], w = row.observation;
+      const pair = await compare.locator('.cn-values code').allTextContents();
+      assert.deepEqual(pair, [w.inputDigest, w.expectedDigest]);
+      assert.equal(await compare.getAttribute('data-result'), 'pending');
+      assert.equal(await picker.inputValue(), String(i));
+      results['catalogue' + i] = [await compare.innerText(), await picker.locator('option:checked').innerText()];
+      assert.ok(results['catalogue' + i][1].includes(row.label));
+    }
+    await shot('catalogue');
+    assert.deepEqual(errors, []);
+    return results;
+  } catch (e) {
+    console.log(name, page.url(), errors.slice(0,3), (await page.locator('body').innerText()).slice(-500));
+    await shot('failure');
+    throw e;
+  } finally { await C.close(); }
+}
+
+const web = await walk(webClient);
+const desktop = await walk(desktopClient);
+assert.deepEqual(web, desktop);
+console.log('The browser and desktop report the same verification results.');

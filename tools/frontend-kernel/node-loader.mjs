@@ -7,6 +7,7 @@ const record = new URL('record.mjs', import.meta.url).href;
 const generated = new Map(), observed = new Map();
 const adapters = new Map();
 const quoted = JSON.stringify;
+const archive = new URL('retirement/', circuit).href;
 let assets;
 
 function exportsOf(names, expression) {
@@ -53,6 +54,11 @@ export async function resolve(specifier, context, nextResolve) {
   const relative = specifier.startsWith('./') || specifier.startsWith('../') || specifier.startsWith('/');
   if (specifier.startsWith('file:') || (relative && context.parentURL?.startsWith('file:'))) {
     const url = new URL(specifier, context.parentURL).href;
+    // A retired original reaches a helper that has no retired copy where it stands, as the asset map sends it in both clients.
+    if (url.startsWith(archive) && !existsSync(new URL(url))) {
+      const standing = circuit.href + url.slice(archive.length);
+      if (existsSync(new URL(standing)) || existsSync(new URL(standing.replace(/\.js$/, '.sej.json')))) return resolve(standing, context, nextResolve);
+    }
     if (generated.has(url)) return { url, shortCircuit: true };
     const adapter = observed.get(url);
     if (adapter && context.parentURL !== adapter) return { url: adapter, shortCircuit: true };

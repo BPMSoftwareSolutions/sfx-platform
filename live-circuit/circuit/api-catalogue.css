@@ -607,6 +607,21 @@ button.sx-g { cursor: pointer; }
 .cn .cn-need.st-served { --tone: var(--green); } .cn .cn-need.st-open { --tone: var(--amber); }
 .cn .cn-need.st-open .chip-box { stroke-dasharray: 5 4; }
 .cn-extra { display: grid; gap: 10px; }
+.cn-compare { min-width: 0; display: grid; gap: 10px; color: var(--ink2); font-size: 13px; --result: var(--amber); }
+.cn-compare[data-result="matched"] { --result: var(--green); }
+.cn-compare:is([data-result="different"], [data-result="refused"]) { --result: var(--red); }
+.cn-compare header, .cn-pick, .cn-pick label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; min-width: 0; }
+.cn-compare header strong, .cn-values b, .cn-pick b { color: var(--ink); }
+.cn-compare a { color: var(--blue); overflow-wrap: anywhere; }
+.cn-pick label { flex: 1 1 340px; gap: 8px; }
+.cn-pick select { min-width: 0; flex: 1; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line2); border-radius: 7px; padding: 6px; }
+.cn-pick select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.cn-pick strong { color: var(--result); }
+.cn-values { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+.cn-values > div { padding: 10px 12px; display: grid; align-content: start; gap: 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+.cn-values > div + div { border-inline-start: 3px solid var(--result); }
+.cn-values code { display: block; color: var(--ink); font: 12px/1.4 "Cascadia Code", Consolas, monospace; white-space: normal; overflow-wrap: anywhere; }
+.cn-values p { margin: 0; line-height: 1.45; }
 .cn-fixtures { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .cn-fixtures li { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); }
 .cn-from { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--accent-light); text-decoration: none; white-space: nowrap; }

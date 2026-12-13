@@ -285,13 +285,15 @@ export function modelAdmission(given, selection, lineage, accepted) {
   }
   // When the executable is already qualified, or the model reads the lines, put the two closed lists before the nested spec, in both the
   // schema and the example order: a reply that ends with them drops the brace that closes the spec.
-  const lines = Object.values(/** @type {Record<string, any>} */ (given.outline)).some((s) => s.original);
+  const outlined = Object.values(/** @type {Record<string, any>} */ (given.outline)), lines = outlined.some((s) => s.original);
+  // A turn keeps one sentence for each host provider, and it stands on every call of it.
+  const calls = outlined.flatMap((s) => s.providers.map((/** @type {any} */ p) => p.key)), shared = lines && new Set(calls).size < calls.length;
   if (selection.established || lines) {
     schema.required = ['names', 'types', 'failures', 'holes', 'feature'];
     schema.properties = Object.fromEntries(schema.required.map((/** @type {string} */ k) => [k, schema.properties[k]]));
   }
   const messages = [
-    { role: 'system', content: [role.instruction, ...(lines ? [role.original] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
+    { role: 'system', content: [role.instruction, ...(lines ? [role.original] : []), ...(shared ? [role.shared] : []), ...(lines && given.failed === 'spec' ? [role.respec] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
     { role: 'user', content: JSON.stringify(given) },
   ];
   const { digest, revision, conversation } = selection;

@@ -119,8 +119,8 @@ function tiedCircuit(M, o) {
 function fixtureStrip(M, o) {
   const { esc, icon, guide, fill } = o.ui, B = o.words.board, playing = o.at != null;
   const chips = M.runs.map((/** @type {any} */ r, /** @type {number} */ i) => {
-    const on = i === M.n, mark = on ? icon(playing ? 'play' : r.holds ? 'check-circle' : 'difference') : icon('fixture');
-    return `<button type="button" class="fk-fx${on ? ' on' : ''}${on && playing ? ' is-playing' : ''} tone-${r.ok ? 'ok' : 'amber'}" data-t="fx:${esc(M.q)}:${i}">${mark}<b>${esc(r.expect)}</b><span class="fk-fxl">${esc(r.label)}</span><span class="pop" role="tooltip"><b>${esc(r.label)}</b><span>${esc(fill(B.fxSays, { expect: r.expect, outcome: r.outcome ?? '—', kernel: M.kernel }))}</span></span></button>`;
+    const on = i === M.n, mark = on ? icon(playing ? 'play' : !r.holds ? 'difference' : r.ok ? 'check-circle' : 'refused') : icon('fixture');
+    return `<button type="button" aria-pressed="${on}" class="fk-fx${on ? ' on' : ''}${on && playing ? ' is-playing' : ''} tone-${on && !playing && !r.holds ? 'red' : r.ok ? 'ok' : 'amber'}" data-t="fx:${esc(M.q)}:${i}">${mark}<b>${esc(r.expect)}</b><span class="fk-fxl">${esc(r.label)}</span><span class="pop" role="tooltip"><b>${esc(r.label)}</b><span>${esc(fill(on && !playing ? B.fxSays : B.fxExpect, { expect: r.expect, outcome: r.outcome ?? '—', kernel: M.kernel }))}</span></span></button>`;
   }).join('');
   // A board with no fixture to run here says so where its fixtures would stand.
   return `<div class="fk-fxstrip">${guide('fixture', B.fixtures, B.fxAbout, 'icon-only')}${chips || `<span class="fk-fxwait">${icon('info')}${esc(o.W.runsNone)}</span>`}</div>`;
@@ -136,8 +136,12 @@ function tieout(M, o) {
     const about = t.reached ? `${C.cols[1]}: ${full(t.expected)}\n${C.cols[2]}: ${full(t.observed)}${t.source ? `\n${C.cols[3]}: ${t.source}` : ''}` : '';
     return `${head}<li class="fk-tie${t.reached ? (t.same ? ' is-ok' : ' is-red') : t.off ? ' is-off' : ' is-wait'}${t.reached && o.tie === t.id ? ' is-pinned' : ''}"${t.reached ? ` data-t="tie:${esc(t.id)}" tabindex="0"` : ''}><i class="fk-tn">${t.n}</i><div><b>${esc(fill(o.W.ties[t.word], t.say))}</b>${values}</div>${guide(t.reached ? (t.same ? 'check' : 'difference') : t.off ? 'minus' : B.waitsGlyph, word, about, 'icon-only')}</li>`;
   }).join('');
-  const held = M.ties.filter((/** @type {any} */ t) => t.reached && t.same).length, all = M.ties.filter((/** @type {any} */ t) => !t.off).length;
-  return `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(B.tieHead)}</span><small class="fk-tiesum">${icon(held === all ? 'check-circle' : B.waitsGlyph)}${esc(fill(B.holds, { n: held, all }))}</small>${guide('info', B.tieHead, B.tieAbout, 'icon-only')}</h4><ol class="fk-ties">${rows}</ol></div>`;
+  const { matched, total, different, waiting } = o.summary;
+  const state = different ? 'different' : waiting ? 'waiting' : total ? 'matched' : 'empty';
+  const mark = different ? 'difference' : state === 'matched' ? 'check-circle' : B.waitsGlyph;
+  const count = fill(B.holds, { n: matched, all: total });
+  const detail = [count, different && fill(B.different, { n: different }), waiting && fill(B.waiting, { n: waiting })].filter(Boolean).join(' · ');
+  return `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(B.tieHead)}</span><small class="fk-tiesum" role="status" data-state="${state}">${icon(mark)}${esc(detail)}</small>${guide('info', B.tieHead, B.tieAbout, 'icon-only')}</h4><ol class="fk-ties">${rows}</ol></div>`;
 }
 
 /** The board: its circuit, its tie-out, and what stands beside them, on one grid that fits the view. @param {any} M @param {any} o */

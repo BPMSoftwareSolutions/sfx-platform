@@ -862,15 +862,17 @@ function frontendClick(e) {
   if (!fk) return;
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-t]'));
   if (!el || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || /** @type {HTMLButtonElement} */ (el).disabled) return;
-  const t = /** @type {string} */ (el.dataset.t);
-  if (!frontend.targets(fk.D, fk.S).has(t)) return;
+  frontendAction(/** @type {string} */ (el.dataset.t), !!el.closest('.fk-board'));
+}
+/** @param {string} t @param {boolean} onBoard */
+function frontendAction(t, onBoard) {
+  if (!fk || !frontend.targets(fk.D, fk.S).has(t)) return;
   if (t === 'agent') return void shell.command('agent');
   if (t === 'convert:start') return void convertFile(fk);
   if (t === 'convert:stop') {
     fk.S.conversion.stopped = true;
     return drawFrontend();
   }
-  const onBoard = !!el.closest('.fk-board');
   // A document that couldn't be read is read again when it is opened again.
   if (t.startsWith('doc:') && loadedDocs[t.slice(4)]?.failed) delete loadedDocs[t.slice(4)];
   fk.S = frontend.apply(fk.D, fk.S, t);
@@ -881,6 +883,10 @@ function frontendClick(e) {
 }
 if (FRONTEND) {
   root.addEventListener('click', frontendClick);
+  root.addEventListener('change', e => {
+    const el = e.target;
+    if (el instanceof HTMLSelectElement && el.hasAttribute('data-document') && el.value) frontendAction(el.value, false);
+  });
   // A row or a tile that is a target answers Enter and Space as a press, as a button does.
   root.addEventListener('keydown', (e) => {
     const el = /** @type {HTMLElement} */ (e.target);

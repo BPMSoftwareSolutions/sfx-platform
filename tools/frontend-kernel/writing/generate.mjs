@@ -1,11 +1,12 @@
 // Local qualification of one coding-agent conversion. Never admits a run,
 // approves a change, or reads the installed SEJ to supply a form or sentence.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generate, turnOf } from '../../../live-circuit/circuit/agent/js/frontend-loop.js';
 import { verifiedSources } from '../../../live-circuit/circuit/kernel/js/boot.js';
-import { sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
+import { canonical, sha256 } from '../../../live-circuit/circuit/sej/js/declaration.js';
 import { CIRCUIT, KERNEL, mine, modules, runsDigest, text } from '../compose.mjs';
 import { documentFile, verifyOutcomes } from '../migration.mjs';
 import { documentOf } from '../retire.mjs';
@@ -16,6 +17,20 @@ import { inventory, latest, qualifyModules } from './modules.mjs';
 
 const moduleFor = file => modules().map(id => mine('modules/' + id + '.json')).find(m => m.file === file);
 const relativeOf = location => path.relative(CIRCUIT, location).split(path.sep).join('/').replace(/^retirement\//, '');
+
+// Each source linked from another file carries its spec from that file's document: its candidate, else the one that stands.
+export function ownedSpecs(doc) {
+  const missing = Object.values(doc.sources).filter(src => !src.feature);
+  if (!missing.length) return doc;
+  const sources = { ...doc.sources };
+  for (const src of missing) {
+    const owner = doc.imports.flatMap(file => [documentFile(file, false), path.join(CIRCUIT, file.slice(0, -3) + '.sej.json')])
+      .filter(file => fs.existsSync(file)).map(file => JSON.parse(text(file)).sources[src.id]).find(own => own?.feature);
+    assert(owner, src.id + ' is another file\'s, and that file has no spec yet');
+    sources[src.id] = { ...src, feature: owner.feature };
+  }
+  return { ...doc, sources, manifest: { sources: doc.manifest.sources.map(pin => ({ ...pin, digest: sha256(canonical(sources[pin.id])) })) } };
+}
 
 // A recorded turn can be replayed locally. A failed turn is reported once,
 // without printing it. A connected conversation supplies its own ask function.
@@ -41,7 +56,7 @@ export async function fromCalls({ reader, graph, file, relative, calls, outlineO
   if (result.failed) throw Error('Conversion failed: ' + result.failed);
   const { sources } = complete(result.written);
   assert.equal(runsDigest(sources), evidence.written.revision.digest, 'Spec changed the writing');
-  const doc = { ...documentOf({ ...evidence, sources }), evidence: { ...evidence.evidence, turn: result.turn } };
+  const doc = ownedSpecs({ ...documentOf({ ...evidence, sources }), evidence: { ...evidence.evidence, turn: result.turn } });
   validateSEJ(doc, 'candidate');
   return doc;
 }

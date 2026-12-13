@@ -49,6 +49,7 @@ import { REPO_KINDS, repoNode, programsAt, programsWait } from './repo.js';
 import { REUSE_KINDS, reuseNode } from './reuse.js';
 import { groupSvg, revisionAt } from './group.js';
 import { inspectionNode } from './inspection.js';
+import { addressOf as frontendAddress } from './frontend.js';
 import { esc } from '../../sej/js/draw.js';
 
 export { esc, icon, fill };
@@ -923,7 +924,10 @@ export function render(S, W, separate = false) {
   }).join('');
   // The project the open conversation is kept in, as a crumb before its title (none on the project's own page).
   const crumb = V.crumb ? `<a class="wb-crumb ca-crumb wb-pc-${esc(V.crumb.color)}" href="${esc(projectHref(V.crumb.id))}" data-t="crumb:${esc(V.crumb.id)}">${icon('folder', 'wb-i-sm')}<span>${esc(V.crumb.name)}</span></a><span class="wb-crumb-sep" aria-hidden="true">/</span>` : '';
-  const top = `<header class="wb-top"><div class="wb-tb-left">${crumb}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty || V.page ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div></header>`;
+  const H = W.frontend.shell.here;
+  const files = frontendAddress({ screen: 'files', conversation: S.at });
+  const kernel = `<a class="wb-btn wb-btn-sm wb-btn-ghost" href="${esc(files)}" title="${esc(H.about)}">${icon(H.glyph, 'wb-i-sm')}${esc(H.label)}</a>`;
+  const top = `<header class="wb-top"><div class="wb-tb-left">${crumb}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty || V.page ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div>${kernel}</header>`;
   const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';
   const body = V.page ? projectPage(S, W, V, wanted) : `<div class="wb-thread" data-t="thread">${thread}</div>`;
   const html = `<div class="ca-app"><div class="wb-main${V.empty ? ' ca-empty' : ''}${V.page ? ' ca-on-page' : ''}" data-wb-route="${V.page ? 'project' : 'conversation'}" data-link="${V.link}"><div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>${top}<div class="wb-view" id="wb-view" tabindex="-1">${said}${body}</div>${dock(W, V)}</div></div>`;

@@ -9,9 +9,10 @@ import { initial, step, view } from './js/app.js';
 import { act, targetIn } from './js/scene.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { engineeringParts } from './js/engineering-of.js';
-import { activeRead, withActive, publicationOf, published, savedChanges, restoreChanges } from './js/publication.js';
+import { activeRead, activationEvidence, withActive, publicationOf, published, savedChanges, restoreChanges } from './js/publication.js';
 import { revisedOf, stepsOf, storedText } from './js/declaration.js';
 import { sha256 } from './js/sha256.js';
+import { canonical } from '../sej/js/declaration.js';
 import { forms as claimForms } from '../../../docs/run-analysis/claims/forms.mjs';
 import { projectSteps } from '../../../docs/coding-agent/projects/steps.mjs';
 
@@ -347,4 +348,33 @@ test('a receipt must cover the exact outgoing documents and manifest and leave t
     assert.equal(published({ ...r, ...change }, payload, receipt.runId), false);
   }
   assert.equal(published(r, { ...payload, operations: [] }, receipt.runId), false);
+});
+
+test('activation evidence binds the active revision, pointer write and observed fixture ordinals', () => {
+  const evidence = new URL('../../../docs/maintenance/evidence/2026-12-11/fixture-twins/', import.meta.url);
+  const read = name => JSON.parse(gunzipSync(readFileSync(new URL(name + '.json.gz', evidence))));
+  const active = activeRead(read('active-55'), null);
+  const record = read('activate-receipt-f761c6aa');
+  const { output } = record;
+  const proof = change => activationEvidence(active, [{ ...record, output: { ...output, ...change } }]);
+  assert.equal(proof({}).passed.length, output.fixtures.length);
+  assert.deepEqual(proof({}).mismatched, []);
+
+  const [first, second] = output.fixtures;
+  assert.deepEqual(proof({ fixtures: [second] }).passed.map(row => row.ordinal), [second.fixtureOrdinal]);
+  assert.deepEqual(proof({ fixtures: [first, { ...second, passed: false }] }).passed.map(row => row.ordinal), [first.fixtureOrdinal]);
+  const mismatch = proof({ fixtures: [{ ...first, outcome: second.outcome }] });
+  assert.deepEqual(mismatch.passed, []);
+  assert.deepEqual(mismatch.mismatched, [{
+    command: first.capabilityId, ordinal: first.fixtureOrdinal,
+    input: active.manifest.capabilities[0].fixtures[0].input,
+    outcomeDigest: 'sha256:' + sha256(canonical(second.outcome)),
+  }]);
+
+  for (const change of [
+    { runId: 'other' }, { candidateDigest: receipt.candidateDigest }, { generation: output.generation - 1 },
+    { operation: 'read' }, { operation: 'rollback' }, { status: 'REFUSED' }, { failures: [{}] }, { writes: [] },
+    { pointerGenerationAfter: output.pointerGenerationBefore }, { fixtures: [first, first] },
+    { fixtures: [{ ...first, fixtureOrdinal: 0 }] },
+  ]) assert.equal(proof(change), null);
 });
