@@ -39,8 +39,8 @@ function patch(a, b) {
   if (ea instanceof HTMLInputElement && ea.checked !== /** @type {HTMLInputElement} */ (eb).checked) ea.checked = /** @type {HTMLInputElement} */ (eb).checked;
 }
 
-/** A splitter's handle (sej/js/splitter.js) is the page's, not the drawing's: a redraw never removes, reuses or moves it. @param {Node | null} c */
-const isHandle = (c) => c?.nodeType === 1 && /** @type {Element} */ (c).classList.contains('split-handle');
+/** Splitters and fixture controls own their mounted nodes across a redraw. @param {Node | null} c */
+const isControl = (c) => c?.nodeType === 1 && /** @type {Element} */ (c).matches('.split-handle,.si-compact');
 
 /** Make a node's children another's, keeping every child that stays. @param {Node} from @param {Node} to */
 function patchChildren(from, to) {
@@ -49,7 +49,7 @@ function patchChildren(from, to) {
   const keyed = new Map();
   for (const c of from.childNodes) { const k = keyOf(c); if (k && oldKeys.has(k) && newKeys.has(k)) keyed.set(k, c); }
   let cur = from.firstChild;
-  const past = () => { while (isHandle(cur)) cur = /** @type {Node} */ (cur).nextSibling; };
+  const past = () => { while (isControl(cur)) cur = /** @type {Node} */ (cur).nextSibling; };
   for (const n of [...to.childNodes]) {
     past();
     // An old child the new drawing names nowhere goes at once, so the next can be matched in its place.
@@ -65,7 +65,7 @@ function patchChildren(from, to) {
       from.insertBefore(n, cur);
     }
   }
-  while (cur) { const gone = cur; cur = cur.nextSibling; if (!isHandle(gone)) from.removeChild(gone); }
+  while (cur) { const gone = cur; cur = cur.nextSibling; if (!isControl(gone)) from.removeChild(gone); }
 }
 
 /** Draw markup into an element in place. @param {HTMLElement} target @param {string} html */

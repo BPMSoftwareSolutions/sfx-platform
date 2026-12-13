@@ -1189,18 +1189,19 @@ and no page raised a script error. The only failed reads were Run analysis's gra
 
 ## Inspecting a scenario circuit, 2026-12-13
 
-Every scenario board, including a miniature and each side of a comparison, offers **Inspect** in
-the browser and on desktop. The inspector shows the scenario, its inputs, steps and outcomes.
-A reader can follow the board without leaving the page. If a view carries only an outline, the
-reader can still inspect it and see which evidence is missing.
+The circuit board is the inspection surface in the browser and on desktop. Explorer shows
+**Fixtures**, the example picker, **Run fixture** and **Run all** directly above the circuit.
+If several scenarios share the estate view, choose the board first. On compact drawings,
+including miniatures and comparisons, **Fixtures** opens the same controls inside that board.
+The capability experience links each scenario to its board in Explorer.
 
-**Run fixture** closes the inspector and runs the selected example on the board where the
-reader opened it. **Run all** follows each example in order. Watch the event, operation,
+**Run fixture** runs the selected example. **Run all** runs the examples in order.
+Watch the event, operation,
 provider and wire light as the kernel reaches them. The result names the expected and
 observed outcomes and the steps reached. **Stop** cancels the remaining steps. Closing
 the result clears its lights. Changing circuits ends the old trace.
 
-Opening **Inspect** admits no live operation. For an estate scenario it can read published
+Displaying fixture controls admits no live operation. For an estate scenario they read published
 fixtures and operations. The capability, model, version and scenario digests must agree with
 the drawing. Missing executable dependencies, an input kept only by reference or a different
 revision leave the example unverified. The shared SEJ engine executes the declared steps
@@ -1222,11 +1223,12 @@ Check the result in the browser and on desktop.
   The capability heading must clear the legend. The event, execution heading, return
   instruction, control and page caption must stay inside **When / Event**. Resize the
   window and check that the camera controls leave the observation text visible.
-  **Run fixture** should show `answer` in progress on the circuit with the inspector gone.
+  Choose **Run fixture** directly on the board. Watch `answer` light up with its provider
+  and kernel. No dialog should appear.
   In the retained generation 55, all five examples returned `RETURNED`. Three returned
   `KEPT` and verified. Two returned `REFUSED`, so **Run all** must show **3 / 5**.
-- In **Coding agent → Frontend kernel → navigation.sej.json**, inspect the render-detail
-  circuit. **Run all** shows `DRAWN` twice on the successful row and `NOT_DRAWN` twice on
+- In **Coding agent → Frontend kernel → navigation.sej.json**, choose **Fixtures** on the
+  render-detail circuit. **Run all** shows `DRAWN` twice on the successful row and `NOT_DRAWN` twice on
   the expected failure row. Only one fixture verifies.
 - In **API catalogue → Lifecycle**, open `compare-kernel-evidence`. Stop during `evidence`
   and confirm `compare` never lights. Run both examples again. The results must match

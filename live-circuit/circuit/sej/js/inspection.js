@@ -6,7 +6,6 @@ import { KERNELS } from './kernels.js';
 import { fixtureSteps, writingOfCircuit } from './from-sej.js';
 import { canonical } from './declaration.js';
 import { sourceOfCircuit } from './dock.js';
-import { inspectButton } from './inspect.js';
 import W from '../data/inspect.json' with { type: 'json' };
 
 /** @param {any} value */
@@ -130,7 +129,7 @@ export function inspectionOf(context) {
     return { label: [W.fixture + ' ' + (i + 1), ...status].join(' · '), given: f.input, answers: f.answers, expect: { outcome, response: f.expected } };
   });
   const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
-  return { doc, source, world, kernels, kernel, examples, parentOperation: context.parentOperation, revision: context.revision ?? (doc?.source?.authority?.version || undefined) };
+  return { doc, source, world, kernels, kernel, examples };
 }
 
 /** @param {any} view @param {any} fixture */
@@ -212,8 +211,8 @@ function report(f, { state, reason, run }) {
 // The mounted board owns the trace. A second run, a new selection or removing
 // that board ends the old execution before it can publish another frame.
 let stopTrace = () => {};
-/** @param {Element} board @param {any} view @param {any[]} fixtures @param {string} theme */
-async function play(board, view, fixtures, theme) {
+/** @param {Element} board @param {any} view @param {any[]} fixtures @param {string} theme @param {AbortSignal} [signal] */
+async function play(board, view, fixtures, theme, signal) {
   stopTrace();
   const bar = document.createElement('aside');
   bar.className = 'si-trace';
@@ -255,17 +254,22 @@ async function play(board, view, fixtures, theme) {
     clear();
     bar.remove();
     observer.disconnect();
+    signal?.removeEventListener('abort', cancel);
     if (stopTrace === cancel) stopTrace = () => {};
   };
   const observer = new MutationObserver(() => {
-    if (bar.isConnected && (!alive() || !board.hasAttribute('data-sej-trace'))) cancel();
+    if (!alive() || !board.hasAttribute('data-sej-trace')) cancel();
   });
   stopTrace = cancel;
+  signal?.addEventListener('abort', cancel, { once: true });
   close.onclick = cancel;
-  (document.fullscreenElement ?? document.body).append(bar);
+  const stage = board.closest('#cm-stage');
+  if (stage) stage.querySelector('#cm-map')?.before(bar);
+  else (document.fullscreenElement ?? document.body).append(bar);
   observer.observe(document.body, { childList: true, subtree: true });
   const id = view.source?.id ?? view.doc.id;
-  const reports = [];
+  const reports = [], badges = [];
+  const picker = stage?.querySelector('.si-toolbar select');
   let verified = 0;
   for (const [index, fixture] of fixtures.entries()) {
     if (!alive()) return;
@@ -273,7 +277,8 @@ async function play(board, view, fixtures, theme) {
     const execution = verificationSteps(view, fixture);
     // A verification board may also own a selection and a tie-out. Give it
     // this execution's position and verdict without initiating another run.
-    if (!view.parentOperation) board.dispatchEvent(new CustomEvent('sej-fixture', { bubbles: true, detail: {
+    if (picker instanceof HTMLSelectElement) picker.selectedIndex = view.examples.indexOf(fixture);
+    board.dispatchEvent(new CustomEvent('sej-fixture', { bubbles: true, detail: {
       id, index: view.examples.indexOf(fixture), bind: (/** @type {any} */ handler) => { owner = handler; },
     } }));
     const lights = new Map();
@@ -303,7 +308,7 @@ async function play(board, view, fixtures, theme) {
     let lastKeys = [];
     while (!next.done) {
       const { path, provider } = next.value;
-      const name = view.parentOperation ?? path[0];
+      const name = path[0];
       const op = view.doc?.operations?.find((/** @type {any} */ x) => x.name === name);
       const keys = ['operation:' + name, 'call:' + name];
       if (op?.request) keys.push('operation:' + op.request);
@@ -325,7 +330,7 @@ async function play(board, view, fixtures, theme) {
       next = execution.next();
     }
     const { run } = next.value;
-    if (!view.parentOperation && run?.outcome && !parts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
+    if (run?.outcome && !parts.some(p => p.getAttribute('data-sej-part') === 'variant:' + run.outcome)) complete = false;
     // A kernel answer cannot verify a different or incomplete drawing.
     const result = complete ? next.value : { state: 'failed', reason: W.traceMissing, run };
     const { state } = result;
@@ -334,7 +339,7 @@ async function play(board, view, fixtures, theme) {
     owner = null;
     const tone = state === 'success' ? 'passed' : state === 'failure' ? 'expected' : 'failed';
     if (run?.caught || !run) for (const key of lastKeys) lights.set(key, 'failed');
-    if (!view.parentOperation && run?.outcome) {
+    if (run?.outcome) {
       lights.set('then', tone);
       lights.set('variant:' + run.outcome, tone);
       follow('variant:' + run.outcome);
@@ -343,51 +348,33 @@ async function play(board, view, fixtures, theme) {
     paint(state);
     if (state === 'success') verified++;
     reports.push(report(fixture, result));
+    const token = Object.hasOwn(fixture.expect ?? {}, 'response') && statusTokens(run?.result)[0];
+    badges.push(`<span class="si-badge" data-tone="${tone}">${index + 1} · ${esc(token || run?.outcome || W.none)}</span>`);
     status.innerHTML = reports.at(-1) ?? '';
     if (index + 1 < fixtures.length) await wait(650);
   }
   if (!alive()) return;
-  if (reports.length > 1) status.innerHTML = `<strong>${esc(W.summary)} · ${verified} / ${reports.length}</strong>` + reports.join('');
+  if (reports.length > 1) {
+    const summary = `<strong>${esc(W.summary)} · ${verified} / ${reports.length}</strong>`;
+    // Leave the circuit in view while making each comparison available.
+    status.innerHTML = stage
+      ? `<details><summary>${summary} ${badges.join(' ')}</summary>${reports.join('')}</details>`
+      : summary + reports.join('');
+  }
   close.textContent = W.close;
   bar.dataset.finished = 'true';
 }
 
-/** @param {HTMLElement} body @param {any} context @param {Element|null} [board] @param {()=>void} [dismiss] */
-export function showInspection(body, context, board, dismiss) {
-  const v = inspectionOf(context), { doc, source, examples } = v;
-  const steps = source?.steps ?? doc?.operations ?? [], outcomes = source?.outcomes ?? doc?.then?.variants ?? [];
-  const fields = source?.given ?? doc?.given?.fields ?? [];
-  const flow = steps.map((/** @type {any} */ step) => {
-    const ref = step.runs ?? step.calls;
-    const inner = ref && v.world?.[ref];
-    const part = ref ?? step.provider ?? step.statement?.language ?? step.expression?.op ?? step.kind;
-    const link = inner ? inspectButton({ id: inner.id, resolve: () => ({ ...v, doc: null, source: inner, parentOperation: v.parentOperation ?? step.name, examples: inner.examples, revision: undefined }) }) : '';
-    return `<li><code>${esc(step.name ?? step.id)}</code> ${esc(part ?? '')} ${link}</li>`;
-  }).join('');
-  body.innerHTML = `<small>${esc(W.scenario)} · ${esc(source?.id ?? doc.id)}${v.revision != null ? ' · ' + esc(W.revision) + ' ' + esc(v.revision) : ''}</small>
-    ${source?.intent ? `<p>${esc(source.intent)}</p>` : ''}
-    <h3>${esc(W.fixtures)} · ${examples.length}</h3>
-    <div class="si-controls"></div>
-    ${fields.length ? `<h3>${esc(W.inputs)}</h3>${fields.map((/** @type {any} */ x) => `<code>${esc(x.name ?? x.id)}</code>`).join(' · ')}` : ''}
-    <h3>${esc(W.steps)} · ${steps.length}</h3>${flow ? `<ol>${flow}</ol>` : esc(W.noSteps)}
-    <h3>${esc(W.outcomes)}</h3>${outcomes.map((/** @type {any} */ x) => `<div><code>${esc(x.id)}</code> ${esc(x.classification ?? '')}</div>`).join('')}`;
-  const controls = /** @type {HTMLElement} */ (body.querySelector('.si-controls'));
-  showFixtures(controls, context, board, dismiss, v);
-}
-
-/** The board, its compact picker and the inspector all use the same fixture and execution.
- * @param {HTMLElement} body @param {any} context @param {Element|null} [board] @param {()=>void} [dismiss] @param {any} [v] */
-export function showFixtures(body, context, board, dismiss, v = inspectionOf(context)) {
-  const { examples, source } = v;
-  const inline = body.classList.contains('si-toolbar');
+/** @param {HTMLElement} body @param {any} context @param {Element} board @param {AbortSignal} signal @param {()=>void} [dismiss] */
+export function showFixtures(body, context, board, signal, dismiss) {
+  const v = inspectionOf(context), { examples } = v;
   const options = examples.map((/** @type {any} */ f, /** @type {number} */ i) =>
     `<option value="${i}">${esc(f.label ?? f.source ?? i + 1)} · ${esc(f.expect?.outcome ?? W.unmatched)}</option>`).join('');
-  const label = inline ? `<strong>${esc(W.picker)}${examples.length ? ' · ' + examples.length : ''}</strong>` : '';
-  body.innerHTML = options ? `${inline ? '' : '<p>' + esc(W.about) + '</p>'}
-    <div class="si-actions">${label}<select aria-label="${esc(W.fixture)}">${options}</select>
+  const label = `<strong>${esc(W.picker)}${examples.length ? ' · ' + examples.length : ''}</strong>`;
+  body.innerHTML = options ? `<div class="si-actions">${label}<select aria-label="${esc(W.fixture)}">${options}</select>
     <button type="button" data-verify>${esc(W.run)}</button>${examples.length > 1 ? `<button type="button" data-all>${esc(W.all)}</button>` : ''}
-    ${inline ? '<small>' + esc(W.about) + '</small>' : ''}</div><div class="si-results" role="status"></div>`
-    : `${label}<span role="status">${esc(context.notice ?? W.missing)} ${source || context.notice ? '' : esc(W.unread)}</span>`;
+    <small>${esc(W.about)}</small></div><div class="si-results" role="status"></div>`
+    : `${label}<span role="status">${esc(context.notice ?? W.missing)}</span>`;
   const select = body.querySelector('select');
   if (!select) return;
   const run = /** @type {HTMLButtonElement} */ (body.querySelector('[data-verify]'));
@@ -398,7 +385,7 @@ export function showFixtures(body, context, board, dismiss, v = inspectionOf(con
     results.textContent = unavailable(v, selected());
     run.disabled = !!results.textContent;
   };
-  if (inline) select.selectedIndex = Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f)));
+  select.selectedIndex = Math.max(0, examples.findIndex((/** @type {any} */ f) => !unavailable(v, f)));
   reset();
   select.onchange = () => {
     if (board?.hasAttribute('data-sej-trace')) stopTrace();
@@ -411,7 +398,7 @@ export function showFixtures(body, context, board, dismiss, v = inspectionOf(con
     }
     const theme = body.closest('[data-theme]')?.getAttribute('data-theme') ?? document.documentElement.dataset.theme ?? 'dark';
     dismiss?.();
-    void play(board, v, fixtures, theme);
+    void play(board, v, fixtures, theme, dismiss ? undefined : signal);
   };
   run.onclick = () => start([selected()]);
   if (all) {

@@ -1,0 +1,489 @@
+{
+ "$schema": "frontend/contracts/ide.schema.json",
+ "about": "The IDE in the coding agent's project: its words, the panes under the board, the ties every project's board stands, and what each finding says. Nothing here names a project, a file or a provider.",
+ "view": {
+  "id": "ide",
+  "label": "Project",
+  "glyph": "cube",
+  "about": "A project's files, its circuits and its running UI, side by side."
+ },
+ "bar": {
+  "draft": "Draft",
+  "revision": "Revision {n}",
+  "draftSays": "What the files read as now. It can't run until it's a revision.",
+  "revisionSays": "The circuits these files read as, by digest: {digest}. A comment changes nothing here. A new call does.",
+  "changed": "Draft changed",
+  "unread": "Can't be read yet",
+  "run": "Run circuit",
+  "runSays": "Run what the files read as now, on every fixture. The preview, the board and the trace move to it together.",
+  "admit": "Run live",
+  "admitSays": "Ask the estate to run this exact revision, under what you granted: {grant}",
+  "admitWaits": {
+   "draft": "Run this draft on its fixtures first.",
+   "fixtures": "A fixture doesn't end where it should.",
+   "properties": "{word} doesn't hold.",
+   "holes": "Some of the code isn't read yet."
+  },
+  "undo": "Undo",
+  "holds": "Holds on every path",
+  "breaks": "Broken by {list}",
+  "reaches": "Reaches",
+  "effect": {
+   "read": "reads",
+   "write": "writes",
+   "draws": "draws",
+   "clock": "reads the time",
+   "timer": "sets a timer"
+  }
+ },
+ "tree": {
+  "head": "Files",
+  "about": "The project's files, and what each one imports. A file beside it joins the same circuits. A package's operation becomes a port that needs a provider.",
+  "new": "New file",
+  "name": "src/name.js",
+  "drop": "Remove {file}",
+  "missing": "No file here yet. The calls that need it can't be read.",
+  "unbound": "No provider is known for this call.",
+  "bound": "{call} needs {provider}, which {effect}.",
+  "changed": "Changed since revision {n}",
+  "fresh": "New since revision {n}"
+ },
+ "source": {
+  "label": "{file}, editable",
+  "diff": "Diff",
+  "diffSays": "This file against {against}.",
+  "against": {
+   "run": "revision {n}",
+   "open": "the project as it was opened"
+  },
+  "line": "Line {line}",
+  "reads": "reads as",
+  "pick": "Pick any line, and the board shows what it reads as.",
+  "error": "Can't be read here: {says}. The board keeps the last version it could read.",
+  "fell": "{member} wasn't in the answer, so this gave {gave}",
+  "hole": "No rule reads this yet",
+  "import": "No file here yet",
+  "property": "Breaks “{word}”"
+ },
+ "board": {
+  "circuit": "Circuit",
+  "about": "What the code reads as, drawn from its SEJ. Pick a part, and the editor goes to the line that wrote it.",
+  "runsNone": "",
+  "runWaits": "",
+  "live": "Live",
+  "port": "{port}: {says}",
+  "draws": "Draws the UI",
+  "side": {
+   "draft": "Draft",
+   "run": "Revision {n}"
+  },
+  "sideSays": {
+   "draft": "The circuits the files read as now.",
+   "run": "The circuits the preview is running."
+  },
+  "changed": "Changed in this draft",
+  "unread": "The code can't be read yet, so there's no circuit to draw.",
+  "zoom": {
+   "in": "Zoom in",
+   "out": "Zoom out",
+   "fit": "Fit"
+  },
+  "groups": {
+   "asked": {
+    "glyph": "target",
+    "word": "What you asked for",
+    "says": "Where this fixture's run should end, what the page should say then, and each property you declared, over every call the circuits can reach."
+   },
+   "calls": {
+    "glyph": "plug",
+    "word": "Each provider it calls",
+    "says": "Every request and answer held to the provider's contract, and every call run by the kernel its profile names."
+   },
+   "admitted": {
+    "glyph": "admission",
+    "word": "What the estate admitted",
+    "says": "The revision, the providers and the scope it was admitted with, beside the draft as it stands."
+   }
+  },
+  "ties": {
+   "outcome": "It ends where you asked",
+   "shows": "The page says it",
+   "property": "{word}, on every path",
+   "calls": "Calls to {provider} hold its contract",
+   "kernel": "{provider} runs on its kernel",
+   "circuit": "This draft is the circuit admitted",
+   "binding": "Its providers are the ones admitted",
+   "scope": "It calls only what you granted"
+  },
+  "at": {
+   "outcome": [
+    "Asked for",
+    "The run ended at"
+   ],
+   "shows": [
+    "It should say",
+    "The page says"
+   ],
+   "property": [
+    "Calls allowed to break it",
+    "Calls that break it"
+   ],
+   "calls": [
+    "Contract findings",
+    "Found on its calls"
+   ],
+   "kernel": [
+    "Its profile names",
+    "Run by"
+   ],
+   "circuit": [
+    "Admitted",
+    "This draft"
+   ],
+   "binding": [
+    "Admitted with",
+    "This draft needs"
+   ],
+   "scope": [
+    "Granted",
+    "It can call"
+   ]
+  }
+ },
+ "preview": {
+  "head": "Preview",
+  "about": "The UI this revision draws, running. Press anything in it, and its circuits run again and show you the way it went.",
+  "running": "Running revision {n}",
+  "changed": "Draft changed · Preview running revision {n}",
+  "waits": "Run the circuit, and its UI opens here.",
+  "on": "{fixture}",
+  "live": "Live answer, {at}",
+  "caught": "The run stopped at {step}, so nothing new was drawn."
+ },
+ "wide": {
+  "open": "Give {what} the whole view",
+  "close": "Put {what} back beside the others (Esc)",
+  "what": {
+   "src": "the source",
+   "board": "the circuit",
+   "prev": "the preview",
+   "pane": "this pane"
+  }
+ },
+ "panes": [
+  {
+   "id": "checks",
+   "label": "Checks",
+   "glyph": "checklist",
+   "about": "What holds and what doesn't, on this circuit. Press one, and its two ends open on the board."
+  },
+  {
+   "id": "sej",
+   "label": "SEJ",
+   "glyph": "braces",
+   "about": "What the part you picked says, the line that wrote it and the rule that read it."
+  },
+  {
+   "id": "change",
+   "label": "Change",
+   "glyph": "difference",
+   "about": "What the last edit did to the SEJ, before and after."
+  },
+  {
+   "id": "path",
+   "label": "Path",
+   "glyph": "route",
+   "about": "The way the last press went, from the event to what it drew. Press a step to see it on the board and in the code."
+  },
+  {
+   "id": "receipt",
+   "label": "Receipt",
+   "glyph": "receipt",
+   "about": "What the estate admitted and ran, and whether it still covers this draft."
+  }
+ ],
+ "sej": {
+  "none": "Pick a line in the code or a part on the board.",
+  "wrote": "Written from",
+  "rule": "rule {rule}",
+  "read": "read as it stands",
+  "binding": "the project's binding",
+  "intent": "what you asked for",
+  "model": "named by the model",
+  "spec": "What you asked for",
+  "authority": "What it does",
+  "came": "Came from {file}",
+  "contract": "Its contract",
+  "takes": "takes",
+  "answers": "answers",
+  "does": "{word} · {effect}",
+  "kernel": "Runs on the {kernel} kernel"
+ },
+ "change": {
+  "none": "No edit yet.",
+  "same": "This edit changed no circuit. The revision is the same.",
+  "gap": "… {n} lines the same"
+ },
+ "path": {
+  "none": "Press something in the preview.",
+  "kinds": {
+   "opens": {
+    "glyph": "page",
+    "word": "Opened"
+   },
+   "event": {
+    "glyph": "pointer",
+    "word": "You pressed"
+   },
+   "call": {
+    "glyph": "plug",
+    "word": "Asked"
+   },
+   "state": {
+    "glyph": "database",
+    "word": "Kept"
+   },
+   "draw": {
+    "glyph": "canvas",
+    "word": "Drew"
+   },
+   "shows": {
+    "glyph": "eye",
+    "word": "You see"
+   }
+  },
+  "added": "{n} more on the page",
+  "nothing": "Nothing new",
+  "same": "nothing changed",
+  "elements": "{n} elements",
+  "source": "{file}, line {line}"
+ },
+ "receipt": {
+  "none": "Nothing has run live yet.",
+  "covers": "Covers this draft",
+  "not": "Doesn't cover this draft",
+  "coversSays": "The draft reads as the circuit that was admitted, byte for byte.",
+  "notSays": "The draft reads as a different circuit, so this admission can't carry it.",
+  "rows": {
+   "revision": "Revision",
+   "binding": "Providers",
+   "scope": "Granted",
+   "ended": "Ended at",
+   "answer": "Answered",
+   "ran": "Ran"
+  },
+  "ms": "{at} · {ms} ms"
+ },
+ "findings": {
+  "property": {
+   "glyph": "alert",
+   "tone": "red",
+   "head": "{word} doesn't hold",
+   "says": "This branch can {does}. Your request only asks for {only}.",
+   "went": "{list} goes there.",
+   "never": "No fixture goes there."
+  },
+  "fallback": {
+   "glyph": "uncertain",
+   "tone": "amber",
+   "head": "“We couldn't find out” became {gave}",
+   "says": "{member} wasn't in the answer, and the code put {gave} in its place.",
+   "went": "Seen on {list}."
+  },
+  "import": {
+   "glyph": "link",
+   "tone": "amber",
+   "head": "{name} isn't here yet",
+   "says": "The code imports it, and there's no such file. What calls it can't be read.",
+   "went": ""
+  },
+  "hole": {
+   "glyph": "question",
+   "tone": "amber",
+   "head": "Not read yet",
+   "says": "No rule reads this: {text}",
+   "went": ""
+  }
+ },
+ "dock": {
+  "title": "Coding agent",
+  "line": "Writes with you, and reads the same board you do",
+  "ask": "Ask for what you want to see",
+  "send": "Ask",
+  "wrote": "{file} · {added} added, {removed} removed",
+  "same": "Same circuit",
+  "revision": "Revision {n}",
+  "looked": "What it looked at",
+  "evidence": {
+   "board": {
+    "glyph": "canvas",
+    "word": "The board, as drawn"
+   },
+   "circuit": {
+    "glyph": "braces",
+    "word": "The circuit behind it"
+   },
+   "properties": {
+    "glyph": "target",
+    "word": "What you declared"
+   },
+   "fixtures": {
+    "glyph": "fixture",
+    "word": "Its fixtures' runs"
+   }
+  },
+  "pinned": "All four are revision {n}, {digest}."
+ },
+ "ties": [
+  {
+   "id": "outcome",
+   "group": "asked",
+   "needs": "ends",
+   "at": [
+    "outcome",
+    "outcome"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "expect"
+   },
+   "observed": {
+    "op": "path",
+    "path": "outcome"
+   }
+  },
+  {
+   "id": "shows",
+   "group": "asked",
+   "needs": "shows",
+   "at": [
+    "outcome",
+    "{draws}"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "shows"
+   },
+   "observed": {
+    "op": "path",
+    "path": "shown"
+   }
+  },
+  {
+   "id": "property",
+   "each": "property",
+   "group": "asked",
+   "at": [
+    "{end}",
+    "{end}"
+   ],
+   "expected": {
+    "op": "literal",
+    "value": []
+   },
+   "observed": {
+    "op": "path",
+    "path": "properties.{property}"
+   }
+  },
+  {
+   "id": "calls",
+   "each": "provider",
+   "group": "calls",
+   "needs": "runs",
+   "at": [
+    "provider:{provider}",
+    "provider:{provider}"
+   ],
+   "expected": {
+    "op": "literal",
+    "value": {
+     "requests": 0,
+     "answers": 0
+    }
+   },
+   "observed": {
+    "op": "object",
+    "fields": {
+     "requests": {
+      "op": "path",
+      "path": "hosts.{provider}.requests"
+     },
+     "answers": {
+      "op": "path",
+      "path": "hosts.{provider}.answers"
+     }
+    }
+   }
+  },
+  {
+   "id": "kernel",
+   "each": "provider",
+   "group": "calls",
+   "needs": "runs",
+   "at": [
+    "kernel:{kernel}",
+    "provider:{provider}"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "hosts.{provider}.designated"
+   },
+   "observed": {
+    "op": "path",
+    "path": "hosts.{provider}.resolved"
+   }
+  },
+  {
+   "id": "circuit",
+   "group": "admitted",
+   "needs": "admission",
+   "at": [
+    "event",
+    "capability"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "admission.digest"
+   },
+   "observed": {
+    "op": "path",
+    "path": "draft.digest"
+   }
+  },
+  {
+   "id": "binding",
+   "group": "admitted",
+   "needs": "admission",
+   "at": [
+    "event",
+    "{asks}"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "admission.bindings"
+   },
+   "observed": {
+    "op": "path",
+    "path": "draft.bindings"
+   }
+  },
+  {
+   "id": "scope",
+   "group": "admitted",
+   "needs": "admission",
+   "at": [
+    "event",
+    "{asks}"
+   ],
+   "expected": {
+    "op": "path",
+    "path": "admission.scope"
+   },
+   "observed": {
+    "op": "path",
+    "path": "draft.calls"
+   }
+  }
+ ]
+}

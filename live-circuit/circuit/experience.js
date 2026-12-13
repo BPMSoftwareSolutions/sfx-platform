@@ -3,7 +3,7 @@
 import { block, workspaceBlock, withBlocks, redraw, slotsOf } from './console-blocks.js';
 import { blocks, sizes, pages, W, K, model, authored, fill, walk, panels } from './experience-data.js';
 import { timelineOf, capabilitiesOf } from './experience-timeline.js';
-import { readCircuit, circuitDocument, documentOf, graphsOf, contractFor } from './experience-derive.js';
+import { readCircuit, circuitDocument, graphsOf, contractFor } from './experience-derive.js';
 import { align } from './experience-align.js';
 import { alignStage, vocabularyStage } from './experience-stage.js';
 import { playbackOf, experienceExport } from './experience-export.js';
@@ -12,8 +12,7 @@ import { capturedTimestamp } from './deck-trace.js';
 import { ended } from './estate-runs.mjs';
 import { download } from './run-surfaces.js';
 import { resizable } from './sej/js/splitter.js';
-import { inspectButton } from './sej/js/inspect.js';
-import { circuitOf } from './workbench/js/circuit-of.js';
+import fixtureWords from './sej/data/inspect.json' with { type: 'json' };
 import { readEventStream } from './observe-panel.js';
 
 // The walk's states in its order (experience/data/repair/walk.json): closed, open, written, approved, estate, done.
@@ -178,38 +177,7 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {}, do
   const frame = () => ({ id: 'frame', kind: 'run', label: W.page.reading, box: '0 0 0 0', dur: '1s',
     frames: [], wires: [], words: [], glyphs: [], marks: [], beats: [], rings: [], values: [], hits: [] });
 
-  function inspectOf(M, capability, reads, id) {
-    const graph = M.graphs.get(capability);
-    const scenario = graph?.scenarios.find(s => s.id === id);
-    const deck = reads?.scenarios.find(s => s.body.scenarioId === id)?.body;
-    let exact = null;
-    if (deck) try { exact = documentOf(deck, [], reads.details?.body ?? null); } catch { /* the graph still holds its scenario */ }
-    const capabilityDoc = M.capabilities.get(capability);
-    if (!exact && !scenario && capabilityDoc.scenario.id !== id) return { doc: { id } };
-    const doc = circuitOf(exact ?? capabilityDoc);
-    if (scenario) {
-      const known = new Map((exact ? doc.operations : []).map(op => [op.name, op]));
-      const authority = { ...doc.source.authority, ...scenario.authority };
-      doc.source = { ...doc.source, authority };
-      doc.operations = scenario.operations.map(o => {
-        const op = known.get(o.id);
-        return { provider: null, binding: null, language: null, digest: null, ...op,
-          name: o.id, kind: op?.kind ?? o.kind, slot: o.port, calls: o.targetScenarioId ?? op?.calls ?? null };
-      });
-      if (!exact) {
-        doc.given = { contract: scenario.input, fields: [] };
-        doc.event = { id: null, state: null };
-        doc.providers = [];
-        doc.slots = [];
-        doc.then = { contract: scenario.outcome, variants: scenario.outcomes, named: [] };
-        doc.unread = { ...doc.unread, '/event': 'unpublished', '/given/fields': 'unpublished', '/providers': 'unpublished' };
-      }
-    }
-    // Keep the field paths printed by the scenario, including dotted names.
-    const given = (exact ?? (capabilityDoc?.scenario.id === id ? capabilityDoc : null))?.given ?? doc.given;
-    return { doc: { ...doc, id, given }, source: graph?.sej?.[id], world: graph?.sej };
-  }
-
+  // A capability link opens its actual scenario board and that board's fixtures.
   function inspectCapabilities(host, scope) {
     const M = S.P?.M;
     const links = host.querySelectorAll('.cx-caps > a');
@@ -231,8 +199,14 @@ export function createExperience({ hosts, runId, cap, read, trail = () => {}, do
       for (const id of new Set(ids)) {
         const item = document.createElement('span');
         if (ids.length > 1) item.append(id);
-        item.insertAdjacentHTML('beforeend', inspectButton({ id: `experience:${capability}:${id}`, name: id,
-          resolve: () => inspectOf(M, capability, reads, id) }));
+        const fixtures = document.createElement('a');
+        fixtures.className = 'sej-fixtures';
+        fixtures.textContent = fixtureWords.picker;
+        fixtures.setAttribute('aria-label', fixtureWords.picker + ' ' + id);
+        const params = new URLSearchParams({ capability, scenario: id, look: 'wide', at: 'circuit', n: '1' });
+        if (doc.namespace) params.set('namespace', doc.namespace);
+        fixtures.href = '/circuit/explorer?' + params;
+        item.append(fixtures);
         group.append(item);
       }
     }

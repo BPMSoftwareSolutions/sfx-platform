@@ -55,8 +55,9 @@ export const documentIds = documents.map((/** @type {any} */ d) => d.file.replac
 const opened = [...new Set(Object.values(kept.scenes).flatMap((/** @type {any} */ s) => s.loads ?? []))];
 const loaded = Object.fromEntries(await Promise.all(opened.map(async (id) => [id, await loadDocument(id)])));
 
-/** The view's data with the kept evidence, fresh each call. */
-export const dataOfKept = () => F.dataOf({ ...base, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents, loaded });
+/** The view's data with the kept evidence, fresh each call: the IDE's projects among it, and what the reading answered for each draft its
+ * scenes reach (kept.ide). @param {any} [more] what a tool adds or puts in its place */
+export const dataOfKept = (more = {}) => F.dataOf({ ...base, mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents, loaded, projects: kept.ide?.projects ?? {}, drafts: kept.ide?.drafts ?? {}, ...more });
 
 /** The state after a beat of a scene. @param {any} D @param {string} scene @param {string} beat '<chapter>/<beat>' */
 export function beatOf(D, scene, beat) {

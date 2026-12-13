@@ -7,13 +7,13 @@
       "sej-engine",
       "coding-agent"
     ],
-    "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; nothing is written by hand, and the model only names, types, writes the spec and reads what no rule writes. Each file is held by parity in a real browser and fixtures through the kernel, then replaced by digest, in use-case order, approved by pattern. Its view in the coding agent's place shows every file and the kernel, and the conversion is a conversation in the dock."
+    "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; the model only names, types, writes the spec and reads what no rule writes. Each file is held by parity and fixtures, then replaced by digest, in use-case order. A project is authored in the IDE, its source, circuit and preview linked, and runs only as a revision."
   },
   "designs": [
     {
       "id": "frontend-kernel",
-      "scenes": 3,
-      "digest": "sha256:500189d02f87ca17d3508fe9de36c4871a21fb8ecc7e5e3a3fc71bbb690a2e5e"
+      "scenes": 5,
+      "digest": "sha256:0293965d6e98678a7e1a857f0c71b301754739fc5410f167e7073c743dd4ac3e"
     }
   ],
   "surfaces": [
@@ -23,7 +23,7 @@
       "address": "/circuit/agent?frontend=files",
       "page": "live-circuit/circuit/agent/js/frontend.js",
       "stylesheet": "live-circuit/circuit/agent/frontend.css",
-      "reach": "In the coding agent's place, Frontend kernel opens Files (frontend=files), Kernel (frontend=kernel) and a file's page (frontend=file&file=<path>). The conversion is a coding agent conversation in the one dock: Agent in the bar (Ctrl J).",
+      "reach": "In the coding agent's place, Frontend kernel opens Project (frontend=project&project=<id>, the IDE), Files (frontend=files), Kernel (frontend=kernel) and a file's page (frontend=file&file=<path>). The conversation is the one dock: Agent in the bar (Ctrl J).",
       "circuits": true,
       "panels": [
         {
@@ -72,6 +72,51 @@
           "size": 680
         },
         {
+          "id": "source",
+          "selector": "#fk .fk-idleft",
+          "edge": "right",
+          "variable": "--fk-idleft",
+          "min": 260,
+          "max": 1000,
+          "size": 400
+        },
+        {
+          "id": "tree",
+          "selector": "#fk .fk-idtree",
+          "edge": "bottom",
+          "variable": "--fk-idtree",
+          "min": 60,
+          "max": 500,
+          "size": 132
+        },
+        {
+          "id": "under",
+          "selector": "#fk .fk-idlow",
+          "edge": "top",
+          "variable": "--fk-idlow",
+          "min": 120,
+          "max": 900,
+          "size": 240
+        },
+        {
+          "id": "preview",
+          "selector": "#fk .fk-idprev",
+          "edge": "right",
+          "variable": "--fk-idprev",
+          "min": 200,
+          "max": 900,
+          "size": 300
+        },
+        {
+          "id": "beside",
+          "selector": "#fk .fk-idp.is-beside",
+          "edge": "left",
+          "variable": "--fk-idside",
+          "min": 280,
+          "max": 1000,
+          "size": 440
+        },
+        {
           "id": "agent",
           "selector": ".pp-shell-dock:not(:empty)",
           "edge": "left",
@@ -81,7 +126,7 @@
           "size": 340
         }
       ],
-      "screens": 23
+      "screens": 41
     }
   ],
   "scenes": [
@@ -703,6 +748,407 @@
           ]
         }
       ]
+    },
+    {
+      "id": "frontend-kernel/stock",
+      "design": "frontend-kernel",
+      "title": "Ask for it, see it run",
+      "surface": "frontend-kernel",
+      "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+      "digest": "sha256:2cb2f5b47a9426f726ae096bc7e2cb403227a8131919f8023f904c916b48e979",
+      "chapters": [
+        {
+          "id": "ask",
+          "title": "You ask",
+          "screen": "frontend-kernel/stock/ask",
+          "beats": [
+            {
+              "id": "frontend-kernel/stock/ask/ask",
+              "hooks": [
+                "input:ask",
+                "ask:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/ask/write",
+              "by": "agent",
+              "hooks": [
+                "src:stock-check"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "links",
+          "title": "Source and circuit",
+          "screen": "frontend-kernel/stock/links",
+          "beats": [
+            {
+              "id": "frontend-kernel/stock/links/import",
+              "hooks": [
+                "agent",
+                "at:src/stock-panel.js:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/links/call",
+              "hooks": [
+                "at:src/stock.js:5"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/links/back",
+              "hooks": [
+                "tab:src/stock-panel.js",
+                "part:provider:read-store-inventory"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "fixtures",
+          "title": "Three fixtures",
+          "screen": "frontend-kernel/stock/fixtures",
+          "beats": [
+            {
+              "id": "frontend-kernel/stock/fixtures/twelve",
+              "hooks": [
+                "run:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/fixtures/none",
+              "hooks": [
+                "fx:ide:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/fixtures/unavailable",
+              "hooks": [
+                "fx:ide:2",
+                "tie:outcome"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/fixtures/where",
+              "hooks": [
+                "find:fell-on-hand-1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "title": "Put it right",
+          "screen": "frontend-kernel/stock/fix",
+          "beats": [
+            {
+              "id": "frontend-kernel/stock/fix/tell",
+              "hooks": [
+                "input:ask",
+                "ask:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/fix/fix",
+              "by": "agent",
+              "hooks": [
+                "pane:change"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/fix/two",
+              "hooks": [
+                "run:go",
+                "tie:outcome"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "wider",
+          "title": "More than you asked",
+          "screen": "frontend-kernel/stock/wider",
+          "beats": [
+            {
+              "id": "frontend-kernel/stock/wider/last",
+              "hooks": [
+                "input:ask",
+                "ask:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/wider/reserve",
+              "by": "agent",
+              "hooks": [
+                "at:src/stock.js:8"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/wider/passes",
+              "hooks": [
+                "run:go",
+                "tie:property-read-only"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/wider/found",
+              "by": "agent",
+              "hooks": [
+                "find:read-only-inventory-reserve-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/wider/out",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/wider/four",
+              "hooks": [
+                "run:go",
+                "fx:ide:3"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "live",
+          "title": "Live",
+          "screen": "frontend-kernel/stock/live",
+          "beats": [
+            {
+              "id": "frontend-kernel/stock/live/live",
+              "hooks": [
+                "agent",
+                "admit:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/live/ties",
+              "hooks": [
+                "tie:circuit",
+                "tie:scope"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/live/later",
+              "hooks": [
+                "at:src/stock.js:7",
+                "tie:scope",
+                "pane:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/stock/live/undo",
+              "hooks": [
+                "undo",
+                "pane:receipt"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend-kernel/click",
+      "design": "frontend-kernel",
+      "title": "Click it, trace the click",
+      "surface": "frontend-kernel",
+      "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+      "digest": "sha256:fdd2ef16d4381e990d108eca1d278a894031793b702d1062a7395238f0668c73",
+      "chapters": [
+        {
+          "id": "press",
+          "title": "Press it",
+          "screen": "frontend-kernel/click/press",
+          "beats": [
+            {
+              "id": "frontend-kernel/click/press/run",
+              "hooks": [
+                "run:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/press/open",
+              "hooks": [
+                "ui:declared-authority-3-members"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/press/kept",
+              "hooks": [
+                "hop:event",
+                "hop:state"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/press/drew",
+              "hooks": [
+                "hop:draw"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "empty",
+          "title": "Nothing inside",
+          "screen": "frontend-kernel/click/empty",
+          "beats": [
+            {
+              "id": "frontend-kernel/click/empty/none",
+              "hooks": [
+                "fx:ide:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/empty/room",
+              "hooks": [
+                "wide:prev"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/empty/nothing",
+              "hooks": [
+                "ui:declared-authority-0-items"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "draft",
+          "title": "Change it together",
+          "screen": "frontend-kernel/click/draft",
+          "beats": [
+            {
+              "id": "frontend-kernel/click/draft/say",
+              "hooks": [
+                "input:ask",
+                "ask:go",
+                "wide:prev"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/draft/agent",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/draft/you",
+              "hooks": [
+                "agent",
+                "at:circuit/navigation.js:27"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "title": "Press it again",
+          "screen": "frontend-kernel/click/again",
+          "beats": [
+            {
+              "id": "frontend-kernel/click/again/thirteen",
+              "hooks": [
+                "run:go",
+                "ui:declared-authority-0-items"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/again/line",
+              "hooks": [
+                "hop:shows"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/again/held",
+              "hooks": [
+                "fx:ide:2",
+                "tie:shows"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/click/again/three",
+              "hooks": [
+                "fx:ide:0",
+                "ui:declared-authority-3-members"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
     }
   ],
   "screens": [
@@ -895,6 +1341,150 @@
       ]
     },
     {
+      "id": "frontend-kernel/stock/ask",
+      "design": "frontend-kernel",
+      "title": "Ask for it, see it run: You ask",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/stock",
+      "beat": "frontend-kernel/stock/ask/write",
+      "captures": [
+        "frontend-kernel/stock/ask@web-dark-1600",
+        "frontend-kernel/stock/ask@web-light-1600",
+        "frontend-kernel/stock/ask@desktop-dark-1600",
+        "frontend-kernel/stock/ask@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/stock/links",
+      "design": "frontend-kernel",
+      "title": "Ask for it, see it run: Source and circuit",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/stock",
+      "beat": "frontend-kernel/stock/links/back",
+      "captures": [
+        "frontend-kernel/stock/links@web-dark-1600",
+        "frontend-kernel/stock/links@web-light-1600",
+        "frontend-kernel/stock/links@desktop-dark-1600",
+        "frontend-kernel/stock/links@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/stock/fixtures",
+      "design": "frontend-kernel",
+      "title": "Ask for it, see it run: Three fixtures",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/stock",
+      "beat": "frontend-kernel/stock/fixtures/where",
+      "captures": [
+        "frontend-kernel/stock/fixtures@web-dark-1600",
+        "frontend-kernel/stock/fixtures@web-light-1600",
+        "frontend-kernel/stock/fixtures@desktop-dark-1600",
+        "frontend-kernel/stock/fixtures@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/stock/fix",
+      "design": "frontend-kernel",
+      "title": "Ask for it, see it run: Put it right",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/stock",
+      "beat": "frontend-kernel/stock/fix/two",
+      "captures": [
+        "frontend-kernel/stock/fix@web-dark-1600",
+        "frontend-kernel/stock/fix@web-light-1600",
+        "frontend-kernel/stock/fix@desktop-dark-1600",
+        "frontend-kernel/stock/fix@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/stock/wider",
+      "design": "frontend-kernel",
+      "title": "Ask for it, see it run: More than you asked",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/stock",
+      "beat": "frontend-kernel/stock/wider/four",
+      "captures": [
+        "frontend-kernel/stock/wider@web-dark-1600",
+        "frontend-kernel/stock/wider@web-light-1600",
+        "frontend-kernel/stock/wider@desktop-dark-1600",
+        "frontend-kernel/stock/wider@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/stock/live",
+      "design": "frontend-kernel",
+      "title": "Ask for it, see it run: Live",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/stock",
+      "beat": "frontend-kernel/stock/live/undo",
+      "captures": [
+        "frontend-kernel/stock/live@web-dark-1600",
+        "frontend-kernel/stock/live@web-light-1600",
+        "frontend-kernel/stock/live@desktop-dark-1600",
+        "frontend-kernel/stock/live@desktop-light-1600",
+        "frontend-kernel/stock/live@web-dark-390",
+        "frontend-kernel/stock/live@web-light-390"
+      ]
+    },
+    {
+      "id": "frontend-kernel/click/press",
+      "design": "frontend-kernel",
+      "title": "Click it, trace the click: Press it",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/click",
+      "beat": "frontend-kernel/click/press/drew",
+      "captures": [
+        "frontend-kernel/click/press@web-dark-1600",
+        "frontend-kernel/click/press@web-light-1600",
+        "frontend-kernel/click/press@desktop-dark-1600",
+        "frontend-kernel/click/press@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/click/empty",
+      "design": "frontend-kernel",
+      "title": "Click it, trace the click: Nothing inside",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/click",
+      "beat": "frontend-kernel/click/empty/nothing",
+      "captures": [
+        "frontend-kernel/click/empty@web-dark-1600",
+        "frontend-kernel/click/empty@web-light-1600",
+        "frontend-kernel/click/empty@desktop-dark-1600",
+        "frontend-kernel/click/empty@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/click/draft",
+      "design": "frontend-kernel",
+      "title": "Click it, trace the click: Change it together",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/click",
+      "beat": "frontend-kernel/click/draft/you",
+      "captures": [
+        "frontend-kernel/click/draft@web-dark-1600",
+        "frontend-kernel/click/draft@web-light-1600",
+        "frontend-kernel/click/draft@desktop-dark-1600",
+        "frontend-kernel/click/draft@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/click/again",
+      "design": "frontend-kernel",
+      "title": "Click it, trace the click: Press it again",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/click",
+      "beat": "frontend-kernel/click/again/three",
+      "captures": [
+        "frontend-kernel/click/again@web-dark-1600",
+        "frontend-kernel/click/again@web-light-1600",
+        "frontend-kernel/click/again@desktop-dark-1600",
+        "frontend-kernel/click/again@desktop-light-1600",
+        "frontend-kernel/click/again@web-dark-390",
+        "frontend-kernel/click/again@web-light-390"
+      ]
+    },
+    {
       "id": "frontend-kernel/files/circuit",
       "design": "frontend-kernel",
       "title": "Files: the The console folder, each file's mechanics found by rule, its state and use case",
@@ -1032,6 +1622,118 @@
         "frontend-kernel/kernel@web-light-1600",
         "frontend-kernel/kernel@desktop-dark-1600",
         "frontend-kernel/kernel@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/wide/stock/src",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of stock, its src view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay stock through its last beat, then press Expand in the corner of the src view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "captures": [
+        "frontend-kernel/wide/stock/src@web-dark-1600",
+        "frontend-kernel/wide/stock/src@web-light-1600",
+        "frontend-kernel/wide/stock/src@desktop-dark-1600",
+        "frontend-kernel/wide/stock/src@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/wide/stock/board",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of stock, its board view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay stock through its last beat, then press Expand in the corner of the board view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "captures": [
+        "frontend-kernel/wide/stock/board@web-dark-1600",
+        "frontend-kernel/wide/stock/board@web-light-1600",
+        "frontend-kernel/wide/stock/board@desktop-dark-1600",
+        "frontend-kernel/wide/stock/board@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/wide/stock/prev",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of stock, its prev view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay stock through its last beat, then press Expand in the corner of the prev view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "captures": [
+        "frontend-kernel/wide/stock/prev@web-dark-1600",
+        "frontend-kernel/wide/stock/prev@web-light-1600",
+        "frontend-kernel/wide/stock/prev@desktop-dark-1600",
+        "frontend-kernel/wide/stock/prev@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/wide/stock/pane",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of stock, its pane view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay stock through its last beat, then press Expand in the corner of the pane view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "captures": [
+        "frontend-kernel/wide/stock/pane@web-dark-1600",
+        "frontend-kernel/wide/stock/pane@web-light-1600",
+        "frontend-kernel/wide/stock/pane@desktop-dark-1600",
+        "frontend-kernel/wide/stock/pane@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/wide/click/src",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of click, its src view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay click through its last beat, then press Expand in the corner of the src view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "captures": [
+        "frontend-kernel/wide/click/src@web-dark-1600",
+        "frontend-kernel/wide/click/src@web-light-1600",
+        "frontend-kernel/wide/click/src@desktop-dark-1600",
+        "frontend-kernel/wide/click/src@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/wide/click/board",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of click, its board view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay click through its last beat, then press Expand in the corner of the board view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "captures": [
+        "frontend-kernel/wide/click/board@web-dark-1600",
+        "frontend-kernel/wide/click/board@web-light-1600",
+        "frontend-kernel/wide/click/board@desktop-dark-1600",
+        "frontend-kernel/wide/click/board@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/wide/click/prev",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of click, its prev view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay click through its last beat, then press Expand in the corner of the prev view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "captures": [
+        "frontend-kernel/wide/click/prev@web-dark-1600",
+        "frontend-kernel/wide/click/prev@web-light-1600",
+        "frontend-kernel/wide/click/prev@desktop-dark-1600",
+        "frontend-kernel/wide/click/prev@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/wide/click/pane",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of click, its pane view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay click through its last beat, then press Expand in the corner of the pane view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "captures": [
+        "frontend-kernel/wide/click/pane@web-dark-1600",
+        "frontend-kernel/wide/click/pane@web-light-1600",
+        "frontend-kernel/wide/click/pane@desktop-dark-1600",
+        "frontend-kernel/wide/click/pane@desktop-light-1600"
       ]
     }
   ],
@@ -1453,6 +2155,326 @@
       "height": 1000
     },
     {
+      "id": "frontend-kernel/stock/ask@web-dark-1600",
+      "screen": "frontend-kernel/stock/ask",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/ask@web-light-1600",
+      "screen": "frontend-kernel/stock/ask",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/ask@desktop-dark-1600",
+      "screen": "frontend-kernel/stock/ask",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/ask@desktop-light-1600",
+      "screen": "frontend-kernel/stock/ask",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/links@web-dark-1600",
+      "screen": "frontend-kernel/stock/links",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/links@web-light-1600",
+      "screen": "frontend-kernel/stock/links",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/links@desktop-dark-1600",
+      "screen": "frontend-kernel/stock/links",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/links@desktop-light-1600",
+      "screen": "frontend-kernel/stock/links",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/fixtures@web-dark-1600",
+      "screen": "frontend-kernel/stock/fixtures",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/fixtures@web-light-1600",
+      "screen": "frontend-kernel/stock/fixtures",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/fixtures@desktop-dark-1600",
+      "screen": "frontend-kernel/stock/fixtures",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/fixtures@desktop-light-1600",
+      "screen": "frontend-kernel/stock/fixtures",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/fix@web-dark-1600",
+      "screen": "frontend-kernel/stock/fix",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/fix@web-light-1600",
+      "screen": "frontend-kernel/stock/fix",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/fix@desktop-dark-1600",
+      "screen": "frontend-kernel/stock/fix",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/fix@desktop-light-1600",
+      "screen": "frontend-kernel/stock/fix",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/wider@web-dark-1600",
+      "screen": "frontend-kernel/stock/wider",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/wider@web-light-1600",
+      "screen": "frontend-kernel/stock/wider",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/wider@desktop-dark-1600",
+      "screen": "frontend-kernel/stock/wider",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/wider@desktop-light-1600",
+      "screen": "frontend-kernel/stock/wider",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/live@web-dark-1600",
+      "screen": "frontend-kernel/stock/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/live@web-light-1600",
+      "screen": "frontend-kernel/stock/live",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/live@desktop-dark-1600",
+      "screen": "frontend-kernel/stock/live",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/stock/live@desktop-light-1600",
+      "screen": "frontend-kernel/stock/live",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/press@web-dark-1600",
+      "screen": "frontend-kernel/click/press",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/press@web-light-1600",
+      "screen": "frontend-kernel/click/press",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/press@desktop-dark-1600",
+      "screen": "frontend-kernel/click/press",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/press@desktop-light-1600",
+      "screen": "frontend-kernel/click/press",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/empty@web-dark-1600",
+      "screen": "frontend-kernel/click/empty",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/empty@web-light-1600",
+      "screen": "frontend-kernel/click/empty",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/empty@desktop-dark-1600",
+      "screen": "frontend-kernel/click/empty",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/empty@desktop-light-1600",
+      "screen": "frontend-kernel/click/empty",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/draft@web-dark-1600",
+      "screen": "frontend-kernel/click/draft",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/draft@web-light-1600",
+      "screen": "frontend-kernel/click/draft",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/draft@desktop-dark-1600",
+      "screen": "frontend-kernel/click/draft",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/draft@desktop-light-1600",
+      "screen": "frontend-kernel/click/draft",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/again@web-dark-1600",
+      "screen": "frontend-kernel/click/again",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/again@web-light-1600",
+      "screen": "frontend-kernel/click/again",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/again@desktop-dark-1600",
+      "screen": "frontend-kernel/click/again",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/click/again@desktop-light-1600",
+      "screen": "frontend-kernel/click/again",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "frontend-kernel/files/circuit@web-dark-1600",
       "screen": "frontend-kernel/files/circuit",
       "client": "web",
@@ -1773,6 +2795,262 @@
       "height": 1000
     },
     {
+      "id": "frontend-kernel/wide/stock/src@web-dark-1600",
+      "screen": "frontend-kernel/wide/stock/src",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/src@web-light-1600",
+      "screen": "frontend-kernel/wide/stock/src",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/src@desktop-dark-1600",
+      "screen": "frontend-kernel/wide/stock/src",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/src@desktop-light-1600",
+      "screen": "frontend-kernel/wide/stock/src",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/board@web-dark-1600",
+      "screen": "frontend-kernel/wide/stock/board",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/board@web-light-1600",
+      "screen": "frontend-kernel/wide/stock/board",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/board@desktop-dark-1600",
+      "screen": "frontend-kernel/wide/stock/board",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/board@desktop-light-1600",
+      "screen": "frontend-kernel/wide/stock/board",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/prev@web-dark-1600",
+      "screen": "frontend-kernel/wide/stock/prev",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/prev@web-light-1600",
+      "screen": "frontend-kernel/wide/stock/prev",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/prev@desktop-dark-1600",
+      "screen": "frontend-kernel/wide/stock/prev",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/prev@desktop-light-1600",
+      "screen": "frontend-kernel/wide/stock/prev",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/pane@web-dark-1600",
+      "screen": "frontend-kernel/wide/stock/pane",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/pane@web-light-1600",
+      "screen": "frontend-kernel/wide/stock/pane",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/pane@desktop-dark-1600",
+      "screen": "frontend-kernel/wide/stock/pane",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/stock/pane@desktop-light-1600",
+      "screen": "frontend-kernel/wide/stock/pane",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/src@web-dark-1600",
+      "screen": "frontend-kernel/wide/click/src",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/src@web-light-1600",
+      "screen": "frontend-kernel/wide/click/src",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/src@desktop-dark-1600",
+      "screen": "frontend-kernel/wide/click/src",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/src@desktop-light-1600",
+      "screen": "frontend-kernel/wide/click/src",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/board@web-dark-1600",
+      "screen": "frontend-kernel/wide/click/board",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/board@web-light-1600",
+      "screen": "frontend-kernel/wide/click/board",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/board@desktop-dark-1600",
+      "screen": "frontend-kernel/wide/click/board",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/board@desktop-light-1600",
+      "screen": "frontend-kernel/wide/click/board",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/prev@web-dark-1600",
+      "screen": "frontend-kernel/wide/click/prev",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/prev@web-light-1600",
+      "screen": "frontend-kernel/wide/click/prev",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/prev@desktop-dark-1600",
+      "screen": "frontend-kernel/wide/click/prev",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/prev@desktop-light-1600",
+      "screen": "frontend-kernel/wide/click/prev",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/pane@web-dark-1600",
+      "screen": "frontend-kernel/wide/click/pane",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/pane@web-light-1600",
+      "screen": "frontend-kernel/wide/click/pane",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/pane@desktop-dark-1600",
+      "screen": "frontend-kernel/wide/click/pane",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/wide/click/pane@desktop-light-1600",
+      "screen": "frontend-kernel/wide/click/pane",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "frontend-kernel/navigation/replace@web-dark-390",
       "screen": "frontend-kernel/navigation/replace",
       "client": "web",
@@ -1819,6 +3097,38 @@
       "theme": "light",
       "width": 390,
       "height": 844
+    },
+    {
+      "id": "frontend-kernel/stock/live@web-dark-390",
+      "screen": "frontend-kernel/stock/live",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/stock/live@web-light-390",
+      "screen": "frontend-kernel/stock/live",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/click/again@web-dark-390",
+      "screen": "frontend-kernel/click/again",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/click/again@web-light-390",
+      "screen": "frontend-kernel/click/again",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
     }
   ],
   "adopted": {
@@ -1831,7 +3141,7 @@
       {
         "design": "frontend-kernel",
         "name": "mechanics",
-        "digest": "sha256:f6ca60cabc6cfd18b781957bb7d63312addb7dbc800ef44c090f218efaff8a5c"
+        "digest": "sha256:2a85d030414e42861e856870f73e8423d512dff9ea257788bbf4b3d411411ee1"
       },
       {
         "design": "frontend-kernel",
@@ -1871,19 +3181,34 @@
       {
         "design": "frontend-kernel",
         "name": "look",
-        "digest": "sha256:36232013f98a09d84719686de0bcc40b116ee1cadbb04e048f306fb2bbbdbf7f"
+        "digest": "sha256:a0a551cb26deac0f997ed1011e209da7ab86e3dd1991811d92e73e4d46a31a46"
       },
       {
         "design": "frontend-kernel",
         "name": "scene",
-        "digest": "sha256:b9d5571ffc3e4951928d260e6a3beaee113bb91ffc24ac999afde0104b2d83d3"
+        "digest": "sha256:f9fcfadabd9db881d10b6707e66624c3fe45cd8bc1b830fdfdc9243aae95c9f8"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "ties",
+        "digest": "sha256:65b08c6f3c4230bb061e7106cf22fe48655fff4f3b7c827199ca77347087be76"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "ide",
+        "digest": "sha256:4f02fc3a98c213197c5696c41b56d08864eb7250758f2e30eda4bbf7374d3932"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "project",
+        "digest": "sha256:afd56f5c80505357b7a09d1a5a204596b565500d9fd140f1e377740431dcac64"
       }
     ],
     "styles": [
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:5426314e34d9b13db6228f79e807583461602b908fae3ffc6307faf29961b86f"
+        "digest": "sha256:525cc13923f823f1288d5efb8c5be5091e771383b8b31741d3be7ee8a377a155"
       }
     ]
   },
@@ -1971,17 +3296,17 @@
     ]
   },
   "totals": {
-    "scenes": 3,
-    "chapters": 13,
-    "beats": 54,
+    "scenes": 5,
+    "chapters": 23,
+    "beats": 90,
     "sej": 14,
-    "agent": 24,
-    "hooks": 62,
-    "screens": 23,
-    "captures": 98,
-    "panels": 6,
-    "contracts": 11,
+    "agent": 30,
+    "hooks": 92,
+    "screens": 41,
+    "captures": 174,
+    "panels": 11,
+    "contracts": 14,
     "styles": 1,
-    "kernels": 98
+    "kernels": 174
   }
 }

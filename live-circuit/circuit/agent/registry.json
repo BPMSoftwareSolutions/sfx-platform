@@ -36,6 +36,10 @@
   {
    "file": "frontend/data/ties.json",
    "as": "frontendTies"
+  },
+  {
+   "file": "frontend/data/ide.json",
+   "as": "frontendIde"
   }
  ],
  "contracts": [
@@ -57,8 +61,10 @@
   "contracts/transform.schema.json",
   "contracts/view.schema.json",
   "frontend/contracts/frontend-turn.schema.json",
+  "frontend/contracts/ide.schema.json",
   "frontend/contracts/look.schema.json",
   "frontend/contracts/mechanics.schema.json",
+  "frontend/contracts/project.schema.json",
   "frontend/contracts/scene.schema.json",
   "frontend/contracts/surface.schema.json",
   "frontend/contracts/ties.schema.json"

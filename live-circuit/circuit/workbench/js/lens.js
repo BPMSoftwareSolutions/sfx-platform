@@ -10,7 +10,7 @@ import { estateFindingsOf, findingsOf, impactOf, itemOf, itemsOf, kernelsHeld, m
 import { J } from '../../sej/js/data.js';
 import { kernelOfProvider, kernelPicHtml, KERNELS } from '../../sej/js/kernels.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
-import { inspectButton } from '../../sej/js/inspect.js';
+import { fixtureButton } from '../../sej/js/inspect.js';
 import { cut, drawCircuit } from './draw.js';
 import { fill, graphOf, live, scenarioOf } from '../../sej/js/model.js';
 import { layoutCircuit, shortPort } from './layout.js';
@@ -958,7 +958,7 @@ export function graphPanelOf(S, D) {
     const inbound = edges.some((e) => e.to === id && e.from !== id);
     const pop = `<span class="pop" role="tooltip"><b>${esc(id)}</b><span>${esc(sc.says.join('\n'))}</span><em>${esc(fill(W.chipPop, { ops: sc.operations.length, outcomes: sc.outcomes.map((/** @type {any} */ x) => x.id).join(', ') || sc.ends, by: sc.declaredBy, listed: sc.listed ? W.listed : W.invoked, in: inbound || id === g.root ? '' : W.noInbound }))}</em></span>`;
     const head = `<span class="sg-h" style="display:flex;gap:6px;align-items:center;font-size:12.5px">${icon(id === g.root ? 'cube' : 'stages')}<b>${esc(id === g.root ? id : id.replace(`${g.root}-`, ''))}</b>${r ? `<small class="sg-end">${esc(r.outcome ?? '')}</small>` : ''}</span>`;
-    const inspect = c || g.sej?.[id] ? inspectButton({ id, board: el => el.parentElement?.previousElementSibling?.querySelector('svg.sg-bp') ?? null, resolve: () => ({ D, doc: c, source: g.sej?.[id], world: g.sej }) }) : '';
+    const inspect = c || g.sej?.[id] ? fixtureButton({ id, board: el => el.parentElement?.previousElementSibling?.querySelector('svg.sg-bp') ?? null, resolve: () => ({ D, doc: c, source: g.sej?.[id], world: g.sej }) }) : '';
     const action = `<span style="position:absolute;left:${p.x + L.w - 83}px;top:${p.y + L.h - 36}px">${inspect}</span>`;
     return btn(`graph:${id}`, { open: id, panel: S.panel ?? 'graph' }, `${head}${mini}${pop}`, `chip sg-chip tone-${tone}${id === S.cap ? ' on' : ''}`).replace('<button ', `<button style="position:absolute;left:${p.x}px;top:${p.y}px;width:${L.w}px;height:${L.h}px;display:flex;flex-direction:column;gap:4px;padding:8px;text-align:left;border-radius:12px;background:var(--panel);border:${id === S.cap || r ? 2 : 1}px solid ${r ? 'var(--green)' : id === S.cap ? 'var(--blue)' : 'var(--line2)'}" `) + action;
   }).join('');

@@ -7,9 +7,12 @@
  *
  *   runLights(src, doc, run, at)   the circuit's parts lit by a run, up to a step
  *   boardHtml(M, o)                the board
+ *   tiedCircuit(M, o) · fixtureStrip(M, o) · tieout(M, o) · tieStyle(M)   its parts, for a page that lays them out itself (the IDE)
  *
  * M: { q, id, src, doc, lay, runs, n, run, ties, kernel }: the board's key (its fixtures are fx:<q>:<n>), its source with its circuit, its
- * fixtures' runs (each its label, the outcome it declares and the one it reaches), the one shown with its run, its ties and its kernel's word.
+ * fixtures' runs (each its label, the outcome it declares and the one it reaches; ran, where every one ran together), the one shown with its
+ * run, its ties and its kernel's word. A circuit worked on itself (press, the IDE's) keeps every part a press that opens its SEJ, the part
+ * open (sel) lit with what it touches, what changed and what was found ringed (marks), and no band until a tie is pressed.
  * o: { W, words, width, tie, at, draw, ui, tone, glyph, acts, idle, beside, grid }: the board's own words, the words every board says (board,
  * compare), the width of circuit its band is drawn for, the tie pressed, the step a run stands at as it plays, the engine's drawing, the
  * view's parts, and what the view adds to it.
@@ -55,7 +58,7 @@ function linesIn(v, width = 54) {
 const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ? `${v.slice(7, 19)}…` : full(v));
 
 /** Each tie reached lights its two ends when it is pointed at, and lights when an end is, by rules written from the ties. @param {any} M */
-function tieStyle(M) {
+export function tieStyle(M) {
   const b = `.fk-board.fk-b-${M.q}`;
   const lit = 'outline:2px solid var(--gold);outline-offset:1px;background-color:color-mix(in srgb,var(--gold) 14%,transparent)', glow = 'filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 6px var(--gold))';
   return `<style>${M.ties.filter((/** @type {any} */ t) => t.reached).map((/** @type {any} */ t) => {
@@ -72,7 +75,7 @@ function tieStyle(M) {
  * circuit of the look's width, and a wider circuit draws them larger by as much (k), so they read at one size however wide the circuit is.
  * @param {any} M @param {any} o
  */
-function tiedCircuit(M, o) {
+export function tiedCircuit(M, o) {
   const { esc } = o.ui, B = o.words.board, C = o.words.compare, { lay } = M;
   const lights = M.run ? runLights(M.src, M.doc, M.run, o.at ?? M.src.steps.length - 1) : new Map(), idle = M.run ? '' : o.idle;
   const ties = M.ties.filter((/** @type {any} */ t) => t.reached), pin = ties.find((/** @type {any} */ t) => t.id === o.tie);
@@ -86,7 +89,7 @@ function tiedCircuit(M, o) {
   const k = Math.max(1, lay.w / o.width), cw = 480 * k, gap = 70 * k, lh = 18 * k;
   // The tie open keeps clear of the circuit: the band grows to hold its values whole, one end over the other where both are one part.
   const one = !!pin && pin.at[0] === pin.at[1], tall = !pin ? 0 : one ? 22 * k + 2 * lh + (linesIn(pin.expected) + linesIn(pin.observed)) * lh : 18 * k + lh + Math.max(linesIn(pin.expected), linesIn(pin.observed)) * lh;
-  const band = Math.max(112 * k, tall + 34 * k);
+  const band = M.press && !pin && !idle ? 0 : Math.max(112 * k, tall + 34 * k);
   const marks = [...per].map(([x, ts]) => { const r = box[x]; return r ? ts.map((/** @type {any} */ t, /** @type {number} */ j) => `<g class="fk-cbadge${t.same ? '' : ' is-red'}" data-tie="part:${esc(x)}" transform="translate(${r.x + r.w - (12 + j * 21) * k} ${r.y}) scale(${k})"><circle r="10"/><text y="4">${t.n}</text></g>`).join('') : ''; }).join('');
   const html = (/** @type {string} */ cls, /** @type {string} */ body) => `<div xmlns="http://www.w3.org/1999/xhtml" class="${cls}" style="zoom:${k}">${body}</div>`;
   let open = idle ? `<foreignObject x="${40 * k}" y="${-band + 12 * k}" width="${lay.w - 80 * k}" height="${band - 28 * k}">${html('fk-bandnote', idle)}</foreignObject>` : `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5 * k}" style="font-size:${15 * k}px">${esc(B.pick)}</text>`;
@@ -109,25 +112,27 @@ function tiedCircuit(M, o) {
         + `${leader(xa + cw / 2, top + h, from)}${leader(xb + cw / 2, top + h, to)}`;
     }
   }
+  const rings = (M.marks ?? []).map((/** @type {any} */ m) => { const r = box[m.part]; return r ? `<rect class="fk-ring is-${esc(m.tone)}" x="${r.x - 5 * k}" y="${r.y - 5 * k}" width="${r.w + 10 * k}" height="${r.h + 10 * k}" rx="${8 * k}" style="stroke-width:${3 * k}"/>` : ''; }).join('');
+  const part = (/** @type {string} */ t) => `${M.press ? `data-t="part:${t}" ` : ''}data-part="${t}"`;
   return String(o.draw(M, lights)).replace(/ data-cmd="[^"]*"/g, '')
-    .replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="0 ${-band} ${lay.w} ${lay.h + band}" preserveAspectRatio="xMidYMid meet"`)
-    .replace(/data-t="([^"]+)"/g, (_, t) => (ends.has(t) ? `data-part="${t}" data-tie="${[...ends.get(t)].join(' ')}"` : `data-part="${t}"`))
-    .replace(/<\/svg>\s*$/, `<g class="fk-tlayer"><rect class="fk-band" x="2" y="${-band + 2 * k}" width="${lay.w - 4}" height="${band - 8 * k}" rx="${12 * k}" style="stroke-dasharray:${4 * k} ${4 * k}"/>${open}${marks}</g></svg>`);
+    .replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="0 ${-band} ${lay.w} ${lay.h + band}" data-whole="0 ${-band} ${lay.w} ${lay.h + band}" preserveAspectRatio="xMidYMid meet"`)
+    .replace(/data-t="([^"]+)"/g, (_, t) => (ends.has(t) ? `${part(t)} data-tie="${[...ends.get(t)].join(' ')}"` : part(t)))
+    .replace(/<\/svg>\s*$/, `<g class="fk-tlayer">${rings}${band ? `<rect class="fk-band" x="2" y="${-band + 2 * k}" width="${lay.w - 4}" height="${band - 8 * k}" rx="${12 * k}" style="stroke-dasharray:${4 * k} ${4 * k}"/>${open}` : ''}${marks}</g></svg>`);
 }
 
 /** The fixtures above the circuit, each a press that runs it there; the one shown lit, its mark the run's state. @param {any} M @param {any} o */
-function fixtureStrip(M, o) {
+export function fixtureStrip(M, o) {
   const { esc, icon, guide, fill } = o.ui, B = o.words.board, playing = o.at != null;
   const chips = M.runs.map((/** @type {any} */ r, /** @type {number} */ i) => {
-    const on = i === M.n, mark = on ? icon(playing ? 'play' : !r.holds ? 'difference' : r.ok ? 'check-circle' : 'refused') : icon('fixture');
-    return `<button type="button" aria-pressed="${on}" class="fk-fx${on ? ' on' : ''}${on && playing ? ' is-playing' : ''} tone-${on && !playing && !r.holds ? 'red' : r.ok ? 'ok' : 'amber'}" data-t="fx:${esc(M.q)}:${i}">${mark}<b>${esc(r.expect)}</b><span class="fk-fxl">${esc(r.label)}</span><span class="pop" role="tooltip"><b>${esc(r.label)}</b><span>${esc(fill(on && !playing ? B.fxSays : B.fxExpect, { expect: r.expect, outcome: r.outcome ?? '—', kernel: M.kernel }))}</span></span></button>`;
+    const on = i === M.n, mark = on ? icon(playing ? 'play' : !r.holds ? 'difference' : r.ok ? 'check-circle' : 'refused') : r.ran ? icon(r.holds ? 'check-circle' : 'difference') : icon('fixture');
+    return `<button type="button" aria-pressed="${on}" class="fk-fx${on ? ' on' : ''}${on && playing ? ' is-playing' : ''} tone-${r.ran === false ? 'plain' : on && !playing && !r.holds ? 'red' : r.ok ? 'ok' : 'amber'}" data-t="fx:${esc(M.q)}:${i}">${mark}<b>${esc(r.expect)}</b><span class="fk-fxl">${esc(r.label)}</span><span class="pop" role="tooltip"><b>${esc(r.label)}</b><span>${esc(fill(on && !playing ? B.fxSays : B.fxExpect, { expect: r.expect, outcome: r.outcome ?? '—', kernel: M.kernel }))}</span></span></button>`;
   }).join('');
   // A board with no fixture to run here says so where its fixtures would stand.
   return `<div class="fk-fxstrip">${guide('fixture', B.fixtures, B.fxAbout, 'icon-only')}${chips || `<span class="fk-fxwait">${icon('info')}${esc(o.W.runsNone)}</span>`}</div>`;
 }
 
 /** Every tie numbered, expected beside observed, its verdict an icon that guides; one that waits, or is off this run, says so. @param {any} M @param {any} o */
-function tieout(M, o) {
+export function tieout(M, o) {
   const { esc, icon, guide, fill } = o.ui, B = o.words.board, C = o.words.compare, G = o.W.groups;
   const rows = M.ties.map((/** @type {any} */ t, /** @type {number} */ i) => {
     const g = t.group !== M.ties[i - 1]?.group ? G[t.group] : null, word = t.reached ? (t.same ? C.same : C.differs) : t.off ? B.off : B.waits;

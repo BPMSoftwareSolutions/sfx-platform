@@ -1,0 +1,437 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/project.json",
+ "title": "A project the IDE opens",
+ "description": "a coding agent project/<id>/project.json: a Node project as a person and the agent edit it. Its files are kept beside it as they are (files), or read from where a sibling design keeps them (from); they are only ever parsed, never run. What's right is what the person asked for (intent: the request, the outcomes a circuit may end at, the properties declared over everything it can reach) and its fixtures. An operation binds a package's call to the provider that answers it, with the provider's contract, its effect and the kernel that runs it; the code says what it needs, and the estate says whether it may call it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "id",
+  "name",
+  "glyph",
+  "about",
+  "scene",
+  "entry",
+  "open",
+  "files",
+  "revision",
+  "intent",
+  "operations",
+  "examples",
+  "fixtures",
+  "live"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "frontend/contracts/project.schema.json"
+  },
+  "id": {
+   "$ref": "#/$defs/id"
+  },
+  "name": {
+   "$ref": "#/$defs/words"
+  },
+  "glyph": {
+   "$ref": "#/$defs/glyph"
+  },
+  "about": {
+   "$ref": "#/$defs/words"
+  },
+  "scene": {
+   "$ref": "#/$defs/id"
+  },
+  "entry": {
+   "$ref": "#/$defs/file"
+  },
+  "open": {
+   "$ref": "#/$defs/file"
+  },
+  "from": {
+   "type": "string",
+   "description": "A sibling design's folder the files are read from, where the project's own folder keeps none."
+  },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "$ref": "#/$defs/file"
+   }
+  },
+  "named": {
+   "$ref": "#/$defs/id",
+   "description": "A converted module (data/modules) whose outcome names the model already gave: read there, never named twice."
+  },
+  "revision": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "The number its next revision takes."
+  },
+  "intent": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "asks",
+    "only",
+    "outcomes",
+    "properties"
+   ],
+   "properties": {
+    "asks": {
+     "$ref": "#/$defs/words",
+     "description": "The person's request, as they typed it."
+    },
+    "only": {
+     "$ref": "#/$defs/words",
+     "description": "What the request asks for, in a word or two: what a finding sets a wider effect against."
+    },
+    "outcomes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "source",
+       "id",
+       "says",
+       "when"
+      ],
+      "properties": {
+       "source": {
+        "$ref": "#/$defs/id"
+       },
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+       },
+       "classification": {
+        "enum": [
+         "success",
+         "failure"
+        ]
+       },
+       "says": {
+        "$ref": "#/$defs/words"
+       },
+       "when": {
+        "type": "object",
+        "required": [
+         "op"
+        ]
+       }
+      }
+     }
+    },
+    "properties": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "word",
+       "glyph",
+       "says",
+       "holds"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "word": {
+        "$ref": "#/$defs/words"
+       },
+       "glyph": {
+        "$ref": "#/$defs/glyph"
+       },
+       "says": {
+        "$ref": "#/$defs/words"
+       },
+       "holds": {
+        "type": "object",
+        "required": [
+         "op"
+        ],
+        "description": "SEJ over one call the circuits can reach: provider, effect, source, port, step."
+       }
+      }
+     }
+    }
+   }
+  },
+  "operations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "module",
+     "call",
+     "step",
+     "provider",
+     "word",
+     "glyph",
+     "does",
+     "kernel"
+    ],
+    "properties": {
+     "module": {
+      "type": "string",
+      "minLength": 1
+     },
+     "call": {
+      "type": "string",
+      "pattern": "^[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*$"
+     },
+     "step": {
+      "$ref": "#/$defs/id"
+     },
+     "provider": {
+      "$ref": "#/$defs/id"
+     },
+     "word": {
+      "$ref": "#/$defs/words"
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     },
+     "does": {
+      "$ref": "#/$defs/words"
+     },
+     "kernel": {
+      "enum": [
+       "node",
+       "java",
+       "python",
+       "csharp"
+      ]
+     },
+     "effect": {
+      "enum": [
+       "read",
+       "write"
+      ]
+     },
+     "authority": {
+      "$ref": "#/$defs/words"
+     },
+     "request": {
+      "type": "object"
+     },
+     "answer": {
+      "type": "object"
+     },
+     "from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "file",
+       "at"
+      ],
+      "properties": {
+       "file": {
+        "type": "string"
+       },
+       "at": {
+        "type": "string"
+       }
+      },
+      "description": "Where a sibling design keeps the provider's effect, authority and contract, read there."
+     }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "from"
+      ],
+      "not": {
+       "required": [
+        "request"
+       ]
+      }
+     },
+     {
+      "required": [
+       "effect",
+       "authority",
+       "request",
+       "answer"
+      ],
+      "not": {
+       "required": [
+        "from"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "examples": {
+   "type": "object",
+   "description": "Values the fixtures name by $example; one with $deck is composed from a circuit a sibling design keeps."
+  },
+  "fixtures": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "given",
+     "answers",
+     "do",
+     "expect"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "label": {
+      "$ref": "#/$defs/words"
+     },
+     "added": {
+      "type": "boolean",
+      "description": "Added while the scene plays, by a beat's fixtures."
+     },
+     "given": {
+      "type": "object"
+     },
+     "answers": {
+      "type": "object",
+      "description": "Each provider's mocked answer, by the provider."
+     },
+     "do": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^ui:[a-z0-9-]+$"
+      },
+      "description": "What it presses in the UI once it's open."
+     },
+     "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "source",
+       "outcome"
+      ],
+      "properties": {
+       "source": {
+        "$ref": "#/$defs/id"
+       },
+       "outcome": {
+        "type": "string"
+       },
+       "shows": {
+        "$ref": "#/$defs/words",
+        "description": "The words an element of the page should say once its presses are made."
+       }
+      }
+     }
+    }
+   }
+  },
+  "live": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "grant",
+    "given",
+    "answers",
+    "do",
+    "source",
+    "receipt"
+   ],
+   "properties": {
+    "grant": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "says",
+      "scope",
+      "at"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "says": {
+       "$ref": "#/$defs/words"
+      },
+      "scope": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/id"
+       }
+      },
+      "at": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+      }
+     }
+    },
+    "given": {
+     "type": "object"
+    },
+    "answers": {
+     "type": "object"
+    },
+    "do": {
+     "type": "array"
+    },
+    "source": {
+     "$ref": "#/$defs/id"
+    },
+    "receipt": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "at",
+      "ms"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "at": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+      },
+      "ms": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 80
+  },
+  "file": {
+   "type": "string",
+   "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.js$"
+  },
+  "glyph": {
+   "type": "string",
+   "pattern": "^[a-z][a-z-]*$"
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  }
+ }
+}

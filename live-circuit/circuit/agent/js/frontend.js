@@ -44,10 +44,11 @@ import { paintOf, languageOf, valuesOf } from './syntax.js';
 import { OPERATORS as CODING } from './operators.js';
 import { OPERATORS as MINE } from '../../kernel/js/operators.js';
 import { verifiedWriting } from './frontend-loop.js';
-import { inspectButton } from '../../sej/js/inspect.js';
+import { fixtureButton } from '../../sej/js/inspect.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
 import { leftOf } from './converted.js';
+import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock } from './ide.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 
 /** @param {any} v */
@@ -130,7 +131,7 @@ export function dataOf(o) {
     // Each file the reading read: how many nodes, read plainly and left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readings).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: countsOf(r.found) }])),
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
-    documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, release: o.release ?? null, ties: o.W.frontendTies.rules,
+    documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, ide: o.W.frontendIde, projects: o.projects ?? {}, drafts: o.drafts ?? {}, ...(o.readDraft ? { readDraft: o.readDraft } : {}), release: o.release ?? null, ties: o.W.frontendTies.rules,
   };
 }
 
@@ -168,7 +169,7 @@ export function initial(D, at) {
   const base = { conversation: at.conversation ?? null, scene: at.scene ?? null, at: 0, screen: sc?.start.screen ?? at.screen ?? 'files', folder: at.folder ?? D.inventory.folders[0]?.id ?? null, file: at.file ?? null,
     dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: /** @type {number | null} */ (null), diff: false, lives: [], approved: false, mech: null, doc: at.doc ?? null,
     left: /** @type {string | null} */ (null), tie: null, fx: /** @type {Record<string, number>} */ ({}), fxAt: /** @type {number | null} */ (null), play: /** @type {string | null} */ (null) };
-  if (sc) return base;
+  if (sc) return sc.project ? { ...base, ide: ideInitial(D, sc) } : base;
   const m = moduleOfFile(D, base.file);
   if ((base.screen === 'file' && !m && !convertible(D, base, base.file)) || (base.screen === 'doc' && !standing(D, base.doc))) return { ...base, screen: 'files' };
   return { ...base, parity: m?.revisions.at(-1)?.n ?? null };
@@ -244,6 +245,8 @@ export function apply(D, s0, t) {
   // A run started on a board plays once, from the press that started it.
   const s = { ...s0, play: null };
   const [k, ...rest] = t.split(':'), id = rest.join(':');
+  // A project in the IDE (js/ide.js), where one is open.
+  if (ideApply(D, s, k, id, t)) return s;
   if (t === 'agent') s.dock = !s.dock;
   else if (t === 'ask:go') s.asked = true;
   else if (t === 'view:files') { s.screen = 'files'; s.sel = null; s.conversion = null; }
@@ -273,11 +276,13 @@ export function apply(D, s0, t) {
 }
 /** Words typed into a field. @param {any} s @param {string} t @param {string} text */
 export const typeIn = (s, t, text) => ({ ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } });
+/** Words typed into a field, or into a project's source (a line's new text, or lines put in after it; still being typed). @param {any} D @param {any} s @param {string} t @param {string} text @param {{ append?: boolean, typing?: boolean }} [o] */
+export const typeInto = (D, s, t, text, o = {}) => (s.ide && ideType(D, s, t, text, o)) || typeIn(s, t, text);
 /** A beat begins: what it writes lands, and the SEJ pane turns to the source it wrote. @param {any} D @param {any} S @param {number} k */
 export function begin(D, S, k) {
   const b = beatsOf(D.scenes[S.scene])[k];
-  const wrote = b?.sej?.at(-1)?.source;
-  return { ...S, at: k + 1, ...(wrote ? { source: wrote } : {}) };
+  const wrote = b?.sej?.at(-1)?.source, s = { ...S, at: k + 1, ...(wrote ? { source: wrote } : {}) };
+  return s.ide ? ideBegin(D, s, b) : s;
 }
 /** The state after the scene's first k beats, each beat's actions applied as it played them. @param {any} D @param {string} id @param {number} k */
 export function seek(D, id, k) {
@@ -286,7 +291,8 @@ export function seek(D, id, k) {
   for (let i = 0; i < Math.min(k, beats.length); i++) {
     s = begin(D, s, i);
     for (const a of beats[i].do) {
-      if (a.type) s = typeIn(s, a.type, a.text);
+      // A press, or a line typed into, not drawn where the scene stands goes its way first, as a person's cursor does (viaOf).
+      if (a.type) s = typeInto(D, reach(D, s, a.type), a.type, a.text, a);
       else if (a.click) s = apply(D, reach(D, s, a.click), a.click);
     }
   }
@@ -300,7 +306,9 @@ export function reach(D, S, t) {
 }
 /** The address the state stands at: its screen, and the folder, the file or the document open. @param {any} S */
 export function addressOf(S) {
-  const q = new URLSearchParams({ frontend: S.screen });
+  // The IDE stands at Project, with the project it opened.
+  const q = new URLSearchParams({ frontend: S.screen === 'ide' ? 'project' : S.screen });
+  if (S.screen === 'ide' && S.ide) q.set('project', S.ide.project);
   if (S.screen === 'files' && S.folder) q.set('folder', S.folder);
   if (S.screen === 'file' && S.file) q.set('file', S.file);
   if (S.screen === 'doc' && S.doc) q.set('doc', S.doc);
@@ -311,6 +319,9 @@ export function addressOf(S) {
 /** Every target the screen draws now, as the scenes name them. @param {any} D @param {any} S */
 export function targets(D, S) {
   const out = new Set(['agent', 'view:files', 'view:kernel']);
+  // A project's screen draws what the IDE draws, and nothing of the other screens.
+  ideTargets(D, S, out);
+  if (S.ide) return out;
   const m = moduleOf(D, S);
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
@@ -372,6 +383,7 @@ export function targets(D, S) {
 /** The place a target is on, pressed first when the target isn't shown yet: the dock opened, the file opened, Files or Kernel. @param {any} D @param {any} S @param {string} t */
 export function viaOf(D, S, t) {
   const k = t.split(':')[0];
+  if (S.ide) return ideVia(D, S, t);
   if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
   if (loading(D, S) && /^(source|part|caller|fx|tie)$/.test(k) && S.screen !== 'doc') return `doc:${S.doc ?? D.scenes[S.scene].loads[0]}`;
   if (/^(member|source|part|parity|live|mech|fx|tie)$/.test(k) && S.screen !== 'file' && moduleOf(D, S)) return `file:${moduleOf(D, S).file}`;
@@ -510,7 +522,7 @@ export function sourceBoard(D, S, src) {
   return { q: src.id, id: src.id, src, doc, lay, runs: B.runs, n: r ? n : null, run: r?.run ?? null, ties, kernel: D.kernel.kernel.word };
 }
 /** How many steps the run just pressed on a board plays. @param {any} D @param {any} S */
-export const runSteps = (D, S) => (S.play && boardSource(D, S)?.id === S.play ? boardSource(D, S).steps.length : 0);
+export const runSteps = (D, S) => (S.play === 'ide' ? ideSteps(D, S) : S.play && boardSource(D, S)?.id === S.play ? boardSource(D, S).steps.length : 0);
 /**
  * A source verified on its circuit: a file's parity run and its first difference offered in the head, the difference beside the circuit once it
  * is opened. @param {any} D @param {any} S @param {any} src
@@ -536,7 +548,7 @@ export function verifyHtml(D, S, src) {
   const acts = m ? `${runBtn(D, S)}${parts && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(D.surface.parity.showDiff)}</span>`, 'act') : ''}` : '';
   const beside = parts && S.diff ? `<div class="fk-bp fk-diffpane" style="grid-area:diff">${diffHtml(D, m, rev)}</div>` : '';
   const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(M.runs.length ? fill(W.idle, { kernel: D.kernel.kernel.word }) : W.runsNone)}</b></div><small>${esc(M.runs.length ? W.idleRun : W.idleNone)}</small></div>`;
-  return boardHtml(M, { W: { ...W, head }, summary, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: differs ? 'difference' : tone === 'green' ? 'verified' : 'fixture', acts: inspectButton({ id: src.id, board: el => el.closest('.fk-cpane')?.querySelector('.fk-csvg svg') ?? null, resolve: () => ({ ...inspectSource(D, S, src), doc: M.doc }) }) + acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
+  return boardHtml(M, { W: { ...W, head }, summary, words: D.surface, width: D.look.board.width, tie: S.tie, at: S.fxAt, tone, glyph: differs ? 'difference' : tone === 'green' ? 'verified' : 'fixture', acts: fixtureButton({ id: src.id, board: el => el.closest('.fk-cpane')?.querySelector('.fk-csvg svg') ?? null, resolve: () => ({ ...inspectSource(D, S, src), doc: M.doc }) }) + acts, idle, beside, grid: beside ? 'srcdiff' : 'src', ui: { esc, icon, guide, lens, fill },
     draw: (/** @type {any} */ b, /** @type {Map<string, string>} */ lights) => D.E.drawCircuit(b.lay, { D: D.E.D, c: b.doc, cap: b.id, inspect: false, sel: null, related: new Set(), lights }) });
 }
 /** A parity action as the view says it. @param {any} D @param {any} a */
@@ -669,10 +681,10 @@ export const servedAt = (D, id) => ({ own: `/circuit/${pathOf(id)}`, original: `
 /** The view's bar: Files, Kernel and the file or the document open, under the view's own place in the coding agent's. @param {any} D @param {any} S */
 function viewbar(D, S) {
   const H = D.surface.shell.here, m = S.screen === 'file' ? moduleOf(D, S) : null;
-  const views = D.surface.shell.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
+  const views = [...(S.ide ? [D.ide.view] : []), ...D.surface.shell.views].map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
   const open = m?.file ?? (S.screen === 'doc' && S.doc ? pathOf(S.doc) : S.screen === 'file' ? S.file : null);
   const file = open ? `<span class="seg-b on">${icon(S.screen === 'file' ? 'file' : 'braces')}<span>${esc(open.split('/').at(-1))}</span></span>` : '';
-  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(H.label)}"><span class="seg-b on" title="${esc(H.about)}">${icon(H.glyph)}<span>${esc(H.label)}</span></span></div><div class="seg">${views}${file}</div><p class="hint">${esc(H.about)}</p></div>`;
+  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(H.label)}"><span class="seg-b on" title="${esc(H.about)}">${icon(H.glyph)}<span>${esc(H.label)}</span></span></div><div class="seg">${views}${file}</div>${S.ide && S.screen === 'ide' ? ideBar(D, S) : `<p class="hint">${esc(H.about)}</p>`}</div>`;
 }
 
 // ------------------------------------------------------------------ Files
@@ -1022,8 +1034,11 @@ export function canConvert(D, S) {
 /** @param {any} D */
 const readingNotice = (D) => D.readFailed ? note(D.surface.files.unverified) : '';
 
+/** The agent beside a project: the IDE's dock, drawn into the shell's panel agent. @param {any} D @param {any} S */
+export const projectDock = (D, S) => ideDock(D, S);
+
 /** The view: its bar, and the screen open on its stage. @param {any} D @param {any} S */
 export function viewHtml(D, S) {
-  const page = S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'file' && convertible(D, S, S.file) ? codeScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  const page = S.screen === 'ide' && S.ide ? ideScreen(D, S) : S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'file' && convertible(D, S, S.file) ? codeScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
   return `${viewbar(D, S)}<main class="stage fk-stage">${page}</main>`;
 }

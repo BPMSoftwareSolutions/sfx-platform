@@ -100,15 +100,16 @@ const filled = (v, vars) => (typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (m,
 /**
  * A source's ties, written by rule from the tie rules (frontend/data/ties.json): a rule stands once, once for each provider the source calls (each:
  * provider, {provider} and {kernel} its own), or once for each example the records hold (each: example, {i} its index, {n} its number and
- * {label} its label); a rule that needs a record stands only where the records hold it. Its words are the rule's, filled with what it
- * stands for (say). @param {any[]} rules @param {any} src
- * @param {{ kernelOf: (p: string) => string, examples: string[], records: Record<string, any> }} o
+ * {label} its label), or once for each property a project declares (each: property, as o.properties gives them); a rule that needs a record
+ * stands only where the records hold it. Its words are the rule's, filled with what it stands for (say), and with what every rule may name
+ * (o.vars). @param {any[]} rules @param {any} src
+ * @param {{ kernelOf: (p: string) => string, examples?: string[], properties?: { key: string }[], vars?: Record<string, string>, records: Record<string, any> }} o
  */
 export function ruled(rules, src, o) {
   return rules.flatMap((/** @type {any} */ r) => {
     if (r.needs && o.records[r.needs] == null) return [];
     const { each, needs, ...rule } = r;
-    const vars = each === 'provider' ? hostsOf(src).map((p) => ({ provider: p, kernel: o.kernelOf(p), key: p })) : each === 'example' ? o.examples.map((label, i) => ({ i, n: i + 1, label, key: String(i + 1) })) : [{ key: '' }];
-    return vars.map(({ key, ...v }) => ({ ...filled(rule, v), id: key ? `${r.id}-${key}` : r.id, word: r.id, say: v }));
+    const vars = each === 'provider' ? hostsOf(src).map((p) => ({ provider: p, kernel: o.kernelOf(p), key: p })) : each === 'example' ? (o.examples ?? []).map((label, i) => ({ i, n: i + 1, label, key: String(i + 1) })) : each === 'property' ? o.properties ?? [] : [{ key: '' }];
+    return vars.map(({ key, ...v }) => ({ ...filled(rule, { ...(o.vars ?? {}), ...v }), id: key ? `${r.id}-${key}` : r.id, word: r.id, say: v }));
   });
 }

@@ -409,6 +409,162 @@
   :scope.fk-docked > .fk-dock { display: grid; gap: 8px; align-content: start; padding: 12px; }
   /* The shell's dock is narrower than the design's: a need's words wrap inside their chip, which grows with them. */
   :scope.fk-docked .fk-needs .chip { height: auto; min-height: 30px; padding-block: 5px; }
+
+  /* The board's draft and revision, side by side in its head. */
+  .fk-sides { align-items: start; }
+
+  /*
+   * The IDE (js/ide.js): a project's files and source on the left, its circuit over its preview and the pane that says what holds on the right;
+   * every panel resized by the shared splitter, and the circuit fitted to its canvas by the camera (js/boardcam.js).
+   */
+  .fk-stage.has-dock:has(> .fk-iddock) { grid-template-columns: minmax(0, 1fr) var(--fk-iddock, 290px); }
+  .fk-stage > .fk-idpage { overflow: hidden; padding: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+  .fk-board.fk-ide { display: grid; grid-template-columns: var(--fk-idleft, 400px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 6px; padding: 6px; height: auto; box-sizing: border-box; }
+  .fk-idleft { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+  .fk-idright { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+  .fk-idlow { position: relative; height: var(--fk-idlow, 236px); min-width: 0; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 6px; }
+  .fk-idp { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); }
+  .fk-idtree { height: var(--fk-idtree, 132px); }
+  .fk-idprev { width: var(--fk-idprev, 300px); }
+  .fk-idboard { background-color: var(--bg); }
+  .fk-idh { flex: none; display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 8px; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .fk-idh > .ic { width: 14px; height: 14px; color: var(--ink2); flex: none; }
+  .fk-idh > b { font-size: 12px; white-space: nowrap; }
+  .fk-idh .fk-g { margin-left: auto; }
+  .fk-idh .tb.icon-only { height: 22px; width: 24px; border-radius: 6px; flex: none; } .fk-idh .tb .ic { width: 13px; height: 13px; }
+  .fk-idh .seg { padding: 2px; border-radius: 8px; min-width: 0; } .fk-idh .seg-b { padding: 2px 8px; border-radius: 6px; font-size: 11.5px; gap: 5px; white-space: nowrap; } .fk-idh .seg-b .ic { width: 12px; height: 12px; }
+  .fk-idh .act { height: 22px; padding: 0 8px; font-size: 11.5px; border-radius: 6px; gap: 5px; } .fk-idh .act .ic { width: 12px; height: 12px; } .fk-idh .act.on { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, var(--panel)); }
+  .fk-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .fk-tools + .fk-g, .fk-idh .fk-g + .fk-g { margin-left: 0; }
+  .fk-bad { font: 700 10px/15px "JetBrains Mono", Consolas, monospace; min-width: 15px; text-align: center; border-radius: 8px; background: var(--red); color: #fff; padding: 0 3px; box-sizing: border-box; }
+
+  /* The bar over a project: where its draft stands, what it declared, and its two runs. */
+  .fk-idbar { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .fk-idbar .fk-gw { --tone: var(--ink2); border-color: color-mix(in srgb, var(--tone) 50%, var(--line2)); color: var(--tone); height: 28px; white-space: nowrap; font-weight: 600; }
+  .fk-gw.tone-green { --tone: var(--green); } .fk-gw.tone-amber { --tone: var(--amber); } .fk-gw.tone-red { --tone: var(--red); background: color-mix(in srgb, var(--red) 12%, var(--panel)); }
+  .fk-idbar .fk-g .chip .pop { left: auto; right: 0; color: var(--ink); font-weight: 400; white-space: pre-line; }
+  .fk-idacts { display: inline-flex; align-items: center; gap: 6px; }
+  .fk-idacts .act, .fk-idacts .tb { height: 30px; } .fk-idacts .tb.icon-only { width: 30px; } .fk-idacts .act { padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
+  .fk-idacts .act.primary:not(.is-due) { background: var(--panel); border-color: var(--line2); color: var(--ink); } .fk-idacts .act.primary:not(.is-due) .ic { color: var(--blue); }
+
+  /* Files */
+  .fk-tree { list-style: none; margin: 0; padding: 3px 4px; overflow: auto; display: grid; align-content: start; gap: 1px; min-height: 0; }
+  .fk-tf { display: flex; align-items: center; gap: 6px; min-height: 22px; border-radius: 6px; padding: 0 4px; }
+  .fk-tf.on { background: var(--raise); } .fk-tf:hover { background: color-mix(in srgb, var(--raise) 60%, transparent); }
+  .fk-tfb { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 0 2px; color: var(--ink); font: 11.5px "JetBrains Mono", Consolas, monospace; cursor: pointer; text-align: left; }
+  .fk-tfb > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fk-tfb .ic { width: 13px; height: 13px; flex: none; color: var(--ink3); }
+  .fk-tf .fk-marks { flex: none; } .fk-tf .fk-g .chip.icon-only { height: 20px; width: 20px; }
+  .fk-tf .fk-g .chip .pop { left: auto; right: 0; }
+  .fk-tf.is-missing .fk-tfb { color: var(--amber); cursor: pointer; } .fk-tf.is-missing .fk-tfb .ic, .fk-tf .tone-amber { --tone: var(--amber); color: var(--amber); }
+  .fk-tf.is-mod .fk-tfb { cursor: default; color: var(--ink2); }
+  .fk-dep.tone-green .chip { --tone: var(--green); } .fk-dep.tone-red .chip { --tone: var(--red); }
+  .fk-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); flex: none; }
+  .fk-x { border: 0; background: none; padding: 2px; border-radius: 5px; cursor: pointer; color: var(--ink3); display: inline-flex; opacity: 0; } .fk-x .ic { width: 10px; height: 10px; }
+  .fk-tf:hover .fk-x, .fk-tab:hover .fk-x, .fk-x:focus-visible { opacity: 1; } .fk-x:hover { background: var(--line); color: var(--ink); }
+  .fk-newf { margin-left: auto; width: 108px; min-width: 0; height: 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: 11px "JetBrains Mono", Consolas, monospace; padding: 0 6px; }
+  .fk-newf + .tb + .fk-g { margin-left: 0; }
+
+  /* The editor: each line's marks under a field in colour that takes the keys. */
+  .fk-tabsrow { gap: 2px; padding-left: 4px; }
+  .fk-tab { display: inline-flex; align-items: center; border-radius: 7px 7px 0 0; padding: 0 3px; height: 26px; border-bottom: 2px solid transparent; min-width: 0; }
+  .fk-tab > button:first-child { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: var(--ink2); font: 11.5px "JetBrains Mono", Consolas, monospace; cursor: pointer; padding: 0 4px; white-space: nowrap; } .fk-tab .ic { width: 12px; height: 12px; }
+  .fk-tab.on { border-bottom-color: var(--blue); background: var(--raise); } .fk-tab.on > button:first-child { color: var(--ink); }
+  .fk-tab.is-dirty > button:first-child::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+  .fk-dn { font: 11px "JetBrains Mono", Consolas, monospace; } .fk-dn i { font-style: normal; } .fk-dn .is-add { color: var(--green); } .fk-dn .is-del { color: var(--red); }
+  .fk-ed { flex: 1 1 auto; min-height: 0; overflow: auto; background: var(--bg); border-radius: 0 0 10px 10px; font: 12px/18px "JetBrains Mono", "Cascadia Code", Consolas, monospace; outline: none; }
+  .fk-edin { position: relative; min-height: 100%; box-sizing: border-box; padding: 4px 0 40px; }
+  .fk-edls { position: absolute; inset: 4px 0 auto 0; }
+  .fk-edl { position: relative; height: 18px; white-space: pre; --tone: var(--gold); }
+  .fk-edl > .fk-ln { position: absolute; left: 0; width: 32px; padding-right: 6px; font-size: 10.5px; }
+  .fk-edl > i { position: absolute; left: 44px; top: 0; height: 18px; border-radius: 4px; }
+  .fk-edl.is-new { box-shadow: inset 3px 0 var(--green); }
+  .fk-edl.is-lit { background: color-mix(in srgb, var(--blue) 13%, transparent); }
+  .fk-edl.is-hit { background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 3px 0 var(--gold); } .fk-edl.is-hit > .fk-ln { color: var(--gold); font-weight: 700; }
+  .fk-edl.tone-red { --tone: var(--red); } .fk-edl.tone-amber { --tone: var(--amber); }
+  .fk-notes { flex: none; list-style: none; margin: 0; padding: 4px 6px; border-top: 1px solid var(--line); display: grid; gap: 2px; max-height: 40%; overflow: auto; }
+  .fk-notes li { --tone: var(--amber); display: grid; grid-template-columns: 14px auto minmax(0, 1fr); align-items: baseline; gap: 7px; font-size: 12px; line-height: 1.4; padding: 2px 5px; border-radius: 6px; cursor: pointer; } .fk-notes li.tone-red { --tone: var(--red); } .fk-notes .ic { width: 13px; height: 13px; color: var(--tone); align-self: center; } .fk-notes b { font: 600 11px "JetBrains Mono", Consolas, monospace; color: var(--tone); } .fk-notes li:hover, .fk-notes li:focus-visible { background: var(--raise); outline: none; }
+  .fk-edl:is(.tone-red, .tone-amber):not(.is-hit) { background: color-mix(in srgb, var(--tone) 11%, transparent); } .fk-edl:is(.tone-red, .tone-amber):not(.is-hit) > .fk-ln { color: var(--tone); font-weight: 700; }
+  .fk-edl.is-cue, .fk-edl > i.is-cue { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .fk-edin > .ca-edit { position: relative; margin-left: 40px; max-height: none; overflow: visible; border: 0; border-radius: 0; background: none; font: inherit; box-shadow: none; }
+  .fk-edin > .ca-edit > .ca-edit-paint, .fk-edin > .ca-edit > textarea.ca-edit-ta[data-form] { padding: 0 4px; white-space: pre; overflow-wrap: normal; }
+  .fk-eddiff { padding: 4px 0; } .fk-dl { display: grid; grid-template-columns: 30px 30px 14px max-content; min-width: max-content; height: 18px; white-space: pre; }
+  .fk-dl > i { font-style: normal; color: var(--ink3); text-align: right; padding-right: 6px; font-size: 10.5px; } .fk-dl > b { font-weight: 700; } .fk-dl code { font: inherit; }
+  .fk-dl.is-add { background: color-mix(in srgb, var(--green) 14%, transparent); } .fk-dl.is-add > b { color: var(--green); } .fk-dl.is-del { background: color-mix(in srgb, var(--red) 13%, transparent); } .fk-dl.is-del > b { color: var(--red); }
+
+  /* The circuit: a press on any part, the camera's canvas, what changed and what was found ringed. */
+  .fk-idboard .fk-fxstrip { padding: 5px 8px 3px; }
+  .fk-cam { cursor: grab; touch-action: none; border-radius: 0 0 10px 10px; background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px); background-size: 22px 22px; } .fk-cam.is-dragging { cursor: grabbing; }
+  .fk-ring { fill: none; stroke: var(--tone); stroke-dasharray: none; pointer-events: none; } .fk-ring.is-red { --tone: var(--red); } .fk-ring.is-amber { --tone: var(--amber); } .fk-ring.is-blue { --tone: var(--blue); } .fk-ring.is-gold { --tone: var(--gold); }
+  .fk-srcs { flex: 0 1 auto; min-width: 0; } .fk-srcs .seg-b { flex: 0 1 auto; min-width: 26px; } .fk-srcs .seg-b > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .fk-srcs .seg-b.on { flex: none; } .fk-sides { flex: none; } .fk-sides .seg-b.on { color: var(--amber); }
+
+  /* The running UI, in the theme's own plain controls. */
+  .fk-pin { display: flex; align-items: baseline; gap: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.35; color: var(--green); padding: 6px 10px 0; } .fk-pin .ic { width: 11px; height: 11px; flex: none; align-self: center; } .fk-pin.is-old { color: var(--amber); }
+  .fk-on { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink3); padding: 4px 10px 0; } .fk-on .ic { width: 11px; height: 11px; flex: none; }
+  .fk-uibox { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px 10px; } .fk-uibox > .ed-note { font-size: 12px; } .ed-note.is-red, .ed-note.is-red .ic { color: var(--red); }
+  .fk-ui { font: 13px/1.45 Inter, system-ui, sans-serif; color: var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; align-content: start; overflow-wrap: anywhere; }
+  .fk-ui nav { display: grid; gap: 3px; } .fk-ui a { color: var(--blue); } .fk-ui summary { cursor: pointer; } .fk-ui details details, .fk-ui details > div { padding-left: 10px; } .fk-ui .muted { color: var(--ink3); } .fk-ui pre { white-space: pre-wrap; margin: 6px 0 0; font: 11px/1.45 "JetBrains Mono", Consolas, monospace; }
+  .fk-ui h1, .fk-ui h2, .fk-ui h3 { margin: 0; font-size: 15px; } .fk-ui p { margin: 0; } .fk-ui ul, .fk-ui ol { margin: 0; padding-left: 16px; } .fk-ui small { color: var(--ink3); }
+  .fk-ui [role="group"] { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fk-ui button { font: 600 12.5px Inter, system-ui, sans-serif; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 5px 11px; cursor: pointer; justify-self: start; }
+  .fk-ui button:hover, .fk-ui button.is-hover, .fk-ui summary:hover, .fk-ui summary.is-hover { border-color: var(--blue); } .fk-ui button[aria-pressed="true"] { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 16%, var(--panel)); }
+  .fk-ui button[type="submit"] { background: var(--accent); border-color: var(--accent); color: #fff; } .fk-ui button.is-press, .fk-ui summary.is-press { transform: translateY(1px); filter: brightness(1.2); }
+  .fk-ui output { font-size: 17px; font-weight: 700; } .fk-ui .is-fresh { animation: fk-fresh 1.6s ease-out; }
+  @keyframes fk-fresh { from { background: color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent); } to { background: transparent; box-shadow: none; } }
+
+  /* The pane under the board */
+  .fk-idbody { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 8px; } .fk-idpane > .fk-idh > .tb { margin-left: auto; }
+  .fk-idbody h4 { margin: 2px 0 4px; } .fk-idbody > .ed-note { font-size: 12px; }
+  .fk-checks.has-found { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+  .fk-idbody .fk-tieout { grid-area: auto !important; border: 0; padding: 0; background: none; overflow: visible; } .fk-checks:not(.has-found) .fk-ties { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 3px 8px; } .fk-checks:not(.has-found) .fk-tiegroup { grid-column: 1 / -1; }
+  .fk-finds { display: grid; gap: 6px; }
+  .fk-find { --tone: var(--amber); display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; text-align: left; border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--line2)); border-left: 3px solid var(--tone); border-radius: 9px; background: color-mix(in srgb, var(--tone) 8%, var(--panel)); color: var(--ink); padding: 7px 9px; cursor: pointer; font: inherit; }
+  .fk-find.tone-red { --tone: var(--red); } .fk-find > .ic { width: 17px; height: 17px; color: var(--tone); margin-top: 1px; } .fk-find > span { display: grid; gap: 2px; } .fk-find b { font-size: 12.5px; } .fk-find span span { font-size: 12px; line-height: 1.4; color: var(--ink2); } .fk-find small { font-size: 11px; color: var(--ink3); }
+  .fk-find:hover, .fk-find.is-hover, .fk-find.on { background: color-mix(in srgb, var(--tone) 17%, var(--panel)); } .fk-find.on { outline: 2px solid var(--gold); outline-offset: -1px; }
+  .fk-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+  .fk-board .fk-sejpane pre.sej-out.fk-json { overflow: auto; max-height: none; white-space: pre; } .fk-sejpane pre code.ca-paint { white-space: pre; } .fk-asked { margin: 0 0 6px; font-size: 12px; line-height: 1.4; color: var(--ink2); }
+  .fk-wrotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; } .fk-wrotes li { display: flex; align-items: baseline; gap: 7px; min-width: 0; font-size: 11px; } .fk-wrotes code { font: 11px "JetBrains Mono", Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fk-wrotes .fk-link { font-size: 11px; flex: none; margin: 0; }
+  .fk-io { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 11px; } .fk-io b { font-weight: 600; color: var(--ink3); margin-right: 6px; } .fk-io code { font-size: 11px; } .fk-sejpane .fk-on { padding: 4px 0 0; }
+  .fk-idstrip.sej-strip { margin: 0; padding: 0; border: 0; background: none; } .fk-idstrip :is(code, small, .strip-path) { overflow-wrap: anywhere; } .fk-idstrip pre, .fk-idstrip code.ca-paint { font-size: 11px; line-height: 15px; }
+  .fk-hops { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: 3px; min-height: 100%; }
+  .fk-hop { --tone: var(--gold); flex: 1 1 0; min-width: 84px; display: flex; flex-direction: column; gap: 5px; border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--line2)); border-top: 3px solid var(--tone); border-radius: 9px; padding: 7px 8px; background: var(--panel); cursor: pointer; min-height: 92px; overflow: hidden; }
+  .fk-hop.tone-violet { --tone: var(--violet); } .fk-hop.tone-green { --tone: var(--green); } .fk-hop.tone-cyan { --tone: var(--cyan, var(--blue)); }
+  .fk-hc { margin-top: auto; flex: 0 1 auto; min-height: 0; max-height: 64px; overflow: hidden; border-top: 1px solid var(--line); padding-top: 5px; } .fk-hc code, .fk-hc code * { font-size: 10.5px; line-height: 15px; } .fk-hc code { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .fk-hop > header { display: flex; align-items: center; gap: 6px; min-width: 0; } .fk-hop > header > .ic { width: 17px; height: 17px; flex: none; color: var(--tone); } .fk-hop > header > small { font-size: 11px; color: var(--ink3); white-space: nowrap; } .fk-hop > header > code > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; } .fk-hop > header > code { margin-left: auto; min-width: 0; display: flex; white-space: nowrap; font: 600 10.5px "JetBrains Mono", Consolas, monospace; color: var(--gold); }
+  .fk-idprev > .fk-idh .fk-on { margin-left: auto; padding: 0; min-width: 0; } .fk-idprev > .fk-idh .fk-on > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fk-idprev > .fk-idh .fk-on + .fk-g { margin-left: 4px; }
+  .fk-hv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; font-size: 12px; min-width: 0; } .fk-hv .ic { width: 10px; height: 10px; } .fk-hv code { font-size: 10.5px; line-height: 1.35; overflow-wrap: anywhere; }
+  .fk-hop:hover, .fk-hop.is-hover, .fk-hop:focus-visible { background: color-mix(in srgb, var(--tone) 12%, var(--panel)); outline: none; } .fk-hop.on { outline: 2px solid var(--gold); outline-offset: -2px; } .fk-hop.is-wait { opacity: .35; }
+  .fk-harrow { display: grid; align-content: center; flex: none; } .fk-harrow .ic { width: 12px; height: 12px; color: var(--ink3); }
+  .fk-rrows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .fk-rrows li { display: grid; grid-template-columns: 16px 74px minmax(0, 1fr); align-items: baseline; gap: 6px; font-size: 12px; } .fk-rrows .ic { width: 13px; height: 13px; color: var(--blue); align-self: center; } .fk-rrows b { font-weight: 600; color: var(--ink3); font-size: 11.5px; } .fk-rrows code { font: 11px "JetBrains Mono", Consolas, monospace; overflow-wrap: anywhere; }
+  .fk-receipt { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .fk-covers { --tone: var(--green); display: grid; justify-items: start; gap: 4px; border: 1px solid var(--tone); border-radius: 11px; padding: 11px 12px; background: color-mix(in srgb, var(--tone) 10%, var(--panel)); } .fk-covers.tone-red { --tone: var(--red); } .fk-covers .ic { width: 24px; height: 24px; color: var(--tone); } .fk-covers b { font-size: 14px; } .fk-covers span { font-size: 12px; color: var(--ink2); line-height: 1.4; }
+
+  /* The agent beside it */
+  .ag-dock.fk-iddock { overflow: visible; } .fk-iddock > .fk-says { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; flex: 1 1 0; min-height: 80px; overflow: auto; }
+  .fk-say { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: 12.5px; line-height: 1.45; } .fk-say > .ic { width: 17px; height: 17px; color: var(--violet); margin-top: 2px; } .fk-say.is-you > .ic { color: var(--blue); }
+  .fk-say.is-you > div { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; } .fk-say .fk-on { padding: 3px 0 0; font-family: "JetBrains Mono", Consolas, monospace; }
+  .fk-pins { display: flex; gap: 4px; } .fk-pins .fk-g .chip { border: 1px solid var(--line); border-radius: 8px; } .fk-iddock .fk-pins .fk-g .chip .pop { left: 0; right: auto; width: 250px; }
+  .fk-pins .fk-g .chip-w { display: none; } .fk-pins .fk-g .chip { width: 30px; padding: 0; justify-content: center; } .fk-pins .fk-g:nth-child(n+3) .chip .pop { left: -60px; }
+  .fk-iddock > .fk-compose { margin-top: 0; } .fk-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; } .fk-compose .fk-ask { margin: 0; } .fk-compose .act { width: 38px; padding: 0; justify-content: center; }
+  /* The last edit's SEJ starts with what changed: its head on a line, each side's lines beside its word. */
+  .fk-idstrip .strip-item { margin: 0 0 8px; } .fk-idstrip h3 { margin: 0 0 4px; font-size: 12px; } .fk-idstrip .strip-ch { padding: 5px 8px 6px; } .fk-idstrip .strip-head { margin: 0 0 4px; font-size: 12px; } .fk-idstrip .strip-cols { gap: 4px; margin: 0; }
+  .fk-idstrip :is(.strip-b, .strip-a) { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; } .fk-idstrip .strip-cols small { margin: 0; line-height: 15px; } .fk-idstrip .strip-cols pre { margin: 0; }
+  /* Where a pane is narrow (the agent beside it), the way a press went reads down, a hop to a line, so no word of it is cut. */
+  .fk-idbody, .fk-way { container-type: inline-size; }
+  @container (max-width: 640px) {
+    .fk-hops { flex-direction: column; gap: 5px; min-height: 0; } .fk-harrow, .fk-hc { display: none; }
+    .fk-hop { flex: none; flex-direction: row; align-items: flex-start; gap: 10px; min-height: 0; padding: 5px 9px; border-top-width: 1px; border-left: 3px solid var(--tone); }
+    .fk-hop > header { flex: 0 0 190px; } .fk-hop > header > .ic { align-self: center; } .fk-hv { flex: 1 1 0; }
+  }
+  /* A view given the whole screen: laid over the others to their edges, the bar over it and the agent beside it. */
+  .fk-board.fk-ide { position: relative; }
+  .fk-ide.has-wide :is(.fk-idleft, .fk-idright, .fk-idlow) { position: static; } .fk-ide.has-wide .fk-idp[inert], .fk-ide.has-wide .split-handle { visibility: hidden; }
+  .fk-ide.has-wide .fk-idp.is-wide { position: absolute; inset: 6px; width: auto; height: auto; z-index: 6; } .fk-ide.has-side .fk-idp.is-wide { right: calc(var(--fk-idside, 440px) + 12px); }
+  .fk-ide.has-side .fk-idp.is-beside { position: absolute; inset: 6px 6px 6px auto; width: var(--fk-idside, 440px); z-index: 6; } .fk-ide.has-side .fk-idp.is-beside > .split-handle { visibility: visible; }
+  .fk-idprev.is-wide .fk-fxstrip { padding: 8px 14px 2px; } .fk-idprev.is-wide .fk-pin { font-size: 13px; padding: 8px 14px 0; } .fk-idprev.is-wide .fk-uibox { padding: 20px 32px 28px; }
+  .fk-idprev.is-wide .fk-ui { font-size: 16px; gap: 14px; max-width: 900px; margin: 0 auto; } .fk-idprev.is-wide .fk-ui :is(h1, h2, h3) { font-size: 22px; } .fk-idprev.is-wide .fk-ui output { font-size: 24px; } .fk-idprev.is-wide .fk-ui button { font-size: 14.5px; padding: 8px 15px; } .fk-idprev.is-wide .fk-ui pre { font-size: 13px; }
+  .fk-way { flex: none; max-height: 45%; overflow: auto; padding: 8px; border-top: 1px solid var(--line); } .fk-way .fk-hops { min-height: 0; }
+  @media (max-width: 1000px) { .fk-stage > .fk-idpage { overflow: auto; } .fk-board.fk-ide { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .fk-idleft { grid-template-rows: auto 320px; } .fk-idright { grid-template-rows: 380px auto; } .fk-idlow { height: auto; grid-template-columns: minmax(0, 1fr); } .fk-idprev { width: auto; min-height: 200px; } .fk-idbar { flex-wrap: wrap; } .viewbar:has(.fk-idbar) { height: auto; flex-wrap: wrap; padding-block: 6px; } .fk-stage.has-dock:has(> .fk-iddock) { grid-template-columns: minmax(0, 1fr); } }
+  .fk-fx.tone-plain { --tone: var(--ink3); } .fk-fx.tone-plain b { color: var(--ink2); }
+  @media (max-width: 1000px) { .fk-idlow { grid-template-rows: none; } .fk-ide.has-wide :is(.fk-idleft, .fk-idright, .fk-idlow) { display: contents; } .fk-ide.has-wide .fk-idp[inert] { display: none; } .fk-ide.has-wide .fk-idp:is(.is-wide, .is-beside) { position: relative; inset: auto; right: auto; width: auto; min-height: 70vh; } .fk-way .fk-hops { flex-wrap: wrap; } }
 }
 /* A fixture playing on a board beats, as the design has it. */
 @keyframes fk-fxpulse { from { opacity: .35; } to { opacity: 1; } }

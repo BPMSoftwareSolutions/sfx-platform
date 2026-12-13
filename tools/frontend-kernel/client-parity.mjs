@@ -126,17 +126,14 @@ async function walk(start) {
     assert.equal(results.initial.checks, 7);
     assert.equal(results.initial.waiting, 1);
     assert.deepEqual(results.initial.outcomes, []);
-    const inspector = page.locator('dialog.sej-inspector[open]');
-    const inspect = async (where, keyboard = false) => {
-      const trigger = where.locator('[data-sej-inspect]').first();
+    const actions = page.locator('.si-toolbar');
+    const openFixtures = async (where, keyboard = false) => {
+      const trigger = where.locator('[data-sej-fixtures]').first();
       if (keyboard) await trigger.press('Enter');
       else await trigger.click();
-      await inspector.locator('.si-body h3').first().waitFor({ timeout: 8000 });
-      assert.equal(await inspector.locator('[data-verdict]').count(), 0);
-    };
-    const closeInspector = async () => {
-      await page.keyboard.press('Escape');
-      await inspector.waitFor({ state: 'hidden', timeout: 2500 });
+      await actions.locator('strong').first().waitFor({ timeout: 8000 });
+      assert.equal(await page.locator('dialog[open]').count(), 0);
+      assert.equal(await actions.locator('[data-verdict]').count(), 0);
     };
     const trace = page.locator('.si-trace');
     const dismissTrace = async () => {
@@ -146,7 +143,7 @@ async function walk(start) {
     };
     // Sample painted frames, including clipping. A final label alone cannot prove
     // that the selected board lit up, moved in order, or stopped on the right part.
-    const runInspected = async (scope, expected, all = false) => {
+    const runOnBoard = async (scope, expected, all = false) => {
       const svg = scope.locator('svg.bp, svg.cm-circuit').first();
       const frames = await svg.evaluateHandle(board => {
         const seen = { steps: [], outcomes: [], wires: false, other: false, modal: false };
@@ -159,7 +156,7 @@ async function walk(start) {
         const sample = () => {
           const step = board.dataset.sejCurrent;
           if (step) {
-            seen.modal ||= !!document.querySelector('dialog.sej-inspector[open]');
+            seen.modal ||= !!document.querySelector('dialog[open]');
             seen.other ||= document.querySelectorAll('[data-sej-trace]').length !== 1;
             const node = Array.from(board.querySelectorAll('[data-sej-light=current]')).find(p => p.dataset.sejPart === 'operation:' + step);
             if (visible(node) && parseFloat(getComputedStyle(node.querySelector('.box') ?? node.firstElementChild).strokeWidth) >= 3 && seen.steps.at(-1) !== step) seen.steps.push(step);
@@ -172,8 +169,8 @@ async function walk(start) {
         requestAnimationFrame(sample);
         return seen;
       });
-      await inspector.locator(all ? '[data-all]' : '[data-verify]').click();
-      await inspector.waitFor({ state: 'hidden', timeout: 1500 });
+      await actions.locator(all ? '[data-all]' : '[data-verify]').click();
+      await page.locator('.si-compact').waitFor({ state: 'hidden', timeout: 1500 });
       await page.locator('.si-trace[data-finished]').waitFor();
       const seen = await frames.jsonValue();
       await frames.dispose();
@@ -183,8 +180,8 @@ async function walk(start) {
     };
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const footerRun = { steps: ['answer'], outcomes: ['variant:OPEN_DONE'] };
-    await inspect(board);
-    await runInspected(board, footerRun);
+    await openFixtures(board);
+    await runOnBoard(board, footerRun);
     results.inspection = await trace.locator('[data-verdict=success] b').allTextContents();
     assert.deepEqual(results.inspection, ['OPEN_DONE', 'OPEN_DONE', 'node-page']);
     await shot('inspect');
@@ -192,8 +189,8 @@ async function walk(start) {
     assert.equal(await board.locator('.fk-tie.is-ok').count(), 8);
     assert.equal(await board.locator('.fk-tie.is-wait').count(), 0);
     const row = page.locator('.fk-circuitrow').first();
-    await inspect(row, true);
-    await runInspected(row, footerRun);
+    await openFixtures(row, true);
+    await runOnBoard(row, footerRun);
     assert.deepEqual(await trace.locator('[data-verdict=success] b').allTextContents(), results.inspection);
     await dismissTrace();
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -226,9 +223,10 @@ async function walk(start) {
     await documents.selectOption('doc:workbench/js/graph-of');
     await board.waitFor();
     await shot('graph');
-    await inspect(board);
-    assert.ok(await inspector.locator('[data-verify]').isDisabled());
-    await closeInspector();
+    await openFixtures(board);
+    assert.ok(await actions.locator('[data-verify]').isDisabled());
+    await page.locator('.si-compact > button').click();
+    await actions.waitFor({ state: 'hidden' });
     for (const module of ['playback-clock', 'navigation']) {
       await press('view:files');
       await press('file:circuit/' + module + '.js');
@@ -254,9 +252,9 @@ async function walk(start) {
       assert.ok(await board.locator('button.fk-fx.tone-amber').count());
     }
     const negative = board.locator('button.fk-fx.tone-amber').first();
-    await inspect(board);
-    await inspector.locator('[data-all]').click();
-    await inspector.waitFor({ state: 'hidden' });
+    await openFixtures(board);
+    await actions.locator('[data-all]').click();
+    await page.locator('.si-compact').waitFor({ state: 'hidden' });
     await page.locator('.si-trace[data-finished]').waitFor();
     assert.deepEqual(await trace.locator('[data-verdict=success] b').allTextContents(), ['DRAWN', 'DRAWN', 'node-page']);
     assert.deepEqual(await trace.locator('[data-verdict=failure] b').allTextContents(), ['NOT_DRAWN', 'NOT_DRAWN', 'node-page']);
@@ -295,19 +293,19 @@ async function walk(start) {
     await shot('inspection');
     await open('/circuit/api-catalogue?view=lifecycle&sel=capability:compare-kernel-evidence');
     const lifecycle = page.locator('.lc-drawing');
-    await lifecycle.locator('[data-sej-inspect]').first().waitFor();
+    await lifecycle.locator('[data-sej-fixtures]').first().waitFor();
     const boardOutcomes = await lifecycle.locator('[data-t^="variant:"]').evaluateAll(parts =>
       parts.map(part => part.getAttribute('data-t').slice('variant:'.length)));
-    await inspect(lifecycle);
-    assert.equal(await inspector.locator('option').count(), 2);
+    await openFixtures(lifecycle);
+    assert.equal(await actions.locator('option').count(), 2);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const stages = ['evidence', 'compare'];
     // Cancel during the call. Neither its result nor later steps may survive.
-    await inspector.locator('[data-verify]').click();
+    await actions.locator('[data-verify]').click();
     await lifecycle.locator('[data-sej-current=evidence]').waitFor();
     await dismissTrace();
-    await inspect(lifecycle);
-    await runInspected(lifecycle, { steps: [...stages, ...stages], outcomes: ['variant:COMPARABLE', 'variant:DIFFERS'] }, true);
+    await openFixtures(lifecycle);
+    await runOnBoard(lifecycle, { steps: [...stages, ...stages], outcomes: ['variant:COMPARABLE', 'variant:DIFFERS'] }, true);
     results.lifecycle = await trace.locator('[data-verdict]').evaluateAll(rows => rows.map(r => [
       r.dataset.verdict, ...Array.from(r.querySelectorAll('b'), b => b.textContent)
     ]));
@@ -320,9 +318,9 @@ async function walk(start) {
     }
     await shot('lifecycle');
     await dismissTrace();
-    await inspect(lifecycle);
-    await inspector.locator('select').selectOption('1');
-    await runInspected(lifecycle, { steps: stages, outcomes: ['variant:DIFFERS'] });
+    await openFixtures(lifecycle);
+    await actions.locator('select').selectOption('1');
+    await runOnBoard(lifecycle, { steps: stages, outcomes: ['variant:DIFFERS'] });
     assert.equal(await trace.locator('[data-verdict=failure]').count(), 1);
     assert.equal(await trace.locator('[data-verdict=success]').count(), 0);
     await dismissTrace();
@@ -330,12 +328,11 @@ async function walk(start) {
     const scene = JSON.parse(readFileSync(new URL('../../docs/replay-timing-fidelity/scene.json', import.meta.url)));
     await context.route('**/workspace/circuits/' + scene.capabilityId + '/scenario*', route => route.fulfill({ json: scene }));
     await open('/circuit/explorer?capability=' + scene.capabilityId + '&look=wide&at=circuit&n=1');
-    await inspect(page.locator('.cm-tools'));
-    results.explorer = await inspector.locator('header strong').innerText();
-    assert.equal(results.explorer, scene.scenarioId);
-    assert.equal(await inspector.locator('[data-verify]').count(), 0);
+    await actions.locator('strong').waitFor();
+    results.explorer = await actions.getAttribute('aria-label');
+    assert.ok(results.explorer.endsWith(scene.scenarioId));
+    assert.equal(await actions.locator('[data-verify]').count(), 0);
     await shot('explorer');
-    await closeInspector();
     // This API command has no estate definition. Reproduce the two published
     // misses. Only these GETs may log 404, then require the verified catalogue.
     const misses = new Map([['details', 'CAPABILITY_NOT_FOUND'], ['scenario', 'CELL_EXECUTION_FAILED']]);
@@ -356,23 +353,41 @@ async function walk(start) {
     await C.size(1050, 820);
     await checkBlueprint(wide, command);
     await shot('command-compact');
+    if (name === 'web') {
+      await C.size(640, 760);
+      await checkBlueprint(wide, command);
+    }
     await C.size(1600, 1000);
-    await inspect(page.locator('.cm-tools'));
-    await runInspected(explorer, { steps: ['answer'], outcomes: ['variant:RETURNED'] });
+    assert.equal(await page.locator('dialog[open], [data-sej-inspect]').count(), 0);
+    await actions.getByRole('button', { name: 'Run fixture', exact: true }).waitFor();
+    await runOnBoard(explorer, { steps: ['answer'], outcomes: ['variant:RETURNED'] });
     assert.equal(await trace.locator('[data-verdict=success]').count(), 1);
     await dismissTrace();
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await actions.locator('select').selectOption('2');
+    await actions.locator('[data-verify]').click();
+    await page.locator('.si-trace[data-finished]').waitFor();
+    assert.match(await trace.locator('[data-verdict=failed]').innerText(), /Observed RETURNED · REFUSED/);
+    assert.equal(await trace.locator('[data-verdict=success]').count(), 0);
+    await dismissTrace();
     for (const entry of ['explorer', 'catalogue']) {
       if (entry === 'catalogue') await open('/circuit/api-catalogue?open=' + command);
-      await inspect(page.locator(entry === 'explorer' ? '.cm-tools' : '.canvas'));
-      assert.equal(await inspector.locator('option').count(), 5);
-      await inspector.locator('[data-all]').click();
-      await inspector.waitFor({ state: 'hidden' });
+      if (entry === 'catalogue') await openFixtures(page.locator('.canvas'));
+      assert.equal(await actions.locator('option').count(), 5);
+      await actions.locator('[data-all]').click();
+      await page.locator('.si-compact').waitFor({ state: 'hidden' });
       await page.locator('.si-trace[data-finished]').waitFor();
       results[entry + 'Verification'] = await trace.locator('[data-verdict]').evaluateAll(rows => rows.map(r => r.dataset.verdict));
       assert.deepEqual(results[entry + 'Verification'], ['success', 'success', 'failed', 'failed', 'success']);
       assert.match(await trace.innerText(), /3 \/ 5/);
       await shot(entry + '-verdicts');
+      if (entry === 'explorer') {
+        assert.equal(await actions.locator('select').inputValue(), '4');
+        assert.deepEqual(await trace.locator('.si-badge').allTextContents(),
+          ['1 · KEPT', '2 · KEPT', '3 · REFUSED', '4 · REFUSED', '5 · KEPT']);
+        await trace.locator('[role=status] > details > summary').click();
+        assert.equal(await trace.locator('[data-verdict=failed]:visible').count(), 2);
+      }
       await dismissTrace();
     }
     assert.deepEqual(errors, []);

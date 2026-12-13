@@ -5,10 +5,6 @@ import { esc } from './draw.js';
 import words from '../data/inspect.json' with { type: 'json' };
 
 /** @typedef {{ id:string, name?:string, resolve:()=>any, board?: (control:Element)=>Element|null }} Target */
-/** @type {WeakMap<Element, Element>} */
-const origins = new WeakMap();
-/** @type {WeakMap<Element, HTMLDialogElement>} */
-const parents = new WeakMap();
 // A declaration can be drawn by several pages. Only a published, owned
 // scenario pins its fixture reads. Never key a revision by its display name.
 /** @type {WeakMap<object, any>} */
@@ -18,10 +14,10 @@ const pending = new Map();
 /** @type {WeakMap<Element, Target>} */
 const mounted = new WeakMap();
 let serial = 0;
-const selector = '[data-sej-inspect]';
+const selector = '[data-sej-fixtures]';
 function bind() {
   for (const el of document.querySelectorAll(selector)) {
-    const target = pending.get(el.getAttribute('data-sej-inspect') ?? '');
+    const target = pending.get(el.getAttribute('data-sej-fixtures') ?? '');
     if (target) mounted.set(el, target);
   }
   pending.clear();
@@ -34,13 +30,13 @@ function attrs(target) {
     key = String(++serial);
     pending.set(key, target);
   }
-  return `data-sej-inspect="${key}" data-sej-target="${esc(target.id)}" aria-label="${esc(words.inspect + ' ' + (target.name ?? target.id))}"`;
+  return `data-sej-fixtures="${key}" data-sej-target="${esc(target.id)}" aria-label="${esc(words.picker + ' ' + (target.name ?? target.id))}"`;
 }
 /** @param {Target} target */
-export const inspectButton = target => `<button type="button" class="sej-inspect" ${attrs(target)}>${esc(words.inspect)}</button>`;
+export const fixtureButton = target => `<button type="button" class="sej-fixtures" ${attrs(target)}>${esc(words.picker)}</button>`;
 /** @param {Target} target @param {number} x @param {number} y */
-export function inspectSvg(target, x, y) {
-  return `<g class="sej-inspect" ${attrs(target)} tabindex="0" role="button" transform="translate(${x} ${y})"><rect width="106" height="34" rx="8"/><circle cx="18" cy="15" r="6"/><path d="M22 20l5 5"/><text x="34" y="22">${esc(words.inspect)}</text></g>`;
+export function fixtureSvg(target, x, y) {
+  return `<g class="sej-fixtures" ${attrs(target)} tabindex="0" role="button" transform="translate(${x} ${y})"><rect width="106" height="34" rx="8"/><path d="M13 10L24 17L13 24Z"/><text x="34" y="22">${esc(words.picker)}</text></g>`;
 }
 
 /** @param {Event} event */
@@ -52,40 +48,74 @@ function activate(event) {
   if (event.type === 'pointerdown' || event.type === 'mousedown') return;
   event.preventDefault();
   if (event instanceof KeyboardEvent && event.repeat) return;
-  const target = pending.get(el.getAttribute('data-sej-inspect') ?? '') ?? mounted.get(el);
-  const dialog = document.createElement('dialog');
-  const parent = el.closest('dialog.sej-inspector');
-  const board = parent ? origins.get(parent) : target?.board?.(el) ?? el.closest('svg');
-  if (board) origins.set(dialog, board);
-  if (parent instanceof HTMLDialogElement) parents.set(dialog, parent);
-  dialog.className = 'sej-inspector';
-  dialog.dataset.theme = el.closest('[data-theme]')?.getAttribute('data-theme') ?? document.documentElement.dataset.theme ?? 'dark';
-  dialog.setAttribute('aria-label', words.title);
-  dialog.innerHTML = `<header><div><small>${esc(words.title)}</small><strong>${esc(target?.name ?? target?.id)}</strong></div><button type="button" autofocus>${esc(words.close)}</button></header><div class="si-body" aria-live="polite"></div>`;
-  const body = /** @type {HTMLElement} */ (dialog.querySelector('.si-body'));
-  dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
-  for (const type of ['click', 'keydown', 'pointerdown']) dialog.addEventListener(type, e => e.stopPropagation());
-  dialog.addEventListener('close', () => {
-    dialog.remove();
+  const target = pending.get(el.getAttribute('data-sej-fixtures') ?? '') ?? mounted.get(el);
+  const board = target?.board?.(el) ?? el.closest('svg');
+  if (!target || !board) return;
+  const previous = selected;
+  previous?.close();
+  if (previous?.control === el) return;
+  // A miniature shares the board's fixture toolbar. Keep it inside the
+  // drawing's own pane, clear of the page's links and keyboard shortcuts.
+  const pane = board.closest('.fk-cpane,.fk-circuitrow,.canvas,.lc-drawing,.sg-chip') ?? board.parentElement;
+  const host = pane?.closest('button')?.parentElement ?? pane;
+  if (!(host instanceof HTMLElement)) return;
+  const strip = document.createElement('div');
+  strip.className = 'si-compact';
+  const controls = document.createElement('div');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = words.close;
+  const dismiss = () => {
+    if (selected?.control !== el) return;
+    selected = null;
+    controller.abort();
+    observer.disconnect();
+    strip.remove();
+    el.removeAttribute('aria-expanded');
     if (el instanceof HTMLElement || el instanceof SVGElement) el.focus({ preventScroll: true });
+  };
+  const observer = new MutationObserver(() => {
+    if (!board.isConnected || !el.isConnected || !strip.isConnected || el.getAttribute('data-sej-target') !== target.id) dismiss();
   });
-  document.body.append(dialog);
-  dialog.showModal();
-  import('./inspection.js').then(async ({ showInspection, readExamples }) => {
-    if (!target) throw new Error(words.unavailable);
-    const context = await target.resolve();
-    const show = (/** @type {any} */ current) => showInspection(body, current, board, () => {
-      for (let d = /** @type {HTMLDialogElement | undefined} */ (dialog); d; d = parents.get(d)) d.close();
-    });
-    if (!dialog.open) return;
+  const controller = new AbortController();
+  selected = { control: el, close: dismiss };
+  close.onclick = dismiss;
+  strip.onkeydown = e => { if (e.key === 'Escape') dismiss(); };
+  for (const type of ['click', 'keydown', 'pointerdown', 'mousedown']) strip.addEventListener(type, e => e.stopPropagation());
+  el.setAttribute('aria-expanded', 'true');
+  strip.append(controls, close);
+  host.prepend(strip);
+  observer.observe(el, { attributeFilter: ['data-sej-target'] });
+  observer.observe(document.body, { childList: true, subtree: true });
+  close.focus({ preventScroll: true });
+  void mountFixtures(controls, target, board, controller.signal, dismiss);
+}
+
+/** @type {{control: Element, close:()=>void} | null} */
+let selected = null;
+
+/** One set of actions for an open circuit or a selected miniature. The
+ * declaration and its board stay paired across asynchronous reads.
+ * @param {HTMLElement} host @param {Target} target @param {Element} board
+ * @param {AbortSignal} signal @param {()=>void} [dismiss] */
+export async function mountFixtures(host, target, board, signal, dismiss) {
+  host.className = 'si-toolbar';
+  host.setAttribute('role', 'group');
+  host.setAttribute('aria-label', words.picker + ' · ' + (target.name ?? target.id));
+  host.textContent = words.reading;
+  const current = () => !signal.aborted && host.isConnected && board.isConnected;
+  try {
+    const { readExamples, showFixtures } = await import('./inspection.js');
+    if (!current()) return;
+    let context = await target.resolve();
+    if (!current()) return;
     const pin = scenarioReads.get(context.doc?.source);
-    if (!pin || context.source || context.examples || context.cases || context.doc?.fixtures?.examples?.length) return show(context);
-    show({ ...context, world: {}, examples: [], notice: words.reading });
-    const controller = new AbortController();
-    dialog.addEventListener('close', () => controller.abort(), { once: true });
-    const loaded = await readExamples(context, pin, controller.signal);
-    if (dialog.open) show(loaded);
-  }).catch(() => { body.textContent = words.unavailable; });
+    if (pin && !context.source && !context.examples && !context.cases && !context.doc?.fixtures?.examples?.length)
+      context = await readExamples(context, pin, signal);
+    if (current()) showFixtures(host, context, board, signal, dismiss);
+  } catch {
+    if (current()) host.textContent = words.unavailable;
+  }
 }
 
 if (typeof window !== 'undefined') {

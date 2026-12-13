@@ -1,10 +1,32 @@
 import {pages,C,V} from './console-data.js';
 import {mountSprite,scopeFor,workspaceBlock,drawCatalogue,slotsOf,redraw} from './console-blocks.js';
 import {circuitOf} from './workbench/js/circuit-of.js';
-import {inspectButton,inspectSvg} from './sej/js/inspect.js';
+import {mountFixtures} from './sej/js/inspect.js';
 
-const inspection=(cap,id=cap.scenario.id,resolve,board)=>({id:`console:${cap.id}:${id}`,name:id,board,
-  resolve:resolve ?? (()=>({doc:{...circuitOf(cap),id,given:cap.given}}))});
+// Keep fixture selection and results in the same stage as the circuit.
+function fixtureControls(map, targets) {
+  const tools=document.createElement('div'), controls=document.createElement('div');
+  tools.className='cm-fixtures';
+  let controller;
+  function choose(index) {
+    controller?.abort();
+    controller=new AbortController();
+    const {doc,board,resolve}=targets[index], id=doc.scenario.id;
+    const read=resolve ?? (()=>({doc:{...circuitOf(doc),id,given:doc.given}}));
+    void mountFixtures(controls,{id,resolve:read},board,controller.signal);
+  }
+  if(targets.length>1) {
+    const select=document.createElement('select');
+    select.setAttribute('aria-label',V.views.wide.label);
+    for(const {doc} of targets) select.add(new Option(doc.scenario.id));
+    select.onchange=()=>choose(select.selectedIndex);
+    tools.append(select);
+  }
+  tools.append(controls);
+  map.before(tools);
+  choose(0);
+  return ()=>{ controller.abort(); tools.remove(); };
+}
 
 // Keep fixture lights on this drawing, including each estate chip. The node
 // and language looks group operations under the provider that serves them.
@@ -44,7 +66,7 @@ function traceParts(svg,drawing,cap) {
 // Explorer and its view. The page's home crumb is Explorer itself, and is left to the shell.
 export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
   mountSprite();
-  let previous, nodes=[], hits=[], listing=false;
+  let previous, nodes=[], hits=[], listing=false, clearFixtures=()=>{};
   // The catalogue's own links (its queues and pages) are read against the catalogue it lists.
   const base=host=>'https://console.invalid/'+(listing && host===lens ? 'catalogue' : 'capability');
   for(const host of [bar,map,lens]) {
@@ -81,29 +103,33 @@ export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
     const s=scopeFor(input), drawing=input.circuit.views[input.look];
     const [toolbar,circuit,...levels]=pages.capability.blocks;
     lens.replaceChildren();
-    redraw(bar,host=>{
-      workspaceBlock(host,toolbar,s);
-      if(capability && !drawing?.cardDocuments) host.querySelector('.cm-tools')?.insertAdjacentHTML('beforeend',inspectButton(inspection(capability,capability.scenario.id,inspect,()=>map.querySelector('svg.cm-circuit'))));
-    });
+    redraw(bar,host=>workspaceBlock(host,toolbar,s));
     trail?.(stepsOf(pages.capability.top,s,'capability'));
     if(!drawing) {
+      clearFixtures();
       previous=null;nodes=[];hits=[];map.replaceChildren();rewrite(bar);
       return nodes;
     }
     if(previous!==drawing || !map.firstChild) {
+      clearFixtures();
       map.replaceChildren();
       workspaceBlock(map,circuit,s);
+      const targets=[];
       const svg=map.querySelector('svg.cm-circuit');
       const chips=map.querySelectorAll('svg.cm-chip-view');
-      for(const [i,{card,x,y,w,blueprint}] of (drawing.chips ?? []).entries()) {
+      for(const [i,{card,blueprint}] of (drawing.chips ?? []).entries()) {
         const doc=drawing.cardDocuments?.get(card);
         if(!doc) continue;
         const own=doc===capability ? inspect : undefined;
         traceParts(chips[i],blueprint,doc);
-        svg?.insertAdjacentHTML('beforeend',inspectSvg(inspection(doc,doc.scenario.id,own,()=>chips[i]),x+w-106,y-V.views.estate.chip.sub-6));
+        if(chips[i]) targets.push({doc,board:chips[i],resolve:own});
       }
       nodes=[...map.querySelectorAll('.cm-nodes > .cm-n')];
-      if(!drawing.cardDocuments) traceParts(svg,drawing,capability);
+      if(!drawing.cardDocuments && capability && svg) {
+        traceParts(svg,drawing,capability);
+        targets.push({doc:capability,board:svg,resolve:inspect});
+      }
+      if(targets.length) clearFixtures=fixtureControls(map,targets);
       hits=[...map.querySelectorAll('a.cm-hit')];
       previous=drawing;
     }
@@ -119,6 +145,7 @@ export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
   // The catalogue page, in the lens beneath the toolbar and the circuit: picking a queue or a page
   // navigates; the words typed in its filter go to typed(words) as they are typed.
   function catalogue(doc,inputs,{typed}) {
+    clearFixtures();
     listing=true;
     drawCatalogue(lens,doc,inputs);
     trail?.(stepsOf(pages.catalogue.top,{console:C,app:'/circuit/explorer?look=estate',inputs},'catalogue'));

@@ -4,7 +4,7 @@
  * person's click and a scene's), lit by what is open, what the checks found, what the change set changed and what the run did. Words, glyphs
  * and tones are the design's data. Returns a string, so the pages and scripts/check.mjs draw the same thing.
  */
-import { inspectSvg } from '../../sej/js/inspect.js';
+import { fixtureSvg } from '../../sej/js/inspect.js';
 import { shortPort } from './layout.js';
 import { fill, live, scenarioOf } from '../../sej/js/model.js';
 import { esc } from '../../sej/js/draw.js';
@@ -68,7 +68,7 @@ export function drawCircuit(lay, x) {
 /** A fresh control even when a miniature's drawing is cached. @param {any} x */
 export function inspectionControl(x) {
   const { D, c, cap, inspect } = x, L = D.look.layout;
-  return inspectSvg({ id: cap, resolve: () => ({ doc: c, D, kernels: D.kernels ?? KERNELS, ...inspect?.() }) },
+  return fixtureSvg({ id: cap, resolve: () => ({ doc: c, D, kernels: D.kernels ?? KERNELS, ...inspect?.() }) },
     L.pad + L.boundary.w + 2 * L.boundary.gap + L.experience.w, L.pad);
 }
 

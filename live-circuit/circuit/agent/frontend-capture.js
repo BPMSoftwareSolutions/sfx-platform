@@ -48,7 +48,8 @@ async function dataOf(bundle) {
   const contract = contractOf(JSON.parse(schemaText)), schema = await shaOf(schemaText), opens = [...new Set(Object.values(kept.scenes).flatMap((/** @type {any} */ s) => s.loads ?? []))];
   const loaded = Object.fromEntries(await Promise.all(opens.map(async (/** @type {string} */ id) => [id, loadedOf({ text: await text(`/circuit/${id}.sej.json`), code: await text(`/circuit/retirement/${id}.js`), contract, schema })])));
   return frontend.dataOf({ W, cm, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) },
-    mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents: standing.documents, loaded });
+    mechanics: kept.mechanics, readings: kept.reading, code, scenes: kept.scenes, authored: kept.authored, needs: kept.needs, documents: standing.documents, loaded,
+    projects: kept.ide?.projects ?? {}, drafts: kept.ide?.drafts ?? {} });
 }
 
 /** Wait for the shell's dock to stand open or closed, by its own Agent. @param {boolean} open */
@@ -89,7 +90,8 @@ export async function show(o) {
   if (body && S.dock) {
     let at = /** @type {HTMLElement | null} */ (body.querySelector('.ca-dock-surface'));
     if (!at) { at = document.createElement('div'); at.className = 'ca-surface ca-dock-surface'; body.replaceChildren(at); }
-    morph(at, `<div class="wb-surface fk-app fk-docked" data-theme="${theme}">${conversionHtml(D, S, { unavailable: W.frontend.dock.unavailable })}</div>`);
+    // A project's agent stands beside the IDE (agent/js/ide.js ideDock); a file's conversation is the dock adapter's.
+    morph(at, `<div class="wb-surface fk-app fk-docked" data-theme="${theme}">${S.ide ? frontend.projectDock(D, S) : conversionHtml(D, S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
   // Try it: the page stands its frame over the live pane as the page lays out again, and the controls the scene pressed are posted to it
   // where the screen draws the pane.

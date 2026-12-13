@@ -934,8 +934,8 @@ function frontendAction(t, onBoard) {
   if (onBoard) root.querySelector('.fk-board')?.scrollIntoView({ block: 'nearest' });
 }
 if (FRONTEND) {
-  // Inspect and the fixture strip share the same board. Let the inspector
-  // drive its ties as the kernel advances, and keep only a completed selection.
+  // Follow the selected example on the same board as the kernel advances.
+  // Keep only a completed selection.
   root.addEventListener('sej-fixture', event => {
     if (!fk || !(event.target instanceof Element)) return;
     const board = event.target.closest('.fk-cpane')?.closest('.fk-board');

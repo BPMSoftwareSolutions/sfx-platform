@@ -189,7 +189,7 @@ test('a package or a file nobody has bound stays at its call, and is named', () 
   assert.ok(unbound.holes.some(h => h.file === 'src/units.js' && h.line === 3 && h.text.includes('ledger.read')));
   assert.equal(unbound.original.requires[0].provider, null);
   const missing = component([]);
-  assert.deepEqual(missing.original.requires, [{ from: 'src/units.js', name: 'unitsAt', line: 1, missing: true }]);
+  assert.deepEqual(missing.original.requires, [{ from: 'src/units.js', name: 'unitsAt', line: 1, file: 'src/panel.js', missing: true }]);
   assert.ok(missing.holes.some(h => h.text.startsWith('unitsAt')));
 });
 test('its circuits run on a fixture and end where the project says a run can end', async () => {
@@ -240,4 +240,16 @@ test('files that link to each other link function by function, and one that trul
   const sources = { ...w.sources, ...answer.linked.sources }, api = standIn({ app: w.app, original: { ...w.original, out: { three: w.original.out.three } } },
     () => createKernel({ app: w.app, sources, profiles: {}, hosts: {}, synchronous: true }));
   for (const n of [0, 1, 2.5]) assert.equal(api.three(n), (n + 1) * 2 + 1);
+});
+
+test('a project whose entry fills its first parameter reads as a view, with the file beside it in place and every form named by its file', () => {
+  const at = (name, source) => attachmentOf({ name, path: name, source });
+  const DOM = "export function el(tag, props = {}, children = []) {\n  const node = document.createElement(tag);\n  for (const [k, v] of Object.entries(props)) { if (k === 'text') node.textContent = v; else node.setAttribute(k, v); }\n  for (const c of children) node.append(c);\n  return node;\n}\n";
+  const LIST = "import { el } from './dom.js';\nexport function drawList(root, items, pick) {\n  const rows = items.map((item) => { const b = el('button', { text: item.name }); b.addEventListener('click', () => pick(item.id)); return b; });\n  root.replaceChildren(el('h2', { text: 'Items' }), ...rows);\n}\n";
+  const answer = program.read({ file: at('list.js', LIST), links: [at('dom.js', DOM)], frontend, project: { id: 'list', operations: [], outcomes: [] } }), w = answer.written;
+  assert.equal(w.original.kind, 'view');
+  assert.deepEqual(w.original.imports, [{ file: 'list.js', line: 1, from: './dom.js', names: ['el'], to: 'dom.js', missing: false }]);
+  const forms = Object.values(w.trace).flat();
+  assert.ok(forms.every(f => !f.line || f.file), 'every form with a line names its file');
+  assert.ok(forms.some(f => f.file === 'list.js' && f.span) && forms.some(f => f.form === 'draw:listen' && f.port), 'spans, and the port a listener raises');
 });

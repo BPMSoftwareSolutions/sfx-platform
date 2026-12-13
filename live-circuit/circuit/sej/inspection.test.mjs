@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import source from '../api-catalogue/data/sej/compare-kernel-evidence.json' with { type: 'json' };
 import { circuitDocOfSej } from './js/from-sej.js';
 import { inspectionOf, verificationSteps, verifyFixture } from './js/inspection.js';
-import { inspectButton, inspectSvg } from './js/inspect.js';
+import { fixtureButton, fixtureSvg } from './js/inspect.js';
 
 const [same, different] = source.examples;
 const view = inspectionOf({ source });
@@ -62,8 +62,8 @@ test('even matching expectations cannot prove a result absent from the displayed
 
 test('the panel and the miniature do not read inputs or execute a fixture while drawing', () => {
   const target = { id: source.id, resolve: () => assert.fail('premature resolution') };
-  for (const markup of [inspectButton(target), inspectSvg(target, 0, 0)]) {
-    assert.match(markup, /aria-label="Inspect compare-kernel-evidence"/);
+  for (const markup of [fixtureButton(target), fixtureSvg(target, 0, 0)]) {
+    assert.match(markup, /aria-label="Fixtures compare-kernel-evidence"/);
     assert.ok(!markup.includes(same.label));
   }
   const outline = inspectionOf({ doc: structuredClone(circuitDocOfSej(source)) });

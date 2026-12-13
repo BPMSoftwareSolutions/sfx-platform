@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/scene.json",
   "title": "A frontend kernel scene",
-  "description": "One file moved onto the frontend kernel, or the files it has converted loaded as circuits, played on the view in circuit maintenance's scene grammar (its action, carried here): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). A scene that moves a file (file, rules, use) holds no SEJ of its own: a beat names what it lands (write) at the revision of the rules the scene writes at (rules), a mend lands what the next revision writes otherwise, and the kept evidence carries the edits the design computed for them (sej). A scene that loads (loads) opens converted files' SEJ documents where they stand, each checked as it loads, and writes nothing. agent/frontend/scenes.test.mjs replays every beat against the state before it. A scene ends complete: parity held and the file replaced, or every document it loads opened, checked and proven.",
+  "description": "One file moved onto the frontend kernel, or the files it has converted loaded as circuits, played on the view in circuit maintenance's scene grammar (its action, carried here): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). A scene that moves a file (file, rules, use) holds no SEJ of its own: a beat names what it lands (write) at the revision of the rules the scene writes at (rules), a mend lands what the next revision writes otherwise, and the kept evidence carries the edits the design computed for them (sej). A scene that loads (loads) opens converted files' SEJ documents where they stand, each checked as it loads, and writes nothing. agent/frontend/scenes.test.mjs replays every beat against the state before it. A scene ends complete: parity held and the file replaced, or every document it loads opened, checked and proven. A scene that opens a project (project) plays in the IDE: the agent's edits land in its files as a beat begins (edits), with any fixtures it adds.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -64,7 +64,8 @@
           "enum": [
             "files",
             "file",
-            "kernel"
+            "kernel",
+            "ide"
           ]
         }
       }
@@ -186,12 +187,89 @@
                 "sej": {
                   "$ref": "#/$defs/sej-edit",
                   "description": "The SEJ edits the design computed from its writer for what the beat lands (write) or mends (mend), carried in the kept evidence; a scene's own data holds none."
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "description": "In a project: what the agent says in its dock as it writes, where that isn't the beat's own line."
+                },
+                "edits": {
+                  "type": "array",
+                  "minItems": 1,
+                  "description": "In a project: what the agent writes into its files as the beat begins, each a file written whole (write, its lines) or one place in it found and replaced (find, put).",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "file"
+                    ],
+                    "properties": {
+                      "file": {
+                        "type": "string",
+                        "pattern": "^([a-z0-9-]+/)*[a-z0-9.-]+\\.js$"
+                      },
+                      "write": {
+                        "$ref": "#/$defs/lines"
+                      },
+                      "find": {
+                        "$ref": "#/$defs/lines"
+                      },
+                      "put": {
+                        "$ref": "#/$defs/lines"
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "required": [
+                          "write"
+                        ],
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "find"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "put"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "required": [
+                          "find",
+                          "put"
+                        ],
+                        "not": {
+                          "required": [
+                            "write"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "fixtures": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "description": "In a project: the fixtures added as the beat begins, each one the project keeps as added."
                 }
               }
             }
           }
         }
       }
+    },
+    "project": {
+      "$ref": "#/$defs/id",
+      "description": "The project the scene opens in the IDE (agent/js/ide.js): a coding agent project, its files and fixtures kept with the scene."
     }
   },
   "$defs": {
@@ -257,6 +335,10 @@
             "paste": {
               "type": "boolean",
               "description": "The text lands at once, as a paste does, rather than typed key by key (a whole feature file pasted in parts)."
+            },
+            "typing": {
+              "type": "boolean",
+              "description": "Still being typed: only the editor shows it, and the board keeps what it last read."
             }
           }
         },
@@ -1484,6 +1566,14 @@
           ]
         }
       }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      }
     }
   },
   "oneOf": [
@@ -1498,6 +1588,11 @@
           {
             "required": [
               "loads"
+            ]
+          },
+          {
+            "required": [
+              "project"
             ]
           }
         ]
@@ -1522,6 +1617,40 @@
           {
             "required": [
               "rules"
+            ]
+          },
+          {
+            "required": [
+              "project"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "project"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "required": [
+              "file"
+            ]
+          },
+          {
+            "required": [
+              "rules"
+            ]
+          },
+          {
+            "required": [
+              "loads"
             ]
           }
         ]

@@ -84,7 +84,8 @@ const rec = recorder({ id: 'frontend-kernel-scenes', tool: 'live-circuit/circuit
 /** The shell's Agent: the dock's panel, which the shell's bar draws. */
 const AGENT = navigation.dock.panel;
 /** The screen a state draws: the view, and the shell's dock beside it while it is open. @param {any} S */
-const screenOf = (S) => F.viewHtml(D, S) + (S.dock ? conversionHtml(D, S, { unavailable }) : '');
+// A project's agent stands beside the IDE; a file's conversation is the dock adapter's.
+const screenOf = (S) => F.viewHtml(D, S) + (S.dock ? (S.ide ? F.projectDock(D, S) : conversionHtml(D, S, { unavailable })) : '');
 /** A part drawn: its data-t, and whether it is disabled. @param {string} html @param {string} t */
 const partIn = (html, t) => {
   const m = new RegExp(`<[a-z]+\\b[^>]*\\bdata-t="${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"[^>]*>`).exec(html);
@@ -106,11 +107,13 @@ const ENGINE = { whole: new Set(), starts: /** @type {string[]} */ ([]) };
 for (const f of (await readdir(at('../../sej/js/'))).filter((x) => x.endsWith('.js'))) for (const [, mark, from] of (await text(`../../sej/js/${f}`)).matchAll(/data-t="([^"$]*)(\$\{)?/g)) if (mark) { if (from) ENGINE.starts.push(mark); else ENGINE.whole.add(mark); }
 const engines = (/** @type {string} */ t) => ENGINE.whole.has(t) || ENGINE.starts.some((x) => t.startsWith(x));
 /** Every target the view draws. @param {string} html */
-const drawnOf = (html) => new Set([...html.matchAll(/data-t="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).filter((t) => !engines(t)));
+/** A screen without what can't be reached: a view another is laid over (inert), whole. @param {string} html */
+const reachable = (html) => html.replace(/<section inert\b[\s\S]*?<\/section>(?=<\/div>|<section|<div class="fk-idlow")/g, '');
+const drawnOf = (html) => new Set([...reachable(html).matchAll(/data-t="([^"]+)"/g)].map((m) => m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).filter((t) => !engines(t)));
 // What a screen draws is clean when every word is filled: code drawn in colour is the file's or the SEJ's own text, and is data; the
 // shared strip's words and the answers it runs are the shared engine's (Maintenance's words, held by its own tests).
 const bad = /‹[^›]+›|undefined|NaN|\[object |\{[a-zA-Z][a-zA-Z0-9.]*\}/;
-const words = (/** @type {string} */ h) => withoutStrip(h).replace(/<(pre|code)\b[^>]*>[\s\S]*?<\/\1>/g, '');
+const words = (/** @type {string} */ h) => withoutStrip(h).replace(/<(pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1>/g, '');
 
 /**
  * A scene played through the view's own step: each beat begins first (its SEJ edits land), then each act, held to the screen before it.
@@ -146,7 +149,7 @@ function played(id) {
         if (p.disabled && !a.hover) throw new Error(`${t} is disabled`);
       }
       if (a.click) return F.apply(D, S, a.click);
-      if (a.type) return F.typeIn(S, a.type, a.text);
+      if (a.type) return F.typeInto(D, S, a.type, a.text, a);
       return S;
     },
     found: (html, h) => h === AGENT || !!partIn(html, h),
