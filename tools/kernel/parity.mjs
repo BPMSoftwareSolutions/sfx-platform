@@ -76,11 +76,8 @@ async function run([written, original, ...args]) {
   const { startTool } = await import('./start.mjs');
   const document = JSON.parse(fs.readFileSync(written, 'utf8'));
   const runs = process.env.NODE_TOOL_RUNS ? [] : undefined;
-  try {
-    await startTool(document.written ?? document, pathToFileURL(original).href, { argv: [process.execPath, original, ...args] }, { runs });
-  } finally {
-    if (runs) fs.writeFileSync(/** @type {string} */ (process.env.NODE_TOOL_RUNS), JSON.stringify(runs));
-  }
+  if (runs) process.on('exit', () => fs.writeFileSync(/** @type {string} */ (process.env.NODE_TOOL_RUNS), JSON.stringify(runs)));
+  await startTool(document.written ?? document, pathToFileURL(original).href, { argv: [process.execPath, original, ...args] }, { runs });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]) && process.argv[2] === 'run')

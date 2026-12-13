@@ -457,6 +457,9 @@
               },
               "message": {
                 "type": "string"
+              },
+              "name": {
+                "type": "string"
               }
             }
           }
@@ -723,6 +726,9 @@
                 "type": "string"
               },
               "message": {
+                "type": "string"
+              },
+              "name": {
                 "type": "string"
               }
             }

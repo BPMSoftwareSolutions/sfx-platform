@@ -44,7 +44,7 @@ const failure = e => ({ error: { code: String(e?.code ?? e?.name ?? 'ERROR'), me
 const kindOf = st => st.isFile() ? 'file' : st.isDirectory() ? 'folder' : st.isSymbolicLink() ? 'link' : 'other';
 
 /**
- * @param {{ process?: NodeJS.Process, argv?: string[], fetch?: typeof fetch, now?: () => number, wall?: () => number }} [bindings]
+ * @param {{ process?: NodeJS.Process, argv?: string[], fetch?: typeof fetch, now?: () => number, wall?: () => number, exit?: (code: number) => void }} [bindings]
  */
 export function hostsOf(bindings = {}) {
   const proc = bindings.process ?? process;
@@ -133,6 +133,8 @@ export function hostsOf(bindings = {}) {
       if ('stdout' in q) { proc.stdout.write(q.stdout); return { written: Buffer.byteLength(q.stdout) }; }
       if ('stderr' in q) { proc.stderr.write(q.stderr); return { written: Buffer.byteLength(q.stderr) }; }
       if ('exitCode' in q) { proc.exitCode = q.exitCode; return { exitCode: q.exitCode }; }
+      // The process ends with this code once the run has ended at its exit outcome (bindings.exit), else at once.
+      if (bindings.exit) { bindings.exit(q.exit); return { exitCode: q.exit }; }
       return proc.exit(q.exit);
     },
 

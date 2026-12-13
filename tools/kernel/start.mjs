@@ -42,10 +42,14 @@ function settle(written, r) {
  */
 export function startTool(written, url, bindings, keep = {}) {
   if (written.original?.kind !== 'tool') throw new Error('Not a written tool');
-  const k = createKernel({ app: written.app, sources: written.sources, profiles: profilesOf(), hosts: hostsOf(bindings),
+  /** @type {number | undefined} */
+  let exiting;
+  const k = createKernel({ app: written.app, sources: written.sources, profiles: profilesOf(),
+    hosts: hostsOf({ ...bindings, exit: code => { exiting = code; } }),
     contracts: contractsOf(), synchronous: !written.original.async, retainRuns: !!keep.runs });
   const port = written.original.call, given = { [written.original.given]: url };
-  const kept = (/** @type {any} */ r) => { keep.runs?.push(...k.runs); return r; };
+  // process.exit ends the run at its exit outcome; the process then exits with its code, as the original did.
+  const kept = (/** @type {any} */ r) => { keep.runs?.push(...k.runs); if (exiting !== undefined) process.exit(exiting); return r; };
   if (written.original.async) return k.raise(port, given).then(kept, e => { kept(null); throw e; }).then(r => settle(written, r));
   return settle(written, kept(k.raiseSync(port, given)));
 }
