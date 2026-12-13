@@ -81,6 +81,7 @@ SLO attainment is claimed. The offline generator preserves prior packet bytes;
 `prepare-tests.mjs` generates isolated fixture SQL and never connects to a database.
 
 ```powershell
+$env:NODE_OPTIONS = "--import=./tools/frontend-kernel/register.mjs"
 node tools/estate-engineering/check-maintenance.mjs
 node --test --test-concurrency=1 tools/estate-engineering/maintenance.test.mjs tools/estate-engineering/entry-recovery/package.test.mjs
 ```
