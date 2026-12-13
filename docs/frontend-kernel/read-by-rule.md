@@ -33,10 +33,102 @@ only. The person chooses when to run a check, publish, activate or roll back.
 | 3. Revise the reader | The existing path and the new frontend path side by side, with the selected mapping | The original requests keep their answers. A frontend request reaches the child and returns its complete answer. |
 | 4. Prove and activate | Each file, writing revision, expected result and observed result | The active catalogue, activation receipt and selected authority agree on all 25 observations. |
 
-The last recorded staging check found `frontend-parser-v1` absent and **0 of 25** matches
-at generation 57. The [local Node qualification](parser/local-qualification.json) matched
-all 25 expected answers. These results answer different questions. The first identifies
-what staging served. The second tests the proposed program in isolation.
+## How a person verifies an outcome
+
+**The frontend defines what a person must be able to verify.** The catalogue declares
+the reads and evidence needed to support that review.
+The same review belongs in both clients. If an essential field is missing, specify the
+declaration that will supply it. Keep the field and its purpose visible in the design.
+
+A model can implement a deterministic inspection with the wrong join, namespace or
+filter. It can also write a test that repeats the same mistake. Show the claim beside
+evidence obtained by a different path. The person must be able to open both sources,
+see the comparison and reproduce the decision without trusting a model's explanation.
+
+### Walk the recorded inspection
+
+[Open the visual review of generation 57](read-by-rule-review.html). This design example
+uses the [retained qualification](parser/local-qualification.json) and the
+[staging record](README.md#outstanding-live-work). Here is the first row as the person
+should see it.
+
+| Subject | Read | Reported state | Independent evidence | Decision |
+| --- | --- | --- | --- | --- |
+| Provider `sidefx:providers/frontend-parser-v1` | `READ` | `ABSENT` | No complete selection for the same estate snapshot was retained with the inspection | **Unverified** |
+
+1. **Check the subject.** Expand the row. Compare the requested kind, namespace and ID
+   with the returned identity. Check the environment, catalogue generation and digest,
+   estate snapshot, visibility scope and read time on both sides. Two reads of generation
+   57 alone do not establish that the estate selection stayed the same.
+2. **Check the selection.** Open the independently published list of selected provider
+   identities for that namespace. Compare its count and digest with the receipt made
+   when that selection took effect. Search across all pages for the exact key. See the
+   matching rows, total, pages covered and any omissions. A partial, access-filtered,
+   failed or stale read cannot establish absence.
+3. **Check that the lookup works.** Pick a provider known to be selected from an
+   independent selection receipt in the same scope. Inspect it through the same lookup.
+   Compare its returned ID and definition digest with the receipt. An inspection that
+   always returns `ABSENT` fails this control. A passing control alone cannot prove the
+   target is absent.
+4. **Follow the references.** Open the port's selected binding, profile, dependency and
+   artifact identities. A binding that names a missing provider is a visible unresolved
+   reference. A stored provider with no binding is a different finding. Neither is proof
+   of a working parser.
+
+### How the review decides
+
+| Inspection claim | What the independent evidence shows | What the person sees and can do |
+| --- | --- | --- |
+| `ABSENT` | Complete selection excludes this exact key, the control passes and there are no conflicting references | **Confirmed absent in this selection.** Review creation against this snapshot. This says nothing about historical definitions. |
+| `ABSENT` | A current provider definition exists for the key | **Conflict.** Open that definition beside the inspection and correct the lookup. Do not create a duplicate. |
+| `DECLARED` | The control passes and the exact key and digest agree with the independent selection and the definition read back by digest | **Declaration confirmed.** Inspect binding and execution separately. |
+| `DECLARED` | Complete selection excludes the key or returns another digest | **Conflict.** Show the differing key or digest and the two source records. |
+| Either | The scope changed, the control failed or coverage is incomplete | **Unverified.** Name the missing check. Refresh only the affected reads against one snapshot. |
+
+Keep a disagreement visible even if another check is missing. Show the status in words
+as well as color. A person can inspect either record without admitting a run. A decision
+that depends on the claim stays open until the comparison holds. Recheck the expected
+selection on submission so a concurrent change cannot turn an old result into approval.
+
+### Evidence the backend must provide
+
+These are proposed read contracts. They can be delivered through existing or additional
+catalogue declarations. The API host and SDA runtime kernel stay unchanged.
+
+| What the person opens | What the published read must return |
+| --- | --- |
+| Inspection | Requested and returned identity, state, definition digest when present, read status, selection scope and a reference to the original response. Keep a missing result distinct from a reported absence. |
+| Selected identities | A complete list for the estate snapshot, obtained independently of the inspection's lookup. Include kind, namespace, IDs, definition digests, page coverage and visibility scope. |
+| Selection receipt | The selection event's own snapshot ID, record count and digest of the ordered identity list. Keep this evidence at selection time so the inspection cannot generate its own expected answer. |
+| Resolution | Port, binding, provider entry, profile, program dependency, operation and artifact digests, each with its selected definition and revision. Show which link failed to resolve. |
+| Observed behavior | Run ID and parent or child relationship, selected identities actually used, measured input and returned result, fixture ordinal when applicable, and links to retained evidence. Show only permitted fields and safe references for protected values. |
+
+For the proposed selection receipt, sort the full keys by kind, namespace and ID.
+Reject duplicate keys. Hash the canonical JSON array of those keys and their selected
+definition digests. The review independently repeats that calculation over the returned
+pages. A zero-row response alone never qualifies as a complete selection.
+
+Show **expected**, **observed**, **first
+difference** and **source** on each row. For a digest mismatch let the person expand
+the differing fields of the underlying documents. Preserve the original evidence and
+the comparison rule revision so a later correction can be explained.
+
+### Apply the same check to all four decisions
+
+| Decision | What to compare visually | False positive this catches |
+| --- | --- | --- |
+| Provider and port | Follow the reviewed port to the selected entry. Compare its dependency and artifact digests with the ones the run resolved. | The correct provider exists but a different profile or library runs. |
+| Syntax operation | Select a detection. Highlight its exact span in the original attachment beside the syntax kind, rule and emitted form. Check the file digest and the child run's actual input. | A successful parse used different bytes or credited the wrong line. |
+| Reader integration | Open the parent and child runs side by side. Compare their file, mapping, writing revision, sources, boundaries, trace and holes. Open an ordinary request to check its original path. | The parent returns a plausible cached answer or silently takes the ordinary path. |
+| Activation | Expand the count into one row per required case. Compare the independently retained expectation, manifest input and observed receipt by command, ordinal, file and revision. Distinguish missing, mismatched and matched cases. | Repeated results, stale receipts or copied expectations make the total look complete. |
+
+**Acceptance check for the review.** Use retained records to challenge both directions.
+An always-absent lookup must fail on a known selection. An always-present lookup must fail
+on a key independently shown to be outside that selection. A truncated list must lose
+its confirmation. A changed binding must remain visible even when the parser gives the
+expected answer. A missing observation cannot be filled by counting another case twice.
+Exercise these comparisons locally against evidence. They never count toward live
+qualification or require the person to introduce a fault in staging.
 
 ## How one request travels
 
@@ -87,12 +179,10 @@ the same identity. A conflicting predecessor requires a fresh comparison.
 3. Produce the binding only after both comparisons pass. Verify the selected port and
    profile together through the child invocation in item 2.
 
-A successful inspection can report `ABSENT`. A locally calculated hash can check content
-but cannot establish selection. The current `author-capability` action stores a capability
-document. **The additional catalogue work is to admit and select the program dependency,
-port, provider and binding with those readbacks.** The [plan generator](../../tools/frontend-kernel/parser/binding.mjs)
-already models the order. It performs no registration. The catalogue authors the change
-directly, respecting its [check against indirect estate authoring](../../live-circuit/circuit/api-catalogue/data/checks.json).
+Before proposing creation or replacement, [verify the claimed selection](#how-the-review-decides).
+The [plan generator](../../tools/frontend-kernel/parser/binding.mjs) models the order of
+the declarations. The catalogue authors the change directly, respecting its
+[check against indirect estate authoring](../../live-circuit/circuit/api-catalogue/data/checks.json).
 
 ## 2. Declare the syntax operation
 
@@ -175,6 +265,13 @@ checks the spec sentences separately. A hole remains visible until a rule can wr
 For the conversation's file view, request the source as well. The page checks its bytes
 against the original file digest before displaying it.
 
+**Try a visual check.** In [the example](read-by-rule-review.html), expand **Trace a file**.
+On [line 58](../../live-circuit/circuit/retirement/playback-clock.js#L58), the optional
+access ends at `?.at`. The `nullish` detection extends through `?? this.position`.
+Follow its credit to `playback-clock-gap` → `next-1`. A test of truthiness would
+incorrectly replace a frame time of zero. Check that the SEJ tests for a missing
+value and preserves zero. A matching detection count could hide that error.
+
 ## 4. Prove the behavior and activate it
 
 **Decision.** Establish `read-by-rule` from the active commands and observed answers.
@@ -202,12 +299,12 @@ binds the complete input and expected answer of every case by canonical digest.
    active pointer. The person then chooses **Activate** for that candidate. Require the
    activation receipt and read back the active generation before calling the behavior served.
 
-**Resuming after the child is active.** Today's `readerDraft` prepares both commands
-from a baseline without the child. It rejects a baseline where the child already exists.
-The proposed continuation should compare
-the now-active child with the reviewed definition, reuse it when identical, and rebuild
-the parent against that generation. A different child requires review. Reusing a stale
-publication payload would lose the generation check.
+**Resume from the reviewed change.** The person should see one review across generations.
+After the child becomes active, compare it with the reviewed definition. If it matches,
+reuse it and rebuild the parent against the new generation. Keep completed evidence
+visible and reopen only the comparisons whose inputs changed. A different child requires
+review. The [draft generator](../../tools/frontend-kernel/reader.mjs) currently expects
+a baseline without the child. Supporting the second state is part of the proposed work.
 
 ### What the 25 cases prove
 

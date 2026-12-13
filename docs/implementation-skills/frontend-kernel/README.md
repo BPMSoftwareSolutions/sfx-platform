@@ -318,8 +318,12 @@ It also reads the active catalogue and the provider inspection, checks the pinne
 member, and prepares the provider and declaration steps. These are local candidates. The command
 makes no writes to staging.
 
-- `catalogue-basis.json` identifies the generation, catalogue digest, inspected provider state
-  and program digests. A successful inspection can still say `ABSENT`.
+- `catalogue-basis.json` records the generation, catalogue digest, provider inspection's claim
+  and program digests. Keep both `ABSENT` and `DECLARED` unverified until the
+  [independent comparison](../../frontend-kernel/read-by-rule.md#walk-the-recorded-inspection)
+  holds. Compare the exact key against a complete selection for the same scope and snapshot.
+  Check a known selected provider through the same lookup. If either source is unavailable,
+  record the missing evidence. Repeating the inspection cannot establish absence.
 - `provider-plan.json` begins with the dependency and port. After the dependency is admitted,
   `node tools/frontend-kernel/catalogue.mjs profile <selected-dependency-digest>` reads it and
   composes the provider profile. Once the matching provider is selected, the same command

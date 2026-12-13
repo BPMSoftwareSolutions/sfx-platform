@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify the parser selection · Frontend kernel design</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #f4f5f7; --panel: #fff; --ink: #192737; --sub: #475a70; --line: #d9e0e7;
+    --accent: #005994; --tint: #eaf3fa; --warn: #803f08; --wash: #fff1d7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #10151d; --panel: #19222f; --ink: #f3f6fa; --sub: #bcc9db; --line: #364258;
+      --accent: #9ad6ff; --tint: #20394e; --warn: #ffd389; --wash: #412d18;
+    }
+  }
+  * {box-sizing: border-box}
+  body {margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif}
+  main {max-width: 66rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem}
+  header, footer, .line {display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem}
+  header, footer, p, li {color: var(--sub)}
+  header, footer, small {font-size: .875rem}
+  .label, dt {font-size: .76rem; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; color: var(--sub)}
+  header .label, a {color: var(--accent)}
+  a {text-underline-offset: .2em}
+  h1 {font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -.035em; margin: 1.5rem 0 .6rem}
+  h2 {font-size: 1.2rem; margin: 2rem 0 .8rem}
+  p {margin: .4rem 0 1rem}
+  code {font: .92em/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere}
+  article, details {border: 1px solid var(--line); border-radius: .7rem; background: var(--panel); margin: .65rem 0}
+  .scope {padding: 1.2rem 1.35rem; border-bottom: 1px solid var(--line)}
+  .result {color: var(--warn); background: var(--wash); font-weight: 650; padding: .18rem .6rem; border-radius: .35rem}
+  dl {display: grid; grid-template-columns: 1fr 1.1fr 1.6fr; margin: 0}
+  dl div {min-width: 0; padding: 1.2rem 1.35rem}
+  dl div + div {border-left: 1px solid var(--line)}
+  dd {margin: .35rem 0 0}
+  dd strong {display: block; font-size: 1.1rem; margin-bottom: .25rem}
+  dd small {display: block; color: var(--sub)}
+  .reason {background: var(--wash); color: var(--warn); margin: 0 .85rem .85rem; padding: .85rem 1rem; border-radius: .4rem}
+  summary {cursor: pointer; padding: 1rem 1.35rem; font-weight: 650}
+  summary::marker {color: var(--accent)}
+  summary small {font-weight: 500; color: var(--sub); margin-left: .5rem}
+  a:focus-visible, summary:focus-visible {outline: 3px solid var(--accent); outline-offset: 2px}
+  details[open] summary {background: var(--tint); border-radius: .65rem .65rem 0 0}
+  section {padding: .8rem 1.35rem 1rem}
+  section p:last-child {margin-bottom: 0}
+  .comparison {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: .8rem}
+  .comparison div {background: var(--paper); border: 1px solid var(--line); border-radius: .35rem; padding: .85rem}
+  .comparison code {display: block; margin: .5rem 0}
+  mark {color: var(--warn); background: var(--wash); text-decoration: underline; text-underline-offset: .16em}
+  ol {margin: .5rem 0; padding-left: 1.3rem}
+  li {padding: .2rem 0}
+  li::marker {font-weight: 700; color: var(--accent)}
+  li b {color: var(--ink)}
+  footer {margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem}
+  @media (max-width: 42rem) {
+    dl {grid-template-columns: 1fr}
+    dl div {padding: .85rem 1.35rem}
+    dl div + div {border-left: 0; border-top: 1px solid var(--line)}
+    summary small {display: block; margin: .2rem 0 0 1.15rem}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="label">Frontend kernel · Design example</span>
+    <span>Staging record · Generation 57 · 13 December 2026</span>
+  </header>
+  <h1>Is the parser provider absent?</h1>
+  <p>The inspection answered. To confirm its claim, compare it with the estate’s selected providers at the same point in time.</p>
+  <article aria-label="Provider inspection and independent evidence">
+    <div class="scope line">
+      <div>
+        <div class="label">Requested provider</div>
+        <code>sidefx:providers/frontend-parser-v1</code>
+      </div>
+      <span class="result">Unverified</span>
+    </div>
+    <dl>
+      <div>
+        <dt>Read status</dt>
+        <dd><strong><code>READ</code></strong><small>The inspection returned a result.</small></dd>
+      </div>
+      <div>
+        <dt>Reported state</dt>
+        <dd><strong><code>ABSENT</code></strong><small>The lookup reported no provider for this ID.</small></dd>
+      </div>
+      <div>
+        <dt>Independent selection</dt>
+        <dd><strong>Evidence missing</strong><small>The record lacks a complete provider list tied to this estate snapshot.</small></dd>
+      </div>
+    </dl>
+    <p class="reason"><b>Keep the decision open.</b> Creating the provider on this evidence could duplicate an existing declaration.</p>
+  </article>
+
+  <h2>Check the evidence</h2>
+  <details open>
+    <summary>1. Confirm the selection <small>Independent comparison needed</small></summary>
+    <section>
+      <ol>
+        <li><b>Match the scope.</b> Compare the provider ID, namespace, environment, estate snapshot and visibility of both reads. A matching catalogue generation alone is insufficient.</li>
+        <li><b>Check completeness.</b> Compare the full list’s count and digest with the original selection receipt. Find the exact provider key across all pages.</li>
+        <li><b>Check a known provider.</b> Verify that this lookup finds a different provider independently known to be selected in the same scope, with its expected digest.</li>
+        <li><b>Follow the port.</b> Inspect <code>frontend-parser-v1-port.v1</code> for a reference to the provider. A dangling reference needs its own finding.</li>
+      </ol>
+      <p><b>If the key exists</b>, show the selected definition beside the conflicting inspection. <b>If it is excluded</b> and the other checks hold, confirm absence only for this selection.</p>
+    </section>
+  </details>
+  <details>
+    <summary>2. Verify the binding <small>Local program identity available</small></summary>
+    <section>
+      <p>Follow the port to its selected profile, the Node operation <code>read</code> and its dependency. Compare the selected program digest with the one the child run actually used.</p>
+      <div class="label">Locally qualified program</div>
+      <code>sha256:22d2a6119734cabc692350a9ed6a4a7e41eba428f16b5296e906b2cc64457e50</code>
+      <p>The local record establishes which program was tested. A live binding and the child run must supply their own evidence.</p>
+    </section>
+  </details>
+  <details>
+    <summary>3. Trace a file <small>Playback clock</small></summary>
+    <section>
+      <p>Compare the parent and child file digests. Open a detection and follow the highlighted line to its rule and SEJ form. Then compare both answers at writing revision 3.</p>
+      <div class="label">Retained expectations for playback-clock.js</div>
+      <p>713 syntax nodes · 82 detections · 10 sources. Several detections can refer to one node. Counts alone cannot show whether the correct rule wrote each form.</p>
+      <div class="comparison">
+        <div>
+          <b>Source · gap · line 58</b>
+          <code>const next = <mark>this.timeline.frames[this.index]?.at ?? this.position</mark>;</code>
+          <small>The highlighted span is the <code style="display:inline">nullish</code> detection. The separate optional access ends at <b>at</b>.</small>
+        </div>
+        <div>
+          <b>Retained SEJ · writing revision 3</b>
+          <code>playback-clock-gap → next-1</code>
+          <small>Rule <b>nullish</b>, revision 1, wrote the <b>if</b>, <b>equals</b> and <b>type</b> forms. The fallback reads <b>playbackClock.position</b>.</small>
+        </div>
+      </div>
+      <p>Verify that a missing time falls back to the current position and a time of zero stays zero.
+        <a href="../../live-circuit/circuit/retirement/playback-clock.js#L58">Open the original</a> ·
+        <a href="../../live-circuit/circuit/playback-clock.sej.json">Open the installed SEJ</a></p>
+    </section>
+  </details>
+  <details>
+    <summary>4. Reconcile activation <small>0 of 25 required matches</small></summary>
+    <section>
+      <p>The local program matched 25 expected answers. The generation 57 activation supplied no matching successful observations for this need. Its existing refusal case cannot prove the reader worked. This does not mean 25 executions failed.</p>
+      <p>Open each required case by file and writing revision. Compare the manifest input with the retained answer and the actual result at the receipt’s ordinal. Count each matched case once.</p>
+      <div class="label">Catalogue digest</div>
+      <code>sha256:e0e3763fa0ee1dbadfe635b92c2c2cce2adc3e4a87d2cc68ce3a8ac0668b9040</code>
+      <div class="label">Activation run</div>
+      <code>5c49695e-2adb-9b63-8e1f-13fb2177c85d</code>
+    </section>
+  </details>
+  <footer>
+    <span>Read-only illustration · No live requests or actions</span>
+    <a href="parser/local-qualification.json">Local evidence</a>
+    <a href="README.md#catalogue-evidence">Staging record</a>
+    <a href="read-by-rule.md">Design</a>
+  </footer>
+</main>
+</body>
+</html>

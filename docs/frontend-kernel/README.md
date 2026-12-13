@@ -159,8 +159,11 @@ changes bring the candidate implementation into agreement with the three existin
 #### Outstanding live work
 
 The staging inspection for `frontend-parser-v1` returned `provider_state = ABSENT` again on 2026-12-13.
-The `READ` status of that inspection says the inspection succeeded. Generation 57 has no
-`parse-frontend-syntax` command. Its activation still matches **0 of 25**. The current
+**Provider absence remains unverified.** The recorded `READ` establishes that the inspection
+answered. We have no independent, complete selection for the same scope and snapshot in this
+record. See the [visual comparison](read-by-rule.md#walk-the-recorded-inspection).
+Generation 57 has no `parse-frontend-syntax` command. Its activation matches **0 of 25**
+required observations. Neither fact establishes provider absence. The current
 `author-capability` command stores a capability document. It does not register the dependency,
 its port, the provider and its binding. A stored document alone cannot make a profile callable.
 The catalogue finding `authors-through-estate-writers` excludes an indirect call to
