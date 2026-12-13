@@ -67,15 +67,51 @@ unknown shapes to boundary rules, holes to the model and then to writing rules a
 rule revisions and missing hosts to their contracts. The first new boundary maps each exported function to
 a port, its parameters to inputs and its return to a value port. Mutable module bindings share one state.
 
-### First approved switch
+### One file at a time
 
-The console's replay clock runs on the retained revision 3 writing. Keep the original
-`playback-clock.js` for parity as requested. `circuit-runtime.js` boots the machine once,
+The console's replay clock runs on the retained revision 3 writing. Its original is in
+`live-circuit/circuit/retirement/playback-clock.js` for parity. `circuit-runtime.js` boots the machine once,
 then each replay gets an independent kernel through `standIn`. A failed pin check holds replay
 and leaves the rest of the console available. Load and restore the rate by direct assignment.
 Only a speed control calls the speed method. Keep receipts at the caller and pass offsets and
 indexes to the clock. The [caller record](../../frontend-kernel/README.md#the-first-console-import)
 describes the proof and the limit of the first machine adapter.
+
+The declaration view uses the four pinned navigation sources. The inspector mounts the unique
+top-level `nav` element of the same generated view through `embody`. Mounting a part preserves its
+event bindings. A full detail and an inspector have separate state. The original still reaches
+`dom.js` at a second relative URL backed by the active helper.
+
+Use `node tools/frontend-kernel/migrate.mjs` from the repository root. Each command takes the
+original inventory id, which stays the same after retirement.
+
+| Command arguments | Effect |
+| --- | --- |
+| `status` or `status --json` | Summarize the ten use cases, or list every file with its current evidence and next action. |
+| `next` | Prioritize broken retirements, then the next outstanding file in use-case order. |
+| `status circuit/navigation.js` | Identify the next missing check for one file. |
+| `prove circuit/navigation.js circuit/playback-clock.js` | Run the registered checks and retain one receipt per file. Both can share a desktop run. |
+| `retire circuit/navigation.js` | Move a qualified and approved file and check its new location. An already retired file stays in place. |
+| `check` | Fail on broken pins, changed evidence, invalid retirements or missing originals. Pending new readings remain visible. |
+
+1. Keep the original under its inventory path while recording use. A changed byte digest requires
+   a fresh reading. Read through the active estate rules. Do not extend the retained two examples
+   by hand. The live reading and new module boundaries still need catalogue admission.
+2. Check hosts, the writer's boundary and holes. Compare the caller's actual exports with the
+   exposed calls. Add a test for any projected part. Give a parity difference to the writing rules.
+3. Register the caller checks in `tools/frontend-kernel/migrate.mjs` and the caller requirements in
+   [the migration record](../../frontend-kernel/migrations.json). Run parity and both fixture paths
+   on the selected writing. Run the caller checks against the actual input and compare outputs.
+4. Record the person's approval for the original, writing and boundary digests. Proof alone cannot
+   supply approval. A receipt binds the test inputs and both clients' checks. Repeat proof after
+   changes. A shared kernel change requires another parity run and caller checks for all affected files.
+5. Retire the original under `live-circuit/circuit/retirement/`, preserving relative directories
+   and exact bytes. The command refuses to overwrite a file. It rechecks browser parity, packaging
+   and both clients after moving, and restores the checked files if that verification fails.
+   Only the bench can need the retired code. A helper stays active through its last caller.
+
+These commands qualify the registered callers. They do not infer exports by parsing JavaScript,
+change production imports on their own, publish a declaration or commit changes.
 
 ## The loop
 
@@ -132,6 +168,7 @@ docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: sce
 | `agent/frontend/scenes.test.mjs` | Both scenes replayed, every beat, through the page's own step and the dock's |
 | `kernel/parity.test.mjs`, `kernel/fixtures.test.mjs` | Parity fresh by both digests and holding; every fixture holding both ways, every outcome reached |
 | `kernel/stand-in.test.mjs` | Verify clock calls, direct field writes, getters, exception and callback order, and rejection of changed sources and providers |
+| `node tools/frontend-kernel/navigation.mjs` | Compare the original view and inspector links with the stand-in and the console, including returned targets |
 | `node tools/frontend-kernel/replay.mjs` | Compare the console's replay controls in Chromium against the original clock on two retained captures |
 | `npm --prefix desktop run verify:maintenance` | Exercise the desktop console and its replay strip on retained evidence |
 | `agent/frontend/loop.test.mjs` | The harness on the kept rounds and on cases that each break one check |

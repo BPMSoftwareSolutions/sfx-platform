@@ -8,7 +8,8 @@
       "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
       "file": "navigation.js",
       "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
+      "retired": "retirement/navigation.js"
     },
     {
       "module": "navigation",
@@ -17,7 +18,8 @@
       "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
       "file": "navigation.js",
       "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
+      "retired": "retirement/navigation.js"
     },
     {
       "module": "navigation",
@@ -26,7 +28,8 @@
       "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
       "file": "navigation.js",
       "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
+      "retired": "retirement/navigation.js"
     },
     {
       "module": "navigation",
@@ -35,7 +38,8 @@
       "boundary": "sha256:4e1b202afad12c51daccfd0b4364739369f483c843582db277a615cab518051f",
       "file": "navigation.js",
       "original": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
-      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd"
+      "parity": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
+      "retired": "retirement/navigation.js"
     },
     {
       "module": "playback-clock",

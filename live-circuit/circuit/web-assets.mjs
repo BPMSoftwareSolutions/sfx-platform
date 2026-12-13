@@ -133,6 +133,8 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/observe-panel.js', ['observe-panel.js', 'text/javascript; charset=utf-8']],
   ['/circuit/workspace-reads.js', ['workspace-reads.js', 'text/javascript; charset=utf-8']],
   ['/circuit/dom.js', ['dom.js', 'text/javascript; charset=utf-8']],
+  // The retired view still imports ./dom.js. Serve the same helper at that relative URL.
+  ['/circuit/retirement/dom.js', ['dom.js', 'text/javascript; charset=utf-8']],
   ['/circuit/navigation.js', ['navigation.js', 'text/javascript; charset=utf-8']],
   ['/circuit/deck-trace.js', ['deck-trace.js', 'text/javascript; charset=utf-8']],
   ['/circuit/execution-cursor.js', ['execution-cursor.js', 'text/javascript; charset=utf-8']],

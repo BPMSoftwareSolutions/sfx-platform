@@ -12,8 +12,7 @@ import { workspaceUrl } from './workspace-url.mjs';
 import { el } from './dom.js';
 import { newRun, applyRecord, observeRecord } from './deck-trace.js';
 import { runReplayTimeline } from './run-evidence.mjs';
-import { bootMachine } from './kernel/js/boot.js';
-import { relatedLinks, renderDetail } from './navigation.js';
+import { bootModule } from './kernel/js/boot.js';
 import { buildTraversal, traversalState, LiveMotion } from './traversal.js';
 import { createObservePanel } from './observe-panel.js';
 import { createRunContext } from './run-context.js';
@@ -21,9 +20,9 @@ import { createViewRuntime, readView } from './view-runtime.js';
 import { executionGraph, scopeExecution } from './nested-execution.js';
 import { liveRow, joinedRow, bareRunId } from './estate-runs.mjs';
 
-// A broken or stale clock must hold replay alone. The rest of the console
-// remains usable and the caller reports the failure through replayError.
-const replayClock = await bootMachine('playback-clock').then(Clock => ({ Clock }), error => ({ error }));
+// A missing or stale writing holds only the control that asks for it.
+const load = id => bootModule(id).then(standIn => ({ standIn }), error => ({ error }));
+const [replayClock, navigation] = await Promise.all([load('playback-clock'), load('navigation')]);
 
 const $ = id => document.getElementById(id);
 const json = async (url, signal) => { const response = await fetch(url, { signal }); const body = await response.json(); if (!response.ok) throw new Error(body.error ?? `Read failed (${response.status})`); return body; };
@@ -122,12 +121,14 @@ export function createCircuitRuntime(shell) {
     try {
       const response = await json(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', query), detailRequest.signal);
       if (serial !== detailSerial || deck !== state.deck) return;
+      if (navigation.error) throw navigation.error;
+      const renderDetail = navigation.standIn;
       if (response.detail.kind === 'provider' && response.detail.status === 'DECLARED') {
         const inspection = el('section', { 'aria-label': 'Provider database inspection' }, [paragraph('Loading the declared provider view…', 'muted')]);
         const authorityBody = el('div');
         const authority = el('details', { class: 'declared-authority' }, [el('summary', { text: 'Declared authority (raw)' }), authorityBody]);
         host.replaceChildren(inspection, authority);
-        renderDetail(authorityBody, deck, response.detail, selectTarget);
+        renderDetail(authorityBody, { navigation: deck.navigation }, response.detail, selectTarget);
         const viewSelection = { capabilityId: deck.capabilityId, namespaceId: deck.namespaceId, scenarioId: deck.scenarioId,
           detailId: id, expectedSnapshotDigest: deck.snapshotDigest };
         let declared;
@@ -150,7 +151,7 @@ export function createCircuitRuntime(shell) {
           inspection.replaceChildren(namedRefusal(code, `The declared provider view is not published for this selection (${code}).`));
         }
       } else {
-        renderDetail(host, deck, response.detail, selectTarget);
+        renderDetail(host, { navigation: deck.navigation }, response.detail, selectTarget);
       }
     } catch (error) {
       if (serial === detailSerial && error.name !== 'AbortError') host.replaceChildren(
@@ -212,7 +213,7 @@ export function createCircuitRuntime(shell) {
       // Receipts stay with the run. Only the offset and a reference back to
       // the frame need to cross the clock's state boundary on every tick.
       const offsets = { duration: timeline.duration, frames: timeline.frames.map(({ at }, index) => ({ at, index })) };
-      playback.clock = new replayClock.Clock(offsets, frame => {
+      playback.clock = new replayClock.standIn(offsets, frame => {
         for (const record of timeline.frames[frame.index].records) applyRecord(playback.run, record);
       },
         schedule, { frameMilliseconds: state.deck.observationMap?.flowPolicy?.continuousPath?.frameMilliseconds ?? 100 });
@@ -286,7 +287,14 @@ export function createCircuitRuntime(shell) {
         paragraph(activity ? `${activity.phase.toUpperCase()} · ${activity.basis}${activity.fact?.outcomeVariant ? ` · ${activity.fact.outcomeVariant}` : ''}` : 'Unobserved. A declaration or provider binding does not establish execution.', 'observation'),
         ...(where ? [paragraph(`Traversal: ${where}`)] : []),
         details('Latest activity evidence', activity?.fact ?? null), details('Declared component', selected), details('Own cell testimony', facts));
-      if (deck.navigation) $('inspector').append(relatedLinks(deck.navigation, selected.id, selectTarget));
+      if (deck.navigation) {
+        // The inspector needs only the links of the same declaration view.
+        try {
+          if (navigation.error) throw navigation.error;
+          const links = navigation.standIn.part(el('nav'), { navigation: deck.navigation }, { id: selected.id }, selectTarget);
+          $('inspector').append(links);
+        } catch (error) { $('inspector').append(paragraph(error.message, 'warning')); }
+      }
     }
     for (const node of document.querySelectorAll('#inspector details'))
       node.open = expanded.has(node.querySelector('summary').textContent.replace(/(d+)/g, ''));

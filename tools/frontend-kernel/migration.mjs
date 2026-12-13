@@ -82,15 +82,17 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
     'live-circuit/circuit/kernel/js/operators.js', 'live-circuit/circuit/agent/js/operators.js',
     'live-circuit/circuit/sej/js/sej.js', 'live-circuit/circuit/sej/js/from-sej.js',
     'live-circuit/circuit/kernel/stand-in.test.mjs', 'tools/frontend-kernel/replay.mjs',
-    'desktop/test/maintenance-desktop.mjs',
+    'desktop/test/maintenance-desktop.mjs', 'deploy/frontend/prepare.test.mjs', 'deploy/frontend/prepare.mjs',
     ...m.importedBy.map(f => 'live-circuit/circuit/' + files.get(f)),
   ];
   paths.push('live-circuit/circuit/web-assets.mjs', 'tools/frontend-kernel/migration.mjs',
     'tools/frontend-kernel/migrate.mjs', 'tools/frontend-kernel/retire.mjs', 'live-circuit/circuit/kernel/fixtures.test.mjs');
+  if (decision.checks.includes('navigation')) paths.push('tools/frontend-kernel/navigation.mjs', 
+    'live-circuit/circuit/dom.js');
   const inputs = Object.fromEntries(paths.map(file => [file, fileDigest(path.join(ROOT, file))]));
   return hash({ inputs, original: row.digest, writing: row.writing, boundary: pins[0].boundary,
     kernel: engine, hosts, profiles: kernels.profiles, contracts, examples: parity.examples,
-    fixtures, rules: kept().mechanics.writes, checks: decision.checks, callers: decision.callers, sources: pins.map(p => [p.id, p.digest]) });
+    fixtures, rules: kept().mechanics.writes, checks: decision.checks, callers: decision.callers, parts: decision.parts ?? {}, sources: pins.map(p => [p.id, p.digest]) });
 }
 
 export async function inspect(item) {
@@ -141,7 +143,13 @@ export async function inspect(item) {
       const decision = decisions[file] ?? {};
       row.uncovered = m.importedBy.flatMap(caller => {
         const calls = decision.callers?.[caller];
-        return calls?.length ? calls.filter(name => name !== written.original.call) : [caller];
+        if (!calls?.length) return [caller];
+        return calls.filter(name => {
+          if (name === written.original.call) return false;
+          const part = decision.parts?.[name];
+          return written.original.kind !== 'view' || part?.view !== written.original.call ||
+            !part.tag || !decision.checks?.includes('navigation');
+        });
       });
       row.checks = decision.checks;
       if (row.uncovered.length === 0 && !m.importedBy.length) row.uncovered.push('caller');

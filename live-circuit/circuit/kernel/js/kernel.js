@@ -285,6 +285,8 @@ export function createKernel(k) {
     },
     /** The region a view draws into, and the first draw. @param {string} id @param {Element} el */
     async mount(id, el) { regions.set(id, el); await finish(draw()); },
+    /** Mount a synchronous view before its first event. @param {string} id @param {Element} el */
+    mountSync(id, el) { regions.set(id, el); finishNow(draw()); },
     /** @param {string} port @param {(data: any, port: string) => void} f */
     on(port, f) { if (!listeners.has(port)) listeners.set(port, new Set()); /** @type {any} */ (listeners.get(port)).add(f); return () => listeners.get(port)?.delete(f); },
     state: () => state,

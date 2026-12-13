@@ -22,9 +22,9 @@ another owner's.
 | 3. View and replay | The Files, file and Kernel screens use the shared agent dock. Both scenes replay through the page's own steps. | Check the published readings in both clients. |
 | 4. Read by rule | The candidate mapping and dependency, 25 complete expected fixtures, activation check and conversation read path are prepared. Generation 57 matched 0 of 25. | Admit the parser and mapping through the catalogue, implement the rule reader and writer in declarations and prove every case before activation. Then regenerate, pin navigation at revision 3, rerun parity and verify both clients. |
 | 5. Conversation | The local turn contract and harness check both retained replies, rejections and repeated replies. | Connect the admitted conversation and verify real `ask-model` rounds in Run Analysis. |
-| 6. Replacement | With the owner's approval, console replay now uses the ten pinned clock sources. The original stays for parity. [Caller checks](#the-first-console-import) pass in Chromium and Electron. | Navigation still needs its standalone links, caller checks and approval. |
+| 6. Replacement | The shared console uses 10 clock sources and 4 navigation sources. Both originals are in [retirement](../../live-circuit/circuit/retirement/) for parity. [Caller checks](#the-first-console-import) pass in Chromium and Electron. | The live catalogue and conversation checks remain separate. |
 | 7. Owner verification | Pending. | Local proof and the owner's word to push. |
-| 8. Remaining 179 files | The inventory groups them by use case. | Start with exported functions in use case 3. No further scenes are required. |
+| 8. Remaining 179 files | The [migration tool](../../tools/frontend-kernel/migrate.mjs) checks one file or the ordered inventory. | Start with page startup, including the exported-function boundary and the address and keep hosts. |
 
 ## What was run
 
@@ -204,16 +204,28 @@ The Electron console test also passed with the retained run through its run stri
 continuous motion, pause, step, seek and return to live. These are local client checks. They
 supply no evidence of catalogue activation or deployment.
 
-### Remaining caller requirements
+### Navigation and file retirement
 
-- `circuit-runtime.js` imports both `renderDetail` and `relatedLinks`. The written boundary exposes
-  only the first. Record the standalone call that returns a node for the inspector and extend the
-  boundary rule to represent it.
+The owner's instruction is to move a working original into retirement. The active console
+uses the four pinned sources at revision 2. Its full detail mounts in a region. The inspector
+uses the same view's single top-level `nav` element through `embody`, with only the navigation
+data and the selected id. This covers the old `relatedLinks` call without duplicating the link
+logic. The original view is retained unchanged. Its relative import of `dom.js` resolves to
+the one active helper, which other callers still use.
 
-Prove the standalone call alongside the existing examples before changing the navigation import. Keep `dom.js` through
-its last importer. On the subsequent sweep, record each use case's calls in both clients, approve its
-pattern once and return exceptions to the applicable rules, host contracts or model checks. Continuing
-automatically requires the person's choice.
+`node tools/frontend-kernel/navigation.mjs` compared all 20 detail actions, 157 standalone
+calls and 418 clicked link targets with the original. A separate consumer page loaded only
+the SEJ implementation and matched 3 complete details and 34 inspector panels, with no
+request to the retirement folder. Browser parity also passed at revision 3. The catalogue
+gate for promoting the new writing remains in place.
+
+Use [the lifecycle guide](../implementation-skills/frontend-kernel/README.md#one-file-at-a-time)
+for further files. [Caller requirements and approvals](migrations.json) are distinct from the
+[clock](proofs/playback-clock.json) and [navigation](proofs/navigation.json) receipts. The
+report checks the current original, rules, sources, fixtures, caller and verification code.
+A changed proof input requires another check. Only the two qualified modules have caller
+checks registered today. Their retained writings supply no general reading of the remaining
+files. None of the migration commands activates a catalogue revision or approves a pattern.
 
 ## The bench
 

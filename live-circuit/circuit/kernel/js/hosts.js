@@ -21,8 +21,9 @@ const SVG = 'http://www.w3.org/2000/svg';
 const EVENTS = ['click', 'input', 'change', 'keydown', 'submit', 'pointerdown', 'pointermove', 'pointerup', 'wheel'];
 const CAPTURED = ['toggle', 'focus', 'blur'];
 
-/** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings] */
-export function hostsOf(doc, bindings = {}) {
+/** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings]
+ * @param {{ part?: boolean, signal?: AbortSignal }} [mount] */
+export function hostsOf(doc, bindings = {}, mount = {}) {
   /** @type {WeakMap<Element, any>} what each drawn element binds */
   const bound = new WeakMap();
   /** @type {WeakSet<Element>} the regions already heard */
@@ -79,8 +80,8 @@ export function hostsOf(doc, bindings = {}) {
         return;
       }
     };
-    for (const t of EVENTS) root.addEventListener(t, on);
-    for (const t of CAPTURED) root.addEventListener(t, on, true);
+    for (const t of EVENTS) root.addEventListener(t, on, { signal: mount.signal });
+    for (const t of CAPTURED) root.addEventListener(t, on, { capture: true, signal: mount.signal });
   };
 
   return {
@@ -89,6 +90,14 @@ export function hostsOf(doc, bindings = {}) {
       const root = ctx.region(req.region);
       if (!root) return { drawn: 0, digest: sha256(canonical(req.view)) };
       hear(root, ctx);
+      // Some callers mount only one top-level element of the generated view.
+      // Bind its events on that element so they still work after it is appended.
+      if (mount.part) {
+        const matches = req.view.filter(node => node.tag === root.localName);
+        if (matches.length !== 1) throw new Error(`${req.region}/${root.localName}`);
+        fill(root, matches[0], root.namespaceURI === SVG);
+        return { drawn: count(matches), digest: sha256(canonical(matches)) };
+      }
       patch(root, req.view, root.namespaceURI === SVG);
       return { drawn: count(req.view), digest: sha256(canonical(req.view)) };
     },

@@ -2,7 +2,7 @@
   "$schema": "../contracts/module.schema.json",
   "id": "navigation",
   "file": "circuit/navigation.js",
-  "copy": "navigation.js",
+  "copy": "retirement/navigation.js",
   "imports": [
     "circuit/dom.js"
   ],

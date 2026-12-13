@@ -3,7 +3,7 @@
 // the old implementation. Data, callback ports and injected hosts stay apart.
 /**
  * @param {any} module the verified writing
- * @param {(bindings: Record<string, Record<string, Function>>) => ReturnType<typeof import('./kernel.js').createKernel>} kernel
+ * @param {(bindings: Record<string, Record<string, Function>>, mount?: { part: boolean, signal: AbortSignal }) => ReturnType<typeof import('./kernel.js').createKernel>} kernel
  * @returns {any}
  */
 export function standIn(module, kernel) {
@@ -11,6 +11,32 @@ export function standIn(module, kernel) {
   // boundary as null, so the source's own type guard selects its failure.
   const input = (/** @type {any} */ v) => typeof v === 'number' && !Number.isFinite(v) ? null : v;
   const { original, app: { ports } } = module;
+  if (original.kind === 'view') {
+    // A new open replaces the previous listeners on this root. Two visible
+    // regions have separate kernels, instance paths and outgoing callbacks.
+    /** @type {WeakMap<Element, AbortController>} */
+    const mounts = new WeakMap();
+    /** @param {boolean} part @param {Element} root @param {any[]} args */
+    function open(part, root, ...args) {
+      mounts.get(root)?.abort();
+      const controller = new AbortController();
+      mounts.set(root, controller);
+      const k = kernel({}, { part, signal: controller.signal });
+      /** @type {Record<string, any>} */
+      const data = {};
+      for (const [i, key] of original.open.slice(1).entries()) {
+        const out = original.out[key];
+        if (out) k.on(out, value => args[i](value));
+        else data[key] = args[i];
+      }
+      k.on('fault', error => { throw new Error(error.source); });
+      k.on('failed', error => { throw new Error(error.outcome); });
+      k.mountSync(original.region, root);
+      k.raiseSync('open', data);
+      if (part) return root;
+    }
+    return Object.assign(open.bind(null, false), { part: open.bind(null, true) });
+  }
   if (original.kind !== 'machine' || !ports.load) throw new Error(original.call);
   const { construct, state, throws } = original;
   const errors = new Map(Object.entries(throws ?? {}).map(([message, id]) => [id, message]));

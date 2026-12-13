@@ -18,8 +18,13 @@ test('the image ships exactly the registered browser assets and their local modu
   for (const file of files) {
     if (!/\.m?js$/.test(file)) continue;
     const module = await readFile(path.join(context, 'public', file), 'utf8');
-    for (const match of module.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.\/[^'"]+)['"]/g))
-      assert(files.has(path.posix.join(path.posix.dirname(file), match[1])), file + ' imports unpackaged ' + match[1]);
+    // Resolve the same relative URL the browser uses. A retired view can
+    // reach a still-live helper through a second route to its one shipped file.
+    for (const match of module.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      const route = path.posix.join('/circuit', path.posix.dirname(file), match[1]);
+      const dependency = CIRCUIT_FILES.get(route);
+      assert(dependency && files.has(dependency[0]), file + ' imports unpackaged ' + match[1]);
+    }
   }
   assert(!files.has('run-api.mjs'));
   assert.match(await readFile(path.join(context, 'public/explorer.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);

@@ -7,7 +7,12 @@ import { ROOT, CIRCUIT } from './compose.mjs';
 import { retire } from './retire.mjs';
 import { inspect, inventoryOf, proofFile } from './migration.mjs';
 
+const required = {
+  'playback-clock': ['stand-in', 'console-replay', 'desktop-console'],
+  navigation: ['navigation', 'desktop-console'],
+};
 const checks = {
+  navigation: ['tools/frontend-kernel/navigation.mjs'],
   'stand-in': ['--test', 'live-circuit/circuit/kernel/stand-in.test.mjs'],
   'console-replay': ['tools/frontend-kernel/replay.mjs'],
   'desktop-console': ['desktop/test/maintenance-desktop.mjs'],
@@ -18,21 +23,32 @@ function run(...args) {
   if (result.status !== 0) throw Error('Check failed: ' + args.join(' '));
 }
 
-async function prove(row) {
+function requireChecks(row) {
   if (!['prove', 'approval', 'retire', 'retired'].includes(row.stage)) throw Error(row.file + ': ' + row.next);
   // A caller check is accepted only for the module the test actually exercises.
-  if (row.module !== 'playback-clock' || row.checks.length !== Object.keys(checks).length ||
-      Object.keys(checks).some(name => !row.checks.includes(name))) throw Error('Register both client checks for ' + row.file);
+  const expected = required[row.module];
+  if (!expected || row.checks.length !== expected.length || expected.some(name => !row.checks.includes(name)))
+    throw Error('Register both client checks for ' + row.file);
+}
+
+function prove(batch) {
+  for (const row of batch) requireChecks(row);
   run('--test', 'live-circuit/circuit/kernel/contracts.test.mjs', 'live-circuit/circuit/kernel/parity.test.mjs',
     'live-circuit/circuit/kernel/fixtures.test.mjs', 'deploy/frontend/prepare.test.mjs');
-  for (const name of row.checks) {
+  const needed = new Set(batch.flatMap(row => row.checks));
+  for (const name of Object.keys(checks).filter(name => needed.has(name))) {
     if (name === 'desktop-console') run('desktop/scripts/prepare.mjs');
     run(...checks[name]);
   }
+  for (const row of batch) record(row);
+}
+
+function record(row) {
   // Read through a new process so no cached module, inventory or authority can mask a change.
   const current = spawnSync(process.execPath, [process.argv[1], 'status', row.file, '--json'], { cwd: ROOT, encoding: 'utf8' });
   const after = current.status === 0 && JSON.parse(current.stdout)[0];
-  if (!after || !row.fingerprint || row.fingerprint !== after.fingerprint || after.problem) throw Error('Inputs changed during proof');
+  if (!after || !row.fingerprint || row.fingerprint !== after.fingerprint || after.problem || after.retired !== row.retired) throw Error('Inputs changed during proof');
+  requireChecks(after);
   const file = proofFile(row.module);
   const receipt = { file: row.file, fingerprint: row.fingerprint, original: row.digest, writing: row.writing,
     revision: row.revision, boundary: row.boundary, sources: row.sources, fixtures: row.fixtures, passed: row.checks };
@@ -44,8 +60,9 @@ async function prove(row) {
 const args = process.argv.slice(2);
 const [action = 'status', file, ...extra] = args.filter(arg => arg !== '--json');
 const json = args.includes('--json');
-const selected = inventoryOf().filter(r => !file || r.file === file);
-if (extra.length || !selected.length || !['status', 'next', 'prove', 'check', 'retire'].includes(action) ||
+const files = file ? [file, ...extra] : [];
+const selected = inventoryOf().filter(r => !file || files.includes(r.file));
+if ((extra.length && action !== 'prove') || (file && selected.length !== files.length) || !selected.length || !['status', 'next', 'prove', 'check', 'retire'].includes(action) ||
     (['prove', 'retire'].includes(action) && (!file || json))) throw Error('Use status [folder/file.js] [--json], next, check, prove folder/file.js or retire folder/file.js');
 const rows = await Promise.all(selected.map(inspect));
 const next = rows.find(r => r.problem || (r.retired && r.stage !== 'retired')) ?? rows.find(r => r.stage !== 'retired');
@@ -61,7 +78,7 @@ if (action === 'retire') {
     });
   }
 } else if (action === 'prove') {
-  await prove(rows[0]);
+  prove(rows);
 } else {
   const list = action === 'next' ? (next ? [next] : []) : rows;
   if (json) console.log(JSON.stringify(list, null, 2));

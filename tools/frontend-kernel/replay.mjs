@@ -142,7 +142,7 @@ async function check(name) {
   assert.deepEqual(steps, reference(deck, records));
   assert.ok(![...loaded].some(s => s.endsWith('/playback-clock.js') || s.startsWith('/circuit/retirement/')), 'the console requested the original clock');
   assert.ok(loaded.has('/circuit/kernel/js/stand-in.js'));
-  const sources = [...loaded].filter(s => s.includes('/kernel/sources/'));
+  const sources = [...loaded].filter(s => s.includes('/kernel/sources/playback-clock-'));
   assert.equal(sources.length, 10);
   const { index, receipts, done } = steps.at(-1);
   assert.ok(done);

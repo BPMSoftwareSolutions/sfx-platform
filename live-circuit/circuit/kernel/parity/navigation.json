@@ -3,13 +3,13 @@
  "module": "navigation",
  "file": "circuit/navigation.js",
  "copy": {
-  "path": "navigation.js",
+  "path": "retirement/navigation.js",
   "digest": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
   "bytes": 3289
  },
- "hosts": "sha256:6dcecbf91a102e1b7599f7ac208b13a4878ddb570366b96909e08c207f0510e4",
- "kernel": "sha256:29447e41470974f01d113a673ecea0a8abb071b368a9db0aa7049b081b70cc6e",
- "ran": "2026-12-13T03:31:21.676Z",
+ "hosts": "sha256:ec1aa7f9b539fc92eb894528fadc7a77de0a9ad7f5262a0f714676e75dbd2e73",
+ "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+ "ran": "2026-12-13T03:52:12.279Z",
  "browser": "Chromium 158.0.8127.108, headless",
  "revisions": [
   {

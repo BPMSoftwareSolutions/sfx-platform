@@ -3,13 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PlaybackClock as Original } from '../retirement/playback-clock.js';
-import { bootMachine } from './js/boot.js';
+import { bootModule } from './js/boot.js';
 
 const read = url => readFile(url, 'utf8');
 const json = async name => JSON.parse(await read(new URL(name, import.meta.url)));
 const module = await json('modules/playback-clock.json');
 const parity = await json('parity/playback-clock.json');
-const Clock = await bootMachine(module.id, read);
+const Clock = await bootModule(module.id, read);
 const examples = parity.revisions.at(-1).examples;
 const timeline = examples[0].input.timeline;
 
@@ -79,7 +79,7 @@ test('the console restores rate silently, resets before applying frames, and see
 
 test('boot rejects a changed host, kernel, profile, source or parity before constructing a machine', async () => {
   for (const file of ['js/hosts.js', 'js/kernel.js', 'sej/data/kernels.json', 'sources/playback-clock-load.json', 'parity/playback-clock.json']) {
-    await assert.rejects(bootMachine(module.id, async url => {
+    await assert.rejects(bootModule(module.id, async url => {
       const text = await read(url);
       if (!url.pathname.endsWith(file)) return text;
       if (file.endsWith('.js')) return text + ' ';

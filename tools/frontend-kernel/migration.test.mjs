@@ -20,9 +20,13 @@ test('the inventory keeps its original identities across retirement and checks t
   assert.equal(clock.fixtures, 13);
   assert.equal(CIRCUIT_FILES.has('/circuit/playback-clock.js'), false);
   assert.equal(CIRCUIT_FILES.get('/circuit/retirement/playback-clock.js')[0], 'retirement/playback-clock.js');
-  assert.equal(nav.stage, 'boundary');
-  assert.deepEqual(nav.uncovered, ['relatedLinks']);
-  assert.ok(nav.covered && !nav.retired);
+  assert.equal(nav.stage, 'retired', nav.next);
+  assert.deepEqual(nav.uncovered, []);
+  assert.ok(nav.covered && nav.retired);
+  assert.equal(CIRCUIT_FILES.has('/circuit/navigation.js'), false);
+  assert.equal(CIRCUIT_FILES.get('/circuit/retirement/navigation.js')[0], 'retirement/navigation.js');
+  assert.equal(CIRCUIT_FILES.get('/circuit/retirement/dom.js')[0], 'dom.js');
+  assert.equal(CIRCUIT_FILES.get('/circuit/dom.js')[0], 'dom.js');
 });
 
 test('a missing proof, an approval or a single uncovered caller cannot stand in for the other gates', () => {
@@ -79,7 +83,7 @@ test('a proven switch moves only the original and points every source at the ide
     const copy = JSON.parse(fs.readFileSync(mod)).copy;
     assert.equal(copy, 'retirement/playback-clock.js');
     const pins = JSON.parse(fs.readFileSync(manifest)).sources;
-    assert.deepEqual(pins.filter(p => p.retired).map(p => p.retired), Array(10).fill(copy));
+    assert.deepEqual(pins.filter(p => p.module === clock.module).map(p => p.retired), Array(10).fill(copy));
   });
   assert.ok(!fs.existsSync(active) && fs.existsSync(target));
 });

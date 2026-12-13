@@ -31,7 +31,7 @@ async function readText(url) {
 
 /** Load one verified writing. Every instance has its own state, listeners and host options.
  * @param {string} id @param {(url: URL) => Promise<string>} [read] */
-export async function bootMachine(id, read = readText) {
+export async function bootModule(id, read = readText) {
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(id);
   const root = new URL('../', import.meta.url);
   const json = async (/** @type {string} */ path) => JSON.parse(await read(new URL(path, root)));
@@ -57,8 +57,8 @@ export async function bootMachine(id, read = readText) {
   const [{ standIn }, { createKernel }, { hostsOf }] = await Promise.all([
     import('./stand-in.js'), import('./kernel.js'), import('./hosts.js'),
   ]);
-  return standIn(written, bindings => createKernel({
+  return standIn(written, (bindings, mount) => createKernel({
     app: written.app, sources, profiles, contracts, synchronous: true, retainRuns: false,
-    hosts: hostsOf(globalThis.document, bindings),
+    hosts: hostsOf(globalThis.document, bindings, mount),
   }));
 }
