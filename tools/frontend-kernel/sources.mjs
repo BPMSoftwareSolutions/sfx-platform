@@ -39,8 +39,11 @@ for (const id of ids) {
 
 // Never bless edited source files on a partial regeneration. Each pin comes from the verified writing.
 const pins = modules().flatMap((module) => {
-  const file = mine(`modules/${module}.json`).copy;
-  const original = sha256(text(path.join(CIRCUIT, file)));
+  const { copy } = mine(`modules/${module}.json`);
+  const retired = copy.startsWith('retirement/');
+  const file = retired ? copy.slice('retirement/'.length) : copy;
+  if (retired && fs.existsSync(path.join(CIRCUIT, file))) throw new Error(`${file} still has an active copy`);
+  const original = sha256(text(path.join(CIRCUIT, copy)));
   const written = mine(`written/${module}.json`), rev = serving(module);
   if (written.revision.digest !== rev.digest || canonical(written.app) !== canonical(rev.app) ||
       canonical(written.original) !== canonical(rev.original)) throw new Error(`${module}: stale boundary`);
@@ -48,7 +51,7 @@ const pins = modules().flatMap((module) => {
   return Object.entries(rev.sources).map(([id, src]) => {
     const digest = sha256(canonical(src));
     if (sha256(canonical(mine(`sources/${id}.json`))) !== digest) throw new Error(`${id}: stale source`);
-    return { module, id, digest, boundary, file, original, parity: rev.digest };
+    return { module, id, digest, boundary, file, ...(retired ? { retired: copy } : {}), original, parity: rev.digest };
   });
 });
 const manifest = { $schema: 'contracts/manifest.schema.json', sources: pins };

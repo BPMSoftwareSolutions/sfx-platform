@@ -3,13 +3,13 @@
  "module": "playback-clock",
  "file": "circuit/playback-clock.js",
  "copy": {
-  "path": "playback-clock.js",
+  "path": "retirement/playback-clock.js",
   "digest": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
   "bytes": 3014
  },
- "hosts": "sha256:15ea4f6c01696940c231ad823e01296f18ccb52deb76532efdbd8c698ed24a08",
- "kernel": "sha256:48d0edc2b4b7d116cc6e0b9af0049262c0e76999c6d27a84936bd173362558d5",
- "ran": "2026-12-13T03:15:30.891Z",
+ "hosts": "sha256:6dcecbf91a102e1b7599f7ac208b13a4878ddb570366b96909e08c207f0510e4",
+ "kernel": "sha256:29447e41470974f01d113a673ecea0a8abb071b368a9db0aa7049b081b70cc6e",
+ "ran": "2026-12-13T03:39:39.925Z",
  "browser": "Chromium 158.0.8127.108, headless",
  "revisions": [
   {

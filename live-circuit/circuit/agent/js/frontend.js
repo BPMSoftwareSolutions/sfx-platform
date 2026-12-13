@@ -167,7 +167,12 @@ const parityOf = (D, S, n) => moduleOf(D, S)?.parity?.revisions.find((/** @type 
 /** Parity holds on the SEJ as it stands. @param {any} D @param {any} S */
 const holdsNow = (D, S) => { const r = revisionNow(D, S); return !!(r && S.parity === r.n && parityOf(D, S, r.n)?.holds); };
 /** Whether a module's file is replaced: approved in its scene, else pinned in the kernel's manifest. @param {any} D @param {any} S @param {any} m */
-const replacedOf = (D, S, m) => (S.scene ? m === moduleOf(D, S) && S.approved : !!D.manifest?.sources?.some((/** @type {any} */ s) => s.replaced?.file === m.copy));
+function replacedOf(D, S, m) {
+  if (S.scene) return m === moduleOf(D, S) && S.approved;
+  const pins = D.manifest?.sources?.filter((/** @type {any} */ p) => p.module === m.id) ?? [];
+  return pins.length > 0 && pins.length === m.sources.length && m.sources.every((/** @type {string} */ id) =>
+    pins.some((/** @type {any} */ p) => p.id === id && p.retired === m.copy && p.original === m.parity?.copy.digest && p.parity === m.revision.digest));
+}
 /** Whether a module's SEJ holds: the scene's as it stands, else its last revision as parity kept it. @param {any} D @param {any} S @param {any} m */
 const heldOf = (D, S, m) => (S.scene ? m === moduleOf(D, S) && holdsNow(D, S) : !!m.parity?.revisions.find((/** @type {any} */ r) => r.digest === m.revision.digest)?.holds);
 /** The state of a file. @param {any} D @param {any} S @param {string} id */

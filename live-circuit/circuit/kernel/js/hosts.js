@@ -21,8 +21,8 @@ const SVG = 'http://www.w3.org/2000/svg';
 const EVENTS = ['click', 'input', 'change', 'keydown', 'submit', 'pointerdown', 'pointermove', 'pointerup', 'wheel'];
 const CAPTURED = ['toggle', 'focus', 'blur'];
 
-/** @param {Document} doc */
-export function hostsOf(doc) {
+/** @param {Document} doc @param {Record<string, Record<string, Function>>} [bindings] */
+export function hostsOf(doc, bindings = {}) {
   /** @type {WeakMap<Element, any>} what each drawn element binds */
   const bound = new WeakMap();
   /** @type {WeakSet<Element>} the regions already heard */
@@ -93,11 +93,12 @@ export function hostsOf(doc) {
       return { drawn: count(req.view), digest: sha256(canonical(req.view)) };
     },
     /** @param {{ read: 'now' }} _req */
-    clock(_req) { return { now: performance.now() }; },
+    clock(_req) { return { now: bindings.clock?.now ? bindings.clock.now() : performance.now() }; },
     /** @param {{ set?: { port: string, after: number }, clear?: any }} req @param {any} ctx */
     timer(req, ctx) {
-      if (req.set) { const { port, after } = req.set; return { id: setTimeout(() => ctx.raise(port), after) }; }
-      clearTimeout(req.clear ?? undefined);
+      if (req.set) { const { port, after } = req.set; const set = bindings.timer?.set ?? setTimeout; return { id: set(() => ctx.raise(port), after) }; }
+      if (bindings.timer?.clear) bindings.timer.clear(req.clear);
+      else clearTimeout(req.clear ?? undefined);
       return { cleared: req.clear ?? null };
     },
   };

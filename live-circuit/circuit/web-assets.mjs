@@ -44,7 +44,7 @@ const runAnalysisModules = ['page','data','app','runs','time','when','ui','views
 // The frontend kernel's own files, exactly as its registry lists them, and its modules (it reaches the one SEJ engine's evaluator and the
 // coding agent's declared operators).
 const kernelFiles = ['registry.json', ...kernelRegistry.documents.map(d => d.file), ...kernelRegistry.contracts];
-const kernelModules = ['kernel','hosts','operators','parity','live','boot'];
+const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
@@ -136,7 +136,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/deck-trace.js', ['deck-trace.js', 'text/javascript; charset=utf-8']],
   ['/circuit/execution-cursor.js', ['execution-cursor.js', 'text/javascript; charset=utf-8']],
   ['/circuit/traversal.js', ['traversal.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/playback-clock.js', ['playback-clock.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/retirement/playback-clock.js', ['retirement/playback-clock.js', 'text/javascript; charset=utf-8']],
   ['/circuit/login', ['login.html', 'text/html; charset=utf-8']],
   ['/circuit/login.js', ['login.js', 'text/javascript; charset=utf-8']],
   ['/circuit/home', ['home.html', 'text/html; charset=utf-8']],

@@ -22,7 +22,7 @@ another owner's.
 | 3. View and replay | The Files, file and Kernel screens use the shared agent dock. Both scenes replay through the page's own steps. | Check the published readings in both clients. |
 | 4. Read by rule | The candidate mapping and dependency, 25 complete expected fixtures, activation check and conversation read path are prepared. Generation 57 matched 0 of 25. | Admit the parser and mapping through the catalogue, implement the rule reader and writer in declarations and prove every case before activation. Then regenerate, pin navigation at revision 3, rerun parity and verify both clients. |
 | 5. Conversation | The local turn contract and harness check both retained replies, rejections and repeated replies. | Connect the admitted conversation and verify real `ask-model` rounds in Run Analysis. |
-| 6. Replacement | The bench verifies source and boundary digests. Both originals and their imports remain in use. | Cover the caller requirements below, prove the stand-ins, obtain approval, replace the originals and record both clients. |
+| 6. Replacement | With the owner's approval, console replay now uses the ten pinned clock sources. The original stays for parity. [Caller checks](#the-first-console-import) pass in Chromium and Electron. | Navigation still needs its standalone links, caller checks and approval. |
 | 7. Owner verification | Pending. | Local proof and the owner's word to push. |
 | 8. Remaining 179 files | The inventory groups them by use case. | Start with exported functions in use case 3. No further scenes are required. |
 
@@ -70,8 +70,8 @@ The scene selections pin navigation at revision 2 (`8e4094c6…`) and the clock 
 A changed source or missing proof stops loading. A pin confers no replacement approval.
 
 All 19 fixtures reached their declared outcomes through both `fixtureRun` and the shared engine's
-`fixtureRunOf`. Together they reach every outcome. The driver waits for `idle()` between actions,
-since `raise` can return before the events that action raised finish draining.
+`fixtureRunOf`. Together they reach every outcome. A turn now completes all the ports it raised
+before returning. Queued callers await `raise`. The clock uses `raiseSync` through the same interpreter.
 
 ### Catalogue evidence
 
@@ -170,17 +170,47 @@ then revise the reads and prove all 25 answers through the catalogue. No candida
 or local qualification is accepted as an activation. Only the verified generation can feed
 source regeneration, parity and the two live file checks.
 
-### Caller requirements before replacement
+### The first console import
+
+The owner approved switching replay to SEJ while retaining the original for parity. Both clients
+share [the caller](../../live-circuit/circuit/circuit-runtime.js). It uses the pinned revision 3
+writing of `playback-clock.js` while the new catalogue reading still awaits admission. The
+original remains available to the comparison bench. Replay never falls back to it.
+
+[Boot](../../live-circuit/circuit/kernel/js/boot.js) checks the source and boundary digests,
+parity, kernel and host code, and provider profiles before constructing a
+[stand-in](../../live-circuit/circuit/kernel/js/stand-in.js). Each clock gets an independent
+state document. Only offsets and frame indexes go into that document. This keeps the 4 MB
+capture in the console, which applies the original records by index. The kernel discards the
+intermediate steps of completed turns on this path.
+
+The stand-in matched both examples at all 32 actions, including callbacks, timer cancellation,
+errors and the getter. Separate checks exercise silent rate restoration, immediate reads after a
+step, reset before applying receipts, invalid numeric inputs and isolation between clocks.
+Non-finite JavaScript numbers become JSON null at the port so the source selects its declared
+failure. The current boundary identifies one trailing method callback. A method with several
+callbacks needs an ordered parameter mapping from the writer.
+
+`node tools/frontend-kernel/replay.mjs` compares the actual console controls in Chromium
+against the original clock outside the page. It checks the receipt prefix at each action,
+the displayed position and rate, and that the page requests all ten sources and no original.
+
+| Retained run | Frames | Receipts | Actions matched |
+| --- | ---: | ---: | ---: |
+| Replay timing fidelity | 1,898 | 1,875 | 8 of 8 |
+| UI landing acceptance | 626 | 613 | 8 of 8 |
+
+The Electron console test also passed with the retained run through its run strip, including
+continuous motion, pause, step, seek and return to live. These are local client checks. They
+supply no evidence of catalogue activation or deployment.
+
+### Remaining caller requirements
 
 - `circuit-runtime.js` imports both `renderDetail` and `relatedLinks`. The written boundary exposes
   only the first. Record the standalone call that returns a node for the inspector and extend the
   boundary rule to represent it.
-- The replay code assigns `clock.rate` directly when loading and restoring a run. Calling `speed()`
-  instead would pause and notify listeners. Record both assignments, immediate reads after a step and
-  the ordering of the reset callback on seek. Preserve synchronous errors and the getter in the adapter.
-  The current `raise` returns a promise.
 
-Prove these cases alongside the existing examples before changing the imports. Keep `dom.js` through
+Prove the standalone call alongside the existing examples before changing the navigation import. Keep `dom.js` through
 its last importer. On the subsequent sweep, record each use case's calls in both clients, approve its
 pattern once and return exceptions to the applicable rules, host contracts or model checks. Continuing
 automatically requires the person's choice.

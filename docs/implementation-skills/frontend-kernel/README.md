@@ -67,6 +67,16 @@ unknown shapes to boundary rules, holes to the model and then to writing rules a
 rule revisions and missing hosts to their contracts. The first new boundary maps each exported function to
 a port, its parameters to inputs and its return to a value port. Mutable module bindings share one state.
 
+### First approved switch
+
+The console's replay clock runs on the retained revision 3 writing. Keep the original
+`playback-clock.js` for parity as requested. `circuit-runtime.js` boots the machine once,
+then each replay gets an independent kernel through `standIn`. A failed pin check holds replay
+and leaves the rest of the console available. Load and restore the rate by direct assignment.
+Only a speed control calls the speed method. Keep receipts at the caller and pass offsets and
+indexes to the clock. The [caller record](../../frontend-kernel/README.md#the-first-console-import)
+describes the proof and the limit of the first machine adapter.
+
 ## The loop
 
 An event at a port starts its scenario on the state. Each step's expression is evaluated. A step that names a host
@@ -100,7 +110,7 @@ person's approval replaces a file.
 ```
 live-circuit/circuit/kernel/
   registry.json                                  every document and contract, each by its role; web-assets.mjs serves them
-  js/kernel.js  js/hosts.js  js/operators.js  js/boot.js
+  js/kernel.js  js/hosts.js  js/operators.js  js/boot.js  js/stand-in.js
   contracts/  data/kernel.json  data/inventory.json  data/uses.json  data/vectors.json
   modules/<module>.json  written/<module>.json  sources/<id>.json  manifest.json  parity/<module>.json  fixtures/<module>.json
   parity.html  js/parity.js                      the bench; ?module=<id>&example=<n> opens an example from served files
@@ -121,7 +131,9 @@ docs/frontend-kernel/design/scenes.json.gz       the design's kept evidence: sce
 | `agent/frontend/reading.test.mjs` | Every rule's forms are operators `sej.js` evaluates; every mechanic found is written into the SEJ; every form traced |
 | `agent/frontend/scenes.test.mjs` | Both scenes replayed, every beat, through the page's own step and the dock's |
 | `kernel/parity.test.mjs`, `kernel/fixtures.test.mjs` | Parity fresh by both digests and holding; every fixture holding both ways, every outcome reached |
-| Before replacement, `kernel/stand-in.test.mjs` | Require parity through `standIn` for all calls in `circuit-runtime.js`, including helper exports and direct field writes |
+| `kernel/stand-in.test.mjs` | Verify clock calls, direct field writes, getters, exception and callback order, and rejection of changed sources and providers |
+| `node tools/frontend-kernel/replay.mjs` | Compare the console's replay controls in Chromium against the original clock on two retained captures |
+| `npm --prefix desktop run verify:maintenance` | Exercise the desktop console and its replay strip on retained evidence |
 | `agent/frontend/loop.test.mjs` | The harness on the kept rounds and on cases that each break one check |
 | `kernel/guard.test.mjs` | No module holds a word, a path, a source or capability id, or a glyph the sprite lacks |
 

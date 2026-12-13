@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { newRun, applyRecord, replayTimeline, capturedTimestamp } from './deck-trace.js';
 import { buildTraversal, traversalState, locate, pointAtDistance } from './traversal.js';
-import { PlaybackClock } from './playback-clock.js';
+import { PlaybackClock } from './retirement/playback-clock.js';
 const [sceneFile, captureFile, childSceneFile] = process.argv.slice(2);
 assert(sceneFile && captureFile, 'Supply a scene JSON and a real SSE capture');
 const deck = JSON.parse(await readFile(sceneFile, 'utf8'));

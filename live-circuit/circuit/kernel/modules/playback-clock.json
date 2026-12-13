@@ -2,7 +2,7 @@
   "$schema": "../contracts/module.schema.json",
   "id": "playback-clock",
   "file": "circuit/playback-clock.js",
-  "copy": "playback-clock.js",
+  "copy": "retirement/playback-clock.js",
   "imports": [],
   "importedBy": [
     "circuit/circuit-runtime.js"

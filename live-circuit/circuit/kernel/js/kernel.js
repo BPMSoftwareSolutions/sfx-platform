@@ -33,9 +33,10 @@ const plain = (v) => (v === undefined ? null : structuredClone(v));
  * One run of a source, the kernel's way: the same steps, holds and outcome as the shared engine's fixtureRunOf, with each call answered by
  * whatever resolves it (a host provider live, the example's answer in a fixture).
  * @param {any} src @param {Record<string, any>} given
+ * @returns {Generator<any, any, any>}
  * @param {{ resolve: (step: any, request: any, item?: any) => Promise<{ answer?: any, unmocked?: boolean, mocked?: boolean }> | { answer?: any, unmocked?: boolean, mocked?: boolean }, enter?: (step: any) => any, expect?: any, contractsOf?: (p: string) => { request: any, answer: any }, resolutionOf?: (p: string) => any, world?: Record<string, any>, now?: () => number }} o
  */
-export async function runSource(src, given, o) {
+function* runSteps(src, given, o) {
   const named = Object.fromEntries((src.named ?? []).map((/** @type {any} */ t) => [t.id, t]));
   /** @type {Record<string, any>} */
   const input = plain(given ?? {});
@@ -56,7 +57,7 @@ export async function runSource(src, given, o) {
       }
       // Entered with its own resolution where the caller gives one (a fixture's answers for this step), else the caller's.
       const into = o.enter ? { ...o, ...o.enter(st) } : o;
-      const run = await runSource(inner, r.value, into);
+      const run = yield* runSteps(inner, r.value, into);
       steps.push({ name: st.name, kind: 'scenario', scenario: st.runs, run });
       if (run.caught || run.outcome === null || (into.expect && run.outcome !== into.expect.outcome)) { caught = { step: st.name, side: 'scenario', errors: run.caught?.errors ?? [{ at: '', message: `${st.runs} ended at ${run.outcome ?? 'no outcome'}` }] }; break; }
       input[st.name] = run.result;
@@ -72,13 +73,14 @@ export async function runSource(src, given, o) {
     // A call made only when its condition holds: when it doesn't, the provider is not called and the step answers nothing.
     if (st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); input[st.name] = null; continue; }
     const c = contractsOf(st.provider);
-    const call = async (/** @type {any} */ scope, /** @type {any} */ item) => {
+    /** @returns {Generator<any, any, any>} */
+    const call = function* (/** @type {any} */ scope, /** @type {any} */ item) {
       const r = preview(st.expression, scope, named);
       if ('refused' in r) return { ...(item !== undefined ? { item } : {}), refused: r.refused, holds: [] };
       const holds = c.request ? validate(c.request, r.value) : [];
       const one = { ...(item !== undefined ? { item } : {}), request: r.value, holds };
       if (holds.length) return one;
-      const got = await o.resolve(st, r.value, item);
+      const got = yield o.resolve(st, r.value, item);
       if (got.unmocked) return { ...one, unmocked: true };
       return { ...one, ...(got.mocked ? { mocked: true } : {}), answer: got.answer, answerHolds: c.answer ? validate(c.answer, got.answer) : [] };
     };
@@ -92,8 +94,8 @@ export async function runSource(src, given, o) {
         caught = { step: st.name, side: 'limit', errors: [{ at: '', message: `${list.length} > ${st.limit}` }] };
         break;
       }
-      for (const item of list) calls.push(await call({ input, [st.as ?? 'item']: item }, item));
-    } else calls = [await call({ input }, undefined)];
+      for (const item of list) calls.push(yield* call({ input, [st.as ?? 'item']: item }, item));
+    } else calls = [yield* call({ input }, undefined)];
     steps.push({ name: st.name, kind: 'call', provider: st.provider, ...(st.each ? { each: true, limit: st.limit } : {}), contracts: c, calls, resolution: o.resolutionOf?.(st.provider) ?? null });
     const bad = calls.find((x) => x.refused !== undefined || x.holds.length || x.unmocked || x.answerHolds?.length);
     if (bad) {
@@ -107,6 +109,27 @@ export async function runSource(src, given, o) {
   const last = steps.filter((x) => !x.skipped).at(-1);
   return { steps, caught, outcome, result: last ? input[last.name] ?? null : null };
 }
+
+// One interpreter. A machine with synchronous callers must finish its turn before
+// returning. Only the driver differs when a host can suspend a run.
+/** @param {Generator<any, any, any>} steps */
+async function finish(steps) {
+  let next = steps.next();
+  while (!next.done) next = steps.next(await next.value);
+  return next.value;
+}
+/** @param {Generator<any, any, any>} steps */
+function finishNow(steps) {
+  let next = steps.next();
+  while (!next.done) {
+    if (typeof next.value?.then === 'function') throw new Error('Asynchronous provider on a synchronous port');
+    next = steps.next(next.value);
+  }
+  return next.value;
+}
+
+/** @param {Parameters<typeof runSteps>} args */
+export function runSource(...args) { return finish(runSteps(...args)); }
 
 /**
  * A source run on one of its fixtures through this kernel: every call answered by the example (one answer per call for a step made once per
@@ -151,12 +174,12 @@ function setAt(s, p, v) {
  * ports: each port starts one source with what its `given` expression composes from the state and the event, commits what the source
  * answers at `commit` (from the answer at `answer`), and delivers each event the answer raises (at `raises`) in order. A port marked `out`
  * is the page's: it is handed to whoever listens (on), as a caller's callback was.
- * @param {{ app: any, sources: Record<string, any>, profiles: Record<string, any>, hosts: Record<string, (request: any, ctx: any) => any>, contracts?: Record<string, any>, now?: () => number }} k
+ * @param {{ app: any, sources: Record<string, any>, profiles: Record<string, any>, hosts: Record<string, (request: any, ctx: any) => any>, contracts?: Record<string, any>, retainRuns?: boolean, synchronous?: boolean, now?: () => number }} k
  */
 export function createKernel(k) {
   const { app, sources } = k;
   let state = structuredClone(app.state ?? {});
-  /** @type {{ port: string, data: any, done: (v: any) => void }[]} */
+  /** @type {{ port: string, data: any, done: (v: any) => void, reject: (e: any) => void }[]} */
   const queue = [];
   /** @type {Map<string, Set<(data: any, port: string) => void>>} */
   const listeners = new Map();
@@ -171,38 +194,39 @@ export function createKernel(k) {
     const pr = k.profiles[p];
     return pr ? { kernel: pr.kernel, profile: pr.profile, entry: pr.entry, digest: pr.digest } : { kernel: null, unresolved: true };
   };
-  const ctx = { raise: (/** @type {string} */ port, /** @type {any} */ data) => raise(port, data), region: (/** @type {string} */ id) => regions.get(id) ?? null };
-  const resolve = async (/** @type {any} */ st, /** @type {any} */ request) => {
+  const ctx = { raise: (/** @type {string} */ port, /** @type {any} */ data) => k.synchronous ? raiseSync(port, data) : raise(port, data), region: (/** @type {string} */ id) => regions.get(id) ?? null };
+  const resolve = (/** @type {any} */ st, /** @type {any} */ request) => {
     const host = k.hosts[st.provider];
     if (!host || !k.profiles[st.provider]) return { unmocked: true };
-    return { answer: await host(request, ctx) };
+    const answer = host(request, ctx);
+    return typeof answer?.then === 'function' ? Promise.resolve(answer).then(value => ({ answer: value })) : { answer };
   };
   const emit = (/** @type {string} */ port, /** @type {any} */ data) => { for (const f of listeners.get(port) ?? []) f(data, port); };
 
   /** Run one source on what it is given, recording the run. @param {string} why @param {string} id @param {any} given */
-  async function runOne(why, id, given) {
+  function* runOne(why, id, given) {
     const src = sources[id];
     if (!src) throw new Error(`the kernel holds no source ${id}`);
     const t0 = now();
-    const run = await runSource(src, given, { resolve, contractsOf, resolutionOf, world: sources });
-    runs.push({ why, source: id, given, ...run, ms: now() - t0 });
+    const run = yield* runSteps(src, given, { resolve, contractsOf, resolutionOf, world: sources });
+    if (k.retainRuns !== false) runs.push({ why, source: id, given, ...run, ms: now() - t0 });
     if (run.caught || run.outcome === null) emit('fault', { source: id, why, caught: run.caught, outcome: run.outcome });
     return run;
   }
   /** Every view drawn again from the state: each view's source composes its tree and its embody step draws it. */
-  async function draw() {
+  function* draw() {
     for (const v of app.views ?? []) {
       if (!regions.has(v.region)) continue;
       // A view draws only while its condition holds over the state (nothing to draw before its first event, say).
       if (v.when && evaluate(v.when, { state }) !== true) continue;
-      await runOne(`view:${v.region}`, v.source, evaluate(v.given, { state }));
+      yield* runOne(`view:${v.region}`, v.source, evaluate(v.given, { state }));
     }
   }
   /** @param {{ port: string, data: any }} ev */
-  async function handle(ev) {
+  function* handle(ev) {
     const b = app.ports?.[ev.port];
     if (!b || b.out) { emit(ev.port, ev.data); return { port: ev.port, out: true }; }
-    const run = await runOne(`port:${ev.port}`, b.source, evaluate(b.given, { state, event: ev.data ?? null }));
+    const run = yield* runOne(`port:${ev.port}`, b.source, evaluate(b.given, { state, event: ev.data ?? null }));
     if (run.caught || run.outcome === null) return { port: ev.port, run };
     // A failure outcome the source declares is handed back as it is (as code threw): nothing is committed, raised or drawn.
     const failed = sources[b.source].outcomes?.find((/** @type {any} */ x) => x.id === run.outcome)?.classification === 'failure';
@@ -212,28 +236,55 @@ export function createKernel(k) {
     if (b.commit === '') state = { ...state, ...structuredClone(answer ?? {}) };
     else if (b.commit) state = setAt(state, b.commit, answer);
     const raised = b.raises ? at(run.result, b.raises) ?? [] : [];
-    /** @type {{ port: string, data: any, done: (v: any) => void }[]} */
-    const next = [];
-    // What it raises runs next, in order, before any event from outside, as the code's synchronous calls did: an out port is handed to
-    // the page when its turn comes (the callback the code called), a port of its own runs its scenario.
-    for (const r of raised) next.push({ port: r.port, data: r.with ?? null, done: () => {} });
-    queue.unshift(...next);
-    if (b.draws !== false) await draw();
-    return { port: ev.port, run };
+    if (b.draws !== false) yield* draw();
+    return { port: ev.port, run, raised };
+  }
+  /** Finish this event and its raised ports before the next external event.
+   * @param {string} port @param {any} data */
+  function* turn(port, data) {
+    const first = yield* handle({ port, data });
+    const pending = [...(first.raised ?? [])].reverse();
+    while (pending.length) {
+      const event = pending.pop();
+      const result = yield* handle({ port: event.port, data: event.with ?? null });
+      if (result.raised) for (let i = result.raised.length - 1; i >= 0; --i) pending.push(result.raised[i]);
+    }
+    return first;
+  }
+  /** @param {string} port @param {any} [data] */
+  function raiseSync(port, data = null) {
+    if (busy) throw new Error('A kernel turn is in progress');
+    busy = true;
+    try { return finishNow(turn(port, data)); }
+    finally { busy = false; if (queue.length) void drain(); }
   }
   async function drain() {
     if (busy) return;
     busy = true;
-    try { while (queue.length) { const ev = /** @type {any} */ (queue.shift()); ev.done(await handle(ev)); } } finally { busy = false; }
+    try {
+      while (queue.length) {
+        const ev = /** @type {any} */ (queue.shift());
+        try { ev.done(await finish(turn(ev.port, ev.data))); }
+        catch (error) { ev.reject(error); }
+      }
+    } finally { busy = false; }
   }
   /** Raise an event at a port; resolves when it and everything it raised have run. @param {string} port @param {any} [data] */
   function raise(port, data = null) {
-    return new Promise((done) => { queue.push({ port, data, done }); drain(); });
+    return new Promise((done, reject) => { queue.push({ port, data, done, reject }); void drain(); });
   }
   return {
-    raise,
+    raise, raiseSync,
+    /** A direct assignment to an existing scalar field is silent, like its original.
+     * @param {string} key @param {string} field @param {any} value */
+    assign(key, field, value) {
+      if (busy || !Object.hasOwn(state, key) || !Object.hasOwn(state[key], field) ||
+          typeof value !== typeof state[key][field] || !['string', 'boolean', 'number'].includes(typeof value))
+        throw new Error(`${key}.${field}`);
+      state = { ...state, [key]: { ...state[key], [field]: value } };
+    },
     /** The region a view draws into, and the first draw. @param {string} id @param {Element} el */
-    async mount(id, el) { regions.set(id, el); await draw(); },
+    async mount(id, el) { regions.set(id, el); await finish(draw()); },
     /** @param {string} port @param {(data: any, port: string) => void} f */
     on(port, f) { if (!listeners.has(port)) listeners.set(port, new Set()); /** @type {any} */ (listeners.get(port)).add(f); return () => listeners.get(port)?.delete(f); },
     state: () => state,

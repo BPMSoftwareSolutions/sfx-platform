@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { newRun, applyRecord, capturedTimestamp } from './deck-trace.js';
 import { buildTraversal, traversalState } from './traversal.js';
 import { onRunClock, replayPhase, evidenceModel, componentEvidence, traceCsv, runLink } from './run-evidence.mjs';
-import { PlaybackClock } from './playback-clock.js';
+import { PlaybackClock } from './retirement/playback-clock.js';
 
 const root = new URL('../../', import.meta.url);
 const deck = JSON.parse(await readFile(new URL('docs/replay-timing-fidelity/scene.json', root), 'utf8'));

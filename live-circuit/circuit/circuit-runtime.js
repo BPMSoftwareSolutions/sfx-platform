@@ -12,7 +12,7 @@ import { workspaceUrl } from './workspace-url.mjs';
 import { el } from './dom.js';
 import { newRun, applyRecord, observeRecord } from './deck-trace.js';
 import { runReplayTimeline } from './run-evidence.mjs';
-import { PlaybackClock } from './playback-clock.js';
+import { bootMachine } from './kernel/js/boot.js';
 import { relatedLinks, renderDetail } from './navigation.js';
 import { buildTraversal, traversalState, LiveMotion } from './traversal.js';
 import { createObservePanel } from './observe-panel.js';
@@ -20,6 +20,10 @@ import { createRunContext } from './run-context.js';
 import { createViewRuntime, readView } from './view-runtime.js';
 import { executionGraph, scopeExecution } from './nested-execution.js';
 import { liveRow, joinedRow, bareRunId } from './estate-runs.mjs';
+
+// A broken or stale clock must hold replay alone. The rest of the console
+// remains usable and the caller reports the failure through replayError.
+const replayClock = await bootMachine('playback-clock').then(Clock => ({ Clock }), error => ({ error }));
 
 const $ = id => document.getElementById(id);
 const json = async (url, signal) => { const response = await fetch(url, { signal }); const body = await response.json(); if (!response.ok) throw new Error(body.error ?? `Read failed (${response.status})`); return body; };
@@ -204,7 +208,13 @@ export function createCircuitRuntime(shell) {
       const deck = viewDeck(), timeline = runReplayTimeline(deck, run, state.apiResult);
       const playback = { id: ++replaySerial, source: run, allSource: owningRun(), run: newRun(run.startRecord), timeline, model: buildTraversal(deck, run, timeline) };
       playback.run.graph = run.graph;
-      playback.clock = new PlaybackClock(timeline, frame => { for (const record of frame.records) applyRecord(playback.run, record); },
+      if (replayClock.error) throw replayClock.error;
+      // Receipts stay with the run. Only the offset and a reference back to
+      // the frame need to cross the clock's state boundary on every tick.
+      const offsets = { duration: timeline.duration, frames: timeline.frames.map(({ at }, index) => ({ at, index })) };
+      playback.clock = new replayClock.Clock(offsets, frame => {
+        for (const record of timeline.frames[frame.index].records) applyRecord(playback.run, record);
+      },
         schedule, { frameMilliseconds: state.deck.observationMap?.flowPolicy?.continuousPath?.frameMilliseconds ?? 100 });
       state.playback = playback; state.replayError = null;
       playback.clock.rate = state.rate || 1;

@@ -1,0 +1,94 @@
+// @ts-check
+// A class boundary over one independent kernel per instance. No method runs
+// the old implementation. Data, callback ports and injected hosts stay apart.
+/**
+ * @param {any} module the verified writing
+ * @param {(bindings: Record<string, Record<string, Function>>) => ReturnType<typeof import('./kernel.js').createKernel>} kernel
+ * @returns {any}
+ */
+export function standIn(module, kernel) {
+  // A port takes a JSON document. JavaScript's non-finite numbers cross that
+  // boundary as null, so the source's own type guard selects its failure.
+  const input = (/** @type {any} */ v) => typeof v === 'number' && !Number.isFinite(v) ? null : v;
+  const { original, app: { ports } } = module;
+  if (original.kind !== 'machine' || !ports.load) throw new Error(original.call);
+  const { construct, state, throws } = original;
+  const errors = new Map(Object.entries(throws ?? {}).map(([message, id]) => [id, message]));
+  const methods = Object.keys(ports).filter(p => !ports[p].out && p !== 'load');
+  const callbacks = Object.keys(ports).filter(p => ports[p].out &&
+    !construct.some((/** @type {any} */ param) => param.port === p) && !methods.some(m => m + '-value' === p));
+  // The current boundary can describe one trailing method callback unambiguously.
+  // Multiple callbacks require ordered parameter metadata from the writer.
+  if (callbacks.length > 1) throw new Error(original.call);
+  /** @type {WeakMap<object, any>} */
+  const instances = new WeakMap();
+  /** @param {any} target @param {string} name @param {any} data */
+  function invoke(target, name, data) {
+    const k = instances.get(target);
+    const result = k.raiseSync(name, data);
+    if (result.failed) throw new Error(errors.get(result.run.outcome) ?? result.run.outcome);
+    if (!result.run?.outcome || result.run.caught) throw new Error(ports[name].source);
+    // A field may first appear after construction. Its value always belongs to the kernel.
+    for (const field of Object.keys(k.state()[state])) {
+      if (Object.hasOwn(target, field)) continue;
+      Object.defineProperty(target, field, {
+        enumerable: true,
+        get: () => k.state()[state][field],
+        set: value => k.assign(state, field, value),
+      });
+    }
+  }
+
+  class Machine {
+    /** @param {any[]} args */
+    constructor(...args) {
+      /** @type {Record<string, any>} */
+      const data = {};
+      /** @type {Record<string, Record<string, Function>>} */
+      const bindings = {};
+      for (const [i, param] of construct.entries()) {
+        if (param.data) data[param.param] = input(args[i]);
+        for (const option of param.options ?? []) {
+          const value = args[i]?.[option.key];
+          if (value === undefined) continue;
+          if (option.data) data[option.key] = input(value);
+          else {
+            const { provider, request } = option.host;
+            (bindings[provider] ??= {})[request ?? option.key] = value;
+          }
+        }
+      }
+      const k = kernel(bindings);
+      instances.set(this, k);
+      for (const [i, param] of construct.entries()) {
+        if (param.port) k.on(param.port, value => value === null ? args[i]() : args[i](value));
+      }
+      invoke(this, 'load', data);
+    }
+  }
+  Object.defineProperty(Machine, 'name', { value: original.call });
+  for (const method of methods) {
+    const port = method + '-value';
+    // Only event paths consume positional arguments. The other inputs are state.
+    const fields = Object.values(ports[method].given.fields).filter((/** @type {any} */ v) => v.from === 'event');
+    Object.defineProperty(Machine.prototype, method, ports[port]?.out ? {
+      get() {
+        let value;
+        const off = instances.get(this).on(port, (/** @type {any} */ answer) => { value = answer; });
+        try { invoke(this, method, {}); return value; }
+        finally { off(); }
+      },
+    } : {
+      /** @param {any[]} args */
+      value(...args) {
+        const data = Object.fromEntries(fields.map((/** @type {any} */ f, i) => [f.path, input(args[i])]));
+        const fn = args[fields.length];
+        const off = callbacks.length && typeof fn === 'function'
+          ? instances.get(this).on(callbacks[0], () => fn()) : null;
+        try { invoke(this, method, data); }
+        finally { off?.(); }
+      },
+    });
+  }
+  return Machine;
+}
