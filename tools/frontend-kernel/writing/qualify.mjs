@@ -453,6 +453,58 @@ test('a nested import uses its pure expression inside the branch and leaves unsu
   assert.deepEqual(standIn(w, () => k).labels([{on:true, text:' a '}, {on:false, text:{toString:1}}]), ['a', '']);
 });
 
+test('a key-guarded walk stops on a cycle, a break and a missing link', () => {
+  const w = read('test/links.js', `
+    export function walk(rows, start) {
+      const byKey = new Map(rows.map(row => [row.key, row]));
+      const visited = new Set(), path = [];
+      let current = byKey.get(start);
+      const original = current;
+      while (current && !visited.has(current.key)) {
+        visited.add(current.key);
+        if (current.stop) break;
+        path.push({ key:current.key, initial:original === current });
+        current = byKey.get(current.next);
+      }
+      return path;
+    }
+    export const last = xs => xs.at(-1) ?? null;
+    export function included(xs) {
+      const out = [];
+      for (const x of xs) { if (x.hide) { if (!x.show) continue; } out.push(x.key); }
+      return out;
+    }
+  `).written;
+  assert.deepEqual(w.holes, []);
+  const api = standIn(w, () => createKernel({ app:w.app, sources:w.sources, profiles:{}, hosts:{}, synchronous:true }));
+  const rows = [{key:1, next:'1'}, {key:'1', next:1}];
+  assert.deepEqual(api.walk(rows, 1), [{key:1, initial:true}, {key:'1', initial:false}]);
+  assert.deepEqual(api.walk([rows[0], {...rows[1], stop:true}], 1), [{key:1, initial:true}]);
+  assert.deepEqual(api.walk(rows, 'missing'), []);
+  assert.equal(api.last([]), null);
+  assert.deepEqual(api.last(rows), rows[1]);
+  assert.deepEqual(api.included([{key:1, hide:true}, {key:2, hide:true, show:true}, {key:3}]), [2,3]);
+  assert(read('test/refuse.js', 'export function walk(x) { while(x) x = x.next; return x; }').written.holes.length);
+});
+
+test('local selectors can receive closures, use the whole list and order ties by name', () => {
+  const w = read('test/ordering.js', `
+    const byName = (a,b) => String(a.id).localeCompare(String(b.id));
+    export function unique(rows) {
+      const keep = (which) => rows.filter(x => which(x));
+      return keep(x => x.ok).sort((a,b) => b.n - a.n || byName(a,b))
+        .filter((x,i,all) => all.findIndex(y => y.id === x.id) === i);
+    }
+    export const order = items => [...items].sort();
+  `).written;
+  assert.deepEqual(w.holes, []);
+  const api = standIn(w, () => createKernel({ app:w.app, sources:w.sources, profiles:{}, hosts:{}, synchronous:true }));
+  const xs = [{id:'z',n:1,ok:true}, {id:'a',n:1,ok:true}, {id:'z',n:2,ok:true}, {id:'b',n:1,ok:true}, {id:'c',n:3}];
+  assert.deepEqual(api.unique(xs), [xs[2],xs[1],xs[3]]);
+  assert.deepEqual(api.order([9, 1, 11]), [1, 11, 9]);
+  assert(read('test/refuse.js', 'export const apply = (x, f) => f(x);').written.holes.length);
+});
+
 test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {
   const cases = [
     ['return x.replace(/ab/g, "x");', 'abbab', 'xbx'],
