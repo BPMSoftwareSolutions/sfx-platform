@@ -32,6 +32,8 @@
  *   node-zlib  {op, method, base64 | text}    one of node:zlib's synchronous functions, without options, over bytes
  *                                              (base64) or a text's bytes, answered as base64; bytes it cannot read
  *                                              are refused with the code Node gives
+ *   node-json  {op, value}                    JSON.parse(value), as {value, error}: what Node parses, or the
+ *                                              SyntaxError it throws ({name, message}); never refused
  */
 import path from 'node:path';
 import { createHash, getHashes } from 'node:crypto';
@@ -124,6 +126,10 @@ export const OPERATORS = {
     const input = Buffer.from(value, bytes ? 'base64' : 'utf8');
     try { return /** @type {any} */ (zlib)[x.method](input).toString('base64'); }
     catch (e) { return refused(/** @type {any} */ (e).code ?? 'ZLIB_FAILED'); }
+  },
+  'node-json': (x, ev) => {
+    try { return { value: JSON.parse(String(ev(x.value))), error: null }; }
+    catch (e) { return { value: null, error: { name: /** @type {Error} */ (e).name, message: /** @type {Error} */ (e).message } }; }
   },
   'node-member': (x, ev) => {
     const value = ev(x.value), key = ev(x.key);

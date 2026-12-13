@@ -90,6 +90,7 @@ const node = [
   op('node-zlib', { method: named('brotliCompressSync', 'brotliDecompressSync', 'gzipSync', 'gunzipSync', 'deflateSync', 'inflateSync',
     'deflateRawSync', 'inflateRawSync', 'unzipSync'), base64: operands, text: operands }, ['base64', 'text'],
     { oneOf: [required('base64'), required('text')] }),
+  op('node-json', { value }),
 ];
 
 const guidance = new Map([

@@ -967,6 +967,13 @@ if (toolRule) {
           ? [q.value.cooked, { $: 'expressions.' + i }] : [q.value.cooked])), 'text');
       case 'CallExpression': {
         if (ruleOf('exit') && matches(ruleOf('exit'), node)) return toolExit(s, node, ruleOf('exit'));
+        // JSON.parse(text) in a statement: the value Node parses, or the SyntaxError Node throws, with its message.
+        if (ruleOf('json-parse-throws') && matches(ruleOf('json-parse'), node) && !(s.c.inline || s.loop || s.mapped || s.each)) {
+          const parsed = keep(s, 'parse', { op: 'node-json', value: expression(s, node.arguments[0]) });
+          mark(s, node, ruleOf('json-parse-throws'), 'op:node-json');
+          raise(s, node, test(s, and(guard(s), not(nothing(parsed('error'))))), parsed('error'), 'JSON.parse failed');
+          return scalar(parsed('value'));
+        }
         const callee = node.callee;
         // Array.from({ length: n }, f): n empty items mapped by f, which is given each item and its index.
         if (ruleOf('array-from-length') && dotted(callee) === 'Array.from' && !lookup(s.env, 'Array') && node.arguments.length === 2) {

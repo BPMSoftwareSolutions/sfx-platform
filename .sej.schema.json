@@ -4778,7 +4778,8 @@
             "node-method",
             "node-assert",
             "node-array",
-            "node-zlib"
+            "node-zlib",
+            "node-json"
           ]
         }
       },
@@ -6629,6 +6630,38 @@
                 ]
               }
             ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-json"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-json",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
           }
         }
       ]

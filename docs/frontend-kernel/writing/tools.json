@@ -79,7 +79,7 @@
     },
     {
       "n": 120,
-      "says": "Compress and decompress bytes with node:zlib's synchronous functions, and read the text of bytes given in place, not held by a name."
+      "says": "Compress and decompress bytes with node:zlib's synchronous functions, and read the text of bytes given in place, not held by a name. JSON.parse in a statement fails with the SyntaxError Node throws."
     },
     {
       "n": 121,
@@ -2885,7 +2885,7 @@
         },
         {
           "n": 120,
-          "says": "Compress and decompress bytes with node:zlib; the text of bytes given in place.",
+          "says": "Compress and decompress bytes with node:zlib; the text of bytes given in place; JSON.parse failing as Node fails.",
           "sej": {
             "$tool": {
               "rules": [
@@ -2953,6 +2953,18 @@
                     "CallExpression"
                   ],
                   "sej": {}
+                },
+                {
+                  "id": "json-parse-throws",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "JSON.parse(text) in a statement answers what Node parses, or fails with the SyntaxError Node throws, its message and all.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "sej": {
+                    "op": "node-json"
+                  }
                 }
               ]
             }
@@ -2970,10 +2982,16 @@
                   "of": "node",
                   "explicit": true,
                   "says": "Bind a literal item and its index for each call, keeping the returned values in list order.",
-                  "node": ["CallExpression"],
-                  "callee": [".map"],
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".map"
+                  ],
                   "args": 1,
-                  "sej": { "op": "array" }
+                  "sej": {
+                    "op": "array"
+                  }
                 }
               ]
             }
