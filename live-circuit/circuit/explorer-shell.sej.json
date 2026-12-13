@@ -1,0 +1,6227 @@
+{
+  "file": "explorer-shell.js",
+  "imports": [
+    "dom.js"
+  ],
+  "boundary": {
+    "callers": {
+      "circuit/explorer.js": [
+        "mountPane",
+        "consoleSlots"
+      ]
+    },
+    "approval": {
+      "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+      "writing": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
+      "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb"
+    },
+    "checks": [
+      "panes"
+    ]
+  },
+  "written": {
+    "$schema": "../contracts/written.schema.json",
+    "module": "explorer-shell",
+    "revision": {
+      "n": 7,
+      "digest": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6"
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "mount-pane": {
+          "says": "mountPane",
+          "source": "explorer-shell-mount-pane",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "icon": {
+          "says": "icon",
+          "source": "explorer-shell-icon",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "console-slots": {
+          "says": "consoleSlots",
+          "source": "explorer-shell-console-slots",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "header-slots": {
+          "says": "headerSlots",
+          "source": "explorer-shell-header-slots",
+          "given": {
+            "op": "object",
+            "fields": {
+              "event": {
+                "op": "path",
+                "path": "",
+                "from": "event"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "out": {
+        "mountPane": "mount-pane",
+        "icon": "icon",
+        "consoleSlots": "console-slots",
+        "headerSlots": "header-slots"
+      },
+      "construct": [
+        {
+          "port": "mount-pane",
+          "params": [
+            {
+              "name": "root",
+              "mode": "region"
+            },
+            {
+              "name": "landmark",
+              "mode": "value"
+            },
+            {
+              "name": "slots",
+              "mode": "slots"
+            }
+          ]
+        },
+        {
+          "port": "icon",
+          "params": [
+            {
+              "name": "name",
+              "mode": "value"
+            }
+          ]
+        },
+        {
+          "port": "console-slots",
+          "params": []
+        },
+        {
+          "port": "header-slots",
+          "params": []
+        }
+      ],
+      "call": "mountPane"
+    },
+    "sources": [
+      "explorer-shell-mount-pane",
+      "explorer-shell-icon",
+      "explorer-shell-console-slots",
+      "explorer-shell-header-slots"
+    ]
+  },
+  "manifest": {
+    "sources": [
+      {
+        "module": "explorer-shell",
+        "id": "explorer-shell-mount-pane",
+        "file": "explorer-shell.js",
+        "retired": "retirement/explorer-shell.js",
+        "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+        "parity": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
+        "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
+        "digest": "sha256:82d24aead8bc3e92c5a0d8606eb31d48c11993f79cacd657f841f5330e0c731f"
+      },
+      {
+        "module": "explorer-shell",
+        "id": "explorer-shell-icon",
+        "file": "explorer-shell.js",
+        "retired": "retirement/explorer-shell.js",
+        "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+        "parity": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
+        "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
+        "digest": "sha256:bfeae8ec9afc2deefac578f7cef9cc289e36b772b3f0ce50f1ed8c723860bf81"
+      },
+      {
+        "module": "explorer-shell",
+        "id": "explorer-shell-console-slots",
+        "file": "explorer-shell.js",
+        "retired": "retirement/explorer-shell.js",
+        "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+        "parity": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
+        "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
+        "digest": "sha256:efdfbeaeb29e86ba694d571cbc6a8c632e5c7e70437e05e49cb1c38d41508cb4"
+      },
+      {
+        "module": "explorer-shell",
+        "id": "explorer-shell-header-slots",
+        "file": "explorer-shell.js",
+        "retired": "retirement/explorer-shell.js",
+        "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+        "parity": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
+        "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
+        "digest": "sha256:caf26c9319a46f0e0ce14bb9b47c50a7a23a1433e0a055367dc75e321f017e80"
+      }
+    ]
+  },
+  "parity": {
+    "module": "explorer-shell",
+    "copy": {
+      "path": "retirement/explorer-shell.js",
+      "digest": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+      "bytes": 5875
+    },
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:f8e69f875e359080f6327a09e1831b46bf1a931b5b27becdb7853375c2355cc7",
+    "revisions": [
+      {
+        "n": 7,
+        "digest": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
+        "holds": true,
+        "examples": 1,
+        "digestOfExamples": "sha256:4697a76b56f1279479d4337f147b2eb7631522592a4f5b7c71267783a0884efe"
+      }
+    ]
+  },
+  "sources": {
+    "explorer-shell-mount-pane": {
+      "id": "explorer-shell-mount-pane",
+      "intent": "Construct mountPane for its caller.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "dataset",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "window": true
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "arg": 0,
+                  "key": "region"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "embody2",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "slot-names",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "window": true
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "arg": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "embody3",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "deliver",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "window": true
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "kind": "mount",
+                  "root": 0,
+                  "slots": 2,
+                  "pane": {
+                    "op": "object",
+                    "fields": {
+                      "tag": {
+                        "op": "path",
+                        "path": "event.landmark",
+                        "from": "input"
+                      },
+                      "attrs": {
+                        "op": "object",
+                        "fields": {
+                          "class": {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                "region region-",
+                                {
+                                  "op": "path",
+                                  "path": "embody1.value",
+                                  "from": "input"
+                                }
+                              ]
+                            },
+                            "separator": ""
+                          }
+                        }
+                      },
+                      "children": {
+                        "op": "map",
+                        "as": "key",
+                        "from": {
+                          "op": "path",
+                          "path": "embody2.value",
+                          "from": "input"
+                        },
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "tag": "div",
+                            "attrs": {
+                              "op": "object",
+                              "fields": {
+                                "class": "region-slot",
+                                "data-slot": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "key"
+                                }
+                              }
+                            },
+                            "slot": {
+                              "op": "path",
+                              "path": "",
+                              "from": "key"
+                            },
+                            "children": {
+                              "op": "array",
+                              "items": []
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "explorer-shell-icon": {
+      "id": "explorer-shell-icon",
+      "intent": "Construct icon for its caller.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "deliver",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "window": true
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "kind": "element",
+                  "node": {
+                    "op": "object",
+                    "fields": {
+                      "tag": "svg",
+                      "attrs": {
+                        "op": "object",
+                        "fields": {
+                          "class": "wb-i wb-i-sm",
+                          "aria-hidden": "true"
+                        }
+                      },
+                      "children": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "object",
+                            "fields": {
+                              "tag": "use",
+                              "attrs": {
+                                "op": "object",
+                                "fields": {
+                                  "href": {
+                                    "op": "join",
+                                    "value": {
+                                      "op": "array",
+                                      "items": [
+                                        "#i-",
+                                        {
+                                          "op": "path",
+                                          "path": "event.name",
+                                          "from": "input"
+                                        }
+                                      ]
+                                    },
+                                    "separator": ""
+                                  }
+                                }
+                              },
+                              "children": {
+                                "op": "array",
+                                "items": []
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "explorer-shell-console-slots": {
+      "id": "explorer-shell-console-slots",
+      "intent": "Construct consoleSlots for its caller.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "deliver",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "window": true
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "kind": "factories",
+                  "entries": {
+                    "op": "object",
+                    "fields": {
+                      "run-strip": {
+                        "op": "object",
+                        "fields": {
+                          "retain": true,
+                          "nodes": {
+                            "op": "array",
+                            "items": []
+                          }
+                        }
+                      },
+                      "console-bar": {
+                        "op": "object",
+                        "fields": {
+                          "retain": false,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "div",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "id": "cm-bar"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": []
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "circuit": {
+                        "op": "object",
+                        "fields": {
+                          "retain": false,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "div",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "id": "cm-stage"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "div",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "id": "cm-map",
+                                              "aria-live": "off",
+                                              "tabindex": "-1"
+                                            }
+                                          },
+                                          "children": {
+                                            "op": "array",
+                                            "items": []
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "div",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "id": "cm-camera",
+                                              "data-camera": "",
+                                              "hidden": ""
+                                            }
+                                          },
+                                          "children": {
+                                            "op": "array",
+                                            "items": []
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "lens": {
+                        "op": "object",
+                        "fields": {
+                          "retain": false,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "section",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "id": "cm-lens",
+                                      "tabindex": "-1",
+                                      "aria-label": "Component"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": []
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "dock": {
+                        "op": "object",
+                        "fields": {
+                          "retain": false,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "div",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "id": "cm-dock",
+                                      "hidden": ""
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "section",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "class": "cm-panel",
+                                              "data-panel": "requested",
+                                              "aria-label": "Objective run"
+                                            }
+                                          },
+                                          "children": {
+                                            "op": "array",
+                                            "items": [
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "h3",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "class": "cm-set-head cm-panel-head"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": [
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "svg",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "class": "wb-i wb-i-sm",
+                                                              "aria-hidden": "true"
+                                                            }
+                                                          },
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": [
+                                                              {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "tag": "use",
+                                                                  "attrs": {
+                                                                    "op": "object",
+                                                                    "fields": {
+                                                                      "href": {
+                                                                        "op": "join",
+                                                                        "value": {
+                                                                          "op": "array",
+                                                                          "items": [
+                                                                            "#i-",
+                                                                            "target"
+                                                                          ]
+                                                                        },
+                                                                        "separator": ""
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  "children": {
+                                                                    "op": "array",
+                                                                    "items": []
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "span",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {}
+                                                          },
+                                                          "text": "Objective run",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "section",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "requested-capabilities",
+                                                      "class": "requested-strip",
+                                                      "aria-label": "Requested capabilities",
+                                                      "hidden": ""
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "div",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "class": "summary-strip",
+                                                      "id": "summary-strip",
+                                                      "hidden": ""
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "section",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "class": "cm-panel",
+                                              "data-panel": "observe",
+                                              "aria-label": "Run with this input"
+                                            }
+                                          },
+                                          "children": {
+                                            "op": "array",
+                                            "items": [
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "h3",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "class": "cm-set-head cm-panel-head"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": [
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "svg",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "class": "wb-i wb-i-sm",
+                                                              "aria-hidden": "true"
+                                                            }
+                                                          },
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": [
+                                                              {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "tag": "use",
+                                                                  "attrs": {
+                                                                    "op": "object",
+                                                                    "fields": {
+                                                                      "href": {
+                                                                        "op": "join",
+                                                                        "value": {
+                                                                          "op": "array",
+                                                                          "items": [
+                                                                            "#i-",
+                                                                            "play"
+                                                                          ]
+                                                                        },
+                                                                        "separator": ""
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  "children": {
+                                                                    "op": "array",
+                                                                    "items": []
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "span",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {}
+                                                          },
+                                                          "text": "Run with this input",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "p",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "payload-contract",
+                                                      "class": "cm-note"
+                                                    }
+                                                  },
+                                                  "text": "Select a capability to load its input contract.",
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "div",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "payload-fields",
+                                                      "class": "input-fields"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "label",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "class": "json-label",
+                                                      "for": "payload"
+                                                    }
+                                                  },
+                                                  "text": "Input JSON · submitted as written; the fields above edit it",
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "textarea",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "payload",
+                                                      "class": "cm-input",
+                                                      "spellcheck": "false",
+                                                      "placeholder": "Enter the capability’s JSON input"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "div",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "class": "cm-actions"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": [
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "button",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "id": "observe",
+                                                              "class": "cm-btn cm-btn-primary",
+                                                              "type": "button",
+                                                              "disabled": ""
+                                                            }
+                                                          },
+                                                          "text": "Observe",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "button",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "id": "payload-template",
+                                                              "class": "cm-btn",
+                                                              "type": "button",
+                                                              "disabled": ""
+                                                            }
+                                                          },
+                                                          "text": "Reset to contract template",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "div",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "observe-status",
+                                                      "role": "status",
+                                                      "aria-live": "polite"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "div",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "class": "cm-actions"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": [
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "a",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "id": "observe-sign-in",
+                                                              "class": "cm-btn",
+                                                              "hidden": ""
+                                                            }
+                                                          },
+                                                          "text": "Sign in",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "button",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "id": "observe-resume",
+                                                              "class": "cm-btn",
+                                                              "type": "button",
+                                                              "hidden": ""
+                                                            }
+                                                          },
+                                                          "text": "Resume observation",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "button",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "id": "observe-external",
+                                                              "class": "cm-btn",
+                                                              "type": "button",
+                                                              "hidden": ""
+                                                            }
+                                                          },
+                                                          "text": "Follow external runs",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "details",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "observe-result",
+                                                      "hidden": ""
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": [
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "summary",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {}
+                                                          },
+                                                          "text": "API result",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "pre",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "id": "observe-output"
+                                                            }
+                                                          },
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "details",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {}
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": [
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "summary",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {}
+                                                          },
+                                                          "text": "Declared input schema",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "pre",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "id": "payload-schema"
+                                                            }
+                                                          },
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "section",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "class": "cm-panel",
+                                              "data-panel": "component-evidence",
+                                              "aria-label": "Captured evidence"
+                                            }
+                                          },
+                                          "children": {
+                                            "op": "array",
+                                            "items": [
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "h3",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "class": "cm-set-head cm-panel-head"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": [
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "svg",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "class": "wb-i wb-i-sm",
+                                                              "aria-hidden": "true"
+                                                            }
+                                                          },
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": [
+                                                              {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "tag": "use",
+                                                                  "attrs": {
+                                                                    "op": "object",
+                                                                    "fields": {
+                                                                      "href": {
+                                                                        "op": "join",
+                                                                        "value": {
+                                                                          "op": "array",
+                                                                          "items": [
+                                                                            "#i-",
+                                                                            "eye"
+                                                                          ]
+                                                                        },
+                                                                        "separator": ""
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  "children": {
+                                                                    "op": "array",
+                                                                    "items": []
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "span",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {}
+                                                          },
+                                                          "text": "Captured evidence",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "section",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "inspector",
+                                                      "aria-label": "Observed component",
+                                                      "hidden": ""
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "section",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "component-evidence",
+                                                      "aria-label": "Captured component evidence"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "section",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "class": "cm-panel",
+                                              "data-panel": "declaration",
+                                              "aria-label": "Declaration"
+                                            }
+                                          },
+                                          "children": {
+                                            "op": "array",
+                                            "items": [
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "h3",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "class": "cm-set-head cm-panel-head"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": [
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "svg",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "class": "wb-i wb-i-sm",
+                                                              "aria-hidden": "true"
+                                                            }
+                                                          },
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": [
+                                                              {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "tag": "use",
+                                                                  "attrs": {
+                                                                    "op": "object",
+                                                                    "fields": {
+                                                                      "href": {
+                                                                        "op": "join",
+                                                                        "value": {
+                                                                          "op": "array",
+                                                                          "items": [
+                                                                            "#i-",
+                                                                            "database"
+                                                                          ]
+                                                                        },
+                                                                        "separator": ""
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  "children": {
+                                                                    "op": "array",
+                                                                    "items": []
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "tag": "span",
+                                                          "attrs": {
+                                                            "op": "object",
+                                                            "fields": {}
+                                                          },
+                                                          "text": "Declaration",
+                                                          "children": {
+                                                            "op": "array",
+                                                            "items": []
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "op": "object",
+                                                "fields": {
+                                                  "tag": "section",
+                                                  "attrs": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "id": "declaration-detail",
+                                                      "aria-label": "Component authority"
+                                                    }
+                                                  },
+                                                  "children": {
+                                                    "op": "array",
+                                                    "items": []
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "status-bar": {
+                        "op": "object",
+                        "fields": {
+                          "retain": false,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "footer",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "class": "cm-status",
+                                      "id": "status",
+                                      "role": "status"
+                                    }
+                                  },
+                                  "text": "Ready to read a capability.",
+                                  "children": {
+                                    "op": "array",
+                                    "items": []
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "explorer-shell-header-slots": {
+      "id": "explorer-shell-header-slots",
+      "intent": "Construct headerSlots for its caller.",
+      "given": [
+        {
+          "name": "event",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "embody1",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "action": "deliver",
+              "target": {
+                "op": "object",
+                "fields": {
+                  "window": true
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "kind": "factories",
+                  "entries": {
+                    "op": "object",
+                    "fields": {
+                      "brand": {
+                        "op": "object",
+                        "fields": {
+                          "retain": true,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "a",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "class": "brand",
+                                      "href": "/circuit/home",
+                                      "aria-label": "SFX Live Circuit Platform home"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "img",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "src": "/circuit/assets/sfx-logo-wordmark.png",
+                                              "alt": "SFX"
+                                            }
+                                          },
+                                          "children": {
+                                            "op": "array",
+                                            "items": []
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "span",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "class": "divider"
+                                            }
+                                          },
+                                          "children": {
+                                            "op": "array",
+                                            "items": []
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "span",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "class": "label"
+                                            }
+                                          },
+                                          "text": "Live Circuit Platform",
+                                          "children": {
+                                            "op": "array",
+                                            "items": []
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "primary-navigation": {
+                        "op": "object",
+                        "fields": {
+                          "retain": true,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "span",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "class": "site-nav"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "a",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "href": "/circuit/home"
+                                            }
+                                          },
+                                          "text": "Home",
+                                          "children": {
+                                            "op": "array",
+                                            "items": []
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "a",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "href": "/circuit/explorer",
+                                              "aria-current": "page"
+                                            }
+                                          },
+                                          "text": "Explorer",
+                                          "children": {
+                                            "op": "array",
+                                            "items": []
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "tag": "a",
+                                          "attrs": {
+                                            "op": "object",
+                                            "fields": {
+                                              "href": "/circuit/ontology"
+                                            }
+                                          },
+                                          "text": "Ontology",
+                                          "children": {
+                                            "op": "array",
+                                            "items": []
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "environment-label": {
+                        "op": "object",
+                        "fields": {
+                          "retain": false,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "span",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "class": "env",
+                                      "id": "env",
+                                      "hidden": ""
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": []
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "identity-session-mount": {
+                        "op": "object",
+                        "fields": {
+                          "retain": false,
+                          "nodes": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "span",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "id": "identity"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": []
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "object",
+                "fields": {}
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "reading": {
+      "file": "circuit/explorer-shell.js",
+      "digest": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+      "bytes": 5875,
+      "detections": 126
+    },
+    "writer": {
+      "command": "read-code-into-circuit",
+      "authority": "node-syntax-mappings.v1",
+      "revision": 7,
+      "origin": "local declared-provider qualification",
+      "program": "sha256:59a6703b30f8d18938d807d97b1855e52fbb15e8bbf4d1597fdfd1524688989d",
+      "mapping": "sha256:9dedc2232d13e3a9ac31539b958b8c6dba17259aff4465e9a14deb7966bf9453",
+      "lower": "sha256:d03557289157b4320b4cdd667d13814f9c7b70e17349604c4000a8c5a8b3263b"
+    },
+    "trace": {
+      "explorer-shell-mount-pane": [
+        {
+          "by": "rule",
+          "form": "FunctionDeclaration",
+          "rule": "exported-function",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 12
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 13
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "BinaryExpression",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 13
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "MemberExpression",
+          "rule": "MemberExpression",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 13
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 14
+        },
+        {
+          "by": "rule",
+          "form": "NewExpression",
+          "rule": "NewExpression",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 14
+        },
+        {
+          "by": "rule",
+          "form": "ForOfStatement",
+          "rule": "ForOfStatement",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 15
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 16
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 16
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 17
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 17
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 17
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 18
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 18
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 18
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 18
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 20
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 20
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 21
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "mount-pane",
+          "line": 21
+        }
+      ],
+      "explorer-shell-icon": [
+        {
+          "by": "rule",
+          "form": "FunctionDeclaration",
+          "rule": "exported-function",
+          "n": 7,
+          "at": "icon",
+          "line": 25
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "icon",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "icon",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "icon",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "icon",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "icon",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "icon",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "icon",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "icon",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "icon",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "icon",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "icon",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "BinaryExpression",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "icon",
+          "line": 29
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "icon",
+          "line": 29
+        }
+      ],
+      "explorer-shell-console-slots": [
+        {
+          "by": "rule",
+          "form": "FunctionDeclaration",
+          "rule": "exported-function",
+          "n": 7,
+          "at": "console-slots",
+          "line": 36
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 37
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 37
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "console-slots",
+          "line": 38
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 38
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "console-slots",
+          "line": 39
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 39
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 39
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 39
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 39
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 39
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 42
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 43
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 43
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 43
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 43
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 43
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 43
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "console-slots",
+          "line": 44
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 44
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 44
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 44
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 44
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 44
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 44
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 44
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "console-slots",
+          "line": 45
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 45
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 45
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 45
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 45
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 45
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 45
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 45
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "console-slots",
+          "line": 52
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 52
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 52
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 52
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 52
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 52
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 53
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 53
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 53
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 53
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 53
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 53
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 54
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 54
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 54
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 54
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 54
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 55
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 55
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 55
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 55
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 55
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 55
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 56
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 56
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 56
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 56
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 56
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 56
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 56
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 57
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 57
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 57
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 57
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 57
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 58
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 58
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 58
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 58
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 58
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 58
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 58
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 58
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 59
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 59
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 59
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 59
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 59
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 59
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 59
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 59
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 60
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 60
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 60
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 60
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 60
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 60
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 61
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 61
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 61
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 61
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 61
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 62
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 62
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 62
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 62
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 62
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 62
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 62
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 63
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 63
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 63
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 63
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 63
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 63
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 63
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 63
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 64
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 64
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 64
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 64
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 64
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 64
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 64
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 64
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 65
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 66
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "BinaryExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 29
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 29
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "console-slots",
+          "line": 68
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 68
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 68
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 68
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 68
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 68
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 69
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 69
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 69
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 70
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 70
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 70
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 70
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 70
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "BinaryExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 29
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 29
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "console-slots",
+          "line": 71
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 71
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 71
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 71
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 71
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 71
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 72
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 72
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 72
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 72
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 72
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "BinaryExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 29
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 29
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "console-slots",
+          "line": 74
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 74
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 74
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 74
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 74
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 74
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 75
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 75
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 75
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 75
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 75
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 75
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 75
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 76
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 76
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 76
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 76
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 76
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 76
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 32
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 26
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 27
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "BinaryExpression",
+          "rule": "BinaryExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 28
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 29
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 29
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 33
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "console-slots",
+          "line": 77
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 77
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 77
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 77
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 77
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "console-slots",
+          "line": 77
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "console-slots",
+          "line": 46
+        }
+      ],
+      "explorer-shell-header-slots": [
+        {
+          "by": "rule",
+          "form": "FunctionDeclaration",
+          "rule": "exported-function",
+          "n": 7,
+          "at": "header-slots",
+          "line": 80
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "header-slots",
+          "line": 81
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 81
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 81
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 81
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 81
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 81
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 81
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 82
+        },
+        {
+          "by": "rule",
+          "form": "VariableDeclaration",
+          "rule": "VariableDeclaration",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 83
+        },
+        {
+          "by": "rule",
+          "form": "ExpressionStatement",
+          "rule": "ExpressionStatement",
+          "n": 7,
+          "at": "header-slots",
+          "line": 84
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "header-slots",
+          "line": 84
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 84
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 84
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 84
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 84
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 84
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 84
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 85
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 85
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 85
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 85
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 85
+        },
+        {
+          "by": "rule",
+          "form": "ReturnStatement",
+          "rule": "ReturnStatement",
+          "n": 7,
+          "at": "header-slots",
+          "line": 86
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 86
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "header-slots",
+          "line": 87
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 87
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "header-slots",
+          "line": 87
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "header-slots",
+          "line": 88
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 88
+        },
+        {
+          "by": "plain",
+          "form": "Identifier",
+          "rule": "Identifier",
+          "n": 7,
+          "at": "header-slots",
+          "line": 88
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "header-slots",
+          "line": 89
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 89
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 89
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 89
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 89
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 89
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 89
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 89
+        },
+        {
+          "by": "rule",
+          "form": "ArrowFunctionExpression",
+          "rule": "slot",
+          "n": 7,
+          "at": "header-slots",
+          "line": 90
+        },
+        {
+          "by": "rule",
+          "form": "ArrayExpression",
+          "rule": "ArrayExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 90
+        },
+        {
+          "by": "rule",
+          "form": "CallExpression",
+          "rule": "CallExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 90
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 90
+        },
+        {
+          "by": "rule",
+          "form": "ObjectExpression",
+          "rule": "ObjectExpression",
+          "n": 7,
+          "at": "header-slots",
+          "line": 90
+        },
+        {
+          "by": "plain",
+          "form": "Literal",
+          "rule": "Literal",
+          "n": 7,
+          "at": "header-slots",
+          "line": 90
+        }
+      ]
+    },
+    "holes": [],
+    "examples": [
+      {
+        "from": "/circuit/explorer",
+        "holds": true,
+        "steps": [
+          {
+            "action": "exported",
+            "same": true,
+            "original": "sha256:888f5c4f8d6832156cc0fdccb2c6256534cb5acb22dc0f899b250b5b4cfd4a2c",
+            "generated": "sha256:888f5c4f8d6832156cc0fdccb2c6256534cb5acb22dc0f899b250b5b4cfd4a2c"
+          },
+          {
+            "action": "before",
+            "same": true,
+            "original": "sha256:f6e67d76806bd70282e03ba0db101f8dc528b6a4d080b51b106cfd455fe5ddbf",
+            "generated": "sha256:f6e67d76806bd70282e03ba0db101f8dc528b6a4d080b51b106cfd455fe5ddbf"
+          },
+          {
+            "action": "mounts",
+            "same": true,
+            "original": "sha256:76c57e02fa932ac028354aa0bd2bbbde5d3704ce26d1a7f8c2f9803b69cc0e9e",
+            "generated": "sha256:76c57e02fa932ac028354aa0bd2bbbde5d3704ce26d1a7f8c2f9803b69cc0e9e"
+          },
+          {
+            "action": "consoleCallbacks",
+            "same": true,
+            "original": "sha256:f6fefb999cddcbe71d6c9531986aaf05b601f397560722b00a1cbe3254074937",
+            "generated": "sha256:f6fefb999cddcbe71d6c9531986aaf05b601f397560722b00a1cbe3254074937"
+          },
+          {
+            "action": "headerCallbacks",
+            "same": true,
+            "original": "sha256:8a217df3dcb6f5e57e0fac25a6f730cc28baf8a1006418d5f13c247e22c85475",
+            "generated": "sha256:8a217df3dcb6f5e57e0fac25a6f730cc28baf8a1006418d5f13c247e22c85475"
+          },
+          {
+            "action": "icons",
+            "same": true,
+            "original": "sha256:354bb453e4522d2794d12378bbfc98d49137e0c091970aab23aee1a73b7d6931",
+            "generated": "sha256:354bb453e4522d2794d12378bbfc98d49137e0c091970aab23aee1a73b7d6931"
+          }
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "source": "explorer-shell-console-slots",
+        "given": {
+          "event": {}
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          }
+        },
+        "label": "port:console-slots",
+        "from": "/circuit/explorer",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "explorer-shell-mount-pane",
+        "given": {
+          "event": {
+            "landmark": "main"
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": "console"
+          },
+          "embody2": {
+            "value": [
+              "run-strip",
+              "console-bar",
+              "circuit",
+              "lens",
+              "dock",
+              "status-bar"
+            ]
+          },
+          "embody3": {
+            "value": true
+          }
+        },
+        "label": "port:mount-pane",
+        "from": "/circuit/explorer",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "explorer-shell-header-slots",
+        "given": {
+          "event": {}
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          }
+        },
+        "label": "port:header-slots",
+        "from": "/circuit/explorer",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "explorer-shell-icon",
+        "given": {
+          "event": {
+            "name": "play"
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          }
+        },
+        "label": "port:icon",
+        "from": "/circuit/explorer",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "explorer-shell-icon",
+        "given": {
+          "event": {
+            "name": "eye"
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          }
+        },
+        "label": "port:icon",
+        "from": "/circuit/explorer",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "explorer-shell-icon",
+        "given": {
+          "event": {
+            "name": "database"
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          }
+        },
+        "label": "port:icon",
+        "from": "/circuit/explorer",
+        "expect": {
+          "outcome": "DONE"
+        }
+      },
+      {
+        "source": "explorer-shell-icon",
+        "given": {
+          "event": {
+            "name": "target"
+          }
+        },
+        "answers": {
+          "embody1": {
+            "value": true
+          }
+        },
+        "label": "port:icon",
+        "from": "/circuit/explorer",
+        "expect": {
+          "outcome": "DONE"
+        }
+      }
+    ],
+    "scenario": {
+      "entry": "explorer.html",
+      "path": "/circuit/explorer",
+      "args": {
+        "regionId": "region-console",
+        "landmark": "main",
+        "glyphs": [
+          "play",
+          "eye",
+          "database",
+          "target"
+        ]
+      }
+    }
+  },
+  "proof": {
+    "file": "circuit/explorer-shell.js",
+    "fingerprint": "sha256:03eef0e554e8a574889197757f9193940efb42bb9210168911b16bfb72de1733",
+    "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
+    "writing": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
+    "revision": 7,
+    "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
+    "sources": 4,
+    "fixtures": 7,
+    "passed": [
+      "panes"
+    ]
+  }
+}

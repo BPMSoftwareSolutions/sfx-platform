@@ -661,7 +661,7 @@
   },
   "proof": {
     "file": "circuit/footer.js",
-    "fingerprint": "sha256:a813f8a1d4cb0f2122b342db39dee2f28bfc52fdd20f3368d385dcf86c7db2ee",
+    "fingerprint": "sha256:7931ccb38920fa88b26abcc2d6643d40a5cf7807e2b70af211a882c97c77dd60",
     "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
     "writing": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
     "revision": 4,

@@ -10466,7 +10466,7 @@
   },
   "proof": {
     "file": "circuit/playback-clock.js",
-    "fingerprint": "sha256:f8c4015ec7f81f22e2b0e83f7a2c9c1bfd26d22521be605ccbf5a4bf1001c37e",
+    "fingerprint": "sha256:047a5327402731ecdf363da68189ff79d69d6c425447baa70f11aa50435cdea3",
     "original": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
     "writing": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0",
     "revision": 3,
