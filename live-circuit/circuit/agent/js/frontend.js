@@ -48,7 +48,7 @@ import { fixtureButton } from '../../sej/js/inspect.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
 import { leftOf } from './converted.js';
-import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock } from './ide.js';
+import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock, ideChoose } from './ide.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 
 /** @param {any} v */
@@ -131,7 +131,7 @@ export function dataOf(o) {
     // Each file the reading read: how many nodes, read plainly and left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readings).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: countsOf(r.found) }])),
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
-    documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, ide: o.W.frontendIde, projects: o.projects ?? {}, drafts: o.drafts ?? {}, ...(o.readDraft ? { readDraft: o.readDraft } : {}), release: o.release ?? null, ties: o.W.frontendTies.rules,
+    documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, ide: o.W.frontendIde, projects: o.projects ?? {}, drafts: o.drafts ?? {}, ...(o.readDraft ? { readDraft: o.readDraft } : {}), places: o.places ?? null, edits: o.edits ?? true, release: o.release ?? null, ties: o.W.frontendTies.rules,
   };
 }
 
@@ -170,6 +170,8 @@ export function initial(D, at) {
     dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: /** @type {number | null} */ (null), diff: false, lives: [], approved: false, mech: null, doc: at.doc ?? null,
     left: /** @type {string | null} */ (null), tie: null, fx: /** @type {Record<string, number>} */ ({}), fxAt: /** @type {number | null} */ (null), play: /** @type {string | null} */ (null) };
   if (sc) return sc.project ? { ...base, ide: ideInitial(D, sc) } : base;
+  // Project at its address: the project named, when the place has read it, or the place's projects to choose from.
+  if (base.screen === 'ide') return { ...base, ide: at.project && D.projects[at.project] ? ideInitial(D, { project: at.project }) : null };
   const m = moduleOfFile(D, base.file);
   if ((base.screen === 'file' && !m && !convertible(D, base, base.file)) || (base.screen === 'doc' && !standing(D, base.doc))) return { ...base, screen: 'files' };
   return { ...base, parity: m?.revisions.at(-1)?.n ?? null };
@@ -251,6 +253,7 @@ export function apply(D, s0, t) {
   else if (t === 'ask:go') s.asked = true;
   else if (t === 'view:files') { s.screen = 'files'; s.sel = null; s.conversion = null; }
   else if (t === 'view:kernel') { s.screen = 'kernel'; s.sel = null; s.conversion = null; }
+  else if (t === 'view:ide') { s.screen = 'ide'; s.sel = null; s.conversion = null; }
   else if (k === 'folder') { s.screen = 'files'; s.folder = id; s.conversion = null; }
   else if (k === 'file') {
     // A file opened on the live page shows the parity its last revision kept.
@@ -322,6 +325,8 @@ export function targets(D, S) {
   // A project's screen draws what the IDE draws, and nothing of the other screens.
   ideTargets(D, S, out);
   if (S.ide) return out;
+  // Project with none chosen: the coding agent's projects, each opened in Project.
+  if (D.places) { out.add('view:ide'); if (S.screen === 'ide') { for (const p of D.places.projects) out.add(`project:${p.projectId}`); return out; } }
   const m = moduleOf(D, S);
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
@@ -681,7 +686,7 @@ export const servedAt = (D, id) => ({ own: `/circuit/${pathOf(id)}`, original: `
 /** The view's bar: Files, Kernel and the file or the document open, under the view's own place in the coding agent's. @param {any} D @param {any} S */
 function viewbar(D, S) {
   const H = D.surface.shell.here, m = S.screen === 'file' ? moduleOf(D, S) : null;
-  const views = [...(S.ide ? [D.ide.view] : []), ...D.surface.shell.views].map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
+  const views = [...(S.ide || D.places ? [D.ide.view] : []), ...D.surface.shell.views].map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
   const open = m?.file ?? (S.screen === 'doc' && S.doc ? pathOf(S.doc) : S.screen === 'file' ? S.file : null);
   const file = open ? `<span class="seg-b on">${icon(S.screen === 'file' ? 'file' : 'braces')}<span>${esc(open.split('/').at(-1))}</span></span>` : '';
   return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(H.label)}"><span class="seg-b on" title="${esc(H.about)}">${icon(H.glyph)}<span>${esc(H.label)}</span></span></div><div class="seg">${views}${file}</div>${S.ide && S.screen === 'ide' ? ideBar(D, S) : `<p class="hint">${esc(H.about)}</p>`}</div>`;
@@ -1039,6 +1044,6 @@ export const projectDock = (D, S) => ideDock(D, S);
 
 /** The view: its bar, and the screen open on its stage. @param {any} D @param {any} S */
 export function viewHtml(D, S) {
-  const page = S.screen === 'ide' && S.ide ? ideScreen(D, S) : S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'file' && convertible(D, S, S.file) ? codeScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  const page = S.screen === 'ide' && S.ide ? ideScreen(D, S) : S.screen === 'ide' && D.places ? ideChoose(D, S) : S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'file' && convertible(D, S, S.file) ? codeScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
   return `${viewbar(D, S)}<main class="stage fk-stage">${page}</main>`;
 }

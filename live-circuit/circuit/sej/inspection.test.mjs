@@ -5,9 +5,22 @@ import source from '../api-catalogue/data/sej/compare-kernel-evidence.json' with
 import { circuitDocOfSej } from './js/from-sej.js';
 import { inspectionOf, verificationSteps, verifyFixture } from './js/inspection.js';
 import { fixtureButton, fixtureSvg } from './js/inspect.js';
+import { agentDrafts, scopeOf } from './js/fixture-drafts.js';
 
 const [same, different] = source.examples;
 const view = inspectionOf({ source });
+
+test('an SEJ board accepts its own result shape and still needs independent provider data', () => {
+  const context = { doc: circuitDocOfSej(source) };
+  const board = inspectionOf(context), scope = scopeOf(board, context);
+  const expect = { outcome: same.expect.outcome, response: verifyFixture(view, same).run.result };
+  const proposal = answers => ({ scenario: scope.scenario, fixtures: [{ given: same.given, answers, expect }] });
+  const [draft] = agentDrafts(board, scope, proposal(same.answers));
+  assert.equal(verifyFixture(board, draft).state, 'success');
+  const [incomplete] = agentDrafts(board, scope, proposal({}));
+  assert.equal(verifyFixture(board, incomplete).run.caught.side, 'unmocked');
+  assert.equal(verifyFixture(board, { ...draft, intermediate: true }).state, 'scenarioMatch');
+});
 
 test('the visible execution suspends at real calls and stops before anything after a failed call', () => {
   for (const example of [same, different]) {

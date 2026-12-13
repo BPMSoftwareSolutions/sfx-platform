@@ -47,7 +47,7 @@ const runAnalysisModules = ['page','data','app','runs','time','when','ui','views
 // The frontend kernel's own files, exactly as its registry lists them, and its modules (it reaches the one SEJ engine's evaluator and the
 // coding agent's declared operators).
 const kernelFiles = ['registry.json', ...kernelRegistry.documents.map(d => d.file), ...kernelRegistry.contracts];
-const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','embodied'];
+const kernelModules = ['kernel','hosts','operators','parity','live','boot','stand-in','loads','contract','embodied','preview'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
@@ -112,6 +112,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/kernel/parity.html', ['kernel/parity.html', 'text/html; charset=utf-8']],
   // Try it: a converted file live beside its sources, kept by the Frontend kernel view in a frame over a file page's live pane.
   ['/circuit/kernel/live.html', ['kernel/live.html', 'text/html; charset=utf-8']],
+  ['/circuit/kernel/preview.html', ['kernel/preview.html', 'text/html; charset=utf-8']],
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],

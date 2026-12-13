@@ -564,6 +564,10 @@
   .fk-way { flex: none; max-height: 45%; overflow: auto; padding: 8px; border-top: 1px solid var(--line); } .fk-way .fk-hops { min-height: 0; }
   @media (max-width: 1000px) { .fk-stage > .fk-idpage { overflow: auto; } .fk-board.fk-ide { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .fk-idleft { grid-template-rows: auto 320px; } .fk-idright { grid-template-rows: 380px auto; } .fk-idlow { height: auto; grid-template-columns: minmax(0, 1fr); } .fk-idprev { width: auto; min-height: 200px; } .fk-idbar { flex-wrap: wrap; } .viewbar:has(.fk-idbar) { height: auto; flex-wrap: wrap; padding-block: 6px; } .fk-stage.has-dock:has(> .fk-iddock) { grid-template-columns: minmax(0, 1fr); } }
   .fk-fx.tone-plain { --tone: var(--ink3); } .fk-fx.tone-plain b { color: var(--ink2); }
+  /* Project with none chosen: the projects, one under another. The preview's own frame (kernel/preview.html): its box, the whole frame. */
+  .fk-idlow.is-one { grid-template-columns: minmax(0, 1fr); } .fk-idlow.is-one > .fk-idprev { width: auto; }
+  .fk-idchoose { max-width: 640px; margin: 12px; } .fk-idchoose .fk-tree { padding: 6px; }
+  .fk-prevpage { margin: 0; background: transparent; overflow: hidden; } .fk-idprev.fk-prevmain { width: auto; height: 100vh; display: flex; flex-direction: column; border: 0; } .fk-prevmain > .ed-note { margin: 8px 10px 0; font-size: 12px; }
   @media (max-width: 1000px) { .fk-idlow { grid-template-rows: none; } .fk-ide.has-wide :is(.fk-idleft, .fk-idright, .fk-idlow) { display: contents; } .fk-ide.has-wide .fk-idp[inert] { display: none; } .fk-ide.has-wide .fk-idp:is(.is-wide, .is-beside) { position: relative; inset: auto; right: auto; width: auto; min-height: 70vh; } .fk-way .fk-hops { flex-wrap: wrap; } }
 }
 /* A fixture playing on a board beats, as the design has it. */

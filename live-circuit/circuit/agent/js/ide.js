@@ -280,12 +280,13 @@ export function ideTargets(D, S, out) {
   if (S.dock) { out.add('input:ask'); out.add('ask:go'); }
   if (S.screen !== 'ide') return;
   const c = here(D, S);
-  for (const f of Object.keys(I.files)) { out.add(`tree:${f}`); if (f !== c.P.entry) out.add(`drop:${f}`); }
+  for (const f of Object.keys(I.files)) { out.add(`tree:${f}`); if (f !== c.P.entry && D.edits !== false) out.add(`drop:${f}`); }
   if (c.unread) return unreadTargets(D, S, out);
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
-  out.add('new:go'); out.add('input:file'); out.add('diff'); out.add('run:go');
+  if (D.edits !== false) { out.add('new:go'); out.add('input:file'); }
+  out.add('diff'); out.add('run:go');
   // The editor takes what is typed into the file open, unless the diff stands in its place.
-  if (!I.diff) out.add(`code:${I.tab}`);
+  if (!I.diff && D.edits !== false) out.add(`code:${I.tab}`);
   if (I.history.length) out.add('undo');
   for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`);
   for (const p of c.B.places) out.add(`src:${p.source}`);
@@ -317,8 +318,8 @@ export function ideTargets(D, S, out) {
 function unreadTargets(D, S, out) {
   const I = S.ide;
   for (const f of I.open) { out.add(`tab:${f}`); if (I.open.length > 1) out.add(`shut:${f}`); }
-  out.add('new:go'); out.add('input:file');
-  if (I.tab in I.files) { out.add('diff'); if (!I.diff) out.add(`code:${I.tab}`); for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`); }
+  if (D.edits !== false) { out.add('new:go'); out.add('input:file'); }
+  if (I.tab in I.files) { out.add('diff'); if (!I.diff && D.edits !== false) out.add(`code:${I.tab}`); for (let n = 1; n <= I.files[I.tab].split('\n').length; n++) out.add(`at:${I.tab}:${n}`); }
   if (I.history.length) out.add('undo');
   out.add('wide:src');
   const under = covered(D, S);
@@ -430,7 +431,7 @@ function treeHtml(D, S) {
   const rows = Object.keys(I.files).sort().map((f) => {
     const imports = R.imports.filter((/** @type {any} */ i) => i.file === f), dirty = base[f] !== I.files[f];
     const marks = imports.map((/** @type {any} */ i) => (i.to ? guide(i.missing ? 'question' : 'link', i.from, i.missing ? W.missing : i.names.join(', '), `icon-only${i.missing ? ' tone-amber' : ''}`) : guide('cube', i.from, i.names.join(', '), 'icon-only'))).join('');
-    return `<li class="fk-tf${I.tab === f ? ' on' : ''}"><button type="button" class="fk-tfb" data-t="tree:${esc(f)}">${icon('file')}<span>${esc(f)}</span></button>${dirty ? `<i class="fk-dot" title="${esc(against ? fill(base[f] === undefined ? W.fresh : W.changed, { n: against }) : '')}"></i>` : ''}<span class="fk-marks">${marks}</span>${f === c.P.entry ? '' : btn(`drop:${f}`, icon('x'), 'fk-x', fill(W.drop, { file: f }))}</li>`;
+    return `<li class="fk-tf${I.tab === f ? ' on' : ''}"><button type="button" class="fk-tfb" data-t="tree:${esc(f)}">${icon('file')}<span>${esc(f)}</span></button>${dirty ? `<i class="fk-dot" title="${esc(against ? fill(base[f] === undefined ? W.fresh : W.changed, { n: against }) : '')}"></i>` : ''}<span class="fk-marks">${marks}</span>${f === c.P.entry || D.edits === false ? '' : btn(`drop:${f}`, icon('x'), 'fk-x', fill(W.drop, { file: f }))}</li>`;
   }).join('');
   const missing = R.imports.filter((/** @type {any} */ i) => i.missing).map((/** @type {any} */ i) => `<li class="fk-tf is-missing" data-t="find:import-${esc(i.from)}" tabindex="0"><span class="fk-tfb">${icon('question')}<span>${esc(i.to)}</span></span>${guide('alert', i.from, W.missing, 'icon-only tone-amber')}</li>`).join('');
   // What the project needs from outside itself: each package, with the port each of its calls became.
@@ -438,7 +439,7 @@ function treeHtml(D, S) {
     const calls = [...new Map(i.calls.map((/** @type {any} */ x) => [x.call, x])).values()].map((/** @type {any} */ x) => { const op = x.provider ? operationOf(c.P, x.provider) : null; return op ? `<span class="fk-dep tone-${op.effect === 'read' ? 'green' : 'red'}">${guide(op.glyph, op.word, fill(W.bound, { call: x.call, provider: op.provider, effect: effect(op.effect) }), 'icon-only', `dep:${op.provider}`)}</span>` : guide('question', x.call, W.unbound, 'icon-only tone-amber'); }).join('');
     return `<li class="fk-tf is-mod"><span class="fk-tfb">${icon('cube')}<span>${esc(i.from)}</span></span><span class="fk-marks">${calls}</span></li>`;
   }).join('');
-  return `<section class="fk-idp fk-idtree" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b><input class="fk-newf" data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.new)}">${btn('new:go', icon('plus'), 'tb icon-only', W.new)}${guide('info', W.head, W.about, 'icon-only')}</header><ul class="fk-tree">${rows}${missing}${mods}</ul></section>`;
+  return `<section class="fk-idp fk-idtree" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${D.edits === false ? '' : `<input class="fk-newf" data-t="input:file" data-form="file" value="${esc(S.form.file ?? '')}" placeholder="${esc(W.name)}" aria-label="${esc(W.new)}">${btn('new:go', icon('plus'), 'tb icon-only', W.new)}`}${guide('info', W.head, W.about, 'icon-only')}</header><ul class="fk-tree">${rows}${missing}${mods}</ul></section>`;
 }
 
 /** A file's lines in colour, each on its own. @param {any} D @param {string} file @param {string} text */
@@ -477,7 +478,7 @@ function sourceHtml(D, S) {
   const rows = all.map((/** @type {string} */ l, /** @type {number} */ i) => { const k = i + 1, note = notes.get(k), hit = I.hit?.file === I.tab && I.hit.line === k; return `<div class="fk-edl${fresh.has(k) ? ' is-new' : ''}${lit.has(k) ? ' is-lit' : ''}${hit ? ' is-hit' : ''}${note ? ` tone-${note.tone}` : ''}"><span class="fk-ln">${k}</span><i data-t="at:${esc(I.tab)}:${k}" style="width:${Math.max(6, l.length)}ch"></i></div>`; }).join('');
   const widest = Math.max(...all.map((/** @type {string} */ l) => l.length + 4));
   const said = notes.size ? `<ul class="fk-notes">${[...notes].sort((a, b) => a[0] - b[0]).map(([k, x]) => `<li class="tone-${x.tone}" data-t="at:${esc(I.tab)}:${k}" tabindex="0">${icon(x.tone === 'red' ? 'alert' : 'uncertain')}<b>${k}</b><span>${esc(x.words)}</span></li>`).join('')}</ul>` : '';
-  return `<section class="fk-idp fk-idsrc" aria-label="${esc(I.tab)}">${head}<div class="fk-ed" data-hit="${I.hit?.file === I.tab ? I.hit.line : ''}"><div class="fk-edin" style="min-width:calc(${Math.ceil(widest)}ch + 60px)"><div class="fk-edls" aria-hidden="true">${rows}</div>${editOf(D, I.tab, text, `data-form="code" data-code="${esc(I.tab)}" data-t="code:${esc(I.tab)}" aria-label="${esc(fill(W.label, { file: I.tab }))}"`)}</div></div>${said}</section>`;
+  return `<section class="fk-idp fk-idsrc" aria-label="${esc(I.tab)}">${head}<div class="fk-ed" data-hit="${I.hit?.file === I.tab ? I.hit.line : ''}"><div class="fk-edin" style="min-width:calc(${Math.ceil(widest)}ch + 60px)"><div class="fk-edls" aria-hidden="true">${rows}</div>${editOf(D, I.tab, text, `data-form="code" data-code="${esc(I.tab)}" ${D.edits === false ? `readonly title="${esc(W.kept)}"` : `data-t="code:${esc(I.tab)}"`} aria-label="${esc(fill(W.label, { file: I.tab }))}"`)}</div></div>${said}</section>`;
 }
 
 // ------------------------------------------------------------------ the preview
@@ -645,6 +646,18 @@ export function ideScreen(D, S) {
 }
 
 /**
+ * Project with no project chosen: the coding agent's own projects (D.places, as list-agent-conversations answered them), each opened here
+ * when pressed, or why they couldn't be read. @param {any} D @param {any} S
+ */
+export function ideChoose(D, S) {
+  const W = D.ide.projects, L = D.places ?? { code: null, projects: [] };
+  const body = L.code ? `<p class="ed-note">${icon('alert')}<span>${esc(fill(W.failed, { code: L.code }))}</span></p>`
+    : !L.projects.length ? `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`
+    : `<ul class="fk-tree">${L.projects.map((/** @type {any} */ p) => `<li class="fk-tf"><button type="button" class="fk-tfb" data-t="project:${esc(p.projectId)}" title="${esc(fill(W.open, { name: p.name }))}">${icon('cube')}<span>${esc(p.name)}</span></button></li>`).join('')}</ul>`;
+  return `<div class="fk-page fk-idpage"><section class="fk-idp fk-idchoose" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('folder')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${body}</section></div>`;
+}
+
+/**
  * A draft no reading has answered yet: its files and its source as they stand, and, where its circuits, its preview and its checks would be,
  * that the code can't be read yet and why. @param {any} D @param {any} S
  */
@@ -654,8 +667,8 @@ function unreadScreen(D, S) {
   const note = `<p class="ed-note">${icon('alert')}<span>${esc(W.unread)}${why ? ` ${esc(why)}` : ''}</span></p>`;
   const board = `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b></header><div class="fk-idbody">${note}</div></section>`;
   const prev = `<section class="fk-idp fk-idprev" aria-label="${esc(D.ide.preview.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(D.ide.preview.head)}</b></header><div class="fk-uibox"><p class="ed-note">${icon('info')}<span>${esc(D.ide.preview.waits)}</span></p></div></section>`;
-  const source = S.ide.tab in S.ide.files ? sourceHtml(D, S) : `<section class="fk-idp fk-idsrc" aria-label="${esc(D.ide.tree.head)}"><div class="fk-idbody">${note}</div></section>`;
-  return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${on ? ' has-wide' : ''}"><div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', source)}</div><div class="fk-idright">${lay('board', board)}<div class="fk-idlow">${lay('prev', prev)}</div></div></div></div>`;
+  const source = S.ide.tab in S.ide.files ? sourceHtml(D, S) : `<section class="fk-idp fk-idsrc" aria-label="${esc(D.ide.tree.head)}"><div class="fk-idbody"><p class="ed-note">${icon('info')}<span>${esc(D.ide.source.none)}</span></p></div></section>`;
+  return `<div class="fk-page fk-idpage"><div class="fk-ide fk-board fk-b-ide${on ? ' has-wide' : ''}"><div class="fk-idleft">${lay('tree', treeHtml(D, S))}${lay('src', source)}</div><div class="fk-idright">${lay('board', board)}<div class="fk-idlow is-one">${lay('prev', prev)}</div></div></div></div>`;
 }
 
 /** The agent beside the project: what was asked, what it wrote, and what it found on the same board the person reads, every piece of it one revision's. @param {any} D @param {any} S */

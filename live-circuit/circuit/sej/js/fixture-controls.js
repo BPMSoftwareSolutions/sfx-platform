@@ -116,7 +116,7 @@ export function authorFixtures(body, view, context, signal, local, refresh) {
     close();
     const draft = current();
     ask.href = agentAddress(scope, draft?.evidence?.id);
-    extras.innerHTML = draft ? (draft.evidence ? button('complete', draft.given ? W.load : W.edit) : '') + button('remove', W.remove) : '';
+    extras.innerHTML = draft ? (draft.evidence ? button('complete', draft.given ? W.reviewDraft : W.edit) : '') + button('remove', W.remove) : '';
     if (draft?.evidence) click(extras, 'complete', () => review(draft.evidence, draft));
     if (draft) click(extras, 'remove', () => {
       close();
