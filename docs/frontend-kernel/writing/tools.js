@@ -862,8 +862,10 @@ if (toolRule) {
     if (free(request).some(v => v !== loop.as && v !== parent.as) || free(list).some(v => v !== parent.as))
       return scalar(hole(s, node));
     const items = choose(nothing(list), empty, list);
-    const key = node.start + ' ' + JSON.stringify(renamed(request, { [loop.as]: '#inner' }));
-    let name = parent.reads.get(key);
+    // Only the round each loop is written in names a step: what an inspecting round keeps is never written.
+    const written = ruleOf('nested-reads-written');
+    const key = node.start + ' ' + JSON.stringify(renamed(written ? [request, list] : request, { [loop.as]: '#inner' }));
+    let name = parent.reads.get(key) ?? (!written || (loop.round === 2 && parent.round === 2) ? null : '#inspected');
     if (!name) {
       name = number(top, r.id);
       parent.reads.set(key, name);

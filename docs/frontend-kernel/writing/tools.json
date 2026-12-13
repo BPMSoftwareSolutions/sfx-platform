@@ -120,6 +120,10 @@
     {
       "n": 130,
       "says": "A read in a loop inside a staged loop is one step over every pair of an outer item and its inner items; each inner item's answer is at its pair's place. A list's reduce is a fold. A pattern written in place replaces, execs and matches as Node does. Number(value) converts as JavaScript does, and filter(Boolean) keeps the items it holds true."
+    },
+    {
+      "n": 131,
+      "says": "A read in a nested loop is staged only from the round each loop is written in, and filter(Boolean) keeps an empty list or object, as JavaScript holds them true."
     }
   ],
   "rules": [
@@ -3396,6 +3400,89 @@
                       "op": "path",
                       "from": "$kept",
                       "path": ""
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 131,
+          "says": "Nested reads from the written round; filter(Boolean) as JavaScript.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "nested-reads-written",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A read in a nested loop names its step only in the round each loop is written in, over the inner list that round keeps; an inspecting round names none.",
+                  "node": [
+                    "ForOfStatement"
+                  ],
+                  "sej": {}
+                },
+                {
+                  "id": "filter-boolean",
+                  "of": "node",
+                  "says": "A list's filter(Boolean): the items JavaScript holds true, in order; an empty list or object is true.",
+                  "node": [
+                    "CallExpression"
+                  ],
+                  "callee": [
+                    ".filter"
+                  ],
+                  "args": 1,
+                  "gives": "list",
+                  "where": [
+                    {
+                      "at": "arguments.0",
+                      "name": "Boolean"
+                    }
+                  ],
+                  "sej": {
+                    "op": "filter",
+                    "from": {
+                      "$": "callee.object"
+                    },
+                    "as": "$kept",
+                    "where": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "$kept",
+                            "path": ""
+                          }
+                        },
+                        "right": "array"
+                      },
+                      "then": true,
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "$kept",
+                              "path": ""
+                            }
+                          },
+                          "right": "object"
+                        },
+                        "then": true,
+                        "else": {
+                          "op": "path",
+                          "from": "$kept",
+                          "path": ""
+                        }
+                      }
                     }
                   }
                 }

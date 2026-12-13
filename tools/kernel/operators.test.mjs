@@ -46,3 +46,16 @@ test('node-hash answers as createHash', () => {
     createHash('sha256').update(Buffer.from([0, 255])).digest('hex'));
   assert.ok('refused' in preview({ op: 'node-hash', algorithm: 'nope', value: lit('x'), encoding: 'hex' }, {}));
 });
+
+test('node-pattern replaces, execs and matches as Node does; node-number converts as Number does', () => {
+  const pattern = (method, value, re, extra = {}) => run({ op: 'node-pattern', method, value: lit(value), pattern: re.source, flags: re.flags, ...extra });
+  for (const [text, re, by] of [['a.b.c', /\./, '-'], ['a.b.c', /\./g, '[$&]'], ['$.a', /^\$\.?/, ''], ['x1y22', /(\d+)/g, '<$1>']])
+    assert.equal(pattern('replace', text, re, { with: lit(by) }), text.replace(re, by));
+  for (const [text, re] of [['bbb', /^(a)?(b+)$/], ['abb', /^(a)?(b+)$/], ['c', /^(a)?(b+)$/]])
+    assert.deepEqual(pattern('exec', text, re), (m => m && [...m].map(v => v ?? null))(re.exec(text)));
+  for (const [text, re] of [['[1][23]', /\d+/g], ['x', /\d+/g], ['a1', /(\d)/]])
+    assert.deepEqual(pattern('match', text, re), (m => m && [...m].map(v => v ?? null))(text.match(re)));
+  assert.throws(() => pattern('replace', 'a', /a/, { with: lit(1) }), /OPERAND_NOT_TEXT/);
+  for (const v of ['  12 ', '0x1f', '', 'x', null, true, [], ['5'], [1, 2], {}])
+    assert.ok(Object.is(run({ op: 'node-number', value: lit(v) }), Number(v)), JSON.stringify(v));
+});
