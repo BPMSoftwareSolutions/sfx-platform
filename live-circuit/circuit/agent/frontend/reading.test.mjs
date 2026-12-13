@@ -105,19 +105,25 @@ for (const m of modules) {
 
   test(`${m.file}: every edit is credited from its selected parts at that writing revision`, () => {
     let n = scene.rules;
+    const totals = { rule: 0, read: 0, model: 0 };
+    const revisions = new Map(revisionsOf(m.id).map(r => [r.n, r]));
     for (const beat of scene.chapters.flatMap((/** @type {any} */ c) => c.beats)) {
       n = beat.mend?.n ?? n;
-      const w = kept.written[m.id].find((/** @type {any} */ x) => x.n === n);
+      const w = revisions.get(n);
       const credits = kept.authored[m.scene][beat.id] ?? [];
       assert.equal(credits.length, beat.sej?.length ?? 0, beat.id);
       for (const [i, e] of credits.entries()) {
         assert.equal(e.source, beat.sej[i].source);
         if (beat.write) assert.ok(beat.write.some((/** @type {any} */ p) => p.source === e.source));
         const relevant = w.trace[e.source].filter((/** @type {any} */ f) => e.parts.includes(f.at) && (!beat.mend || f.n === n));
-        const unique = new Map(relevant.map((/** @type {any} */ f) => [JSON.stringify(f), f]));
+        const unique = new Map(relevant.map((/** @type {any} */ f) => [canonical(f), f]));
+        for (const f of unique.values()) totals[f.by]++;
         assert.deepEqual(e.forms, [...unique.values()], `${beat.id} edit ${i}`);
       }
     }
+    // Credit each edit as written, including revisions. Summing the final trace
+    // would count repeated forms while losing edits replaced by later rules.
+    assert.deepEqual(totals, m.id === 'navigation' ? { rule: 110, read: 33, model: 14 } : { rule: 215, read: 283, model: 15 });
   });
 }
 

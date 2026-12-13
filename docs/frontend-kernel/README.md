@@ -87,6 +87,11 @@ and the verifier both showed 0 of 25 required observations in activation run
 `5c49695e-2adb-9b63-8e1f-13fb2177c85d`. The reader's one activation case expected a refusal
 (`AGENT_CODE_INVALID`). It supplies no successful reading. No new generation was published or activated.
 
+On web release `93a411c`, the Consumers file picker accepted the prepared list and reported
+25 staged fixtures. Changes showed one edit to the fixtures of `read-code-into-circuit`.
+This was a tab-local draft. Publishing the fixtures alone would still run the old reader.
+The list can be regenerated and staged again from the [guide](../implementation-skills/frontend-kernel/README.md#catalogue-preparation-and-admission).
+
 ### Step 4 preparation
 
 The [mapping read](design/node-syntax-mappings.v1.r2.json) is the `read-declaration` result for
@@ -111,6 +116,12 @@ revision for each converted file and five explicit writing requests. No file con
 expected answers are bundled into the consumer. It compares the complete canonical input
 and output digests against the observed activation results. It lists the file and revision
 for each comparison.
+
+The retained edits credit 110 forms to rules, 33 to plain reads and 14 to the model for
+navigation. The corresponding counts for playback are 215, 283 and 15. Count the forms
+selected by each edit at its writing revision, including mends. Summing the final trace
+would lose earlier edits and double-count repeated forms. The reading test checks these
+counts on the retained replay and applies the same test to the observed traces when present.
 
 **Open declarations.** The catalogue's current Author it accepts a capability. Its
 [store](../coding-agent/author-capability/store.sql) appends a finished document to
