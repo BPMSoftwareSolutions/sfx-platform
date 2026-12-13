@@ -112,7 +112,7 @@ or new credentials are introduced.
 ## Maintenance
 
 ```powershell
-node tools/run-inspection/build.mjs
+node --import ./tools/frontend-kernel/register.mjs tools/run-inspection/build.mjs
 node --test tools/run-inspection/contract.test.mjs
 node tools/run-inspection/prepare-tests.mjs C:/temp/inspection-fixture.sql
 ```
