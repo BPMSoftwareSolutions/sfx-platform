@@ -162,6 +162,49 @@ Use `node tools/frontend-kernel/writing/history.mjs` to reproduce the historical
 and `node --test tools/frontend-kernel/writing/qualify.mjs` for the proposed rules. The
 historical, file-specific rules are used only to reproduce the earlier revisions.
 
+## Tools
+
+The repository's own Node tools under `tools/` migrate to SEJ the same way, one file at a time, on a second profile of
+the same kernel engine: `node-tool` (`tools/kernel/kernel.json`). It runs a tool in its own Node process. Its host
+providers are files, process, environment, output, exchange, clock, timer and chance, each held to its contracts in
+`tools/kernel/hosts.mjs`. The `node-path`, `node-url`, `node-hash`, `node-object`, `node-text`, `node-format`,
+`node-method` and `node-assert` operators in `tools/kernel/operators.mjs` are pure work that Node computes itself, so a
+writing and its original agree on every platform.
+
+Start a retired tool with the shared resolver. It finds the adjacent `<name>.sej.json` where the module was and starts
+its writing at the original's address, with the process's arguments:
+
+```powershell
+node --import ./tools/frontend-kernel/register.mjs tools/<path>.mjs [args...]
+```
+
+A tool's writing comes from the tools revisions in `docs/frontend-kernel/writing/tools.json`, read by
+`docs/frontend-kernel/writing/tools.js` composed into the module writer. Each revision adds rules to the ones before
+it, and its `modules` field pins the module revision it builds on. A tools rule applies only while a tool's start is
+written, so module writings do not change.
+
+1. `node --import ./tools/frontend-kernel/register.mjs tools/kernel/writing.mjs <tools/path.mjs>` lists the holes. A
+   hole is closed by a general rule in a new tools revision, never by a case for one file.
+2. `node --import ./tools/frontend-kernel/register.mjs tools/kernel/migrate.mjs candidate <tools/path.mjs> <examples.json>`
+   reads the file with no holes, then runs each example on the original and on the writing. Every example compares
+   the exit code, the output, the errors and each file left in the example's sandbox. It writes fixtures from the
+   kernel's own runs, reaching every outcome on both kernel paths. A refusal is the files host's own answer where
+   the path does not exist. A failure that depends on what a file holds is reached by a case. The candidate goes
+   under ignored `artifacts/node-tool/candidates/`.
+3. `node --import ./tools/frontend-kernel/register.mjs tools/kernel/migrate.mjs retire <tools/path.mjs>` makes the two
+   changes: the adjacent `.sej.json`, and the unchanged original moved to `tools/retirement/<path>`. It then starts
+   the tool by its own address and compares every example with what the original did. A difference puts the
+   original back.
+
+A file is left in place while a test reads its text, as `modular/packet.test.mjs` reads `prepare-tests.mjs`. It is
+also left while something starts it without the resolver, such as a CI workflow. Where JavaScript and SEJ differ, a
+tools rule keeps JavaScript's behaviour:
+
+- A path that is not given reaches Node as `undefined`.
+- A refusal keeps its error class.
+- A list item past the end joins into text as `undefined`.
+- `process.exit` ends the run at its own outcome, and then the process exits with that code.
+
 ## The loop
 
 An event at a port starts its scenario on the state. Each step's expression is evaluated. A step that names a host

@@ -135,10 +135,10 @@ Then confirm that today's outcome contract recognizes them: each declares `COMPO
 ## Step 3: clone `csharp-widest-vertical-path` live
 
 The clone is `csharp-widest-vertical-path-composed`. It is not MCP tooling, so OV3 is not offered a duplicate.
-The helper `clone-inputs.mjs` turns each saved output into the next input.
+The helper `clone-inputs.mjs` turns each saved output into the next input. It runs as SEJ on the frontend kernel, so it starts through the shared resolver.
 
 ```powershell
-$c = "node $pkg\clone-inputs.mjs"
+$c = "node --import $(([uri](Join-Path $pkg '..\frontend-kernel\register.mjs')).AbsoluteUri) $pkg\clone-inputs.mjs"
 ```
 
 | # | Command | Expect |
