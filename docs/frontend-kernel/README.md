@@ -446,6 +446,40 @@ fixtures the project has at that point through the frontend kernel:
 
 Each draft was read in about a tenth of a second. This was run here, not in a client: the IDE's screen isn't built yet.
 
+### The project IDE, from the kept evidence
+
+Decision 15 of the plan, at design revision `ae360ff6`. Project is the view's screen at
+`/circuit/agent?frontend=project&project=<id>`: a project's files and source, its circuit on the board, its running UI and
+the pane of checks, each leading to the other two, with the agent in the shell's dock. [`agent/js/ide.js`](../../live-circuit/circuit/agent/js/ide.js)
+is the design's `js/ide.js`, and [`agent/js/project.js`](../../live-circuit/circuit/agent/js/project.js) its `js/project.js`
+without the design's reader: a draft's circuits are what the reading answered for exactly its files, kept by their digest.
+
+**Where the readings come from.** [`ide-evidence.mjs`](../../tools/frontend-kernel/ide-evidence.mjs) takes the design's two
+projects and scenes once, plays both scenes through the view's own step, draws every screen, and has every draft a screen asks
+for read by the program `parse-frontend-syntax` runs. That took rules revision 27: a project's entry that fills its first
+parameter reads as a view with the files beside it in place; every form names its file, span and the press it was written for;
+every import is listed with what it brings; and a value's step is named in kebab case, as the design's are. Both scenes reach 11
+drafts, and every one reads whole.
+
+**What the replay shows** (`agent/frontend/scenes.test.mjs`, 12 tests):
+
+| Scene | Beats | Ends at | Fixtures | Found |
+| --- | ---: | --- | --- | --- |
+| `stock`, Ask for it, see it run | 22 | Revision 4, the receipt covering the draft | 4 of 4 end where they should | nothing; *Only reads* holds |
+| `click`, Click it, trace the click | 14 | Revision 13 | 3 of 3 end where they should | nothing |
+
+Every beat is played on a clean screen, and after each one the view draws exactly what it offers. Every fixture also runs through
+`kernel/js/kernel.js` itself to the same state and the same page. A press traced to what it drew opens at one line, and each of
+the four views given the whole screen leaves the others out of reach and comes back as it was.
+
+**Still open.**
+- The preview draws inline, as the design does. Decision 15 puts it in a sandboxed frame of its own (`kernel/preview.html`),
+  checked by `agent/frontend/preview.test.mjs`.
+- A live project has no edits yet. An edit is a conversation line, and the served `send-agent-message` keeps only a message's
+  text, attachment and routing, so its steps need revising in the API catalogue to keep one.
+- The five catalogue needs (`project-reading`, `source-links`, `reachable-properties`, `fallback-finding`,
+  `page-expectation`) are not declared yet, and Run live waits for a capability that runs one revision.
+
 ### The first conversions on staging
 
 Catalogue generation 58 serves `parse-frontend-syntax`, activated on December 13 by run

@@ -94,8 +94,9 @@ through the declarations that provide it and their results. Never require a sepa
   resolve through the shared loader. Never edit callers, routes, manifests, tests or proof files for a migration.
   If a pattern needs shared support, qualify that separately before migrating. Convert in use-case order,
   approved by pattern, bringing back only exceptions. Visual sampling
-  never delays a conversion decided by parity and fixtures. Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md)
-  before working on it.
+  never delays a conversion decided by parity and fixtures. A project is written in the IDE (Frontend kernel › Project) as a draft of edit
+  lines, and runs only as a revision by digest; its preview runs that revision's SEJ on `node-page` in a frame, never the project's code.
+  Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md) before working on it.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API
   catalogue's one workspace (`live-circuit/circuit/sql/`), and its run views are Maintenance's drawing and the
   console's evidence model. Its spec reveals, findings, strips, fixture runs, the repair agent's dock and splitters

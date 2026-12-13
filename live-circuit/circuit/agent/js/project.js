@@ -9,9 +9,9 @@
  * agent/frontend/contracts/project.schema.json). A run is its revision, its fixture and the presses made since it opened, so a state can be
  * drawn again from any point.
  *
- *   draftOf(P, files) → digest      the draft a reading is kept by: the project, its entry and every file's text
+ *   draftKey(P, files) → digest      the draft a reading is kept by: the project, its entry and every file's text
  *   readProject(D, P, files) → R   { ok, error, shape, app, sources, trace, imports, holes, digest, effects }, from the reading the page holds
- *                                  for the draft (D.drafts, by draftOf); a draft not read yet, or refused, can't be read yet
+ *                                  for the draft (D.drafts, by draftKey); a draft not read yet, or refused, can't be read yet
  *   runApp(D, P, R, fx, presses) → { acts, tree, state, caught }   the project opened on the fixture, then each press (ui:<name>) run:
  *                                  each act its event, its port's run, what it committed and raised, the view's run, and what it drew anew
  *   provenOf(D, P, R, ids) → { runs, properties, findings }   every fixture run, each property over everything reachable, and what was found
@@ -44,15 +44,15 @@ const reads = new Map();
 export const operationOf = (P, provider) => P.operations.find((/** @type {any} */ x) => x.provider === provider) ?? null;
 
 /** The draft a reading is kept by: the project, its entry and the text of every file. @param {any} P @param {Record<string, string>} files */
-export const draftOf = (P, files) => `sha256:${sha256(canonical({ project: P.id, entry: P.entry, files }))}`;
+export const draftKey = (P, files) => `sha256:${sha256(canonical({ project: P.id, entry: P.entry, files }))}`;
 /**
- * A project's files read into its circuits, by rule: the reading's answer for exactly these files (D.drafts, by draftOf). Its revision is
+ * A project's files read into its circuits, by rule: the reading's answer for exactly these files (D.drafts, by draftKey). Its revision is
  * the digest of what would run: the sources, the app the kernel loops over and each provider's contract and kernel, so a comment changed is
  * the same revision and an operation added is another. A draft the reading hasn't answered, or refused, can't be read yet, at its file and
  * line where the answer says. @param {any} D @param {any} P @param {Record<string, string>} files
  */
 export function readProject(D, P, files) {
-  const key = draftOf(P, files), was = reads.get(key);
+  const key = draftKey(P, files), was = reads.get(key);
   if (was) return was;
   const answer = D.drafts?.[key] ?? D.readDraft?.(P, files) ?? null, w = answer?.written;
   /** @type {any} */
@@ -77,7 +77,7 @@ export function readProject(D, P, files) {
 // ------------------------------------------------------------------ the rendered UI
 
 /** A node's words, its children's after its own. @param {any} n @returns {string} */
-const wordsOf = (n) => (typeof n === 'string' ? n : n.text != null ? String(n.text) : (n.children ?? []).map(wordsOf).join(' ')).trim();
+const spokenOf = (n) => (typeof n === 'string' ? n : n.text != null ? String(n.text) : (n.children ?? []).map(spokenOf).join(' ')).trim();
 /** @param {string} s */
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 5).join('-') || 'part';
 /** What names an instance's element across redraws: the port its listener raises and what it raises it with. @param {any} b */
@@ -92,7 +92,7 @@ export function uiOf(tree, open) {
   /** @type {Map<string, any>} */
   const out = new Map();
   const add = (/** @type {any} */ node, /** @type {string} */ event, /** @type {any} */ b, /** @type {Record<string, any>} */ props) => {
-    const word = wordsOf(node) || node.attrs?.['aria-label'] || node.tag, base = slug(word);
+    const word = spokenOf(node) || node.attrs?.['aria-label'] || node.tag, base = slug(word);
     let name = base;
     for (let i = 2; out.has(name); i++) name = `${base}-${i}`;
     out.set(name, { node, word, event, port: b.port, data: { ...(b.with ?? {}), ...Object.fromEntries((b.read ?? []).map((/** @type {string} */ p) => [p, props[p] ?? null])) }, key: bound(b) });
@@ -117,7 +117,7 @@ function drawnAnew(a, b) {
     const o = x[i];
     if (o === undefined || typeof o !== typeof n || (typeof n === 'object' && o.tag !== n.tag)) { if (typeof n === 'object') out.added.push(n); return; }
     if (typeof n === 'string') return;
-    const kids = (n.children ?? []).filter((/** @type {any} */ c) => typeof c === 'object'), was = wordsOf(o), now = wordsOf(n);
+    const kids = (n.children ?? []).filter((/** @type {any} */ c) => typeof c === 'object'), was = spokenOf(o), now = spokenOf(n);
     if (!kids.length) { if (was !== now) out.changed.push({ was, now, node: n }); return; }
     walk(o.children ?? [], n.children ?? []);
   });
@@ -125,7 +125,7 @@ function drawnAnew(a, b) {
   return out;
 }
 /** Whether a page has an element that says exactly these words. @param {any[]} nodes @param {string} words @returns {boolean} */
-export const says = (nodes, words) => nodes.some((n) => wordsOf(n) === words || (typeof n !== 'string' && says(n.children ?? [], words)));
+export const says = (nodes, words) => nodes.some((n) => spokenOf(n) === words || (typeof n !== 'string' && says(n.children ?? [], words)));
 /** @param {any[]} nodes @returns {number} */
 const count = (nodes) => nodes.reduce((s, n) => s + (typeof n === 'string' ? 0 : 1 + count(n.children ?? [])), 0);
 
@@ -273,12 +273,12 @@ export function hopsOf(D, P, R, act) {
   const wrote = changesOf(act.before, act.after);
   if (act.run) out.push({ id: 'state', kind: 'state', source: act.source, part: `operation:${last(act.source)}`, value: wrote });
   if (act.view?.step) out.push({ id: 'draw', kind: 'draw', source: act.view.source, part: `provider:${act.view.provider}`, step: act.view.step, provider: act.view.provider, value: act.view.run.steps.find((/** @type {any} */ s) => s.name === act.view.step)?.calls[0]?.answer ?? null });
-  if (act.fresh) out.push({ id: 'shows', kind: 'shows', source: act.view?.source ?? null, part: act.view?.step ? `provider:${act.view.provider}` : null, value: { added: act.fresh.added.map(wordsOf), changed: act.fresh.changed.map((/** @type {any} */ c) => ({ was: c.was, now: c.now })) } });
+  if (act.fresh) out.push({ id: 'shows', kind: 'shows', source: act.view?.source ?? null, part: act.view?.step ? `provider:${act.view.provider}` : null, value: { added: act.fresh.added.map(spokenOf), changed: act.fresh.changed.map((/** @type {any} */ c) => ({ was: c.was, now: c.now })) } });
   return out;
 }
 
 /** What an act drew anew, as words, or null when it drew nothing again. @param {any} act */
-const anew = (act) => (act?.fresh ? canonical([act.fresh.added.map(wordsOf), act.fresh.changed.map((/** @type {any} */ c) => [c.was, c.now])]) : null);
+const anew = (act) => (act?.fresh ? canonical([act.fresh.added.map(spokenOf), act.fresh.changed.map((/** @type {any} */ c) => [c.was, c.now])]) : null);
 /** @type {Map<string, any>} */
 const drew = new Map();
 /**
