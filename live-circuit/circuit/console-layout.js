@@ -713,6 +713,38 @@ function lightsOf(view, d, pts, length, moving, busy, R, N, shown = new Map(), r
   });
 }
 
+// Reserve the boundary and all legend entries together, including their gaps.
+// The same measures place them in both blueprint layouts and in estate chips.
+/** @param {any} cap @param {any} T */
+function blueprintHeading(cap, T) {
+  const bw = Math.min(900, 120 + Math.max(wide(cap.id, T.title), wide(W.boundary, T.small)));
+  const legend = [['given', 'legend-input', 'given', undefined], ['when', 'legend-execution', 'authority', undefined], ['provider', 'legend-provider', 'provider', 1], ['then', 'legend-outcome', 'outcome', 1], ['observe', 'legend-observe', 'observe', undefined]];
+  const plate = (/** @type {string} */ key) => 44 + wide(W[key], T.small);
+  const strip = legend.reduce((s, [, key]) => s + plate(/** @type {string} */ (key)) + 12, 0);
+  return { span: bw + 24 + strip, draw };
+  /** @param {any} A @param {any} F @param {number} gx @param {number} width */
+  function draw(A, F, gx, width) {
+    A.node({
+      id: 'boundary', label: cap.id, cls: A.tone('boundary'), box: [gx, 22, bw, 64], at: 'boundary',
+      shapes: [A.rect([gx, 22, bw, 64], 'cm-s cm-s-plate', 14), ...(F.boundary ? [A.badge(gx + bw - 4, 26, F.boundary.tone).shape] : [])],
+      glyphs: [cap.emblem ? null : A.g('boundary', gx + 14, 34, 40, A.tone('boundary')), ...(F.boundary ? [A.badge(gx + bw - 4, 26, F.boundary.tone).glyph] : [])].filter(Boolean),
+      marks: cap.emblem ? [A.m(cap.emblem, gx + 12, 30, 48)] : [],
+      words: [A.t(gx + 72, 48, W.boundary, T.small, 'cm-w-kicker'), A.t(gx + 72, 76, fit(cap.id, bw - 90, T.title), T.title, `cm-w-title ${A.tone('boundary')}`)],
+      pop: [cap.id, F.boundary?.text ?? W.filled, cap.status.label === 'stale' ? W['label-stale'] : W['label-newest']],
+    });
+    let lx = width - gx - strip;
+    for (const [tone, w, at, n] of legend) {
+      const lw = plate(/** @type {string} */ (w));
+      A.node({
+        id: `legend-${tone}`, label: W[/** @type {string} */ (w)], cls: A.tone(/** @type {string} */ (tone)), box: [lx, 36, lw, 34], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
+        shapes: [A.rect([lx, 36, lw, 34], 'cm-s cm-s-ghost', 17), A.circle(lx + 16, 53, 7, 'cm-s cm-s-dot')], words: [A.t(lx + 30, 59, W[/** @type {string} */ (w)], T.small, 'cm-w-small')],
+        pop: [W[/** @type {string} */ (w)], W[`${w}-about`]],
+      });
+      lx += lw + 12;
+    }
+  }
+}
+
 /** The scenario circuit blueprint. @param {any} cap @param {any} runs */
 function blueprint(cap, runs) {
   const A = drawing(cap.id, 'blueprint', runs), { G } = A, T = G.text;
@@ -744,27 +776,7 @@ function blueprint(cap, runs) {
   A.word(tx + 16, top + 34, W.then, T.head, `cm-w-head ${A.tone('then')}`);
   A.word(gx + 18, obsTop + 34, W.observe, T.head, `cm-w-head ${A.tone('observe')}`);
 
-  // The capability itself, at the boundary's corner; the legend of the lanes at the other.
-  const bw = Math.min(900, 120 + wide(cap.id, T.title));
-  A.node({
-    id: 'boundary', label: cap.id, cls: A.tone('boundary'), box: [gx, 22, bw, 64], at: 'boundary',
-    shapes: [A.rect([gx, 22, bw, 64], 'cm-s cm-s-plate', 14), ...(F.boundary ? [A.badge(gx + bw - 4, 26, F.boundary.tone).shape] : [])],
-    glyphs: [cap.emblem ? null : A.g('boundary', gx + 14, 34, 40, A.tone('boundary')), ...(F.boundary ? [A.badge(gx + bw - 4, 26, F.boundary.tone).glyph] : [])].filter(Boolean),
-    marks: cap.emblem ? [A.m(cap.emblem, gx + 12, 30, 48)] : [],
-    words: [A.t(gx + 72, 48, W.boundary, T.small, 'cm-w-kicker'), A.t(gx + 72, 76, fit(cap.id, bw - 90, T.title), T.title, `cm-w-title ${A.tone('boundary')}`)],
-    pop: [cap.id, F.boundary?.text ?? W.filled, cap.status.label === 'stale' ? W['label-stale'] : W['label-newest']],
-  });
-  const legend = [['given', 'legend-input', 'given', undefined], ['when', 'legend-execution', 'authority', undefined], ['provider', 'legend-provider', 'provider', 1], ['then', 'legend-outcome', 'outcome', 1], ['observe', 'legend-observe', 'observe', undefined]];
-  let lx = width - gx - legend.reduce((s, [, w]) => s + 46 + wide(W[/** @type {string} */ (w)], T.small), 0);
-  for (const [tone, w, at, n] of legend) {
-    const lw = 34 + wide(W[/** @type {string} */ (w)], T.small);
-    A.node({
-      id: `legend-${tone}`, label: W[/** @type {string} */ (w)], cls: A.tone(/** @type {string} */ (tone)), box: [lx, 36, lw, 34], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
-      shapes: [A.rect([lx, 36, lw, 34], 'cm-s cm-s-ghost', 17), A.circle(lx + 16, 53, 7, 'cm-s cm-s-dot')], words: [A.t(lx + 30, 59, W[/** @type {string} */ (w)], T.small, 'cm-w-small')],
-      pop: [W[/** @type {string} */ (w)], W[`${w}-about`]],
-    });
-    lx += lw + 12;
-  }
+  blueprintHeading(cap, T).draw(A, F, gx, width);
 
   // Given: the input contract and each field.
   const fields = cap.given.fields;
@@ -923,7 +935,7 @@ function blueprint(cap, runs) {
 /**
  * The scenario circuit blueprint as the platform draws it: every page of operations side by side in one execution lane; above each page the providers
  * it calls, each with a call box per operation it answers, every call wired down to the step that owns it; Given before the lane, Then after it, the
- * runs beneath. A page is as wide as its operations or its providers, whichever needs more.
+ * runs beneath. Each page holds its calls and captions. The whole lane also holds the event, controls and heading.
  * @param {any} cap @param {any} runs
  */
 function wideView(cap, runs) {
@@ -934,7 +946,11 @@ function wideView(cap, runs) {
   const providerIndex = (/** @type {string} */ pid) => cap.providers.findIndex((/** @type {any} */ p) => p.id === pid);
   const C1 = G.cell, CL = G.call, PV = G.provider;
 
-  // Each page's width: its operations in a row, or its providers side by side, each as wide as its call boxes.
+  const heading = blueprintHeading(cap, T), ev = cap.scenario.event?.id ?? cap.id;
+  const lh = fill(W['execution-lane'], { from: 1, to: N, n: N }), lhw = wide(lh, T.small) + 60;
+  const ow = wide(W['open-circuit'], T.small) + 60;
+  const evw = Math.min(900, 90 + wide(ev, T.event));
+  // A short final page still has a full caption and a return instruction.
   const plan = Array.from({ length: pages }, (_, r) => {
     const pageOps = ops.slice(r * P, r * P + P);
     const pids = [...new Set(pageOps.map(pidOf))];
@@ -944,9 +960,17 @@ function wideView(cap, runs) {
     });
     const opsW = pageOps.length * C1.width + (pageOps.length - 1) * C1.gap;
     const provW = provs.reduce((s, p) => s + p.w, 0) + (provs.length - 1) * PV.gap;
-    return { pageOps, provs, opsW, provW, w: Math.max(opsW, provW) + 2 * G.page.pad };
+    const caption = fill(W['page-order'], { n: r + 1, of: pages, from: r * P + 1, to: r * P + pageOps.length });
+    const capw = wide(caption, T.small) + 40;
+    const w = Math.max(opsW, provW, capw, wide(W.returns, T.small)) + 2 * G.page.pad;
+    return { pageOps, provs, opsW, provW, caption, capw, w };
   });
   const gx = G.edge, gw = G.lane.side, wx = gx + gw + G.lane.gap;
+  // Centre a short flow in the space required by the entire drawing. Expand
+  // before positioning nodes so wires, hit targets and the camera agree.
+  const minimum = Math.max(heading.span + 2 * gx - 2 * wx, lhw + 56, ow + 2 * G.page.pad, evw + 2 * G.page.pad);
+  const extra = Math.max(0, minimum - plan.reduce((s, p) => s + p.w, 0));
+  for (const p of plan) p.w += extra / pages;
   const ww = plan.reduce((s, p) => s + p.w, 0), tx = wx + ww + G.lane.gap, width = tx + gw + G.edge;
   const pageX = (/** @type {number} */ r) => wx + plan.slice(0, r).reduce((s, p) => s + p.w, 0);
   /** @type {number[]} */
@@ -974,27 +998,7 @@ function wideView(cap, runs) {
   A.word(gx + 18, obsTop + 34, W.observe, T.head, `cm-w-head ${A.tone('observe')}`);
   for (let r = 1; r < pages; r++) A.wire(`M${r1(pageX(r))} ${r1(wy + CL.top - 12)}V${r1(laneBottom - 8)}`, `cm-dashed ${A.tone('lane')}`);
 
-  // The capability itself, at the boundary's corner; the legend of the lanes at the other.
-  const bw = Math.min(900, 120 + wide(cap.id, T.title));
-  A.node({
-    id: 'boundary', label: cap.id, cls: A.tone('boundary'), box: [gx, 22, bw, 64], at: 'boundary',
-    shapes: [A.rect([gx, 22, bw, 64], 'cm-s cm-s-plate', 14), ...(F.boundary ? [A.badge(gx + bw - 4, 26, F.boundary.tone).shape] : [])],
-    glyphs: [cap.emblem ? null : A.g('boundary', gx + 14, 34, 40, A.tone('boundary')), ...(F.boundary ? [A.badge(gx + bw - 4, 26, F.boundary.tone).glyph] : [])].filter(Boolean),
-    marks: cap.emblem ? [A.m(cap.emblem, gx + 12, 30, 48)] : [],
-    words: [A.t(gx + 72, 48, W.boundary, T.small, 'cm-w-kicker'), A.t(gx + 72, 76, fit(cap.id, bw - 90, T.title), T.title, `cm-w-title ${A.tone('boundary')}`)],
-    pop: [cap.id, F.boundary?.text ?? W.filled, cap.status.label === 'stale' ? W['label-stale'] : W['label-newest']],
-  });
-  const legend = [['given', 'legend-input', 'given', undefined], ['when', 'legend-execution', 'authority', undefined], ['provider', 'legend-provider', 'provider', 1], ['then', 'legend-outcome', 'outcome', 1], ['observe', 'legend-observe', 'observe', undefined]];
-  let lx = width - gx - legend.reduce((s, [, w]) => s + 46 + wide(W[/** @type {string} */ (w)], T.small), 0);
-  for (const [tone, w, at, n] of legend) {
-    const lw = 34 + wide(W[/** @type {string} */ (w)], T.small);
-    A.node({
-      id: `legend-${tone}`, label: W[/** @type {string} */ (w)], cls: A.tone(/** @type {string} */ (tone)), box: [lx, 36, lw, 34], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
-      shapes: [A.rect([lx, 36, lw, 34], 'cm-s cm-s-ghost', 17), A.circle(lx + 16, 53, 7, 'cm-s cm-s-dot')], words: [A.t(lx + 30, 59, W[/** @type {string} */ (w)], T.small, 'cm-w-small')],
-      pop: [W[/** @type {string} */ (w)], W[`${w}-about`]],
-    });
-    lx += lw + 12;
-  }
+  heading.draw(A, F, gx, width);
 
   // Given: the input contract and each field.
   const fields = cap.given.fields, ctop = wy + 56;
@@ -1055,8 +1059,8 @@ function wideView(cap, runs) {
     });
     kernelsOver(A, stood, 'up', G.top, pageX(r) + G.page.pad, pageX(r) + p.w - G.page.pad, `${r + 1}-`);
     A.word(pageX(r) + p.w / 2, wy + G.returns, W.returns, T.small, 'cm-w-small cm-w-quiet cm-mid');
-    const from = r * P + 1, to = r * P + p.pageOps.length, cap1 = fill(W['page-order'], { n: r + 1, of: pages, from, to });
-    const capw = wide(cap1, T.small) + 40, capx = pageX(r) + p.w / 2 - capw / 2, capy = wy + G.caption - 22;
+    const from = r * P + 1, to = r * P + p.pageOps.length, { caption: cap1, capw } = p;
+    const capx = pageX(r) + p.w / 2 - capw / 2, capy = wy + G.caption - 22;
     A.node({
       id: `page-${r + 1}`, label: cap1, cls: A.tone('when'), box: [capx, capy, capw, 30], at: 'page', n: r + 1,
       shapes: [A.rect([capx, capy, capw, 30], 'cm-s cm-s-ghost', 15)], words: [A.t(capx + capw / 2, capy + 21, cap1, T.small, 'cm-w-small cm-mid')],
@@ -1065,8 +1069,7 @@ function wideView(cap, runs) {
   });
 
   // The event, over the calls' wires, at the middle of the lane.
-  const ev = cap.scenario.event?.id ?? cap.id;
-  const evw = Math.min(ww - 200, 90 + wide(ev, T.event)), evx = wx + ww / 2 - evw / 2, evy = wy + G.event.y - G.event.height / 2;
+  const evx = wx + ww / 2 - evw / 2, evy = wy + G.event.y - G.event.height / 2;
   A.node({
     id: 'event', part: 'event', label: ev, cls: A.tone('when'), box: [evx, evy, evw, G.event.height], at: 'event',
     shapes: [A.rect([evx, evy, evw, G.event.height], 'cm-s cm-s-plate', G.event.height / 2), ...(F.event ? [A.badge(evx + evw - 4, evy + 2, F.event.tone).shape] : [])],
@@ -1076,7 +1079,7 @@ function wideView(cap, runs) {
   });
 
   // The execution lane: its head (the execution authority), every operation in order, and the way into the whole flow.
-  const lh = fill(W['execution-lane'], { from: 1, to: N, n: N }), lhw = wide(lh, T.small) + 60, lhx = wx + 28, lhy = wy + G.lane2.top + 8;
+  const lhx = wx + 28, lhy = wy + G.lane2.top + 8;
   A.node({
     id: 'authority', label: lh, cls: A.tone('authority'), box: [lhx, lhy, lhw, 30], at: 'authority',
     shapes: [A.rect([lhx, lhy, lhw, 30], 'cm-s cm-s-ghost', 15), ...(F.authority ? [A.badge(lhx + lhw - 4, lhy + 2, F.authority.tone).shape] : [])],
@@ -1107,7 +1110,7 @@ function wideView(cap, runs) {
   });
   A.wire(`M${gx + gw} ${r1(opCy)}H${r1(opX[0])}`, `cm-w-arrow ${A.tone('flow')}`, 'given', 'op-1');
   A.wire(`M${r1(opX[N - 1] + C1.width)} ${r1(opCy)}H${r1(tx)}`, `cm-w-arrow ${A.tone('flow')}`, `op-${N}`, 'then');
-  const ow = wide(W['open-circuit'], T.small) + 60, ox = wx + ww / 2 - ow / 2, oy = wy + G.open - 22;
+  const ox = wx + ww / 2 - ow / 2, oy = wy + G.open - 22;
   A.node({
     id: 'open-circuit', label: W['open-circuit'], cls: A.tone('when'), box: [ox, oy, ow, 32], at: 'page', n: 1,
     shapes: [A.rect([ox, oy, ow, 32], 'cm-s cm-s-ghost', 16)], glyphs: [A.g('expand', ox + 12, oy + 6, 20, A.tone('when'))],

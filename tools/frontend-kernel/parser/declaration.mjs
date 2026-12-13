@@ -184,7 +184,7 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       if (moduleBindings >= 24) {
         const opened = "  const out = Object.create(null), construct = [], used = new Set();\n";
         assert.equal(writer.split(opened).length, 2, 'The module boundary changed');
-        writer = writer.replace(opened, () => opened + '  if (onlyClass) return component();\n');
+        writer = writer.replace(opened, () => opened + '  if (onlyClass || viewEntry) return component();\n');
       }
     }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
@@ -212,6 +212,9 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       // A form or a place left as code names its file where that is not the file asked about.
       const swap = (from, to) => { assert.equal(modules.lower.split(from).length, 2, 'The writer changed: ' + from); modules.lower = modules.lower.replace(from, () => to); };
       swap("n: r?.n ?? null, line: node.loc.start.line,", "n: r?.n ?? null, line: node.loc.start.line, ...(node.loc.source ? { file: node.loc.source } : {}),");
+      swap("...(node.loc.source ? { file: node.loc.source } : {}),\n  });", "...(node.loc.source ? { file: node.loc.source } : {}),\n    ...(n >= 27 && node.loc.source ? { span: [node.start, node.end], ...(s.c.listener?.port ? { via: s.c.listener.port } : {}) } : {}),\n  });");
+      swap("    mark(s, node, r, 'draw:listen');\n", "    mark(s, node, r, 'draw:listen');\n    if (n >= 27 && node.loc.source) s.c.forms[s.c.forms.length - 1].port = binding.port;\n");
+      swap("sub.c.listener = { id: l.id, entry: as, reads: new Set() };", "sub.c.listener = { id: l.id, entry: as, reads: new Set(), port: l.port };");
       swap("line: node.loc.start.line, node: node.type,", "line: node.loc.start.line, ...(node.loc.source ? { file: node.loc.source } : {}), node: node.type,");
       swap("text: source.slice(node.start, node.end)", "text: (node.loc.source ? request.sourceOf(node.loc.source) : source).slice(node.start, node.end)");
       swap("return { n, sources, trace, holes, app: { state: {}, views, ports }, original };", "return { n, sources, trace, holes, app: { state: original.state ? { [original.state]: null } : {}, views, ports }, original };");
@@ -219,8 +222,11 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       const { answer } = modules;
       delete modules.answer;
       modules.measure = measure;
+      // A project's entry is read as its own file, so what it writes is credited to it by name.
+      assert.equal(answer.split('globalThis.acorn.parse(source, options)').length, 2, 'The answer changed');
+      const located = answer.replace('globalThis.acorn.parse(source, options)', () => 'globalThis.acorn.parse(source, request.project && mapping.writes.revisions.at(-1).n >= 27 ? { ...options, sourceFile: request.path } : options)');
       modules.answer = 'globalThis.respond = function respond(request) {\nif (request.moduleIndex) {\n' + returned(index, 'moduleIndex')
-        + '\n}\n' + returned(answer, 'answer') + '\n};\n' + follow;
+        + '\n}\n' + returned(located, 'answer') + '\n};\n' + follow;
     }
   }
   const guard = [

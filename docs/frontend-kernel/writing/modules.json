@@ -658,6 +658,12 @@
         "n": 26,
         "says": "Link through files that link to each other: a ring is read in rounds, each linking what the one before it wrote whole."
       }
+    },
+    {
+      "revision": {
+        "n": 27,
+        "says": "Read a project as its files: a function that fills its first parameter is a view with the files beside it in place, every form names its file, its span and the press it was written for, and every import is listed with what it brings."
+      }
     }
   ]
 }

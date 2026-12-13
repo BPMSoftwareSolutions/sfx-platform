@@ -19,8 +19,10 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 #cm-map.cm-panning, #cm-map.cm-panning * { cursor: grabbing !important; user-select: none; }
 /* The stage: the canvas and its controls, which full screen puts alone on the screen. */
 #cm-stage { display: flex; flex-direction: column; min-width: 0; }
-/* The camera's controls stand over the canvas's lower right, taking no room of their own. */
-#cm-camera:not([hidden]) { position: relative; z-index: 5; align-self: flex-end; height: 40px; margin: -52px 12px 12px 0; }
+/* Keep zoom controls clear of the observation band even on a narrow canvas. */
+#cm-camera:not([hidden]) { align-self: flex-end; flex: none; max-width: 100%; padding-top: 6px; }
+#cm-camera .cm-camera-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#cm-camera .cm-camera-act { flex: none; }
 #cm-map .cm-circuit-frame { margin: 0; }
 /* On the screen the canvas fills it, every circuit held to the screen's room (--cm-room) and centred on the canvas,
    a component's level among them: the level itself opens beneath the circuit, back in the console. */

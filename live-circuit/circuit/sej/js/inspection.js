@@ -1,6 +1,6 @@
 // @ts-check
-// The inspector reads only the projection that drew this board. No API read or
-// capability admission, and no fixture runs until a person presses Run.
+// Estate fixtures and operations are separate reads pinned to this drawing.
+// Only Run advances a fixture, with no capability admission.
 import { esc } from './draw.js';
 import { KERNELS } from './kernels.js';
 import { fixtureSteps, writingOfCircuit } from './from-sej.js';
@@ -20,17 +20,20 @@ function byReference(value) {
 /** @param {any} context @param {any} pin @param {any} fixtures @param {any} operations */
 export function estateExamples(context, pin, fixtures, operations) {
   const { identity, version } = pin, { doc } = context;
-  const refused = (/** @type {string} */ notice) => ({ ...context, examples: [], notice });
-  const matches = (/** @type {any} */ body) => body?.capabilityId === identity.capabilityId && String(body.model) === String(identity.estateModelId);
+  const refused = (/** @type {string} */ notice) => ({ ...context, world: {}, examples: [], notice });
+  const matches = (/** @type {any} */ body) => identity.estateModelId != null &&
+    body?.capabilityId === identity.capabilityId && String(body.model) === String(identity.estateModelId);
   if (fixtures?.contractId !== 'capability-fixtures.v1' || !Array.isArray(fixtures.fixtures)) return refused(W.readFailed);
   if (!matches(fixtures)) return refused(W.stale);
   if (!fixtures.fixtures.length) return refused(W.missing);
   if (operations?.contractId !== 'capability-operations.v1' || !Array.isArray(operations.scenarios)) return refused(W.readFailed);
   const scenario = operations.scenarios.find((/** @type {any} */ s) => s.id === version.id);
-  if (!matches(operations) || operations.digest !== identity.definitionDigest || String(operations.versionPk) !== String(identity.capabilityVersionPk)
-    || !scenario || scenario.digest !== version.definitionDigest || String(scenario.versionPk) !== String(version.versionPk)
-    || scenario.authority?.id !== doc.source.authority.id || scenario.authority.operations?.length !== doc.operations.length)
-    return refused(W.stale);
+  if (!matches(operations) || !identity.definitionDigest || identity.capabilityVersionPk == null ||
+    operations.digest !== identity.definitionDigest || String(operations.versionPk) !== String(identity.capabilityVersionPk) ||
+    !version.definitionDigest || version.versionPk == null || !scenario || scenario.digest !== version.definitionDigest ||
+    String(scenario.versionPk) !== String(version.versionPk) || !scenario.authority?.id ||
+    (doc.source.authority.id && scenario.authority.id !== doc.source.authority.id) ||
+    scenario.authority.operations?.length !== doc.operations.length) return refused(W.stale);
   const steps = [];
   let missing = '';
   for (const [i, op] of scenario.authority.operations.entries()) {
@@ -89,8 +92,13 @@ export async function readExamples(context, pin, signal) {
     const operations = fixtures?.fixtures?.length ? await get('operations') : null;
     return estateExamples(context, pin, fixtures, operations);
   } catch {
-    return { ...context, examples: [], notice: W.readFailed };
+    return { ...context, world: {}, examples: [], notice: W.readFailed };
   }
+}
+
+/** The wire may contain private data. Show only its declared status tokens. @param {any} value */
+function statusTokens(value) {
+  return [value?.status, value?.code].filter(x => typeof x === 'string' && /^[A-Z][A-Z0-9_]*$/.test(x));
 }
 
 /** @param {any} context */
@@ -118,7 +126,7 @@ export function inspectionOf(context) {
     // nor a source of answers. Never render its serialized payload.
     const outcomes = doc.then.variants;
     const outcome = outcomes.length === 1 ? outcomes[0].id : outcomes.find((/** @type {any} */ x) => x.id === f.expected?.outcome)?.id;
-    const status = [f.expected?.status, f.expected?.code].filter(x => typeof x === 'string' && /^[A-Z][A-Z0-9_]*$/.test(x));
+    const status = statusTokens(f.expected);
     return { label: [W.fixture + ' ' + (i + 1), ...status].join(' · '), given: f.input, answers: f.answers, expect: { outcome, response: f.expected } };
   });
   const examples = context.examples ?? (source?.examples?.length ? source.examples : doc?.fixtures?.examples ?? cases ?? []);
@@ -192,9 +200,12 @@ function trace(run) {
 
 /** @param {any} f @param {any} result */
 function report(f, { state, reason, run }) {
-  const got = run?.caught ? W.stop + ' ' + run.caught.step + ' · ' + run.caught.side : run?.outcome ?? W.none;
+  const wire = f.expect && Object.hasOwn(f.expect, 'response');
+  const expected = [f.expect?.outcome ?? W.none, ...(wire ? statusTokens(f.expect.response) : [])].join(' · ');
+  const got = run?.caught ? W.stop + ' ' + run.caught.step + ' · ' + run.caught.side :
+    [run?.outcome ?? W.none, ...(wire ? statusTokens(run?.result) : [])].join(' · ');
   return `<section class="si-report" data-verdict="${state}"><strong>${esc(W[/** @type {keyof typeof W} */ (state)])}</strong> · ${esc(f.label)}
-    <div>${esc(W.expected)} <b>${esc(f.expect?.outcome ?? W.none)}</b> · ${esc(W.observed)} <b>${esc(got)}</b></div>
+    <div>${esc(W.expected)} <b>${esc(expected)}</b> · ${esc(W.observed)} <b>${esc(got)}</b></div>
     ${reason ? `<p>${esc(reason)}</p>` : ''}${run ? `<details><summary>${esc(W.executed)} · ${esc(W.kernel)} <b>${esc(run.kernel)}</b></summary>${trace(run)}</details>` : ''}</section>`;
 }
 
@@ -213,10 +224,17 @@ async function play(board, view, fixtures, theme) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (/** @type {number} */ ms) => new Promise(resolve => setTimeout(resolve, reduced ? 0 : ms));
   const parts = [...board.querySelectorAll('[data-sej-part]')];
-  const grouped = new Map();
-  for (const p of parts) for (const name of JSON.parse(p.getAttribute('data-sej-operations') ?? '[]'))
-    grouped.set('operation:' + name, p);
+  const grouped = new Map(), providers = new Map();
+  for (const p of parts) {
+    const ops = p.getAttribute('data-sej-operations');
+    for (const name of JSON.parse(ops ?? p.getAttribute('data-sej-provides') ?? '[]')) {
+      if (ops) grouped.set('operation:' + name, p);
+      providers.set(name, p.getAttribute('data-sej-part'));
+    }
+  }
   const wires = [...board.querySelectorAll('[data-from][data-to]')];
+  const kernels = new Map(wires.filter(w => w.getAttribute('data-to')?.startsWith('kernel:'))
+    .map(w => [w.getAttribute('data-from'), w.getAttribute('data-to')]));
   const follow = (/** @type {string} */ key) => {
     const node = parts.find(p => p.getAttribute('data-sej-part') === key) ?? grouped.get(key);
     if (!node) return false;
@@ -244,7 +262,7 @@ async function play(board, view, fixtures, theme) {
   });
   stopTrace = cancel;
   close.onclick = cancel;
-  document.body.append(bar);
+  (document.fullscreenElement ?? document.body).append(bar);
   observer.observe(document.body, { childList: true, subtree: true });
   const id = view.source?.id ?? view.doc.id;
   const reports = [];
@@ -281,16 +299,20 @@ async function play(board, view, fixtures, theme) {
     await wait(220);
     if (!alive()) return;
     let next = execution.next(), complete = true;
+    /** @type {string[]} */
+    let lastKeys = [];
     while (!next.done) {
       const { path, provider } = next.value;
       const name = view.parentOperation ?? path[0];
       const op = view.doc?.operations?.find((/** @type {any} */ x) => x.name === name);
-      const keys = ['operation:' + name];
-      if (grouped.has(keys[0])) keys.push(grouped.get(keys[0]).getAttribute('data-sej-part'));
+      const keys = ['operation:' + name, 'call:' + name];
       if (op?.request) keys.push('operation:' + op.request);
       if (op?.slot) keys.push('slot:' + op.slot);
-      if (op?.provider || provider) keys.push('provider:' + (op?.provider ?? provider));
-      if (op?.calls) keys.push('provider:' + op.calls);
+      const served = providers.get(name) ?? 'provider:' + (op?.provider ?? op?.calls ?? provider);
+      keys.push(served);
+      const kernel = kernels.get(served);
+      if (kernel) keys.push(kernel);
+      lastKeys = keys;
       if (path.length === 1 && next.value.index > 0) owner?.step(next.value.index - 1);
       if (!follow(keys[0])) complete = false;
       for (const key of keys) lights.set(key, 'current');
@@ -311,7 +333,7 @@ async function play(board, view, fixtures, theme) {
     owner?.finish(result);
     owner = null;
     const tone = state === 'success' ? 'passed' : state === 'failure' ? 'expected' : 'failed';
-    if (run?.caught) lights.set('operation:' + (view.parentOperation ?? run.caught.step), 'failed');
+    if (run?.caught || !run) for (const key of lastKeys) lights.set(key, 'failed');
     if (!view.parentOperation && run?.outcome) {
       lights.set('then', tone);
       lights.set('variant:' + run.outcome, tone);

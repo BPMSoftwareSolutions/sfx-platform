@@ -1,4 +1,6 @@
 // @ts-check
+import { scenarioReads } from '../../sej/js/inspect.js';
+
 /**
  * One circuit, as the workbench draws and maintains it (contracts/circuit.schema.json), from the capability document the console makes of
  * a capability's published reads (console-documents.js capabilityDocument: its scenario circuit and its details). The circuit maintenance
@@ -27,7 +29,6 @@ const FIELD = /^[a-zA-Z][A-Za-z0-9_]*$/;
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
 const digestOf = (/** @type {any} */ d) => (typeof d === 'string' && DIGEST.test(d) ? d : null);
 
-import { scenarioReads } from '../../sej/js/inspect.js';
 const drawnCircuits = new WeakMap();
 /**
  * A circuit kept with its emblems pinned, as it is drawn: each emblem as circuitOf resolves one, the console's picture of that subject or

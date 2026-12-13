@@ -4,7 +4,13 @@
   // on it are its ports. The files beside it are read in their own scope and run
   // in place. An operation of a package is the step that requires its provider.
   const componentRule = binding.component, componentOf = id => componentRule.rules.find(r => r.id === id);
-  const project = request.project ?? null, requires = [];
+  const project = request.project ?? null, requires = [], listed = [];
+  // In a project, an exported function that fills its first parameter is a view: the files beside it run in place (revision 27).
+  const fills = f => { const into = f.params[0]?.type === 'Identifier' && f.params[0].name; let yes = false;
+    if (into) visit(f.body, x => { const t = x.type === 'CallExpression' && x.callee.object?.name === into && ruleFor(x)?.sej; if (t && (t.$append || t.$replace)) yes = true; });
+    return yes; };
+  const viewEntry = !!componentRule && !!project && n >= 27 && !syntax.body.some(x => x.declaration?.type === 'ClassDeclaration') &&
+    syntax.body.some(x => x.type === 'ExportNamedDeclaration' && x.declaration?.type === 'FunctionDeclaration' && fills(x.declaration));
   const onlyClass = componentRule && syntax.body.every(x => !x.type.startsWith('Export') || x.declaration?.type === 'ClassDeclaration') && machine?.type === 'ClassDeclaration' && !machine.superClass ? machine : null;
   let drawing = null;
   function componentInspect() { return false; }
@@ -15,9 +21,11 @@
     for (const x of tree.body) {
       if (x.type !== 'ImportDeclaration') continue;
       const from = x.source.value, found = request.tree?.(at, from);
+      const one = { file: at, line: x.loc.start.line, from, names: x.specifiers.map(p => p.local.name), ...(found?.path ? { to: found.path, missing: !!found.missing } : { calls: [] }) };
+      listed.push(one);
       for (const spec of x.specifiers) {
         const name = spec.imported ? spec.imported.name ?? spec.imported.value : spec.type === 'ImportDefaultSpecifier' ? 'default' : '*';
-        if (!found?.path) env.vars.set(spec.local.name, { kind: 'dep', from, name, path: [] });
+        if (!found?.path) env.vars.set(spec.local.name, { kind: 'dep', from, name, path: [], of: one });
         else if (found.missing) requires.push({ from: found.path, name, line: x.loc.start.line, ...(x.loc.source ? { file: x.loc.source } : {}), missing: true });
         else {
           if (!held.has(found.path)) linkFile(found.syntax, found.path, scope(null), held);
@@ -39,7 +47,9 @@
   }
   function requireProvider(s, x, dep) {
     const call = [dep.name, ...dep.path].join('.'), op = project?.operations?.find(o => o.module === dep.from && o.call === call);
-    requires.push({ from: dep.from, call, line: x.loc.start.line, ...(x.loc.source ? { file: x.loc.source } : {}), provider: op?.provider ?? null });
+    const at = { from: dep.from, call, line: x.loc.start.line, ...(x.loc.source ? { file: x.loc.source } : {}), provider: op?.provider ?? null };
+    requires.push(at);
+    if (dep.of && !dep.of.calls.some(c => c.file === at.file && c.line === at.line && c.call === call)) dep.of.calls.push({ call, file: at.file, line: at.line, provider: at.provider });
     if (!op || s.c.inline) return scalar(hole(s, x));
     const request = x.arguments[0] ? expression(s, x.arguments[0]) : literal({}), when = guard(s), name = number(s.c, op.step);
     s.c.steps.push({ name, provider: op.provider, ...(when === true ? {} : { when }), expression: request });
@@ -49,7 +59,7 @@
   }
   const componentRead = read;
   read = function readComponent(s, x) {
-    if (!onlyClass || !x) return componentRead(s, x);
+    if (!(onlyClass || viewEntry) || !x) return componentRead(s, x);
     if (x.type === 'AwaitExpression') { mark(s, x, componentOf('await'), 'await'); return read(s, x.argument); }
     if (x.type === 'CallExpression') {
       const dep = dependencyOf(s, x.callee);
@@ -94,7 +104,7 @@
         if (form.op === 'call' && !needed.has(form.target) && transformations.has(form.target)) {
           const t = transformations.get(form.target), from = s.c.forms.length;
           needed.set(t.id, t);
-          credit(s, onlyClass, rule, t.expression);
+          credit(s, onlyClass ?? syntax, rule, t.expression);
           claim(s.c, 'named:' + t.id, from);
           include(t.expression);
         }
@@ -115,6 +125,7 @@
     };
     for (const [key, r] of entries(componentRule.reflects)) boundary.view.reflects[key] ??= r;
     linkFile(syntax, request.path ?? file, root, new Map());
+    if (viewEntry) return { ...viewBoundary(boundary.view), requires, imports: listed };
     const body = onlyClass.body.body, b = boundary.view;
     const draws = m => {
       const into = m.kind === 'method' && m.value.params[0]?.name;
@@ -147,5 +158,5 @@
       views.push({ region, source, when: is(path(state, 'state'), 'object'),
         given: object({ [state]: path(state, 'state'), ...(heard ? { instances: path(state + '.instances', 'state') } : {}) }) });
     }
-    return { ...shape, kind: own ? 'component' : 'machine', out: Object.create(null), requires };
+    return { ...shape, kind: own ? 'component' : 'machine', out: Object.create(null), requires, ...(n >= 27 ? { imports: listed } : {}) };
   }

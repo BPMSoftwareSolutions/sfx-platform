@@ -59,7 +59,7 @@
   };
   read = function selectRead(s, x) {
     if (x?.type !== 'CallExpression') return walkRead(s, x);
-    if (parameterCalls.has(x) && lookup(s.env, x.callee.name)?.get(x.callee.name)?.kind !== 'fn')
+    if (parameterCalls.has(x) && !['fn', ...(n >= 27 ? ['out'] : [])].includes(lookup(s.env, x.callee.name)?.get(x.callee.name)?.kind))
       return scalar(hole(s, x));
     const [arg] = x.arguments;
     if (comparators.has(x)) {

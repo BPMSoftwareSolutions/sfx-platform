@@ -1194,23 +1194,43 @@ the browser and on desktop. The inspector shows the scenario, its inputs, steps 
 A reader can follow the board without leaving the page. If a view carries only an outline, the
 reader can still inspect it and see which evidence is missing.
 
-**Run fixture** uses the selected example. **Run all** checks the examples for that scenario.
-Each run resolves through the shared SEJ engine with the supplied provider answers. Opening the
-inspector admits no live operation. Results show the expected and observed outcomes, the
-kernel and the steps reached. A matching failure is shown separately. Only a declared success
-with a usable answer verifies. An input available only by reference cannot be replayed here.
+**Run fixture** closes the inspector and runs the selected example on the board where the
+reader opened it. **Run all** follows each example in order. Watch the event, operation,
+provider and wire light as the kernel reaches them. The result names the expected and
+observed outcomes and the steps reached. **Stop** cancels the remaining steps. Closing
+the result clears its lights. Changing circuits ends the old trace.
 
-Use `sej/js/inspect.js` for both full drawings and compact controls. Resolve the displayed
-revision, its dependencies, kernel and examples together. Never attach another revision's
-proof by matching the scenario name. On Lifecycle the SEJ that is run also produces the
-drawing and the starting document for a trial. A saved trial is read from its own declaration.
+Opening **Inspect** admits no live operation. For an estate scenario it can read published
+fixtures and operations. The capability, model, version and scenario digests must agree with
+the drawing. Missing executable dependencies, an input kept only by reference or a different
+revision leave the example unverified. The shared SEJ engine executes the declared steps
+using the fixture's provider answers. An expectation supplies no provider answer.
 
-For a visual check, open **Coding agent → Frontend kernel → navigation.sej.json** and inspect
-the render-detail circuit. Compare the labels on the board with both rows after **Run all**.
-The successful row shows `DRAWN` twice and the expected failure shows `NOT_DRAWN` twice.
-On **API catalogue → Lifecycle**, open `compare-kernel-evidence`. Both `COMPARABLE` and
-`DIFFERS` must be visible on that board and match their respective results. Changing the
-fixture clears the prior result. Closing the dialog returns to the original board.
+Explorer can also draw an API command from the active catalogue after both estate readers
+report it missing. The console shows the catalogue generation and digest. A failed read,
+a different namespace or a different scenario cannot establish that identity. A fixture for
+a command must match its complete recorded response and reach a declared success with
+a usable answer. A matching refusal, missing answer or failed outcome never counts.
+
+Use `sej/js/inspect.js` for full drawings and compact controls. Resolve the displayed revision,
+dependencies, kernel and examples together. On Lifecycle the same SEJ produces the drawing
+and the starting document for a trial. A saved trial uses its own declaration.
+
+Check the result in the browser and on desktop.
+
+- In **Explorer**, open `arrange-agent-conversation` in **Scenario circuit blueprint**.
+  The capability heading must clear the legend. The event, execution heading, return
+  instruction, control and page caption must stay inside **When / Event**. Resize the
+  window and check that the camera controls leave the observation text visible.
+  **Run fixture** should show `answer` in progress on the circuit with the inspector gone.
+  In the retained generation 55, all five examples returned `RETURNED`. Three returned
+  `KEPT` and verified. Two returned `REFUSED`, so **Run all** must show **3 / 5**.
+- In **Coding agent → Frontend kernel → navigation.sej.json**, inspect the render-detail
+  circuit. **Run all** shows `DRAWN` twice on the successful row and `NOT_DRAWN` twice on
+  the expected failure row. Only one fixture verifies.
+- In **API catalogue → Lifecycle**, open `compare-kernel-evidence`. Stop during `evidence`
+  and confirm `compare` never lights. Run both examples again. The results must match
+  `COMPARABLE` and `DIFFERS` on that board. Only `COMPARABLE` verifies.
 
 ## The shared SEJ engine, 2026-12-11
 

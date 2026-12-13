@@ -63,7 +63,7 @@ export function cameraSlots(c,P,{drawn,screen}) {
 // camera, or none), key the circuit it is (a look, capability, child and run newly drawn opens fitted). full() says
 // whether the canvas is on the screen; windowed() returns it to the console, settled when it has.
 // The least room a circuit is drawn in (console-design.css holds the estate's canvas to it too).
-const FLOOR=240;
+const FLOOR=320;
 export function mountCamera({map,host,stage,draw,foot=null}) {
   let P=null,key=null,cam=null,drag=null,swallow=false,said='',refused='';
   const svg=()=>map.querySelector('svg.cm-circuit');
@@ -151,12 +151,13 @@ export function mountCamera({map,host,stage,draw,foot=null}) {
     if(pane && pane!==held && seen) { held=pane; for(const n of pane.children) seen.observe(n); }
     const shows=pane ? Math.min(view,pane.getBoundingClientRect().top+pane.clientTop+pane.clientHeight) : view,scrolled=pane ? pane.scrollTop : scrollY;
     const below=full() ? 0 : foot && getComputedStyle(foot).position==='sticky' ? foot.offsetHeight : 0;
-    const next=Math.max(FLOOR,Math.floor(full() ? view-top-(parseFloat(getComputedStyle(stage).paddingBottom) || 0)-2 : shows-below-(top+scrolled)-12));
+    const available=full() ? view-top-(parseFloat(getComputedStyle(stage).paddingBottom) || 0)-2 : shows-below-(top+scrolled)-12;
+    const next=Math.max(FLOOR,Math.floor(available-host.offsetHeight));
     if(next!==room) { room=next; map.style.setProperty('--cm-room',next+'px'); map.style.scrollMarginBottom=(below+12)+'px'; }
   }
   measure();
   addEventListener('resize',measure);
-  if(seen) { seen.observe(document.documentElement); if(foot) seen.observe(foot); if(stage) seen.observe(stage); }
+  if(seen) { seen.observe(document.documentElement); seen.observe(host); if(foot) seen.observe(foot); if(stage) seen.observe(stage); }
   // On the screen and off it, by the control, F, Esc or the window: the room and the control follow.
   document.addEventListener('fullscreenchange',()=>{ measure(); paint(); });
   // Esc leaves the screen. A browser takes Esc for itself there; a window that hands it to the page (the desktop's)

@@ -228,7 +228,8 @@
   const compiling = new Set();
   invoke = function scanInvoke(s, f, args, owner) {
     if (!scans || f.env !== root || owner || !f.node.id || f.node.params.some(p => p.type !== 'Identifier') ||
-        !f.node.body.body?.some(x => binding.loops.includes(x.type))) return branchInvoke(s, f, args, owner);
+        !f.node.body.body?.some(x => binding.loops.includes(x.type)) ||
+        (n >= 27 && args.some(a => a && !Object.hasOwn(a, 'expr')))) return branchInvoke(s, f, args, owner);
     const id = 'iterate-' + f.node.start;
     if (compiling.has(id)) return scalar(hole(s, f.node));
     if (!localDefinitions.has(id)) {

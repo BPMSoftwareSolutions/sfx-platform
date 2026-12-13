@@ -17,11 +17,15 @@ function traceParts(svg,drawing,cap) {
     if(!part?.part) return;
     const q=new URLSearchParams(part.href),n=Number(q.get('n') ?? 1)-1;
     let key=part.part;
-    if(q.get('at')==='operation' && ops[n]) key='operation:'+ops[n].name;
+    if((part.part==='operation' || part.part==='call') && ops[n]) key=part.part+':'+ops[n].name;
+    else if(part.part==='field' && cap.given.fields[n]) key='field:'+cap.given.fields[n].name;
     else if(part.part==='outcome' && cap.then.variants[n]) key='variant:'+cap.then.variants[n].id;
-    else if(part.part==='provider' && cap.providers[n]) key='provider:'+cap.providers[n].id;
-    if(!individual && part.part==='provider' && part.steps?.length)
-      node.setAttribute('data-sej-operations',JSON.stringify(part.steps.map(j=>ops[j-1]?.name).filter(Boolean)));
+    // A provider can appear on several pages. Bind its own operations and wire.
+    else if(part.part==='kernel') key='kernel:'+part.id;
+    else if(part.part==='provider' && part.steps?.length) {
+      key='provider:'+part.id;
+      node.setAttribute(individual?'data-sej-provides':'data-sej-operations',JSON.stringify(part.steps.map(j=>ops[j-1]?.name).filter(Boolean)));
+    }
     node.setAttribute('data-sej-part',key);
     keys.set(part.id,key);
   });

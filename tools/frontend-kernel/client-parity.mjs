@@ -18,6 +18,39 @@ const agent = '/circuit/agent';
 const words = JSON.parse(readFileSync(new URL('../../live-circuit/circuit/agent/frontend/data/surface.json', import.meta.url)));
 const catalogue = '/circuit/api-catalogue?consumer=' + reader.id + '&sel=need:' + need.id;
 
+// Check real text after font selection and SVG scaling. A valid document can
+// still paint outside its box or have a control cover the observation band.
+async function checkBlueprint(svg, id) {
+  const problems = await svg.evaluate(async (s, id) => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const bad = [];
+    const nodes = Array.from(s.querySelectorAll('.cm-nodes > .cm-n'));
+    const rect = el => el.getBoundingClientRect();
+    const contains = (parent, child) => {
+      const a = rect(parent), b = rect(child);
+      if (!b.width || !b.height || b.left < a.left - 0.5 || b.right > a.right + 0.5 ||
+          b.top < a.top - 0.5 || b.bottom > a.bottom + 0.5) bad.push(child.textContent);
+    };
+    const [input, lane, output] = s.querySelectorAll('.cm-frames .cm-f-lane');
+    if (!(rect(input).right < rect(lane).left && rect(lane).right < rect(output).left)) bad.push('lane overlap');
+    const heading = nodes.find(n => n.textContent.includes(id) && !n.dataset.sejPart);
+    const legend = nodes.find(n => n.textContent === 'Input');
+    if (rect(heading).right >= rect(legend).left) bad.push('legend overlap');
+    for (const node of nodes) {
+      for (const label of node.querySelectorAll('text')) contains(node.firstElementChild, label);
+      if (/^(Page |Execution ·|Open complete)/.test(node.textContent) || node.dataset.sejPart === 'event')
+        contains(lane, node.firstElementChild);
+    }
+    const returns = Array.from(s.querySelectorAll('.cm-words text')).find(n => n.textContent.startsWith('Each call returns'));
+    contains(lane, returns);
+    if (s.querySelector('[data-sej-part=event] text').textContent !== id + '-requested') bad.push('event truncated');
+    if (rect(s).bottom > rect(document.querySelector('#cm-camera')).top + 0.5) bad.push('camera overlap');
+    return bad;
+  }, id);
+  assert.deepEqual(problems, []);
+}
+
 async function walk(start) {
   const C = await start();
   const { page, context, origin, name } = C;
@@ -26,7 +59,12 @@ async function walk(start) {
     ? JSON.parse(readFileSync(process.env.SFX_PROVIDER_OBSERVATION, 'utf8')) : null;
   page.setDefaultTimeout(15000);
   page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const paths = new Set();
+  page.on('console', m => {
+    if (m.type() !== 'error') return;
+    if (paths.has(m.location().url) && /^Failed to load resource: .*404/.test(m.text())) return;
+    errors.push(m.text());
+  });
   const shot = async id => {
     if (out) await page.screenshot({ path: path.join(out, name + '-' + id + '.png'), timeout: 22000 });
   };
@@ -109,7 +147,7 @@ async function walk(start) {
     // Sample painted frames, including clipping. A final label alone cannot prove
     // that the selected board lit up, moved in order, or stopped on the right part.
     const runInspected = async (scope, expected, all = false) => {
-      const svg = scope.locator('svg.bp').first();
+      const svg = scope.locator('svg.bp, svg.cm-circuit').first();
       const frames = await svg.evaluateHandle(board => {
         const seen = { steps: [], outcomes: [], wires: false, other: false, modal: false };
         const visible = part => {
@@ -124,7 +162,7 @@ async function walk(start) {
             seen.modal ||= !!document.querySelector('dialog.sej-inspector[open]');
             seen.other ||= document.querySelectorAll('[data-sej-trace]').length !== 1;
             const node = Array.from(board.querySelectorAll('[data-sej-light=current]')).find(p => p.dataset.sejPart === 'operation:' + step);
-            if (visible(node) && parseFloat(getComputedStyle(node.querySelector('.box')).strokeWidth) >= 3 && seen.steps.at(-1) !== step) seen.steps.push(step);
+            if (visible(node) && parseFloat(getComputedStyle(node.querySelector('.box') ?? node.firstElementChild).strokeWidth) >= 3 && seen.steps.at(-1) !== step) seen.steps.push(step);
             seen.wires ||= Array.from(board.querySelectorAll('path[data-sej-light=current]')).some(w => getComputedStyle(w).animationName === 'sej-flow');
           }
           const end = board.querySelector('[data-sej-part^="variant:"][data-sej-light]');
@@ -298,6 +336,45 @@ async function walk(start) {
     assert.equal(await inspector.locator('[data-verify]').count(), 0);
     await shot('explorer');
     await closeInspector();
+    // This API command has no estate definition. Reproduce the two published
+    // misses. Only these GETs may log 404, then require the verified catalogue.
+    const misses = new Map([['details', 'CAPABILITY_NOT_FOUND'], ['scenario', 'CELL_EXECUTION_FAILED']]);
+    const command = 'arrange-agent-conversation';
+    for (const [read, error] of misses) {
+      await context.route('**/workspace/circuits/' + command + '/' + read + '*', route => {
+        assert.equal(route.request().method(), 'GET');
+        paths.add(route.request().url());
+        return route.fulfill({ status: 404, json: { error } });
+      });
+    }
+    await open('/circuit/explorer?capability=' + command + '&look=wide&at=circuit&n=1');
+    const explorer = page.locator('#cm-map'), wide = explorer.locator('svg.cm-circuit');
+    await wide.locator('[data-sej-part="operation:answer"]').waitFor();
+    assert.equal(paths.size, 2);
+    await checkBlueprint(wide, command);
+    await shot('command');
+    await C.size(1050, 820);
+    await checkBlueprint(wide, command);
+    await shot('command-compact');
+    await C.size(1600, 1000);
+    await inspect(page.locator('.cm-tools'));
+    await runInspected(explorer, { steps: ['answer'], outcomes: ['variant:RETURNED'] });
+    assert.equal(await trace.locator('[data-verdict=success]').count(), 1);
+    await dismissTrace();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const entry of ['explorer', 'catalogue']) {
+      if (entry === 'catalogue') await open('/circuit/api-catalogue?open=' + command);
+      await inspect(page.locator(entry === 'explorer' ? '.cm-tools' : '.canvas'));
+      assert.equal(await inspector.locator('option').count(), 5);
+      await inspector.locator('[data-all]').click();
+      await inspector.waitFor({ state: 'hidden' });
+      await page.locator('.si-trace[data-finished]').waitFor();
+      results[entry + 'Verification'] = await trace.locator('[data-verdict]').evaluateAll(rows => rows.map(r => r.dataset.verdict));
+      assert.deepEqual(results[entry + 'Verification'], ['success', 'success', 'failed', 'failed', 'success']);
+      assert.match(await trace.innerText(), /3 \/ 5/);
+      await shot(entry + '-verdicts');
+      await dismissTrace();
+    }
     assert.deepEqual(errors, []);
     return results;
   } catch (e) {
