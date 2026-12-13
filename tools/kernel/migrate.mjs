@@ -23,6 +23,7 @@ import { change, qualifyTools, toolSource } from './writing.mjs';
 import { INSTANT, besideOf, parityOf, spellings } from './parity.mjs';
 import { fixturesOf, kept, verifyFixtures } from './fixtures.mjs';
 import { profilesOf } from './hosts.mjs';
+import { validateSEJ } from '../frontend-kernel/validate-sej.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const candidateOf = (/** @type {string} */ file) => path.join(ROOT, 'artifacts/node-tool/candidates', file.replace(/\.m?js$/, '.sej.json'));
@@ -58,10 +59,11 @@ async function candidate(file, examplesFile) {
       fixtures, answers,
     };
     const out = candidateOf(file);
-    fs.mkdirSync(path.dirname(out), { recursive: true });
     // A document this large means a rule writes a value out more than once: revise the rules.
     const text = JSON.stringify(document, null, 2) + '\n';
     if (text.length > 5_000_000) throw Error(`The document is ${(text.length / 1e6).toFixed(1)} MB: a rule writes a value out more than once`);
+    validateSEJ(JSON.parse(text));
+    fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, text);
     console.log('candidate', path.relative(ROOT, out));
   } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
@@ -109,6 +111,7 @@ function startedAsOriginal(document) {
 /** @param {string} file */
 async function retire(file) {
   const document = JSON.parse(fs.readFileSync(candidateOf(file), 'utf8'));
+  validateSEJ(document);
   const original = path.join(ROOT, file), retired = path.join(ROOT, document.retired), output = original.replace(/\.m?js$/, '.sej.json');
   if (document.file !== file || document.retired !== retiredOf(file)) throw Error('The candidate names another file');
   if (sha256(toolSource(file)) !== document.original) throw Error('The original changed since its candidate was written');

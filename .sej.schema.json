@@ -1,0 +1,6571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SideFX SEJ document",
+  "description": "Installed frontend and Node tool modules. Use #/$defs/source to check one draft source and #/$defs/candidate for a frontend document awaiting its proof. Generated evidence belongs to migration tooling.",
+  "type": "object",
+  "required": [
+    "file"
+  ],
+  "if": {
+    "required": [
+      "retired"
+    ]
+  },
+  "then": {
+    "$ref": "#/$defs/tool"
+  },
+  "else": {
+    "$ref": "#/$defs/frontend"
+  },
+  "$defs": {
+    "source": {
+      "title": "One SEJ source",
+      "description": "Declare inputs in given. Steps execute in order. Each step name makes its answer available to later expressions. The first matching outcome ends the run.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "given",
+        "steps",
+        "outcomes"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "../sej/contracts/sej-source.schema.json",
+          "description": "Present when the source is kept as its own document in a registry folder beside sej/ (as the API catalogue keeps each in data/sej): the contract it is held to, relative to that folder."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 120
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shape": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The circuit shape it's drawn in, one of sej/data/sej.json derives.shapes (a catalogue command is `command`: its request composed by `prepare`, its call through the generic capability invocation); with none, the default."
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "given": {
+          "type": "array",
+          "description": "The capability's inputs, the fields its expressions read from `input`.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "type": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "object",
+                "description": "The input's JSON Schema. A field that holds personal or health data says so here: `x-classification` (public, internal, pii, phi), and how it is redacted before a model reads it, `x-redact` (digest, the default: an identifier sent as its sha256; mask: free text with `x-redact-classes` masked where they stand). A pii or phi value reaches no model, log or fixture unredacted (the finding classified-to-model).",
+                "properties": {
+                  "x-classification": {
+                    "enum": [
+                      "public",
+                      "internal",
+                      "pii",
+                      "phi"
+                    ]
+                  },
+                  "x-redact": {
+                    "enum": [
+                      "digest",
+                      "mask"
+                    ]
+                  },
+                  "x-redact-classes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "email",
+                        "phone",
+                        "name"
+                      ]
+                    }
+                  }
+                }
+              },
+              "required": {
+                "const": false,
+                "description": "An input the capability may be given without: what it takes doesn't require it (a fixture run holds a request without it). Left out, the input is required."
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name. A call kept in the estate with no request expression of its own (its request is what its binding composes, as a capability read from the estate may be) names its provider and holds no expression; nothing is invented for it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "expression"
+                ]
+              },
+              {
+                "required": [
+                  "runs"
+                ]
+              }
+            ],
+            "dependentRequired": {
+              "each": [
+                "provider",
+                "limit"
+              ],
+              "as": [
+                "each"
+              ],
+              "limit": [
+                "each"
+              ]
+            },
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9.-]*$",
+                "maxLength": 80
+              },
+              "provider": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9./-]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expression": {
+                "$ref": "#/$defs/expression"
+              },
+              "statement": false,
+              "runs": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120,
+                "description": "A step that runs another scenario of its own capability (the kernels' invoke-scenario; its target is what the scenario read publishes as targetScenarioId): the kernel enters that scenario, a circuit of its own keyed by its id, sent the step's expression (or its carrier, or the whole input when it writes neither), and the step answers that scenario's result. It names no provider and is never mocked: a fixture run executes the scenario through the same kernel, only that scenario's own providers mocked, from the fixture's answer for this step ({ answers, expect })."
+              },
+              "when": {
+                "$ref": "#/$defs/expression",
+                "description": "A call made only when this expression answers true, over the inputs and the steps before it: when it doesn't, the provider is not called and the step answers nothing (null). A fixture run shows the step as not called."
+              },
+              "each": {
+                "$ref": "#/$defs/expression",
+                "description": "A call made once for each item of a list: this expression answers the list, and the request expression reads the item by the name `as` gives it ({\"op\":\"path\",\"from\":\"<as>\",\"path\":\"\"}). The step's answer is the list of what each call answered, in order."
+              },
+              "carrier": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request"
+                ],
+                "description": "A call that passes the run's carrier, as the estate's binding declares it (requestPath, resultMode replace-carrier, resultPath): the carrier starts as the input, the provider is sent the carrier at `request` ('.' the whole of it) when the step writes no expression, and its answer replaces the carrier, or is bound into it at `result`. A fixture run carries it the same way, so each mocked answer is what the next call is sent.",
+                "properties": {
+                  "request": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "result": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              },
+              "as": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "maxLength": 40,
+                "description": "The name an item is read by in the request expression; `item` when none is given."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The most calls the list may make (the kernels' maximumIterations): a longer list is refused before the first call."
+              },
+              "role": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "selection"
+                ],
+                "description": "A step that asks a model holds its role: which model provider answers it, what it is told and the shape its answer must take. The model is the role's selection, so swapping it is an edit at /steps/<name>/role/selection.",
+                "properties": {
+                  "selection": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "answers": {
+                    "type": "object",
+                    "description": "The JSON Schema the model's answer must hold."
+                  }
+                }
+              }
+            },
+            "description": "Give each step a unique name. An expression computes a value, builds a provider request or supplies the inputs to another source through runs.",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "when"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "provider"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "each"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "provider"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "not": {
+              "required": [
+                "provider",
+                "runs"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "outcomes": {
+          "type": "array",
+          "description": "Each outcome and the expression that selects it, over the steps' answers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "when"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "classification": {
+                "enum": [
+                  "success",
+                  "failure",
+                  null
+                ]
+              },
+              "when": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/expression"
+                  },
+                  {
+                    "const": true
+                  }
+                ]
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "named": {
+          "type": "array",
+          "description": "Its named transformations: an expression kept under a name, which any step reaches with {\"op\":\"call\",\"target\":\"<id>\",\"value\":…}. The circuit keeps them in its source bundle (semanticTransformations).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "expression"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "expression": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        },
+        "continues": {
+          "type": "array",
+          "description": "Where it goes on to after an outcome: each outcome that continues names the scenario it starts (a source of its own, keyed by that scenario's id), and the edge group its selections share. The circuit keeps each as a selection transition and its group (bundle transitions and edgeGroups).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outcome",
+              "scenario"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "scenario": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120
+              },
+              "group": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120
+              },
+              "policy": {
+                "enum": [
+                  "first-match",
+                  "all-matching"
+                ]
+              }
+            }
+          }
+        },
+        "feature": {
+          "$ref": "#/$defs/feature",
+          "description": "Its canonical feature spec, where its authoring began (sej/contracts/feature-spec.schema.json). Its first SEJ was scaffolded from it, and every SEJ edit brings it back in step (sej/js/feature.js featureOfSource)."
+        },
+        "answer": {
+          "type": "object",
+          "description": "The JSON Schema of what it hands back. When it is bound as another capability's provider, a fixture's mocked answer for that call is held to it."
+        },
+        "providers": {
+          "type": "array",
+          "description": "The contracts of the providers its steps call, as the catalogue declares them: what each takes and what it answers. A fixture run holds each request a step composes to its provider's `request` and each mocked answer to its `answer`. A provider that is itself a source on the screen needs no entry: its inputs are what it takes and its `answer` what it answers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9./-]*$"
+              },
+              "request": {
+                "type": "object",
+                "description": "The JSON Schema of what it takes."
+              },
+              "answer": {
+                "type": "object",
+                "description": "The JSON Schema of what it answers."
+              }
+            }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "description": "Its fixtures: what every expression is previewed on, and what the circuit is tested on virtually. Each gives the inputs and, for every call, the answer its provider would give, so the circuit runs with every provider mocked (sej/js/from-sej.js fixtureRunOf): each request held to its provider's contract, each mocked answer to the contract of what that provider answers, and the run ending at the outcome it expects, the only way a fixture holds. A call made for each item of a list takes a list of answers, one per call.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "given",
+              "expect"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "given": {
+                "type": "object"
+              },
+              "answers": {
+                "type": "object",
+                "description": "Each call step's mocked answer, by the step's name. A step that runs a scenario of its own capability (runs) takes that scenario's fixture instead, { answers, expect }: the scenario is executed, never mocked."
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "outcome"
+                ],
+                "description": "The declared outcome the run must reach. A fixture run is a real execution through a kernel with only the providers' answers mocked, and it holds only when it reaches this outcome. A run caught at a contract, sent a call no fixture answers, or ending at no outcome never holds: testing takes no refusal as a pass. A case that must fail is an outcome the capability declares (a failure variant its SEJ selects), reached as any other.",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "expression": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "description": "Choose an op. Its matching branch specifies the required members. Use a literal for a record or list of data, and object or array to evaluate each member.",
+      "properties": {
+        "op": {
+          "enum": [
+            "literal",
+            "path",
+            "call",
+            "refuse",
+            "bind-path",
+            "lookup",
+            "object",
+            "array",
+            "merge",
+            "let",
+            "if",
+            "map",
+            "flat-map",
+            "filter",
+            "find",
+            "some",
+            "every",
+            "fold",
+            "iterate",
+            "sort",
+            "includes",
+            "intersects",
+            "equals",
+            "structural-equals",
+            "greater-than",
+            "add",
+            "subtract",
+            "multiply",
+            "divide",
+            "modulo",
+            "fraction-add",
+            "fraction-subtract",
+            "fraction-multiply",
+            "fraction-divide",
+            "max",
+            "type",
+            "length",
+            "unique",
+            "object-values",
+            "object-entries",
+            "object-from-entries",
+            "json-canonical",
+            "json-stringify",
+            "canonicalize",
+            "trim",
+            "lower-case",
+            "escape-html",
+            "sha256",
+            "base64-decode-utf8",
+            "directed-graph-closure",
+            "parse-json",
+            "to-text",
+            "to-number",
+            "encode-uri-component",
+            "entries",
+            "query-pairs",
+            "query-string",
+            "map-pairs",
+            "try-parse-json",
+            "join",
+            "format",
+            "matches",
+            "matches-all",
+            "replace",
+            "slice",
+            "form-encode",
+            "instant",
+            "fixed",
+            "locale-sort",
+            "member-at",
+            "json-text",
+            "capability"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "literal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "literal",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": true
+            },
+            "description": "Return this JSON value verbatim. An op key in literal data is just data."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "path"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "path",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "Read a dotted path from input, including earlier step results. Use an empty path for the whole value. Set from to the name of a binding."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "call"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "call",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "target",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              }
+            },
+            "description": "Run a named transformation with value as its input."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "refuse"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "refuse",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "code"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "bind-path"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "bind-path",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "lookup"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "lookup",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "$ref": "#/$defs/operand"
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "object"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "object",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "fields"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/operand"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "array"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "array",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "items"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/operand"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "merge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "merge",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "values"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/operand"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "let"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "let",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "bindings",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bindings": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/operand"
+                }
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              }
+            },
+            "description": "Evaluate bindings in order, then evaluate value in that scope."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "if"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "if",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "when",
+              "then",
+              "else"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "when": {
+                "$ref": "#/$defs/operand"
+              },
+              "then": {
+                "$ref": "#/$defs/operand"
+              },
+              "else": {
+                "$ref": "#/$defs/operand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "map",
+                  "flat-map"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "map, flat-map",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "from",
+              "as",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "$ref": "#/$defs/operand"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "filter",
+                  "find",
+                  "some",
+                  "every"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "filter, find, some, every",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "from",
+              "as",
+              "where"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "$ref": "#/$defs/operand"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1
+              },
+              "where": {
+                "$ref": "#/$defs/operand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "fold"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "fold",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "from",
+              "as",
+              "into",
+              "initial",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "$ref": "#/$defs/operand",
+                "description": "the list"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the name each item is bound to"
+              },
+              "into": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the name what came before is bound to"
+              },
+              "initial": {
+                "$ref": "#/$defs/operand",
+                "description": "where it starts (an expression)"
+              },
+              "value": {
+                "$ref": "#/$defs/operand",
+                "description": "the next value (an expression)"
+              }
+            },
+            "description": "Bind each item under \"as\" and the running result under \"into\". The \"value\" expression computes the next result."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "iterate"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "iterate",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "as",
+              "initial",
+              "while",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the name the last value is bound to"
+              },
+              "initial": {
+                "$ref": "#/$defs/operand",
+                "description": "where it starts (an expression)"
+              },
+              "while": {
+                "$ref": "#/$defs/operand",
+                "description": "the condition (an expression)"
+              },
+              "value": {
+                "$ref": "#/$defs/operand",
+                "description": "the next value (an expression)"
+              }
+            },
+            "description": "A value worked on again while a condition holds: initial, then value with the last bound to as, until while is false."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "sort"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "sort",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "from",
+              "as",
+              "by"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "$ref": "#/$defs/operand",
+                "description": "the list"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the name each item is bound to"
+              },
+              "by": {
+                "$ref": "#/$defs/operand",
+                "description": "the key (an expression)"
+              },
+              "descending": {
+                "type": "boolean",
+                "description": "largest first (true or false)"
+              }
+            },
+            "description": "A list sorted by a key worked out of each item, keeping the order of items whose keys are the same; nothing sorts below every value."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "includes"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "includes",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "in",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "in": {
+                "$ref": "#/$defs/operand"
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "intersects",
+                  "equals",
+                  "structural-equals",
+                  "greater-than",
+                  "add",
+                  "subtract",
+                  "multiply",
+                  "divide",
+                  "modulo",
+                  "fraction-add",
+                  "fraction-subtract",
+                  "fraction-multiply",
+                  "fraction-divide",
+                  "max"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "intersects, equals, structural-equals, greater-than, add, subtract, multiply, divide, modulo, fraction-add, fraction-subtract, fraction-multiply, fraction-divide, max",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "left",
+              "right"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "left": {
+                "$ref": "#/$defs/operand"
+              },
+              "right": {
+                "$ref": "#/$defs/operand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "type",
+                  "length",
+                  "unique",
+                  "object-values",
+                  "object-entries",
+                  "object-from-entries",
+                  "json-canonical",
+                  "json-stringify",
+                  "canonicalize",
+                  "trim",
+                  "lower-case",
+                  "escape-html",
+                  "sha256",
+                  "base64-decode-utf8",
+                  "directed-graph-closure",
+                  "parse-json",
+                  "to-text",
+                  "to-number",
+                  "encode-uri-component",
+                  "entries",
+                  "query-pairs",
+                  "query-string",
+                  "map-pairs"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "type, length, unique, object-values, object-entries, object-from-entries, json-canonical, json-stringify, canonicalize, trim, lower-case, escape-html, sha256, base64-decode-utf8, directed-graph-closure, parse-json, to-text, to-number, encode-uri-component, entries, query-pairs, query-string, map-pairs",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "try-parse-json"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "try-parse-json",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              },
+              "stripBom": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "join"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "join",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              },
+              "separator": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "format"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "format",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "template",
+              "values"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "template": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/operand"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "matches",
+                  "matches-all"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "matches, matches-all",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "pattern"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              },
+              "pattern": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "replace"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "replace",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "with"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand",
+                "description": "the text"
+              },
+              "with": {
+                "$ref": "#/$defs/operand",
+                "description": "what replaces it (an expression)"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "a regular expression to find (a string)"
+              },
+              "find": {
+                "$ref": "#/$defs/operand",
+                "description": "plain text to find (an expression)"
+              },
+              "all": {
+                "type": "boolean",
+                "description": "every one, not only the first (true or false)"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "pattern"
+                ]
+              },
+              {
+                "required": [
+                  "find"
+                ]
+              }
+            ],
+            "description": "The text with what find or pattern names replaced by with: the first, or every one where all is true."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "slice"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "slice",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "from"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand",
+                "description": "the text or the list"
+              },
+              "from": {
+                "$ref": "#/$defs/operand",
+                "description": "where it starts"
+              },
+              "to": {
+                "$ref": "#/$defs/operand",
+                "description": "where it stops, left out for the end"
+              }
+            },
+            "description": "Part of a text or a list, from one place up to another, as slice takes it."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "form-encode"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "form-encode",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand",
+                "description": "the object"
+              },
+              "without": {
+                "$ref": "#/$defs/operand",
+                "description": "the names left out (an expression)"
+              }
+            },
+            "description": "An object's members, in the order it gives them, written as an address's query, as URLSearchParams writes it; without leaves out the names listed."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "instant"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "instant",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand",
+                "description": "the text"
+              },
+              "digits": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "how many digits of the fraction it keeps (a number)"
+              }
+            },
+            "description": "An ISO 8601 time read from its text as milliseconds since 1970: with a zone, its fraction kept to every digit; or, with digits, its fraction kept to that many and a time with no zone read as UTC. Nothing where it is not a time."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "fixed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "fixed",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "digits"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand",
+                "description": "the number"
+              },
+              "digits": {
+                "$ref": "#/$defs/operand",
+                "description": "how many digits (a number)"
+              }
+            },
+            "description": "A number written with so many digits after the point, as toFixed writes it."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "locale-sort"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "locale-sort",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "key"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "Order records stably by one text field using the client's default locale."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "member-at"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "member-at",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "key"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              },
+              "key": {
+                "$ref": "#/$defs/operand"
+              }
+            },
+            "description": "Read a direct member by its key without splitting it at dots."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "json-text"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "json-text",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "indent"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/operand"
+              },
+              "indent": {
+                "$ref": "#/$defs/operand"
+              }
+            },
+            "description": "JSON written with an indent, as JSON.stringify(value, null, indent) writes it."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "capability"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "capability",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "id",
+              "revision",
+              "value",
+              "carry"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the capability (a string)"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "its revision (a number)"
+              },
+              "value": {
+                "$ref": "#/$defs/operand",
+                "description": "its input (an expression)"
+              },
+              "carry": {
+                "type": "string",
+                "minLength": 1,
+                "description": "what of its answer is taken (a string)"
+              }
+            },
+            "description": "Another capability's answer on a value, at the revision pinned: one with no provider, called from inside an expression by reference (a call the code makes for each item of a list), never its work written again."
+          }
+        }
+      ]
+    },
+    "operand": {
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "$ref": "#/$defs/expression"
+      }
+    },
+    "feature": {
+      "title": "A capability's canonical feature spec",
+      "description": "Where authoring a capability begins: the canonical feature the estate and the API keep for every capability, its providers included, as data. It holds the capability's purpose and user story, its input, event and outcomes, the providers it calls (each a capability with a spec of its own), its scenarios with the fixtures that prove them, and its service levels. Everything else is projected from it (sej/js/feature.js): the circuit's topology and the first SEJ (scaffoldOfFeature, then sej/js/from-sej.js scaffoldSej), the Gherkin feature file (gherkinOf), the professional document (documentOf) and the telemetry it emits (telemetryOf). A change to the SEJ brings the spec back in step (featureOfSource, applied after every SEJ edit), so the spec, the SEJ and the telemetry never drift. Modelled on sfx-api's canonical features (features/*.feature: @capability, @provider and @slo tags, the user story, rules and scenarios) and the estate's FEATURE and SCENARIO definitions (their capability, event, input-contract and outcome-contract tags). The owner, 2026-12-11: “In the estate database and the API, we have canonical feature specs that begin the whole capability authoring process where we can specifify the purpose, user story, input/event/outcome, providers, SLOs, SLIs, etc. This is essentially how the topology of the circuit is generated, and the initial SEJ is scaffolded. In fact, there is no drift.”",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "story",
+        "input",
+        "event",
+        "outcomes",
+        "providers",
+        "scenarios",
+        "levels"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]*$",
+          "maxLength": 120,
+          "description": "The capability it specifies (its @capability tag); an estate port capability keeps its version suffix (generic-capability-invocation.v1)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The Feature line: what the capability does, as one sentence."
+        },
+        "status": {
+          "enum": [
+            "proposed-for-review",
+            "approved",
+            "built",
+            "proven"
+          ],
+          "description": "Where the spec stands (sfx-api's status tags)."
+        },
+        "story": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "as",
+            "want",
+            "soThat"
+          ],
+          "properties": {
+            "as": {
+              "type": "string",
+              "minLength": 1
+            },
+            "want": {
+              "type": "string",
+              "minLength": 1
+            },
+            "soThat": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Why it exists, in a paragraph under the story."
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract",
+            "fields"
+          ],
+          "properties": {
+            "contract": {
+              "type": "string",
+              "description": "The input contract's id (the estate's input-contract tag)."
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "schema": {
+                    "type": "object",
+                    "description": "The input's JSON Schema. A field that holds personal or health data says so here: `x-classification` (public, internal, pii, phi), and how it is redacted before a model reads it, `x-redact` (digest, the default: an identifier sent as its sha256; mask: free text with `x-redact-classes` masked where they stand). A pii or phi value reaches no model, log or fixture unredacted (the finding classified-to-model).",
+                    "properties": {
+                      "x-classification": {
+                        "enum": [
+                          "public",
+                          "internal",
+                          "pii",
+                          "phi"
+                        ]
+                      },
+                      "x-redact": {
+                        "enum": [
+                          "digest",
+                          "mask"
+                        ]
+                      },
+                      "x-redact-classes": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "email",
+                            "phone",
+                            "name"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "says": {
+                    "type": "string",
+                    "description": "What the field is, in words."
+                  },
+                  "required": {
+                    "const": false,
+                    "description": "An input the capability may be given without (its Gherkin type cell reads \"string (optional)\"). Left out, the input is required."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "event": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "responsibility"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "responsibility": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The When: what happens once it is asked."
+            }
+          }
+        },
+        "outcomes": {
+          "type": "array",
+          "description": "The Then: each way it ends, with what it means.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "classification": {
+                "enum": [
+                  "success",
+                  "failure",
+                  null
+                ]
+              },
+              "says": {
+                "type": "string"
+              },
+              "decidedBy": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "step",
+                  "path",
+                  "is"
+                ],
+                "description": "What decides it, when the spec says: the step's answer at a path equal to a value. The scaffold writes its selection from it; with none, its selection is left for the author.",
+                "properties": {
+                  "step": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "is": {}
+                }
+              }
+            }
+          }
+        },
+        "outcomeContract": {
+          "type": "string",
+          "description": "The outcome contract's id (the estate's outcome-contract tag)."
+        },
+        "providers": {
+          "type": "array",
+          "description": "The providers it calls, each a capability with a spec of its own (its @provider tags), with the step that calls it and the input fields it takes.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "step"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "step": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+                "description": "The step that calls it, by the name the estate keeps it under (a step may be named 0 or keepEvidence)."
+              },
+              "kind": {
+                "enum": [
+                  "capability",
+                  "model",
+                  "statement",
+                  "platform"
+                ]
+              },
+              "says": {
+                "type": "string",
+                "description": "What it is asked for."
+              },
+              "takes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The fields its request carries, from its own spec's input."
+              },
+              "spec": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The id of its own feature spec."
+              }
+            }
+          }
+        },
+        "scenarios": {
+          "type": "array",
+          "description": "Its scenarios, Given, When and Then, each proved by the fixtures it names (the SEJ source's examples, by label).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "given",
+              "when",
+              "then"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string"
+              },
+              "given": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "when": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "then": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "fixtures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The labels of the fixtures that prove it."
+              }
+            }
+          }
+        },
+        "levels": {
+          "type": "array",
+          "description": "Its service levels (its @slo scenarios): each SLI, what it measures in the telemetry, its SLO target and the baseline it was set from.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "sli",
+              "slo",
+              "measures"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "sli": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is measured, where and how."
+              },
+              "slo": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The target the SLI must meet."
+              },
+              "baseline": {
+                "type": "string",
+                "description": "The measurement the target was set from, or that it is proposed."
+              },
+              "measures": {
+                "type": "string",
+                "pattern": "^(run|step:[a-z][a-z0-9.-]*|outcome:[A-Za-z][A-Za-z0-9_]*)$",
+                "description": "The signal its SLI reads: the whole run, one step's span or one outcome's count."
+              }
+            }
+          }
+        }
+      }
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "frontend": {
+      "$ref": "#/$defs/candidate",
+      "required": [
+        "proof"
+      ],
+      "properties": {
+        "boundary": {
+          "required": [
+            "approval"
+          ],
+          "properties": {
+            "approval": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "original",
+                "writing",
+                "boundary"
+              ],
+              "properties": {
+                "original": {
+                  "$ref": "#/$defs/digest"
+                },
+                "writing": {
+                  "$ref": "#/$defs/digest"
+                },
+                "boundary": {
+                  "$ref": "#/$defs/digest"
+                },
+                "mount": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Installed frontend modules must carry their approval and proof."
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "imports",
+        "written",
+        "sources",
+        "manifest",
+        "boundary",
+        "parity"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.js$"
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.m?js$"
+          },
+          "uniqueItems": true
+        },
+        "written": {
+          "$ref": "#/$defs/written"
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/source"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "manifest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sources"
+          ],
+          "properties": {
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "module",
+                  "id",
+                  "digest",
+                  "boundary",
+                  "file",
+                  "original",
+                  "parity"
+                ],
+                "properties": {
+                  "module": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9.-]*$"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9.-]*$"
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "boundary": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "file": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9./-]*\\.js$"
+                  },
+                  "retired": {
+                    "type": "string",
+                    "pattern": "^retirement/([a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.js$"
+                  },
+                  "original": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "parity": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "parity": {
+          "$ref": "#/$defs/parity"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        }
+      },
+      "description": "A frontend migration before installation. The two original pilots keep evidence in the kernel registry.",
+      "if": {
+        "properties": {
+          "boundary": {
+            "properties": {
+              "checks": {
+                "enum": [
+                  [
+                    "navigation",
+                    "desktop-console"
+                  ],
+                  [
+                    "stand-in",
+                    "console-replay",
+                    "desktop-console"
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "if": {
+          "properties": {
+            "boundary": {
+              "properties": {
+                "checks": {
+                  "const": [
+                    "navigation",
+                    "desktop-console"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "written": {
+              "properties": {
+                "original": {
+                  "properties": {
+                    "kind": {
+                      "const": "view"
+                    }
+                  }
+                }
+              }
+            },
+            "boundary": {
+              "required": [
+                "parts"
+              ]
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "written": {
+              "properties": {
+                "original": {
+                  "properties": {
+                    "kind": {
+                      "const": "machine"
+                    }
+                  }
+                }
+              }
+            },
+            "boundary": {
+              "required": [
+                "references"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "evidence"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "boundary": {
+                "properties": {
+                  "checks": {
+                    "const": [
+                      "values"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "written": {
+                "properties": {
+                  "original": {
+                    "properties": {
+                      "kind": {
+                        "const": "library"
+                      },
+                      "construct": {
+                        "items": {
+                          "required": [
+                            "type"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "evidence": {
+                "required": [
+                  "scenario"
+                ],
+                "properties": {
+                  "scenario": {
+                    "required": [
+                      "calls"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary": {
+                "properties": {
+                  "checks": {
+                    "const": [
+                      "panes"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "written": {
+                "properties": {
+                  "original": {
+                    "properties": {
+                      "kind": {
+                        "const": "library"
+                      }
+                    }
+                  }
+                }
+              },
+              "evidence": {
+                "required": [
+                  "scenario"
+                ],
+                "properties": {
+                  "scenario": {
+                    "required": [
+                      "args"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary": {
+                "properties": {
+                  "checks": {
+                    "const": [
+                      "script"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "written": {
+                "properties": {
+                  "original": {
+                    "properties": {
+                      "kind": {
+                        "const": "script"
+                      }
+                    }
+                  }
+                }
+              },
+              "evidence": {
+                "required": [
+                  "scenario"
+                ],
+                "properties": {
+                  "scenario": {
+                    "required": [
+                      "steps"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary": {
+                "properties": {
+                  "checks": {
+                    "const": [
+                      "mounted-view"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "written": {
+                "properties": {
+                  "original": {
+                    "properties": {
+                      "kind": {
+                        "const": "view"
+                      }
+                    }
+                  }
+                }
+              },
+              "boundary": {
+                "required": [
+                  "mount"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "written": {
+      "title": "The writer's boundary and sources at one rules revision",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "module",
+        "revision",
+        "app",
+        "original",
+        "sources"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "../contracts/written.schema.json"
+        },
+        "module": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "revision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n",
+            "digest"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "app": {
+          "$ref": "#/$defs/app"
+        },
+        "original": {
+          "$ref": "#/$defs/shape"
+        },
+        "sources": {
+          "$ref": "#/$defs/sourceNames",
+          "uniqueItems": true
+        }
+      }
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "views",
+        "ports"
+      ],
+      "properties": {
+        "state": {
+          "type": "object"
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "region",
+              "source",
+              "given"
+            ],
+            "properties": {
+              "region": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "when": {
+                "$ref": "#/$defs/expression"
+              },
+              "given": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        },
+        "ports": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "says",
+                  "out"
+                ],
+                "properties": {
+                  "says": {
+                    "type": "string"
+                  },
+                  "out": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "says",
+                  "source",
+                  "given",
+                  "commit",
+                  "answer"
+                ],
+                "properties": {
+                  "says": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "given": {
+                    "$ref": "#/$defs/expression"
+                  },
+                  "commit": {
+                    "type": "string"
+                  },
+                  "answer": {
+                    "type": "string"
+                  },
+                  "raises": {
+                    "type": "string"
+                  },
+                  "draws": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call",
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "view",
+            "machine",
+            "script",
+            "library"
+          ]
+        },
+        "call": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "out": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "state": {
+          "type": "string"
+        },
+        "throws": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          }
+        },
+        "construct": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 1
+        },
+        "async": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "library"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "out",
+              "construct"
+            ],
+            "properties": {
+              "out": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "minProperties": 1
+              },
+              "construct": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "port",
+                    "params"
+                  ],
+                  "properties": {
+                    "port": {
+                      "$ref": "#/$defs/identifier"
+                    },
+                    "type": {
+                      "enum": [
+                        "function",
+                        "value"
+                      ]
+                    },
+                    "params": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "name",
+                          "mode"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "mode": {
+                            "enum": [
+                              "value",
+                              "region",
+                              "slots"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "projectArguments": {
+                      "type": "boolean"
+                    },
+                    "returnArgument": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "view"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "region",
+              "open",
+              "out",
+              "state"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "script"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "async",
+              "out"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "machine"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "state",
+              "construct",
+              "throws"
+            ]
+          }
+        }
+      ]
+    },
+    "sourceNames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9.-]*$"
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "callers",
+        "checks"
+      ],
+      "properties": {
+        "approval": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "original",
+                "writing",
+                "boundary"
+              ],
+              "properties": {
+                "original": {
+                  "$ref": "#/$defs/digest"
+                },
+                "writing": {
+                  "$ref": "#/$defs/digest"
+                },
+                "boundary": {
+                  "$ref": "#/$defs/digest"
+                },
+                "mount": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "maxProperties": 0
+            }
+          ]
+        },
+        "callers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "minProperties": 1
+        },
+        "checks": {
+          "$ref": "#/$defs/checks"
+        },
+        "parts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "args",
+              "tag",
+              "view"
+            ],
+            "properties": {
+              "args": {
+                "type": "array",
+                "items": true
+              },
+              "tag": {
+                "type": "string",
+                "minLength": 1
+              },
+              "view": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "references": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fields",
+              "list",
+              "port"
+            ],
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "list": {
+                "type": "string",
+                "minLength": 1
+              },
+              "port": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "mount": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "absent",
+            "defaults",
+            "regionId",
+            "values"
+          ],
+          "properties": {
+            "absent": {
+              "type": "string",
+              "minLength": 1
+            },
+            "defaults": {
+              "type": "object"
+            },
+            "regionId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "values": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "enum": [
+        [
+          "values"
+        ],
+        [
+          "panes"
+        ],
+        [
+          "script"
+        ],
+        [
+          "mounted-view"
+        ],
+        [
+          "navigation",
+          "desktop-console"
+        ],
+        [
+          "stand-in",
+          "console-replay",
+          "desktop-console"
+        ]
+      ]
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "by",
+            "form"
+          ],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "by": {
+              "enum": [
+                "rule",
+                "plain",
+                "model"
+              ]
+            },
+            "form": {
+              "type": "string",
+              "minLength": 1
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "n": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "rule": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "of": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "if": {
+            "required": [
+              "by"
+            ],
+            "properties": {
+              "by": {
+                "enum": [
+                  "rule"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rule",
+              "n"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "minItems": 1
+      },
+      "minProperties": 1
+    },
+    "parity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "copy",
+        "kernel",
+        "hosts",
+        "revisions"
+      ],
+      "properties": {
+        "module": {
+          "$ref": "#/$defs/identifier"
+        },
+        "copy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "digest"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^retirement/(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.js$"
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "kernel": {
+          "$ref": "#/$defs/digest"
+        },
+        "hosts": {
+          "$ref": "#/$defs/digest"
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "digest",
+              "holds",
+              "examples",
+              "digestOfExamples"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "holds": {
+                "const": true
+              },
+              "examples": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digestOfExamples": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "writer",
+        "reading",
+        "holes",
+        "trace",
+        "examples",
+        "fixtures"
+      ],
+      "properties": {
+        "writer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "authority",
+            "origin",
+            "revision",
+            "mapping",
+            "program"
+          ],
+          "properties": {
+            "command": {
+              "const": "read-code-into-circuit"
+            },
+            "authority": {
+              "type": "string",
+              "minLength": 1
+            },
+            "origin": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mapping": {
+              "$ref": "#/$defs/digest"
+            },
+            "program": {
+              "$ref": "#/$defs/digest"
+            },
+            "lower": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        },
+        "reading": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "digest",
+            "bytes",
+            "detections"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.js$"
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "detections": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "holes": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "trace": {
+          "$ref": "#/$defs/trace"
+        },
+        "scenario": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "calls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "args",
+                  "from"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "args": {
+                    "type": "array",
+                    "items": true
+                  },
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "identity": {
+                    "type": "boolean"
+                  },
+                  "callbacks": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "args": {
+              "type": "object"
+            },
+            "entry": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "minItems": 1
+            },
+            "reads": {
+              "type": "object"
+            },
+            "overlap": {
+              "type": "object"
+            },
+            "module": {
+              "type": "string",
+              "minLength": 1
+            },
+            "routes": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "abortReads": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "viewport": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "width",
+                "height"
+              ],
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "calls"
+              ]
+            },
+            {
+              "required": [
+                "entry",
+                "path",
+                "args"
+              ]
+            },
+            {
+              "required": [
+                "entry",
+                "path",
+                "steps"
+              ]
+            }
+          ]
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "holds",
+              "steps"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pageDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "holds": {
+                "const": true
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "original",
+                    "generated",
+                    "same"
+                  ],
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": true
+                    },
+                    "absent": {
+                      "type": "boolean"
+                    },
+                    "original": {
+                      "$ref": "#/$defs/digest"
+                    },
+                    "generated": {
+                      "$ref": "#/$defs/digest"
+                    },
+                    "same": {
+                      "const": true
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "args"
+                      ]
+                    }
+                  ]
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "given",
+              "answers",
+              "label",
+              "from",
+              "expect"
+            ],
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/identifier"
+              },
+              "given": {
+                "type": "object"
+              },
+              "answers": {
+                "type": "object"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "outcome"
+                ],
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "retained": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "keys",
+              "hash"
+            ],
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^docs/[a-z0-9-]+/evidence/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\\.json(?:\\.gz)?$"
+              },
+              "keys": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              },
+              "hash": {
+                "$ref": "#/$defs/digest"
+              },
+              "slice": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "original",
+        "writing",
+        "boundary",
+        "fingerprint",
+        "revision",
+        "sources",
+        "fixtures",
+        "passed"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?!retirement/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.js$"
+        },
+        "original": {
+          "$ref": "#/$defs/digest"
+        },
+        "writing": {
+          "$ref": "#/$defs/digest"
+        },
+        "boundary": {
+          "$ref": "#/$defs/digest"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/digest"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fixtures": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "passed": {
+          "$ref": "#/$defs/checks"
+        },
+        "carriedFrom": {
+          "type": "object",
+          "required": [
+            "fingerprint"
+          ],
+          "properties": {
+            "fingerprint": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "retired",
+        "original",
+        "writer",
+        "written",
+        "parity",
+        "fixtures",
+        "answers"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^tools/(?!retirement/|kernel/)(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.m?js$"
+        },
+        "retired": {
+          "type": "string",
+          "pattern": "^tools/retirement/(?:[a-z0-9][a-z0-9.-]*/)*[a-z0-9][a-z0-9.-]*\\.m?js$"
+        },
+        "original": {
+          "$ref": "#/$defs/digest"
+        },
+        "writer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "revision",
+            "modules",
+            "bundle",
+            "tools"
+          ],
+          "properties": {
+            "command": {
+              "const": "read-code-into-circuit"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "modules": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bundle": {
+              "$ref": "#/$defs/digest"
+            },
+            "tools": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        },
+        "written": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n",
+            "holes",
+            "original",
+            "trace",
+            "app",
+            "sources"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "holes": {
+              "type": "array",
+              "maxItems": 0
+            },
+            "original": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "call",
+                "out"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "tool",
+                    "library"
+                  ]
+                },
+                "call": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "given": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "out": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "async": {
+                  "type": "boolean"
+                },
+                "construct": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "port",
+                      "params"
+                    ],
+                    "properties": {
+                      "port": {
+                        "$ref": "#/$defs/identifier"
+                      },
+                      "type": {
+                        "enum": [
+                          "function",
+                          "value"
+                        ]
+                      },
+                      "params": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "name",
+                            "mode"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "mode": {
+                              "enum": [
+                                "value",
+                                "region",
+                                "slots"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "projectArguments": {
+                        "type": "boolean"
+                      },
+                      "returnArgument": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "minItems": 1
+                },
+                "throws": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "linked": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "document",
+                      "digest"
+                    ],
+                    "properties": {
+                      "document": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "digest": {
+                        "$ref": "#/$defs/digest"
+                      }
+                    }
+                  }
+                },
+                "linkedFailures": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "tool"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "given",
+                  "async"
+                ]
+              },
+              "else": {
+                "required": [
+                  "construct"
+                ]
+              }
+            },
+            "trace": {
+              "$ref": "#/$defs/trace"
+            },
+            "app": {
+              "$ref": "#/$defs/toolApp"
+            },
+            "sources": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/toolSource"
+              },
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          }
+        },
+        "parity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kernel",
+            "hosts",
+            "examples"
+          ],
+          "properties": {
+            "kernel": {
+              "$ref": "#/$defs/digest"
+            },
+            "hosts": {
+              "$ref": "#/$defs/digest"
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "observed"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "args": {
+                    "type": "array",
+                    "items": true
+                  },
+                  "cwd": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "call": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "observed": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "stdout",
+                      "stderr",
+                      "files"
+                    ],
+                    "properties": {
+                      "status": {
+                        "type": "integer"
+                      },
+                      "stdout": {
+                        "type": "string"
+                      },
+                      "stderr": {
+                        "type": "string"
+                      },
+                      "files": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "$ref": "#/$defs/digest"
+                        }
+                      },
+                      "beside": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "$ref": "#/$defs/digest"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "cases": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "given",
+              "answers",
+              "label",
+              "from",
+              "expect"
+            ],
+            "properties": {
+              "given": {
+                "type": "object"
+              },
+              "answers": {
+                "type": "object"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "outcome"
+                ],
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "port": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "answers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/digest"
+          }
+        }
+      }
+    },
+    "toolApp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "views",
+        "ports"
+      ],
+      "properties": {
+        "state": {
+          "type": "object"
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "region",
+              "source",
+              "given"
+            ],
+            "properties": {
+              "region": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "when": {
+                "$ref": "#/$defs/toolExpression"
+              },
+              "given": {
+                "$ref": "#/$defs/toolExpression"
+              }
+            }
+          }
+        },
+        "ports": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "says",
+                  "out"
+                ],
+                "properties": {
+                  "says": {
+                    "type": "string"
+                  },
+                  "out": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "says",
+                  "source",
+                  "given",
+                  "commit",
+                  "answer"
+                ],
+                "properties": {
+                  "says": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "given": {
+                    "$ref": "#/$defs/toolExpression"
+                  },
+                  "commit": {
+                    "type": "string"
+                  },
+                  "answer": {
+                    "type": "string"
+                  },
+                  "raises": {
+                    "type": "string"
+                  },
+                  "draws": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "toolSource": {
+      "title": "One SEJ source",
+      "description": "Declare inputs in given. Steps execute in order. Each step name makes its answer available to later expressions. The first matching outcome ends the run.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "given",
+        "steps",
+        "outcomes"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "../sej/contracts/sej-source.schema.json",
+          "description": "Present when the source is kept as its own document in a registry folder beside sej/ (as the API catalogue keeps each in data/sej): the contract it is held to, relative to that folder."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 120
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shape": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The circuit shape it's drawn in, one of sej/data/sej.json derives.shapes (a catalogue command is `command`: its request composed by `prepare`, its call through the generic capability invocation); with none, the default."
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "given": {
+          "type": "array",
+          "description": "The capability's inputs, the fields its expressions read from `input`.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+              },
+              "type": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "object",
+                "description": "The input's JSON Schema. A field that holds personal or health data says so here: `x-classification` (public, internal, pii, phi), and how it is redacted before a model reads it, `x-redact` (digest, the default: an identifier sent as its sha256; mask: free text with `x-redact-classes` masked where they stand). A pii or phi value reaches no model, log or fixture unredacted (the finding classified-to-model).",
+                "properties": {
+                  "x-classification": {
+                    "enum": [
+                      "public",
+                      "internal",
+                      "pii",
+                      "phi"
+                    ]
+                  },
+                  "x-redact": {
+                    "enum": [
+                      "digest",
+                      "mask"
+                    ]
+                  },
+                  "x-redact-classes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "email",
+                        "phone",
+                        "name"
+                      ]
+                    }
+                  }
+                }
+              },
+              "required": {
+                "const": false,
+                "description": "An input the capability may be given without: what it takes doesn't require it (a fixture run holds a request without it). Left out, the input is required."
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name. A call kept in the estate with no request expression of its own (its request is what its binding composes, as a capability read from the estate may be) names its provider and holds no expression; nothing is invented for it.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "expression"
+                ]
+              },
+              {
+                "required": [
+                  "runs"
+                ]
+              }
+            ],
+            "dependentRequired": {
+              "each": [
+                "provider",
+                "limit"
+              ],
+              "as": [
+                "each"
+              ],
+              "limit": [
+                "each"
+              ]
+            },
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9.-]*$",
+                "maxLength": 80
+              },
+              "provider": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9./-]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expression": {
+                "$ref": "#/$defs/toolExpression"
+              },
+              "statement": false,
+              "runs": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120,
+                "description": "A step that runs another scenario of its own capability (the kernels' invoke-scenario; its target is what the scenario read publishes as targetScenarioId): the kernel enters that scenario, a circuit of its own keyed by its id, sent the step's expression (or its carrier, or the whole input when it writes neither), and the step answers that scenario's result. It names no provider and is never mocked: a fixture run executes the scenario through the same kernel, only that scenario's own providers mocked, from the fixture's answer for this step ({ answers, expect })."
+              },
+              "when": {
+                "$ref": "#/$defs/toolExpression",
+                "description": "A call made only when this expression answers true, over the inputs and the steps before it: when it doesn't, the provider is not called and the step answers nothing (null). A fixture run shows the step as not called."
+              },
+              "each": {
+                "$ref": "#/$defs/toolExpression",
+                "description": "A call made once for each item of a list: this expression answers the list, and the request expression reads the item by the name `as` gives it ({\"op\":\"path\",\"from\":\"<as>\",\"path\":\"\"}). The step's answer is the list of what each call answered, in order."
+              },
+              "carrier": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request"
+                ],
+                "description": "A call that passes the run's carrier, as the estate's binding declares it (requestPath, resultMode replace-carrier, resultPath): the carrier starts as the input, the provider is sent the carrier at `request` ('.' the whole of it) when the step writes no expression, and its answer replaces the carrier, or is bound into it at `result`. A fixture run carries it the same way, so each mocked answer is what the next call is sent.",
+                "properties": {
+                  "request": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "result": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              },
+              "as": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*$",
+                "maxLength": 40,
+                "description": "The name an item is read by in the request expression; `item` when none is given."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The most calls the list may make (the kernels' maximumIterations): a longer list is refused before the first call."
+              },
+              "role": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "selection"
+                ],
+                "description": "A step that asks a model holds its role: which model provider answers it, what it is told and the shape its answer must take. The model is the role's selection, so swapping it is an edit at /steps/<name>/role/selection.",
+                "properties": {
+                  "selection": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "answers": {
+                    "type": "object",
+                    "description": "The JSON Schema the model's answer must hold."
+                  }
+                }
+              }
+            },
+            "description": "Give each step a unique name. An expression computes a value, builds a provider request or supplies the inputs to another source through runs.",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "when"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "provider"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "each"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "provider"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "not": {
+              "required": [
+                "provider",
+                "runs"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "outcomes": {
+          "type": "array",
+          "description": "Each outcome and the expression that selects it, over the steps' answers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "when"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "classification": {
+                "enum": [
+                  "success",
+                  "failure",
+                  null
+                ]
+              },
+              "when": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/toolExpression"
+                  },
+                  {
+                    "const": true
+                  }
+                ]
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "named": {
+          "type": "array",
+          "description": "Its named transformations: an expression kept under a name, which any step reaches with {\"op\":\"call\",\"target\":\"<id>\",\"value\":…}. The circuit keeps them in its source bundle (semanticTransformations).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "expression"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$",
+                "maxLength": 120
+              },
+              "expression": {
+                "$ref": "#/$defs/toolExpression"
+              }
+            }
+          }
+        },
+        "continues": {
+          "type": "array",
+          "description": "Where it goes on to after an outcome: each outcome that continues names the scenario it starts (a source of its own, keyed by that scenario's id), and the edge group its selections share. The circuit keeps each as a selection transition and its group (bundle transitions and edgeGroups).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outcome",
+              "scenario"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64
+              },
+              "scenario": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120
+              },
+              "group": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 120
+              },
+              "policy": {
+                "enum": [
+                  "first-match",
+                  "all-matching"
+                ]
+              }
+            }
+          }
+        },
+        "feature": {
+          "$ref": "#/$defs/feature",
+          "description": "Its canonical feature spec, where its authoring began (sej/contracts/feature-spec.schema.json). Its first SEJ was scaffolded from it, and every SEJ edit brings it back in step (sej/js/feature.js featureOfSource)."
+        },
+        "answer": {
+          "type": "object",
+          "description": "The JSON Schema of what it hands back. When it is bound as another capability's provider, a fixture's mocked answer for that call is held to it."
+        },
+        "providers": {
+          "type": "array",
+          "description": "The contracts of the providers its steps call, as the catalogue declares them: what each takes and what it answers. A fixture run holds each request a step composes to its provider's `request` and each mocked answer to its `answer`. A provider that is itself a source on the screen needs no entry: its inputs are what it takes and its `answer` what it answers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9./-]*$"
+              },
+              "request": {
+                "type": "object",
+                "description": "The JSON Schema of what it takes."
+              },
+              "answer": {
+                "type": "object",
+                "description": "The JSON Schema of what it answers."
+              }
+            }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "description": "Its fixtures: what every expression is previewed on, and what the circuit is tested on virtually. Each gives the inputs and, for every call, the answer its provider would give, so the circuit runs with every provider mocked (sej/js/from-sej.js fixtureRunOf): each request held to its provider's contract, each mocked answer to the contract of what that provider answers, and the run ending at the outcome it expects, the only way a fixture holds. A call made for each item of a list takes a list of answers, one per call.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "given",
+              "expect"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "given": {
+                "type": "object"
+              },
+              "answers": {
+                "type": "object",
+                "description": "Each call step's mocked answer, by the step's name. A step that runs a scenario of its own capability (runs) takes that scenario's fixture instead, { answers, expect }: the scenario is executed, never mocked."
+              },
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "outcome"
+                ],
+                "description": "The declared outcome the run must reach. A fixture run is a real execution through a kernel with only the providers' answers mocked, and it holds only when it reaches this outcome. A run caught at a contract, sent a call no fixture answers, or ending at no outcome never holds: testing takes no refusal as a pass. A case that must fail is an outcome the capability declares (a failure variant its SEJ selects), reached as any other.",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "toolExpression": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "description": "Choose an op. Its matching branch specifies the required members. Use a literal for a record or list of data, and object or array to evaluate each member.",
+      "properties": {
+        "op": {
+          "enum": [
+            "literal",
+            "path",
+            "call",
+            "refuse",
+            "bind-path",
+            "lookup",
+            "object",
+            "array",
+            "merge",
+            "let",
+            "if",
+            "map",
+            "flat-map",
+            "filter",
+            "find",
+            "some",
+            "every",
+            "fold",
+            "iterate",
+            "sort",
+            "includes",
+            "intersects",
+            "equals",
+            "structural-equals",
+            "greater-than",
+            "add",
+            "subtract",
+            "multiply",
+            "divide",
+            "modulo",
+            "fraction-add",
+            "fraction-subtract",
+            "fraction-multiply",
+            "fraction-divide",
+            "max",
+            "type",
+            "length",
+            "unique",
+            "object-values",
+            "object-entries",
+            "object-from-entries",
+            "json-canonical",
+            "json-stringify",
+            "canonicalize",
+            "trim",
+            "lower-case",
+            "escape-html",
+            "sha256",
+            "base64-decode-utf8",
+            "directed-graph-closure",
+            "parse-json",
+            "to-text",
+            "to-number",
+            "encode-uri-component",
+            "entries",
+            "query-pairs",
+            "query-string",
+            "map-pairs",
+            "try-parse-json",
+            "join",
+            "format",
+            "matches",
+            "matches-all",
+            "replace",
+            "slice",
+            "form-encode",
+            "instant",
+            "fixed",
+            "locale-sort",
+            "member-at",
+            "json-text",
+            "capability",
+            "node-path",
+            "node-url",
+            "node-object",
+            "node-math",
+            "node-hash",
+            "node-bytes",
+            "node-buffer",
+            "node-member",
+            "node-pattern",
+            "node-text",
+            "node-format",
+            "node-method",
+            "node-assert",
+            "node-array"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "literal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "literal",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": true
+            },
+            "description": "Return this JSON value verbatim. An op key in literal data is just data."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "path"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "path",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "Read a dotted path from input, including earlier step results. Use an empty path for the whole value. Set from to the name of a binding."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "call"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "call",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "target",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            },
+            "description": "Run a named transformation with value as its input."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "refuse"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "refuse",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "code"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "bind-path"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "bind-path",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "lookup"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "lookup",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "object"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "object",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "fields"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/toolOperand"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "array"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "array",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "items"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/toolOperand"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "merge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "merge",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "values"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/toolOperand"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "let"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "let",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "bindings",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bindings": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/toolOperand"
+                }
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            },
+            "description": "Evaluate bindings in order, then evaluate value in that scope."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "if"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "if",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "when",
+              "then",
+              "else"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "when": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "then": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "else": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "map",
+                  "flat-map"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "map, flat-map",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "from",
+              "as",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "filter",
+                  "find",
+                  "some",
+                  "every"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "filter, find, some, every",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "from",
+              "as",
+              "where"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1
+              },
+              "where": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "fold"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "fold",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "from",
+              "as",
+              "into",
+              "initial",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the list"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the name each item is bound to"
+              },
+              "into": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the name what came before is bound to"
+              },
+              "initial": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "where it starts (an expression)"
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the next value (an expression)"
+              }
+            },
+            "description": "Bind each item under \"as\" and the running result under \"into\". The \"value\" expression computes the next result."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "iterate"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "iterate",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "as",
+              "initial",
+              "while",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the name the last value is bound to"
+              },
+              "initial": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "where it starts (an expression)"
+              },
+              "while": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the condition (an expression)"
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the next value (an expression)"
+              }
+            },
+            "description": "A value worked on again while a condition holds: initial, then value with the last bound to as, until while is false."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "sort"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "sort",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "from",
+              "as",
+              "by"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the list"
+              },
+              "as": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the name each item is bound to"
+              },
+              "by": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the key (an expression)"
+              },
+              "descending": {
+                "type": "boolean",
+                "description": "largest first (true or false)"
+              }
+            },
+            "description": "A list sorted by a key worked out of each item, keeping the order of items whose keys are the same; nothing sorts below every value."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "includes"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "includes",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "in",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "in": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "intersects",
+                  "equals",
+                  "structural-equals",
+                  "greater-than",
+                  "add",
+                  "subtract",
+                  "multiply",
+                  "divide",
+                  "modulo",
+                  "fraction-add",
+                  "fraction-subtract",
+                  "fraction-multiply",
+                  "fraction-divide",
+                  "max"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "intersects, equals, structural-equals, greater-than, add, subtract, multiply, divide, modulo, fraction-add, fraction-subtract, fraction-multiply, fraction-divide, max",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "left",
+              "right"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "left": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "right": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "type",
+                  "length",
+                  "unique",
+                  "object-values",
+                  "object-entries",
+                  "object-from-entries",
+                  "json-canonical",
+                  "json-stringify",
+                  "canonicalize",
+                  "trim",
+                  "lower-case",
+                  "escape-html",
+                  "sha256",
+                  "base64-decode-utf8",
+                  "directed-graph-closure",
+                  "parse-json",
+                  "to-text",
+                  "to-number",
+                  "encode-uri-component",
+                  "entries",
+                  "query-pairs",
+                  "query-string",
+                  "map-pairs"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "type, length, unique, object-values, object-entries, object-from-entries, json-canonical, json-stringify, canonicalize, trim, lower-case, escape-html, sha256, base64-decode-utf8, directed-graph-closure, parse-json, to-text, to-number, encode-uri-component, entries, query-pairs, query-string, map-pairs",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "try-parse-json"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "try-parse-json",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "stripBom": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "join"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "join",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "separator": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "format"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "format",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "template",
+              "values"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "template": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/toolOperand"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "matches",
+                  "matches-all"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "matches, matches-all",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "pattern"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "pattern": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "replace"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "replace",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "with"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the text"
+              },
+              "with": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "what replaces it (an expression)"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "a regular expression to find (a string)"
+              },
+              "find": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "plain text to find (an expression)"
+              },
+              "all": {
+                "type": "boolean",
+                "description": "every one, not only the first (true or false)"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "pattern"
+                ]
+              },
+              {
+                "required": [
+                  "find"
+                ]
+              }
+            ],
+            "description": "The text with what find or pattern names replaced by with: the first, or every one where all is true."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "slice"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "slice",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "from"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the text or the list"
+              },
+              "from": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "where it starts"
+              },
+              "to": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "where it stops, left out for the end"
+              }
+            },
+            "description": "Part of a text or a list, from one place up to another, as slice takes it."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "form-encode"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "form-encode",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the object"
+              },
+              "without": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the names left out (an expression)"
+              }
+            },
+            "description": "An object's members, in the order it gives them, written as an address's query, as URLSearchParams writes it; without leaves out the names listed."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "instant"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "instant",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the text"
+              },
+              "digits": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "how many digits of the fraction it keeps (a number)"
+              }
+            },
+            "description": "An ISO 8601 time read from its text as milliseconds since 1970: with a zone, its fraction kept to every digit; or, with digits, its fraction kept to that many and a time with no zone read as UTC. Nothing where it is not a time."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "fixed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "fixed",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "digits"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "the number"
+              },
+              "digits": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "how many digits (a number)"
+              }
+            },
+            "description": "A number written with so many digits after the point, as toFixed writes it."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "locale-sort"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "locale-sort",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "key"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "Order records stably by one text field using the client's default locale."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "member-at"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "member-at",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "key"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "key": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            },
+            "description": "Read a direct member by its key without splitting it at dots."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "json-text"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "json-text",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "indent"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "indent": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            },
+            "description": "JSON written with an indent, as JSON.stringify(value, null, indent) writes it."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "capability"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "capability",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "id",
+              "revision",
+              "value",
+              "carry"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "the capability (a string)"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "its revision (a number)"
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand",
+                "description": "its input (an expression)"
+              },
+              "carry": {
+                "type": "string",
+                "minLength": 1,
+                "description": "what of its answer is taken (a string)"
+              }
+            },
+            "description": "Another capability's answer on a value, at the revision pinned: one with no provider, called from inside an expression by reference (a call the code makes for each item of a list), never its work written again."
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-path"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-path",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "args"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "args": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "platform": {
+                "enum": [
+                  "win32",
+                  "posix"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-url",
+                  "node-object",
+                  "node-math"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-url, node-object, node-math",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "args"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "args": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-hash"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-hash",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "algorithm",
+              "value",
+              "encoding"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "algorithm": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "from": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "encoding": {
+                "enum": [
+                  "hex",
+                  "base64",
+                  "base64url"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-bytes"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-bytes",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-buffer"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-buffer",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "enum": [
+                  "length",
+                  "toString"
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "args": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-member"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-member",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value",
+              "key"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "key": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-pattern"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-pattern",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "value",
+              "pattern",
+              "flags"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "enum": [
+                  "split",
+                  "test"
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "flags": {
+                "type": "string",
+                "pattern": "^[dgimsuy]*$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-text"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-text",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "absent": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-format"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-format",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "args"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "args": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "line": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-method"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-method",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "value",
+              "args"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "$ref": "#/$defs/toolOperand"
+              },
+              "args": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-assert"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-assert",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "method",
+              "strict",
+              "args"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "strict": {
+                "type": "boolean"
+              },
+              "args": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "node-array"
+                ]
+              }
+            }
+          },
+          "then": {
+            "title": "node-array",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "length"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "length": {
+                "$ref": "#/$defs/toolOperand"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "toolOperand": {
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "$ref": "#/$defs/toolExpression"
+      }
+    }
+  }
+}

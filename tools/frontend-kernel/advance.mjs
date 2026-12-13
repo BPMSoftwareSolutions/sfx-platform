@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { ROOT, CIRCUIT } from './compose.mjs';
 import { documentFile, inspect as inspectCandidate, inventoryOf, proofFile } from './migration.mjs';
 import { retire, checkDelta } from './retire.mjs';
+import { validateSEJ } from './validate-sej.mjs';
 
 const ids = new Set(process.argv.slice(2));
 const rows = inventoryOf().filter(r => ids.size === 0 || ids.has(r.file));
@@ -38,6 +39,7 @@ function advance(before) {
     console.log(file, before.next);
     return;
   }
+  validateSEJ(json(documentFile(before.relative, false)), 'candidate');
   if (before.stage === 'prove') run(cli, 'prove', file);
   const row = inspect(file);
   if (row.stage !== 'retire') throw Error(row.next);
@@ -49,6 +51,7 @@ function install(row, retry) {
   const candidate = documentFile(row.relative, false);
   const doc = json(candidate);
   doc.proof = json(proofFile(row.module));
+  validateSEJ(doc);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-retirement-'));
   const previous = process.env.GIT_INDEX_FILE;
   let deltaError;

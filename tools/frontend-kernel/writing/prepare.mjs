@@ -9,6 +9,7 @@ import { inventory, qualifyModules } from './modules.mjs';
 import { graphOf } from './graph.mjs';
 import { valueCandidate } from './candidate.mjs';
 import { bindInputs } from '../retained.mjs';
+import { validateSEJ } from '../validate-sej.mjs';
 
 const options = process.argv.slice(2);
 const approved = options.includes('--approved');
@@ -45,8 +46,10 @@ doc.evidence = bindInputs(doc.evidence, references);
 const signature = { original: doc.parity.copy.digest, writing: doc.written.revision.digest,
   boundary: doc.manifest.sources[0].boundary };
 if (approved) doc.boundary.approval = signature;
+const contents = JSON.stringify(doc, null, 2) + '\n';
+validateSEJ(JSON.parse(contents), 'candidate');
 const output = documentFile(relative, false);
 fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.writeFileSync(output, JSON.stringify(doc, null, 2) + '\n');
+fs.writeFileSync(output, contents);
 console.log(file, { approved, calls: calls.length, callers: Object.keys(doc.boundary.callers).length,
   sources: doc.written.sources.length, fixtures: doc.evidence.fixtures.length, signature });
