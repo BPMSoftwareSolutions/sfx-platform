@@ -152,8 +152,11 @@ working index or commits changes.
 4. `node tools/frontend-kernel/advance.mjs` takes the approved candidates in use-case order.
    It proves each in both clients and rechecks the installed document, including direct Node
    caller tests. Its private Git index captures the checkout before each move. Extra edits during
-   a move fail that check and restore the original. The final document holds its own evidence.
-   Give the command inventory IDs to restrict it to those files.
+   a move fail that check and restore the original. If the proof is still current, the command
+   retries once from a fresh snapshot. It reports unresolved exceptions, continues with the
+   remaining candidates and exits with a failure if any attempt remains unsuccessful. Each
+   installed document holds its own evidence. Give the command inventory IDs to restrict it
+   to those files.
 
 Use `node tools/frontend-kernel/writing/history.mjs` to reproduce the historical writings
 and `node --test tools/frontend-kernel/writing/qualify.mjs` for the proposed rules. The

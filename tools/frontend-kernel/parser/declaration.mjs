@@ -93,6 +93,24 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
         '          if (inspectPattern(x, inspectExpression)) return false;\n' +
         '          if (x.type === "CallExpression" && localClosures.has(x.callee.name) && !definitions.has(x.callee.name)) return;\n' + inspect);
     }
+    if (moduleBindings >= 11) {
+      const file = 'writing/equivalents.js';
+      const equivalents = (await readFile(path.join(ROOT, 'docs/frontend-kernel', file), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax(file, equivalents);
+      const reference = (await readFile(path.join(ROOT, 'live-circuit/circuit/sej/js/declaration.js'), 'utf8')).replaceAll('\r\n', '\n');
+      const inspect = '      inspectFunction(node);\n      if (holes.length === count) {';
+      assert.equal(writer.split(inspect).length, 2, 'The function inspection changed');
+      writer = 'const operatorSource = ' + JSON.stringify(reference) + ';\n' + writer.replace(inspect, () =>
+        equivalents + `      const op = equivalent(node);
+      if (op && holes.length === count) {
+        // The comparison accounted for every initializer as well as the export.
+        for (const effect of effects) mark(s, effect, rule, 'constant:' + op);
+        effects.length = 0;
+        value = { op, value: path(data[0]) };
+        credit(s, node, rule, value);
+      } else inspectFunction(node);
+      if (!op && holes.length === count) {`);
+    }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
     const links = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
     noDynamicSyntax('writing/imports.js', links);

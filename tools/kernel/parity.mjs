@@ -38,8 +38,8 @@ function prepare(root, files = {}) {
 }
 
 /** @param {string[]} command @param {string} cwd @param {string} root */
-function observe(command, cwd, root) {
-  const r = spawnSync(process.execPath, ['--import', preload, ...command], { cwd, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
+function observe(command, cwd, root, env = process.env) {
+  const r = spawnSync(process.execPath, ['--import', preload, ...command], { cwd, env, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
   assert.equal(r.error, undefined, String(r.error));
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, files: tree(root) };
 }
@@ -60,11 +60,14 @@ export function parityOf(original, written, examples) {
       prepare(sandbox, example.files);
       const before = observe([path.join(ROOT, original), ...args], cwd, sandbox);
       prepare(sandbox, example.files);
-      const after = observe([runner, 'run', written, path.join(ROOT, original), ...args], cwd, sandbox);
+      const kept = path.join(root, 'runs.json');
+      const after = observe([runner, 'run', written, path.join(ROOT, original), ...args], cwd, sandbox, { ...process.env, NODE_TOOL_RUNS: kept });
+      const runs = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')) : [];
+      fs.rmSync(kept, { force: true });
       const differs = ['status', 'stdout', 'stderr', 'files'].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
       const hide = (/** @type {string} */ s) => s.replaceAll(sandbox, SANDBOX);
       const view = (/** @type {any} */ o) => ({ ...o, stdout: hide(o.stdout), stderr: hide(o.stderr) });
-      return { label: example.label, holds: !differs.length, differs, original: view(before), written: view(after) };
+      return { label: example.label, holds: !differs.length, differs, original: view(before), written: view(after), runs, sandbox };
     });
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
@@ -72,7 +75,12 @@ export function parityOf(original, written, examples) {
 async function run([written, original, ...args]) {
   const { startTool } = await import('./start.mjs');
   const document = JSON.parse(fs.readFileSync(written, 'utf8'));
-  await startTool(document.written ?? document, pathToFileURL(original).href, { argv: [process.execPath, original, ...args] });
+  const runs = process.env.NODE_TOOL_RUNS ? [] : undefined;
+  try {
+    await startTool(document.written ?? document, pathToFileURL(original).href, { argv: [process.execPath, original, ...args] }, { runs });
+  } finally {
+    if (runs) fs.writeFileSync(/** @type {string} */ (process.env.NODE_TOOL_RUNS), JSON.stringify(runs));
+  }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]) && process.argv[2] === 'run')

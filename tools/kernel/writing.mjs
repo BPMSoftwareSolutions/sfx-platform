@@ -53,7 +53,7 @@ export async function toolProgram() {
   const base = compile.arguments[0].value;
   assert.equal(base.split(ANCHOR).length, 2, 'The module dispatch changed');
   const bundle = base.replace(ANCHOR, () => tools + '\n' + ANCHOR);
-  return { bundle, bundleDigest: 'sha256:' + sha256(bundle), toolsDigest: 'sha256:' + sha256(tools),
+  return { bundle, bundleDigest: sha256(bundle), toolsDigest: sha256(tools),
     options: run.arguments[1].value, archive: dependency.artifacts[0] };
 }
 

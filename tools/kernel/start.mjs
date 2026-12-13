@@ -36,11 +36,14 @@ function settle(written, r) {
  * @param {any} written the document's written module: its app, sources and original boundary
  * @param {string} url the address of the original module
  * @param {Parameters<typeof hostsOf>[0]} [bindings]
+ * @param {{ runs?: any[] }} [keep] an array that receives the kernel's runs, with every call's request and answer
  */
-export function startTool(written, url, bindings) {
+export function startTool(written, url, bindings, keep = {}) {
   if (written.original?.kind !== 'tool') throw new Error('Not a written tool');
   const k = createKernel({ app: written.app, sources: written.sources, profiles: profilesOf(), hosts: hostsOf(bindings),
-    contracts: contractsOf(), synchronous: !written.original.async, retainRuns: false });
+    contracts: contractsOf(), synchronous: !written.original.async, retainRuns: !!keep.runs });
   const port = written.original.call, given = { [written.original.given]: url };
-  return written.original.async ? k.raise(port, given).then(r => settle(written, r)) : settle(written, k.raiseSync(port, given));
+  const kept = (/** @type {any} */ r) => { keep.runs?.push(...k.runs); return r; };
+  if (written.original.async) return k.raise(port, given).then(kept, e => { kept(null); throw e; }).then(r => settle(written, r));
+  return settle(written, kept(k.raiseSync(port, given)));
 }

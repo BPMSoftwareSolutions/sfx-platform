@@ -1,0 +1,96 @@
+// @ts-check
+/**
+ * A written tool's fixtures, from the node-tool kernel's own runs of its parity examples: the first run at each outcome
+ * becomes a fixture, every call's answer mocked. An outcome no example reaches is reached from a fixture by one
+ * `files` call answered as the host itself answers that request where its path does not exist. Every fixture is run
+ * back through both kernel paths (the kernel's fixture run with the node-tool contracts, and the shared engine's
+ * fixture run with the node-tool kernels document) and must end at the outcome it expects. A sandbox's location is
+ * kept as {sandbox}: a mocked answer never reaches the filesystem.
+ *
+ *   import { fixturesOf, verifyFixtures } from './fixtures.mjs';
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
+import { fixtureRunOf } from '../../live-circuit/circuit/sej/js/from-sej.js';
+import { contractsOf, declaration, hostsOf, profilesOf } from './hosts.mjs';
+import './operators.mjs';
+
+const SANDBOX = '{sandbox}';
+const PATHS = ['read', 'write', 'exists', 'list', 'make', 'remove', 'stat', 'copy', 'real'];
+
+/** Strings with one location replaced. @param {any} v @param {string[]} from @param {string} to @returns {any} */
+const hide = (v, from, to) => typeof v === 'string' ? from.reduce((s, f) => s.replaceAll(f, to), v)
+  : Array.isArray(v) ? v.map(x => hide(x, from, to))
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, hide(x, from, to)])) : v;
+
+/** Each call's answer, by step: an `each` step's answers in item order. @param {any} run */
+const answersOf = run => Object.fromEntries(run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && !s.skipped)
+  .map((/** @type {any} */ s) => [s.name, s.each ? s.calls.map((/** @type {any} */ c) => c.answer) : s.calls[0]?.answer]));
+
+/** The kernels document a shared fixture run resolves through: the node-tool kernel and its providers' profiles. */
+const kernels = () => ({ kernels: [declaration.kernel], profiles: profilesOf() });
+
+/** @param {any} written @param {any} fixture */
+async function runBoth(written, fixture) {
+  const source = written.sources[written.app.ports[written.original.call].source];
+  const contracts = contractsOf(), profiles = profilesOf();
+  const local = await fixtureRun(source, fixture, { world: written.sources, contractsOf: (/** @type {string} */ p) => contracts[p],
+    resolutionOf: (/** @type {string} */ p) => profiles[p] });
+  const shared = fixtureRunOf(source, fixture, { world: written.sources, kernels: kernels(), kernel: declaration.kernel.id });
+  return { local, shared, holds: local.holds && shared.holds && local.outcome === shared.outcome && shared.kernel === declaration.kernel.id };
+}
+
+/**
+ * @param {any} written
+ * @param {{ label: string, runs: any[], sandbox: string }[]} results parity results, each with the kernel's runs
+ */
+export async function fixturesOf(written, results) {
+  const source = written.app.ports[written.original.call].source;
+  /** @type {Map<string, any>} */
+  const found = new Map();
+  for (const result of results) {
+    const places = [result.sandbox, pathToFileURL(result.sandbox).href];
+    for (const r of result.runs) {
+      if (r.source !== source || r.caught || !r.outcome || found.has(r.outcome)) continue;
+      found.set(r.outcome, hide({ label: `${result.label}: it ends ${r.outcome}`, from: result.label, given: r.given,
+        answers: answersOf(r), expect: { outcome: r.outcome } }, places, SANDBOX));
+    }
+  }
+  const outcomes = written.sources[source].outcomes.map((/** @type {any} */ o) => o.id);
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-absent-'));
+  try {
+    const files = hostsOf().files;
+    for (const base of [...found.values()]) {
+      if (outcomes.every((/** @type {string} */ o) => found.has(o))) break;
+      const run = (await runBoth(written, base)).local;
+      for (const step of run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && s.provider === 'files' && !s.skipped)) {
+        const request = step.calls[0]?.request, key = PATHS.find(k => typeof request?.[k] === 'string');
+        if (!key) continue;
+        const answer = hide(files({ ...request, [key]: path.join(empty, 'absent', path.basename(request[key])) }, {}), [empty, pathToFileURL(empty).href], SANDBOX);
+        if (!answer.error) continue;
+        const answers = { ...base.answers, [step.name]: step.each ? [answer, ...base.answers[step.name].slice(1)] : answer };
+        const trial = { ...base, answers, expect: null };
+        const ends = (await runBoth(written, trial)).local.outcome;
+        if (!ends || found.has(ends)) continue;
+        found.set(ends, { ...base, label: `${base.from}, where ${step.name} is refused: it ends ${ends}`, answers, expect: { outcome: ends } });
+      }
+    }
+  } finally { fs.rmSync(empty, { recursive: true, force: true }); }
+  return outcomes.filter((/** @type {string} */ o) => found.has(o)).map((/** @type {string} */ o) => found.get(o));
+}
+
+/** Every fixture ends at its outcome on both kernel paths, and every outcome is reached. @param {any} written @param {any[]} fixtures */
+export async function verifyFixtures(written, fixtures) {
+  const source = written.sources[written.app.ports[written.original.call].source];
+  const remaining = new Set(source.outcomes.map((/** @type {any} */ o) => o.id));
+  for (const f of fixtures) {
+    const { local, shared, holds } = await runBoth(written, f);
+    if (!holds) throw Error(`${f.label} does not hold: ${local.outcome ?? JSON.stringify(local.caught)} / ${shared.outcome ?? JSON.stringify(shared.caught)}`);
+    remaining.delete(local.outcome);
+  }
+  if (remaining.size) throw Error('Unreached: ' + [...remaining].join(', '));
+  return fixtures.length;
+}

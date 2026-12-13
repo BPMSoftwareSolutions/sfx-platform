@@ -462,6 +462,20 @@
         },
         "literalEquality": "structural-equals"
       }
+    },
+    {
+      "revision": {
+        "n": 11,
+        "says": "Reuse a unary SEJ operation when the complete module matches the evaluator's implementation up to local binding names."
+      },
+      "operators": [
+        {
+          "op": "sha256",
+          "implementation": "sha256",
+          "constants": ["K256"],
+          "stripPrefix": "sha256:"
+        }
+      ]
     }
   ]
 }

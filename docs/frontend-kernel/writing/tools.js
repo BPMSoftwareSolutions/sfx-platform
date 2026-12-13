@@ -181,6 +181,7 @@ if (toolRule) {
     if (r.hoist) return scalar(hoisted(s, node, r), r.gives);
     if (r.awaited && s.awaiting !== node) return scalar(hole(s, node));
     const each = r.each ? s.each : null;
+    if (s.reads && !each) return loopRead(s, node, r);
     if (s.c.inline) return scalar(hole(s, node));
     const request = fillTool(s, node, t.request), vars = free(request, each ? [each.item, each.item + 'Index'] : []);
     if (each ? each.name || !vars.length || vars.some(v => v !== each.item && v !== each.item + 'Index') : vars.length)
@@ -259,6 +260,12 @@ if (toolRule) {
   const baseStatement = statement;
   statement = function toolStatement(s, node) {
     if (!s.c.top) return baseStatement(s, node);
+    const loop = loops.get(node);
+    if (loop) {
+      loop.round++;
+      loop.as = lookup(s.env, loop.variable)?.get(loop.variable)?.expr?.from;
+      return baseStatement({ ...s, reads: loop }, node);
+    }
     if (node.type === 'ThrowStatement') return toolThrow(s, node);
     if (node.type === 'TryStatement') return toolTry(s, node);
     return baseStatement(s, node);
@@ -280,6 +287,86 @@ if (toolRule) {
     mark(s, node, ruleOf('each'), 'op:map');
     return scalar({ op: 'map', from: list, as: item, value });
   };
+  // A loop that reads: a read in its body is asked once for each item, before the loop, and the loop takes the
+  // answer at the item's index. Its request may use only the item and values set before the loop. Only reads,
+  // each asked once for every item, and at most one that can be refused: the loop's other work has no effect a
+  // person sees, so asking first is not observable, and that refusal is the loop's first failure.
+  const loops = new Map();
+  const readsIn = (s, body) => {
+    let found = false;
+    const called = new Set();
+    const look = (n, env) => visit(n, x => {
+      if (found || x.type !== 'CallExpression') return;
+      if (toolRules.some(r => r.sej.provider && !r.hoist && matches(r, x))) found = true;
+      else if (x.callee.type === 'Identifier') {
+        const f = lookup(env, x.callee.name)?.get(x.callee.name);
+        if (f?.kind === 'fn' && !called.has(f.node)) { called.add(f.node); look(f.node.body, f.env); }
+      }
+    });
+    look(body, s.env);
+    return found;
+  };
+  // A value the loop's body kept, written where it is used.
+  const inlined = (x, steps) => {
+    if (!x || typeof x !== 'object') return x;
+    if (Array.isArray(x)) return x.map(y => inlined(y, steps));
+    if (x.op === 'path' && typeof x.from === 'string') {
+      const step = steps.find(k => k.name === x.from);
+      if (step) {
+        const v = inlined(step.expression, steps);
+        return x.path ? member(v, x.path) : v;
+      }
+    }
+    return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, inlined(v, steps)]));
+  };
+  const renamed = (x, names) => {
+    if (!x || typeof x !== 'object') return x;
+    if (Array.isArray(x)) return x.map(y => renamed(y, names));
+    const out = Object.fromEntries(Object.entries(x).map(([k, v]) => [k, renamed(v, names)]));
+    if (out.op === 'path' && Object.hasOwn(names, out.from)) out.from = names[out.from];
+    return out;
+  };
+  const loopRead = (s, node, r) => {
+    const loop = s.reads, t = r.sej, top = s.c.top;
+    if (!r.each || (loop.round > 1 && guard(s) !== true)) return scalar(hole(s, node));
+    let request = inlined(fillTool(s, node, t.request), s.c.steps);
+    if (free(request).some(v => v !== loop.as && v !== loop.as + 'Index')) return scalar(hole(s, node));
+    request = renamed(request, { [loop.as]: loop.item, [loop.as + 'Index']: loop.item + 'Index' });
+    const key = node.start + ' ' + JSON.stringify(request);
+    let name = loop.steps.get(key);
+    if (!name) {
+      if (loop.round > 1 || (r.refusal === 'throws' && loop.fallible++)) return scalar(hole(s, node));
+      name = number(top, r.id);
+      loop.steps.set(key, name);
+      top.steps.push({ name, provider: t.provider, ...(loop.when === true ? {} : { when: loop.when }),
+        each: loop.list, as: loop.item, limit: tool.limit, expression: request });
+      if (r.refusal === 'throws') {
+        const o = loop.s, refused = path('error', '$refused');
+        const first = { from: path(name), as: '$refused', where: not(nothing(refused)) };
+        raise(o, node, test(o, and(loop.when, { op: 'some', ...first })), object({ name: 'Error',
+          message: member(member({ op: 'find', ...first }, 'error'), 'message'),
+          code: member(member({ op: 'find', ...first }, 'error'), 'code') }), r.id + ' refused');
+      }
+    }
+    mark(s, node, r, 'provider:' + t.provider);
+    s.c.forms.at(-1).at = name;
+    const answer = { op: 'member-at', value: path(name), key: path('', loop.as + 'Index') };
+    return scalar(t.answer ? member(answer, t.answer) : null, r.gives);
+  };
+  const baseIterate = iterate;
+  iterate = function toolIterate(s, node) {
+    const v = node.left?.declarations?.[0]?.id ?? node.left;
+    if (!s.c.top || s.c !== s.c.top || node.type !== 'ForOfStatement' || v?.type !== 'Identifier' || !readsIn(s, node.body))
+      return baseIterate(s, node);
+    let list = expression(s, node.right);
+    if (list?.op !== 'path') list = keep(s, 'list', choose(guard(s), list, null))();
+    const env = scope(s.env), key = '#' + fresh('list');
+    env.vars.set(key, scalar(list));
+    loops.set(node.body, { s, when: bool(guard(s)), list, item: fresh('item').slice(1), variable: v.name,
+      steps: new Map(), round: 0, fallible: 0 });
+    return baseIterate({ ...s, env }, { ...node, right: { type: 'Identifier', name: key, start: node.right.start, end: node.right.end, loc: node.right.loc } });
+  };
+
   const baseRead = read;
   read = function toolRead(s, node) {
     if (!node || !s.c.top) return baseRead(s, node);
