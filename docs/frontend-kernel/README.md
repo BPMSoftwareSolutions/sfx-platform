@@ -172,6 +172,9 @@ source regeneration, parity and the two live file checks.
 
 ### Migration invariant
 
+The [SEJ authoring guide](sej-authoring.md) shows how to check one source or module against
+the [repository schema](../../.sej.schema.json) before running parity checks.
+
 A qualified migration adds **one SEJ document** and moves the original **unchanged** into
 `retirement/` with the same relative path. The caller, tests, asset map, manifests and
 documentation stay untouched. If the existing loader or writer cannot express the boundary,

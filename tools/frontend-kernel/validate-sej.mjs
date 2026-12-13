@@ -10,6 +10,11 @@ const schema = JSON.parse(readFileSync(path.join(root, '.sej.schema.json'), 'utf
 const unsupported = unknown(schema);
 if (unsupported.length) throw Error('Unsupported schema keywords at ' + unsupported.join(', '));
 
+// Follow only declared expression slots when resolving named calls. A literal
+// may contain any JSON, including records that look exactly like expressions.
+const signatures = new Map(schema.$defs.toolExpression.allOf.flatMap(branch =>
+  branch.if.properties.op.enum.map(op => [op, branch.then.properties])));
+
 // The portable schema has one guarded clause per operator family. As the
 // guards are disjoint, use a decision tree in memory to avoid testing every
 // family at every node. Keep the original enum check for unknown operators.
@@ -47,12 +52,28 @@ export function sejProblems(document, profile = 'document') {
       if (seen.has(item[field])) errors.push(location + '[' + i + '].' + field + ' repeats');
       seen.add(item[field]);
     }
+    return seen;
   }
   function checkSource(source, at) {
     unique(source.given, 'name', at + '.given');
     unique(source.steps, 'name', at + '.steps');
     unique(source.outcomes, 'id', at + '.outcomes');
-    unique(source.named ?? [], 'id', at + '.named');
+    const names = unique(source.named ?? [], 'id', at + '.named');
+    function calls(expr, where) {
+      if (!expr || typeof expr !== 'object' || Array.isArray(expr)) return;
+      if (expr.op === 'call' && !names.has(expr.target)) errors.push(where + '.target has no named transformation');
+      const signature = signatures.get(expr.op);
+      for (const [key, value] of Object.entries(expr)) {
+        const slot = signature[key];
+        if (slot.$ref) calls(value, where + '.' + key);
+        else if (slot.items?.$ref || slot.additionalProperties?.$ref)
+          for (const [member, child] of Object.entries(value)) calls(child, where + '.' + key + '.' + member);
+      }
+    }
+    for (const group of ['steps', 'outcomes', 'named'])
+      for (const [i, item] of (source[group] ?? []).entries())
+        for (const key of ['expression', 'when', 'each'])
+          if (Object.hasOwn(item, key)) calls(item[key], at + '.' + group + '[' + i + '].' + key);
   }
   // A single draft may legitimately target an as-yet unassembled source.
   if (profile === 'source' || profile === 'toolSource') {
@@ -97,8 +118,9 @@ export function sejProblems(document, profile = 'document') {
   equal('$.parity.module', parity.module, written.module);
   equal('$.parity.copy.path', parity.copy.path, 'retirement/' + file);
   const latest = parity.revisions.at(-1);
-  equal('$.parity.revisions (last).n', latest.n, written.revision.n);
-  equal('$.parity.revisions (last).digest', latest.digest, written.revision.digest);
+  const revisionAt = '$.parity.revisions[' + (parity.revisions.length - 1) + ']';
+  equal(revisionAt + '.n', latest.n, written.revision.n);
+  equal(revisionAt + '.digest', latest.digest, written.revision.digest);
   if (boundary.approval?.original) {
     equal('$.boundary.approval.original', boundary.approval.original, parity.copy.digest);
     equal('$.boundary.approval.writing', boundary.approval.writing, written.revision.digest);

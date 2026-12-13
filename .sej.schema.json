@@ -111,7 +111,7 @@
         },
         "steps": {
           "type": "array",
-          "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name. A call kept in the estate with no request expression of its own (its request is what its binding composes, as a capability read from the estate may be) names its provider and holds no expression; nothing is invented for it.",
+          "description": "Steps run in order. A later step reads an earlier answer by its name. The last step that runs supplies the result.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -292,7 +292,7 @@
         },
         "outcomes": {
           "type": "array",
-          "description": "Each outcome and the expression that selects it, over the steps' answers.",
+          "description": "The first condition that evaluates to true selects the outcome. Put an unconditional true last.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -2324,7 +2324,8 @@
                   "boundary",
                   "file",
                   "original",
-                  "parity"
+                  "parity",
+                  "retired"
                 ],
                 "properties": {
                   "module": {
@@ -4321,7 +4322,7 @@
         },
         "steps": {
           "type": "array",
-          "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name. A call kept in the estate with no request expression of its own (its request is what its binding composes, as a capability read from the estate may be) names its provider and holds no expression; nothing is invented for it.",
+          "description": "Steps run in order. A later step reads an earlier answer by its name. The last step that runs supplies the result.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -4502,7 +4503,7 @@
         },
         "outcomes": {
           "type": "array",
-          "description": "Each outcome and the expression that selects it, over the steps' answers.",
+          "description": "The first condition that evaluates to true selects the outcome. Put an unconditional true last.",
           "items": {
             "type": "object",
             "additionalProperties": false,

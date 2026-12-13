@@ -3,6 +3,8 @@
 This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its row
 *Frontend kernel*. The dated record of the adoption, with every mend and its status, is
 [docs/frontend-kernel/README.md](../../frontend-kernel/README.md).
+The [SEJ authoring guide](../../frontend-kernel/sej-authoring.md) covers source drafts,
+operator operands and validating a single module against the [JSON Schema](../../../.sej.schema.json).
 
 The console's own files become SEJ, and a kernel runs that SEJ in the page. That kernel is the frontend kernel,
 `node-page`, and it is part of the SFX platform. Its design follows the Node law:

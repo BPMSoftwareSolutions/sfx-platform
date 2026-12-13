@@ -104,8 +104,10 @@ function expression(groups) {
       const branch = { title: names.join(', '), ...structuredClone(shape) };
       if (guide) {
         branch.description ??= guide.says;
-        for (const [key, description] of Object.entries(guide.operands ?? {}))
+        for (const [key, description] of Object.entries(guide.operands ?? {})) {
+          if (!Object.hasOwn(branch.properties, key)) throw Error('Missing signature for ' + names[0] + '.' + key);
           branch.properties[key] = { ...branch.properties[key], description };
+        }
       }
       return condition('op', { enum: names }, branch);
     }),
@@ -115,6 +117,8 @@ function expression(groups) {
 const written = read('kernel/contracts/written.schema.json');
 const source = read('sej/contracts/sej-source.schema.json');
 const pins = read('kernel/contracts/manifest.schema.json').properties.sources;
+// The shared manifest also covers active files. These pins describe a retirement.
+if (!pins.items.required.includes('retired')) pins.items.required.push('retired');
 
 // Inline the shared contracts so editors and offline validators never have
 // to resolve a remote $id. The profiles differ only in the operators allowed.
@@ -135,6 +139,8 @@ function sourceOf(profile) {
   contract.description = 'Declare inputs in given. Steps execute in order. Each step name makes its answer available to later expressions. The first matching outcome ends the run.';
   const { steps, outcomes } = contract.properties;
   steps.minItems = outcomes.minItems = 1;
+  steps.description = 'Steps run in order. A later step reads an earlier answer by its name. The last step that runs supplies the result.';
+  outcomes.description = 'The first condition that evaluates to true selects the outcome. Put an unconditional true last.';
   // The shared registry can also draw statements. A kernel step must run.
   steps.items.anyOf = [required('expression'), required('runs')];
   steps.items.properties.statement = false;

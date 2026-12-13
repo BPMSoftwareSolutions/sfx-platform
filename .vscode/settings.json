@@ -1,7 +1,7 @@
 {
   "json.schemas": [
     {
-      "fileMatch": ["/live-circuit/circuit/**/*.sej.json", "/tools/**/*.sej.json"],
+      "fileMatch": ["/live-circuit/circuit/*.sej.json", "/live-circuit/circuit/**/*.sej.json", "/tools/*.sej.json", "/tools/**/*.sej.json"],
       "url": "./.sej.schema.json"
     }
   ]
