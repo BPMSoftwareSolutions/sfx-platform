@@ -26,7 +26,7 @@ The counts describe that plan and the checks recorded here. For an individual fi
 | 1. Rules for conversion | The [product contract](../sla/product-contract.md), agent notes, [implementation guide](../implementation-skills/frontend-kernel/README.md) and [request](../request-frontend-kernel-backends-2026-12-12.md) describe who writes the SEJ and who approves retirement. | The *Frontend kernel* row of the product contract governs each migration. |
 | 2. Run the SEJ | The comparison page ran 14 sources. The browser examples matched at the selected revisions. Both runners passed all 19 fixtures. | [See the comparisons by revision](#browser-parity-and-fixtures). |
 | 3. Review a file | Both saved scenes replayed through the Files, file and Kernel screens and the shared agent dock. | Check the published readings in both clients. |
-| 4. Read by rule | The team prepared the mapping, dependency, 25 expected cases, activation check and conversation view. | [Verify the provider and reader](#outstanding-live-work), then regenerate the sources, select revision 3 for navigation, repeat the browser comparison and check both clients. |
+| 4. Read by rule | The team prepared the mapping, dependency, 25 expected cases, activation check and conversation view. | [Verify the provider and reader](#the-converter-on-staging), then regenerate the sources, select revision 3 for navigation, repeat the browser comparison and check both clients. |
 | 5. Ask the model | The [one-file conversion](sej-authoring.md#generate-sej-from-one-javascript-file) used a local reader and staging `ask-model`. [Both sequences of model replies](#model-rounds-on-2026-12-13) replayed successfully. | After step 4, use the live dock to convert the clock. Inspect each run and the correction in Run Analysis. |
 | 6. Replace the pilots | The console uses 10 clock sources and 4 navigation sources. [Local checks](#the-first-console-import) exercised the callers in Chromium and Electron. | Catalogue activation and the live conversation have their own checks. |
 | 7. Owner review | The owner approved the replay change. The wider review remains open. | Show the local proof and obtain the owner's decision on pushing the work. |
@@ -205,32 +205,20 @@ order. The templates now visit operands in expression order, including the recei
 before the callback binding. With those fixes the candidate reproduced all three
 writing revisions.
 
-#### Outstanding live work
+#### The converter on staging
 
-On December 13, the staging inspection again reported `provider_state = ABSENT` for
-`frontend-parser-v1`. **The provider's absence is unverified.** The inspection returned
-`READ`, but the record lacks a complete, independent provider list for the same scope
-and snapshot. The missing `parse-frontend-syntax` command and the 0 of 25 matches in
-generation 57 leave that question open too. See [how to check the inspection](read-by-rule.md#walk-the-recorded-inspection).
+On December 13 we read every provider the estate holds: 224, complete and not cut short. `frontend-parser-v1`
+wasn't one of them, and known providers such as `cpython-statistics-v1` were. So its absence was real, and it was
+declared by the route the [authoring SLA](../sla/authoring-sla.md) admits for a missing dependency: its dependency,
+port, provider, label and binding, each through `apply-declared-change`. The catalogue check
+`authors-through-estate-writers` is about a catalogue command that calls an estate writer. It does not cover
+declaring a provider.
 
-The remaining work has three parts.
+The program was declared twice that day. The second version also follows a file's links and writes whole modules.
+It answers all 25 pinned cases exactly as the first one does.
 
-1. **Check what the estate selected.** Verify the dependency, port, provider and
-   binding. The [profile generator](../../tools/frontend-kernel/parser/binding.mjs)
-   needs the selected dependency and provider digests before it can produce the
-   binding. At the recorded generation, `author-capability` stored a capability
-   document. It did not register these four declarations. The catalogue check
-   `authors-through-estate-writers` rules out calling `apply-declared-change` or an
-   estate writer indirectly.
-2. **Verify the declared reader.** Compare the stored declarations with the text
-   returned through the [storage contract](authority/README.md). Check the Node
-   operation and its child command. The [proposed revision](../../tools/frontend-kernel/reader.mjs)
-   preserves ordinary requests. For frontend requests it measures the file, checks
-   the archive and parser bytes, reads the selected mapping and calls the child.
-   Check that the caller receives the complete answer.
-3. **Verify activation and both clients.** Require all 25 matching observations in
-   the active catalogue. Only then use that generation to regenerate the pilot
-   sources, repeat the browser comparisons and inspect both files in live conversations.
+**Still open.** The 25 cases are not yet observations in an active generation. That needs the stored authority and
+the revised `read-declaration` and `read-code-into-circuit`, as [the order of work](read-by-rule.md#order-of-work-in-the-catalogue) says.
 
 ### Model rounds on 2026-12-13
 
@@ -409,25 +397,19 @@ frontend-kernel: complete
 holding, and both footer fixtures ran to their outcomes with every tie holding. Files took about 5
 seconds to open there, cached or not: the page asks for nearly 300 files each time.
 
-### The specs are still missing
+### Every source carries its spec
 
-The plan asks each source to carry its feature spec, with its sentences from the model. Navigation and the
-clock carry theirs, on all 14 sources. The other 22 documents, with 67 sources, carry none, and a part's
-panel says so.
+Every source of the 24 converted files now carries its feature spec. Navigation and the clock had theirs. The other
+22 files, with 67 sources, were asked on December 13, once the owner had decided that the model may read each
+function's own lines and comment. Before that it saw only names, and it guessed: `esc`, which makes text safe to
+stand in HTML, became “a completed escape result”.
 
-On December 13 we tried the existing conversation on three files and installed nothing.
+A spec was kept only when two replies agreed, every check passed, and a reader had compared each sentence with the
+code and with the runs that prove it. Five files were sent back with what was wrong, and login and website twice.
+The conversations are kept, so each result can be replayed without asking the model again.
 
-| File | What came back |
-| --- | --- |
-| `circuit/experience-fill.js` | Replayed from its three retained runs. The spec describes the function correctly. |
-| `sej/draw.js` | Two replies agreed and every check passed, but the spec is wrong. `esc` makes text safe to stand in HTML. The model wrote “Turn a drawing escape input string into a completed escape result”. |
-| `api-catalogue/sha256.js` | Two replies in a row failed the contract, so the conversation stopped. |
-
-The model is given a file's names and counts and never its code, so where a name says little it guesses.
-The checks hold a spec's structure to its source. They can't tell whether a sentence is true. What the model
-may see is the plan's decision, so the owner decides whether it may see more. A spec is no part of a
-writing's digest: adding one later changes no executable, no parity result and no approval for the seven page
-documents, whose inputs are typed. The 15 libraries also need their inputs typed, which writes them again.
+The fifteen libraries also needed their inputs typed, which wrote them again at rules revision 22 and ran their
+retained calls on both sides again. For the seven page files only the spec was added, so nothing they run changed.
 
 **Not solved yet.** A wide circuit is drawn small on its board. The playback clock's tick is about
 4,200 pixels wide. The design is adding zoom, drag and Fit to the board, and this page takes them when

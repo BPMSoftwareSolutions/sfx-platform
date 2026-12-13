@@ -51,8 +51,8 @@
     },
     "approval": {
       "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-      "writing": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-      "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75"
+      "writing": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+      "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd"
     },
     "checks": [
       "values"
@@ -62,8 +62,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "agent-js-parts",
     "revision": {
-      "n": 18,
-      "digest": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb"
+      "n": 22,
+      "digest": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff"
     },
     "app": {
       "state": {},
@@ -435,9 +435,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:c5fcea93a8f3116545f3293d65ce8f198cdbcdad40f8ffcde97f6cc8aae58710"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:5bca2c0476170110c14bf0a12fed52a179b52f26887b446220772834b12da235"
       },
       {
         "module": "agent-js-parts",
@@ -445,9 +445,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:37daa7ede2d7bf1c0a5554c7fa375c31bbbe71d86ebcdd226211b43b764293e2"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:5a43afa45a0a96a97fbe69b2254b217a96168725ae53afb1b720c3629a189c2b"
       },
       {
         "module": "agent-js-parts",
@@ -455,9 +455,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:187113139872f55b692772c5de0a55fd6c563203d37118d46317ed9dc033ee39"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:544aac5cbaf78417e3db0995db5ae3208b59ab62b98400c058364c8abca8dd9b"
       },
       {
         "module": "agent-js-parts",
@@ -465,9 +465,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:098684c1df05008f0d4ff91485028ec53864b398a4c4d8d5f93f6ec58781c276"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:979b6975232f9e0099c5683039c73595ca63477ab238445158154d6242ed92fd"
       },
       {
         "module": "agent-js-parts",
@@ -475,9 +475,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:14ec1d1ad5139c82a9f074a28c3af1ebe3ee7845e58a5752ced2841f2b93f10d"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:e801effb2a05d24f84fb900f02f0ce88dacdcc04d2ed56d8e545ef1c55a4f6ba"
       },
       {
         "module": "agent-js-parts",
@@ -485,9 +485,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:a39dbe414c1700eb5c112836d53a53c64b44eebc86ad137e9bd69c59927dd921"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:e58f856b9d3eb4d8f0d60a7d8544cc4579bc74c2f9cbb0c7956a8b4bc0b14cbb"
       },
       {
         "module": "agent-js-parts",
@@ -495,9 +495,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:90359118ae94a17cf949cd73dfe8706c7b7e098d72367b9936ba620454d1bf64"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:53e1ff1888649be6804198e4b12b3a5ae9c15f07539f862b6d4dd84a21e0d95c"
       },
       {
         "module": "agent-js-parts",
@@ -505,9 +505,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:4b23661daa47d958dc2c347b7b6ba2be4c34e9cbfa8e1cf56934f0e1ce22c172"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:bef2a43dda848541cf9289c145faa091b4378084c84f6b2b14ccaa706c06ec99"
       },
       {
         "module": "agent-js-parts",
@@ -515,9 +515,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:12d22effb931e85750899a4aae952ab9b605d1655443bec7c7bce9c6f7fe1feb"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:c0253b8222db579f5f3e4ee72a1b244790d0aee113aa933ed584bf445181c018"
       },
       {
         "module": "agent-js-parts",
@@ -525,9 +525,9 @@
         "file": "agent/js/parts.js",
         "retired": "retirement/agent/js/parts.js",
         "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
-        "digest": "sha256:a2b0062174e849cc451709c99e5854fd803a59059bad5d1232ee179a92eeeb21"
+        "parity": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+        "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+        "digest": "sha256:482e9db44c97bfc0537868ec22c7cecbdc3a6770c9952b7ef5b16e8c5584de67"
       }
     ]
   },
@@ -541,8 +541,8 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 18,
-        "digest": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "n": 22,
+        "digest": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
         "holds": true,
         "examples": 14,
         "digestOfExamples": "sha256:f1481d791d038d43697b9cf290ddcde2a9939b99375eb57d58b517faf28f6455"
@@ -555,10 +555,12 @@
       "intent": "Return the value of icon to its caller.",
       "given": [
         {
-          "name": "n"
+          "name": "n",
+          "type": "string"
         },
         {
-          "name": "cls"
+          "name": "cls",
+          "type": "string"
         }
       ],
       "steps": [
@@ -776,17 +778,80 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-icon",
+        "title": "Icon glyph markup",
+        "purpose": "Build the markup for a glyph from the app's sprite, with an optional extra class.",
+        "story": {
+          "as": "a view builder",
+          "want": "markup for a sprite glyph",
+          "soThat": "the view can show an icon by name"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "icon-markup",
+            "title": "Icon markup for a named glyph",
+            "given": [
+              "a glyph name",
+              "an extra class or the default"
+            ],
+            "when": [
+              "the icon is built"
+            ],
+            "then": [
+              "it ends ICON_DONE",
+              "the returned markup is an icon whose sprite reference uses the escaped glyph name",
+              "the class list holds the base icon class and the extra class when one is given"
+            ],
+            "fixtures": [
+              "agent-parts-icon#ICON_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "ICON_DONE",
+            "says": "The icon markup is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-icon-requested",
+          "responsibility": "Escape the glyph name, place it in a sprite reference, and return the icon markup with the base icon class plus the extra class when one is given."
+        },
+        "input": {
+          "contract": "agent-parts-icon-request.v1",
+          "fields": [
+            {
+              "name": "n",
+              "says": "the glyph name placed in the sprite reference",
+              "type": "string"
+            },
+            {
+              "name": "cls",
+              "says": "the extra class added to the icon, defaulting to the small icon class",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-icon-result.v1",
+        "levels": []
+      }
     },
     "agent-parts-fill": {
       "id": "agent-parts-fill",
       "intent": "Return the value of fill to its caller.",
       "given": [
         {
-          "name": "s"
+          "name": "s",
+          "type": "string"
         },
         {
-          "name": "v"
+          "name": "v",
+          "type": "object"
         }
       ],
       "steps": [
@@ -1153,20 +1218,84 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-fill",
+        "title": "Fill template slots",
+        "purpose": "Replace each named slot in a template with the value at that dotted path in the given values.",
+        "story": {
+          "as": "a view builder",
+          "want": "a template with its slots filled from values",
+          "soThat": "the view can show text with live values"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "fill-slots",
+            "title": "Slots filled from values",
+            "given": [
+              "a template with named slots",
+              "values keyed by dotted paths"
+            ],
+            "when": [
+              "the template is filled"
+            ],
+            "then": [
+              "it ends FILL_DONE",
+              "each slot with a value is replaced by that value as text, a comma-joined list or JSON for an object",
+              "each slot without a value stays as written"
+            ],
+            "fixtures": [
+              "agent-parts-fill#FILL_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "FILL_DONE",
+            "says": "The template with its slots filled is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-fill-requested",
+          "responsibility": "For each slot name, look up the value at its dotted path; leave the slot as written when the value is missing, join a list with commas, write an object as JSON, and otherwise write the value as text."
+        },
+        "input": {
+          "contract": "agent-parts-fill-request.v1",
+          "fields": [
+            {
+              "name": "s",
+              "says": "the template text holding named slots",
+              "type": "string"
+            },
+            {
+              "name": "v",
+              "says": "the values looked up by dotted path",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-fill-result.v1",
+        "levels": []
+      }
     },
     "agent-parts-rel": {
       "id": "agent-parts-rel",
       "intent": "Return the value of rel to its caller.",
       "given": [
         {
-          "name": "id"
+          "name": "id",
+          "type": "string"
         },
         {
-          "name": "word"
+          "name": "word",
+          "type": "string"
         },
         {
-          "name": "node"
+          "name": "node",
+          "type": "object"
         }
       ],
       "steps": [
@@ -1202,17 +1331,85 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-rel",
+        "title": "Relation descriptor",
+        "purpose": "Build a descriptor naming a relation by id and word, with a function that supplies its node.",
+        "story": {
+          "as": "a view builder",
+          "want": "a descriptor for a relation",
+          "soThat": "the view can name and draw a related node"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "relation-descriptor",
+            "title": "Descriptor for a relation",
+            "given": [
+              "an id",
+              "a word",
+              "a node function"
+            ],
+            "when": [
+              "the relation descriptor is built"
+            ],
+            "then": [
+              "it ends REL_DONE",
+              "the returned object holds the given id, word and node function"
+            ],
+            "fixtures": [
+              "agent-parts-rel#REL_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "REL_DONE",
+            "says": "The relation descriptor is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-rel-requested",
+          "responsibility": "Return an object holding the id, the word and the node function as given."
+        },
+        "input": {
+          "contract": "agent-parts-rel-request.v1",
+          "fields": [
+            {
+              "name": "id",
+              "says": "the relation identifier",
+              "type": "string"
+            },
+            {
+              "name": "word",
+              "says": "the word shown for the relation",
+              "type": "string"
+            },
+            {
+              "name": "node",
+              "says": "the function that supplies the related node",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-rel-result.v1",
+        "levels": []
+      }
     },
     "agent-parts-p": {
       "id": "agent-parts-p",
       "intent": "Return the value of p to its caller.",
       "given": [
         {
-          "name": "s"
+          "name": "s",
+          "type": "string"
         },
         {
-          "name": "cls"
+          "name": "cls",
+          "type": "string"
         }
       ],
       "steps": [
@@ -1430,14 +1627,76 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-p",
+        "title": "Paragraph markup",
+        "purpose": "Build paragraph markup with escaped text and an optional extra class.",
+        "story": {
+          "as": "a view builder",
+          "want": "markup for a paragraph",
+          "soThat": "the view can show a line of text"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "paragraph-markup",
+            "title": "Paragraph markup for text",
+            "given": [
+              "paragraph text",
+              "an extra class or none"
+            ],
+            "when": [
+              "the paragraph is built"
+            ],
+            "then": [
+              "it ends P_DONE",
+              "the returned markup is a paragraph holding the escaped text",
+              "the class list holds the base paragraph class and the extra class when one is given"
+            ],
+            "fixtures": [
+              "agent-parts-p#P_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "P_DONE",
+            "says": "The paragraph markup is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-p-requested",
+          "responsibility": "Escape the text and return paragraph markup with the base paragraph class plus the extra class when one is given."
+        },
+        "input": {
+          "contract": "agent-parts-p-request.v1",
+          "fields": [
+            {
+              "name": "s",
+              "says": "the paragraph text",
+              "type": "string"
+            },
+            {
+              "name": "cls",
+              "says": "the extra class added to the paragraph",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-p-result.v1",
+        "levels": []
+      }
     },
     "agent-parts-kv": {
       "id": "agent-parts-kv",
       "intent": "Return the value of kv to its caller.",
       "given": [
         {
-          "name": "rows"
+          "name": "rows",
+          "type": "array"
         }
       ],
       "steps": [
@@ -1750,17 +2009,74 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-kv",
+        "title": "Key-value list markup",
+        "purpose": "Build a definition list from rows of words and values, escaping words and drawing markup values as given.",
+        "story": {
+          "as": "a view builder",
+          "want": "markup for a list of key-value rows",
+          "soThat": "the view can show labelled values"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "kv-rows",
+            "title": "Rows of words and values",
+            "given": [
+              "rows pairing a word with a text value or a markup object"
+            ],
+            "when": [
+              "the key-value list is built"
+            ],
+            "then": [
+              "it ends KV_DONE",
+              "each word is escaped in its term",
+              "each text value is escaped and each markup value is placed as given"
+            ],
+            "fixtures": [
+              "agent-parts-kv#KV_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "KV_DONE",
+            "says": "The key-value list markup is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-kv-requested",
+          "responsibility": "For each row, escape the word and, when the value is text, escape it, otherwise place the value's markup; join the rows into a definition list."
+        },
+        "input": {
+          "contract": "agent-parts-kv-request.v1",
+          "fields": [
+            {
+              "name": "rows",
+              "says": "the rows, each a word and either a text value or an object holding markup",
+              "type": "array"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-kv-result.v1",
+        "levels": []
+      }
     },
     "agent-parts-ul": {
       "id": "agent-parts-ul",
       "intent": "Return the value of ul to its caller.",
       "given": [
         {
-          "name": "items"
+          "name": "items",
+          "type": "array"
         },
         {
-          "name": "cls"
+          "name": "cls",
+          "type": "string"
         }
       ],
       "steps": [
@@ -1993,26 +2309,92 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-ul",
+        "title": "Bullet list markup",
+        "purpose": "Build bullet list markup from items, with an optional extra class.",
+        "story": {
+          "as": "a view builder",
+          "want": "markup for a bullet list",
+          "soThat": "the view can show a list of items"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "bullet-list",
+            "title": "Bullet list for items",
+            "given": [
+              "list items",
+              "an extra class or none"
+            ],
+            "when": [
+              "the bullet list is built"
+            ],
+            "then": [
+              "it ends UL_DONE",
+              "the returned markup is a list with one bullet per item",
+              "the class list holds the base list class and the extra class when one is given"
+            ],
+            "fixtures": [
+              "agent-parts-ul#UL_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "UL_DONE",
+            "says": "The bullet list markup is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-ul-requested",
+          "responsibility": "Place each item in a bullet and return list markup with the base list class plus the extra class when one is given."
+        },
+        "input": {
+          "contract": "agent-parts-ul-request.v1",
+          "fields": [
+            {
+              "name": "items",
+              "says": "the list items placed in the bullets",
+              "type": "array"
+            },
+            {
+              "name": "cls",
+              "says": "the extra class added to the list",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-ul-result.v1",
+        "levels": []
+      }
     },
     "agent-parts-guide": {
       "id": "agent-parts-guide",
       "intent": "Return the value of guide to its caller.",
       "given": [
         {
-          "name": "glyph"
+          "name": "glyph",
+          "type": "string"
         },
         {
-          "name": "title"
+          "name": "title",
+          "type": "string"
         },
         {
-          "name": "says"
+          "name": "says",
+          "type": "string"
         },
         {
-          "name": "inner"
+          "name": "inner",
+          "type": "string"
         },
         {
-          "name": "cls"
+          "name": "cls",
+          "type": "string"
         }
       ],
       "steps": [
@@ -2392,14 +2774,95 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-guide",
+        "title": "Guide with popup",
+        "purpose": "Build a focusable guide holding an icon, optional inner content and a popup that says what the icon stands for.",
+        "story": {
+          "as": "a view builder",
+          "want": "markup for a guide with a popup",
+          "soThat": "the view can explain an icon on hover or keyboard focus"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "guide-markup",
+            "title": "Guide with icon and popup",
+            "given": [
+              "a glyph name",
+              "a title",
+              "popup text",
+              "inner content or none",
+              "an extra class or none"
+            ],
+            "when": [
+              "the guide is built"
+            ],
+            "then": [
+              "it ends GUIDE_DONE",
+              "the returned markup is a focusable guide holding the small icon and the inner content when given",
+              "the popup holds the escaped title and text",
+              "the wide class is added when inner content is present and the extra class when one is given"
+            ],
+            "fixtures": [
+              "agent-parts-guide#GUIDE_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "GUIDE_DONE",
+            "says": "The guide markup is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-guide-requested",
+          "responsibility": "Return a focusable guide holding the small icon, the inner content when given, and a tooltip popup with the escaped title and text, adding the wide class when inner content is present and the extra class when one is given."
+        },
+        "input": {
+          "contract": "agent-parts-guide-request.v1",
+          "fields": [
+            {
+              "name": "glyph",
+              "says": "the glyph name for the guide icon",
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "says": "the bold title in the popup",
+              "type": "string"
+            },
+            {
+              "name": "says",
+              "says": "the text after the title in the popup",
+              "type": "string"
+            },
+            {
+              "name": "inner",
+              "says": "the content drawn beside the icon",
+              "type": "string"
+            },
+            {
+              "name": "cls",
+              "says": "the extra class added to the guide",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-guide-result.v1",
+        "levels": []
+      }
     },
     "agent-parts-said": {
       "id": "agent-parts-said",
       "intent": "Return the value of said to its caller.",
       "given": [
         {
-          "name": "s"
+          "name": "s",
+          "type": "string"
         }
       ],
       "steps": [
@@ -2555,14 +3018,69 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-said",
+        "title": "Status line markup",
+        "purpose": "Build a quiet status paragraph with escaped text.",
+        "story": {
+          "as": "a view builder",
+          "want": "markup for a status line",
+          "soThat": "the view can say what is being read or why it could not be"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "status-line",
+            "title": "Status line for text",
+            "given": [
+              "status text"
+            ],
+            "when": [
+              "the status line is built"
+            ],
+            "then": [
+              "it ends SAID_DONE",
+              "the returned markup is a quiet paragraph marked as a status holding the escaped text"
+            ],
+            "fixtures": [
+              "agent-parts-said#SAID_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "SAID_DONE",
+            "says": "The status line markup is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-said-requested",
+          "responsibility": "Escape the text and return a quiet paragraph marked as a status."
+        },
+        "input": {
+          "contract": "agent-parts-said-request.v1",
+          "fields": [
+            {
+              "name": "s",
+              "says": "the status text",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-said-result.v1",
+        "levels": []
+      }
     },
     "agent-parts-waiting": {
       "id": "agent-parts-waiting",
       "intent": "Return the value of waiting to its caller.",
       "given": [
         {
-          "name": "s"
+          "name": "s",
+          "type": "string"
         }
       ],
       "steps": [
@@ -2727,7 +3245,62 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-parts-waiting",
+        "title": "Waiting node",
+        "purpose": "Build a node whose body is a status line and whose more list is empty.",
+        "story": {
+          "as": "a view builder",
+          "want": "a node that only says what is being read or why it could not be",
+          "soThat": "the view can show a waiting state"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "waiting-node",
+            "title": "Waiting node for text",
+            "given": [
+              "status text"
+            ],
+            "when": [
+              "the waiting node is built"
+            ],
+            "then": [
+              "it ends WAITING_DONE",
+              "the returned node's body is the status line for the text",
+              "the returned node's more list is empty"
+            ],
+            "fixtures": [
+              "agent-parts-waiting#WAITING_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "WAITING_DONE",
+            "says": "The waiting node is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-parts-waiting-requested",
+          "responsibility": "Return a node whose body is the status line for the text and whose more list is empty."
+        },
+        "input": {
+          "contract": "agent-parts-waiting-request.v1",
+          "fields": [
+            {
+              "name": "s",
+              "says": "the status text",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "agent-parts-waiting-result.v1",
+        "levels": []
+      }
     },
     "sej-draw-esc": {
       "id": "sej-draw-esc",
@@ -2905,7 +3478,62 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "sej-draw-esc",
+        "title": "Make text safe for HTML",
+        "purpose": "Return the value of esc to its caller as text made safe to stand in HTML, in an attribute or between tags.",
+        "story": {
+          "as": "a caller placing text in HTML",
+          "want": "the text made safe to stand in HTML, in an attribute or between tags",
+          "soThat": "the text can be placed there without breaking the markup"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "safe-text",
+            "title": "Text made safe for HTML",
+            "given": [
+              "A value to make safe, which may be missing or null."
+            ],
+            "when": [
+              "The caller asks esc for the value made safe."
+            ],
+            "then": [
+              "it ends ESC_DONE",
+              "The caller receives the value as text with each ampersand, less-than sign, greater-than sign and double quote replaced by its safe HTML form.",
+              "A missing or null value comes back as empty text."
+            ],
+            "fixtures": [
+              "sej-draw-esc#ESC_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "ESC_DONE",
+            "says": "The caller receives the given value as text with each ampersand, less-than sign, greater-than sign and double quote replaced by its safe HTML form.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "sej-draw-esc-requested",
+          "responsibility": "Turn the given value into text, replacing each ampersand, less-than sign, greater-than sign and double quote with its safe HTML form, and return the result."
+        },
+        "input": {
+          "contract": "sej-draw-esc-request.v1",
+          "fields": [
+            {
+              "name": "s",
+              "says": "The value to make safe; it is turned into text, and a missing or null value becomes empty text.",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "sej-draw-esc-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -2918,10 +3546,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 18,
+      "revision": 22,
       "origin": "local declared-provider qualification",
-      "program": "sha256:531f1a6f9b4b1ec7373580b3a99ec06ffadde1d2a6da18dedd9051cc1d8c85bf",
-      "mapping": "sha256:b339e29a1f788b8d9282de38b52e9c2a64ee4e66bf6d98711aba7e6937eaa8e2"
+      "program": "sha256:68e095c3225a585e973fe27ccfd4703259fe72c420588f990edf237d67782bee",
+      "mapping": "sha256:7b9d106f521c71ca30731f9e1d5cd36ad46d98f27d3d9b436f9cbbf0ba59e0a2"
     },
     "trace": {
       "agent-parts-icon": [
@@ -2930,7 +3558,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "invoke-1"
         },
@@ -2939,7 +3567,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "invoke-1"
         },
@@ -2957,7 +3585,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "invoke-1"
         },
@@ -2966,16 +3594,31 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:ICON_DONE"
+        },
+        {
+          "form": "type:n",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:cls",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -2984,7 +3627,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -2993,7 +3636,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3002,7 +3645,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3011,7 +3654,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3020,7 +3663,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3029,7 +3672,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3038,7 +3681,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3047,7 +3690,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3056,7 +3699,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3065,7 +3708,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3074,7 +3717,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3083,7 +3726,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3092,7 +3735,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3101,7 +3744,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3110,7 +3753,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3119,7 +3762,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3128,7 +3771,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3137,7 +3780,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3146,7 +3789,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3155,7 +3798,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3164,7 +3807,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3173,7 +3816,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3182,7 +3825,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3191,7 +3834,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         },
@@ -3200,7 +3843,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "named:string-value"
         }
@@ -3211,7 +3854,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "answer"
         },
@@ -3247,7 +3890,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-string",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "answer"
         },
@@ -3256,7 +3899,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "answer"
         },
@@ -3265,7 +3908,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 18,
           "at": "answer"
         },
@@ -3274,7 +3917,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 18,
           "at": "answer"
         },
@@ -3283,7 +3926,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 18,
           "at": "answer"
         },
@@ -3373,7 +4016,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "answer"
         },
@@ -3391,7 +4034,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-string",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "answer"
         },
@@ -3421,13 +4064,28 @@
           "n": 1,
           "line": 20,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:FILL_DONE"
+        },
+        {
+          "form": "type:s",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:v",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3436,7 +4094,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3445,7 +4103,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3454,7 +4112,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3463,7 +4121,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3472,7 +4130,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3481,7 +4139,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3490,7 +4148,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3499,7 +4157,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3508,7 +4166,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3517,7 +4175,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3526,7 +4184,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3535,7 +4193,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3544,7 +4202,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3553,7 +4211,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3562,7 +4220,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3571,7 +4229,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3580,7 +4238,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3589,7 +4247,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3598,7 +4256,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3607,7 +4265,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3616,7 +4274,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3625,7 +4283,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3634,7 +4292,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3643,7 +4301,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         },
@@ -3652,7 +4310,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 20,
           "at": "named:string-value"
         }
@@ -3663,7 +4321,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 22,
           "at": "answer"
         },
@@ -3681,9 +4339,29 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 1,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:REL_DONE"
+        },
+        {
+          "form": "type:id",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:word",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:node",
+          "by": "model",
+          "at": "given"
         }
       ],
       "agent-parts-p": [
@@ -3692,7 +4370,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "invoke-1"
         },
@@ -3701,7 +4379,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "invoke-1"
         },
@@ -3719,7 +4397,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "invoke-1"
         },
@@ -3728,16 +4406,31 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:P_DONE"
+        },
+        {
+          "form": "type:s",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:cls",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3746,7 +4439,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3755,7 +4448,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3764,7 +4457,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3773,7 +4466,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3782,7 +4475,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3791,7 +4484,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3800,7 +4493,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3809,7 +4502,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3818,7 +4511,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3827,7 +4520,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3836,7 +4529,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3845,7 +4538,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3854,7 +4547,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3863,7 +4556,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3872,7 +4565,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3881,7 +4574,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3890,7 +4583,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3899,7 +4592,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3908,7 +4601,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3917,7 +4610,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3926,7 +4619,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3935,7 +4628,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3944,7 +4637,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3953,7 +4646,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         },
@@ -3962,7 +4655,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 23,
           "at": "named:string-value"
         }
@@ -3973,7 +4666,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "answer"
         },
@@ -3982,7 +4675,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "answer"
         },
@@ -4027,7 +4720,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "answer"
         },
@@ -4036,7 +4729,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "answer"
         },
@@ -4063,7 +4756,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "answer"
         },
@@ -4072,7 +4765,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "answer"
         },
@@ -4090,16 +4783,26 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:KV_DONE"
+        },
+        {
+          "form": "type:rows",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4108,7 +4811,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4117,7 +4820,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4126,7 +4829,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4135,7 +4838,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4144,7 +4847,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4153,7 +4856,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4162,7 +4865,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4171,7 +4874,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4180,7 +4883,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4189,7 +4892,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4198,7 +4901,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4207,7 +4910,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4216,7 +4919,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4225,7 +4928,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4234,7 +4937,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4243,7 +4946,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4252,7 +4955,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4261,7 +4964,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4270,7 +4973,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4279,7 +4982,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4288,7 +4991,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4297,7 +5000,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4306,7 +5009,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4315,7 +5018,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4324,7 +5027,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:string-value"
         },
@@ -4333,7 +5036,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4342,7 +5045,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4351,7 +5054,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4360,7 +5063,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4369,7 +5072,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4378,7 +5081,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4387,7 +5090,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4396,7 +5099,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4405,7 +5108,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4414,7 +5117,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         },
@@ -4423,7 +5126,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 25,
           "at": "named:import-sej-draw-esc"
         }
@@ -4434,7 +5137,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "answer"
         },
@@ -4443,7 +5146,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "answer"
         },
@@ -4461,7 +5164,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "answer"
         },
@@ -4470,7 +5173,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "answer"
         },
@@ -4488,16 +5191,31 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:UL_DONE"
+        },
+        {
+          "form": "type:items",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:cls",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4506,7 +5224,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4515,7 +5233,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4524,7 +5242,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4533,7 +5251,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4542,7 +5260,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4551,7 +5269,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4560,7 +5278,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4569,7 +5287,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4578,7 +5296,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4587,7 +5305,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4596,7 +5314,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4605,7 +5323,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4614,7 +5332,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4623,7 +5341,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4632,7 +5350,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4641,7 +5359,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4650,7 +5368,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4659,7 +5377,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4668,7 +5386,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4677,7 +5395,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4686,7 +5404,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4695,7 +5413,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4704,7 +5422,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4713,7 +5431,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         },
@@ -4722,7 +5440,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 27,
           "at": "named:string-value"
         }
@@ -4733,7 +5451,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "invoke-1"
         },
@@ -4751,7 +5469,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "invoke-1"
         },
@@ -4769,7 +5487,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "invoke-1"
         },
@@ -4787,7 +5505,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "invoke-1"
         },
@@ -4796,7 +5514,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 16,
           "at": "invoke-2"
         },
@@ -4805,7 +5523,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "invoke-2"
         },
@@ -4814,7 +5532,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "invoke-3"
         },
@@ -4823,16 +5541,46 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:GUIDE_DONE"
+        },
+        {
+          "form": "type:glyph",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:title",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:says",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:inner",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:cls",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4841,7 +5589,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4850,7 +5598,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4859,7 +5607,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4868,7 +5616,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4877,7 +5625,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4886,7 +5634,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4895,7 +5643,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4904,7 +5652,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4913,7 +5661,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4922,7 +5670,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4931,7 +5679,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4940,7 +5688,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4949,7 +5697,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4958,7 +5706,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4967,7 +5715,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4976,7 +5724,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4985,7 +5733,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -4994,7 +5742,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -5003,7 +5751,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -5012,7 +5760,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -5021,7 +5769,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -5030,7 +5778,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -5039,7 +5787,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -5048,7 +5796,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         },
@@ -5057,7 +5805,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 32,
           "at": "named:string-value"
         }
@@ -5068,7 +5816,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "invoke-1"
         },
@@ -5077,7 +5825,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "invoke-1"
         },
@@ -5086,16 +5834,26 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:SAID_DONE"
+        },
+        {
+          "form": "type:s",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5104,7 +5862,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5113,7 +5871,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5122,7 +5880,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5131,7 +5889,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5140,7 +5898,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5149,7 +5907,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5158,7 +5916,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5167,7 +5925,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5176,7 +5934,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5185,7 +5943,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5194,7 +5952,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5203,7 +5961,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5212,7 +5970,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5221,7 +5979,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5230,7 +5988,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5239,7 +5997,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5248,7 +6006,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5257,7 +6015,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5266,7 +6024,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5275,7 +6033,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5284,7 +6042,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5293,7 +6051,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5302,7 +6060,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5311,7 +6069,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -5320,7 +6078,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         }
@@ -5331,7 +6089,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "invoke-1"
         },
@@ -5340,7 +6098,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "invoke-1"
         },
@@ -5349,7 +6107,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 34,
           "at": "answer"
         },
@@ -5372,11 +6130,21 @@
           "at": "answer"
         },
         {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:WAITING_DONE"
+        },
+        {
+          "form": "type:s",
+          "by": "model",
+          "at": "given"
+        },
+        {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5385,7 +6153,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5394,7 +6162,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5403,7 +6171,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5412,7 +6180,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5421,7 +6189,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5430,7 +6198,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5439,7 +6207,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5448,7 +6216,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5457,7 +6225,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5466,7 +6234,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5475,7 +6243,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5484,7 +6252,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5493,7 +6261,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5502,7 +6270,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5511,7 +6279,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5520,7 +6288,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5529,7 +6297,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5538,7 +6306,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5547,7 +6315,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5556,7 +6324,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5565,7 +6333,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5574,7 +6342,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5583,7 +6351,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5592,7 +6360,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         },
@@ -5601,7 +6369,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 36,
           "at": "named:string-value"
         }
@@ -5612,7 +6380,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
@@ -5648,7 +6416,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-string",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
@@ -5657,7 +6425,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
@@ -5666,7 +6434,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
@@ -5675,7 +6443,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
@@ -5684,7 +6452,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
@@ -5693,7 +6461,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5702,7 +6470,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5711,7 +6479,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5720,7 +6488,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5729,7 +6497,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5738,7 +6506,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5747,7 +6515,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5756,7 +6524,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5765,7 +6533,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5774,7 +6542,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5783,7 +6551,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5792,7 +6560,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5801,7 +6569,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5810,7 +6578,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5819,7 +6587,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5828,7 +6596,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5837,7 +6605,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5846,7 +6614,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5855,7 +6623,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5864,7 +6632,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5873,7 +6641,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5882,7 +6650,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5891,7 +6659,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5900,7 +6668,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5909,7 +6677,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -5918,7 +6686,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 18,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         }
@@ -6387,15 +7155,401 @@
           "from": "live-circuit/circuit/agent/repository.test.mjs"
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "agent-parts-icon#done": "ICON_DONE",
+        "agent-parts-fill#done": "FILL_DONE",
+        "agent-parts-rel#done": "REL_DONE",
+        "agent-parts-p#done": "P_DONE",
+        "agent-parts-kv#done": "KV_DONE",
+        "agent-parts-ul#done": "UL_DONE",
+        "agent-parts-guide#done": "GUIDE_DONE",
+        "agent-parts-said#done": "SAID_DONE",
+        "agent-parts-waiting#done": "WAITING_DONE"
+      },
+      "types": {
+        "agent-parts-icon": {
+          "n": "string",
+          "cls": "string"
+        },
+        "agent-parts-fill": {
+          "s": "string",
+          "v": "object"
+        },
+        "agent-parts-rel": {
+          "id": "string",
+          "word": "string",
+          "node": "object"
+        },
+        "agent-parts-p": {
+          "s": "string",
+          "cls": "string"
+        },
+        "agent-parts-kv": {
+          "rows": "array"
+        },
+        "agent-parts-ul": {
+          "items": "array",
+          "cls": "string"
+        },
+        "agent-parts-guide": {
+          "glyph": "string",
+          "title": "string",
+          "says": "string",
+          "inner": "string",
+          "cls": "string"
+        },
+        "agent-parts-said": {
+          "s": "string"
+        },
+        "agent-parts-waiting": {
+          "s": "string"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The parts module builds small HTML fragments and node descriptors for the agent view: icons, filled templates, relation descriptors, paragraphs, key-value lists, bullet lists, guides, status lines and waiting nodes.",
+        "providers": {},
+        "specs": {
+          "agent-parts-icon": {
+            "title": "Icon glyph markup",
+            "purpose": "Build the markup for a glyph from the app's sprite, with an optional extra class.",
+            "story": {
+              "as": "a view builder",
+              "want": "markup for a sprite glyph",
+              "soThat": "the view can show an icon by name"
+            },
+            "input": {
+              "n": "the glyph name placed in the sprite reference",
+              "cls": "the extra class added to the icon, defaulting to the small icon class"
+            },
+            "responsibility": "Escape the glyph name, place it in a sprite reference, and return the icon markup with the base icon class plus the extra class when one is given.",
+            "outcomes": {
+              "ICON_DONE": "The icon markup is returned."
+            },
+            "scenarios": [
+              {
+                "id": "icon-markup",
+                "title": "Icon markup for a named glyph",
+                "given": [
+                  "a glyph name",
+                  "an extra class or the default"
+                ],
+                "when": [
+                  "the icon is built"
+                ],
+                "ends": "ICON_DONE",
+                "then": [
+                  "the returned markup is an icon whose sprite reference uses the escaped glyph name",
+                  "the class list holds the base icon class and the extra class when one is given"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-parts-fill": {
+            "title": "Fill template slots",
+            "purpose": "Replace each named slot in a template with the value at that dotted path in the given values.",
+            "story": {
+              "as": "a view builder",
+              "want": "a template with its slots filled from values",
+              "soThat": "the view can show text with live values"
+            },
+            "input": {
+              "s": "the template text holding named slots",
+              "v": "the values looked up by dotted path"
+            },
+            "responsibility": "For each slot name, look up the value at its dotted path; leave the slot as written when the value is missing, join a list with commas, write an object as JSON, and otherwise write the value as text.",
+            "outcomes": {
+              "FILL_DONE": "The template with its slots filled is returned."
+            },
+            "scenarios": [
+              {
+                "id": "fill-slots",
+                "title": "Slots filled from values",
+                "given": [
+                  "a template with named slots",
+                  "values keyed by dotted paths"
+                ],
+                "when": [
+                  "the template is filled"
+                ],
+                "ends": "FILL_DONE",
+                "then": [
+                  "each slot with a value is replaced by that value as text, a comma-joined list or JSON for an object",
+                  "each slot without a value stays as written"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-parts-rel": {
+            "title": "Relation descriptor",
+            "purpose": "Build a descriptor naming a relation by id and word, with a function that supplies its node.",
+            "story": {
+              "as": "a view builder",
+              "want": "a descriptor for a relation",
+              "soThat": "the view can name and draw a related node"
+            },
+            "input": {
+              "id": "the relation identifier",
+              "word": "the word shown for the relation",
+              "node": "the function that supplies the related node"
+            },
+            "responsibility": "Return an object holding the id, the word and the node function as given.",
+            "outcomes": {
+              "REL_DONE": "The relation descriptor is returned."
+            },
+            "scenarios": [
+              {
+                "id": "relation-descriptor",
+                "title": "Descriptor for a relation",
+                "given": [
+                  "an id",
+                  "a word",
+                  "a node function"
+                ],
+                "when": [
+                  "the relation descriptor is built"
+                ],
+                "ends": "REL_DONE",
+                "then": [
+                  "the returned object holds the given id, word and node function"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-parts-p": {
+            "title": "Paragraph markup",
+            "purpose": "Build paragraph markup with escaped text and an optional extra class.",
+            "story": {
+              "as": "a view builder",
+              "want": "markup for a paragraph",
+              "soThat": "the view can show a line of text"
+            },
+            "input": {
+              "s": "the paragraph text",
+              "cls": "the extra class added to the paragraph"
+            },
+            "responsibility": "Escape the text and return paragraph markup with the base paragraph class plus the extra class when one is given.",
+            "outcomes": {
+              "P_DONE": "The paragraph markup is returned."
+            },
+            "scenarios": [
+              {
+                "id": "paragraph-markup",
+                "title": "Paragraph markup for text",
+                "given": [
+                  "paragraph text",
+                  "an extra class or none"
+                ],
+                "when": [
+                  "the paragraph is built"
+                ],
+                "ends": "P_DONE",
+                "then": [
+                  "the returned markup is a paragraph holding the escaped text",
+                  "the class list holds the base paragraph class and the extra class when one is given"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-parts-kv": {
+            "title": "Key-value list markup",
+            "purpose": "Build a definition list from rows of words and values, escaping words and drawing markup values as given.",
+            "story": {
+              "as": "a view builder",
+              "want": "markup for a list of key-value rows",
+              "soThat": "the view can show labelled values"
+            },
+            "input": {
+              "rows": "the rows, each a word and either a text value or an object holding markup"
+            },
+            "responsibility": "For each row, escape the word and, when the value is text, escape it, otherwise place the value's markup; join the rows into a definition list.",
+            "outcomes": {
+              "KV_DONE": "The key-value list markup is returned."
+            },
+            "scenarios": [
+              {
+                "id": "kv-rows",
+                "title": "Rows of words and values",
+                "given": [
+                  "rows pairing a word with a text value or a markup object"
+                ],
+                "when": [
+                  "the key-value list is built"
+                ],
+                "ends": "KV_DONE",
+                "then": [
+                  "each word is escaped in its term",
+                  "each text value is escaped and each markup value is placed as given"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-parts-ul": {
+            "title": "Bullet list markup",
+            "purpose": "Build bullet list markup from items, with an optional extra class.",
+            "story": {
+              "as": "a view builder",
+              "want": "markup for a bullet list",
+              "soThat": "the view can show a list of items"
+            },
+            "input": {
+              "items": "the list items placed in the bullets",
+              "cls": "the extra class added to the list"
+            },
+            "responsibility": "Place each item in a bullet and return list markup with the base list class plus the extra class when one is given.",
+            "outcomes": {
+              "UL_DONE": "The bullet list markup is returned."
+            },
+            "scenarios": [
+              {
+                "id": "bullet-list",
+                "title": "Bullet list for items",
+                "given": [
+                  "list items",
+                  "an extra class or none"
+                ],
+                "when": [
+                  "the bullet list is built"
+                ],
+                "ends": "UL_DONE",
+                "then": [
+                  "the returned markup is a list with one bullet per item",
+                  "the class list holds the base list class and the extra class when one is given"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-parts-guide": {
+            "title": "Guide with popup",
+            "purpose": "Build a focusable guide holding an icon, optional inner content and a popup that says what the icon stands for.",
+            "story": {
+              "as": "a view builder",
+              "want": "markup for a guide with a popup",
+              "soThat": "the view can explain an icon on hover or keyboard focus"
+            },
+            "input": {
+              "glyph": "the glyph name for the guide icon",
+              "title": "the bold title in the popup",
+              "says": "the text after the title in the popup",
+              "inner": "the content drawn beside the icon",
+              "cls": "the extra class added to the guide"
+            },
+            "responsibility": "Return a focusable guide holding the small icon, the inner content when given, and a tooltip popup with the escaped title and text, adding the wide class when inner content is present and the extra class when one is given.",
+            "outcomes": {
+              "GUIDE_DONE": "The guide markup is returned."
+            },
+            "scenarios": [
+              {
+                "id": "guide-markup",
+                "title": "Guide with icon and popup",
+                "given": [
+                  "a glyph name",
+                  "a title",
+                  "popup text",
+                  "inner content or none",
+                  "an extra class or none"
+                ],
+                "when": [
+                  "the guide is built"
+                ],
+                "ends": "GUIDE_DONE",
+                "then": [
+                  "the returned markup is a focusable guide holding the small icon and the inner content when given",
+                  "the popup holds the escaped title and text",
+                  "the wide class is added when inner content is present and the extra class when one is given"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-parts-said": {
+            "title": "Status line markup",
+            "purpose": "Build a quiet status paragraph with escaped text.",
+            "story": {
+              "as": "a view builder",
+              "want": "markup for a status line",
+              "soThat": "the view can say what is being read or why it could not be"
+            },
+            "input": {
+              "s": "the status text"
+            },
+            "responsibility": "Escape the text and return a quiet paragraph marked as a status.",
+            "outcomes": {
+              "SAID_DONE": "The status line markup is returned."
+            },
+            "scenarios": [
+              {
+                "id": "status-line",
+                "title": "Status line for text",
+                "given": [
+                  "status text"
+                ],
+                "when": [
+                  "the status line is built"
+                ],
+                "ends": "SAID_DONE",
+                "then": [
+                  "the returned markup is a quiet paragraph marked as a status holding the escaped text"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-parts-waiting": {
+            "title": "Waiting node",
+            "purpose": "Build a node whose body is a status line and whose more list is empty.",
+            "story": {
+              "as": "a view builder",
+              "want": "a node that only says what is being read or why it could not be",
+              "soThat": "the view can show a waiting state"
+            },
+            "input": {
+              "s": "the status text"
+            },
+            "responsibility": "Return a node whose body is the status line for the text and whose more list is empty.",
+            "outcomes": {
+              "WAITING_DONE": "The waiting node is returned."
+            },
+            "scenarios": [
+              {
+                "id": "waiting-node",
+                "title": "Waiting node for text",
+                "given": [
+                  "status text"
+                ],
+                "when": [
+                  "the waiting node is built"
+                ],
+                "ends": "WAITING_DONE",
+                "then": [
+                  "the returned node's body is the status line for the text",
+                  "the returned node's more list is empty"
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
     "file": "agent/parts.js",
     "fingerprint": "sha256:c838b71a0ba187db24c9c0331a59d401afe56b17e34bcda2ab490c82a6dc16db",
     "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
-    "writing": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
-    "revision": 18,
-    "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+    "writing": "sha256:567a2e833f35fce7ed3543fc941b525ec210236d6ff0a5295ae3bc539df7adff",
+    "boundary": "sha256:d381d610520320d06e91133dacde2a348926a832b2d44a65878119e02f11bbfd",
+    "revision": 22,
     "sources": 10,
     "fixtures": 10,
     "passed": [

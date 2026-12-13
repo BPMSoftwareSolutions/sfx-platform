@@ -23,8 +23,8 @@
     },
     "approval": {
       "original": "sha256:cfb453c612f48fce47d54749c6e7685fb63dc78618411bd16ad5acced3d46874",
-      "writing": "sha256:3ba6c39ed0ee058c1f6626b4b65a22a159bb5bfe75b61ad280f9c4aebbe16cb7",
-      "boundary": "sha256:36bafc71d9032558382caa3ab248fa3decfcbc5bb168c311a26e2cc5c8462aeb"
+      "writing": "sha256:54b97e8f5eaa63666d5952bbf16820ed7ccfc47038661ba7da521dfdb617253e",
+      "boundary": "sha256:159063a39d5884234791039faa6e1cd8e0aeff7c506d16596eb88acdde744a26"
     },
     "checks": [
       "values"
@@ -34,8 +34,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "agent-js-links",
     "revision": {
-      "n": 10,
-      "digest": "sha256:3ba6c39ed0ee058c1f6626b4b65a22a159bb5bfe75b61ad280f9c4aebbe16cb7"
+      "n": 22,
+      "digest": "sha256:54b97e8f5eaa63666d5952bbf16820ed7ccfc47038661ba7da521dfdb617253e"
     },
     "app": {
       "state": {},
@@ -146,9 +146,9 @@
         "file": "agent/js/links.js",
         "retired": "retirement/agent/js/links.js",
         "original": "sha256:cfb453c612f48fce47d54749c6e7685fb63dc78618411bd16ad5acced3d46874",
-        "parity": "sha256:3ba6c39ed0ee058c1f6626b4b65a22a159bb5bfe75b61ad280f9c4aebbe16cb7",
-        "boundary": "sha256:36bafc71d9032558382caa3ab248fa3decfcbc5bb168c311a26e2cc5c8462aeb",
-        "digest": "sha256:b2ceb4a9437d9d56b421320ba99c8c82ba6aeb80b2e77b003cc300b9d57d246a"
+        "parity": "sha256:54b97e8f5eaa63666d5952bbf16820ed7ccfc47038661ba7da521dfdb617253e",
+        "boundary": "sha256:159063a39d5884234791039faa6e1cd8e0aeff7c506d16596eb88acdde744a26",
+        "digest": "sha256:f82903f28231079608820f4b64de42bd7877e6e23e9768bf8ceb78b5c4816d01"
       },
       {
         "module": "agent-js-links",
@@ -156,9 +156,9 @@
         "file": "agent/js/links.js",
         "retired": "retirement/agent/js/links.js",
         "original": "sha256:cfb453c612f48fce47d54749c6e7685fb63dc78618411bd16ad5acced3d46874",
-        "parity": "sha256:3ba6c39ed0ee058c1f6626b4b65a22a159bb5bfe75b61ad280f9c4aebbe16cb7",
-        "boundary": "sha256:36bafc71d9032558382caa3ab248fa3decfcbc5bb168c311a26e2cc5c8462aeb",
-        "digest": "sha256:7d3258c8166ea04873dddf05f55718864556ac78cae15bd28d75969db3ecd8f0"
+        "parity": "sha256:54b97e8f5eaa63666d5952bbf16820ed7ccfc47038661ba7da521dfdb617253e",
+        "boundary": "sha256:159063a39d5884234791039faa6e1cd8e0aeff7c506d16596eb88acdde744a26",
+        "digest": "sha256:5e528c250bead21ee1c9d4795af76721100a40832b0056dd975f9ed13193af97"
       }
     ]
   },
@@ -172,8 +172,8 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 10,
-        "digest": "sha256:3ba6c39ed0ee058c1f6626b4b65a22a159bb5bfe75b61ad280f9c4aebbe16cb7",
+        "n": 22,
+        "digest": "sha256:54b97e8f5eaa63666d5952bbf16820ed7ccfc47038661ba7da521dfdb617253e",
         "holds": true,
         "examples": 4,
         "digestOfExamples": "sha256:766cd7ce5408d63bbacd9e2ae2b007cce18a8863a2b6f30d12113b3f649f9144"
@@ -186,10 +186,12 @@
       "intent": "Return the value of conversationSteps to its caller.",
       "given": [
         {
-          "name": "back"
+          "name": "back",
+          "type": "string"
         },
         {
-          "name": "nav"
+          "name": "nav",
+          "type": "object"
         }
       ],
       "steps": [
@@ -469,20 +471,84 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-links-conversation-steps",
+        "title": "Conversation step link for the agent place",
+        "purpose": "Return a single conversation step link when the caller supplies a valid conversation back link and the navigation data contains the agent place; otherwise return no steps.",
+        "story": {
+          "as": "a caller building agent navigation",
+          "want": "a conversation step link for the agent place",
+          "soThat": "the conversation can be reached from the agent place"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "conversation-steps-result",
+            "title": "One step or none depending on the agent place and back link",
+            "given": [
+              "The navigation data may or may not contain a place with id 'agent'.",
+              "The back link may be null, may not match the conversation path pattern, or may match it."
+            ],
+            "when": [
+              "The caller asks for conversation steps with that navigation data and back link."
+            ],
+            "then": [
+              "it ends CONVERSATION_STEPS_DONE",
+              "When the agent place is absent, or the back link is null, or the back link does not match the conversation path pattern, the caller receives an empty list.",
+              "When the agent place is present and the back link matches the conversation path pattern, the caller receives one step whose link is the back link and whose label and glyph come from the agent place."
+            ],
+            "fixtures": [
+              "agent-links-conversation-steps#CONVERSATION_STEPS_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "CONVERSATION_STEPS_DONE",
+            "says": "The caller receives one step with the back link, the agent place label and glyph when the agent place exists and the back link matches the pattern; otherwise the caller receives an empty list.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-links-conversation-steps-requested",
+          "responsibility": "Find the place with id 'agent' in the navigation places, check that a back link is present and matches the conversation path pattern, and return either one step with that link, label and glyph, or an empty list."
+        },
+        "input": {
+          "contract": "agent-links-conversation-steps-request.v1",
+          "fields": [
+            {
+              "name": "back",
+              "says": "The conversation back link, a string or null; it is used as the step link when it matches the conversation path pattern.",
+              "type": "string"
+            },
+            {
+              "name": "nav",
+              "says": "The navigation data whose places are searched for the place with id 'agent'; its label and glyph are used in the step.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "agent-links-conversation-steps-result.v1",
+        "levels": []
+      }
     },
     "agent-links-destination": {
       "id": "agent-links-destination",
       "intent": "Return the value of destination to its caller.",
       "given": [
         {
-          "name": "fact"
+          "name": "fact",
+          "type": "object"
         },
         {
-          "name": "run"
+          "name": "run",
+          "type": "string"
         },
         {
-          "name": "back"
+          "name": "back",
+          "type": "string"
         }
       ],
       "steps": [
@@ -521,6 +587,26 @@
           }
         },
         {
+          "name": "when-2",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "fact.claim"
+              },
+              "then": false,
+              "else": true
+            },
+            "then": {
+              "op": "path",
+              "path": "fact.part"
+            },
+            "else": false
+          }
+        },
+        {
           "name": "answer",
           "expression": {
             "op": "object",
@@ -550,7 +636,7 @@
                             "op": "if",
                             "when": {
                               "op": "path",
-                              "path": "fact.part"
+                              "path": "when-2"
                             },
                             "then": {
                               "op": "if",
@@ -3746,7 +3832,74 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "agent-links-destination",
+        "title": "Destination link for a fact",
+        "purpose": "Return a run-analysis link when the fact has a claim, or a maintenance link otherwise, carrying the run, back, claim, capability and part values as query parameters.",
+        "story": {
+          "as": "a caller linking to a fact",
+          "want": "a destination link for that fact",
+          "soThat": "the fact opens in the right circuit view"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "destination-result",
+            "title": "Run-analysis or maintenance link depending on the claim",
+            "given": [
+              "The fact may or may not have a claim.",
+              "When the fact has a claim, it may or may not have its own run.",
+              "The fact may or may not have a part."
+            ],
+            "when": [
+              "The caller asks for a destination with that fact, run and back link."
+            ],
+            "then": [
+              "it ends DESTINATION_DONE",
+              "When the fact has a claim, the caller receives a run-analysis link whose query parameters carry the back link, the fact's own run if present and otherwise the given run, and the claim.",
+              "When the fact has no claim, the caller receives a maintenance link whose query parameters carry the given run, the back link, the capability, and the part if present."
+            ],
+            "fixtures": [
+              "agent-links-destination#DESTINATION_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "DESTINATION_DONE",
+            "says": "The caller receives a run-analysis link when the fact has a claim, or a maintenance link when it does not, with the run, back and fact-specific values as query parameters.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "agent-links-destination-requested",
+          "responsibility": "Build query parameters from the run and back values, then return a run-analysis link with the claim and any fact run when the fact has a claim, or a maintenance link with the capability and any part otherwise."
+        },
+        "input": {
+          "contract": "agent-links-destination-request.v1",
+          "fields": [
+            {
+              "name": "fact",
+              "says": "The fact object; its claim, run, capability and part fields decide the destination and its query parameters.",
+              "type": "object"
+            },
+            {
+              "name": "run",
+              "says": "The run identifier placed in the query parameters, replaced by the fact's own run when the fact has a claim and a run.",
+              "type": "string"
+            },
+            {
+              "name": "back",
+              "says": "The back link placed in the query parameters.",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "agent-links-destination-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -3759,10 +3912,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 10,
+      "revision": 22,
       "origin": "local declared-provider qualification",
-      "program": "sha256:1fd67225fe2d1bbfc09ddcda2014a0f6959e86cfed6512dee09968f10314f489",
-      "mapping": "sha256:919dbcd9114b0c0c52aef2b22d2af590049d0996d95f80cdf71522a105a73aaf"
+      "program": "sha256:68e095c3225a585e973fe27ccfd4703259fe72c420588f990edf237d67782bee",
+      "mapping": "sha256:7b9d106f521c71ca30731f9e1d5cd36ad46d98f27d3d9b436f9cbbf0ba59e0a2"
     },
     "trace": {
       "agent-links-conversation-steps": [
@@ -3771,7 +3924,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "place-1"
         },
@@ -3798,7 +3951,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "place-1"
         },
@@ -3807,7 +3960,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "place-1"
         },
@@ -3843,7 +3996,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 6,
           "at": "when-1"
         },
@@ -3929,11 +4082,26 @@
           "at": "answer"
         },
         {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:CONVERSATION_STEPS_DONE"
+        },
+        {
+          "form": "type:back",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:nav",
+          "by": "model",
+          "at": "given"
+        },
+        {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -3942,7 +4110,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -3951,7 +4119,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -3960,7 +4128,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -3969,7 +4137,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -3978,7 +4146,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -3987,7 +4155,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -3996,7 +4164,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4005,7 +4173,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4014,7 +4182,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4023,7 +4191,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4032,7 +4200,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4041,7 +4209,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4050,7 +4218,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4059,7 +4227,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4068,7 +4236,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4077,7 +4245,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4086,7 +4254,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4095,7 +4263,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4104,7 +4272,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4113,7 +4281,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4122,7 +4290,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4131,7 +4299,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4140,7 +4308,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4149,7 +4317,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -4158,7 +4326,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         }
@@ -4169,7 +4337,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 11,
           "at": "q-1"
         },
@@ -4178,7 +4346,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 12,
           "at": "q-1"
         },
@@ -4228,22 +4396,13 @@
           "at": "when-1"
         },
         {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "if",
-          "n": 1,
-          "line": 14,
-          "at": "when-1"
-        },
-        {
           "form": "when",
           "by": "rule",
           "of": "branch",
           "rule": "if",
           "n": 1,
           "line": 14,
-          "at": "when-1"
+          "at": "when-2"
         },
         {
           "form": "op:path",
@@ -4252,16 +4411,16 @@
           "rule": null,
           "n": null,
           "line": 14,
-          "at": "answer"
+          "at": "when-2"
         },
         {
           "form": "collection:set",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 14,
-          "at": "answer"
+          "at": "when-2"
         },
         {
           "form": "op:path",
@@ -4270,25 +4429,25 @@
           "rule": null,
           "n": null,
           "line": 15,
-          "at": "answer"
+          "at": "when-2"
         },
         {
           "form": "collection:set",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 15,
-          "at": "answer"
+          "at": "when-2"
         },
         {
           "form": "op:join",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 16,
-          "at": "answer"
+          "at": "when-2"
         },
         {
           "form": "op:path",
@@ -4297,16 +4456,16 @@
           "rule": null,
           "n": null,
           "line": 18,
-          "at": "answer"
+          "at": "when-2"
         },
         {
           "form": "collection:set",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 18,
-          "at": "answer"
+          "at": "when-2"
         },
         {
           "form": "op:path",
@@ -4315,16 +4474,7 @@
           "rule": null,
           "n": null,
           "line": 19,
-          "at": "answer"
-        },
-        {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "if",
-          "n": 1,
-          "line": 19,
-          "at": "answer"
+          "at": "when-2"
         },
         {
           "form": "when",
@@ -4349,7 +4499,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 19,
           "at": "answer"
         },
@@ -4358,9 +4508,29 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 20,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:DESTINATION_DONE"
+        },
+        {
+          "form": "type:fact",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:run",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:back",
+          "by": "model",
+          "at": "given"
         }
       ]
     },
@@ -6424,15 +6594,115 @@
           "from": "live-circuit/circuit/agent/scenes.test.mjs"
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "agent-links-conversation-steps#done": "CONVERSATION_STEPS_DONE",
+        "agent-links-destination#done": "DESTINATION_DONE"
+      },
+      "types": {
+        "agent-links-conversation-steps": {
+          "back": "string",
+          "nav": "object"
+        },
+        "agent-links-destination": {
+          "fact": "object",
+          "run": "string",
+          "back": "string"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "Two exported functions that build navigation links: one returns conversation step links for the agent place, the other returns a run-analysis or maintenance destination for a fact.",
+        "providers": {},
+        "specs": {
+          "agent-links-conversation-steps": {
+            "title": "Conversation step link for the agent place",
+            "purpose": "Return a single conversation step link when the caller supplies a valid conversation back link and the navigation data contains the agent place; otherwise return no steps.",
+            "story": {
+              "as": "a caller building agent navigation",
+              "want": "a conversation step link for the agent place",
+              "soThat": "the conversation can be reached from the agent place"
+            },
+            "input": {
+              "back": "The conversation back link, a string or null; it is used as the step link when it matches the conversation path pattern.",
+              "nav": "The navigation data whose places are searched for the place with id 'agent'; its label and glyph are used in the step."
+            },
+            "responsibility": "Find the place with id 'agent' in the navigation places, check that a back link is present and matches the conversation path pattern, and return either one step with that link, label and glyph, or an empty list.",
+            "outcomes": {
+              "CONVERSATION_STEPS_DONE": "The caller receives one step with the back link, the agent place label and glyph when the agent place exists and the back link matches the pattern; otherwise the caller receives an empty list."
+            },
+            "scenarios": [
+              {
+                "id": "conversation-steps-result",
+                "title": "One step or none depending on the agent place and back link",
+                "given": [
+                  "The navigation data may or may not contain a place with id 'agent'.",
+                  "The back link may be null, may not match the conversation path pattern, or may match it."
+                ],
+                "when": [
+                  "The caller asks for conversation steps with that navigation data and back link."
+                ],
+                "ends": "CONVERSATION_STEPS_DONE",
+                "then": [
+                  "When the agent place is absent, or the back link is null, or the back link does not match the conversation path pattern, the caller receives an empty list.",
+                  "When the agent place is present and the back link matches the conversation path pattern, the caller receives one step whose link is the back link and whose label and glyph come from the agent place."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "agent-links-destination": {
+            "title": "Destination link for a fact",
+            "purpose": "Return a run-analysis link when the fact has a claim, or a maintenance link otherwise, carrying the run, back, claim, capability and part values as query parameters.",
+            "story": {
+              "as": "a caller linking to a fact",
+              "want": "a destination link for that fact",
+              "soThat": "the fact opens in the right circuit view"
+            },
+            "input": {
+              "fact": "The fact object; its claim, run, capability and part fields decide the destination and its query parameters.",
+              "run": "The run identifier placed in the query parameters, replaced by the fact's own run when the fact has a claim and a run.",
+              "back": "The back link placed in the query parameters."
+            },
+            "responsibility": "Build query parameters from the run and back values, then return a run-analysis link with the claim and any fact run when the fact has a claim, or a maintenance link with the capability and any part otherwise.",
+            "outcomes": {
+              "DESTINATION_DONE": "The caller receives a run-analysis link when the fact has a claim, or a maintenance link when it does not, with the run, back and fact-specific values as query parameters."
+            },
+            "scenarios": [
+              {
+                "id": "destination-result",
+                "title": "Run-analysis or maintenance link depending on the claim",
+                "given": [
+                  "The fact may or may not have a claim.",
+                  "When the fact has a claim, it may or may not have its own run.",
+                  "The fact may or may not have a part."
+                ],
+                "when": [
+                  "The caller asks for a destination with that fact, run and back link."
+                ],
+                "ends": "DESTINATION_DONE",
+                "then": [
+                  "When the fact has a claim, the caller receives a run-analysis link whose query parameters carry the back link, the fact's own run if present and otherwise the given run, and the claim.",
+                  "When the fact has no claim, the caller receives a maintenance link whose query parameters carry the given run, the back link, the capability, and the part if present."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
     "file": "agent/links.js",
     "fingerprint": "sha256:b2f448156d264fd07f9796dab10d8f7b29d2eb6902b2046fc32e9d365e140d76",
     "original": "sha256:cfb453c612f48fce47d54749c6e7685fb63dc78618411bd16ad5acced3d46874",
-    "writing": "sha256:3ba6c39ed0ee058c1f6626b4b65a22a159bb5bfe75b61ad280f9c4aebbe16cb7",
-    "revision": 10,
-    "boundary": "sha256:36bafc71d9032558382caa3ab248fa3decfcbc5bb168c311a26e2cc5c8462aeb",
+    "writing": "sha256:54b97e8f5eaa63666d5952bbf16820ed7ccfc47038661ba7da521dfdb617253e",
+    "boundary": "sha256:159063a39d5884234791039faa6e1cd8e0aeff7c506d16596eb88acdde744a26",
+    "revision": 22,
     "sources": 2,
     "fixtures": 2,
     "passed": [

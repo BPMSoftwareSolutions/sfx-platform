@@ -1,0 +1,116 @@
+// The published converter's program, given the app's own request. Each function below is written by the rules and then run: what its SEJ
+// answers is held to what the JavaScript answers on the same values.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { createKernel } from '../../../live-circuit/circuit/kernel/js/kernel.js';
+import { standIn } from '../../../live-circuit/circuit/kernel/js/stand-in.js';
+import { closureOf, convertedOf, leftOf, linksIn, linkedPath } from '../../../live-circuit/circuit/agent/js/converted.js';
+import { CIRCUIT } from '../compose.mjs';
+import { fixturesOf } from '../catalogue.mjs';
+import { graphOf } from './graph.mjs';
+import { attachmentOf, linkedReader } from './linked.mjs';
+import { inventory, latest, qualifyModules } from './modules.mjs';
+
+const downloads = new Map();
+async function archive(url, options) {
+  if (!downloads.has(url)) downloads.set(url, fetch(url, options));
+  return (await downloads.get(url)).clone();
+}
+const program = await linkedReader({ fetchImpl: archive });
+const frontend = { includeSource: false, model: { names: {}, types: {}, failures: [] } };
+const file = (name, source) => attachmentOf({ name, path: name, source });
+const read = (source, links = []) => program.read({ file: file('test/values.js', source), links, frontend });
+
+/** A file's exports as JavaScript and as its SEJ, run on the same values. */
+async function both(source, links = []) {
+  const { written, code } = read(source, links);
+  assert.equal(code, null);
+  assert.deepEqual(written.holes, []);
+  const code64 = Buffer.from(source).toString('base64');
+  const kernel = createKernel({ app: written.app, sources: written.sources, profiles: {}, hosts: {}, synchronous: true });
+  return { original: await import('data:text/javascript;base64,' + code64), sej: standIn(written, () => kernel) };
+}
+async function same(source, name, calls) {
+  const { original, sej } = await both(source);
+  for (const args of calls) assert.deepEqual(sej[name](...args), JSON.parse(JSON.stringify(original[name](...args) ?? null)), name + JSON.stringify(args));
+}
+
+test('+ joins when either side is text and adds when neither is, whatever the code shows of them', async () => {
+  await same("export const local = (id, of) => String(id).startsWith(of + '.') ? String(id).slice(of.length + 1) : String(id);", 'local', [['a.b', 'a'], ['c', 'a']]);
+  await same("export function plus(a, b) { return a + b; }", 'plus', [[1, 2], ['1', 2], [1, '2'], ['a', 'b'], [0.5, 0.25]]);
+  await same("export function line(o) { return o.step + '.' + o.path + ' ' + o.n; }", 'line', [[{ step: 'a', path: 'b', n: 3 }]]);
+});
+test('an empty list or record counts as true, and nothing, zero and empty text as false', async () => {
+  const values = [[[]], [{}], [[1]], [null], [0], [1], [''], ['x'], [false], [true]];
+  await same('export function held(v) { return v ? 1 : 2; }', 'held', values);
+  await same('export function not(v) { return !v; }', 'not', values);
+  await same('export function kept(v) { return v || "none"; }', 'kept', values);
+  await same('export function both(v) { return v && "some"; }', 'both', values);
+  await same('export function some(list) { return list.filter((x) => x.on).length; }', 'some', [[[{ on: [] }, { on: {} }, { on: 0 }, { on: null }]]]);
+});
+test('an optional chain stops at the first value that is not there', async () => {
+  await same('export const last = (s) => s.conv?.turns.at(-1) ?? null;', 'last', [[{ conv: null }], [{ conv: { turns: [1, 2] } }], [{}]]);
+  await same('export const count = (s) => s.list?.length ?? 0;', 'count', [[{}], [{ list: [1] }], [{ list: [] }]]);
+});
+test('a missing key finds nothing', async () => {
+  await same('export function profile(k, id) { return k?.profiles?.[id]?.kernel ?? null; }', 'profile', [[{ profiles: { a: { kernel: 'node' } } }, 'a'], [{ profiles: { a: {} } }, null], [null, 'a'], [{}, 'a']]);
+});
+test('a callback that also changes a value outside it stays code', () => {
+  const { written } = read('export function names(list) { const open = []; const all = list.map((x) => { if (!x.on) open.push(x.id); return x.id; }); return { all, open }; }');
+  assert.ok(written.holes.length, 'the list it fills would be lost');
+  assert.deepEqual(written.sources, {});
+});
+
+test('the twenty-five pinned cases answer the same through this program', () => {
+  for (const { input, expected } of fixturesOf()) {
+    const { mapping } = program.declared;
+    assert.ok(mapping.writes.revisions.some(r => r.n === latest));
+    const answer = program.read({ file: { ...input.file, path: input.file.name }, links: [], frontend });
+    assert.deepEqual(answer.reading, expected.reading, input.file.name);
+  }
+});
+test('it measures every attached file itself', () => {
+  const ask = (own, links = []) => program.read({ file: own, links, frontend }).code;
+  const good = file('test/a.js', 'export const a = 1;');
+  assert.equal(ask({ ...good, digest: good.digest.replace(/.$/, c => c === '0' ? '1' : '0') }), 'DIGEST_MISMATCH');
+  assert.equal(ask({ ...good, content: '!' }), 'INVALID_ATTACHMENT');
+  assert.equal(ask(good, [{ ...good, path: 'b.js', content: file('', 'other').content }]), 'DIGEST_MISMATCH');
+  assert.equal(ask(file('test/a.js', 'export const = ;')), 'INVALID_SYNTAX');
+});
+
+const served = async p => {
+  for (const at of [p, 'retirement/' + p]) if (fs.existsSync(path.join(CIRCUIT, at))) return fs.readFileSync(path.join(CIRCUIT, at), 'utf8').replaceAll('\r\n', '\n');
+  return null;
+};
+const listed = new Map([...inventory({ includeRetired: true })].map(([id, at]) => [path.relative(CIRCUIT, at).split(path.sep).join('/').replace(/^retirement\//, ''), id]));
+async function asked(id) {
+  const p = [...listed].find(([, of]) => of === id)[0], held = await closureOf(p, served);
+  const attached = ([at, source]) => attachmentOf({ name: listed.get(at) ?? 'client/' + at, path: at, source });
+  return { p, code: held.get(p), answer: program.read({ file: attached([p, held.get(p)]), links: [...held].filter(([at]) => at !== p).map(attached), frontend }) };
+}
+test('a file read with the files it links to is written as the local tool writes it', async () => {
+  const reader = await qualifyModules(latest, archive), files = ['circuit/execution-cursor.js', 'sej/from-sej.js', 'circuit/console-scene.js', 'run-analysis-views/trends.js', 'sql/sql-grid.js'].filter(id => inventory().has(id));
+  const graph = await graphOf(reader, files);
+  assert.ok(files.length > 2);
+  for (const id of files) {
+    const local = graph.write(id, { ...frontend, revision: latest }).answer, { answer } = await asked(id);
+    assert.deepEqual(answer.written, local.written, id);
+    assert.deepEqual(answer.links.map(x => x.dependency).sort(), graph.unresolved(id).map(x => x.dependency).sort(), id);
+  }
+});
+test('what came back is drawn as it stands: whole functions, what is left by kind, and no proof it does not have', async () => {
+  const { answer, code, p } = await asked('sej/model.js'), d = convertedOf({ answer, code, path: p, run: 'r' });
+  assert.deepEqual([d.whole, d.functions, d.holes.length], [5, 5, 0]);
+  assert.deepEqual([...d.order].sort(), Object.keys(answer.written.sources).sort());
+  assert.deepEqual([d.fixtures, d.examples], [[], []]);
+  const dom = await asked('circuit/dom.js'), left = leftOf(convertedOf({ ...dom, path: dom.p, run: 'r' }));
+  assert.equal(left.reduce((n, x) => n + x.count, 0), dom.answer.written.holes.length);
+  assert.ok(left.every(x => x.lines.every(line => line > 0 && line <= dom.code.split('\n').length)));
+});
+test('links are followed as the page finds them', () => {
+  assert.deepEqual(linksIn("import a, { b } from './a.js';\nimport {\n  c,\n} from '../c.js';\nexport * from '/circuit/d.js';\nimport './e.js';\nconst x = 'import y from \"./no.js\"';"), ['./a.js', '../c.js', '/circuit/d.js', './e.js']);
+  assert.equal(linkedPath('agent/js/page.js', '../../sej/js/sej.js?v=1'), 'sej/js/sej.js');
+  assert.equal(linkedPath('page.js', 'store-inventory'), null);
+});

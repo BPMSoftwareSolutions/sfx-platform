@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/agent/frontend/surface.json",
   "title": "The frontend kernel view's words",
-  "description": "agent/frontend/data/surface.json: every word the Frontend kernel view draws (agent/js/frontend.js), the design's sections files, file, parity, replace, mechanics, kernel, dock, sejFile (a loaded document) and source (a source verified on its circuit), the words every board says (board, compare), and of its shell only the view's own place in the coding agent's (here) and its two screens (views). The one shell's bar, rail and dock words are the shell's, the scene player's and the review page's are the design's own pages', and the panels' are the coding agent's (its surface split). No word is a literal in a renderer.",
+  "description": "agent/frontend/data/surface.json: every word the Frontend kernel view draws (agent/js/frontend.js), the design's sections files, file, parity, replace, mechanics, kernel, dock, sejFile (a loaded document), convert (a file of the list converted on the person's word) and source (a source verified on its circuit), the words every board says (board, compare), and of its shell only the view's own place in the coding agent's (here) and its two screens (views). The one shell's bar, rail and dock words are the shell's, the scene player's and the review page's are the design's own pages', and the panels' are the coding agent's (its surface split). No word is a literal in a renderer.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,6 +11,7 @@
     "shell",
     "files",
     "file",
+    "convert",
     "parity",
     "replace",
     "mechanics",
@@ -101,6 +102,11 @@
     },
     "file": {
       "type": "object"
+    },
+    "convert": {
+      "type": "object",
+      "description": "The words of Convert to SEJ: the press on a file that is still code, what it is doing, what the rules wrote and what they left as code, by the kind of syntax and by the file it links to.",
+      "required": ["act", "again", "running", "actAbout", "none", "all", "some", "steps", "failed", "failedAbout", "reading", "unread", "codeAbout", "left", "leftHead", "leftAbout", "lines", "blocked", "reasons", "kinds"]
     },
     "parity": {
       "type": "object"

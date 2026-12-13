@@ -160,7 +160,7 @@
         "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
         "parity": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
         "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
-        "digest": "sha256:82d24aead8bc3e92c5a0d8606eb31d48c11993f79cacd657f841f5330e0c731f"
+        "digest": "sha256:edfb6bff13f01876b92a31113c931c9a942510da53abf4b2599941cb329de35e"
       },
       {
         "module": "explorer-shell",
@@ -170,7 +170,7 @@
         "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
         "parity": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
         "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
-        "digest": "sha256:bfeae8ec9afc2deefac578f7cef9cc289e36b772b3f0ce50f1ed8c723860bf81"
+        "digest": "sha256:54b97cbbe7e9d563a21f96591d711957fd495d1e663237b051b1e5359740e77e"
       },
       {
         "module": "explorer-shell",
@@ -180,7 +180,7 @@
         "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
         "parity": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
         "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
-        "digest": "sha256:efdfbeaeb29e86ba694d571cbc6a8c632e5c7e70437e05e49cb1c38d41508cb4"
+        "digest": "sha256:e47da9e95722d5ba7c0531f85fb3a4a23de5417bd97de14b8f373b5d1d97e3dd"
       },
       {
         "module": "explorer-shell",
@@ -190,7 +190,7 @@
         "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
         "parity": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
         "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
-        "digest": "sha256:caf26c9319a46f0e0ce14bb9b47c50a7a23a1433e0a055367dc75e321f017e80"
+        "digest": "sha256:d58567fb479cd3b487b8982729e5f826651b1ae22bea8e12c1501e7a91974489"
       }
     ]
   },
@@ -377,7 +377,101 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "explorer-shell-mount-pane",
+        "title": "Mount the explorer pane",
+        "purpose": "Builds a pane for the given landmark, fills it with one host per named slot, puts it in place of the root's children, and returns the hosts by name.",
+        "story": {
+          "as": "a caller setting up the explorer shell",
+          "want": "a pane holding a host for each named slot",
+          "soThat": "the caller can place slot content into the pane by name"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "mount-pane",
+            "title": "Pane mounted with a host per slot",
+            "given": [
+              "A root element carrying a region",
+              "A landmark name",
+              "A slots object with at least one named slot function"
+            ],
+            "when": [
+              "The caller invokes the mount"
+            ],
+            "then": [
+              "it ends DONE",
+              "The root's children are replaced by the pane",
+              "The returned map holds a host for each slot name"
+            ],
+            "fixtures": [
+              "port:mount-pane"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates the page's elements, sets their attributes, text and children, appends them to one another, and reads an element's region data."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates the page's elements, sets their attributes, text and children, appends them to one another, and reads an element's region data."
+          },
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates the page's elements, sets their attributes, text and children, appends them to one another, and reads an element's region data."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The pane is in place and the hosts are returned by name.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "explorer-shell-mount-pane-requested",
+          "responsibility": "Creates the pane element for the landmark with the root's region, creates a host for each slot name holding that slot's controls, appends each host to the pane, replaces the root's children with the pane, and returns the hosts by name."
+        },
+        "input": {
+          "contract": "explorer-shell-mount-pane-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The root element, the landmark name, and the slots object whose entries pair each slot name with a function that returns its controls.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "explorer-shell-mount-pane-result.v1",
+        "levels": []
+      }
     },
     "explorer-shell-icon": {
       "id": "explorer-shell-icon",
@@ -478,7 +572,78 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "explorer-shell-icon",
+        "title": "Build an icon",
+        "purpose": "Builds an SVG icon node for the given name, pointing at the matching symbol, and returns it.",
+        "story": {
+          "as": "a caller needing a small icon",
+          "want": "an SVG node that references the named symbol",
+          "soThat": "the caller can place the icon in the page"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "build-icon",
+            "title": "Icon node returned",
+            "given": [
+              "An icon name"
+            ],
+            "when": [
+              "The caller invokes the icon builder"
+            ],
+            "then": [
+              "it ends DONE",
+              "The returned node is an SVG marked as a small hidden icon",
+              "The SVG holds a use pointing at the symbol for the name"
+            ],
+            "fixtures": [
+              "port:icon",
+              "port:icon",
+              "port:icon",
+              "port:icon"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates the page's elements, sets their attributes, text and children, appends them to one another, and reads an element's region data."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The icon node is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "explorer-shell-icon-requested",
+          "responsibility": "Creates an SVG node and a use node, marks the SVG as a small hidden icon, points the use at the symbol for the name, appends the use to the SVG, and returns the SVG."
+        },
+        "input": {
+          "contract": "explorer-shell-icon-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The icon name used to reference its symbol.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "explorer-shell-icon-result.v1",
+        "levels": []
+      }
     },
     "explorer-shell-console-slots": {
       "id": "explorer-shell-console-slots",
@@ -1512,7 +1677,75 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "explorer-shell-console-slots",
+        "title": "Build the console slots",
+        "purpose": "Returns the console's named slots, each a function producing the elements for that region, including the dock's panels.",
+        "story": {
+          "as": "a caller setting up the console",
+          "want": "a function per console region that produces its elements",
+          "soThat": "the console can be filled region by region"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "console-slots",
+            "title": "Console slots returned",
+            "given": [
+              "The caller invokes the console slots builder"
+            ],
+            "when": [
+              "The builder runs"
+            ],
+            "then": [
+              "it ends DONE",
+              "The returned object pairs each console region name with a function",
+              "The dock slot's function produces the dock holding the built panels"
+            ],
+            "fixtures": [
+              "port:console-slots"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates the page's elements, sets their attributes, text and children, appends them to one another, and reads an element's region data."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The console slots object is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "explorer-shell-console-slots-requested",
+          "responsibility": "Returns an object pairing each console region name with a function that produces that region's elements, and builds the dock's panels for the dock slot."
+        },
+        "input": {
+          "contract": "explorer-shell-console-slots-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "No argument is used; the caller's invocation raises the source.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "explorer-shell-console-slots-result.v1",
+        "levels": []
+      }
     },
     "explorer-shell-header-slots": {
       "id": "explorer-shell-header-slots",
@@ -1786,7 +2019,75 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "explorer-shell-header-slots",
+        "title": "Build the header slots",
+        "purpose": "Returns the header's named slots, each a function producing the elements for that region, including the brand and navigation.",
+        "story": {
+          "as": "a caller setting up the header",
+          "want": "a function per header region that produces its elements",
+          "soThat": "the header can be filled region by region"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "header-slots",
+            "title": "Header slots returned",
+            "given": [
+              "The caller invokes the header slots builder"
+            ],
+            "when": [
+              "The builder runs"
+            ],
+            "then": [
+              "it ends DONE",
+              "The returned object pairs each header region name with a function",
+              "The brand slot's function produces the brand link and the navigation slot's function produces the navigation"
+            ],
+            "fixtures": [
+              "port:header-slots"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates the page's elements, sets their attributes, text and children, appends them to one another, and reads an element's region data."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The header slots object is returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "explorer-shell-header-slots-requested",
+          "responsibility": "Builds the brand link with its logo, divider and label, builds the navigation with its links, and returns an object pairing each header region name with a function that produces that region's elements."
+        },
+        "input": {
+          "contract": "explorer-shell-header-slots-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "No argument is used; the caller's invocation raises the source.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "explorer-shell-header-slots-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -6210,6 +6511,181 @@
           "target"
         ]
       }
+    },
+    "turn": {
+      "names": {
+        "explorer-shell-mount-pane#done": "DONE",
+        "explorer-shell-icon#done": "DONE",
+        "explorer-shell-console-slots#done": "DONE",
+        "explorer-shell-header-slots#done": "DONE"
+      },
+      "types": {
+        "explorer-shell-mount-pane": {
+          "event": "object"
+        },
+        "explorer-shell-icon": {
+          "event": "object"
+        },
+        "explorer-shell-console-slots": {
+          "event": "object"
+        },
+        "explorer-shell-header-slots": {
+          "event": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The explorer shell builds its pane, icons, console slots and header slots from the given arguments and returns them to the caller.",
+        "providers": {
+          "embody": {
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates the page's elements, sets their attributes, text and children, appends them to one another, and reads an element's region data."
+          }
+        },
+        "specs": {
+          "explorer-shell-mount-pane": {
+            "title": "Mount the explorer pane",
+            "purpose": "Builds a pane for the given landmark, fills it with one host per named slot, puts it in place of the root's children, and returns the hosts by name.",
+            "story": {
+              "as": "a caller setting up the explorer shell",
+              "want": "a pane holding a host for each named slot",
+              "soThat": "the caller can place slot content into the pane by name"
+            },
+            "input": {
+              "event": "The root element, the landmark name, and the slots object whose entries pair each slot name with a function that returns its controls."
+            },
+            "responsibility": "Creates the pane element for the landmark with the root's region, creates a host for each slot name holding that slot's controls, appends each host to the pane, replaces the root's children with the pane, and returns the hosts by name.",
+            "outcomes": {
+              "DONE": "The pane is in place and the hosts are returned by name."
+            },
+            "scenarios": [
+              {
+                "id": "mount-pane",
+                "title": "Pane mounted with a host per slot",
+                "given": [
+                  "A root element carrying a region",
+                  "A landmark name",
+                  "A slots object with at least one named slot function"
+                ],
+                "when": [
+                  "The caller invokes the mount"
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The root's children are replaced by the pane",
+                  "The returned map holds a host for each slot name"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "explorer-shell-icon": {
+            "title": "Build an icon",
+            "purpose": "Builds an SVG icon node for the given name, pointing at the matching symbol, and returns it.",
+            "story": {
+              "as": "a caller needing a small icon",
+              "want": "an SVG node that references the named symbol",
+              "soThat": "the caller can place the icon in the page"
+            },
+            "input": {
+              "event": "The icon name used to reference its symbol."
+            },
+            "responsibility": "Creates an SVG node and a use node, marks the SVG as a small hidden icon, points the use at the symbol for the name, appends the use to the SVG, and returns the SVG.",
+            "outcomes": {
+              "DONE": "The icon node is returned."
+            },
+            "scenarios": [
+              {
+                "id": "build-icon",
+                "title": "Icon node returned",
+                "given": [
+                  "An icon name"
+                ],
+                "when": [
+                  "The caller invokes the icon builder"
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The returned node is an SVG marked as a small hidden icon",
+                  "The SVG holds a use pointing at the symbol for the name"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "explorer-shell-console-slots": {
+            "title": "Build the console slots",
+            "purpose": "Returns the console's named slots, each a function producing the elements for that region, including the dock's panels.",
+            "story": {
+              "as": "a caller setting up the console",
+              "want": "a function per console region that produces its elements",
+              "soThat": "the console can be filled region by region"
+            },
+            "input": {
+              "event": "No argument is used; the caller's invocation raises the source."
+            },
+            "responsibility": "Returns an object pairing each console region name with a function that produces that region's elements, and builds the dock's panels for the dock slot.",
+            "outcomes": {
+              "DONE": "The console slots object is returned."
+            },
+            "scenarios": [
+              {
+                "id": "console-slots",
+                "title": "Console slots returned",
+                "given": [
+                  "The caller invokes the console slots builder"
+                ],
+                "when": [
+                  "The builder runs"
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The returned object pairs each console region name with a function",
+                  "The dock slot's function produces the dock holding the built panels"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "explorer-shell-header-slots": {
+            "title": "Build the header slots",
+            "purpose": "Returns the header's named slots, each a function producing the elements for that region, including the brand and navigation.",
+            "story": {
+              "as": "a caller setting up the header",
+              "want": "a function per header region that produces its elements",
+              "soThat": "the header can be filled region by region"
+            },
+            "input": {
+              "event": "No argument is used; the caller's invocation raises the source."
+            },
+            "responsibility": "Builds the brand link with its logo, divider and label, builds the navigation with its links, and returns an object pairing each header region name with a function that produces that region's elements.",
+            "outcomes": {
+              "DONE": "The header slots object is returned."
+            },
+            "scenarios": [
+              {
+                "id": "header-slots",
+                "title": "Header slots returned",
+                "given": [
+                  "The caller invokes the header slots builder"
+                ],
+                "when": [
+                  "The builder runs"
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The returned object pairs each header region name with a function",
+                  "The brand slot's function produces the brand link and the navigation slot's function produces the navigation"
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
@@ -6217,8 +6693,8 @@
     "fingerprint": "sha256:5c5fa94f053ba5dac85be743ab2775068adafd09297eafe4c40d260fe16d6056",
     "original": "sha256:428bce121432d2c130c7c520dcc91f51846c7dd157a566684e573c38628a9b5d",
     "writing": "sha256:e5845b81b294655c2a2d26b0ed1b4a25442f544dc403ac004116bee2e963eba6",
-    "revision": 7,
     "boundary": "sha256:9476038e6f8f3aedd43f51bf3095b20f38646dae568df34c529d1f89bbbe29bb",
+    "revision": 7,
     "sources": 4,
     "fixtures": 7,
     "passed": [

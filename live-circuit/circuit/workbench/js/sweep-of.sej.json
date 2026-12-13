@@ -21,8 +21,8 @@
     },
     "approval": {
       "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
-      "writing": "sha256:99c884c1140779e0bc973a510fcb3be0a178cf4b925d53f39868863755d90f9d",
-      "boundary": "sha256:95343025fc591f2f170978e4e17f6a46e47ea3f3bb0c5a993d67c7bb6c0a81a9"
+      "writing": "sha256:b7aa07050efbd588bf769092d519d80fec73a013ce68379b8adbd490f9997d3b",
+      "boundary": "sha256:1ec60091ccdc2c462018548bda779248cea3db38576a602f9b95fbcf15cf0fdc"
     },
     "checks": [
       "values"
@@ -32,8 +32,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "workbench-js-sweep-of",
     "revision": {
-      "n": 20,
-      "digest": "sha256:99c884c1140779e0bc973a510fcb3be0a178cf4b925d53f39868863755d90f9d"
+      "n": 22,
+      "digest": "sha256:b7aa07050efbd588bf769092d519d80fec73a013ce68379b8adbd490f9997d3b"
     },
     "app": {
       "state": {},
@@ -89,9 +89,9 @@
         "file": "workbench/js/sweep-of.js",
         "retired": "retirement/workbench/js/sweep-of.js",
         "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
-        "parity": "sha256:99c884c1140779e0bc973a510fcb3be0a178cf4b925d53f39868863755d90f9d",
-        "boundary": "sha256:95343025fc591f2f170978e4e17f6a46e47ea3f3bb0c5a993d67c7bb6c0a81a9",
-        "digest": "sha256:6827407f86fb43480c8c818c0cb52bbf0faf1c5d71750940158a78e4bc213cf3"
+        "parity": "sha256:b7aa07050efbd588bf769092d519d80fec73a013ce68379b8adbd490f9997d3b",
+        "boundary": "sha256:1ec60091ccdc2c462018548bda779248cea3db38576a602f9b95fbcf15cf0fdc",
+        "digest": "sha256:4db56aaf7091d6fb2c1d8e72de56cd6c3fe9546834608868f5c5883db7bc9273"
       }
     ]
   },
@@ -105,8 +105,8 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 20,
-        "digest": "sha256:99c884c1140779e0bc973a510fcb3be0a178cf4b925d53f39868863755d90f9d",
+        "n": 22,
+        "digest": "sha256:b7aa07050efbd588bf769092d519d80fec73a013ce68379b8adbd490f9997d3b",
         "holds": true,
         "examples": 3,
         "digestOfExamples": "sha256:f9a0c832230e3a50dad71373a84a286ea61392459804ba9d428d742c5fbe744a"
@@ -119,7 +119,8 @@
       "intent": "Return the value of sweepOf to its caller.",
       "given": [
         {
-          "name": "arg0"
+          "name": "arg0",
+          "type": "object"
         }
       ],
       "steps": [
@@ -4423,7 +4424,65 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "workbench-sweep-of-sweep-of",
+        "title": "Sweep of the circuit estate",
+        "purpose": "Give the caller a summary of the circuits, their designations, and the findings about them, or nothing when no circuit list is given.",
+        "story": {
+          "as": "a caller asking for a sweep of the circuit estate",
+          "want": "a summary of the circuits, their designations and the findings about them",
+          "soThat": "I can see what the estate holds and what is unread or unbound"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "sweep-summary",
+            "title": "Summarise the circuit estate",
+            "given": [
+              "A sweep request whose circuit list is an array.",
+              "The graphs hold the operations of the listed circuits."
+            ],
+            "when": [
+              "The caller asks for the sweep."
+            ],
+            "then": [
+              "it ends SWEEP_OF_DONE",
+              "The about text is filled with the number of circuits and the number of graphs read.",
+              "The read sources list the circuits folder, the active catalogue when one is given, and each read circuit's details and operations.",
+              "Each designation lists its circuits, and the catalogue designation is added when its generation is a whole number of at least one.",
+              "The findings list the boundary-unpublished, scenario-call-unread, graph-partial, operation-unread and operation-unbound entries that have a count above zero."
+            ],
+            "fixtures": [
+              "workbench-sweep-of-sweep-of#SWEEP_OF_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "SWEEP_OF_DONE",
+            "says": "The sweep summary is returned with its about text, read sources, designations and findings.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "workbench-sweep-of-sweep-of-requested",
+          "responsibility": "Reads the circuit list and the graphs, groups circuits by designation, and returns the about text, the read sources, the designations and the findings; returns nothing when the circuit list is not an array."
+        },
+        "input": {
+          "contract": "workbench-sweep-of-sweep-of-request.v1",
+          "fields": [
+            {
+              "name": "arg0",
+              "says": "The sweep request: the circuit list, the optional active catalogue, the graphs by capability, the date, and the wording to use.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "workbench-sweep-of-sweep-of-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -4436,10 +4495,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 20,
+      "revision": 22,
       "origin": "local declared-provider qualification",
-      "program": "sha256:b8cc2d12e30c977d6a55fe7302442d7b44e915af2ff67edb14bbd30c9dfc9e79",
-      "mapping": "sha256:6e5d2a9e5c3bbbe3ee56ed80263c9fc9e163020657c4fac55a20c78224789109"
+      "program": "sha256:68e095c3225a585e973fe27ccfd4703259fe72c420588f990edf237d67782bee",
+      "mapping": "sha256:7b9d106f521c71ca30731f9e1d5cd36ad46d98f27d3d9b436f9cbbf0ba59e0a2"
     },
     "trace": {
       "workbench-sweep-of-sweep-of": [
@@ -4448,7 +4507,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "when-1"
         },
@@ -4682,7 +4741,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-number",
-          "n": 20,
+          "n": 22,
           "line": 36,
           "at": "entries-1"
         },
@@ -4727,7 +4786,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-number",
-          "n": 20,
+          "n": 22,
           "line": 36,
           "at": "entries-1"
         },
@@ -4745,7 +4804,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 36,
           "at": "entries-1"
         },
@@ -4781,7 +4840,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 36,
           "at": "entries-1"
         },
@@ -4790,7 +4849,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 37,
           "at": "nsOf-1"
         },
@@ -4826,7 +4885,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 37,
           "at": "nsOf-1"
         },
@@ -4835,7 +4894,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 37,
           "at": "estate-1"
         },
@@ -4844,7 +4903,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 38,
           "at": "estate-1"
         },
@@ -4862,7 +4921,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 38,
           "at": "estate-1"
         },
@@ -4880,7 +4939,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 38,
           "at": "estate-1"
         },
@@ -4925,7 +4984,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 40,
           "at": "listed-1"
         },
@@ -4943,7 +5002,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 40,
           "at": "listed-1"
         },
@@ -4952,7 +5011,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "object-values",
-          "n": 20,
+          "n": 22,
           "line": 43,
           "at": "read-1"
         },
@@ -4979,7 +5038,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 43,
           "at": "read-1"
         },
@@ -4997,7 +5056,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 43,
           "at": "read-1"
         },
@@ -5024,7 +5083,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 44,
           "at": "ops-1"
         },
@@ -5087,7 +5146,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 44,
           "at": "ops-1"
         },
@@ -5114,7 +5173,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 44,
           "at": "ops-1"
         },
@@ -5123,7 +5182,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 44,
           "at": "ops-1"
         },
@@ -5132,7 +5191,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 44,
           "at": "ops-1"
         },
@@ -5141,7 +5200,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 44,
           "at": "ops-1"
         },
@@ -5186,7 +5245,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 56,
           "at": "answer"
         },
@@ -5204,7 +5263,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "range-slice",
-          "n": 20,
+          "n": 22,
           "line": 57,
           "at": "answer"
         },
@@ -5258,7 +5317,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 57,
           "at": "answer"
         },
@@ -5285,7 +5344,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 57,
           "at": "answer"
         },
@@ -5312,7 +5371,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 57,
           "at": "answer"
         },
@@ -5357,7 +5416,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 57,
           "at": "answer"
         },
@@ -5366,7 +5425,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 57,
           "at": "answer"
         },
@@ -5411,7 +5470,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 59,
           "at": "answer"
         },
@@ -5438,7 +5497,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 59,
           "at": "answer"
         },
@@ -5456,7 +5515,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 60,
           "at": "answer"
         },
@@ -5690,7 +5749,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 62,
           "at": "answer"
         },
@@ -5699,7 +5758,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 62,
           "at": "answer"
         },
@@ -5708,7 +5767,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 62,
           "at": "answer"
         },
@@ -5717,7 +5776,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 62,
           "at": "answer"
         },
@@ -5771,7 +5830,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -5807,7 +5866,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 67,
           "at": "answer"
         },
@@ -5825,7 +5884,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 67,
           "at": "answer"
         },
@@ -5852,7 +5911,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 67,
           "at": "answer"
         },
@@ -5861,7 +5920,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 67,
           "at": "answer"
         },
@@ -5879,7 +5938,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "range-slice",
-          "n": 20,
+          "n": 22,
           "line": 68,
           "at": "answer"
         },
@@ -5951,7 +6010,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -5960,7 +6019,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -5978,7 +6037,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -5987,7 +6046,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6005,7 +6064,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 29,
           "at": "answer"
         },
@@ -6050,7 +6109,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6059,7 +6118,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6077,7 +6136,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6086,7 +6145,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6131,7 +6190,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 68,
           "at": "answer"
         },
@@ -6149,7 +6208,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 68,
           "at": "answer"
         },
@@ -6158,7 +6217,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 68,
           "at": "answer"
         },
@@ -6185,7 +6244,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -6212,7 +6271,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -6221,7 +6280,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -6284,7 +6343,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 47,
           "at": "answer"
         },
@@ -6320,7 +6379,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -6338,7 +6397,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -6356,7 +6415,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -6455,7 +6514,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6464,7 +6523,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6482,7 +6541,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6491,7 +6550,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6509,7 +6568,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 29,
           "at": "answer"
         },
@@ -6554,7 +6613,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6563,7 +6622,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6581,7 +6640,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6590,7 +6649,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6635,7 +6694,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 50,
           "at": "answer"
         },
@@ -6653,7 +6712,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -6680,7 +6739,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -6689,7 +6748,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -6743,7 +6802,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 72,
           "at": "answer"
         },
@@ -6752,7 +6811,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 72,
           "at": "answer"
         },
@@ -6761,7 +6820,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 73,
           "at": "answer"
         },
@@ -6779,7 +6838,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "range-slice",
-          "n": 20,
+          "n": 22,
           "line": 73,
           "at": "answer"
         },
@@ -6869,7 +6928,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6878,7 +6937,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6896,7 +6955,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6905,7 +6964,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6923,7 +6982,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 29,
           "at": "answer"
         },
@@ -6968,7 +7027,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6977,7 +7036,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -6995,7 +7054,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7004,7 +7063,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7049,7 +7108,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 73,
           "at": "answer"
         },
@@ -7067,7 +7126,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 73,
           "at": "answer"
         },
@@ -7112,7 +7171,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -7139,7 +7198,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -7148,7 +7207,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -7211,7 +7270,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 75,
           "at": "answer"
         },
@@ -7265,7 +7324,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 47,
           "at": "answer"
         },
@@ -7301,7 +7360,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -7319,7 +7378,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -7337,7 +7396,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -7436,7 +7495,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7445,7 +7504,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7463,7 +7522,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7472,7 +7531,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7490,7 +7549,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 29,
           "at": "answer"
         },
@@ -7535,7 +7594,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7544,7 +7603,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7562,7 +7621,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7571,7 +7630,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7616,7 +7675,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 50,
           "at": "answer"
         },
@@ -7634,7 +7693,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -7661,7 +7720,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -7670,7 +7729,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -7760,7 +7819,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 47,
           "at": "answer"
         },
@@ -7796,7 +7855,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -7814,7 +7873,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -7832,7 +7891,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 49,
           "at": "answer"
         },
@@ -7931,7 +7990,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7940,7 +7999,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7958,7 +8017,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7967,7 +8026,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -7985,7 +8044,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 29,
           "at": "answer"
         },
@@ -8030,7 +8089,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -8039,7 +8098,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -8057,7 +8116,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -8066,7 +8125,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "lowercase",
-          "n": 20,
+          "n": 22,
           "line": 26,
           "at": "answer"
         },
@@ -8111,7 +8170,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 50,
           "at": "answer"
         },
@@ -8129,7 +8188,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -8156,7 +8215,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 53,
           "at": "answer"
         },
@@ -8197,11 +8256,21 @@
           "at": "answer"
         },
         {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:SWEEP_OF_DONE"
+        },
+        {
+          "form": "type:arg0",
+          "by": "model",
+          "at": "given"
+        },
+        {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8210,7 +8279,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8219,7 +8288,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8228,7 +8297,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8237,7 +8306,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8246,7 +8315,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8255,7 +8324,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8264,7 +8333,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8273,7 +8342,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8282,7 +8351,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8291,7 +8360,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8300,7 +8369,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8309,7 +8378,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8318,7 +8387,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8327,7 +8396,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8336,7 +8405,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8345,7 +8414,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8354,7 +8423,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8363,7 +8432,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8372,7 +8441,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8381,7 +8450,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8390,7 +8459,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8399,7 +8468,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8408,7 +8477,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8417,7 +8486,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8426,7 +8495,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:string-value"
         },
@@ -8435,7 +8504,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8444,7 +8513,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8453,7 +8522,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8462,7 +8531,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8471,7 +8540,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8480,7 +8549,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8489,7 +8558,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8498,7 +8567,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8507,7 +8576,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8516,7 +8585,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8525,7 +8594,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8534,7 +8603,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8543,7 +8612,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8552,7 +8621,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8561,7 +8630,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8570,7 +8639,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8579,7 +8648,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8588,7 +8657,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8597,7 +8666,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8606,7 +8675,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8615,7 +8684,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8624,7 +8693,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8633,7 +8702,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8642,7 +8711,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8651,7 +8720,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8660,7 +8729,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8669,7 +8738,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8678,7 +8747,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8687,7 +8756,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8696,7 +8765,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8705,7 +8774,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8714,7 +8783,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8723,7 +8792,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8732,7 +8801,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8741,7 +8810,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8750,7 +8819,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8759,7 +8828,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8768,7 +8837,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8777,7 +8846,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8786,7 +8855,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8795,7 +8864,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8804,7 +8873,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8813,7 +8882,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8822,7 +8891,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8831,7 +8900,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8840,7 +8909,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8849,7 +8918,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8858,7 +8927,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8867,7 +8936,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8876,7 +8945,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8885,7 +8954,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8894,7 +8963,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8903,7 +8972,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8912,7 +8981,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8921,7 +8990,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8930,7 +8999,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8939,7 +9008,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8948,7 +9017,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8957,7 +9026,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8966,7 +9035,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8975,7 +9044,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8984,7 +9053,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -8993,7 +9062,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         },
@@ -9002,7 +9071,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 20,
+          "n": 22,
           "line": 34,
           "at": "named:import-sej-model-fill"
         }
@@ -10274,6 +10343,62 @@
         }
       ]
     },
+    "turn": {
+      "names": {
+        "workbench-sweep-of-sweep-of#done": "SWEEP_OF_DONE"
+      },
+      "types": {
+        "workbench-sweep-of-sweep-of": {
+          "arg0": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The sweep reports what the circuit estate and the active catalogue hold, with no prior sweep to compare against.",
+        "providers": {},
+        "specs": {
+          "workbench-sweep-of-sweep-of": {
+            "title": "Sweep of the circuit estate",
+            "purpose": "Give the caller a summary of the circuits, their designations, and the findings about them, or nothing when no circuit list is given.",
+            "story": {
+              "as": "a caller asking for a sweep of the circuit estate",
+              "want": "a summary of the circuits, their designations and the findings about them",
+              "soThat": "I can see what the estate holds and what is unread or unbound"
+            },
+            "input": {
+              "arg0": "The sweep request: the circuit list, the optional active catalogue, the graphs by capability, the date, and the wording to use."
+            },
+            "responsibility": "Reads the circuit list and the graphs, groups circuits by designation, and returns the about text, the read sources, the designations and the findings; returns nothing when the circuit list is not an array.",
+            "outcomes": {
+              "SWEEP_OF_DONE": "The sweep summary is returned with its about text, read sources, designations and findings."
+            },
+            "scenarios": [
+              {
+                "id": "sweep-summary",
+                "title": "Summarise the circuit estate",
+                "given": [
+                  "A sweep request whose circuit list is an array.",
+                  "The graphs hold the operations of the listed circuits."
+                ],
+                "when": [
+                  "The caller asks for the sweep."
+                ],
+                "ends": "SWEEP_OF_DONE",
+                "then": [
+                  "The about text is filled with the number of circuits and the number of graphs read.",
+                  "The read sources list the circuits folder, the active catalogue when one is given, and each read circuit's details and operations.",
+                  "Each designation lists its circuits, and the catalogue designation is added when its generation is a whole number of at least one.",
+                  "The findings list the boundary-unpublished, scenario-call-unread, graph-partial, operation-unread and operation-unbound entries that have a count above zero."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
+    },
     "retained": [
       {
         "file": "docs/maintenance/evidence/2026-12-11/maintenance-graph/reads.json.gz",
@@ -10299,9 +10424,9 @@
     "file": "workbench/sweep-of.js",
     "fingerprint": "sha256:144f9c61aa3cfd49dd80ffa12c569e6b33c48148bfce1655c49194f40590ad04",
     "original": "sha256:ec0ea951a23b9bd1cb8c9fb0d3c07a3d1d124af64bdeb3f0a2239303a26c40c2",
-    "writing": "sha256:99c884c1140779e0bc973a510fcb3be0a178cf4b925d53f39868863755d90f9d",
-    "revision": 20,
-    "boundary": "sha256:95343025fc591f2f170978e4e17f6a46e47ea3f3bb0c5a993d67c7bb6c0a81a9",
+    "writing": "sha256:b7aa07050efbd588bf769092d519d80fec73a013ce68379b8adbd490f9997d3b",
+    "boundary": "sha256:1ec60091ccdc2c462018548bda779248cea3db38576a602f9b95fbcf15cf0fdc",
+    "revision": 22,
     "sources": 1,
     "fixtures": 1,
     "passed": [

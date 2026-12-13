@@ -250,3 +250,27 @@ test('nothing is asked when a line holds what could be a credential', async () =
   assert.equal(asked.length, 1);
   assert.equal(asked[0].outline[source].original.startsWith('1|'), true);
 });
+
+test('what else the model is told goes only where it is true: a host called twice, an input handed whole, a failed spec, a reviewer\'s note', async () => {
+  const words = dataOfKept().surface.dock.round, id = modules().find(x => Object.values(serving(x).sources).flatMap(s => s.steps.filter(y => y.provider)).length > 1);
+  const m = moduleOf(id), writing = serving(id), [source] = Object.keys(writing.sources);
+  const originals = Object.fromEntries(Object.keys(writing.sources).map(k => [k, { text: '1| start();', lines: [1] }]));
+  const context = { ...writing, reading: kept().reading[m.file], mechanics: kept().mechanics, fixtures: mine(`fixtures/${id}.json`).fixtures, originals };
+  /** The instruction each question carries, for a context and what the last reply failed. */
+  const asked = async (more, failed = null) => {
+    const sent = [];
+    const ask = conversationRounds({ digest: context.reading.digest, revision: writing.n }, async a => { sent.push(a.input.modelRequest.interaction.messages[0].content); return { runId: randomUUID(), output: {} }; });
+    await rounds({ ...context, ...more }, async given => { await ask({ ...given, failed }); return undefined; });
+    return sent[0];
+  };
+  const plain = await asked({});
+  for (const key of ['original', 'shared']) assert.ok(plain.includes(words[key]), key);
+  for (const key of ['bound', 'respec', 'reviewed']) assert.ok(!plain.includes(words[key]), key);
+  const whole = { state: {}, views: [], ports: { start: { source, given: { op: 'object', fields: { event: { op: 'path', path: '', from: 'event' } } } } } };
+  assert.ok((await asked({ app: whole })).includes(words.bound));
+  assert.ok((await asked({}, 'spec')).includes(words.respec));
+  assert.ok((await asked({ notes: { [source]: 'It also answers nothing.' } })).includes(words.reviewed));
+  // Over names alone nothing is added, so a conversation kept from before is asked again word for word.
+  const bare = await asked({ originals: undefined, notes: undefined }, 'spec');
+  for (const key of ['original', 'shared', 'bound', 'respec', 'reviewed']) assert.ok(!bare.includes(words[key]), key);
+});

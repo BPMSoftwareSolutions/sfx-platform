@@ -1,0 +1,149 @@
+// Read one file with the files it links to, in one request. The caller attaches
+// the files, and each is measured here before it is read (measure.js). Each is
+// parser data: nothing attached is loaded or evaluated. respond is the answer
+// this same program gives for one file, so a linked file is read and written
+// exactly as it is when it is asked for alone. Unless the caller names a
+// revision, every file is written by the newest one the mapping holds.
+(function link(request) {
+  // The writer reads its own request by name, so each reading stands in its place.
+  const respond = asked => globalThis.respond(globalThis.request = asked);
+  if (!request.links) return respond(request);
+  let own, attached;
+  try { [own, ...attached] = [request.file, ...request.links].map(globalThis.measured); }
+  catch (error) {
+    if (!error.refused) throw error;
+    return { contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'REFUSED', code: error.refused };
+  }
+  const { path: root, ...subject } = own, { file: _, links, frontend, ...shared } = request;
+  const files = new Map([[root, subject], ...attached.map(({ path, ...x }) => [path, x])]);
+  const folded = (path, specifier) => {
+    const address = specifier.split(/[?#]/, 1)[0];
+    const own = '/circuit/';
+    const parts = address.startsWith(own) ? address.slice(own.length).split('/')
+      : /^\.{1,2}\//.test(address) ? [...path.split('/').slice(0, -1), ...address.split('/')] : null;
+    if (!parts || address.includes('\\')) return null;
+    const out = [];
+    for (const part of parts) {
+      if (part === '' || part === '.') continue;
+      if (part !== '..') out.push(part);
+      else if (!out.length) return null;
+      else out.pop();
+    }
+    return out.join('/');
+  };
+  const imports = new Map();
+  for (const [path, x] of files) {
+    let found;
+    try { found = respond({ ...shared, file: x.file, source: x.source, moduleIndex: true }); }
+    catch (error) { if (error instanceof SyntaxError) found = []; else throw error; }
+    imports.set(path, found.map(item => ({ ...item, path: folded(path, item.specifier) })));
+  }
+  const dependencies = path => imports.get(path).map(item => item.path).filter(p => files.has(p));
+  const cycle = new Set();
+  for (const path of files.keys()) {
+    const seen = new Set();
+    const reaches = node => node === path || !seen.has(node) && (seen.add(node), dependencies(node).some(reaches));
+    if (dependencies(path).some(reaches)) cycle.add(path);
+  }
+  const revision = shared.mapping.writes.revisions.at(-1).n;
+  const plain = { revision, includeSource: false, model: { names: {}, failures: [], types: {} } };
+  const read = (path, asked, bound, more) => {
+    const x = files.get(path);
+    return respond({ ...shared, ...x, frontend: asked, links: bound ?? {}, linkOnly: false, ...more });
+  };
+
+  // Whole files link as scenarios. A separate reading of declarations alone can
+  // give a closed expression for a named import, never a part of a file.
+  function exportsOf(answer, selected) {
+    const written = answer && answer.written;
+    if (!written || written.original.kind !== 'library' || !written.original.construct.length) return null;
+    if (!selected && written.holes.length) return null;
+    if (selected && written.holes.some(h => h.source.endsWith('-initialize') && h.node !== 'ImportSpecifier')) return null;
+    const descriptors = new Map(written.original.construct.map(entry => [entry.port, entry]));
+    const bindings = [];
+    for (const [name, port] of Object.entries(written.original.out)) {
+      if (selected && !selected.has(name)) continue;
+      const descriptor = descriptors.get(port), { source: id } = written.app.ports[port] ?? {};
+      if (!descriptor || !id || !written.sources[id] || !written.trace[id] || !written.trace[id].length) return null;
+      const { type, params } = descriptor;
+      if (type !== 'function' && type !== 'value') return null;
+      const { steps, named, outcomes } = written.sources[id];
+      const one = outcomes.length === 1 && outcomes[0].when === true && outcomes[0].classification === 'success';
+      const pure = type === 'function' && !descriptor.returnArgument && !descriptor.projectArguments &&
+        steps.length === 1 && steps[0].expression && !steps[0].runs && !steps[0].provider && one;
+      const constant = written.n >= 22 && type === 'value' && steps.length === 1 && steps[0].expression?.op === 'object' &&
+        Number.isFinite(steps[0].expression.fields.value) && one;
+      if (selected && (!pure && !constant || written.holes.some(h => h.source === id))) return null;
+      bindings.push([name, { source: id, params: params.map(param => param.name), type,
+        ...(constant ? { number: steps[0].expression.fields.value } : {}),
+        ...(pure ? { transform: { expression: steps[0].expression, named: named ?? [] } } : {}),
+        ...(outcomes.some(o => o.classification === 'failure') ? { fallible: true } : {}) }]);
+    }
+    return bindings.length === (selected ? selected.size : descriptors.size) ? Object.fromEntries(bindings) : null;
+  }
+  const answers = new Map(), inert = new Map(), boundOf = new Map(), libraries = new Map();
+  function declarationsOnly(path) {
+    if (inert.has(path)) return inert.get(path);
+    inert.set(path, false);
+    const initialized = !cycle.has(path) && read(path, plain, {}, { checkInitialization: true }).written?.original;
+    const ok = !!initialized && initialized.kind === 'initialization' && initialized.inert === true &&
+      imports.get(path).every(item => {
+        const out = answers.get(item.path)?.written?.original?.out;
+        return out && item.bindings.length > 0 && item.bindings.every(b => Object.hasOwn(out, b.name)) && declarationsOnly(item.path);
+      });
+    inert.set(path, ok);
+    return ok;
+  }
+  function write(path, asked) {
+    const bound = Object.create(null), linked = new Map(), blocked = [], bySpecifier = new Map();
+    for (const item of imports.get(path)) bySpecifier.set(item.specifier, [...(bySpecifier.get(item.specifier) ?? []), item]);
+    for (const [specifier, records] of bySpecifier) {
+      const to = records[0].path;
+      const reason = !files.has(to) ? 'outside graph' : cycle.has(to) ? 'cycle'
+        : records.some(item => !item.bindings.length) ? 'side effects'
+          : records.some(item => item.bindings.some(b => b.name === '*')) ? 'namespace' : '';
+      if (reason) { blocked.push({ dependency: files.get(to)?.file ?? specifier, reason }); continue; }
+      const names = new Set(records.flatMap(item => item.bindings.map(b => b.name)));
+      let answer = whole(to), available = exportsOf(answer);
+      if (!available && declarationsOnly(to)) {
+        if (!libraries.has(to)) libraries.set(to, read(to, plain, boundOf.get(to), { linkOnly: true }));
+        answer = libraries.get(to);
+        available = exportsOf(answer, names);
+      }
+      if (!available || [...names].some(name => !Object.hasOwn(available, name))) {
+        blocked.push({ dependency: files.get(to).file, reason: available ? 'missing export' : 'incomplete dependency' });
+        continue;
+      }
+      bound[specifier] = Object.fromEntries([...names].map(name => [name, available[name]]));
+      for (const [id, child] of Object.entries(answer.written.sources)) if (!linked.has(id)) linked.set(id, [child, answer.written.trace[id]]);
+    }
+    boundOf.set(path, bound);
+    return { answer: read(path, asked, bound), linked, blocked };
+  }
+  // A source another file owns stands with its own trace, once, under its own name.
+  function complete(written, linked) {
+    const sources = { ...written.sources }, trace = { ...written.trace }, queue = Object.values(sources);
+    for (const source of queue) for (const { runs } of source.steps) {
+      if (!runs || Object.hasOwn(sources, runs)) continue;
+      const child = linked.get(runs);
+      if (!child) throw Error('No declared source for ' + runs);
+      [sources[runs], trace[runs]] = child;
+      queue.push(child[0]);
+    }
+    return { ...written, sources, trace };
+  }
+  function whole(path) {
+    if (answers.has(path)) return answers.get(path);
+    const { answer, linked } = write(path, plain);
+    const done = answer.written ? { ...answer, written: complete(answer.written, linked) } : answer;
+    answers.set(path, done);
+    return done;
+  }
+  // What a linked file holds is never reported, so only the file asked about is searched for its mechanics.
+  const { detect } = globalThis;
+  globalThis.detect = () => null;
+  for (const item of imports.get(root)) if (files.has(item.path) && !cycle.has(item.path)) whole(item.path);
+  globalThis.detect = detect;
+  const { answer, blocked } = write(root, { ...frontend, revision: frontend.revision ?? revision });
+  return { ...answer, links: blocked };
+})(request);

@@ -34,6 +34,7 @@ import { initial, read, listed, failed, linked, lost, apply, step, render, listO
 import * as frontend from './frontend.js';
 import { fromConversation } from './frontend-reading.js';
 import { completeReading } from './frontend-loop.js';
+import { closureOf, convertedOf } from './converted.js';
 import { conversionHtml } from './repairs.js';
 
 const C = W.commands, LOOK = W.look;
@@ -657,7 +658,7 @@ async function frontendRead() {
     const byId = async (/** @type {string} */ as) => Object.fromEntries((await Promise.all(files(as).map(json))).map((d) => [d.id ?? d.module, d]));
     const [kernel, inventory, uses, modules, written, sources, parity, fixtures, manifest, kernelJs, hostsJs] = await Promise.all([json(files('kernel')[0]), json(files('inventory')[0]), json(files('uses')[0]),
       byId('module'), byId('written'), byId('source'), byId('parity'), byId('fixtures'), json(files('manifest')[0]), get('/circuit/kernel/js/kernel.js').then((r) => r.text()), get('/circuit/kernel/js/hosts.js').then((r) => r.text())]);
-    const data = /** @type {any} */ ({ W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, documents: standing.documents, loaded: loadedDocs, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
+    const data = /** @type {any} */ ({ W, cm: cmLoaded, kernel, inventory, uses, modules, written, parity, fixtures, sources, manifest, documents: standing.documents, loaded: loadedDocs, codes, converted, digests: { kernel: await shaOf(kernelJs), hosts: await shaOf(hostsJs) } });
     const D = frontend.dataOf(data);
     fk = { D, S: { ...frontend.initial(D, selection), dock: !!dockBody } };
     // Said once the client knows it: the commit this app, and every document in it, was built at.
@@ -760,6 +761,7 @@ function drawFrontend(state = fk?.S) {
     morph(dockSurface, `<div class="wb-surface fk-app fk-docked" data-theme="${themeNow}">${conversionHtml(fk.D, fk.S, { unavailable: W.frontend.dock.unavailable })}</div>`);
   }
   if (fk?.S.screen === 'doc') void readDocument(fk.S.doc);
+  if (fk?.S.screen === 'file' && frontend.convertible(fk.D, fk.S, fk.S.file)) void readCode(fk.S.file);
   // The trail: the coding agent's place, then Frontend kernel, then the screen, the file or the document open.
   const S1 = fk?.S, view = W.frontend.shell.views.find((/** @type {any} */ v) => v.id === S1?.screen);
   const steps = [{ href: frontend.addressOf({ screen: 'files', conversation: S1?.conversation }), label: H.label, glyph: H.glyph }, ...(S1?.screen === 'file' && S1.file ? [{ href: frontend.addressOf(S1), label: S1.file, glyph: 'file' }] : S1?.screen === 'doc' ? [{ href: frontend.addressOf(S1), label: S1.doc, glyph: 'braces' }] : view ? [{ href: frontend.addressOf(S1), label: view.label, glyph: view.glyph }] : [])];
@@ -821,6 +823,55 @@ if (FRONTEND) {
   root.addEventListener('scroll', () => placeLive(), true);
   window.addEventListener('resize', () => placeLive());
 }
+/** Each file of the list as the app serves it, read when it is opened, and each one converted since the page opened. @type {Record<string, any>} */
+const codes = {}, converted = {};
+/** A file the app serves, as the repository keeps its lines: one that is a document by now is read as the original it replaced. @param {string} path */
+async function servedCode(path) {
+  const left = Object.values(fk?.D.documents ?? {}).some((/** @type {any} */ d) => d.original === path);
+  const r = await fetch(`/circuit/${left ? 'retirement/' : ''}${path}`, { credentials: 'same-origin' }).catch(() => null);
+  return r?.ok && /javascript/.test(r.headers.get('content-type') ?? '') ? (await r.text()).replace(/\r\n/g, '\n') : null;
+}
+/** The file open, in colour before anything is asked of it. @param {string} id */
+async function readCode(id) {
+  const f = fk && frontend.fileOf(fk.D, id);
+  if (!f || codes[id]) return;
+  codes[id] = { reading: true };
+  const text = await servedCode(f.path);
+  codes[id] = text == null ? { failed: f.path } : { text };
+  if (fk?.S.screen === 'file' && fk.S.file === id) drawFrontend();
+}
+/**
+ * Convert to SEJ, on the person's word: the file goes to parse-frontend-syntax with the files it links to, and the rules that command declares read it and
+ * write it. No model is asked anything, and nothing in the repository changes. @param {string} id
+ */
+async function convertCode(id) {
+  const f = fk && frontend.fileOf(fk.D, id);
+  if (!f || converted[id]?.running) return;
+  const say = (/** @type {any} */ v) => { converted[id] = v; if (fk) drawFrontend(); };
+  say({ running: true, step: 'reading' });
+  try {
+    const held = await closureOf(f.path, servedCode, (n) => say({ running: true, step: 'linked', files: n }));
+    const code = held.get(f.path);
+    if (code == null) throw new Error('FILE_UNREADABLE');
+    codes[id] = { text: code };
+    const listed = new Map(fk?.D.inventory.files.map((/** @type {any} */ x) => [x.path, x.id]));
+    const attached = async (/** @type {string} */ path, /** @type {string} */ text) => {
+      const bytes = new TextEncoder().encode(text).buffer;
+      return { name: listed.get(path) ?? `client/${path}`, path, digest: await digestOf(bytes), content: base64(bytes) };
+    };
+    const file = await attached(f.path, code);
+    const links = await Promise.all([...held].filter(([p]) => p !== f.path).map(([p, text]) => attached(p, text)));
+    const request = { file, links, frontend: { includeSource: false, model: { names: {}, types: {}, failures: [] } } };
+    /** @type {string | null} */
+    let run = null;
+    const r = await started(call, keptStream, hostAdmissionOf('parse-frontend-syntax', C.namespace, request), (runId) => { run = runId; say({ running: true, step: 'rules', files: held.size, run }); });
+    const answer = r.output;
+    if (!answer?.written || answer.reading?.digest !== file.digest) throw new Error(answer?.code ?? r.code ?? 'NOT_WRITTEN');
+    say(convertedOf({ answer, code, path: f.path, run }));
+  } catch (err) {
+    say({ failed: String(/** @type {any} */ (err)?.message ?? err) });
+  }
+}
 /** Explicit file action only. Changing files or conversations prevents any subsequent admission.
  * @param {{ D: any, S: any }} page */
 async function convertFile(page) {
@@ -869,6 +920,7 @@ function frontendAction(t, onBoard) {
   if (!fk || !frontend.targets(fk.D, fk.S).has(t)) return;
   if (t === 'agent') return void shell.command('agent');
   if (t === 'convert:start') return void convertFile(fk);
+  if (t.startsWith('rules:')) { fk.S = frontend.apply(fk.D, fk.S, t); return void convertCode(t.slice(6)); }
   if (t === 'convert:stop') {
     fk.S.conversion.stopped = true;
     return drawFrontend();

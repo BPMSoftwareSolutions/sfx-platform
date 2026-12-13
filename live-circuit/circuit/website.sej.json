@@ -261,7 +261,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:fc9bdf4b1dfed79e09a130b7ef24d69936fa62985b33c6472de5e147df598acb"
+        "digest": "sha256:1f16f80de30302f50a006d38146ff520c64caf4afa714b097ae3c23552b399cf"
       },
       {
         "module": "website",
@@ -271,7 +271,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:4b08736f8ed8987d2d5c07432d49059e38efe67d583300983f5096c080a2d60d"
+        "digest": "sha256:baea39b60ccf8a10a11e14719999218ebe858093063c1d1fd8590110310f9935"
       },
       {
         "module": "website",
@@ -281,7 +281,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:f960f680ba2ce1f3a584ef41f2008ef15190e17afcc9358f0c58354fecfc3a1f"
+        "digest": "sha256:30fe7d4bd2457facf2f5e7b60d1420bc3f78fd76b07c652e6e09a1d4f276f626"
       },
       {
         "module": "website",
@@ -291,7 +291,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:19fbcf3717e47de5e4fa3312825067c175880f9214dfbe23a4a2ce3004ea268b"
+        "digest": "sha256:569dbd0893d939d946245b1d2e2402e6db05edcbe7a4b200636ca4c1434902a2"
       },
       {
         "module": "website",
@@ -301,7 +301,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:ef5aabf6d438ef2473c407bca57ee4336723a8a52cdd713645b68535a846865c"
+        "digest": "sha256:7e4c833fb34f8e3c5f188dd948bf860ed1cd4ef210a384b1678d23f4e71ccbe3"
       },
       {
         "module": "website",
@@ -311,7 +311,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:aa2f51d76592502891df58f13b2194a8dba8ea87a90a9fd2b1b058ff3b270542"
+        "digest": "sha256:973e5c8600d31c5ea8d0b26e298a922a3678bcf0ed6ae74827592b9e98f57aeb"
       },
       {
         "module": "website",
@@ -321,7 +321,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:b8f8362c40e3c01c91429a133af3ee6c5a01e45f27e77c9075961ec21a0c62ac"
+        "digest": "sha256:b27e7e9134f85b5f20e616751803baa057c52616a8a9b13d1f7f633c0a256c87"
       },
       {
         "module": "website",
@@ -331,7 +331,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:f3793d0caf8c8a79f8b5da5fb7405f100fb787c72568c1053cfcc53f5322b728"
+        "digest": "sha256:9c410317203bd60991c501506f4765f11ac5872dca6a56bc7677e34560911d81"
       },
       {
         "module": "website",
@@ -341,7 +341,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:f74f11e8b13f1c8c199f207316a32a5247561c9d0f45a20fffb7a188bb32be8f"
+        "digest": "sha256:27ba76fdd16b448d57f87c58f27624891868953141b9292f3ea9232455133903"
       },
       {
         "module": "website",
@@ -351,7 +351,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:5ba37b8131144e5fea933f85ff81f21e1946eb45ef79e4201199fcb83b360c02"
+        "digest": "sha256:e068c46dd75bb9da25412243c8f91058903d44050dce624c0b19120e63c88bd0"
       },
       {
         "module": "website",
@@ -361,7 +361,7 @@
         "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
         "parity": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
         "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
-        "digest": "sha256:56963a84c0301fbafeecfb74e69f8a92718b43ea02a557cbdd1c90a434346cc0"
+        "digest": "sha256:ec0866dfed282f53c9674878164a4de5256ee241482ff4f20b8a6d8d38aa82fd"
       }
     ]
   },
@@ -514,7 +514,103 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-click-1",
+        "title": "Toggle the navigation menu on click",
+        "purpose": "Opens or closes the navigation menu when the menu toggle is clicked, keeping the toggle's expanded state and the navigation's open marker in step.",
+        "story": {
+          "as": "a person using the site's navigation",
+          "want": "the menu toggle to open and close the menu",
+          "soThat": "I can reach the navigation links when I want them and hide them when I don't"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "toggle-menu",
+            "title": "Clicking the menu toggle flips the menu open state",
+            "given": [
+              "The menu toggle carries an expanded state that is either true or not true.",
+              "The navigation element is present."
+            ],
+            "when": [
+              "The menu toggle is clicked."
+            ],
+            "then": [
+              "it ends DONE",
+              "The toggle's expanded state becomes the opposite of what it was.",
+              "The navigation's open marker is present when the new state is open and absent when it is closed."
+            ],
+            "fixtures": [
+              "port:click-1",
+              "port:click-1"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "name"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The toggle's expanded state is flipped and the navigation's open marker matches the new state.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-click-1-requested",
+          "responsibility": "Reads whether the menu toggle is currently marked expanded, flips that state, writes the new state to the toggle, and sets or removes the navigation's open marker to match."
+        },
+        "input": {
+          "contract": "website-click-1-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The click on the menu toggle.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-click-1-result.v1",
+        "levels": []
+      }
     },
     "website-keydown-2": {
       "id": "website-keydown-2",
@@ -655,7 +751,100 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-keydown-2",
+        "title": "Close the navigation menu on Escape",
+        "purpose": "Closes the navigation menu and returns focus to the menu toggle when Escape is pressed while the navigation has focus.",
+        "story": {
+          "as": "a person using the site's navigation",
+          "want": "Escape to close the menu and put me back on the toggle",
+          "soThat": "I can dismiss the menu from the keyboard"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "escape-key",
+            "title": "Pressing Escape closes the menu, other keys leave it",
+            "given": [
+              "The navigation element is present and the menu toggle is present."
+            ],
+            "when": [
+              "A key is pressed while the navigation has focus."
+            ],
+            "then": [
+              "it ends DONE",
+              "If the key is Escape, the toggle is marked not expanded, the navigation's open marker is removed, and focus moves to the menu toggle.",
+              "If the key is anything else, the menu state and focus are left as they were."
+            ],
+            "fixtures": [
+              "port:keydown-2"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "When the key is Escape the menu is closed and focus returns to the toggle; otherwise nothing changes.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-keydown-2-requested",
+          "responsibility": "Checks whether the pressed key is Escape; if so, marks the menu toggle as not expanded, removes the navigation's open marker, and moves focus to the menu toggle."
+        },
+        "input": {
+          "contract": "website-keydown-2-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The key press on the navigation element.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-keydown-2-result.v1",
+        "levels": []
+      }
     },
     "website-each-3": {
       "id": "website-each-3",
@@ -725,7 +914,85 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-each-3",
+        "title": "Label each workspace with the page host",
+        "purpose": "Writes the current page's host into each workspace element so the workspace shows where it is running.",
+        "story": {
+          "as": "a person viewing a workspace",
+          "want": "to see which host the workspace belongs to",
+          "soThat": "I know where this workspace is served from"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "label-workspace",
+            "title": "Each workspace element shows the page host",
+            "given": [
+              "There is a workspace element to label.",
+              "The page has a host."
+            ],
+            "when": [
+              "This run is given that one workspace element."
+            ],
+            "then": [
+              "it ends DONE",
+              "That element's text becomes the page's host."
+            ],
+            "fixtures": [
+              "port:each-3"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "address",
+            "step": "address1",
+            "takes": [
+              "read"
+            ],
+            "kind": "platform",
+            "says": "Reads the address of the page the script runs in."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The workspace element's text is the page's host.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-each-3-requested",
+          "responsibility": "For the one workspace element it is run for, reads the page's host and writes that host as the element's text."
+        },
+        "input": {
+          "contract": "website-each-3-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "One workspace element that this run is for.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-each-3-result.v1",
+        "levels": []
+      }
     },
     "website-click-5": {
       "id": "website-click-5",
@@ -1041,7 +1308,169 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-click-5",
+        "title": "Show or hide a password field",
+        "purpose": "Switches a password field between hidden and visible text when its reveal button is clicked, and updates the button's label and pressed state.",
+        "story": {
+          "as": "a person filling in a password field",
+          "want": "to reveal or hide what I typed",
+          "soThat": "I can check my entry or keep it concealed"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "reveal-password",
+            "title": "Clicking a reveal button flips the field's visibility",
+            "given": [
+              "A reveal button names a password field that exists.",
+              "The field has a label element."
+            ],
+            "when": [
+              "That reveal button is clicked."
+            ],
+            "then": [
+              "it ends DONE",
+              "If the field was a password field, it becomes a text field; otherwise it becomes a password field.",
+              "The button's text becomes Hide when the field is now visible and Show when it is hidden.",
+              "The button's pressed state is true when the field is now visible and false when it is hidden.",
+              "The button's label reads Hide or Show followed by the field's label text in lower case."
+            ],
+            "fixtures": [
+              "port:click-5",
+              "port:click-5",
+              "port:click-5",
+              "port:click-5"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "name"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody4",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody5",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody6",
+            "takes": [
+              "action",
+              "target",
+              "name"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody7",
+            "takes": [
+              "action",
+              "target",
+              "name"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody8",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The field's type is flipped, and the button's text, pressed state and label match the new visibility.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-click-5-requested",
+          "responsibility": "Finds the field named by the clicked button, flips its type between password and text, sets the button's text to Hide or Show, marks the button pressed to match, and labels the button with the field's label text."
+        },
+        "input": {
+          "contract": "website-click-5-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The click on a reveal button.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-click-5-result.v1",
+        "levels": []
+      }
     },
     "website-each-4": {
       "id": "website-each-4",
@@ -1093,7 +1522,76 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-each-4",
+        "title": "Attach the reveal click to each reveal button",
+        "purpose": "Gives each reveal button its own click listener so that clicking it runs the show-or-hide behaviour.",
+        "story": {
+          "as": "a person filling in a password field",
+          "want": "each reveal button to respond to my click",
+          "soThat": "I can reveal or hide the field it belongs to"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "wire-reveal",
+            "title": "Each reveal button gets its click listener",
+            "given": [
+              "There is a reveal button to wire."
+            ],
+            "when": [
+              "This run is given that one reveal button."
+            ],
+            "then": [
+              "it ends DONE",
+              "That button now has a click listener that runs the show-or-hide behaviour for it."
+            ],
+            "fixtures": [
+              "port:each-4",
+              "port:each-4"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "port"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The reveal button has a click listener that runs the show-or-hide behaviour.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-each-4-requested",
+          "responsibility": "For the one reveal button it is run for, adds a click listener that runs the show-or-hide behaviour for that button."
+        },
+        "input": {
+          "contract": "website-each-4-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "One reveal button that this run is for.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-each-4-result.v1",
+        "levels": []
+      }
     },
     "website-each-6": {
       "id": "website-each-6",
@@ -1162,7 +1660,90 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-each-6",
+        "title": "Clear one password field",
+        "purpose": "Empties a password field and returns it to hidden text when the secrets are cleared.",
+        "story": {
+          "as": "a person whose secrets are being cleared",
+          "want": "each password field emptied and hidden again",
+          "soThat": "nothing I typed stays visible or stored in the field"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "clear-field",
+            "title": "Each password field is emptied and hidden",
+            "given": [
+              "There is a password field to clear."
+            ],
+            "when": [
+              "This run is given that one password field while the secrets are being cleared."
+            ],
+            "then": [
+              "it ends DONE",
+              "That field's value becomes empty.",
+              "That field's type becomes password."
+            ],
+            "fixtures": [
+              "port:each-6",
+              "port:each-6"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The password field is empty and its type is password.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-each-6-requested",
+          "responsibility": "For the one password field it is run for, empties its value and sets its type back to password."
+        },
+        "input": {
+          "contract": "website-each-6-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "One password field that this run is for.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-each-6-result.v1",
+        "levels": []
+      }
     },
     "website-each-7": {
       "id": "website-each-7",
@@ -1330,7 +1911,129 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-each-7",
+        "title": "Reset one reveal button",
+        "purpose": "Returns a reveal button to its Show state when the secrets are cleared.",
+        "story": {
+          "as": "a person whose secrets are being cleared",
+          "want": "each reveal button to read Show again",
+          "soThat": "the buttons match the hidden fields"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "reset-reveal",
+            "title": "Each reveal button returns to Show",
+            "given": [
+              "There is a reveal button to reset.",
+              "The field it names has a label element."
+            ],
+            "when": [
+              "This run is given that one reveal button while the secrets are being cleared."
+            ],
+            "then": [
+              "it ends DONE",
+              "That button's text becomes Show.",
+              "That button's pressed state becomes false.",
+              "That button's label reads Show followed by its field's label text in lower case."
+            ],
+            "fixtures": [
+              "port:each-7",
+              "port:each-7"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target",
+              "name"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody4",
+            "takes": [
+              "action",
+              "target",
+              "name"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody5",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The reveal button reads Show, is not pressed, and is labelled with Show and its field's label text.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-each-7-requested",
+          "responsibility": "For the one reveal button it is run for, sets its text to Show, marks it not pressed, and labels it with Show followed by the label text of the field it names."
+        },
+        "input": {
+          "contract": "website-each-7-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "One reveal button that this run is for.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-each-7-result.v1",
+        "levels": []
+      }
     },
     "website-clear-secrets": {
       "id": "website-clear-secrets",
@@ -1465,7 +2168,85 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-clear-secrets",
+        "title": "Clear all secrets on the page",
+        "purpose": "Empties every password field and resets every reveal button so no secret stays on the page.",
+        "story": {
+          "as": "a person leaving or restoring the page",
+          "want": "all password fields emptied and all reveal buttons reset",
+          "soThat": "my secrets are not left behind"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "clear-all",
+            "title": "Clearing secrets empties fields and resets buttons",
+            "given": [
+              "The page may hold password fields and reveal buttons."
+            ],
+            "when": [
+              "The secrets are cleared."
+            ],
+            "then": [
+              "it ends DONE",
+              "Each password field is emptied and set back to password type.",
+              "Each reveal button reads Show, is not pressed, and is labelled with Show and its field's label text."
+            ],
+            "fixtures": [
+              "port:clear-secrets"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "Every password field is empty and hidden, and every reveal button reads Show and is not pressed.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-clear-secrets-requested",
+          "responsibility": "Runs the emptying of each password field and the resetting of each reveal button across the page."
+        },
+        "input": {
+          "contract": "website-clear-secrets-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The call to clear the secrets.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-clear-secrets-result.v1",
+        "levels": []
+      }
     },
     "website-reload-9": {
       "id": "website-reload-9",
@@ -1510,7 +2291,71 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-reload-9",
+        "title": "Reload the page",
+        "purpose": "Reloads the page so it is fetched fresh.",
+        "story": {
+          "as": "a person whose page was restored from cache",
+          "want": "the page to reload",
+          "soThat": "I see a fresh copy"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "reload-page",
+            "title": "The page reloads",
+            "given": [
+              "The page is running in a browser window."
+            ],
+            "when": [
+              "The reload is requested."
+            ],
+            "then": [
+              "it ends DONE",
+              "The page reloads."
+            ],
+            "fixtures": [
+              "port:reload-9"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "address",
+            "step": "address1",
+            "takes": [
+              "reload"
+            ],
+            "kind": "platform",
+            "says": "Reloads the page the script runs in."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The page is reloaded.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-reload-9-requested",
+          "responsibility": "Reloads the page it runs in."
+        },
+        "input": {
+          "contract": "website-reload-9-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The call to reload the page.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-reload-9-result.v1",
+        "levels": []
+      }
     },
     "website-pageshow-8": {
       "id": "website-pageshow-8",
@@ -1609,7 +2454,63 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-pageshow-8",
+        "title": "Clear secrets and reload when the page is restored",
+        "purpose": "When the page is shown again after being restored from cache, clears the secrets and reloads the page.",
+        "story": {
+          "as": "a person returning to a page restored from cache",
+          "want": "my secrets cleared and the page reloaded",
+          "soThat": "nothing stale or private is shown"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "page-shown",
+            "title": "A restored page clears secrets and reloads",
+            "given": [
+              "The page show event fires."
+            ],
+            "when": [
+              "The event reports whether the page was restored from cache."
+            ],
+            "then": [
+              "it ends DONE",
+              "If the page was restored from cache, the secrets are cleared and the page reloads.",
+              "If the page was not restored from cache, nothing is cleared and the page does not reload."
+            ],
+            "fixtures": [
+              "port:pageshow-8",
+              "port:pageshow-8"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "When the page was restored the secrets are cleared and the page reloads; otherwise nothing happens.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-pageshow-8-requested",
+          "responsibility": "Checks whether the page was restored from cache; if so, clears the secrets and reloads the page, and otherwise does nothing."
+        },
+        "input": {
+          "contract": "website-pageshow-8-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The page show event.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-pageshow-8-result.v1",
+        "levels": []
+      }
     },
     "website-start": {
       "id": "website-start",
@@ -1816,7 +2717,141 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "website-start",
+        "title": "Wire the website's navigation and secret controls",
+        "purpose": "Sets up the menu toggle, the Escape key, the workspace labels, the reveal buttons, and the clearing of secrets on page hide and restore.",
+        "story": {
+          "as": "a person using the website",
+          "want": "the navigation, workspace labels and password controls to work",
+          "soThat": "I can move around and manage my secrets"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "start",
+            "title": "The script wires the page's controls",
+            "given": [
+              "The page has loaded with its navigation, menu toggle, workspace elements and reveal buttons."
+            ],
+            "when": [
+              "The script starts."
+            ],
+            "then": [
+              "it ends DONE",
+              "The menu toggle opens and closes the menu on click.",
+              "Escape on the navigation closes the menu and returns focus to the toggle.",
+              "Each workspace element shows the page host.",
+              "Each reveal button shows or hides its field on click.",
+              "Secrets are cleared when the page is hidden and when a restored page is shown, which also reloads."
+            ],
+            "fixtures": [
+              "port:start",
+              "port:start"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "port"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "port"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody4",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody5",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "port"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          {
+            "id": "embody",
+            "step": "embody6",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "port"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The menu toggle, Escape key, workspace labels, reveal buttons and secret clearing are all wired.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "website-start-requested",
+          "responsibility": "Finds the navigation and menu toggle, wires the toggle's click and the navigation's Escape key, labels each workspace with the page host, wires each reveal button, and clears secrets on page hide and on a restored page show."
+        },
+        "input": {
+          "contract": "website-start-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The script starting.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "website-start-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -4806,6 +5841,460 @@
           }
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "website-click-1#done": "DONE",
+        "website-keydown-2#done": "DONE",
+        "website-each-3#done": "DONE",
+        "website-click-5#done": "DONE",
+        "website-each-4#done": "DONE",
+        "website-each-6#done": "DONE",
+        "website-each-7#done": "DONE",
+        "website-clear-secrets#done": "DONE",
+        "website-reload-9#done": "DONE",
+        "website-pageshow-8#done": "DONE",
+        "website-start#done": "DONE"
+      },
+      "types": {
+        "website-click-1": {
+          "event": "object"
+        },
+        "website-keydown-2": {
+          "event": "object"
+        },
+        "website-each-3": {
+          "event": "object"
+        },
+        "website-click-5": {
+          "event": "object"
+        },
+        "website-each-4": {
+          "event": "object"
+        },
+        "website-each-6": {
+          "event": "object"
+        },
+        "website-each-7": {
+          "event": "object"
+        },
+        "website-clear-secrets": {
+          "event": "object"
+        },
+        "website-reload-9": {
+          "event": "object"
+        },
+        "website-pageshow-8": {
+          "event": "object"
+        },
+        "website-start": {
+          "event": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The website script wires the navigation menu toggle, the Escape key, workspace labels, password reveal buttons, and clearing of secrets on page hide and restore.",
+        "providers": {
+          "embody": {
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and their attributes, text and values, and listens to them for clicks and keys."
+          },
+          "address.read": {
+            "kind": "platform",
+            "says": "Reads the address of the page the script runs in."
+          },
+          "address.reload": {
+            "kind": "platform",
+            "says": "Reloads the page the script runs in."
+          }
+        },
+        "specs": {
+          "website-click-1": {
+            "title": "Toggle the navigation menu on click",
+            "purpose": "Opens or closes the navigation menu when the menu toggle is clicked, keeping the toggle's expanded state and the navigation's open marker in step.",
+            "story": {
+              "as": "a person using the site's navigation",
+              "want": "the menu toggle to open and close the menu",
+              "soThat": "I can reach the navigation links when I want them and hide them when I don't"
+            },
+            "input": {
+              "event": "The click on the menu toggle."
+            },
+            "responsibility": "Reads whether the menu toggle is currently marked expanded, flips that state, writes the new state to the toggle, and sets or removes the navigation's open marker to match.",
+            "outcomes": {
+              "DONE": "The toggle's expanded state is flipped and the navigation's open marker matches the new state."
+            },
+            "scenarios": [
+              {
+                "id": "toggle-menu",
+                "title": "Clicking the menu toggle flips the menu open state",
+                "given": [
+                  "The menu toggle carries an expanded state that is either true or not true.",
+                  "The navigation element is present."
+                ],
+                "when": [
+                  "The menu toggle is clicked."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The toggle's expanded state becomes the opposite of what it was.",
+                  "The navigation's open marker is present when the new state is open and absent when it is closed."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-keydown-2": {
+            "title": "Close the navigation menu on Escape",
+            "purpose": "Closes the navigation menu and returns focus to the menu toggle when Escape is pressed while the navigation has focus.",
+            "story": {
+              "as": "a person using the site's navigation",
+              "want": "Escape to close the menu and put me back on the toggle",
+              "soThat": "I can dismiss the menu from the keyboard"
+            },
+            "input": {
+              "event": "The key press on the navigation element."
+            },
+            "responsibility": "Checks whether the pressed key is Escape; if so, marks the menu toggle as not expanded, removes the navigation's open marker, and moves focus to the menu toggle.",
+            "outcomes": {
+              "DONE": "When the key is Escape the menu is closed and focus returns to the toggle; otherwise nothing changes."
+            },
+            "scenarios": [
+              {
+                "id": "escape-key",
+                "title": "Pressing Escape closes the menu, other keys leave it",
+                "given": [
+                  "The navigation element is present and the menu toggle is present."
+                ],
+                "when": [
+                  "A key is pressed while the navigation has focus."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "If the key is Escape, the toggle is marked not expanded, the navigation's open marker is removed, and focus moves to the menu toggle.",
+                  "If the key is anything else, the menu state and focus are left as they were."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-each-3": {
+            "title": "Label each workspace with the page host",
+            "purpose": "Writes the current page's host into each workspace element so the workspace shows where it is running.",
+            "story": {
+              "as": "a person viewing a workspace",
+              "want": "to see which host the workspace belongs to",
+              "soThat": "I know where this workspace is served from"
+            },
+            "input": {
+              "event": "One workspace element that this run is for."
+            },
+            "responsibility": "For the one workspace element it is run for, reads the page's host and writes that host as the element's text.",
+            "outcomes": {
+              "DONE": "The workspace element's text is the page's host."
+            },
+            "scenarios": [
+              {
+                "id": "label-workspace",
+                "title": "Each workspace element shows the page host",
+                "given": [
+                  "There is a workspace element to label.",
+                  "The page has a host."
+                ],
+                "when": [
+                  "This run is given that one workspace element."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "That element's text becomes the page's host."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-click-5": {
+            "title": "Show or hide a password field",
+            "purpose": "Switches a password field between hidden and visible text when its reveal button is clicked, and updates the button's label and pressed state.",
+            "story": {
+              "as": "a person filling in a password field",
+              "want": "to reveal or hide what I typed",
+              "soThat": "I can check my entry or keep it concealed"
+            },
+            "input": {
+              "event": "The click on a reveal button."
+            },
+            "responsibility": "Finds the field named by the clicked button, flips its type between password and text, sets the button's text to Hide or Show, marks the button pressed to match, and labels the button with the field's label text.",
+            "outcomes": {
+              "DONE": "The field's type is flipped, and the button's text, pressed state and label match the new visibility."
+            },
+            "scenarios": [
+              {
+                "id": "reveal-password",
+                "title": "Clicking a reveal button flips the field's visibility",
+                "given": [
+                  "A reveal button names a password field that exists.",
+                  "The field has a label element."
+                ],
+                "when": [
+                  "That reveal button is clicked."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "If the field was a password field, it becomes a text field; otherwise it becomes a password field.",
+                  "The button's text becomes Hide when the field is now visible and Show when it is hidden.",
+                  "The button's pressed state is true when the field is now visible and false when it is hidden.",
+                  "The button's label reads Hide or Show followed by the field's label text in lower case."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-each-4": {
+            "title": "Attach the reveal click to each reveal button",
+            "purpose": "Gives each reveal button its own click listener so that clicking it runs the show-or-hide behaviour.",
+            "story": {
+              "as": "a person filling in a password field",
+              "want": "each reveal button to respond to my click",
+              "soThat": "I can reveal or hide the field it belongs to"
+            },
+            "input": {
+              "event": "One reveal button that this run is for."
+            },
+            "responsibility": "For the one reveal button it is run for, adds a click listener that runs the show-or-hide behaviour for that button.",
+            "outcomes": {
+              "DONE": "The reveal button has a click listener that runs the show-or-hide behaviour."
+            },
+            "scenarios": [
+              {
+                "id": "wire-reveal",
+                "title": "Each reveal button gets its click listener",
+                "given": [
+                  "There is a reveal button to wire."
+                ],
+                "when": [
+                  "This run is given that one reveal button."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "That button now has a click listener that runs the show-or-hide behaviour for it."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-each-6": {
+            "title": "Clear one password field",
+            "purpose": "Empties a password field and returns it to hidden text when the secrets are cleared.",
+            "story": {
+              "as": "a person whose secrets are being cleared",
+              "want": "each password field emptied and hidden again",
+              "soThat": "nothing I typed stays visible or stored in the field"
+            },
+            "input": {
+              "event": "One password field that this run is for."
+            },
+            "responsibility": "For the one password field it is run for, empties its value and sets its type back to password.",
+            "outcomes": {
+              "DONE": "The password field is empty and its type is password."
+            },
+            "scenarios": [
+              {
+                "id": "clear-field",
+                "title": "Each password field is emptied and hidden",
+                "given": [
+                  "There is a password field to clear."
+                ],
+                "when": [
+                  "This run is given that one password field while the secrets are being cleared."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "That field's value becomes empty.",
+                  "That field's type becomes password."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-each-7": {
+            "title": "Reset one reveal button",
+            "purpose": "Returns a reveal button to its Show state when the secrets are cleared.",
+            "story": {
+              "as": "a person whose secrets are being cleared",
+              "want": "each reveal button to read Show again",
+              "soThat": "the buttons match the hidden fields"
+            },
+            "input": {
+              "event": "One reveal button that this run is for."
+            },
+            "responsibility": "For the one reveal button it is run for, sets its text to Show, marks it not pressed, and labels it with Show followed by the label text of the field it names.",
+            "outcomes": {
+              "DONE": "The reveal button reads Show, is not pressed, and is labelled with Show and its field's label text."
+            },
+            "scenarios": [
+              {
+                "id": "reset-reveal",
+                "title": "Each reveal button returns to Show",
+                "given": [
+                  "There is a reveal button to reset.",
+                  "The field it names has a label element."
+                ],
+                "when": [
+                  "This run is given that one reveal button while the secrets are being cleared."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "That button's text becomes Show.",
+                  "That button's pressed state becomes false.",
+                  "That button's label reads Show followed by its field's label text in lower case."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-clear-secrets": {
+            "title": "Clear all secrets on the page",
+            "purpose": "Empties every password field and resets every reveal button so no secret stays on the page.",
+            "story": {
+              "as": "a person leaving or restoring the page",
+              "want": "all password fields emptied and all reveal buttons reset",
+              "soThat": "my secrets are not left behind"
+            },
+            "input": {
+              "event": "The call to clear the secrets."
+            },
+            "responsibility": "Runs the emptying of each password field and the resetting of each reveal button across the page.",
+            "outcomes": {
+              "DONE": "Every password field is empty and hidden, and every reveal button reads Show and is not pressed."
+            },
+            "scenarios": [
+              {
+                "id": "clear-all",
+                "title": "Clearing secrets empties fields and resets buttons",
+                "given": [
+                  "The page may hold password fields and reveal buttons."
+                ],
+                "when": [
+                  "The secrets are cleared."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "Each password field is emptied and set back to password type.",
+                  "Each reveal button reads Show, is not pressed, and is labelled with Show and its field's label text."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-reload-9": {
+            "title": "Reload the page",
+            "purpose": "Reloads the page so it is fetched fresh.",
+            "story": {
+              "as": "a person whose page was restored from cache",
+              "want": "the page to reload",
+              "soThat": "I see a fresh copy"
+            },
+            "input": {
+              "event": "The call to reload the page."
+            },
+            "responsibility": "Reloads the page it runs in.",
+            "outcomes": {
+              "DONE": "The page is reloaded."
+            },
+            "scenarios": [
+              {
+                "id": "reload-page",
+                "title": "The page reloads",
+                "given": [
+                  "The page is running in a browser window."
+                ],
+                "when": [
+                  "The reload is requested."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The page reloads."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-pageshow-8": {
+            "title": "Clear secrets and reload when the page is restored",
+            "purpose": "When the page is shown again after being restored from cache, clears the secrets and reloads the page.",
+            "story": {
+              "as": "a person returning to a page restored from cache",
+              "want": "my secrets cleared and the page reloaded",
+              "soThat": "nothing stale or private is shown"
+            },
+            "input": {
+              "event": "The page show event."
+            },
+            "responsibility": "Checks whether the page was restored from cache; if so, clears the secrets and reloads the page, and otherwise does nothing.",
+            "outcomes": {
+              "DONE": "When the page was restored the secrets are cleared and the page reloads; otherwise nothing happens."
+            },
+            "scenarios": [
+              {
+                "id": "page-shown",
+                "title": "A restored page clears secrets and reloads",
+                "given": [
+                  "The page show event fires."
+                ],
+                "when": [
+                  "The event reports whether the page was restored from cache."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "If the page was restored from cache, the secrets are cleared and the page reloads.",
+                  "If the page was not restored from cache, nothing is cleared and the page does not reload."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "website-start": {
+            "title": "Wire the website's navigation and secret controls",
+            "purpose": "Sets up the menu toggle, the Escape key, the workspace labels, the reveal buttons, and the clearing of secrets on page hide and restore.",
+            "story": {
+              "as": "a person using the website",
+              "want": "the navigation, workspace labels and password controls to work",
+              "soThat": "I can move around and manage my secrets"
+            },
+            "input": {
+              "event": "The script starting."
+            },
+            "responsibility": "Finds the navigation and menu toggle, wires the toggle's click and the navigation's Escape key, labels each workspace with the page host, wires each reveal button, and clears secrets on page hide and on a restored page show.",
+            "outcomes": {
+              "DONE": "The menu toggle, Escape key, workspace labels, reveal buttons and secret clearing are all wired."
+            },
+            "scenarios": [
+              {
+                "id": "start",
+                "title": "The script wires the page's controls",
+                "given": [
+                  "The page has loaded with its navigation, menu toggle, workspace elements and reveal buttons."
+                ],
+                "when": [
+                  "The script starts."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The menu toggle opens and closes the menu on click.",
+                  "Escape on the navigation closes the menu and returns focus to the toggle.",
+                  "Each workspace element shows the page host.",
+                  "Each reveal button shows or hides its field on click.",
+                  "Secrets are cleared when the page is hidden and when a restored page is shown, which also reloads."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
@@ -4813,8 +6302,8 @@
     "fingerprint": "sha256:cfc844d587685c93f601adbc88a014ff3eb160053474742a2a7493fe83b3c8db",
     "original": "sha256:4fa50ad265283a91cc27322e2a3825f49f1ed7a348c3ccaa324a96f55f1c4e60",
     "writing": "sha256:c560794cf237fcf83726b7df8ccc2b5ec4758ff0c7262bfe52ed422a836875c5",
-    "revision": 5,
     "boundary": "sha256:f2ae670bcc2bb9805cb3744d442a99ceca1c4b7d753e9f961bc58db956508782",
+    "revision": 5,
     "sources": 11,
     "fixtures": 20,
     "passed": [

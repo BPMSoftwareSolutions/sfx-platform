@@ -13,8 +13,8 @@
     },
     "approval": {
       "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
-      "writing": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
-      "boundary": "sha256:4878de6f27cd7d9d508b36286a4df2a899a96acf5fa12830135714b7833ea4c1"
+      "writing": "sha256:a740f1ceaa313b3fd9fecc5388eed2795f79715dec334e59a48cc874ceeca6fa",
+      "boundary": "sha256:c0ddc389255f0147e233c6f03230facd0920a68360649892dfa41bfb00642ca2"
     },
     "checks": [
       "values"
@@ -24,8 +24,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "experience-fill",
     "revision": {
-      "n": 10,
-      "digest": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068"
+      "n": 22,
+      "digest": "sha256:a740f1ceaa313b3fd9fecc5388eed2795f79715dec334e59a48cc874ceeca6fa"
     },
     "app": {
       "state": {},
@@ -90,9 +90,9 @@
         "file": "experience-fill.js",
         "retired": "retirement/experience-fill.js",
         "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
-        "parity": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
-        "boundary": "sha256:4878de6f27cd7d9d508b36286a4df2a899a96acf5fa12830135714b7833ea4c1",
-        "digest": "sha256:bf9806766717edea8654ca55362d4ef0ab6c7a36aabf8a24a5182b5b96ae85db"
+        "parity": "sha256:a740f1ceaa313b3fd9fecc5388eed2795f79715dec334e59a48cc874ceeca6fa",
+        "boundary": "sha256:c0ddc389255f0147e233c6f03230facd0920a68360649892dfa41bfb00642ca2",
+        "digest": "sha256:d4ff2b46395e41301d4711defb1883e3600b67995f1e34796cbb924bb61a2285"
       }
     ]
   },
@@ -106,8 +106,8 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 10,
-        "digest": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
+        "n": 22,
+        "digest": "sha256:a740f1ceaa313b3fd9fecc5388eed2795f79715dec334e59a48cc874ceeca6fa",
         "holds": true,
         "examples": 15,
         "digestOfExamples": "sha256:4dd553999a2090db9938c38d8fe53cf58d90295680024b976158ab958e5d4a23"
@@ -120,10 +120,12 @@
       "intent": "Return the value of fill to its caller.",
       "given": [
         {
-          "name": "template"
+          "name": "template",
+          "type": "string"
         },
         {
-          "name": "values"
+          "name": "values",
+          "type": "object"
         }
       ],
       "steps": [
@@ -822,7 +824,69 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "circuit-experience-fill-fill",
+        "title": "Fill an experience's words from a template and values",
+        "purpose": "Return the template's words with each name replaced by its value, and each bracketed segment kept only where every name inside it has a value.",
+        "story": {
+          "as": "a caller filling the experience's words",
+          "want": "each name in the template replaced by its value and each bracketed segment kept only where every name in it has a value",
+          "soThat": "the console can fill the experience switch's links from the words file without loading the experience"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "fill-words",
+            "title": "Fill the template's names and segments",
+            "given": [
+              "A template of words with names in braces and segments in brackets",
+              "A set of values looked up by name"
+            ],
+            "when": [
+              "The caller asks for the template to be filled"
+            ],
+            "then": [
+              "it ends FILL_DONE",
+              "Each bracketed segment whose every name has a value keeps its inner words, and any other bracketed segment becomes nothing",
+              "Each name in braces with a value becomes that value, and each name without one stays as written",
+              "The resulting words are returned to the caller"
+            ],
+            "fixtures": [
+              "circuit-experience-fill-fill#FILL_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "FILL_DONE",
+            "says": "The filled words are returned to the caller.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "circuit-experience-fill-fill-requested",
+          "responsibility": "Replace each bracketed segment with its inner words only when every name inside it has a value, otherwise with nothing, then replace each name in braces with its value when it has one, otherwise leave the name as written."
+        },
+        "input": {
+          "contract": "circuit-experience-fill-fill-request.v1",
+          "fields": [
+            {
+              "name": "template",
+              "says": "The words to fill, taken as a string; it may contain names in braces and segments in brackets.",
+              "type": "string"
+            },
+            {
+              "name": "values",
+              "says": "The values looked up by name; a name has a value when its entry is not undefined, not null and not an empty string.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "circuit-experience-fill-fill-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -835,10 +899,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 10,
+      "revision": 22,
       "origin": "local declared-provider qualification",
-      "program": "sha256:1fd67225fe2d1bbfc09ddcda2014a0f6959e86cfed6512dee09968f10314f489",
-      "mapping": "sha256:919dbcd9114b0c0c52aef2b22d2af590049d0996d95f80cdf71522a105a73aaf"
+      "program": "sha256:68e095c3225a585e973fe27ccfd4703259fe72c420588f990edf237d67782bee",
+      "mapping": "sha256:7b9d106f521c71ca30731f9e1d5cd36ad46d98f27d3d9b436f9cbbf0ba59e0a2"
     },
     "trace": {
       "circuit-experience-fill-fill": [
@@ -847,7 +911,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "answer"
         },
@@ -856,7 +920,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-string",
-          "n": 10,
+          "n": 22,
           "line": 6,
           "at": "answer"
         },
@@ -865,7 +929,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 6,
           "at": "answer"
         },
@@ -874,7 +938,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 6,
           "at": "answer"
         },
@@ -892,7 +956,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "answer"
         },
@@ -928,7 +992,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "answer"
         },
@@ -973,7 +1037,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "answer"
         },
@@ -982,7 +1046,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "answer"
         },
@@ -1000,7 +1064,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 6,
           "at": "answer"
         },
@@ -1018,7 +1082,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 6,
           "at": "answer"
         },
@@ -1027,7 +1091,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "answer"
         },
@@ -1063,7 +1127,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "answer"
         },
@@ -1108,7 +1172,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "answer"
         },
@@ -1117,7 +1181,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 5,
           "at": "answer"
         },
@@ -1135,7 +1199,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 7,
           "at": "answer"
         },
@@ -1144,7 +1208,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-string",
-          "n": 10,
+          "n": 22,
           "line": 7,
           "at": "answer"
         },
@@ -1158,11 +1222,26 @@
           "at": "answer"
         },
         {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:FILL_DONE"
+        },
+        {
+          "form": "type:template",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:values",
+          "by": "model",
+          "at": "given"
+        },
+        {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1171,7 +1250,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1180,7 +1259,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1189,7 +1268,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1198,7 +1277,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1207,7 +1286,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1216,7 +1295,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1225,7 +1304,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1234,7 +1313,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1243,7 +1322,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1252,7 +1331,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1261,7 +1340,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1270,7 +1349,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1279,7 +1358,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1288,7 +1367,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1297,7 +1376,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1306,7 +1385,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1315,7 +1394,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1324,7 +1403,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1333,7 +1412,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1342,7 +1421,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1351,7 +1430,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1360,7 +1439,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1369,7 +1448,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1378,7 +1457,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         },
@@ -1387,7 +1466,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 10,
+          "n": 22,
           "line": 4,
           "at": "named:string-value"
         }
@@ -1760,15 +1839,72 @@
           "from": "live-circuit/circuit/experience-derive.test.mjs"
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "circuit-experience-fill-fill#done": "FILL_DONE"
+      },
+      "types": {
+        "circuit-experience-fill-fill": {
+          "template": "string",
+          "values": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The experience's words are filled from a template and a set of values, with bracketed segments kept only when every name inside them has a value.",
+        "providers": {},
+        "specs": {
+          "circuit-experience-fill-fill": {
+            "title": "Fill an experience's words from a template and values",
+            "purpose": "Return the template's words with each name replaced by its value, and each bracketed segment kept only where every name inside it has a value.",
+            "story": {
+              "as": "a caller filling the experience's words",
+              "want": "each name in the template replaced by its value and each bracketed segment kept only where every name in it has a value",
+              "soThat": "the console can fill the experience switch's links from the words file without loading the experience"
+            },
+            "input": {
+              "template": "The words to fill, taken as a string; it may contain names in braces and segments in brackets.",
+              "values": "The values looked up by name; a name has a value when its entry is not undefined, not null and not an empty string."
+            },
+            "responsibility": "Replace each bracketed segment with its inner words only when every name inside it has a value, otherwise with nothing, then replace each name in braces with its value when it has one, otherwise leave the name as written.",
+            "outcomes": {
+              "FILL_DONE": "The filled words are returned to the caller."
+            },
+            "scenarios": [
+              {
+                "id": "fill-words",
+                "title": "Fill the template's names and segments",
+                "given": [
+                  "A template of words with names in braces and segments in brackets",
+                  "A set of values looked up by name"
+                ],
+                "when": [
+                  "The caller asks for the template to be filled"
+                ],
+                "ends": "FILL_DONE",
+                "then": [
+                  "Each bracketed segment whose every name has a value keeps its inner words, and any other bracketed segment becomes nothing",
+                  "Each name in braces with a value becomes that value, and each name without one stays as written",
+                  "The resulting words are returned to the caller"
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
     "file": "circuit/experience-fill.js",
     "fingerprint": "sha256:24864e56df9f9ca9792c4d5f76a086a2d94e83d717dd7049128fd3ebd578a066",
     "original": "sha256:9d307ecac8b0ebe70baca24aff2ff7de641dce4e0c3e4f95cd58e0aca6ef62fc",
-    "writing": "sha256:271515c9f75478300bf7e5bd7a3dc88ca2d02120d4ad585aac9a52028916d068",
-    "revision": 10,
-    "boundary": "sha256:4878de6f27cd7d9d508b36286a4df2a899a96acf5fa12830135714b7833ea4c1",
+    "writing": "sha256:a740f1ceaa313b3fd9fecc5388eed2795f79715dec334e59a48cc874ceeca6fa",
+    "boundary": "sha256:c0ddc389255f0147e233c6f03230facd0920a68360649892dfa41bfb00642ca2",
+    "revision": 22,
     "sources": 1,
     "fixtures": 1,
     "passed": [

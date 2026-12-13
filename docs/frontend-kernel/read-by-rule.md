@@ -85,7 +85,7 @@ and explain which decision depends on it.
 
 ### Walk the recorded inspection
 
-The [staging record](README.md#outstanding-live-work) for catalogue generation 57 says the
+The [staging record](README.md#the-converter-on-staging) for catalogue generation 57 says the
 inspection completed and reported `ABSENT`. Should you create the provider?
 
 **There isn't enough evidence to decide.** The [saved record](parser/local-qualification.json)
@@ -233,8 +233,9 @@ The [plan generator](../../tools/frontend-kernel/parser/binding.mjs) follows thi
 3. Create the binding only after both comparisons pass. Use the child command below
    to check which profile the port actually calls.
 
-The catalogue authors the change directly. Its [authoring check](../../live-circuit/circuit/api-catalogue/data/checks.json)
-rules out asking an estate writer to author it indirectly.
+The dependency, port, provider and binding are declared through `apply-declared-change`, the route the
+[authoring SLA](../sla/authoring-sla.md) admits. The catalogue's [authoring check](../../live-circuit/circuit/api-catalogue/data/checks.json)
+rules out a catalogue command that calls an estate writer, which is a different thing.
 
 ## 2. Declare the syntax operation
 

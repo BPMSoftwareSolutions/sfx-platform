@@ -614,6 +614,24 @@
         "digits": 100,
         "fields": "object-from-entries"
       }
+    },
+    {
+      "revision": {
+        "n": 23,
+        "says": "Read a value of any kind as JavaScript does: what counts as true, + of text or numbers, where an optional chain stops and what a missing key finds."
+      },
+      "extension": "values",
+      "operations": {
+        "predicates": ["filter", "find", "some", "every", "findIndex", "findLast"],
+        "callbacks": ["map", "flatMap", "filter", "find", "some", "every", "findIndex", "findLast"],
+        "changes": ["push", "pop", "shift", "unshift", "splice", "set", "add", "append", "delete", "clear"],
+        "answers": {
+          "boolean": ["Boolean", "Array.isArray", "Object.hasOwn", "Number.isFinite", "Number.isInteger", "Number.isSafeInteger", "Number.isNaN", ".startsWith", ".endsWith", ".includes", ".some", ".every", ".has", ".test"],
+          "number": ["Number", "parseInt", "parseFloat", "Math.max", "Math.min", "Math.round", "Math.floor", "Math.ceil", "Math.abs", "Math.trunc", "Math.sqrt", "Math.hypot", ".indexOf", ".lastIndexOf", ".findIndex", ".charCodeAt", ".codePointAt", ".localeCompare"],
+          "text": ["String", "JSON.stringify", ".join", ".toString", ".trim", ".trimStart", ".trimEnd", ".toUpperCase", ".toLowerCase", ".replace", ".replaceAll", ".padStart", ".padEnd", ".repeat", ".toFixed", ".toISOString", ".charAt"],
+          "list": ["Object.keys", "Object.values", "Object.entries", "Array.from", ".map", ".filter", ".flatMap", ".split", ".sort", ".reverse"]
+        }
+      }
     }
   ]
 }

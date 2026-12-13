@@ -23,8 +23,8 @@
     },
     "approval": {
       "original": "sha256:c052636a76a535f4e1a044c88b57b04a058bc118eb815736e9eca4a8654a15b3",
-      "writing": "sha256:0a2ef02ee1cd8004b08ed82eb39e63ee74789a1e88bc9f666125bdb724d9fbe1",
-      "boundary": "sha256:76bf65ec02d6bcf7faa170b9692523933cb5ab4ad977cc6cd72bac5747c55e21"
+      "writing": "sha256:6be3b93ae09f8cc5f26306c82c981602750cfc125210955bd7afba2cea02a8a9",
+      "boundary": "sha256:f1febc6146f3428da3983d0ea3e4f0565d6f7ea6558f61c4bf6cb04486de7983"
     },
     "checks": [
       "values"
@@ -34,8 +34,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "workbench-js-run-of",
     "revision": {
-      "n": 14,
-      "digest": "sha256:0a2ef02ee1cd8004b08ed82eb39e63ee74789a1e88bc9f666125bdb724d9fbe1"
+      "n": 22,
+      "digest": "sha256:6be3b93ae09f8cc5f26306c82c981602750cfc125210955bd7afba2cea02a8a9"
     },
     "app": {
       "state": {},
@@ -146,9 +146,9 @@
         "file": "workbench/js/run-of.js",
         "retired": "retirement/workbench/js/run-of.js",
         "original": "sha256:c052636a76a535f4e1a044c88b57b04a058bc118eb815736e9eca4a8654a15b3",
-        "parity": "sha256:0a2ef02ee1cd8004b08ed82eb39e63ee74789a1e88bc9f666125bdb724d9fbe1",
-        "boundary": "sha256:76bf65ec02d6bcf7faa170b9692523933cb5ab4ad977cc6cd72bac5747c55e21",
-        "digest": "sha256:b65170de255cf54cafc619747dafea726dcb386ece9d9d5cca51a50fd6d51773"
+        "parity": "sha256:6be3b93ae09f8cc5f26306c82c981602750cfc125210955bd7afba2cea02a8a9",
+        "boundary": "sha256:f1febc6146f3428da3983d0ea3e4f0565d6f7ea6558f61c4bf6cb04486de7983",
+        "digest": "sha256:4681c6bceb2ea0911fafc058fed8ea0cf9b6ab400095978dc918200cdc6a8d47"
       },
       {
         "module": "workbench-js-run-of",
@@ -156,9 +156,9 @@
         "file": "workbench/js/run-of.js",
         "retired": "retirement/workbench/js/run-of.js",
         "original": "sha256:c052636a76a535f4e1a044c88b57b04a058bc118eb815736e9eca4a8654a15b3",
-        "parity": "sha256:0a2ef02ee1cd8004b08ed82eb39e63ee74789a1e88bc9f666125bdb724d9fbe1",
-        "boundary": "sha256:76bf65ec02d6bcf7faa170b9692523933cb5ab4ad977cc6cd72bac5747c55e21",
-        "digest": "sha256:8b9940768a6631f471437ce7031c4b5fd9ba5f698b77df78029533847f012a57"
+        "parity": "sha256:6be3b93ae09f8cc5f26306c82c981602750cfc125210955bd7afba2cea02a8a9",
+        "boundary": "sha256:f1febc6146f3428da3983d0ea3e4f0565d6f7ea6558f61c4bf6cb04486de7983",
+        "digest": "sha256:df8a59c5477d554598d5ed8e6877184331fd7b0373653a9398e959c32e3c1c18"
       }
     ]
   },
@@ -172,8 +172,8 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 14,
-        "digest": "sha256:0a2ef02ee1cd8004b08ed82eb39e63ee74789a1e88bc9f666125bdb724d9fbe1",
+        "n": 22,
+        "digest": "sha256:6be3b93ae09f8cc5f26306c82c981602750cfc125210955bd7afba2cea02a8a9",
         "holds": true,
         "examples": 2,
         "digestOfExamples": "sha256:62b805f8be52f3a9e0c7645b1976a1b004b8f74c28190babc764598e0b82afb9"
@@ -186,10 +186,12 @@
       "intent": "Return the value of runOf to its caller.",
       "given": [
         {
-          "name": "T"
+          "name": "T",
+          "type": "object"
         },
         {
-          "name": "arg1"
+          "name": "arg1",
+          "type": "object"
         }
       ],
       "steps": [
@@ -216,26 +218,26 @@
             "value": {
               "op": "let",
               "bindings": {
-                "$when10": {
+                "$when12": {
                   "op": "member-at",
                   "value": {
                     "op": "path",
-                    "from": "$acc2",
+                    "from": "$acc3",
                     "path": "ms"
                   },
                   "key": {
                     "op": "path",
-                    "from": "$x1",
+                    "from": "$x2",
                     "path": "capability"
                   }
                 },
-                "$m11": {
+                "$m13": {
                   "op": "if",
                   "when": {
                     "op": "if",
                     "when": {
                       "op": "path",
-                      "from": "$when10",
+                      "from": "$when12",
                       "path": ""
                     },
                     "then": false,
@@ -247,13 +249,13 @@
                   },
                   "else": null
                 },
-                "$each20": {
+                "$each24": {
                   "op": "if",
                   "when": {
                     "op": "if",
                     "when": {
                       "op": "path",
-                      "from": "$when10",
+                      "from": "$when12",
                       "path": ""
                     },
                     "then": false,
@@ -266,7 +268,7 @@
                       "fields": {
                         "m": {
                           "op": "path",
-                          "from": "$m11",
+                          "from": "$m13",
                           "path": ""
                         }
                       }
@@ -274,12 +276,153 @@
                     "value": {
                       "op": "let",
                       "bindings": {
-                        "$when17": {
+                        "$when20": {
                           "op": "length",
                           "value": {
                             "op": "path",
-                            "from": "$x12",
+                            "from": "$x14",
                             "path": "runs"
+                          }
+                        },
+                        "$record23": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "from": "$when20",
+                            "path": ""
+                          },
+                          "then": {
+                            "op": "merge",
+                            "values": [
+                              {
+                                "op": "path",
+                                "from": "$acc15",
+                                "path": "m"
+                              },
+                              {
+                                "op": "object-from-entries",
+                                "value": {
+                                  "op": "array",
+                                  "items": [
+                                    {
+                                      "op": "object",
+                                      "fields": {
+                                        "key": {
+                                          "op": "call",
+                                          "target": "string-value",
+                                          "value": {
+                                            "op": "path",
+                                            "from": "$x14",
+                                            "path": "id"
+                                          }
+                                        },
+                                        "value": {
+                                          "op": "fold",
+                                          "from": {
+                                            "op": "path",
+                                            "from": "$x14",
+                                            "path": "runs"
+                                          },
+                                          "as": "$element21",
+                                          "into": "$acc22",
+                                          "initial": 0,
+                                          "value": {
+                                            "op": "fraction-add",
+                                            "left": {
+                                              "op": "path",
+                                              "from": "$acc22",
+                                              "path": ""
+                                            },
+                                            "right": {
+                                              "op": "if",
+                                              "when": {
+                                                "op": "if",
+                                                "when": {
+                                                  "op": "equals",
+                                                  "left": {
+                                                    "op": "type",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "from": "$element21",
+                                                      "path": "to"
+                                                    }
+                                                  },
+                                                  "right": "number"
+                                                },
+                                                "then": {
+                                                  "op": "equals",
+                                                  "left": {
+                                                    "op": "type",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "from": "$element21",
+                                                      "path": "from"
+                                                    }
+                                                  },
+                                                  "right": "number"
+                                                },
+                                                "else": {
+                                                  "op": "equals",
+                                                  "left": {
+                                                    "op": "type",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "from": "$element21",
+                                                      "path": "to"
+                                                    }
+                                                  },
+                                                  "right": "number"
+                                                }
+                                              },
+                                              "then": {
+                                                "op": "if",
+                                                "when": {
+                                                  "op": "greater-than",
+                                                  "left": 0,
+                                                  "right": {
+                                                    "op": "fraction-subtract",
+                                                    "left": {
+                                                      "op": "path",
+                                                      "from": "$element21",
+                                                      "path": "to"
+                                                    },
+                                                    "right": {
+                                                      "op": "path",
+                                                      "from": "$element21",
+                                                      "path": "from"
+                                                    }
+                                                  }
+                                                },
+                                                "then": 0,
+                                                "else": {
+                                                  "op": "fraction-subtract",
+                                                  "left": {
+                                                    "op": "path",
+                                                    "from": "$element21",
+                                                    "path": "to"
+                                                  },
+                                                  "right": {
+                                                    "op": "path",
+                                                    "from": "$element21",
+                                                    "path": "from"
+                                                  }
+                                                }
+                                              },
+                                              "else": 0
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "else": {
+                            "op": "path",
+                            "from": "$acc15",
+                            "path": "m"
                           }
                         }
                       },
@@ -287,166 +430,85 @@
                         "op": "object",
                         "fields": {
                           "m": {
-                            "op": "if",
-                            "when": {
-                              "op": "path",
-                              "from": "$when17",
-                              "path": ""
-                            },
-                            "then": {
-                              "op": "merge",
-                              "values": [
-                                {
-                                  "op": "path",
-                                  "from": "$acc13",
-                                  "path": "m"
-                                },
-                                {
-                                  "op": "object-from-entries",
-                                  "value": {
-                                    "op": "array",
-                                    "items": [
-                                      {
-                                        "op": "object",
-                                        "fields": {
-                                          "key": {
-                                            "op": "call",
-                                            "target": "string-value",
-                                            "value": {
-                                              "op": "path",
-                                              "from": "$x12",
-                                              "path": "id"
-                                            }
-                                          },
-                                          "value": {
-                                            "op": "fold",
-                                            "from": {
-                                              "op": "path",
-                                              "from": "$x12",
-                                              "path": "runs"
-                                            },
-                                            "as": "$element18",
-                                            "into": "$acc19",
-                                            "initial": 0,
-                                            "value": {
-                                              "op": "fraction-add",
-                                              "left": {
-                                                "op": "path",
-                                                "from": "$acc19",
-                                                "path": ""
-                                              },
-                                              "right": {
-                                                "op": "if",
-                                                "when": {
-                                                  "op": "if",
-                                                  "when": {
-                                                    "op": "equals",
-                                                    "left": {
-                                                      "op": "type",
-                                                      "value": {
-                                                        "op": "path",
-                                                        "from": "$element18",
-                                                        "path": "to"
-                                                      }
-                                                    },
-                                                    "right": "number"
-                                                  },
-                                                  "then": {
-                                                    "op": "equals",
-                                                    "left": {
-                                                      "op": "type",
-                                                      "value": {
-                                                        "op": "path",
-                                                        "from": "$element18",
-                                                        "path": "from"
-                                                      }
-                                                    },
-                                                    "right": "number"
-                                                  },
-                                                  "else": {
-                                                    "op": "equals",
-                                                    "left": {
-                                                      "op": "type",
-                                                      "value": {
-                                                        "op": "path",
-                                                        "from": "$element18",
-                                                        "path": "to"
-                                                      }
-                                                    },
-                                                    "right": "number"
-                                                  }
-                                                },
-                                                "then": {
-                                                  "op": "if",
-                                                  "when": {
-                                                    "op": "greater-than",
-                                                    "left": 0,
-                                                    "right": {
-                                                      "op": "fraction-subtract",
-                                                      "left": {
-                                                        "op": "path",
-                                                        "from": "$element18",
-                                                        "path": "to"
-                                                      },
-                                                      "right": {
-                                                        "op": "path",
-                                                        "from": "$element18",
-                                                        "path": "from"
-                                                      }
-                                                    }
-                                                  },
-                                                  "then": 0,
-                                                  "else": {
-                                                    "op": "fraction-subtract",
-                                                    "left": {
-                                                      "op": "path",
-                                                      "from": "$element18",
-                                                      "path": "to"
-                                                    },
-                                                    "right": {
-                                                      "op": "path",
-                                                      "from": "$element18",
-                                                      "path": "from"
-                                                    }
-                                                  }
-                                                },
-                                                "else": 0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              ]
-                            },
-                            "else": {
-                              "op": "path",
-                              "from": "$acc13",
-                              "path": "m"
-                            }
+                            "op": "path",
+                            "from": "$record23",
+                            "path": ""
                           }
                         }
                       }
                     },
                     "from": {
                       "op": "path",
-                      "from": "$x1",
+                      "from": "$x2",
                       "path": "operations"
                     },
-                    "as": "$x12",
-                    "into": "$acc13"
+                    "as": "$x14",
+                    "into": "$acc15"
                   },
                   "else": {
                     "op": "object",
                     "fields": {
                       "m": {
                         "op": "path",
-                        "from": "$m11",
+                        "from": "$m13",
                         "path": ""
                       }
                     }
+                  }
+                },
+                "$record25": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "$when12",
+                      "path": ""
+                    },
+                    "then": false,
+                    "else": true
+                  },
+                  "then": {
+                    "op": "merge",
+                    "values": [
+                      {
+                        "op": "path",
+                        "from": "$acc3",
+                        "path": "ms"
+                      },
+                      {
+                        "op": "object-from-entries",
+                        "value": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "object",
+                              "fields": {
+                                "key": {
+                                  "op": "call",
+                                  "target": "string-value",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$x2",
+                                    "path": "capability"
+                                  }
+                                },
+                                "value": {
+                                  "op": "path",
+                                  "from": "$each24",
+                                  "path": "m"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "else": {
+                    "op": "path",
+                    "from": "$acc3",
+                    "path": "ms"
                   }
                 }
               },
@@ -454,59 +516,9 @@
                 "op": "object",
                 "fields": {
                   "ms": {
-                    "op": "if",
-                    "when": {
-                      "op": "if",
-                      "when": {
-                        "op": "path",
-                        "from": "$when10",
-                        "path": ""
-                      },
-                      "then": false,
-                      "else": true
-                    },
-                    "then": {
-                      "op": "merge",
-                      "values": [
-                        {
-                          "op": "path",
-                          "from": "$acc2",
-                          "path": "ms"
-                        },
-                        {
-                          "op": "object-from-entries",
-                          "value": {
-                            "op": "array",
-                            "items": [
-                              {
-                                "op": "object",
-                                "fields": {
-                                  "key": {
-                                    "op": "call",
-                                    "target": "string-value",
-                                    "value": {
-                                      "op": "path",
-                                      "from": "$x1",
-                                      "path": "capability"
-                                    }
-                                  },
-                                  "value": {
-                                    "op": "path",
-                                    "from": "$each20",
-                                    "path": "m"
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    },
-                    "else": {
-                      "op": "path",
-                      "from": "$acc2",
-                      "path": "ms"
-                    }
+                    "op": "path",
+                    "from": "$record25",
+                    "path": ""
                   }
                 }
               }
@@ -515,8 +527,8 @@
               "op": "path",
               "path": "T.executions"
             },
-            "as": "$x1",
-            "into": "$acc2"
+            "as": "$x2",
+            "into": "$acc3"
           }
         },
         {
@@ -544,7 +556,7 @@
                     "left": {
                       "op": "let",
                       "bindings": {
-                        "$fraction21": {
+                        "$fraction26": {
                           "op": "fraction-divide",
                           "left": {
                             "op": "if",
@@ -567,14 +579,14 @@
                           },
                           "right": 100
                         },
-                        "$rounded22": {
+                        "$rounded27": {
                           "op": "to-number",
                           "value": {
                             "op": "fixed",
                             "digits": 0,
                             "value": {
                               "op": "path",
-                              "from": "$fraction21",
+                              "from": "$fraction26",
                               "path": ""
                             }
                           }
@@ -589,7 +601,7 @@
                             "left": 0,
                             "right": {
                               "op": "path",
-                              "from": "$fraction21",
+                              "from": "$fraction26",
                               "path": ""
                             }
                           },
@@ -599,12 +611,12 @@
                               "op": "fraction-subtract",
                               "left": {
                                 "op": "path",
-                                "from": "$fraction21",
+                                "from": "$fraction26",
                                 "path": ""
                               },
                               "right": {
                                 "op": "path",
-                                "from": "$rounded22",
+                                "from": "$rounded27",
                                 "path": ""
                               }
                             },
@@ -616,14 +628,14 @@
                           "op": "fraction-add",
                           "left": {
                             "op": "path",
-                            "from": "$rounded22",
+                            "from": "$rounded27",
                             "path": ""
                           },
                           "right": 1
                         },
                         "else": {
                           "op": "path",
-                          "from": "$rounded22",
+                          "from": "$rounded27",
                           "path": ""
                         }
                       }
@@ -654,7 +666,7 @@
                   "root": {
                     "op": "let",
                     "bindings": {
-                      "$23": {
+                      "$28": {
                         "op": "member-at",
                         "value": {
                           "op": "path",
@@ -665,13 +677,13 @@
                     },
                     "value": {
                       "op": "path",
-                      "from": "$23",
+                      "from": "$28",
                       "path": "capability"
                     }
                   },
                   "executions": {
                     "op": "map",
-                    "as": "$element24",
+                    "as": "$element29",
                     "from": {
                       "op": "path",
                       "path": "T.executions"
@@ -680,27 +692,27 @@
                       "fields": {
                         "key": {
                           "op": "path",
-                          "from": "$element24",
+                          "from": "$element29",
                           "path": "key"
                         },
                         "capability": {
                           "op": "path",
-                          "from": "$element24",
+                          "from": "$element29",
                           "path": "capability"
                         },
                         "parent": {
                           "op": "path",
-                          "from": "$element24",
+                          "from": "$element29",
                           "path": "parent"
                         },
                         "by": {
                           "op": "path",
-                          "from": "$element24",
+                          "from": "$element29",
                           "path": "by"
                         },
                         "depth": {
                           "op": "path",
-                          "from": "$element24",
+                          "from": "$element29",
                           "path": "depth"
                         }
                       },
@@ -829,20 +841,83 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "workbench-run-of-run-of",
+        "title": "The run, as the workbench holds it",
+        "purpose": "Answer with the run's identity, state, duration, source, root capability, executions and per-capability operation durations.",
+        "story": {
+          "as": "a caller of the workbench",
+          "want": "the run as the workbench holds it",
+          "soThat": "I can read the run's identity, state, duration, source, root and executions"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "run-answered",
+            "title": "The run is answered",
+            "given": [
+              "a timeline holding the run, its short name, its duration, its read and its executions",
+              "a file, a through point and a state"
+            ],
+            "when": [
+              "the caller asks for the run as the workbench holds it"
+            ],
+            "then": [
+              "it ends RUN_OF_DONE",
+              "the answer carries the run's schema, id, short name, state, rounded seconds, source, root capability, executions and per-capability operation durations"
+            ],
+            "fixtures": [
+              "workbench-run-of-run-of#RUN_OF_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "RUN_OF_DONE",
+            "says": "The run is answered with its schema, id, short name, state, rounded seconds, source, root capability, executions and per-capability operation durations.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "workbench-run-of-run-of-requested",
+          "responsibility": "Builds the run from the timeline: its schema, id, short name, state, rounded seconds, source, root capability, executions and per-capability operation durations."
+        },
+        "input": {
+          "contract": "workbench-run-of-run-of-request.v1",
+          "fields": [
+            {
+              "name": "T",
+              "says": "the timeline, holding the run, its short name, its duration, its read, and its executions",
+              "type": "object"
+            },
+            {
+              "name": "arg1",
+              "says": "the file, the through point and the state to record on the run",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "workbench-run-of-run-of-result.v1",
+        "levels": []
+      }
     },
     "workbench-run-of-result-of": {
       "id": "workbench-run-of-result-of",
       "intent": "Return the value of resultOf to its caller.",
       "given": [
         {
-          "name": "T"
+          "name": "T",
+          "type": "object"
         },
         {
-          "name": "circuits"
+          "name": "circuits",
+          "type": "object"
         },
         {
-          "name": "arg2"
+          "name": "arg2",
+          "type": "object"
         }
       ],
       "steps": [
@@ -852,7 +927,7 @@
             "op": "map-pairs",
             "value": {
               "op": "map",
-              "as": "$element26",
+              "as": "$element31",
               "from": {
                 "op": "path",
                 "path": "T.executions"
@@ -862,15 +937,64 @@
                 "items": [
                   {
                     "op": "path",
-                    "from": "$element26",
+                    "from": "$element31",
                     "path": "key"
                   },
                   {
                     "op": "path",
-                    "from": "$element26",
+                    "from": "$element31",
                     "path": ""
                   }
                 ]
+              }
+            }
+          }
+        },
+        {
+          "name": "index-1",
+          "expression": {
+            "op": "object-from-entries",
+            "value": {
+              "op": "map",
+              "from": {
+                "op": "path",
+                "path": "byKey-1"
+              },
+              "as": "$pair33",
+              "value": {
+                "op": "object",
+                "fields": {
+                  "key": {
+                    "op": "join",
+                    "separator": ":",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "$pair33",
+                            "path": "0"
+                          }
+                        },
+                        {
+                          "op": "to-text",
+                          "value": {
+                            "op": "path",
+                            "from": "$pair33",
+                            "path": "0"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "value": {
+                    "op": "path",
+                    "from": "$pair33",
+                    "path": ""
+                  }
+                }
               }
             }
           }
@@ -906,7 +1030,7 @@
                               "value": {
                                 "op": "let",
                                 "bindings": {
-                                  "$25": {
+                                  "$30": {
                                     "op": "if",
                                     "when": {
                                       "op": "equals",
@@ -931,7 +1055,7 @@
                                 },
                                 "value": {
                                   "op": "path",
-                                  "from": "$25",
+                                  "from": "$30",
                                   "path": "working"
                                 }
                               }
@@ -942,7 +1066,7 @@
                           "else": {
                             "op": "let",
                             "bindings": {
-                              "$25": {
+                              "$30": {
                                 "op": "if",
                                 "when": {
                                   "op": "equals",
@@ -967,7 +1091,7 @@
                             },
                             "value": {
                               "op": "path",
-                              "from": "$25",
+                              "from": "$30",
                               "path": "working"
                             }
                           }
@@ -983,27 +1107,31 @@
                           "value": {
                             "op": "let",
                             "bindings": {
-                              "$29": {
-                                "op": "find",
-                                "from": {
+                              "$34": {
+                                "op": "member-at",
+                                "value": {
                                   "op": "path",
-                                  "path": "byKey-1"
+                                  "path": "index-1"
                                 },
-                                "as": "$pair28",
-                                "where": {
-                                  "op": "equals",
-                                  "left": {
-                                    "op": "path",
-                                    "from": "$pair28",
-                                    "path": "0"
-                                  },
-                                  "right": "root"
+                                "key": {
+                                  "op": "join",
+                                  "separator": ":",
+                                  "value": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "type",
+                                        "value": "root"
+                                      },
+                                      "root"
+                                    ]
+                                  }
                                 }
                               }
                             },
                             "value": {
                               "op": "path",
-                              "from": "$29",
+                              "from": "$34",
                               "path": "1"
                             }
                           }
@@ -1021,27 +1149,31 @@
                       "else": {
                         "op": "let",
                         "bindings": {
-                          "$29": {
-                            "op": "find",
-                            "from": {
+                          "$34": {
+                            "op": "member-at",
+                            "value": {
                               "op": "path",
-                              "path": "byKey-1"
+                              "path": "index-1"
                             },
-                            "as": "$pair28",
-                            "where": {
-                              "op": "equals",
-                              "left": {
-                                "op": "path",
-                                "from": "$pair28",
-                                "path": "0"
-                              },
-                              "right": "root"
+                            "key": {
+                              "op": "join",
+                              "separator": ":",
+                              "value": {
+                                "op": "array",
+                                "items": [
+                                  {
+                                    "op": "type",
+                                    "value": "root"
+                                  },
+                                  "root"
+                                ]
+                              }
                             }
                           }
                         },
                         "value": {
                           "op": "path",
-                          "from": "$29",
+                          "from": "$34",
                           "path": "1"
                         }
                       }
@@ -1066,7 +1198,7 @@
           "expression": {
             "op": "let",
             "bindings": {
-              "$c30": {
+              "$c35": {
                 "op": "member-at",
                 "value": {
                   "op": "path",
@@ -1077,11 +1209,11 @@
                   "path": "item.capability"
                 }
               },
-              "$ran33": {
+              "$ran38": {
                 "op": "map-pairs",
                 "value": {
                   "op": "map",
-                  "as": "$element31",
+                  "as": "$element36",
                   "from": {
                     "op": "path",
                     "path": "item.operations"
@@ -1091,60 +1223,107 @@
                     "items": [
                       {
                         "op": "path",
-                        "from": "$element31",
+                        "from": "$element36",
                         "path": "id"
                       },
                       {
                         "op": "path",
-                        "from": "$element31",
+                        "from": "$element36",
                         "path": ""
                       }
                     ]
                   }
                 }
               },
-              "$names36": {
+              "$index40": {
+                "op": "object-from-entries",
+                "value": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "$ran38",
+                    "path": ""
+                  },
+                  "as": "$pair39",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "key": {
+                        "op": "join",
+                        "separator": ":",
+                        "value": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "$pair39",
+                                "path": "0"
+                              }
+                            },
+                            {
+                              "op": "to-text",
+                              "value": {
+                                "op": "path",
+                                "from": "$pair39",
+                                "path": "0"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "$pair39",
+                        "path": ""
+                      }
+                    }
+                  }
+                }
+              },
+              "$names43": {
                 "op": "if",
                 "when": {
                   "op": "path",
-                  "from": "$c30",
+                  "from": "$c35",
                   "path": ""
                 },
                 "then": {
                   "op": "map",
-                  "as": "$element34",
+                  "as": "$element41",
                   "from": {
                     "op": "path",
-                    "from": "$c30",
+                    "from": "$c35",
                     "path": "operations"
                   },
                   "value": {
                     "op": "path",
-                    "from": "$element34",
+                    "from": "$element41",
                     "path": "name"
                   }
                 },
                 "else": {
                   "op": "map",
-                  "as": "$element35",
+                  "as": "$element42",
                   "from": {
                     "op": "path",
                     "path": "item.operations"
                   },
                   "value": {
                     "op": "path",
-                    "from": "$element35",
+                    "from": "$element42",
                     "path": "id"
                   }
                 }
               },
-              "$collect64": {
+              "$collect71": {
                 "op": "fold",
-                "as": "$item37",
-                "into": "$into38",
+                "as": "$item46",
+                "into": "$into47",
                 "from": {
                   "op": "path",
-                  "from": "$names36",
+                  "from": "$names43",
                   "path": ""
                 },
                 "initial": {
@@ -1152,7 +1331,7 @@
                   "fields": {
                     "failedAt": null,
                     "code": null,
-                    "$answers51": {
+                    "$answers59": {
                       "op": "literal",
                       "value": []
                     }
@@ -1161,55 +1340,66 @@
                 "value": {
                   "op": "let",
                   "bindings": {
-                    "$o54": {
+                    "$o61": {
                       "op": "let",
                       "bindings": {
-                        "$53": {
-                          "op": "find",
-                          "from": {
+                        "$60": {
+                          "op": "member-at",
+                          "value": {
                             "op": "path",
-                            "from": "$ran33",
+                            "from": "$index40",
                             "path": ""
                           },
-                          "as": "$pair52",
-                          "where": {
-                            "op": "equals",
-                            "left": {
-                              "op": "path",
-                              "from": "$pair52",
-                              "path": "0"
-                            },
-                            "right": {
-                              "op": "path",
-                              "from": "$item37",
-                              "path": ""
+                          "key": {
+                            "op": "join",
+                            "separator": ":",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "type",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$item46",
+                                    "path": ""
+                                  }
+                                },
+                                {
+                                  "op": "to-text",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$item46",
+                                    "path": ""
+                                  }
+                                }
+                              ]
                             }
                           }
                         }
                       },
                       "value": {
                         "op": "path",
-                        "from": "$53",
+                        "from": "$60",
                         "path": "1"
                       }
                     },
-                    "$children57": {
+                    "$children64": {
                       "op": "map",
-                      "as": "$element56",
+                      "as": "$element63",
                       "from": {
                         "op": "filter",
                         "from": {
                           "op": "path",
                           "path": "context.T.executions"
                         },
-                        "as": "$element55",
+                        "as": "$element62",
                         "where": {
                           "op": "if",
                           "when": {
                             "op": "equals",
                             "left": {
                               "op": "path",
-                              "from": "$element55",
+                              "from": "$element62",
                               "path": "parent"
                             },
                             "right": {
@@ -1221,12 +1411,12 @@
                             "op": "equals",
                             "left": {
                               "op": "path",
-                              "from": "$element55",
+                              "from": "$element62",
                               "path": "by"
                             },
                             "right": {
                               "op": "path",
-                              "from": "$item37",
+                              "from": "$item46",
                               "path": ""
                             }
                           },
@@ -1234,7 +1424,7 @@
                             "op": "equals",
                             "left": {
                               "op": "path",
-                              "from": "$element55",
+                              "from": "$element62",
                               "path": "parent"
                             },
                             "right": {
@@ -1256,20 +1446,20 @@
                             },
                             "item": {
                               "op": "path",
-                              "from": "$element56",
+                              "from": "$element63",
                               "path": ""
                             }
                           }
                         }
                       }
                     },
-                    "$when58": {
+                    "$when65": {
                       "op": "if",
                       "when": {
                         "op": "if",
                         "when": {
                           "op": "path",
-                          "from": "$o54",
+                          "from": "$o61",
                           "path": ""
                         },
                         "then": false,
@@ -1279,7 +1469,7 @@
                         "op": "if",
                         "when": {
                           "op": "path",
-                          "from": "$o54",
+                          "from": "$o61",
                           "path": ""
                         },
                         "then": false,
@@ -1291,7 +1481,7 @@
                           "op": "length",
                           "value": {
                             "op": "path",
-                            "from": "$o54",
+                            "from": "$o61",
                             "path": "runs"
                           }
                         },
@@ -1299,13 +1489,13 @@
                         "else": true
                       }
                     },
-                    "$failed60": {
+                    "$failed67": {
                       "op": "if",
                       "when": {
                         "op": "if",
                         "when": {
                           "op": "path",
-                          "from": "$when58",
+                          "from": "$when65",
                           "path": ""
                         },
                         "then": false,
@@ -1315,10 +1505,10 @@
                         "op": "find",
                         "from": {
                           "op": "path",
-                          "from": "$o54",
+                          "from": "$o61",
                           "path": "runs"
                         },
-                        "as": "$element59",
+                        "as": "$element66",
                         "where": {
                           "op": "greater-than",
                           "left": {
@@ -1331,7 +1521,7 @@
                                 "target": "string-value",
                                 "value": {
                                   "op": "path",
-                                  "from": "$element59",
+                                  "from": "$element66",
                                   "path": "disposition"
                                 }
                               }
@@ -1342,28 +1532,42 @@
                       },
                       "else": null
                     },
-                    "$when61": {
+                    "$when68": {
                       "op": "if",
                       "when": {
-                        "op": "path",
-                        "from": "$failed60",
-                        "path": ""
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "$when65",
+                          "path": ""
+                        },
+                        "then": false,
+                        "else": true
                       },
                       "then": {
                         "op": "if",
                         "when": {
                           "op": "path",
-                          "from": "$into38",
-                          "path": "failedAt"
+                          "from": "$failed67",
+                          "path": ""
                         },
-                        "then": false,
-                        "else": true
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "from": "$into47",
+                            "path": "failedAt"
+                          },
+                          "then": false,
+                          "else": true
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "$failed67",
+                          "path": ""
+                        }
                       },
-                      "else": {
-                        "op": "path",
-                        "from": "$failed60",
-                        "path": ""
-                      }
+                      "else": false
                     }
                   },
                   "value": {
@@ -1375,14 +1579,14 @@
                           "op": "if",
                           "when": {
                             "op": "path",
-                            "from": "$when61",
+                            "from": "$when68",
                             "path": ""
                           },
                           "then": {
                             "op": "if",
                             "when": {
                               "op": "path",
-                              "from": "$when58",
+                              "from": "$when65",
                               "path": ""
                             },
                             "then": false,
@@ -1392,12 +1596,12 @@
                         },
                         "then": {
                           "op": "path",
-                          "from": "$item37",
+                          "from": "$item46",
                           "path": ""
                         },
                         "else": {
                           "op": "path",
-                          "from": "$into38",
+                          "from": "$into47",
                           "path": "failedAt"
                         }
                       },
@@ -1407,14 +1611,14 @@
                           "op": "if",
                           "when": {
                             "op": "path",
-                            "from": "$when61",
+                            "from": "$when68",
                             "path": ""
                           },
                           "then": {
                             "op": "if",
                             "when": {
                               "op": "path",
-                              "from": "$when58",
+                              "from": "$when65",
                               "path": ""
                             },
                             "then": false,
@@ -1424,24 +1628,24 @@
                         },
                         "then": {
                           "op": "path",
-                          "from": "$failed60",
+                          "from": "$failed67",
                           "path": "disposition"
                         },
                         "else": {
                           "op": "path",
-                          "from": "$into38",
+                          "from": "$into47",
                           "path": "code"
                         }
                       },
-                      "$answers51": {
+                      "$answers59": {
                         "op": "flat-map",
                         "from": {
                           "op": "array",
                           "items": [
                             {
                               "op": "path",
-                              "from": "$into38",
-                              "path": "$answers51"
+                              "from": "$into47",
+                              "path": "$answers59"
                             },
                             {
                               "op": "array",
@@ -1452,7 +1656,7 @@
                                     "op": "if",
                                     "when": {
                                       "op": "path",
-                                      "from": "$when58",
+                                      "from": "$when65",
                                       "path": ""
                                     },
                                     "then": false,
@@ -1462,14 +1666,14 @@
                                     "fields": {
                                       "op": {
                                         "op": "path",
-                                        "from": "$item37",
+                                        "from": "$item46",
                                         "path": ""
                                       },
                                       "result": {
                                         "op": "if",
                                         "when": {
                                           "op": "path",
-                                          "from": "$failed60",
+                                          "from": "$failed67",
                                           "path": ""
                                         },
                                         "then": "fail",
@@ -1483,7 +1687,7 @@
                                             "op": "type",
                                             "value": {
                                               "op": "path",
-                                              "from": "$failed60",
+                                              "from": "$failed67",
                                               "path": "disposition"
                                             }
                                           },
@@ -1492,30 +1696,30 @@
                                         "then": null,
                                         "else": {
                                           "op": "path",
-                                          "from": "$failed60",
+                                          "from": "$failed67",
                                           "path": "disposition"
                                         }
                                       },
                                       "children": {
                                         "op": "path",
-                                        "from": "$children57",
+                                        "from": "$children64",
                                         "path": ""
                                       },
                                       "ms": {
                                         "op": "fold",
                                         "from": {
                                           "op": "path",
-                                          "from": "$o54",
+                                          "from": "$o61",
                                           "path": "runs"
                                         },
-                                        "as": "$element62",
-                                        "into": "$acc63",
+                                        "as": "$element69",
+                                        "into": "$acc70",
                                         "initial": 0,
                                         "value": {
                                           "op": "fraction-add",
                                           "left": {
                                             "op": "path",
-                                            "from": "$acc63",
+                                            "from": "$acc70",
                                             "path": ""
                                           },
                                           "right": {
@@ -1528,7 +1732,7 @@
                                                   "op": "type",
                                                   "value": {
                                                     "op": "path",
-                                                    "from": "$element62",
+                                                    "from": "$element69",
                                                     "path": "to"
                                                   }
                                                 },
@@ -1540,7 +1744,7 @@
                                                   "op": "type",
                                                   "value": {
                                                     "op": "path",
-                                                    "from": "$element62",
+                                                    "from": "$element69",
                                                     "path": "from"
                                                   }
                                                 },
@@ -1552,7 +1756,7 @@
                                                   "op": "type",
                                                   "value": {
                                                     "op": "path",
-                                                    "from": "$element62",
+                                                    "from": "$element69",
                                                     "path": "to"
                                                   }
                                                 },
@@ -1568,12 +1772,12 @@
                                                   "op": "fraction-subtract",
                                                   "left": {
                                                     "op": "path",
-                                                    "from": "$element62",
+                                                    "from": "$element69",
                                                     "path": "to"
                                                   },
                                                   "right": {
                                                     "op": "path",
-                                                    "from": "$element62",
+                                                    "from": "$element69",
                                                     "path": "from"
                                                   }
                                                 }
@@ -1583,12 +1787,12 @@
                                                 "op": "fraction-subtract",
                                                 "left": {
                                                   "op": "path",
-                                                  "from": "$element62",
+                                                  "from": "$element69",
                                                   "path": "to"
                                                 },
                                                 "right": {
                                                   "op": "path",
-                                                  "from": "$element62",
+                                                  "from": "$element69",
                                                   "path": "from"
                                                 }
                                               }
@@ -1604,21 +1808,21 @@
                                     "op": "if",
                                     "when": {
                                       "op": "path",
-                                      "from": "$when58",
+                                      "from": "$when65",
                                       "path": ""
                                     },
                                     "then": {
                                       "fields": {
                                         "op": {
                                           "op": "path",
-                                          "from": "$item37",
+                                          "from": "$item46",
                                           "path": ""
                                         },
                                         "result": "skip",
                                         "code": null,
                                         "children": {
                                           "op": "path",
-                                          "from": "$children57",
+                                          "from": "$children64",
                                           "path": ""
                                         },
                                         "ms": null
@@ -1643,7 +1847,7 @@
                   }
                 }
               },
-              "$id65": {
+              "$id72": {
                 "op": "if",
                 "when": {
                   "op": "equals",
@@ -1698,25 +1902,25 @@
                   }
                 }
               },
-              "$when66": {
+              "$when73": {
                 "op": "equals",
                 "left": {
                   "op": "type",
                   "value": {
                     "op": "path",
-                    "from": "$id65",
+                    "from": "$id72",
                     "path": ""
                   }
                 },
                 "right": "null"
               },
-              "$v69": {
+              "$v76": {
                 "op": "if",
                 "when": {
                   "op": "if",
                   "when": {
                     "op": "path",
-                    "from": "$when66",
+                    "from": "$when73",
                     "path": ""
                   },
                   "then": false,
@@ -1732,7 +1936,7 @@
                         "op": "type",
                         "value": {
                           "op": "path",
-                          "from": "$c30",
+                          "from": "$c35",
                           "path": "then.variants"
                         }
                       },
@@ -1744,34 +1948,53 @@
                     },
                     "else": {
                       "op": "path",
-                      "from": "$c30",
+                      "from": "$c35",
                       "path": "then.variants"
                     }
                   },
-                  "as": "$element68",
+                  "as": "$element75",
                   "where": {
                     "op": "equals",
                     "left": {
                       "op": "path",
-                      "from": "$element68",
+                      "from": "$element75",
                       "path": "id"
                     },
                     "right": {
                       "op": "path",
-                      "from": "$id65",
+                      "from": "$id72",
                       "path": ""
                     }
                   }
                 },
                 "else": null
               },
-              "$when70": {
+              "$when77": {
                 "op": "if",
                 "when": {
                   "op": "if",
                   "when": {
                     "op": "path",
-                    "from": "$when66",
+                    "from": "$when73",
+                    "path": ""
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "then": {
+                  "op": "path",
+                  "from": "$v76",
+                  "path": "classification"
+                },
+                "else": false
+              },
+              "$when78": {
+                "op": "if",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "$when73",
                     "path": ""
                   },
                   "then": false,
@@ -1783,14 +2006,14 @@
                     "op": "if",
                     "when": {
                       "op": "path",
-                      "from": "$v69",
-                      "path": "classification"
+                      "from": "$when77",
+                      "path": ""
                     },
                     "then": {
                       "op": "if",
                       "when": {
                         "op": "path",
-                        "from": "$when66",
+                        "from": "$when73",
                         "path": ""
                       },
                       "then": false,
@@ -1816,31 +2039,31 @@
                 },
                 "steps": {
                   "op": "path",
-                  "from": "$collect64",
-                  "path": "$answers51"
+                  "from": "$collect71",
+                  "path": "$answers59"
                 },
                 "failedAt": {
                   "op": "path",
-                  "from": "$collect64",
+                  "from": "$collect71",
                   "path": "failedAt"
                 },
                 "code": {
                   "op": "path",
-                  "from": "$collect64",
+                  "from": "$collect71",
                   "path": "code"
                 },
                 "outcome": {
                   "op": "if",
                   "when": {
                     "op": "path",
-                    "from": "$when70",
+                    "from": "$when78",
                     "path": ""
                   },
                   "then": {
                     "fields": {
                       "id": {
                         "op": "path",
-                        "from": "$id65",
+                        "from": "$id72",
                         "path": ""
                       },
                       "classification": "unmatched"
@@ -1853,14 +2076,14 @@
                       "op": "if",
                       "when": {
                         "op": "path",
-                        "from": "$v69",
-                        "path": "classification"
+                        "from": "$when77",
+                        "path": ""
                       },
                       "then": {
                         "op": "if",
                         "when": {
                           "op": "path",
-                          "from": "$when66",
+                          "from": "$when73",
                           "path": ""
                         },
                         "then": false,
@@ -1872,12 +2095,12 @@
                       "fields": {
                         "id": {
                           "op": "path",
-                          "from": "$id65",
+                          "from": "$id72",
                           "path": ""
                         },
                         "classification": {
                           "op": "path",
-                          "from": "$v69",
+                          "from": "$v76",
                           "path": "classification"
                         }
                       },
@@ -1887,7 +2110,7 @@
                       "op": "if",
                       "when": {
                         "op": "path",
-                        "from": "$when66",
+                        "from": "$when73",
                         "path": ""
                       },
                       "then": {
@@ -2017,7 +2240,73 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "workbench-run-of-result-of",
+        "title": "The result the run was lit by, from the root down",
+        "purpose": "Answer with the root execution's steps, each step's result, code, children and duration, the first failed step, and the execution's outcome.",
+        "story": {
+          "as": "a caller of the workbench",
+          "want": "the result the run was lit by, from the root down",
+          "soThat": "I can read each step's result, code, children and duration, the first failed step, and the execution's outcome"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "result-answered",
+            "title": "The result is answered",
+            "given": [
+              "a timeline holding the run's executions",
+              "circuits by capability declaring operations and outcome variants",
+              "whether the run is still working"
+            ],
+            "when": [
+              "the caller asks for the result the run was lit by, from the root down"
+            ],
+            "then": [
+              "it ends RESULT_OF_DONE",
+              "the answer carries the root execution's steps, each step's result, code, children and duration, the first failed step, and the execution's outcome"
+            ],
+            "fixtures": [
+              "workbench-run-of-result-of#RESULT_OF_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "RESULT_OF_DONE",
+            "says": "The root execution is answered with its steps, each step's result, code, children and duration, the first failed step, and the execution's outcome.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "workbench-run-of-result-of-requested",
+          "responsibility": "Walks from the root execution down, giving each step its result, code, children and duration, recording the first failed step, and giving each execution its outcome from its variant or disposition."
+        },
+        "input": {
+          "contract": "workbench-run-of-result-of-request.v1",
+          "fields": [
+            {
+              "name": "T",
+              "says": "the timeline, holding the run's executions",
+              "type": "object"
+            },
+            {
+              "name": "circuits",
+              "says": "the circuits, by capability, declaring operations and outcome variants",
+              "type": "object"
+            },
+            {
+              "name": "arg2",
+              "says": "whether the run is still working",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "workbench-run-of-result-of-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -2030,10 +2319,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 14,
+      "revision": 22,
       "origin": "local declared-provider qualification",
-      "program": "sha256:b64f22a1c6bde1d5131ac798a0c27a9f14a07bb6f79e9a1d23d06f964a27eb0c",
-      "mapping": "sha256:3e61fab15523775aa7d03f50e72f2a21484175db00ddd4704665d05a7a0f6b13"
+      "program": "sha256:68e095c3225a585e973fe27ccfd4703259fe72c420588f990edf237d67782bee",
+      "mapping": "sha256:7b9d106f521c71ca30731f9e1d5cd36ad46d98f27d3d9b436f9cbbf0ba59e0a2"
     },
     "trace": {
       "workbench-run-of-run-of": [
@@ -2042,7 +2331,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "ms-1"
         },
@@ -2060,7 +2349,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 22,
           "at": "each-1"
         },
@@ -2078,7 +2367,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 23,
           "at": "each-1"
         },
@@ -2088,6 +2377,33 @@
           "of": null,
           "rule": null,
           "n": null,
+          "line": 23,
+          "at": "each-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 23,
+          "at": "each-1"
+        },
+        {
+          "form": "when",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 23,
+          "at": "each-1"
+        },
+        {
+          "form": "assign:$running1",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 23,
           "at": "each-1"
         },
@@ -2312,7 +2628,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 16,
           "at": "each-1"
         },
@@ -2321,7 +2637,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 25,
           "at": "each-1"
         },
@@ -2348,7 +2664,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 26,
           "at": "each-1"
         },
@@ -2384,7 +2700,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 33,
           "at": "answer"
         },
@@ -2492,7 +2808,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 35,
           "at": "answer"
         },
@@ -2582,7 +2898,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 36,
           "at": "answer"
         },
@@ -2596,11 +2912,26 @@
           "at": "answer"
         },
         {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:RUN_OF_DONE"
+        },
+        {
+          "form": "type:T",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:arg1",
+          "by": "model",
+          "at": "given"
+        },
+        {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2609,7 +2940,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2618,7 +2949,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2627,7 +2958,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2636,7 +2967,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2645,7 +2976,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2654,7 +2985,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2663,7 +2994,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2672,7 +3003,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2681,7 +3012,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2690,7 +3021,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2699,7 +3030,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2708,7 +3039,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2717,7 +3048,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2726,7 +3057,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2735,7 +3066,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2744,7 +3075,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2753,7 +3084,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2762,7 +3093,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2771,7 +3102,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2780,7 +3111,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2789,7 +3120,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2798,7 +3129,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2807,7 +3138,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2816,7 +3147,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         },
@@ -2825,7 +3156,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 19,
           "at": "named:string-value"
         }
@@ -2836,7 +3167,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "byKey-1"
         },
@@ -2854,7 +3185,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 52,
           "at": "byKey-1"
         },
@@ -2890,16 +3221,25 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 52,
           "at": "byKey-1"
         },
         {
-          "form": "collection:get",
+          "form": "op:object-from-entries",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
+          "line": 52,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 71,
           "at": "answer"
         },
@@ -2908,7 +3248,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 71,
           "at": "answer"
         },
@@ -2953,7 +3293,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 55,
           "at": "answer"
         },
@@ -2971,7 +3311,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 56,
           "at": "answer"
         },
@@ -3007,7 +3347,16 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
+          "line": 56,
+          "at": "answer"
+        },
+        {
+          "form": "op:object-from-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 56,
           "at": "answer"
         },
@@ -3034,7 +3383,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 57,
           "at": "answer"
         },
@@ -3061,7 +3410,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 57,
           "at": "answer"
         },
@@ -3075,11 +3424,11 @@
           "at": "answer"
         },
         {
-          "form": "collection:get",
+          "form": "op:member-at",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 60,
           "at": "answer"
         },
@@ -3151,7 +3500,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 61,
           "at": "answer"
         },
@@ -3160,7 +3509,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 54,
           "at": "answer"
         },
@@ -3169,7 +3518,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 61,
           "at": "answer"
         },
@@ -3268,7 +3617,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 65,
           "at": "answer"
         },
@@ -3277,7 +3626,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 65,
           "at": "answer"
         },
@@ -3300,15 +3649,6 @@
           "at": "answer"
         },
         {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "if",
-          "n": 1,
-          "line": 66,
-          "at": "answer"
-        },
-        {
           "form": "when",
           "by": "rule",
           "of": "branch",
@@ -3322,7 +3662,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 66,
           "at": "answer"
         },
@@ -3331,7 +3671,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 66,
           "at": "answer"
         },
@@ -3529,7 +3869,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 16,
           "at": "answer"
         },
@@ -3547,7 +3887,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 59,
           "at": "answer"
         },
@@ -3772,7 +4112,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 45,
           "at": "answer"
         },
@@ -3782,15 +4122,6 @@
           "of": null,
           "rule": null,
           "n": null,
-          "line": 46,
-          "at": "answer"
-        },
-        {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "if",
-          "n": 1,
           "line": 46,
           "at": "answer"
         },
@@ -3844,16 +4175,36 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 54,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:RESULT_OF_DONE"
+        },
+        {
+          "form": "type:T",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:circuits",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:arg2",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:let",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3862,7 +4213,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3871,7 +4222,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3880,7 +4231,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3889,7 +4240,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3898,7 +4249,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3907,7 +4258,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3916,7 +4267,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3925,7 +4276,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3934,25 +4285,16 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
         {
-          "form": "op:if",
+          "form": "op:object-from-entries",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:path",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3961,7 +4303,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -3970,52 +4312,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:path",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:map",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:path",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:path",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:fold",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4024,7 +4321,160 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:fold",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4033,7 +4483,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4042,7 +4492,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4051,7 +4501,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4060,52 +4510,43 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
         {
-          "form": "op:find",
+          "form": "op:member-at",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
         {
-          "form": "op:path",
+          "form": "op:join",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
         {
-          "form": "op:equals",
+          "form": "op:array",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
         {
-          "form": "op:path",
+          "form": "op:type",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:path",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4114,7 +4555,43 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4123,7 +4600,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4132,7 +4609,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4141,7 +4618,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4150,7 +4627,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4159,7 +4636,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4168,7 +4645,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4177,7 +4654,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4186,7 +4663,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4195,7 +4672,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4204,7 +4681,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4213,7 +4690,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4222,7 +4699,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4231,7 +4708,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4240,7 +4717,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4249,7 +4726,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4258,7 +4735,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4267,7 +4744,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4276,7 +4753,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4285,7 +4762,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4294,7 +4771,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4303,7 +4780,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4312,7 +4789,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4321,7 +4798,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4330,7 +4807,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4339,7 +4816,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4348,7 +4825,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4357,7 +4834,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4366,7 +4843,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4375,7 +4852,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4384,7 +4861,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4393,7 +4870,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4402,7 +4879,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4411,7 +4888,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4420,7 +4897,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4429,7 +4906,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4438,16 +4915,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:path",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4456,7 +4924,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4465,7 +4933,16 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4474,7 +4951,34 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4483,7 +4987,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4492,7 +4996,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4501,7 +5005,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4510,7 +5014,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4519,7 +5023,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4528,7 +5032,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4537,7 +5041,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4546,7 +5050,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4555,7 +5059,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4564,7 +5068,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4573,7 +5077,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4582,7 +5086,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4591,7 +5095,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4600,7 +5104,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4609,7 +5113,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4618,7 +5122,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4627,7 +5131,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4636,7 +5140,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4645,7 +5149,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4654,7 +5158,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4663,7 +5167,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4672,7 +5176,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4681,7 +5185,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4690,7 +5194,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4699,7 +5203,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4708,7 +5212,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4717,7 +5221,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4726,7 +5230,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4735,7 +5239,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4744,7 +5248,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4753,7 +5257,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4762,7 +5266,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4771,7 +5275,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4780,7 +5284,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4789,7 +5293,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4798,7 +5302,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4807,7 +5311,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4816,7 +5320,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4825,7 +5329,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4834,7 +5338,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4843,7 +5347,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4852,7 +5356,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4861,7 +5365,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4870,7 +5374,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4879,7 +5383,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4888,7 +5392,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4897,7 +5401,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4906,7 +5410,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4915,7 +5419,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4924,7 +5428,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4933,7 +5437,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4942,7 +5446,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4951,7 +5455,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4960,7 +5464,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4969,7 +5473,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4978,7 +5482,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4987,7 +5491,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -4996,7 +5500,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5005,7 +5509,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5014,7 +5518,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5023,7 +5527,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5032,7 +5536,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5041,7 +5545,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5050,7 +5554,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5059,7 +5563,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5068,7 +5572,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5077,7 +5581,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5086,7 +5590,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5095,7 +5599,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5104,7 +5608,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5113,7 +5617,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5122,7 +5626,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5131,7 +5635,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5140,7 +5644,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5149,7 +5653,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5158,7 +5662,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5167,7 +5671,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5176,7 +5680,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5185,7 +5689,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5194,7 +5698,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5203,7 +5707,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5212,7 +5716,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5221,7 +5725,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5230,7 +5734,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5239,7 +5743,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5248,7 +5752,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5257,7 +5761,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5266,7 +5770,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5275,7 +5779,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5284,7 +5788,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5293,7 +5797,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5302,7 +5806,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5311,7 +5815,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5320,7 +5824,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5329,7 +5833,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5338,7 +5842,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5347,25 +5851,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:if",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
-          "line": 51,
-          "at": "named:transform-3217"
-        },
-        {
-          "form": "op:if",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5374,7 +5860,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5383,7 +5869,16 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5392,7 +5887,52 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:transform-3217"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5401,7 +5941,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5410,7 +5950,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5419,7 +5959,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5428,7 +5968,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5437,7 +5977,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5446,7 +5986,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5455,7 +5995,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5464,7 +6004,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5473,7 +6013,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5482,7 +6022,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5491,7 +6031,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5500,7 +6040,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5509,7 +6049,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5518,7 +6058,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5527,7 +6067,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5536,7 +6076,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5545,7 +6085,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5554,7 +6094,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5563,7 +6103,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5572,7 +6112,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5581,7 +6121,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5590,7 +6130,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5599,7 +6139,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:transform-3217"
         },
@@ -5608,7 +6148,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5617,7 +6157,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5626,7 +6166,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5635,7 +6175,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5644,7 +6184,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5653,7 +6193,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5662,7 +6202,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5671,7 +6211,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5680,7 +6220,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5689,7 +6229,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5698,7 +6238,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5707,7 +6247,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5716,7 +6256,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5725,7 +6265,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5734,7 +6274,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5743,7 +6283,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5752,7 +6292,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5761,7 +6301,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5770,7 +6310,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5779,7 +6319,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5788,7 +6328,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5797,7 +6337,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5806,7 +6346,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5815,7 +6355,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5824,7 +6364,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -5833,7 +6373,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 14,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         }
@@ -25700,15 +26240,113 @@
           "from": "live-circuit/circuit/workbench/run-of.test.mjs"
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "workbench-run-of-run-of#done": "RUN_OF_DONE",
+        "workbench-run-of-result-of#done": "RESULT_OF_DONE"
+      },
+      "types": {
+        "workbench-run-of-run-of": {
+          "T": "object",
+          "arg1": "object"
+        },
+        "workbench-run-of-result-of": {
+          "T": "object",
+          "circuits": "object",
+          "arg2": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The workbench reads a recorded timeline and answers with the run as it holds it, and with the result the run was lit by from the root down.",
+        "providers": {},
+        "specs": {
+          "workbench-run-of-run-of": {
+            "title": "The run, as the workbench holds it",
+            "purpose": "Answer with the run's identity, state, duration, source, root capability, executions and per-capability operation durations.",
+            "story": {
+              "as": "a caller of the workbench",
+              "want": "the run as the workbench holds it",
+              "soThat": "I can read the run's identity, state, duration, source, root and executions"
+            },
+            "input": {
+              "T": "the timeline, holding the run, its short name, its duration, its read, and its executions",
+              "arg1": "the file, the through point and the state to record on the run"
+            },
+            "responsibility": "Builds the run from the timeline: its schema, id, short name, state, rounded seconds, source, root capability, executions and per-capability operation durations.",
+            "outcomes": {
+              "RUN_OF_DONE": "The run is answered with its schema, id, short name, state, rounded seconds, source, root capability, executions and per-capability operation durations."
+            },
+            "scenarios": [
+              {
+                "id": "run-answered",
+                "title": "The run is answered",
+                "given": [
+                  "a timeline holding the run, its short name, its duration, its read and its executions",
+                  "a file, a through point and a state"
+                ],
+                "when": [
+                  "the caller asks for the run as the workbench holds it"
+                ],
+                "ends": "RUN_OF_DONE",
+                "then": [
+                  "the answer carries the run's schema, id, short name, state, rounded seconds, source, root capability, executions and per-capability operation durations"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "workbench-run-of-result-of": {
+            "title": "The result the run was lit by, from the root down",
+            "purpose": "Answer with the root execution's steps, each step's result, code, children and duration, the first failed step, and the execution's outcome.",
+            "story": {
+              "as": "a caller of the workbench",
+              "want": "the result the run was lit by, from the root down",
+              "soThat": "I can read each step's result, code, children and duration, the first failed step, and the execution's outcome"
+            },
+            "input": {
+              "T": "the timeline, holding the run's executions",
+              "circuits": "the circuits, by capability, declaring operations and outcome variants",
+              "arg2": "whether the run is still working"
+            },
+            "responsibility": "Walks from the root execution down, giving each step its result, code, children and duration, recording the first failed step, and giving each execution its outcome from its variant or disposition.",
+            "outcomes": {
+              "RESULT_OF_DONE": "The root execution is answered with its steps, each step's result, code, children and duration, the first failed step, and the execution's outcome."
+            },
+            "scenarios": [
+              {
+                "id": "result-answered",
+                "title": "The result is answered",
+                "given": [
+                  "a timeline holding the run's executions",
+                  "circuits by capability declaring operations and outcome variants",
+                  "whether the run is still working"
+                ],
+                "when": [
+                  "the caller asks for the result the run was lit by, from the root down"
+                ],
+                "ends": "RESULT_OF_DONE",
+                "then": [
+                  "the answer carries the root execution's steps, each step's result, code, children and duration, the first failed step, and the execution's outcome"
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
     "file": "workbench/run-of.js",
     "fingerprint": "sha256:6628682bc49130dccb37e8b8e9a936c6693ba86f1a86dc8806a1dd59cea8488c",
     "original": "sha256:c052636a76a535f4e1a044c88b57b04a058bc118eb815736e9eca4a8654a15b3",
-    "writing": "sha256:0a2ef02ee1cd8004b08ed82eb39e63ee74789a1e88bc9f666125bdb724d9fbe1",
-    "revision": 14,
-    "boundary": "sha256:76bf65ec02d6bcf7faa170b9692523933cb5ab4ad977cc6cd72bac5747c55e21",
+    "writing": "sha256:6be3b93ae09f8cc5f26306c82c981602750cfc125210955bd7afba2cea02a8a9",
+    "boundary": "sha256:f1febc6146f3428da3983d0ea3e4f0565d6f7ea6558f61c4bf6cb04486de7983",
+    "revision": 22,
     "sources": 2,
     "fixtures": 2,
     "passed": [

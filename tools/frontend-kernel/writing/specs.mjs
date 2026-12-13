@@ -1,9 +1,10 @@
 // Give a converted file its specs: each source's canonical feature spec, its structure projected from the source and its sentences the
-// model's, asked in rounds the harness holds (agent/js/frontend-loop.js). A file whose inputs were never typed is written again at the latest
-// rules with the model's types and names, and its retained calls are run on both sides again. A file already typed keeps its executable
+// model's, asked in rounds the harness holds (agent/js/frontend-loop.js). A file whose inputs were never typed is written again by the
+// rules of one revision with the model's types and names, and its retained calls are run on both sides again. A file already typed keeps its executable
 // exactly: the spec is no part of a writing's digest, so what parity ran on and what the person approved still stand.
 //
 //   ask <file>          ask until two replies agree, then write the candidate. The runs are kept, so asking again resumes and never pays twice.
+//   review <file> <source> <words>   what a reviewer found wrong with a source's spec, kept for the next ask, which begins again with it
 //   verify <file>       replay the kept runs, admitting none, and hold the candidate to what they give
 //   install <file ...>  put each candidate where its document stands, under the approval its pattern has; then run migrate.mjs prove on it
 //   seal <file ...>     write each proof's receipt into its document
@@ -25,7 +26,7 @@ import { documentFile, proofFile, verifyOutcomes } from '../migration.mjs';
 import { bindInputs, resolveInputs } from '../retained.mjs';
 import { validateSEJ } from '../validate-sej.mjs';
 import { graphOf } from './graph.mjs';
-import { inventory, latest, qualifyModules } from './modules.mjs';
+import { inventory, qualifyModules } from './modules.mjs';
 import { modelFromCalls, modelTurns } from './model.mjs';
 
 const kept = path.join(ROOT, 'artifacts/frontend-kernel/specs');
@@ -54,7 +55,7 @@ async function describe({ file, doc, source }, options) {
   assert.equal(runsDigest(sources), revision.digest, 'Another writing');
   const success = src => src.outcomes.find(o => o.classification === 'success').id;
   const fixtures = resolveInputs(doc.evidence).fixtures;
-  const module = { pinned: sources, app, original, reading, fixtures, originals: originalsOf(source, reading.members, doc.evidence.trace),
+  const module = { pinned: sources, app, original, reading, fixtures, originals: originalsOf(source, reading.members, doc.evidence.trace), notes: options.notes,
     model: { names: Object.fromEntries(Object.values(sources).map(src => [src.id + '#done', success(src)])), failures: [] } };
   const result = await modelTurns({ digest: reading.digest, revision: revision.n, established: true, ...options }, async ask => {
     const answer = await completeWriting(module, reader.mechanics, { n: revision.n, app, original, sources, holes: doc.evidence.holes }, ask);
@@ -68,11 +69,13 @@ async function describe({ file, doc, source }, options) {
   return { runs: result.runs, value: { ...doc, manifest, sources: described, evidence: { ...doc.evidence, turn } } };
 }
 
-/** A file written before its inputs were typed, written again at the latest rules over the calls its proof retained. */
+/** The rules the fifteen files with untyped inputs were written again by. Their conversations name this writing, so it stays. */
+const TYPED = 22;
+/** A file written before its inputs were typed, written again by those rules over the calls its proof retained. */
 async function rewrite({ file, relative, doc }, options) {
-  const reader = await qualifyModules(latest), graph = await graphOf(reader, [file]);
+  const reader = await qualifyModules(TYPED), graph = await graphOf(reader, [file]);
   const { calls } = resolveInputs(doc.evidence).scenario;
-  const result = await modelFromCalls({ reader, graph, file, relative, calls }, options);
+  const result = await modelFromCalls({ reader, graph, file, relative, calls, notes: options.notes }, options);
   if (result.pending) return result;
   const value = result.value;
   value.evidence = bindInputs(value.evidence, doc.evidence.retained ?? []);
@@ -81,12 +84,12 @@ async function rewrite({ file, relative, doc }, options) {
 }
 
 const typed = doc => Object.values(doc.sources).every(src => src.given.every(g => g.type));
-async function converse(subject, action, runs) {
+async function converse(subject, action, runs, notes) {
   const report = record => {
-    if (record.run && !runs.includes(record.run)) { runs.push(record.run); write(subject.runs, { file: subject.file, original: subject.doc.parity.copy.digest, runs }); }
+    if (record.run && !runs.includes(record.run)) { runs.push(record.run); write(subject.runs, { file: subject.file, original: subject.doc.parity.copy.digest, notes, runs }); }
     if (action === 'ask') console.log(subject.file, JSON.stringify(record));
   };
-  return (typed(subject.doc) ? describe : rewrite)(subject, { action, runs: [...runs], report });
+  return (typed(subject.doc) ? describe : rewrite)(subject, { action, runs: [...runs], notes, report });
 }
 
 /** The candidate, whole: every source with its spec in step, its fixtures reaching every outcome, its pins its own. */
@@ -110,9 +113,9 @@ const actions = {
   async ask(file) {
     const subject = installedOf(file);
     const before = fs.existsSync(subject.runs) ? JSON.parse(fs.readFileSync(subject.runs, 'utf8')) : null;
-    const runs = before?.original === subject.doc.parity.copy.digest ? before.runs : [];
+    const { runs = [], notes = {} } = before?.original === subject.doc.parity.copy.digest ? before : {};
     for (;;) {
-      const asked = runs.length, result = await converse(subject, 'ask', runs);
+      const asked = runs.length, result = await converse(subject, 'ask', runs, notes);
       if (!result.pending) {
         const doc = await finish(subject, result.value, true);
         write(documentFile(subject.relative, false), doc);
@@ -122,9 +125,15 @@ const actions = {
       assert(runs.length > asked, 'No reply to continue from');
     }
   },
+  async review(file, source, ...words) {
+    const subject = installedOf(file), was = fs.existsSync(subject.runs) ? JSON.parse(fs.readFileSync(subject.runs, 'utf8')) : {};
+    assert(subject.doc.sources[source] && words.length, 'Name one of its sources, then what is wrong');
+    write(subject.runs, { file, original: subject.doc.parity.copy.digest, notes: { ...was.notes, [source]: words.join(' ') }, runs: [] });
+    console.log(file, source, 'noted');
+  },
   async verify(file) {
-    const subject = installedOf(file), { runs } = JSON.parse(fs.readFileSync(subject.runs, 'utf8'));
-    const doc = await finish(subject, (await converse(subject, 'verify', runs)).value, true);
+    const subject = installedOf(file), { runs, notes } = JSON.parse(fs.readFileSync(subject.runs, 'utf8'));
+    const doc = await finish(subject, (await converse(subject, 'verify', runs, notes)).value, true);
     assert(isDeepStrictEqual(JSON.parse(JSON.stringify(doc)), JSON.parse(text(documentFile(subject.relative, false)))), 'The candidate is not what its runs give');
     console.log(file, 'verified', runs.length, 'runs');
   },
@@ -155,6 +164,7 @@ const actions = {
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const [action, ...files] = process.argv.slice(2);
   if (!Object.hasOwn(actions, action) || !files.length || (['ask', 'verify'].includes(action) && files.length !== 1))
-    throw Error('Use specs.mjs ask|verify folder/file.js, or specs.mjs install|seal folder/file.js ...');
-  for (const file of files) await actions[action](file);
+    throw Error('Use specs.mjs ask|verify folder/file.js, specs.mjs review folder/file.js source words, or specs.mjs install|seal folder/file.js ...');
+  if (action === 'review') await actions.review(...files);
+  else for (const file of files) await actions[action](file);
 }

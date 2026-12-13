@@ -46,6 +46,7 @@ import { OPERATORS as MINE } from '../../kernel/js/operators.js';
 import { verifiedWriting } from './frontend-loop.js';
 import { boardHtml } from './board.js';
 import { ruled, stillOf, tiesOfRun } from './ties.js';
+import { leftOf } from './converted.js';
 import { canonical, sha256 } from '../../sej/js/declaration.js';
 
 /** @param {any} v */
@@ -89,7 +90,7 @@ export function dataOf(o) {
   const profiles = Object.fromEntries(o.kernel.hosts.map((/** @type {any} */ h) => [h.id, K.profiles[h.id] ?? null]));
   const contracts = Object.fromEntries(o.kernel.hosts.map((/** @type {any} */ h) => [h.id, { request: h.request, answer: h.answer }]));
   // The listing's files, each by its folder and name.
-  const all = o.inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ x) => ({ id: `${f.id}/${x[0]}`, folder: f.id, name: x[0], bytes: x[1], listed: x[2] })));
+  const all = o.inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ x) => ({ id: `${f.id}/${x[0]}`, folder: f.id, name: x[0], path: (f.path ? `${f.path}/` : '') + x[0], bytes: x[1], listed: x[2] })));
   // The documents, each under the name the listing gives the file it stands for.
   const listed = new Map(o.inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ x) => [(f.path ? `${f.path}/` : '') + x[0], `${f.id}/${x[0]}`])));
   const documents = Object.fromEntries((o.documents ?? []).filter((d) => listed.has(d.file)).map((d) => [listed.get(d.file), { id: d.file.slice(0, d.file.lastIndexOf('.')), file: listed.get(d.file), original: d.file, kind: d.kind, revision: d.revision }]));
@@ -128,7 +129,7 @@ export function dataOf(o) {
     // Each file the reading read: how many nodes, read plainly and left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readings).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: countsOf(r.found) }])),
     needs: o.needs ?? [], scenes: o.scenes ?? {}, manifest: o.manifest ?? null,
-    documents, loaded: o.loaded ?? {}, release: o.release ?? null, ties: o.W.frontendTies.rules,
+    documents, loaded: o.loaded ?? {}, codes: o.codes ?? {}, converted: o.converted ?? {}, release: o.release ?? null, ties: o.W.frontendTies.rules,
   };
 }
 
@@ -143,10 +144,10 @@ export function initial(D, at) {
   const sc = at.scene ? D.scenes[at.scene] : null;
   const base = { conversation: at.conversation ?? null, scene: at.scene ?? null, at: 0, screen: sc?.start.screen ?? at.screen ?? 'files', folder: at.folder ?? D.inventory.folders[0]?.id ?? null, file: at.file ?? null,
     dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: /** @type {number | null} */ (null), diff: false, lives: [], approved: false, mech: null, doc: at.doc ?? null,
-    tie: null, fx: /** @type {Record<string, number>} */ ({}), fxAt: /** @type {number | null} */ (null), play: /** @type {string | null} */ (null) };
+    left: /** @type {string | null} */ (null), tie: null, fx: /** @type {Record<string, number>} */ ({}), fxAt: /** @type {number | null} */ (null), play: /** @type {string | null} */ (null) };
   if (sc) return base;
   const m = moduleOfFile(D, base.file);
-  if ((base.screen === 'file' && !m) || (base.screen === 'doc' && !standing(D, base.doc))) return { ...base, screen: 'files' };
+  if ((base.screen === 'file' && !m && !convertible(D, base, base.file)) || (base.screen === 'doc' && !standing(D, base.doc))) return { ...base, screen: 'files' };
   return { ...base, parity: m?.revisions.at(-1)?.n ?? null };
 }
 /** A scene that loads documents, not one that moves a file. @param {any} D @param {any} S */
@@ -155,8 +156,14 @@ const loading = (D, S) => !!D.scenes[S.scene]?.loads;
 const standing = (D, id) => Object.values(D.documents).find((/** @type {any} */ d) => d.id === id) ?? null;
 /** The document that stands for a file: none in a scene that moves one, where the file is code until it is replaced. @param {any} D @param {any} S @param {string} file */
 const standsFor = (D, S, file) => (S.scene && !loading(D, S) ? null : D.documents[file] ?? null);
-/** The document open, as it loaded: null until it is read, or when it couldn't be. @param {any} D @param {any} S */
-const docOf = (D, S) => (S.screen === 'doc' && D.loaded[S.doc]?.sources ? D.loaded[S.doc] : null);
+/** The file of the list with this id. @param {any} D @param {string | null} id */
+export const fileOf = (D, id) => D.inventory.files.find((/** @type {any} */ f) => f.id === id) ?? null;
+/** Whether a file of the list is still code the rules can be asked to convert: no document stands for it, and it has no page of its own from its conversion. @param {any} D @param {any} S @param {string | null} id */
+export const convertible = (D, S, id) => !S.scene && !!id && !!fileOf(D, id) && !D.documents[id] && !moduleOfFile(D, id);
+/** What the rules wrote of the file open, once the person has had it converted. @param {any} D @param {any} S */
+const convertedAt = (D, S) => (S.screen === 'file' && convertible(D, S, S.file) && D.converted[S.file]?.sources ? D.converted[S.file] : null);
+/** The document open, as it loaded, or the file open as it was converted: null until it is read, or when it couldn't be. @param {any} D @param {any} S */
+const docOf = (D, S) => (S.screen === 'doc' && D.loaded[S.doc]?.sources ? D.loaded[S.doc] : convertedAt(D, S));
 /** The module of a file, if it has one. @param {any} D @param {string | null} file */
 const moduleOfFile = (D, file) => (file ? Object.values(D.modules).find((/** @type {any} */ m) => m.file === file) ?? null : null);
 /** The module the state is about: the scene's, else the file's open. @param {any} D @param {any} S */
@@ -221,9 +228,11 @@ export function apply(D, s0, t) {
   else if (k === 'folder') { s.screen = 'files'; s.folder = id; s.conversion = null; }
   else if (k === 'file') {
     // A file opened on the live page shows the parity its last revision kept.
-    if (!s.scene && (s.file !== id || s.screen !== 'file')) Object.assign(s, { conversion: null, asked: false, member: null, source: null, mech: null, diff: false, lives: [], tie: null, fx: {}, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
+    if (!s.scene && (s.file !== id || s.screen !== 'file')) Object.assign(s, { conversion: null, left: null, asked: false, member: null, source: null, mech: null, diff: false, lives: [], tie: null, fx: {}, parity: moduleOfFile(D, id)?.revisions.at(-1)?.n ?? null });
     s.screen = 'file'; s.file = id; s.sel = null;
   }
+  else if (k === 'rules') Object.assign(s, { screen: 'file', file: id, source: null, sel: null, left: null, conversion: null });
+  else if (k === 'left') s.left = s.left === id ? null : id;
   else if (k === 'doc') Object.assign(s, { screen: 'doc', doc: id, source: null, sel: null, tie: null, fx: {}, conversion: null });
   else if (k === 'member') s.member = id;
   else if (k === 'source') { s.source = id; s.sel = null; s.tie = null; }
@@ -291,6 +300,7 @@ export function targets(D, S) {
       const d = standsFor(D, S, id);
       if (d) out.add(`doc:${d.id}`);
       else if (!loading(D, S) && moduleOfFile(D, id)) out.add(`file:${id}`);
+      else if (convertible(D, S, id)) { out.add(`file:${id}`); if (!D.converted[id]?.running) out.add(`rules:${id}`); }
     }
   }
   const d = docOf(D, S), on = boardSource(D, S);
@@ -299,8 +309,10 @@ export function targets(D, S) {
     for (const c of Object.keys(d.callers)) out.add(`caller:${c}`);
     for (const p of circuitOf(D, docSource(D, S)).lay.parts) out.add(`part:${p.t}`);
     if (S.sel) out.add('close');
-    if (pilotOf(D, S)) out.add(`file:${pilotOf(D, S).file}`);
+    if (S.screen === 'doc' && pilotOf(D, S)) out.add(`file:${pilotOf(D, S).file}`);
+    if (S.screen === 'file') for (const x of leftOf(d)) out.add(`left:${x.kind}`);
   }
+  if (S.screen === 'file' && convertible(D, S, S.file) && !D.converted[S.file]?.running) out.add(`rules:${S.file}`);
   if (on) {
     const M = sourceBoard(D, S, on);
     M.runs.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`fx:${on.id}:${i}`));
@@ -414,7 +426,7 @@ function inputsOf(f) {
 /** The source of the document open that its screen shows: the one picked, else the first. @param {any} D @param {any} S */
 const docSource = (D, S) => { const d = docOf(D, S); return d.sources[S.source] ?? d.sources[d.order[0]]; };
 /** The source a board stands on: the file's as it stands, or the document's. @param {any} D @param {any} S */
-export const boardSource = (D, S) => (docOf(D, S) ? docSource(D, S) : S.screen === 'file' && moduleOf(D, S) ? currentSource(D, S) : null);
+export const boardSource = (D, S) => (convertedAt(D, S) ? null : docOf(D, S) ? docSource(D, S) : S.screen === 'file' && moduleOf(D, S) ? currentSource(D, S) : null);
 /** A digest, short. @param {any} v */
 const brief = (v) => String(v ?? '').replace(/^sha256:/, '').slice(0, 8);
 /** What one side of a parity step drew, handed out and met, short. @param {any} s @param {'a' | 'b'} side */
@@ -641,8 +653,8 @@ export const servedAt = (D, id) => ({ own: `/circuit/${pathOf(id)}`, original: `
 function viewbar(D, S) {
   const H = D.surface.shell.here, m = S.screen === 'file' ? moduleOf(D, S) : null;
   const views = D.surface.shell.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
-  const open = m?.file ?? (S.screen === 'doc' && S.doc ? pathOf(S.doc) : null);
-  const file = open ? `<span class="seg-b on">${icon(m ? 'file' : 'braces')}<span>${esc(open.split('/').at(-1))}</span></span>` : '';
+  const open = m?.file ?? (S.screen === 'doc' && S.doc ? pathOf(S.doc) : S.screen === 'file' ? S.file : null);
+  const file = open ? `<span class="seg-b on">${icon(S.screen === 'file' ? 'file' : 'braces')}<span>${esc(open.split('/').at(-1))}</span></span>` : '';
   return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(H.label)}"><span class="seg-b on" title="${esc(H.about)}">${icon(H.glyph)}<span>${esc(H.label)}</span></span></div><div class="seg">${views}${file}</div><p class="hint">${esc(H.about)}</p></div>`;
 }
 
@@ -685,9 +697,9 @@ function files(D, S) {
   const rows = I.files.filter((/** @type {any} */ f) => f.folder === folder.id).map((/** @type {any} */ f) => {
     const st = W.states[stateOf(D, S, f.id)], read = D.read[f.id];
     const doc = standsFor(D, S, f.id);
-    const name = doc ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(pathOf(doc.id).split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : modFiles.has(f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
+    const name = doc ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(pathOf(doc.id).split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : modFiles.has(f.id) || convertible(D, S, f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
     const marks = read && D.mechanics ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
-    return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span></td></tr>`;
+    return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span>${convertible(D, S, f.id) ? convertBtn(D, S, f.id) : ''}</td></tr>`;
   }).join('');
   const lit = moduleOf(D, S)?.scene ?? null;
   const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene && u.scene === lit ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
@@ -699,6 +711,39 @@ function files(D, S) {
 }
 
 // ------------------------------------------------------------------ a file
+
+/** Convert to SEJ: the press that has the rules read a file and write it. While they do, it says so. @param {any} D @param {any} S @param {string} id */
+function convertBtn(D, S, id) {
+  const W = D.surface.convert, at = D.converted[id];
+  return btn(`rules:${id}`, `${icon(at?.running ? 'clock' : 'braces')}<span>${esc(at?.running ? W.running : at?.sources ? W.again : W.act)}</span>`, 'act fk-convert', fill(W.actAbout, { file: id }), !!at?.running);
+}
+/**
+ * A file of the list that is still code: the file in colour, and Convert to SEJ. Converted, the circuit of each source the rules wrote with
+ * who wrote every part, and every place they left as code, each kind of syntax lighting its lines. @param {any} D @param {any} S
+ */
+function codeScreen(D, S) {
+  const W = D.surface.convert, F = D.surface.file, f = fileOf(D, S.file), at = D.converted[S.file], d = convertedAt(D, S), code = d?.code ?? D.codes[S.file]?.text ?? null;
+  const act = `<span class="opts">${convertBtn(D, S, S.file)}</span>`;
+  const left = d ? leftOf(d) : [];
+  const state = at?.running ? fill(W.steps[at.step ?? 'reading'], { n: at.files ?? 1 }) : at?.failed ? fill(W.failed, { code: at.failed }) : d ? fill(d.holes.length ? W.some : W.all, { whole: d.whole, functions: d.functions, left: d.holes.length }) : W.none;
+  const head = lens(at?.failed ? 'amber' : d ? (d.holes.length ? 'amber' : 'green') : 'blue', 'file', S.file, `${size(D, d?.bytes ?? f.bytes)} · ${state}`, act + (at?.failed ? note(W.failedAbout, 'refused') : ''));
+  const lit = new Map();
+  if (d) {
+    for (const h of d.holes) if (!S.left || S.left === (h.node ?? h.kind)) lit.set(h.line, `${W.left} · ${h.node ?? h.kind}`);
+    if (S.sel) { lit.clear(); for (const x of creditOf(d, docSource(D, S), S.sel)) if (x.line != null) lit.set(x.line, x.rule ?? D.surface.sejFile.credit[x.by]); }
+  }
+  const codePane = `<section class="fk-code fk-pane${d && !S.sel ? ' fk-left' : ''}">${paneHead('file', F.code, W.codeAbout, `<small>${esc(f.path)}</small>`)}${code == null ? note(D.codes[S.file]?.failed ? fill(W.unread, { error: D.codes[S.file].failed }) : W.reading) : `<div class="fk-src"><div class="fk-seg"><span class="fk-ln">1</span>${paintLines(D, languageOf(D.languages, f.path), code, 1, lit)}</div></div>`}</section>`;
+  if (!d) return `<div class="fk-page fk-filepage">${head}<div class="fk-panes fk-one">${codePane}</div></div>`;
+  const src = docSource(D, S), holes = (/** @type {string} */ id) => d.holes.filter((/** @type {any} */ h) => h.source === id).length;
+  const kinds = left.map((x) => `<button type="button" class="tile tone-amber${S.left === x.kind ? ' on' : ''}" data-t="left:${esc(x.kind)}" aria-pressed="${S.left === x.kind}">${icon('difference')}<span class="tile-l">${esc(W.kinds[x.kind] ?? x.kind)}</span><span class="tile-v">${esc(x.count)}</span><span class="tile-s">${esc(fill(W.lines, { lines: x.lines.slice(0, 6).join(', ') + (x.lines.length > 6 ? '…' : '') }))}</span></button>`).join('');
+  const blocked = d.unresolved.map((/** @type {any} */ x) => `<li class="rp-item"><div class="tb-row">${icon('link')}<b>${esc(x.dependency)}</b><small>${esc(W.reasons[x.reason] ?? x.reason)}</small></div></li>`).join('');
+  const leftLens = left.length || blocked ? lens('amber', 'difference', fill(W.leftHead, { n: d.holes.length }), W.leftAbout, `<div class="tiles fk-kinds">${kinds}</div>${blocked ? `<h4>${icon('link')}<span>${esc(W.blocked)}</span></h4><ol class="rp-list">${blocked}</ol>` : ''}`) : '';
+  const tabs = d.order.map((/** @type {string} */ id) => btn(`source:${id}`, `${icon(holes(id) ? 'difference' : 'check-circle')}<span>${esc(id)}</span>${holes(id) ? `<small>${holes(id)}</small>` : ''}`, `seg-b${src?.id === id ? ' on' : ''}`)).join('');
+  if (!src) return `<div class="fk-page fk-filepage">${head}${leftLens}<div class="fk-panes fk-one">${codePane}</div></div>`;
+  const circuitRow = `<section class="fk-circuitrow${S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', F.circuit, F.circuitAbout, `<small>${esc(src.id)}</small>`)}<div class="seg fk-tabs">${tabs}</div>${circuitHtml(D, S, src)}</div>${revealHtml(D, S, src)}</section>`;
+  const sejPane = `<section class="fk-sej fk-pane">${paneHead('braces', F.sej, F.sejAbout, `<small>${esc(src.id)}</small>`)}<pre class="sej-out fk-json">${paint(D, null, JSON.stringify(src, null, 2))}</pre></section>`;
+  return `<div class="fk-page fk-filepage">${head}${leftLens}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div></div>`;
+}
 
 /** @param {any} D @param {any} S */
 function fileScreen(D, S) {
@@ -962,6 +1007,6 @@ const readingNotice = (D) => D.readFailed ? note(D.surface.files.unverified) : '
 
 /** The view: its bar, and the screen open on its stage. @param {any} D @param {any} S */
 export function viewHtml(D, S) {
-  const page = S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  const page = S.screen === 'file' && moduleOf(D, S) ? fileScreen(D, S) : S.screen === 'file' && convertible(D, S, S.file) ? codeScreen(D, S) : S.screen === 'doc' && S.doc ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
   return `${viewbar(D, S)}<main class="stage fk-stage">${page}</main>`;
 }

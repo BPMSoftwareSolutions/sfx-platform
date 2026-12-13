@@ -61,8 +61,8 @@
     },
     "approval": {
       "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
-      "writing": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
-      "boundary": "sha256:83e57f6cf7e4372f3da9f67da43bf8d35c104c00ccce69a44a08305c37e259ef"
+      "writing": "sha256:f756837ebcb6e0b9f00b51a73c582b1c91c32ca343459e26f9e220f47bcdb9fa",
+      "boundary": "sha256:cca37e40b04ca95787b4a966efb52ccc5b57f1314bc226cade2006ad37d4b2a3"
     },
     "checks": [
       "values"
@@ -72,8 +72,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "api-catalogue-js-sha256",
     "revision": {
-      "n": 11,
-      "digest": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0"
+      "n": 22,
+      "digest": "sha256:f756837ebcb6e0b9f00b51a73c582b1c91c32ca343459e26f9e220f47bcdb9fa"
     },
     "app": {
       "state": {},
@@ -129,9 +129,9 @@
         "file": "api-catalogue/js/sha256.js",
         "retired": "retirement/api-catalogue/js/sha256.js",
         "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
-        "parity": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
-        "boundary": "sha256:83e57f6cf7e4372f3da9f67da43bf8d35c104c00ccce69a44a08305c37e259ef",
-        "digest": "sha256:296e95b46519570460ed600a6d1eeeb2e7de201e9a96226f12c25ea8631feb15"
+        "parity": "sha256:f756837ebcb6e0b9f00b51a73c582b1c91c32ca343459e26f9e220f47bcdb9fa",
+        "boundary": "sha256:cca37e40b04ca95787b4a966efb52ccc5b57f1314bc226cade2006ad37d4b2a3",
+        "digest": "sha256:71a15500a5ae5978eab673ef4f5b0016890b40011e5bce0556b79796d6794725"
       }
     ]
   },
@@ -145,8 +145,8 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 11,
-        "digest": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
+        "n": 22,
+        "digest": "sha256:f756837ebcb6e0b9f00b51a73c582b1c91c32ca343459e26f9e220f47bcdb9fa",
         "holds": true,
         "examples": 2,
         "digestOfExamples": "sha256:52b3d26f315a1c3108d59ca28942aa51225bf9ef0925561d16bd435df87929a9"
@@ -159,7 +159,8 @@
       "intent": "Return the value of sha256 to its caller.",
       "given": [
         {
-          "name": "text"
+          "name": "text",
+          "type": "string"
         }
       ],
       "steps": [
@@ -185,7 +186,61 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "api-catalogue-sha256-sha256",
+        "title": "SHA-256 of a text as lower-case hex",
+        "purpose": "Give the caller the SHA-256 of a text's UTF-8 bytes as lower-case hex, so a document or catalogue can be named by the digest of what it holds.",
+        "story": {
+          "as": "a caller naming a document or catalogue by its content",
+          "want": "the SHA-256 of a text's UTF-8 bytes as lower-case hex",
+          "soThat": "the same text is named by the same digest in a page and in scripts/check.mjs"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "digest-text",
+            "title": "Digest a text",
+            "given": [
+              "A string text."
+            ],
+            "when": [
+              "The caller asks for the SHA-256 of text."
+            ],
+            "then": [
+              "it ends SHA256_DONE",
+              "The caller receives the SHA-256 of the text's UTF-8 bytes as lower-case hex."
+            ],
+            "fixtures": [
+              "api-catalogue-sha256-sha256#SHA256_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "SHA256_DONE",
+            "says": "The caller receives the SHA-256 of the text's UTF-8 bytes as lower-case hex.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "api-catalogue-sha256-sha256-requested",
+          "responsibility": "Encode the text as UTF-8 bytes, pad them to whole 64-byte blocks with the message length in bits at the end, run the SHA-256 rounds over each block, and return the eight state words as lower-case hex, each padded to eight digits."
+        },
+        "input": {
+          "contract": "api-catalogue-sha256-sha256-request.v1",
+          "fields": [
+            {
+              "name": "text",
+              "says": "The string whose UTF-8 bytes are digested.",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "api-catalogue-sha256-sha256-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -198,10 +253,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 11,
+      "revision": 22,
       "origin": "local declared-provider qualification",
-      "program": "sha256:03243ea87e1db615a2e860be502e4e15630e81866b2d073569814f7abdcc158c",
-      "mapping": "sha256:ba273508c4572981f7cf6bb081d4be9c91b30261a94cbf39573b63a2a6ab5169"
+      "program": "sha256:68e095c3225a585e973fe27ccfd4703259fe72c420588f990edf237d67782bee",
+      "mapping": "sha256:7b9d106f521c71ca30731f9e1d5cd36ad46d98f27d3d9b436f9cbbf0ba59e0a2"
     },
     "trace": {
       "api-catalogue-sha256-sha256": [
@@ -210,7 +265,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 11,
+          "n": 22,
           "line": 16,
           "at": "answer"
         },
@@ -219,7 +274,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 11,
+          "n": 22,
           "line": 6,
           "at": "answer"
         },
@@ -228,7 +283,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 11,
+          "n": 22,
           "line": 16,
           "at": "answer"
         },
@@ -237,9 +292,19 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 11,
+          "n": 22,
           "line": 16,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:SHA256_DONE"
+        },
+        {
+          "form": "type:text",
+          "by": "model",
+          "at": "given"
         }
       ]
     },
@@ -301,15 +366,67 @@
           "from": "live-circuit/circuit/api-catalogue/js/publication.js activeRead docs/maintenance/evidence/2026-12-10/api-catalogue-fixtures/active-39.json.gz parse-python-syntax"
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "api-catalogue-sha256-sha256#done": "SHA256_DONE"
+      },
+      "types": {
+        "api-catalogue-sha256-sha256": {
+          "text": "string"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The catalogue store names a document and a catalogue by the SHA-256 of a text's UTF-8 bytes as lower-case hex, the same in a page and in scripts/check.mjs.",
+        "providers": {},
+        "specs": {
+          "api-catalogue-sha256-sha256": {
+            "title": "SHA-256 of a text as lower-case hex",
+            "purpose": "Give the caller the SHA-256 of a text's UTF-8 bytes as lower-case hex, so a document or catalogue can be named by the digest of what it holds.",
+            "story": {
+              "as": "a caller naming a document or catalogue by its content",
+              "want": "the SHA-256 of a text's UTF-8 bytes as lower-case hex",
+              "soThat": "the same text is named by the same digest in a page and in scripts/check.mjs"
+            },
+            "input": {
+              "text": "The string whose UTF-8 bytes are digested."
+            },
+            "responsibility": "Encode the text as UTF-8 bytes, pad them to whole 64-byte blocks with the message length in bits at the end, run the SHA-256 rounds over each block, and return the eight state words as lower-case hex, each padded to eight digits.",
+            "outcomes": {
+              "SHA256_DONE": "The caller receives the SHA-256 of the text's UTF-8 bytes as lower-case hex."
+            },
+            "scenarios": [
+              {
+                "id": "digest-text",
+                "title": "Digest a text",
+                "given": [
+                  "A string text."
+                ],
+                "when": [
+                  "The caller asks for the SHA-256 of text."
+                ],
+                "ends": "SHA256_DONE",
+                "then": [
+                  "The caller receives the SHA-256 of the text's UTF-8 bytes as lower-case hex."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
     "file": "api-catalogue/sha256.js",
     "fingerprint": "sha256:3b4adb5643162ae6386379148e585ce6dcc366d14a14b246edb62fe05248c09c",
     "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
-    "writing": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
-    "revision": 11,
-    "boundary": "sha256:83e57f6cf7e4372f3da9f67da43bf8d35c104c00ccce69a44a08305c37e259ef",
+    "writing": "sha256:f756837ebcb6e0b9f00b51a73c582b1c91c32ca343459e26f9e220f47bcdb9fa",
+    "boundary": "sha256:cca37e40b04ca95787b4a966efb52ccc5b57f1314bc226cade2006ad37d4b2a3",
+    "revision": 22,
     "sources": 1,
     "fixtures": 1,
     "passed": [

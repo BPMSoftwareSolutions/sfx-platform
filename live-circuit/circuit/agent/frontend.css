@@ -194,6 +194,12 @@
   .fk-into { display: inline-flex; align-items: center; gap: 4px; color: var(--violet); }
   .fk-src code.ca-paint .fk-l { display: block; min-height: 1.55em; }
   .fk-src code.ca-paint .fk-l.is-lit { background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 3px 0 var(--gold); }
+  .fk-left .fk-src code.ca-paint .fk-l.is-lit { background: color-mix(in srgb, var(--amber) 14%, transparent); box-shadow: inset 3px 0 var(--amber); }
+  .fk-panes.fk-one { grid-template-columns: minmax(0, 1fr); }
+  .fk-table .fk-convert { margin-left: 10px; padding: 3px 9px; font-size: 12px; }
+  .fk-kinds { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .fk-kinds .tile { text-align: left; cursor: pointer; }
+  .fk-tabs .seg-b small { color: var(--amber); margin-left: 4px; }
   .fk-by { margin: 0 0 2px 17px; }
   .fk-mtable td:first-child { white-space: nowrap; }
   .fk-det .tb-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }

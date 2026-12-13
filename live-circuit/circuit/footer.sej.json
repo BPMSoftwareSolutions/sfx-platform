@@ -134,7 +134,7 @@
         "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
         "parity": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
         "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
-        "digest": "sha256:f13d50c16b7459e7fef74bc5565cab4714748883a8f131ab520547430f10b035"
+        "digest": "sha256:60ec0daa0eeb1efd16b6411675337b6484612bc72b8c01130e7d026feb9508a9"
       },
       {
         "module": "footer",
@@ -144,7 +144,7 @@
         "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
         "parity": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
         "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
-        "digest": "sha256:39aadf3a7689e0e3bd6ee7b7fb2065aa2bca1a9f795a0e7a2d2118908f6f89a7"
+        "digest": "sha256:1741ae3f2340be5e2678737657099a0ee73f250911aa37b3f72f06bd8aa11b06"
       }
     ]
   },
@@ -210,7 +210,62 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "footer-open",
+        "title": "Open the footer view",
+        "purpose": "Keep the links the console called the footer view with and start its instances' heard state over, so a new call makes everything anew.",
+        "story": {
+          "as": "a console caller opening the footer view",
+          "want": "the links I called it with kept and its instances' heard state started over",
+          "soThat": "a new call makes everything anew"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "open-view",
+            "title": "Open with the console's links",
+            "given": [
+              "The console calls the footer view with links."
+            ],
+            "when": [
+              "The view is opened."
+            ],
+            "then": [
+              "it ends OPEN_DONE",
+              "The links are kept.",
+              "The instances' heard state starts over."
+            ],
+            "fixtures": [
+              "port:open"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "OPEN_DONE",
+            "says": "The links are kept and the instances' heard state starts over.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "footer-open-requested",
+          "responsibility": "Keep the links the console called the footer view with and start its instances' heard state over."
+        },
+        "input": {
+          "contract": "footer-open-request.v1",
+          "fields": [
+            {
+              "name": "links",
+              "says": "The links the console called the footer view with, kept as an array.",
+              "type": "array"
+            }
+          ]
+        },
+        "outcomeContract": "footer-open-result.v1",
+        "levels": []
+      }
     },
     "footer-mount-footer": {
       "id": "footer-mount-footer",
@@ -412,7 +467,80 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "footer-mount-footer",
+        "title": "Mount the footer",
+        "purpose": "Draw the footer region's members from the kept links and the view, and draw nothing when the region is missing.",
+        "story": {
+          "as": "a caller mounting the footer",
+          "want": "the footer region's members drawn from the kept links",
+          "soThat": "the footer shows its logo, credit, links and release"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "mount-region",
+            "title": "Mount into the footer region",
+            "given": [
+              "The links kept from opening the view.",
+              "What the view's instances have heard, empty until an instance hears something."
+            ],
+            "when": [
+              "The footer is mounted."
+            ],
+            "then": [
+              "it ends MOUNT_FOOTER_DONE",
+              "When the footer region is present, its members are drawn from the kept links and the view.",
+              "When the footer region is missing, nothing is drawn."
+            ],
+            "fixtures": [
+              "view:mount-footer"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "drawn",
+            "takes": [
+              "region",
+              "view"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Draw the footer region's members from the kept links and the view."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "MOUNT_FOOTER_DONE",
+            "says": "The footer region's members are drawn, or nothing is drawn when the region is missing.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "footer-mount-footer-requested",
+          "responsibility": "Draw the footer region's members from the kept links and the view, and draw nothing when the region is missing."
+        },
+        "input": {
+          "contract": "footer-mount-footer-request.v1",
+          "fields": [
+            {
+              "name": "links",
+              "says": "The links kept from opening the view, defaulting to the footer navigation when none are given.",
+              "type": "array"
+            },
+            {
+              "name": "instances",
+              "says": "What the view's instances have heard, empty until an instance hears something.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "footer-mount-footer-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -658,15 +786,115 @@
           "outcome": "MOUNT_FOOTER_DONE"
         }
       }
-    ]
+    ],
+    "turn": {
+      "names": {
+        "footer-open#done": "OPEN_DONE",
+        "footer-mount-footer#done": "MOUNT_FOOTER_DONE"
+      },
+      "types": {
+        "footer-open": {
+          "links": "array"
+        },
+        "footer-mount-footer": {
+          "links": "array",
+          "instances": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The footer view is opened with the console's links and its instances' heard state starts over; mounting draws the footer region's members from the kept links, and nothing is drawn when the region is missing.",
+        "providers": {
+          "embody": {
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Draw the footer region's members from the kept links and the view."
+          }
+        },
+        "specs": {
+          "footer-open": {
+            "title": "Open the footer view",
+            "purpose": "Keep the links the console called the footer view with and start its instances' heard state over, so a new call makes everything anew.",
+            "story": {
+              "as": "a console caller opening the footer view",
+              "want": "the links I called it with kept and its instances' heard state started over",
+              "soThat": "a new call makes everything anew"
+            },
+            "input": {
+              "links": "The links the console called the footer view with, kept as an array."
+            },
+            "responsibility": "Keep the links the console called the footer view with and start its instances' heard state over.",
+            "outcomes": {
+              "OPEN_DONE": "The links are kept and the instances' heard state starts over."
+            },
+            "scenarios": [
+              {
+                "id": "open-view",
+                "title": "Open with the console's links",
+                "given": [
+                  "The console calls the footer view with links."
+                ],
+                "when": [
+                  "The view is opened."
+                ],
+                "ends": "OPEN_DONE",
+                "then": [
+                  "The links are kept.",
+                  "The instances' heard state starts over."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "footer-mount-footer": {
+            "title": "Mount the footer",
+            "purpose": "Draw the footer region's members from the kept links and the view, and draw nothing when the region is missing.",
+            "story": {
+              "as": "a caller mounting the footer",
+              "want": "the footer region's members drawn from the kept links",
+              "soThat": "the footer shows its logo, credit, links and release"
+            },
+            "input": {
+              "links": "The links kept from opening the view, defaulting to the footer navigation when none are given.",
+              "instances": "What the view's instances have heard, empty until an instance hears something."
+            },
+            "responsibility": "Draw the footer region's members from the kept links and the view, and draw nothing when the region is missing.",
+            "outcomes": {
+              "MOUNT_FOOTER_DONE": "The footer region's members are drawn, or nothing is drawn when the region is missing."
+            },
+            "scenarios": [
+              {
+                "id": "mount-region",
+                "title": "Mount into the footer region",
+                "given": [
+                  "The links kept from opening the view.",
+                  "What the view's instances have heard, empty until an instance hears something."
+                ],
+                "when": [
+                  "The footer is mounted."
+                ],
+                "ends": "MOUNT_FOOTER_DONE",
+                "then": [
+                  "When the footer region is present, its members are drawn from the kept links and the view.",
+                  "When the footer region is missing, nothing is drawn."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
+    }
   },
   "proof": {
     "file": "circuit/footer.js",
     "fingerprint": "sha256:143e74c192535358a9005908946f30d03e7f26cdecb02949cc30eb1e13aadaca",
     "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
     "writing": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
-    "revision": 4,
     "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
+    "revision": 4,
     "sources": 2,
     "fixtures": 2,
     "passed": [

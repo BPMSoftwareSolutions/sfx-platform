@@ -120,8 +120,11 @@ node --import ./tools/frontend-kernel/register.mjs tools/frontend-kernel/writing
 
 1. `ask` continues until two replies agree and writes a candidate. It keeps the run IDs under ignored
    `artifacts/frontend-kernel/specs/`, so running it again resumes and pays for nothing twice.
-2. Read every sentence beside the original. The checks hold a spec's structure to its source. They can't tell
-   whether a sentence is true.
+2. Read every sentence beside the original, and each scenario beside the recorded runs that prove it. The checks
+   hold a spec's structure to its source. They can't tell whether a sentence is true. A scenario that tells one
+   case as if it always happened is the commonest fault.
+   Where one is wrong, don't rewrite it. Say what is wrong with `review <inventory-id> <source> <words>` and ask
+   again. The note goes out with the question and stays with the runs.
 3. `verify` replays the kept runs and admits none.
 4. `install`, `prove` and `seal` put the document in place, run it through both clients and write the receipt.
 

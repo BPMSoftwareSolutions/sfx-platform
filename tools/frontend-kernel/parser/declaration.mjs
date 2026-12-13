@@ -42,7 +42,7 @@ function noDynamicSyntax(label, source) {
     throw new Error(`${label} must be a classic script for the admitted vm.Script profile`);
 }
 
-export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings = 0 } = {}) {
+export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings = 0, links = false } = {}) {
   const acornResponse = await fetchImpl(ACORN_URL, { redirect: 'error' });
   if (!acornResponse.ok) throw new Error(`Acorn artifact fetch failed: ${acornResponse.status}`);
   const compressed = Buffer.from(await acornResponse.arrayBuffer());
@@ -182,9 +182,34 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
       }
     }
     modules.lower = modules.lower.replace(dispatch, () => writer + '\n' + dispatch);
-    const links = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
-    noDynamicSyntax('writing/imports.js', links);
-    modules.answer = 'if (request.moduleIndex) {\n' + links + '\n} else {\n' + modules.answer + '\n}';
+    const index = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/imports.js'), 'utf8')).replaceAll('\r\n', '\n');
+    noDynamicSyntax('writing/imports.js', index);
+    if (!links) modules.answer = 'if (request.moduleIndex) {\n' + index + '\n} else {\n' + modules.answer + '\n}';
+    else {
+      // One request reads a file with the files it links to: each is answered by the same two expressions, now a function's returns.
+      const returned = (text, name) => {
+        const open = '\n(function ' + name + '(';
+        assert.equal(text.split(open).length, 2, 'The ' + name + ' expression changed');
+        return text.replace(open, () => '\nreturn (function ' + name + '(');
+      };
+      const follow = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/links.js'), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax('writing/links.js', follow);
+      const measure = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/measure.js'), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax('writing/measure.js', measure);
+      // A file is read with everything it links to, so its tree is laid out once for the rules that ask about the whole of it.
+      const walk = (await readFile(path.join(ROOT, 'docs/frontend-kernel/writing/visit.js'), 'utf8')).replaceAll('\r\n', '\n');
+      noDynamicSyntax('writing/visit.js', walk);
+      const walked = /^  function visit\(node, apply\) \{\n(?:    .*\n)+  \}\n/m;
+      assert.equal(modules.lower.split('function visit(').length, 2, 'The tree walk changed');
+      assert.match(modules.lower, walked);
+      modules.lower = modules.lower.replace(walked, () => walk);
+      // The answer stands last: it is the program's value.
+      const { answer } = modules;
+      delete modules.answer;
+      modules.measure = measure;
+      modules.answer = 'globalThis.respond = function respond(request) {\nif (request.moduleIndex) {\n' + returned(index, 'moduleIndex')
+        + '\n}\n' + returned(answer, 'answer') + '\n};\n' + follow;
+    }
   }
   const guard = [
     "if (request.status !== 'READY' || request.memberDigest !== " + JSON.stringify(ACORN_DIGEST),
@@ -199,7 +224,7 @@ export async function buildParserDeclaration({ fetchImpl = fetch, moduleBindings
   const program = [
     { bind: 'script', invocation: 'new Script', arguments: [literal(bundle)] },
     { bind: 'answer', invocation: 'script.runInNewContext', arguments: [scope('sandbox'),
-      literal({ timeout: 10000, contextCodeGeneration: { strings: false, wasm: false } })] },
+      literal({ timeout: links ? 60000 : 10000, contextCodeGeneration: { strings: false, wasm: false } })] },
   ];
   const operation = {
     operationId: 'read',

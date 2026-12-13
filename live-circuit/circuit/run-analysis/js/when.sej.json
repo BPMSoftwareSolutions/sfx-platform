@@ -24,8 +24,8 @@
     },
     "approval": {
       "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-      "writing": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-      "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe"
+      "writing": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+      "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83"
     },
     "checks": [
       "values"
@@ -36,7 +36,7 @@
     "module": "run-analysis-js-when",
     "revision": {
       "n": 22,
-      "digest": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168"
+      "digest": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d"
     },
     "app": {
       "state": {},
@@ -414,9 +414,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:7c350b3c042b9ca78a07648c32890224679f257ed5bec6ceac075b227fe76fad"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:42260a8cfe03885a15e4621e44c25c919109064d12051891e15394734c895ca9"
       },
       {
         "module": "run-analysis-js-when",
@@ -424,9 +424,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:0cbd2d9cf8d0e02f50a235915273467ce0e974175155bbbc230c79c7e6ca251f"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:ab8acaff70fa9e4fd49d2645a167dacaf05da80f7c6d0cac66ad3a2bb2dad7e4"
       },
       {
         "module": "run-analysis-js-when",
@@ -434,9 +434,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:880d1f9ebe55072e7c6864cb3261b04a24e303321db873704077e2a1f557a1c4"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:0d70e62ddda447af5df195caadf53d8d6ea6b5e4de13e33ac1c0d7a751af732f"
       },
       {
         "module": "run-analysis-js-when",
@@ -444,9 +444,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:b1679a5933372ac1c7366466e7e3f56fab843c582f3080bd32987ac613cd28d8"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:0fbd0b10c024991f9dae3f09e0ff0b8e251a6e41a801dfa066f2c7d5213c31f3"
       },
       {
         "module": "run-analysis-js-when",
@@ -454,9 +454,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:d568ac49c6355afd3ed4b75df602264e4a38675549713bbbc5c38b600974911f"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:24548dcad648c1ab1c7d5d8096e347efe7032c59bc1b04e6574ed2b0fa733da2"
       },
       {
         "module": "run-analysis-js-when",
@@ -464,9 +464,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:e8a5dda44decfa3eb6a14fc40a5e026e5513df1cbbdacedae8e362f9cb882e69"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:6e5bd3836e8132624488930b9d2ac7b56e16a70e0ea647ea1c8e14cf095ed4ee"
       },
       {
         "module": "run-analysis-js-when",
@@ -474,9 +474,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:48564611495e718e1cbdbcc7003737815d9bf76dddae69344c59bb4a31059247"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:4767ee23b6f278830f43ebb1e81dfeec02cc846ce48fa561649561f30b387706"
       },
       {
         "module": "run-analysis-js-when",
@@ -484,9 +484,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:d074faacc691cbca6d735654df0916ce9890a0037e6a392af291841e809f69ba"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:c436a0a9c87159edb5b66474963e4368e881e2b104ee8068aa23cb624f171f86"
       },
       {
         "module": "run-analysis-js-when",
@@ -494,9 +494,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:6a919ea816e11a78cdfd797f08c488ab222e984fc3d91e258dc642dd18387d20"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:a34e66c3517a135786ec1dfddeea84e2f4a51f44d2b8212ebcf416f18976070d"
       },
       {
         "module": "run-analysis-js-when",
@@ -504,9 +504,9 @@
         "file": "run-analysis/js/when.js",
         "retired": "retirement/run-analysis/js/when.js",
         "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-        "parity": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
-        "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
-        "digest": "sha256:1ee7f37350295e84ad71a25ab232abe50c8e0940828030ddef47ccec17aab3ee"
+        "parity": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+        "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
+        "digest": "sha256:c396c03939a91b469179da070b1ed68bcd8081e668108d4aba3337b8e9dd82d8"
       }
     ]
   },
@@ -521,7 +521,7 @@
     "revisions": [
       {
         "n": 22,
-        "digest": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
+        "digest": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
         "holds": true,
         "examples": 11,
         "digestOfExamples": "sha256:edc47de0f0851cbfdc56f401c06838c2fe014cb478c814887348f6a1242da845"
@@ -557,14 +557,61 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-parts",
+        "title": "How many values each part of the time takes",
+        "purpose": "Give the caller the count of values each part of the time takes, so other helpers can wrap a part within its range.",
+        "story": {
+          "as": "a caller of the date and time helpers",
+          "want": "the count of values each part of the time takes",
+          "soThat": "a part can be kept within its range"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "counts-returned",
+            "title": "The part counts are returned",
+            "given": [],
+            "when": [
+              "the caller asks for the part counts"
+            ],
+            "then": [
+              "it ends PARTS_DONE",
+              "the caller receives the counts for hours, minutes and seconds"
+            ],
+            "fixtures": [
+              "run-analysis-when-parts#PARTS_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "PARTS_DONE",
+            "says": "The caller receives the counts for hours, minutes and seconds.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-parts-requested",
+          "responsibility": "Returns the fixed counts for hours, minutes and seconds."
+        },
+        "input": {
+          "contract": "run-analysis-when-parts-request.v1",
+          "fields": []
+        },
+        "outcomeContract": "run-analysis-when-parts-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-parts-of": {
       "id": "run-analysis-when-parts-of",
       "intent": "Return the value of partsOf to its caller.",
       "given": [
         {
-          "name": "text"
+          "name": "text",
+          "type": "string"
         }
       ],
       "steps": [
@@ -943,14 +990,70 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-parts-of",
+        "title": "A field's text as its parts",
+        "purpose": "Read a field's text and give the caller its date, time parts, fraction and suffix, or null when the text does not fit.",
+        "story": {
+          "as": "a caller holding a field's text",
+          "want": "the text read as its date and time parts",
+          "soThat": "the parts can be changed and written back"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "text-read",
+            "title": "The text is read as parts",
+            "given": [
+              "a field's text"
+            ],
+            "when": [
+              "the text is trimmed and read"
+            ],
+            "then": [
+              "it ends PARTS_OF_DONE",
+              "the caller receives the date, hour, minute, second, fraction and suffix when the text fits",
+              "the caller receives null when the text does not fit"
+            ],
+            "fixtures": [
+              "run-analysis-when-parts-of#PARTS_OF_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "PARTS_OF_DONE",
+            "says": "The caller receives the date, hour, minute, second, fraction and suffix read from the text, or null when the text does not fit.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-parts-of-requested",
+          "responsibility": "Trims the text, reads it as a date with optional time, fraction and suffix, and returns those parts, or null when the text does not fit."
+        },
+        "input": {
+          "contract": "run-analysis-when-parts-of-request.v1",
+          "fields": [
+            {
+              "name": "text",
+              "says": "The field's text, or null or undefined; it is trimmed and read as a date with optional time, fraction and suffix.",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-parts-of-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-text-of": {
       "id": "run-analysis-when-text-of",
       "intent": "Return the value of textOf to its caller.",
       "given": [
         {
-          "name": "p"
+          "name": "p",
+          "type": "object"
         }
       ],
       "steps": [
@@ -1332,14 +1435,69 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-text-of",
+        "title": "Parts written as the field's text",
+        "purpose": "Write a set of parts back as the field's text, with the time padded and the fraction and suffix kept.",
+        "story": {
+          "as": "a caller holding a set of parts",
+          "want": "the parts written as the field's text",
+          "soThat": "the changed parts can be shown in the field"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "parts-written",
+            "title": "The parts are written as text",
+            "given": [
+              "a set of parts with a date, hour, minute, second, fraction and suffix"
+            ],
+            "when": [
+              "the parts are written back"
+            ],
+            "then": [
+              "it ends TEXT_OF_DONE",
+              "the caller receives the date, the padded time, the fraction when present, and the suffix as one text"
+            ],
+            "fixtures": [
+              "run-analysis-when-text-of#TEXT_OF_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "TEXT_OF_DONE",
+            "says": "The caller receives the parts written as the field's text.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-text-of-requested",
+          "responsibility": "Returns the date, the padded hour, minute and second, the fraction when present, and the suffix as one text."
+        },
+        "input": {
+          "contract": "run-analysis-when-text-of-request.v1",
+          "fields": [
+            {
+              "name": "p",
+              "says": "The parts to write: a date, hour, minute, second, fraction and suffix.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-text-of-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-midnight": {
       "id": "run-analysis-when-midnight",
       "intent": "Return the value of midnight to its caller.",
       "given": [
         {
-          "name": "date"
+          "name": "date",
+          "type": "string"
         }
       ],
       "steps": [
@@ -1372,17 +1530,73 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-midnight",
+        "title": "Midnight of a date",
+        "purpose": "Give the caller the parts for midnight of a date, with no time, fraction or suffix.",
+        "story": {
+          "as": "a caller that needs a starting time for a date",
+          "want": "the parts for midnight of that date",
+          "soThat": "a time can be built from a date alone"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "midnight-parts",
+            "title": "Midnight parts are returned",
+            "given": [
+              "a date"
+            ],
+            "when": [
+              "midnight of the date is asked for"
+            ],
+            "then": [
+              "it ends MIDNIGHT_DONE",
+              "the caller receives the date with hour, minute and second at zero and an empty fraction and suffix"
+            ],
+            "fixtures": [
+              "run-analysis-when-midnight#MIDNIGHT_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "MIDNIGHT_DONE",
+            "says": "The caller receives the parts for midnight of the date.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-midnight-requested",
+          "responsibility": "Returns the given date with hour, minute and second at zero and an empty fraction and suffix."
+        },
+        "input": {
+          "contract": "run-analysis-when-midnight-request.v1",
+          "fields": [
+            {
+              "name": "date",
+              "says": "The date to take midnight of.",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-midnight-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-add-days": {
       "id": "run-analysis-when-add-days",
       "intent": "Return the value of addDays to its caller.",
       "given": [
         {
-          "name": "date"
+          "name": "date",
+          "type": "string"
         },
         {
-          "name": "n"
+          "name": "n",
+          "type": "number"
         }
       ],
       "steps": [
@@ -2356,17 +2570,79 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-add-days",
+        "title": "A date moved by days",
+        "purpose": "Move a date by a number of days and give the caller the resulting date.",
+        "story": {
+          "as": "a caller placing dates in a calendar",
+          "want": "a date moved by a number of days",
+          "soThat": "neighbouring dates can be found"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "date-moved",
+            "title": "The date is moved by days",
+            "given": [
+              "a starting date",
+              "a number of days to move by"
+            ],
+            "when": [
+              "the date is moved"
+            ],
+            "then": [
+              "it ends ADD_DAYS_DONE",
+              "the caller receives the date that many days later or earlier"
+            ],
+            "fixtures": [
+              "run-analysis-when-add-days#ADD_DAYS_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "ADD_DAYS_DONE",
+            "says": "The caller receives the date moved by the given days.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-add-days-requested",
+          "responsibility": "Splits the date, moves it by the given days in UTC, and returns the resulting date."
+        },
+        "input": {
+          "contract": "run-analysis-when-add-days-request.v1",
+          "fields": [
+            {
+              "name": "date",
+              "says": "The starting date as year, month and day.",
+              "type": "string"
+            },
+            {
+              "name": "n",
+              "says": "The number of days to move by, forward or back.",
+              "type": "number"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-add-days-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-add-months": {
       "id": "run-analysis-when-add-months",
       "intent": "Return the value of addMonths to its caller.",
       "given": [
         {
-          "name": "month"
+          "name": "month",
+          "type": "string"
         },
         {
-          "name": "n"
+          "name": "n",
+          "type": "number"
         }
       ],
       "steps": [
@@ -3292,17 +3568,79 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-add-months",
+        "title": "A month moved by months",
+        "purpose": "Move a month by a number of months and give the caller the resulting month.",
+        "story": {
+          "as": "a caller placing months in a calendar",
+          "want": "a month moved by a number of months",
+          "soThat": "neighbouring months can be found"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "month-moved",
+            "title": "The month is moved by months",
+            "given": [
+              "a starting month",
+              "a number of months to move by"
+            ],
+            "when": [
+              "the month is moved"
+            ],
+            "then": [
+              "it ends ADD_MONTHS_DONE",
+              "the caller receives the month that many months later or earlier"
+            ],
+            "fixtures": [
+              "run-analysis-when-add-months#ADD_MONTHS_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "ADD_MONTHS_DONE",
+            "says": "The caller receives the month moved by the given months.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-add-months-requested",
+          "responsibility": "Splits the month, moves it by the given months in UTC, and returns the resulting month."
+        },
+        "input": {
+          "contract": "run-analysis-when-add-months-request.v1",
+          "fields": [
+            {
+              "name": "month",
+              "says": "The starting month as year and month.",
+              "type": "string"
+            },
+            {
+              "name": "n",
+              "says": "The number of months to move by, forward or back.",
+              "type": "number"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-add-months-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-weeks-of": {
       "id": "run-analysis-when-weeks-of",
       "intent": "Return the value of weeksOf to its caller.",
       "given": [
         {
-          "name": "month"
+          "name": "month",
+          "type": "string"
         },
         {
-          "name": "weekStart"
+          "name": "weekStart",
+          "type": "number"
         }
       ],
       "steps": [
@@ -4971,23 +5309,87 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-weeks-of",
+        "title": "Six weeks of dates covering a month",
+        "purpose": "Give the caller six weeks of dates that cover a month, starting from the chosen first day of the week.",
+        "story": {
+          "as": "a caller drawing a month's calendar",
+          "want": "six weeks of dates covering the month",
+          "soThat": "the calendar grid can be filled"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "weeks-built",
+            "title": "Six weeks of dates are returned",
+            "given": [
+              "a month to cover",
+              "a first day of the week"
+            ],
+            "when": [
+              "the weeks covering the month are built"
+            ],
+            "then": [
+              "it ends WEEKS_OF_DONE",
+              "the caller receives six weeks of seven dates starting from the chosen week's first day"
+            ],
+            "fixtures": [
+              "run-analysis-when-weeks-of#WEEKS_OF_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "WEEKS_OF_DONE",
+            "says": "The caller receives six weeks of seven dates covering the month.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-weeks-of-requested",
+          "responsibility": "Finds the first day of the month, counts back to the chosen week's first day, and returns six weeks of seven dates from there."
+        },
+        "input": {
+          "contract": "run-analysis-when-weeks-of-request.v1",
+          "fields": [
+            {
+              "name": "month",
+              "says": "The month to cover as year and month.",
+              "type": "string"
+            },
+            {
+              "name": "weekStart",
+              "says": "The first day of the week, from zero for Sunday to six for Saturday.",
+              "type": "number"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-weeks-of-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-typed-part": {
       "id": "run-analysis-when-typed-part",
       "intent": "Return the value of typedPart to its caller.",
       "given": [
         {
-          "name": "text"
+          "name": "text",
+          "type": "string"
         },
         {
-          "name": "part"
+          "name": "part",
+          "type": "string"
         },
         {
-          "name": "typed"
+          "name": "typed",
+          "type": "string"
         },
         {
-          "name": "date"
+          "name": "date",
+          "type": "string"
         }
       ],
       "steps": [
@@ -6943,23 +7345,101 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-typed-part",
+        "title": "One part of the time typed",
+        "purpose": "Write the text with one part of its time replaced by what was typed, keeping the last digits that fit the part's range.",
+        "story": {
+          "as": "a person typing into a date and time field",
+          "want": "the typed digits to replace one part of the time",
+          "soThat": "typing over a part reads as expected"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "part-typed",
+            "title": "The typed part replaces one part of the time",
+            "given": [
+              "a field's text",
+              "which part is typed",
+              "what was typed",
+              "a date for when the text has none"
+            ],
+            "when": [
+              "the typed digits replace that part"
+            ],
+            "then": [
+              "it ends TYPED_PART_DONE",
+              "the caller receives the text with that part replaced",
+              "the fraction keeps up to seven digits",
+              "the hour, minute and second keep the last two digits typed, or the last one alone when two would pass the part's range"
+            ],
+            "fixtures": [
+              "run-analysis-when-typed-part#TYPED_PART_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "TYPED_PART_DONE",
+            "says": "The caller receives the text with the typed part replaced.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-typed-part-requested",
+          "responsibility": "Reads the text as parts or falls back to midnight of the date, keeps the typed digits, and returns the text with that part replaced."
+        },
+        "input": {
+          "contract": "run-analysis-when-typed-part-request.v1",
+          "fields": [
+            {
+              "name": "text",
+              "says": "The field's text, read as parts or taken as midnight of the date when it does not fit.",
+              "type": "string"
+            },
+            {
+              "name": "part",
+              "says": "Which part is typed: hour, minute, second or fraction.",
+              "type": "string"
+            },
+            {
+              "name": "typed",
+              "says": "What was typed; its digits are kept.",
+              "type": "string"
+            },
+            {
+              "name": "date",
+              "says": "The date to use when the text has none.",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-typed-part-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-stepped-part": {
       "id": "run-analysis-when-stepped-part",
       "intent": "Return the value of steppedPart to its caller.",
       "given": [
         {
-          "name": "text"
+          "name": "text",
+          "type": "string"
         },
         {
-          "name": "part"
+          "name": "part",
+          "type": "string"
         },
         {
-          "name": "by"
+          "name": "by",
+          "type": "number"
         },
         {
-          "name": "date"
+          "name": "date",
+          "type": "string"
         }
       ],
       "steps": [
@@ -8544,14 +9024,87 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-stepped-part",
+        "title": "One part of the time stepped",
+        "purpose": "Write the text with one part of its time moved by a step, wrapping within that part's range.",
+        "story": {
+          "as": "a person stepping a date and time field",
+          "want": "one part of the time moved by a step",
+          "soThat": "the part can be changed without leaving its range"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "part-stepped",
+            "title": "The stepped part wraps within its range",
+            "given": [
+              "a field's text",
+              "which part is stepped",
+              "how far to step",
+              "a date for when the text has none"
+            ],
+            "when": [
+              "the chosen part is moved by the step"
+            ],
+            "then": [
+              "it ends STEPPED_PART_DONE",
+              "the caller receives the text with that part moved and wrapped within its range"
+            ],
+            "fixtures": [
+              "run-analysis-when-stepped-part#STEPPED_PART_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "STEPPED_PART_DONE",
+            "says": "The caller receives the text with the stepped part wrapped within its range.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-stepped-part-requested",
+          "responsibility": "Reads the text as parts or falls back to midnight of the date, moves the chosen part by the step within its range, and returns the text."
+        },
+        "input": {
+          "contract": "run-analysis-when-stepped-part-request.v1",
+          "fields": [
+            {
+              "name": "text",
+              "says": "The field's text, read as parts or taken as midnight of the date when it does not fit.",
+              "type": "string"
+            },
+            {
+              "name": "part",
+              "says": "Which part is stepped: hour, minute or second.",
+              "type": "string"
+            },
+            {
+              "name": "by",
+              "says": "How far to step, forward or back.",
+              "type": "number"
+            },
+            {
+              "name": "date",
+              "says": "The date to use when the text has none.",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-stepped-part-result.v1",
+        "levels": []
+      }
     },
     "run-analysis-when-length-of": {
       "id": "run-analysis-when-length-of",
       "intent": "Return the value of lengthOf to its caller.",
       "given": [
         {
-          "name": "ticks"
+          "name": "ticks",
+          "type": "number"
         }
       ],
       "steps": [
@@ -10352,7 +10905,63 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-analysis-when-length-of",
+        "title": "A window's length as a person reads it",
+        "purpose": "Say a window's length in days and the rest, so a long span never reads as a rounder number than it is.",
+        "story": {
+          "as": "a person reading a window's length",
+          "want": "the days and the rest both said",
+          "soThat": "nine days and eighteen hours never reads as ten days"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "length-said",
+            "title": "The length is said in days and the rest",
+            "given": [
+              "a window's length in ticks"
+            ],
+            "when": [
+              "the length is said as a person reads it"
+            ],
+            "then": [
+              "it ends LENGTH_OF_DONE",
+              "the caller receives a span when the length is under a day",
+              "the caller receives whole days with the rest said when there is one",
+              "the caller receives whole days alone when there is no rest"
+            ],
+            "fixtures": [
+              "run-analysis-when-length-of#LENGTH_OF_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "LENGTH_OF_DONE",
+            "says": "The caller receives the length said in days and the rest.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "run-analysis-when-length-of-requested",
+          "responsibility": "Returns the length as a span when it is under a day, and otherwise as whole days with the rest said when there is one."
+        },
+        "input": {
+          "contract": "run-analysis-when-length-of-request.v1",
+          "fields": [
+            {
+              "name": "ticks",
+              "says": "The window's length in ticks.",
+              "type": "number"
+            }
+          ]
+        },
+        "outcomeContract": "run-analysis-when-length-of-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -10398,6 +11007,11 @@
           "n": 1,
           "line": 23,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:PARTS_DONE"
         }
       ],
       "run-analysis-when-parts-of": [
@@ -10724,6 +11338,16 @@
           "n": 1,
           "line": 29,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:PARTS_OF_DONE"
+        },
+        {
+          "form": "type:text",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
@@ -11124,6 +11748,16 @@
           "at": "answer"
         },
         {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:TEXT_OF_DONE"
+        },
+        {
+          "form": "type:p",
+          "by": "model",
+          "at": "given"
+        },
+        {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
@@ -11385,6 +12019,16 @@
           "n": 1,
           "line": 34,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:MIDNIGHT_DONE"
+        },
+        {
+          "form": "type:date",
+          "by": "model",
+          "at": "given"
         }
       ],
       "run-analysis-when-add-days": [
@@ -11459,6 +12103,21 @@
           "n": 22,
           "line": 39,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:ADD_DAYS_DONE"
+        },
+        {
+          "form": "type:date",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:n",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:let",
@@ -13171,6 +13830,21 @@
           "n": 22,
           "line": 44,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:ADD_MONTHS_DONE"
+        },
+        {
+          "form": "type:month",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:n",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:let",
@@ -15054,6 +15728,21 @@
           "n": 22,
           "line": 39,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:WEEKS_OF_DONE"
+        },
+        {
+          "form": "type:month",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:weekStart",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:let",
@@ -17776,6 +18465,31 @@
           "at": "answer"
         },
         {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:TYPED_PART_DONE"
+        },
+        {
+          "form": "type:text",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:part",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:typed",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:date",
+          "by": "model",
+          "at": "given"
+        },
+        {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
@@ -18597,6 +19311,31 @@
           "at": "answer"
         },
         {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:STEPPED_PART_DONE"
+        },
+        {
+          "form": "type:text",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:part",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:by",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:date",
+          "by": "model",
+          "at": "given"
+        },
+        {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
@@ -18984,6 +19723,16 @@
           "n": 1,
           "line": 77,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:LENGTH_OF_DONE"
+        },
+        {
+          "form": "type:ticks",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
@@ -22511,15 +23260,426 @@
           "from": "live-circuit/circuit/run-analysis/js/when.js PARTS used by the picker"
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "run-analysis-when-parts#done": "PARTS_DONE",
+        "run-analysis-when-parts-of#done": "PARTS_OF_DONE",
+        "run-analysis-when-text-of#done": "TEXT_OF_DONE",
+        "run-analysis-when-midnight#done": "MIDNIGHT_DONE",
+        "run-analysis-when-add-days#done": "ADD_DAYS_DONE",
+        "run-analysis-when-add-months#done": "ADD_MONTHS_DONE",
+        "run-analysis-when-weeks-of#done": "WEEKS_OF_DONE",
+        "run-analysis-when-typed-part#done": "TYPED_PART_DONE",
+        "run-analysis-when-stepped-part#done": "STEPPED_PART_DONE",
+        "run-analysis-when-length-of#done": "LENGTH_OF_DONE"
+      },
+      "types": {
+        "run-analysis-when-parts": {},
+        "run-analysis-when-parts-of": {
+          "text": "string"
+        },
+        "run-analysis-when-text-of": {
+          "p": "object"
+        },
+        "run-analysis-when-midnight": {
+          "date": "string"
+        },
+        "run-analysis-when-add-days": {
+          "date": "string",
+          "n": "number"
+        },
+        "run-analysis-when-add-months": {
+          "month": "string",
+          "n": "number"
+        },
+        "run-analysis-when-weeks-of": {
+          "month": "string",
+          "weekStart": "number"
+        },
+        "run-analysis-when-typed-part": {
+          "text": "string",
+          "part": "string",
+          "typed": "string",
+          "date": "string"
+        },
+        "run-analysis-when-stepped-part": {
+          "text": "string",
+          "part": "string",
+          "by": "number",
+          "date": "string"
+        },
+        "run-analysis-when-length-of": {
+          "ticks": "number"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The date and time field helpers as they stand: a fixed table of part ranges, text parsed into parts or null, parts written back as text, midnight of a date, dates and months moved, six weeks of dates covering a month, a part typed or stepped, and a window length said in days and the rest.",
+        "providers": {},
+        "specs": {
+          "run-analysis-when-parts": {
+            "title": "How many values each part of the time takes",
+            "purpose": "Give the caller the count of values each part of the time takes, so other helpers can wrap a part within its range.",
+            "story": {
+              "as": "a caller of the date and time helpers",
+              "want": "the count of values each part of the time takes",
+              "soThat": "a part can be kept within its range"
+            },
+            "input": {},
+            "responsibility": "Returns the fixed counts for hours, minutes and seconds.",
+            "outcomes": {
+              "PARTS_DONE": "The caller receives the counts for hours, minutes and seconds."
+            },
+            "scenarios": [
+              {
+                "id": "counts-returned",
+                "title": "The part counts are returned",
+                "given": [],
+                "when": [
+                  "the caller asks for the part counts"
+                ],
+                "ends": "PARTS_DONE",
+                "then": [
+                  "the caller receives the counts for hours, minutes and seconds"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-parts-of": {
+            "title": "A field's text as its parts",
+            "purpose": "Read a field's text and give the caller its date, time parts, fraction and suffix, or null when the text does not fit.",
+            "story": {
+              "as": "a caller holding a field's text",
+              "want": "the text read as its date and time parts",
+              "soThat": "the parts can be changed and written back"
+            },
+            "input": {
+              "text": "The field's text, or null or undefined; it is trimmed and read as a date with optional time, fraction and suffix."
+            },
+            "responsibility": "Trims the text, reads it as a date with optional time, fraction and suffix, and returns those parts, or null when the text does not fit.",
+            "outcomes": {
+              "PARTS_OF_DONE": "The caller receives the date, hour, minute, second, fraction and suffix read from the text, or null when the text does not fit."
+            },
+            "scenarios": [
+              {
+                "id": "text-read",
+                "title": "The text is read as parts",
+                "given": [
+                  "a field's text"
+                ],
+                "when": [
+                  "the text is trimmed and read"
+                ],
+                "ends": "PARTS_OF_DONE",
+                "then": [
+                  "the caller receives the date, hour, minute, second, fraction and suffix when the text fits",
+                  "the caller receives null when the text does not fit"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-text-of": {
+            "title": "Parts written as the field's text",
+            "purpose": "Write a set of parts back as the field's text, with the time padded and the fraction and suffix kept.",
+            "story": {
+              "as": "a caller holding a set of parts",
+              "want": "the parts written as the field's text",
+              "soThat": "the changed parts can be shown in the field"
+            },
+            "input": {
+              "p": "The parts to write: a date, hour, minute, second, fraction and suffix."
+            },
+            "responsibility": "Returns the date, the padded hour, minute and second, the fraction when present, and the suffix as one text.",
+            "outcomes": {
+              "TEXT_OF_DONE": "The caller receives the parts written as the field's text."
+            },
+            "scenarios": [
+              {
+                "id": "parts-written",
+                "title": "The parts are written as text",
+                "given": [
+                  "a set of parts with a date, hour, minute, second, fraction and suffix"
+                ],
+                "when": [
+                  "the parts are written back"
+                ],
+                "ends": "TEXT_OF_DONE",
+                "then": [
+                  "the caller receives the date, the padded time, the fraction when present, and the suffix as one text"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-midnight": {
+            "title": "Midnight of a date",
+            "purpose": "Give the caller the parts for midnight of a date, with no time, fraction or suffix.",
+            "story": {
+              "as": "a caller that needs a starting time for a date",
+              "want": "the parts for midnight of that date",
+              "soThat": "a time can be built from a date alone"
+            },
+            "input": {
+              "date": "The date to take midnight of."
+            },
+            "responsibility": "Returns the given date with hour, minute and second at zero and an empty fraction and suffix.",
+            "outcomes": {
+              "MIDNIGHT_DONE": "The caller receives the parts for midnight of the date."
+            },
+            "scenarios": [
+              {
+                "id": "midnight-parts",
+                "title": "Midnight parts are returned",
+                "given": [
+                  "a date"
+                ],
+                "when": [
+                  "midnight of the date is asked for"
+                ],
+                "ends": "MIDNIGHT_DONE",
+                "then": [
+                  "the caller receives the date with hour, minute and second at zero and an empty fraction and suffix"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-add-days": {
+            "title": "A date moved by days",
+            "purpose": "Move a date by a number of days and give the caller the resulting date.",
+            "story": {
+              "as": "a caller placing dates in a calendar",
+              "want": "a date moved by a number of days",
+              "soThat": "neighbouring dates can be found"
+            },
+            "input": {
+              "date": "The starting date as year, month and day.",
+              "n": "The number of days to move by, forward or back."
+            },
+            "responsibility": "Splits the date, moves it by the given days in UTC, and returns the resulting date.",
+            "outcomes": {
+              "ADD_DAYS_DONE": "The caller receives the date moved by the given days."
+            },
+            "scenarios": [
+              {
+                "id": "date-moved",
+                "title": "The date is moved by days",
+                "given": [
+                  "a starting date",
+                  "a number of days to move by"
+                ],
+                "when": [
+                  "the date is moved"
+                ],
+                "ends": "ADD_DAYS_DONE",
+                "then": [
+                  "the caller receives the date that many days later or earlier"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-add-months": {
+            "title": "A month moved by months",
+            "purpose": "Move a month by a number of months and give the caller the resulting month.",
+            "story": {
+              "as": "a caller placing months in a calendar",
+              "want": "a month moved by a number of months",
+              "soThat": "neighbouring months can be found"
+            },
+            "input": {
+              "month": "The starting month as year and month.",
+              "n": "The number of months to move by, forward or back."
+            },
+            "responsibility": "Splits the month, moves it by the given months in UTC, and returns the resulting month.",
+            "outcomes": {
+              "ADD_MONTHS_DONE": "The caller receives the month moved by the given months."
+            },
+            "scenarios": [
+              {
+                "id": "month-moved",
+                "title": "The month is moved by months",
+                "given": [
+                  "a starting month",
+                  "a number of months to move by"
+                ],
+                "when": [
+                  "the month is moved"
+                ],
+                "ends": "ADD_MONTHS_DONE",
+                "then": [
+                  "the caller receives the month that many months later or earlier"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-weeks-of": {
+            "title": "Six weeks of dates covering a month",
+            "purpose": "Give the caller six weeks of dates that cover a month, starting from the chosen first day of the week.",
+            "story": {
+              "as": "a caller drawing a month's calendar",
+              "want": "six weeks of dates covering the month",
+              "soThat": "the calendar grid can be filled"
+            },
+            "input": {
+              "month": "The month to cover as year and month.",
+              "weekStart": "The first day of the week, from zero for Sunday to six for Saturday."
+            },
+            "responsibility": "Finds the first day of the month, counts back to the chosen week's first day, and returns six weeks of seven dates from there.",
+            "outcomes": {
+              "WEEKS_OF_DONE": "The caller receives six weeks of seven dates covering the month."
+            },
+            "scenarios": [
+              {
+                "id": "weeks-built",
+                "title": "Six weeks of dates are returned",
+                "given": [
+                  "a month to cover",
+                  "a first day of the week"
+                ],
+                "when": [
+                  "the weeks covering the month are built"
+                ],
+                "ends": "WEEKS_OF_DONE",
+                "then": [
+                  "the caller receives six weeks of seven dates starting from the chosen week's first day"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-typed-part": {
+            "title": "One part of the time typed",
+            "purpose": "Write the text with one part of its time replaced by what was typed, keeping the last digits that fit the part's range.",
+            "story": {
+              "as": "a person typing into a date and time field",
+              "want": "the typed digits to replace one part of the time",
+              "soThat": "typing over a part reads as expected"
+            },
+            "input": {
+              "text": "The field's text, read as parts or taken as midnight of the date when it does not fit.",
+              "part": "Which part is typed: hour, minute, second or fraction.",
+              "typed": "What was typed; its digits are kept.",
+              "date": "The date to use when the text has none."
+            },
+            "responsibility": "Reads the text as parts or falls back to midnight of the date, keeps the typed digits, and returns the text with that part replaced.",
+            "outcomes": {
+              "TYPED_PART_DONE": "The caller receives the text with the typed part replaced."
+            },
+            "scenarios": [
+              {
+                "id": "part-typed",
+                "title": "The typed part replaces one part of the time",
+                "given": [
+                  "a field's text",
+                  "which part is typed",
+                  "what was typed",
+                  "a date for when the text has none"
+                ],
+                "when": [
+                  "the typed digits replace that part"
+                ],
+                "ends": "TYPED_PART_DONE",
+                "then": [
+                  "the caller receives the text with that part replaced",
+                  "the fraction keeps up to seven digits",
+                  "the hour, minute and second keep the last two digits typed, or the last one alone when two would pass the part's range"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-stepped-part": {
+            "title": "One part of the time stepped",
+            "purpose": "Write the text with one part of its time moved by a step, wrapping within that part's range.",
+            "story": {
+              "as": "a person stepping a date and time field",
+              "want": "one part of the time moved by a step",
+              "soThat": "the part can be changed without leaving its range"
+            },
+            "input": {
+              "text": "The field's text, read as parts or taken as midnight of the date when it does not fit.",
+              "part": "Which part is stepped: hour, minute or second.",
+              "by": "How far to step, forward or back.",
+              "date": "The date to use when the text has none."
+            },
+            "responsibility": "Reads the text as parts or falls back to midnight of the date, moves the chosen part by the step within its range, and returns the text.",
+            "outcomes": {
+              "STEPPED_PART_DONE": "The caller receives the text with the stepped part wrapped within its range."
+            },
+            "scenarios": [
+              {
+                "id": "part-stepped",
+                "title": "The stepped part wraps within its range",
+                "given": [
+                  "a field's text",
+                  "which part is stepped",
+                  "how far to step",
+                  "a date for when the text has none"
+                ],
+                "when": [
+                  "the chosen part is moved by the step"
+                ],
+                "ends": "STEPPED_PART_DONE",
+                "then": [
+                  "the caller receives the text with that part moved and wrapped within its range"
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "run-analysis-when-length-of": {
+            "title": "A window's length as a person reads it",
+            "purpose": "Say a window's length in days and the rest, so a long span never reads as a rounder number than it is.",
+            "story": {
+              "as": "a person reading a window's length",
+              "want": "the days and the rest both said",
+              "soThat": "nine days and eighteen hours never reads as ten days"
+            },
+            "input": {
+              "ticks": "The window's length in ticks."
+            },
+            "responsibility": "Returns the length as a span when it is under a day, and otherwise as whole days with the rest said when there is one.",
+            "outcomes": {
+              "LENGTH_OF_DONE": "The caller receives the length said in days and the rest."
+            },
+            "scenarios": [
+              {
+                "id": "length-said",
+                "title": "The length is said in days and the rest",
+                "given": [
+                  "a window's length in ticks"
+                ],
+                "when": [
+                  "the length is said as a person reads it"
+                ],
+                "ends": "LENGTH_OF_DONE",
+                "then": [
+                  "the caller receives a span when the length is under a day",
+                  "the caller receives whole days with the rest said when there is one",
+                  "the caller receives whole days alone when there is no rest"
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
     "file": "run-analysis/when.js",
     "fingerprint": "sha256:d70c507a393f0efcf5be7403c3e142dfe1136fb18f0836886ff942d0a80c1857",
     "original": "sha256:3026536f097c863400b6a1b7f9660feeded9dcb842a73a361fe8a7147b089241",
-    "writing": "sha256:691b8b687fcf89e7e28db377bc56dd25441c8c466d598b0581048cf9d4fc7168",
+    "writing": "sha256:fbdb765413267160eddd874575fec38f286048ca9db8f10159c3d8cc175bcc0d",
+    "boundary": "sha256:50712298ba0a85aaf2891bb58040fa4ff62b7cfc530fb4e8210407b7b7986f83",
     "revision": 22,
-    "boundary": "sha256:ec7c4d1860357785e05430dc126bd06574cd33867b37cafe3167577df1a293fe",
     "sources": 10,
     "fixtures": 10,
     "passed": [

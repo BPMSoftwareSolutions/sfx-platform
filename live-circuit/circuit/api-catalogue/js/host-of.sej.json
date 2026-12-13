@@ -16,8 +16,8 @@
     },
     "approval": {
       "original": "sha256:4dd499c93f47de559f97a026edfcb2177421347e547d2c5aaf6769f0bae69b25",
-      "writing": "sha256:3cf70d38968e6af6959dedd760ccb006ebb01257972fd162fe9f8570f6b4cc83",
-      "boundary": "sha256:f2f7e8e4840464efc53ed595810c0f951b0fe496e9b0837f60b79ca52f73e9c7"
+      "writing": "sha256:00ff530fe04b4d335c292760d0a8fff6a8cfa67508f48745190a5608567e531c",
+      "boundary": "sha256:52cf80b3cdd56a5b0d112c92696512bef4a99509f2dabf103a361a9e2ba77628"
     },
     "checks": [
       "values"
@@ -27,8 +27,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "api-catalogue-js-host-of",
     "revision": {
-      "n": 15,
-      "digest": "sha256:3cf70d38968e6af6959dedd760ccb006ebb01257972fd162fe9f8570f6b4cc83"
+      "n": 22,
+      "digest": "sha256:00ff530fe04b4d335c292760d0a8fff6a8cfa67508f48745190a5608567e531c"
     },
     "app": {
       "state": {},
@@ -76,7 +76,8 @@
               "mode": "value"
             }
           ],
-          "type": "function"
+          "type": "function",
+          "returnArgument": true
         }
       ],
       "throws": {}
@@ -93,9 +94,9 @@
         "file": "api-catalogue/js/host-of.js",
         "retired": "retirement/api-catalogue/js/host-of.js",
         "original": "sha256:4dd499c93f47de559f97a026edfcb2177421347e547d2c5aaf6769f0bae69b25",
-        "parity": "sha256:3cf70d38968e6af6959dedd760ccb006ebb01257972fd162fe9f8570f6b4cc83",
-        "boundary": "sha256:f2f7e8e4840464efc53ed595810c0f951b0fe496e9b0837f60b79ca52f73e9c7",
-        "digest": "sha256:4cebf58b80c2c90c91e9dbfff47c3d919300f939727fe88f45d48c6a3337258a"
+        "parity": "sha256:00ff530fe04b4d335c292760d0a8fff6a8cfa67508f48745190a5608567e531c",
+        "boundary": "sha256:52cf80b3cdd56a5b0d112c92696512bef4a99509f2dabf103a361a9e2ba77628",
+        "digest": "sha256:32e01e976a4420298a8a1895427449680f8646392a07b6c3c4dcee1b0d33f829"
       }
     ]
   },
@@ -109,11 +110,11 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 15,
-        "digest": "sha256:3cf70d38968e6af6959dedd760ccb006ebb01257972fd162fe9f8570f6b4cc83",
+        "n": 22,
+        "digest": "sha256:00ff530fe04b4d335c292760d0a8fff6a8cfa67508f48745190a5608567e531c",
         "holds": true,
         "examples": 3,
-        "digestOfExamples": "sha256:6699dde463578b7bdf55280272085d6cb3d29734927b472a80ca5b9c00564d17"
+        "digestOfExamples": "sha256:a3b606d549a01afa17ffa8f79d1bcc2c7cc5fb7b1d82f6775360b457e5e0fd7d"
       }
     ]
   },
@@ -123,10 +124,12 @@
       "intent": "Return the value of hostOf to its caller.",
       "given": [
         {
-          "name": "base"
+          "name": "base",
+          "type": "object"
         },
         {
-          "name": "arg1"
+          "name": "arg1",
+          "type": "object"
         }
       ],
       "steps": [
@@ -972,125 +975,18 @@
           }
         },
         {
-          "name": "found-1",
-          "expression": {
-            "op": "find",
-            "from": {
-              "op": "map",
-              "from": {
-                "op": "filter",
-                "from": {
-                  "op": "flat-map",
-                  "as": "$element10",
-                  "from": {
-                    "op": "path",
-                    "path": "ev-1"
-                  },
-                  "value": {
-                    "op": "array",
-                    "items": [
-                      {
-                        "op": "path",
-                        "from": "$element10",
-                        "path": "payload.outcomeShape.payload"
-                      },
-                      {
-                        "op": "path",
-                        "from": "$element10",
-                        "path": "payload.inputShape.payload"
-                      }
-                    ]
-                  }
-                },
-                "as": "$element12",
-                "where": {
-                  "op": "if",
-                  "when": {
-                    "op": "equals",
-                    "left": {
-                      "op": "type",
-                      "value": {
-                        "op": "path",
-                        "from": "$element12",
-                        "path": ""
-                      }
-                    },
-                    "right": "null"
-                  },
-                  "then": false,
-                  "else": true
-                }
-              },
-              "as": "$row8",
-              "value": {
-                "op": "if",
-                "when": {
-                  "op": "structural-equals",
-                  "left": {
-                    "op": "path",
-                    "from": "$row8",
-                    "path": "contractId"
-                  },
-                  "right": "api-host-configuration.v1"
-                },
-                "then": {
-                  "op": "path",
-                  "from": "$row8",
-                  "path": ""
-                },
-                "else": {
-                  "op": "if",
-                  "when": {
-                    "op": "structural-equals",
-                    "left": {
-                      "op": "path",
-                      "from": "$row8",
-                      "path": "result.contractId"
-                    },
-                    "right": "api-host-configuration.v1"
-                  },
-                  "then": {
-                    "op": "path",
-                    "from": "$row8",
-                    "path": "result"
-                  },
-                  "else": null
-                }
-              }
-            },
-            "as": "$match9",
-            "where": {
-              "op": "path",
-              "from": "$match9",
-              "path": ""
-            }
-          }
-        },
-        {
           "name": "config-1",
           "expression": {
-            "op": "if",
-            "when": {
-              "op": "if",
-              "when": {
-                "op": "path",
-                "path": "found-1"
-              },
-              "then": false,
-              "else": true
-            },
-            "then": null,
-            "else": {
-              "op": "if",
-              "when": {
-                "op": "path",
-                "path": "found-1"
-              },
-              "then": {
-                "op": "path",
-                "path": "found-1"
-              },
-              "else": null
+            "op": "call",
+            "target": "iterate-2421",
+            "value": {
+              "op": "object",
+              "fields": {
+                "events": {
+                  "op": "path",
+                  "path": "ev-1"
+                }
+              }
             }
           }
         },
@@ -1105,18 +1001,18 @@
                 "value": {
                   "op": "let",
                   "bindings": {
-                    "$15": {
+                    "$16": {
                       "op": "find",
                       "from": {
                         "op": "path",
                         "path": "ev-1"
                       },
-                      "as": "$element14",
+                      "as": "$element15",
                       "where": {
                         "op": "structural-equals",
                         "left": {
                           "op": "path",
-                          "from": "$element14",
+                          "from": "$element15",
                           "path": "kind"
                         },
                         "right": "run.started"
@@ -1125,7 +1021,7 @@
                   },
                   "value": {
                     "op": "path",
-                    "from": "$15",
+                    "from": "$16",
                     "path": "payload"
                   }
                 }
@@ -1136,18 +1032,18 @@
             "else": {
               "op": "let",
               "bindings": {
-                "$15": {
+                "$16": {
                   "op": "find",
                   "from": {
                     "op": "path",
                     "path": "ev-1"
                   },
-                  "as": "$element14",
+                  "as": "$element15",
                   "where": {
                     "op": "structural-equals",
                     "left": {
                       "op": "path",
-                      "from": "$element14",
+                      "from": "$element15",
                       "path": "kind"
                     },
                     "right": "run.started"
@@ -1156,7 +1052,7 @@
               },
               "value": {
                 "op": "path",
-                "from": "$15",
+                "from": "$16",
                 "path": "payload"
               }
             }
@@ -1173,18 +1069,18 @@
                 "value": {
                   "op": "let",
                   "bindings": {
-                    "$17": {
+                    "$18": {
                       "op": "find",
                       "from": {
                         "op": "path",
                         "path": "ev-1"
                       },
-                      "as": "$element16",
+                      "as": "$element17",
                       "where": {
                         "op": "structural-equals",
                         "left": {
                           "op": "path",
-                          "from": "$element16",
+                          "from": "$element17",
                           "path": "kind"
                         },
                         "right": "run.exited"
@@ -1193,7 +1089,7 @@
                   },
                   "value": {
                     "op": "path",
-                    "from": "$17",
+                    "from": "$18",
                     "path": "payload"
                   }
                 }
@@ -1204,18 +1100,18 @@
             "else": {
               "op": "let",
               "bindings": {
-                "$17": {
+                "$18": {
                   "op": "find",
                   "from": {
                     "op": "path",
                     "path": "ev-1"
                   },
-                  "as": "$element16",
+                  "as": "$element17",
                   "where": {
                     "op": "structural-equals",
                     "left": {
                       "op": "path",
-                      "from": "$element16",
+                      "from": "$element17",
                       "path": "kind"
                     },
                     "right": "run.exited"
@@ -1224,7 +1120,7 @@
               },
               "value": {
                 "op": "path",
-                "from": "$17",
+                "from": "$18",
                 "path": "payload"
               }
             }
@@ -1238,7 +1134,7 @@
               "op": "path",
               "path": "ev-1"
             },
-            "as": "$element18",
+            "as": "$element19",
             "where": {
               "op": "if",
               "when": {
@@ -1262,7 +1158,7 @@
                               "op": "type",
                               "value": {
                                 "op": "path",
-                                "from": "$element18",
+                                "from": "$element19",
                                 "path": "payload.cellId"
                               }
                             },
@@ -1271,7 +1167,7 @@
                           "then": "",
                           "else": {
                             "op": "path",
-                            "from": "$element18",
+                            "from": "$element19",
                             "path": "payload.cellId"
                           }
                         }
@@ -1287,7 +1183,7 @@
                   "op": "type",
                   "value": {
                     "op": "path",
-                    "from": "$element18",
+                    "from": "$element19",
                     "path": "payload.outcomeShape.payload"
                   }
                 },
@@ -1314,7 +1210,7 @@
                               "op": "type",
                               "value": {
                                 "op": "path",
-                                "from": "$element18",
+                                "from": "$element19",
                                 "path": "payload.cellId"
                               }
                             },
@@ -1323,7 +1219,7 @@
                           "then": "",
                           "else": {
                             "op": "path",
-                            "from": "$element18",
+                            "from": "$element19",
                             "path": "payload.cellId"
                           }
                         }
@@ -1350,7 +1246,7 @@
                 "op": "path",
                 "path": "e-1.payload.outcomeShape.payload"
               },
-              "as": "$element19",
+              "as": "$element20",
               "where": {
                 "op": "if",
                 "when": {
@@ -1367,7 +1263,7 @@
                         "op": "type",
                         "value": {
                           "op": "path",
-                          "from": "$element19",
+                          "from": "$element20",
                           "path": ""
                         }
                       }
@@ -1377,7 +1273,7 @@
                       "op": "type",
                       "value": {
                         "op": "path",
-                        "from": "$element19",
+                        "from": "$element20",
                         "path": ""
                       }
                     }
@@ -1396,7 +1292,7 @@
                         "target": "string-value",
                         "value": {
                           "op": "path",
-                          "from": "$element19",
+                          "from": "$element20",
                           "path": ""
                         }
                       }
@@ -1418,7 +1314,7 @@
                         "op": "type",
                         "value": {
                           "op": "path",
-                          "from": "$element19",
+                          "from": "$element20",
                           "path": ""
                         }
                       }
@@ -1428,7 +1324,7 @@
                       "op": "type",
                       "value": {
                         "op": "path",
-                        "from": "$element19",
+                        "from": "$element20",
                         "path": ""
                       }
                     }
@@ -1489,10 +1385,10 @@
                 "left": {
                   "op": "let",
                   "bindings": {
-                    "$23": {
+                    "$24": {
                       "op": "let",
                       "bindings": {
-                        "$22": {
+                        "$23": {
                           "op": "if",
                           "when": {
                             "op": "equals",
@@ -1570,14 +1466,14 @@
                       },
                       "value": {
                         "op": "path",
-                        "from": "$22",
+                        "from": "$23",
                         "path": "output"
                       }
                     }
                   },
                   "value": {
                     "op": "path",
-                    "from": "$23",
+                    "from": "$24",
                     "path": "contractId"
                   }
                 },
@@ -1598,10 +1494,10 @@
                       "value": {
                         "op": "let",
                         "bindings": {
-                          "$25": {
+                          "$26": {
                             "op": "let",
                             "bindings": {
-                              "$24": {
+                              "$25": {
                                 "op": "if",
                                 "when": {
                                   "op": "equals",
@@ -1679,14 +1575,14 @@
                             },
                             "value": {
                               "op": "path",
-                              "from": "$24",
+                              "from": "$25",
                               "path": "output"
                             }
                           }
                         },
                         "value": {
                           "op": "path",
-                          "from": "$25",
+                          "from": "$26",
                           "path": "runId"
                         }
                       }
@@ -1698,10 +1594,10 @@
                     "value": {
                       "op": "let",
                       "bindings": {
-                        "$25": {
+                        "$26": {
                           "op": "let",
                           "bindings": {
-                            "$24": {
+                            "$25": {
                               "op": "if",
                               "when": {
                                 "op": "equals",
@@ -1779,14 +1675,14 @@
                           },
                           "value": {
                             "op": "path",
-                            "from": "$24",
+                            "from": "$25",
                             "path": "output"
                           }
                         }
                       },
                       "value": {
                         "op": "path",
-                        "from": "$25",
+                        "from": "$26",
                         "path": "runId"
                       }
                     }
@@ -1799,10 +1695,10 @@
                 "left": {
                   "op": "let",
                   "bindings": {
-                    "$23": {
+                    "$24": {
                       "op": "let",
                       "bindings": {
-                        "$22": {
+                        "$23": {
                           "op": "if",
                           "when": {
                             "op": "equals",
@@ -1880,14 +1776,14 @@
                       },
                       "value": {
                         "op": "path",
-                        "from": "$22",
+                        "from": "$23",
                         "path": "output"
                       }
                     }
                   },
                   "value": {
                     "op": "path",
-                    "from": "$23",
+                    "from": "$24",
                     "path": "contractId"
                   }
                 },
@@ -1897,7 +1793,7 @@
             "then": {
               "op": "let",
               "bindings": {
-                "$26": {
+                "$27": {
                   "op": "if",
                   "when": {
                     "op": "equals",
@@ -1975,7 +1871,7 @@
               },
               "value": {
                 "op": "path",
-                "from": "$26",
+                "from": "$27",
                 "path": "output"
               }
             },
@@ -2455,7 +2351,7 @@
                         "value": {
                           "op": "let",
                           "bindings": {
-                            "$29": {
+                            "$30": {
                               "op": "find",
                               "from": {
                                 "op": "if",
@@ -2479,12 +2375,12 @@
                                   "path": "exited-1.authorities"
                                 }
                               },
-                              "as": "$element28",
+                              "as": "$element29",
                               "where": {
                                 "op": "structural-equals",
                                 "left": {
                                   "op": "path",
-                                  "from": "$element28",
+                                  "from": "$element29",
                                   "path": "capabilityId"
                                 },
                                 "right": "publish-host-capabilities"
@@ -2493,7 +2389,7 @@
                           },
                           "value": {
                             "op": "path",
-                            "from": "$29",
+                            "from": "$30",
                             "path": "snapshotId"
                           }
                         }
@@ -2505,7 +2401,7 @@
                       "value": {
                         "op": "let",
                         "bindings": {
-                          "$29": {
+                          "$30": {
                             "op": "find",
                             "from": {
                               "op": "if",
@@ -2529,12 +2425,12 @@
                                 "path": "exited-1.authorities"
                               }
                             },
-                            "as": "$element28",
+                            "as": "$element29",
                             "where": {
                               "op": "structural-equals",
                               "left": {
                                 "op": "path",
-                                "from": "$element28",
+                                "from": "$element29",
                                 "path": "capabilityId"
                               },
                               "right": "publish-host-capabilities"
@@ -2543,7 +2439,7 @@
                         },
                         "value": {
                           "op": "path",
-                          "from": "$29",
+                          "from": "$30",
                           "path": "snapshotId"
                         }
                       }
@@ -2554,7 +2450,7 @@
                 "then": {
                   "op": "let",
                   "bindings": {
-                    "$29": {
+                    "$30": {
                       "op": "find",
                       "from": {
                         "op": "if",
@@ -2578,12 +2474,12 @@
                           "path": "exited-1.authorities"
                         }
                       },
-                      "as": "$element28",
+                      "as": "$element29",
                       "where": {
                         "op": "structural-equals",
                         "left": {
                           "op": "path",
-                          "from": "$element28",
+                          "from": "$element29",
                           "path": "capabilityId"
                         },
                         "right": "publish-host-capabilities"
@@ -2592,7 +2488,7 @@
                   },
                   "value": {
                     "op": "path",
-                    "from": "$29",
+                    "from": "$30",
                     "path": "snapshotId"
                   }
                 },
@@ -2611,7 +2507,7 @@
                         "value": {
                           "op": "let",
                           "bindings": {
-                            "$29": {
+                            "$30": {
                               "op": "find",
                               "from": {
                                 "op": "if",
@@ -2635,12 +2531,12 @@
                                   "path": "exited-1.authorities"
                                 }
                               },
-                              "as": "$element28",
+                              "as": "$element29",
                               "where": {
                                 "op": "structural-equals",
                                 "left": {
                                   "op": "path",
-                                  "from": "$element28",
+                                  "from": "$element29",
                                   "path": "capabilityId"
                                 },
                                 "right": "publish-host-capabilities"
@@ -2649,7 +2545,7 @@
                           },
                           "value": {
                             "op": "path",
-                            "from": "$29",
+                            "from": "$30",
                             "path": "snapshotId"
                           }
                         }
@@ -2661,7 +2557,7 @@
                       "value": {
                         "op": "let",
                         "bindings": {
-                          "$29": {
+                          "$30": {
                             "op": "find",
                             "from": {
                               "op": "if",
@@ -2685,12 +2581,12 @@
                                 "path": "exited-1.authorities"
                               }
                             },
-                            "as": "$element28",
+                            "as": "$element29",
                             "where": {
                               "op": "structural-equals",
                               "left": {
                                 "op": "path",
-                                "from": "$element28",
+                                "from": "$element29",
                                 "path": "capabilityId"
                               },
                               "right": "publish-host-capabilities"
@@ -2699,7 +2595,7 @@
                         },
                         "value": {
                           "op": "path",
-                          "from": "$29",
+                          "from": "$30",
                           "path": "snapshotId"
                         }
                       }
@@ -2711,7 +2607,7 @@
               "then": {
                 "op": "let",
                 "bindings": {
-                  "$29": {
+                  "$30": {
                     "op": "find",
                     "from": {
                       "op": "if",
@@ -2735,12 +2631,12 @@
                         "path": "exited-1.authorities"
                       }
                     },
-                    "as": "$element28",
+                    "as": "$element29",
                     "where": {
                       "op": "structural-equals",
                       "left": {
                         "op": "path",
-                        "from": "$element28",
+                        "from": "$element29",
                         "path": "capabilityId"
                       },
                       "right": "publish-host-capabilities"
@@ -2749,7 +2645,7 @@
                 },
                 "value": {
                   "op": "path",
-                  "from": "$29",
+                  "from": "$30",
                   "path": "snapshotId"
                 }
               },
@@ -2875,10 +2771,10 @@
               },
               "then": {
                 "op": "filter",
-                "as": "$item30",
+                "as": "$item31",
                 "from": {
                   "op": "map",
-                  "as": "$element31",
+                  "as": "$element32",
                   "from": {
                     "op": "path",
                     "path": "local-1.runtime.languages"
@@ -2901,7 +2797,7 @@
                               "op": "type",
                               "value": {
                                 "op": "path",
-                                "from": "$element31",
+                                "from": "$element32",
                                 "path": "language"
                               }
                             }
@@ -2911,7 +2807,7 @@
                             "op": "type",
                             "value": {
                               "op": "path",
-                              "from": "$element31",
+                              "from": "$element32",
                               "path": "language"
                             }
                           }
@@ -2920,7 +2816,7 @@
                       },
                       "then": {
                         "op": "path",
-                        "from": "$element31",
+                        "from": "$element32",
                         "path": "language"
                       },
                       "else": {
@@ -2937,7 +2833,7 @@
                               "op": "type",
                               "value": {
                                 "op": "path",
-                                "from": "$element31",
+                                "from": "$element32",
                                 "path": "language"
                               }
                             }
@@ -2947,7 +2843,7 @@
                             "op": "type",
                             "value": {
                               "op": "path",
-                              "from": "$element31",
+                              "from": "$element32",
                               "path": "language"
                             }
                           }
@@ -2957,7 +2853,7 @@
                     },
                     "then": {
                       "op": "path",
-                      "from": "$element31",
+                      "from": "$element32",
                       "path": "language"
                     },
                     "else": null
@@ -2971,7 +2867,7 @@
                       "op": "type",
                       "value": {
                         "op": "path",
-                        "from": "$item30",
+                        "from": "$item31",
                         "path": ""
                       }
                     },
@@ -2986,7 +2882,7 @@
                         "op": "type",
                         "value": {
                           "op": "path",
-                          "from": "$item30",
+                          "from": "$item31",
                           "path": ""
                         }
                       },
@@ -2995,7 +2891,7 @@
                     "then": true,
                     "else": {
                       "op": "path",
-                      "from": "$item30",
+                      "from": "$item31",
                       "path": ""
                     }
                   }
@@ -3298,7 +3194,7 @@
                   "when": {
                     "op": "let",
                     "bindings": {
-                      "$number32": {
+                      "$number33": {
                         "op": "path",
                         "path": "local-2.refreshSeconds"
                       }
@@ -3311,7 +3207,7 @@
                           "op": "type",
                           "value": {
                             "op": "path",
-                            "from": "$number32",
+                            "from": "$number33",
                             "path": ""
                           }
                         },
@@ -3321,7 +3217,7 @@
                         "op": "equals",
                         "left": {
                           "op": "path",
-                          "from": "$number32",
+                          "from": "$number33",
                           "path": ""
                         },
                         "right": {
@@ -3330,7 +3226,7 @@
                             "op": "fixed",
                             "value": {
                               "op": "path",
-                              "from": "$number32",
+                              "from": "$number33",
                               "path": ""
                             },
                             "digits": 0
@@ -3351,7 +3247,7 @@
                   "else": {
                     "op": "let",
                     "bindings": {
-                      "$number32": {
+                      "$number33": {
                         "op": "path",
                         "path": "local-2.refreshSeconds"
                       }
@@ -3364,7 +3260,7 @@
                           "op": "type",
                           "value": {
                             "op": "path",
-                            "from": "$number32",
+                            "from": "$number33",
                             "path": ""
                           }
                         },
@@ -3374,7 +3270,7 @@
                         "op": "equals",
                         "left": {
                           "op": "path",
-                          "from": "$number32",
+                          "from": "$number33",
                           "path": ""
                         },
                         "right": {
@@ -3383,7 +3279,7 @@
                             "op": "fixed",
                             "value": {
                               "op": "path",
-                              "from": "$number32",
+                              "from": "$number33",
                               "path": ""
                             },
                             "digits": 0
@@ -3652,7 +3548,7 @@
                 "when": {
                   "op": "let",
                   "bindings": {
-                    "$number33": {
+                    "$number34": {
                       "op": "path",
                       "path": "local-2.staleSeconds"
                     }
@@ -3665,7 +3561,7 @@
                         "op": "type",
                         "value": {
                           "op": "path",
-                          "from": "$number33",
+                          "from": "$number34",
                           "path": ""
                         }
                       },
@@ -3675,7 +3571,7 @@
                       "op": "equals",
                       "left": {
                         "op": "path",
-                        "from": "$number33",
+                        "from": "$number34",
                         "path": ""
                       },
                       "right": {
@@ -3684,7 +3580,7 @@
                           "op": "fixed",
                           "value": {
                             "op": "path",
-                            "from": "$number33",
+                            "from": "$number34",
                             "path": ""
                           },
                           "digits": 0
@@ -3705,7 +3601,7 @@
                 "else": {
                   "op": "let",
                   "bindings": {
-                    "$number33": {
+                    "$number34": {
                       "op": "path",
                       "path": "local-2.staleSeconds"
                     }
@@ -3718,7 +3614,7 @@
                         "op": "type",
                         "value": {
                           "op": "path",
-                          "from": "$number33",
+                          "from": "$number34",
                           "path": ""
                         }
                       },
@@ -3728,7 +3624,7 @@
                       "op": "equals",
                       "left": {
                         "op": "path",
-                        "from": "$number33",
+                        "from": "$number34",
                         "path": ""
                       },
                       "right": {
@@ -3737,7 +3633,7 @@
                           "op": "fixed",
                           "value": {
                             "op": "path",
-                            "from": "$number33",
+                            "from": "$number34",
                             "path": ""
                           },
                           "digits": 0
@@ -4007,7 +3903,7 @@
                   "when": {
                     "op": "let",
                     "bindings": {
-                      "$number32": {
+                      "$number33": {
                         "op": "path",
                         "path": "local-2.refreshSeconds"
                       }
@@ -4020,7 +3916,7 @@
                           "op": "type",
                           "value": {
                             "op": "path",
-                            "from": "$number32",
+                            "from": "$number33",
                             "path": ""
                           }
                         },
@@ -4030,7 +3926,7 @@
                         "op": "equals",
                         "left": {
                           "op": "path",
-                          "from": "$number32",
+                          "from": "$number33",
                           "path": ""
                         },
                         "right": {
@@ -4039,7 +3935,7 @@
                             "op": "fixed",
                             "value": {
                               "op": "path",
-                              "from": "$number32",
+                              "from": "$number33",
                               "path": ""
                             },
                             "digits": 0
@@ -4060,7 +3956,7 @@
                   "else": {
                     "op": "let",
                     "bindings": {
-                      "$number32": {
+                      "$number33": {
                         "op": "path",
                         "path": "local-2.refreshSeconds"
                       }
@@ -4073,7 +3969,7 @@
                           "op": "type",
                           "value": {
                             "op": "path",
-                            "from": "$number32",
+                            "from": "$number33",
                             "path": ""
                           }
                         },
@@ -4083,7 +3979,7 @@
                         "op": "equals",
                         "left": {
                           "op": "path",
-                          "from": "$number32",
+                          "from": "$number33",
                           "path": ""
                         },
                         "right": {
@@ -4092,7 +3988,7 @@
                             "op": "fixed",
                             "value": {
                               "op": "path",
-                              "from": "$number32",
+                              "from": "$number33",
                               "path": ""
                             },
                             "digits": 0
@@ -4664,36 +4560,49 @@
               "op": "if",
               "when": {
                 "op": "path",
-                "path": "origin-1"
+                "path": "when-4"
               },
-              "then": {
-                "op": "path",
-                "path": "origin-1"
-              },
-              "else": {
-                "op": "path",
-                "path": "image-1"
-              }
+              "then": false,
+              "else": true
             },
             "then": {
               "op": "if",
               "when": {
-                "op": "path",
-                "path": "origin-1"
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "origin-1"
+                },
+                "then": {
+                  "op": "path",
+                  "path": "origin-1"
+                },
+                "else": {
+                  "op": "path",
+                  "path": "image-1"
+                }
               },
               "then": {
-                "op": "path",
-                "path": "origin-1"
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "origin-1"
+                },
+                "then": {
+                  "op": "path",
+                  "path": "origin-1"
+                },
+                "else": {
+                  "op": "path",
+                  "path": "image-1"
+                }
               },
               "else": {
                 "op": "path",
-                "path": "image-1"
+                "path": "store-1"
               }
             },
-            "else": {
-              "op": "path",
-              "path": "store-1"
-            }
+            "else": false
           }
         },
         {
@@ -4728,7 +4637,7 @@
               "op": "object-from-entries",
               "value": {
                 "op": "filter",
-                "as": "$entry34",
+                "as": "$entry35",
                 "from": {
                   "op": "entries",
                   "value": {
@@ -4742,7 +4651,7 @@
                     "op": "equals",
                     "left": {
                       "op": "path",
-                      "from": "$entry34",
+                      "from": "$entry35",
                       "path": "key"
                     },
                     "right": {
@@ -5980,40 +5889,34 @@
               "op": "if",
               "when": {
                 "op": "path",
-                "path": "config-1.governedChanges"
+                "path": "when-4"
               },
-              "then": {
-                "op": "equals",
-                "left": {
-                  "op": "type",
-                  "value": {
-                    "op": "path",
-                    "path": "config-1.governedChanges.capabilities"
-                  }
-                },
-                "right": "array"
-              },
-              "else": {
-                "op": "path",
-                "path": "config-1.governedChanges"
-              }
+              "then": false,
+              "else": true
             },
             "then": {
-              "op": "equals",
-              "left": {
-                "op": "type",
-                "value": {
-                  "op": "path",
-                  "path": "config-1.governedChanges.languages"
-                }
-              },
-              "right": "array"
-            },
-            "else": {
               "op": "if",
               "when": {
-                "op": "path",
-                "path": "config-1.governedChanges"
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "config-1.governedChanges"
+                },
+                "then": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "config-1.governedChanges.capabilities"
+                    }
+                  },
+                  "right": "array"
+                },
+                "else": {
+                  "op": "path",
+                  "path": "config-1.governedChanges"
+                }
               },
               "then": {
                 "op": "equals",
@@ -6021,16 +5924,35 @@
                   "op": "type",
                   "value": {
                     "op": "path",
-                    "path": "config-1.governedChanges.capabilities"
+                    "path": "config-1.governedChanges.languages"
                   }
                 },
                 "right": "array"
               },
               "else": {
-                "op": "path",
-                "path": "config-1.governedChanges"
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "config-1.governedChanges"
+                },
+                "then": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "config-1.governedChanges.capabilities"
+                    }
+                  },
+                  "right": "array"
+                },
+                "else": {
+                  "op": "path",
+                  "path": "config-1.governedChanges"
+                }
               }
-            }
+            },
+            "else": false
           }
         },
         {
@@ -6065,7 +5987,7 @@
               "op": "object-from-entries",
               "value": {
                 "op": "filter",
-                "as": "$entry35",
+                "as": "$entry36",
                 "from": {
                   "op": "entries",
                   "value": {
@@ -6079,7 +6001,7 @@
                     "op": "equals",
                     "left": {
                       "op": "path",
-                      "from": "$entry35",
+                      "from": "$entry36",
                       "path": "key"
                     },
                     "right": {
@@ -6104,8 +6026,28 @@
           "expression": {
             "op": "if",
             "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-4"
+              },
+              "then": false,
+              "else": true
+            },
+            "then": {
               "op": "path",
               "path": "receipt-1"
+            },
+            "else": false
+          }
+        },
+        {
+          "name": "when-34",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "when-33"
             },
             "then": {
               "op": "if",
@@ -6125,13 +6067,13 @@
             "op": "if",
             "when": {
               "op": "path",
-              "path": "when-33"
+              "path": "when-34"
             },
             "then": {
               "op": "object-from-entries",
               "value": {
                 "op": "filter",
-                "as": "$entry38",
+                "as": "$entry39",
                 "from": {
                   "op": "entries",
                   "value": {
@@ -6145,7 +6087,7 @@
                     "op": "equals",
                     "left": {
                       "op": "path",
-                      "from": "$entry38",
+                      "from": "$entry39",
                       "path": "key"
                     },
                     "right": {
@@ -6173,7 +6115,7 @@
               "op": "if",
               "when": {
                 "op": "path",
-                "path": "receipt-1"
+                "path": "when-33"
               },
               "then": {
                 "op": "if",
@@ -6194,10 +6136,10 @@
                 "value": {
                   "op": "let",
                   "bindings": {
-                    "$40": {
+                    "$41": {
                       "op": "let",
                       "bindings": {
-                        "$39": {
+                        "$40": {
                           "op": "if",
                           "when": {
                             "op": "equals",
@@ -6275,14 +6217,14 @@
                       },
                       "value": {
                         "op": "path",
-                        "from": "$39",
+                        "from": "$40",
                         "path": "run"
                       }
                     }
                   },
                   "value": {
                     "op": "path",
-                    "from": "$40",
+                    "from": "$41",
                     "path": "endedAt"
                   }
                 }
@@ -6293,10 +6235,10 @@
                 "value": {
                   "op": "let",
                   "bindings": {
-                    "$42": {
+                    "$43": {
                       "op": "let",
                       "bindings": {
-                        "$41": {
+                        "$42": {
                           "op": "if",
                           "when": {
                             "op": "equals",
@@ -6374,14 +6316,14 @@
                       },
                       "value": {
                         "op": "path",
-                        "from": "$41",
+                        "from": "$42",
                         "path": "run"
                       }
                     }
                   },
                   "value": {
                     "op": "path",
-                    "from": "$42",
+                    "from": "$43",
                     "path": "startedAt"
                   }
                 }
@@ -6391,7 +6333,7 @@
           }
         },
         {
-          "name": "when-34",
+          "name": "when-35",
           "expression": {
             "op": "if",
             "when": {
@@ -6432,20 +6374,20 @@
           }
         },
         {
-          "name": "when-35",
+          "name": "when-36",
           "expression": {
             "op": "if",
             "when": {
               "op": "if",
               "when": {
                 "op": "path",
-                "path": "receipt-1"
+                "path": "when-33"
               },
               "then": {
                 "op": "if",
                 "when": {
                   "op": "path",
-                  "path": "when-34"
+                  "path": "when-35"
                 },
                 "then": false,
                 "else": true
@@ -6470,7 +6412,7 @@
             "op": "if",
             "when": {
               "op": "path",
-              "path": "when-35"
+              "path": "when-36"
             },
             "then": {
               "op": "merge",
@@ -6507,12 +6449,12 @@
           }
         },
         {
-          "name": "when-36",
+          "name": "when-37",
           "expression": {
             "op": "if",
             "when": {
               "op": "path",
-              "path": "receipt-1"
+              "path": "when-33"
             },
             "then": {
               "op": "if",
@@ -6532,7 +6474,7 @@
             "op": "if",
             "when": {
               "op": "path",
-              "path": "when-36"
+              "path": "when-37"
             },
             "then": {
               "op": "merge",
@@ -6569,12 +6511,12 @@
           }
         },
         {
-          "name": "when-37",
+          "name": "when-38",
           "expression": {
             "op": "if",
             "when": {
               "op": "path",
-              "path": "receipt-1"
+              "path": "when-33"
             },
             "then": {
               "op": "if",
@@ -6594,7 +6536,7 @@
             "op": "if",
             "when": {
               "op": "path",
-              "path": "when-37"
+              "path": "when-38"
             },
             "then": {
               "op": "merge",
@@ -6631,12 +6573,32 @@
           }
         },
         {
-          "name": "when-38",
+          "name": "when-39",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-4"
+              },
+              "then": false,
+              "else": true
+            },
+            "then": {
+              "op": "path",
+              "path": "ids-2"
+            },
+            "else": false
+          }
+        },
+        {
+          "name": "when-40",
           "expression": {
             "op": "if",
             "when": {
               "op": "path",
-              "path": "ids-2"
+              "path": "when-39"
             },
             "then": {
               "op": "if",
@@ -6656,13 +6618,13 @@
             "op": "if",
             "when": {
               "op": "path",
-              "path": "when-38"
+              "path": "when-40"
             },
             "then": {
               "op": "object-from-entries",
               "value": {
                 "op": "filter",
-                "as": "$entry45",
+                "as": "$entry46",
                 "from": {
                   "op": "entries",
                   "value": {
@@ -6676,7 +6638,7 @@
                     "op": "equals",
                     "left": {
                       "op": "path",
-                      "from": "$entry45",
+                      "from": "$entry46",
                       "path": "key"
                     },
                     "right": {
@@ -6704,7 +6666,7 @@
               "op": "if",
               "when": {
                 "op": "path",
-                "path": "ids-2"
+                "path": "when-39"
               },
               "then": {
                 "op": "if",
@@ -6731,12 +6693,12 @@
               "value": {
                 "op": "let",
                 "bindings": {
-                  "$record49": {
+                  "$record50": {
                     "op": "merge",
                     "values": [
                       {
                         "op": "path",
-                        "from": "$acc48",
+                        "from": "$acc49",
                         "path": "unread"
                       },
                       {
@@ -6761,7 +6723,7 @@
                                           "target": "string-value",
                                           "value": {
                                             "op": "path",
-                                            "from": "$x47",
+                                            "from": "$x48",
                                             "path": ""
                                           }
                                         },
@@ -6785,7 +6747,7 @@
                   "fields": {
                     "unread": {
                       "op": "path",
-                      "from": "$record49",
+                      "from": "$record50",
                       "path": ""
                     }
                   }
@@ -6800,8 +6762,8 @@
                   "digest"
                 ]
               },
-              "as": "$x47",
-              "into": "$acc48"
+              "as": "$x48",
+              "into": "$acc49"
             },
             "else": {
               "op": "object",
@@ -7089,7 +7051,7 @@
                             "op": "if",
                             "when": {
                               "op": "path",
-                              "path": "receipt-1"
+                              "path": "when-33"
                             },
                             "then": {
                               "op": "if",
@@ -7112,12 +7074,12 @@
                                 "op": "if",
                                 "when": {
                                   "op": "path",
-                                  "path": "when-34"
+                                  "path": "when-35"
                                 },
                                 "then": {
                                   "op": "let",
                                   "bindings": {
-                                    "$fraction43": {
+                                    "$fraction44": {
                                       "op": "fraction-divide",
                                       "left": {
                                         "op": "path",
@@ -7125,14 +7087,14 @@
                                       },
                                       "right": 1000
                                     },
-                                    "$rounded44": {
+                                    "$rounded45": {
                                       "op": "to-number",
                                       "value": {
                                         "op": "fixed",
                                         "digits": 0,
                                         "value": {
                                           "op": "path",
-                                          "from": "$fraction43",
+                                          "from": "$fraction44",
                                           "path": ""
                                         }
                                       }
@@ -7147,7 +7109,7 @@
                                         "left": 0,
                                         "right": {
                                           "op": "path",
-                                          "from": "$fraction43",
+                                          "from": "$fraction44",
                                           "path": ""
                                         }
                                       },
@@ -7157,12 +7119,12 @@
                                           "op": "fraction-subtract",
                                           "left": {
                                             "op": "path",
-                                            "from": "$fraction43",
+                                            "from": "$fraction44",
                                             "path": ""
                                           },
                                           "right": {
                                             "op": "path",
-                                            "from": "$rounded44",
+                                            "from": "$rounded45",
                                             "path": ""
                                           }
                                         },
@@ -7174,14 +7136,14 @@
                                       "op": "fraction-add",
                                       "left": {
                                         "op": "path",
-                                        "from": "$rounded44",
+                                        "from": "$rounded45",
                                         "path": ""
                                       },
                                       "right": 1
                                     },
                                     "else": {
                                       "op": "path",
-                                      "from": "$rounded44",
+                                      "from": "$rounded45",
                                       "path": ""
                                     }
                                   }
@@ -7226,7 +7188,7 @@
                             "op": "if",
                             "when": {
                               "op": "path",
-                              "path": "ids-2"
+                              "path": "when-39"
                             },
                             "then": {
                               "op": "if",
@@ -7241,7 +7203,7 @@
                           },
                           "then": {
                             "op": "map",
-                            "as": "$element50",
+                            "as": "$element51",
                             "from": {
                               "op": "path",
                               "path": "ids-2"
@@ -7250,7 +7212,7 @@
                               "fields": {
                                 "id": {
                                   "op": "path",
-                                  "from": "$element50",
+                                  "from": "$element51",
                                   "path": ""
                                 },
                                 "routes": null,
@@ -7291,6 +7253,28 @@
                   },
                   "else": null
                 }
+              },
+              "argument": {
+                "op": "if",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "when-4"
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "then": null,
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "when-4"
+                  },
+                  "then": 0,
+                  "else": null
+                }
               }
             }
           }
@@ -7304,6 +7288,175 @@
         }
       ],
       "named": [
+        {
+          "id": "iterate-2421",
+          "expression": {
+            "op": "let",
+            "bindings": {
+              "$answer14": {
+                "op": "fold",
+                "as": "$item8",
+                "into": "$answer9",
+                "from": {
+                  "op": "filter",
+                  "from": {
+                    "op": "flat-map",
+                    "as": "$element11",
+                    "from": {
+                      "op": "path",
+                      "path": "events"
+                    },
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "from": "$element11",
+                          "path": "payload.outcomeShape.payload"
+                        },
+                        {
+                          "op": "path",
+                          "from": "$element11",
+                          "path": "payload.inputShape.payload"
+                        }
+                      ]
+                    }
+                  },
+                  "as": "$element13",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "$element13",
+                          "path": ""
+                        }
+                      },
+                      "right": "null"
+                    },
+                    "then": false,
+                    "else": true
+                  }
+                },
+                "initial": {
+                  "op": "object",
+                  "fields": {
+                    "done": false,
+                    "value": null
+                  }
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "from": "$answer9",
+                    "path": "done"
+                  },
+                  "then": {
+                    "op": "path",
+                    "from": "$answer9",
+                    "path": ""
+                  },
+                  "else": {
+                    "op": "let",
+                    "bindings": {
+                      "$a10": {
+                        "op": "if",
+                        "when": {
+                          "op": "structural-equals",
+                          "left": {
+                            "op": "path",
+                            "from": "$item8",
+                            "path": "contractId"
+                          },
+                          "right": "api-host-configuration.v1"
+                        },
+                        "then": {
+                          "op": "path",
+                          "from": "$item8",
+                          "path": ""
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "structural-equals",
+                            "left": {
+                              "op": "path",
+                              "from": "$item8",
+                              "path": "result.contractId"
+                            },
+                            "right": "api-host-configuration.v1"
+                          },
+                          "then": {
+                            "op": "path",
+                            "from": "$item8",
+                            "path": "result"
+                          },
+                          "else": null
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "done": {
+                          "op": "path",
+                          "from": "$a10",
+                          "path": ""
+                        },
+                        "value": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "from": "$a10",
+                            "path": ""
+                          },
+                          "then": {
+                            "op": "path",
+                            "from": "$a10",
+                            "path": ""
+                          },
+                          "else": null
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "value": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "from": "$answer14",
+                  "path": "done"
+                },
+                "then": false,
+                "else": true
+              },
+              "then": null,
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "from": "$answer14",
+                  "path": "done"
+                },
+                "then": {
+                  "op": "path",
+                  "from": "$answer14",
+                  "path": "value"
+                },
+                "else": null
+              }
+            }
+          }
+        },
         {
           "id": "string-value",
           "expression": {
@@ -7407,7 +7560,76 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "api-catalogue-host-of-host-of",
+        "title": "Host section of the catalogue from a run's reading",
+        "purpose": "Build the catalogue's host, governed, proof and bootstrap sections from a profile, a run's events and a proof, marking each value that could not be read as unread.",
+        "story": {
+          "as": "a caller assembling the catalogue for a run",
+          "want": "the host, governed, proof and bootstrap sections filled from the profile, the run's events and the proof",
+          "soThat": "the catalogue reflects what the run actually recorded and names every value it could not read"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "reading-supplies-values",
+            "title": "Catalogue built from the reading",
+            "given": [
+              "A catalogue object with host, governed, proof, bootstrap and unread sections.",
+              "A reading whose profile may hold a hosted execution profile document, whose events may hold a host configuration, a run start, a run exit and bootstrap capability identifiers, and whose proof may hold a capability evolution receipt."
+            ],
+            "when": [
+              "The profile document is read when its contract identifier matches and its profile text is a string that parses to an object, otherwise no profile is used.",
+              "The host configuration is taken from the first inline value whose contract identifier matches, whether held directly or as a step result.",
+              "The run start and run exit are the first events of their kinds, and the bootstrap identifiers are the distinct valid identifiers from the matching examination event.",
+              "The receipt is used when its contract identifier matches and its run identifier is a string.",
+              "If no profile, host configuration, run start, bootstrap identifiers or receipt is found, the catalogue is returned unchanged.",
+              "Otherwise the host section is replaced when an origin, an image or a complete store is present, with each missing value marked unread and the proof's host files used only when the receipt's image matches the run's image.",
+              "The governed section is replaced when the host configuration holds capability and language lists.",
+              "The proof section is replaced when a receipt is present, with the run duration in seconds marked unread when it is not a finite non-negative number.",
+              "The bootstrap section is replaced when identifiers are present, with routes, callers, meaning and digest marked unread for each."
+            ],
+            "then": [
+              "it ends HOST_OF_DONE",
+              "The returned catalogue keeps the base sections that were not replaced and carries the replaced host, governed, proof and bootstrap sections.",
+              "Every value that could not be read is recorded in the unread section under its path."
+            ],
+            "fixtures": [
+              "api-catalogue-host-of-host-of#HOST_OF_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "HOST_OF_DONE",
+            "says": "The catalogue is returned with the host, governed, proof and bootstrap sections taken from whatever the reading supplied, and with unread marks for values that could not be read.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "api-catalogue-host-of-host-of-requested",
+          "responsibility": "Read the profile's own document, the host configuration, the run start and exit, the bootstrap capability identifiers and the capability evolution receipt, then return the catalogue with each section replaced where its source was found and each unread value marked."
+        },
+        "input": {
+          "contract": "api-catalogue-host-of-host-of-request.v1",
+          "fields": [
+            {
+              "name": "base",
+              "says": "the catalogue object whose host, governed, proof, bootstrap and unread sections are copied and replaced",
+              "type": "object"
+            },
+            {
+              "name": "arg1",
+              "says": "an optional reading object with a profile, a list of run events and a proof holding an output and a run",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "api-catalogue-host-of-host-of-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -7420,10 +7642,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 15,
+      "revision": 22,
       "origin": "local declared-provider qualification",
-      "program": "sha256:834fee80c526a37a935735509adf3a02c9966f05b584f0ca1bfe07e323ab7627",
-      "mapping": "sha256:6318126038cbfdfa60b022fc53fefb016a4fed80bf62d49667475440fe4d5409"
+      "program": "sha256:68e095c3225a585e973fe27ccfd4703259fe72c420588f990edf237d67782bee",
+      "mapping": "sha256:7b9d106f521c71ca30731f9e1d5cd36ad46d98f27d3d9b436f9cbbf0ba59e0a2"
     },
     "trace": {
       "api-catalogue-host-of-host-of": [
@@ -7432,7 +7654,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "when-1"
         },
@@ -7459,7 +7681,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 24,
           "at": "when-1"
         },
@@ -7513,7 +7735,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 24,
           "at": "when-1"
         },
@@ -7549,7 +7771,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 25,
           "at": "parsed-1"
         },
@@ -7603,7 +7825,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 25,
           "at": "when-2"
         },
@@ -7667,8 +7889,89 @@
           "of": null,
           "rule": null,
           "n": null,
-          "line": 29,
-          "at": "found-1"
+          "line": 34,
+          "at": "config-1"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 34,
+          "at": "config-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "config-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "config-1"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 34,
+          "at": "config-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 34,
+          "at": "config-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 34,
+          "at": "config-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 34,
+          "at": "config-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 35,
+          "at": "config-1"
+        },
+        {
+          "form": "when",
+          "by": "rule",
+          "of": "branch",
+          "rule": "if",
+          "n": 1,
+          "line": 35,
+          "at": "config-1"
         },
         {
           "form": "op:path",
@@ -7677,7 +7980,7 @@
           "rule": null,
           "n": null,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:path",
@@ -7686,7 +7989,7 @@
           "rule": null,
           "n": null,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:path",
@@ -7695,7 +7998,7 @@
           "rule": null,
           "n": null,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:path",
@@ -7704,7 +8007,7 @@
           "rule": null,
           "n": null,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:path",
@@ -7713,7 +8016,16 @@
           "rule": null,
           "n": null,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 29,
+          "at": "config-1"
         },
         {
           "form": "op:array",
@@ -7722,16 +8034,16 @@
           "rule": "array",
           "n": 1,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:flat-map",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:if",
@@ -7740,7 +8052,7 @@
           "rule": "is-something",
           "n": 1,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:equals",
@@ -7749,7 +8061,7 @@
           "rule": "is-something",
           "n": 1,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:type",
@@ -7758,97 +8070,34 @@
           "rule": "is-something",
           "n": 1,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
           "form": "op:filter",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 29,
-          "at": "found-1"
+          "at": "config-1"
         },
         {
-          "form": "op:path",
-          "by": "plain",
-          "of": null,
-          "rule": null,
-          "n": null,
-          "line": 34,
-          "at": "found-1"
-        },
-        {
-          "form": "op:structural-equals",
+          "form": "op:fold",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
-          "line": 34,
-          "at": "found-1"
-        },
-        {
-          "form": "op:path",
-          "by": "plain",
-          "of": null,
-          "rule": null,
-          "n": null,
-          "line": 34,
-          "at": "found-1"
-        },
-        {
-          "form": "op:path",
-          "by": "plain",
-          "of": null,
-          "rule": null,
-          "n": null,
-          "line": 34,
-          "at": "found-1"
-        },
-        {
-          "form": "op:structural-equals",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 15,
-          "line": 34,
-          "at": "found-1"
-        },
-        {
-          "form": "op:path",
-          "by": "plain",
-          "of": null,
-          "rule": null,
-          "n": null,
-          "line": 34,
-          "at": "found-1"
-        },
-        {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "conditional",
-          "n": 1,
-          "line": 34,
-          "at": "found-1"
-        },
-        {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "conditional",
-          "n": 1,
-          "line": 34,
-          "at": "found-1"
-        },
-        {
-          "form": "op:find",
-          "by": "rule",
-          "of": "boundary",
-          "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 33,
-          "at": "found-1"
+          "at": "config-1"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 32,
+          "at": "config-1"
         },
         {
           "form": "op:path",
@@ -7864,7 +8113,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 55,
           "at": "started-1"
         },
@@ -7873,7 +8122,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 55,
           "at": "started-1"
         },
@@ -7927,7 +8176,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 56,
           "at": "exited-1"
         },
@@ -7936,7 +8185,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 56,
           "at": "exited-1"
         },
@@ -8026,7 +8275,7 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-string",
-          "n": 15,
+          "n": 22,
           "line": 42,
           "at": "e-1"
         },
@@ -8035,7 +8284,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 42,
           "at": "e-1"
         },
@@ -8098,7 +8347,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 42,
           "at": "e-1"
         },
@@ -8170,7 +8419,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 43,
           "at": "ids-1"
         },
@@ -8179,7 +8428,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 43,
           "at": "ids-1"
         },
@@ -8197,7 +8446,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 43,
           "at": "ids-1"
         },
@@ -8233,7 +8482,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 44,
           "at": "ids-2"
         },
@@ -8278,7 +8527,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 58,
           "at": "receipt-1"
         },
@@ -8341,7 +8590,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 58,
           "at": "receipt-1"
         },
@@ -8476,7 +8725,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 62,
           "at": "unread-1"
         },
@@ -8539,7 +8788,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "image-1"
         },
@@ -8620,7 +8869,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 67,
           "at": "pin-1"
         },
@@ -8629,7 +8878,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 67,
           "at": "pin-1"
         },
@@ -8683,7 +8932,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "pin-1"
         },
@@ -8764,7 +9013,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "origin-1"
         },
@@ -8890,7 +9139,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "kernels-1"
         },
@@ -8917,7 +9166,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 69,
           "at": "kernels-1"
         },
@@ -8926,7 +9175,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 69,
           "at": "kernels-1"
         },
@@ -9025,7 +9274,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "when-5"
         },
@@ -9106,7 +9355,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "when-5"
         },
@@ -9151,7 +9400,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 48,
           "at": "when-5"
         },
@@ -9205,7 +9454,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 48,
           "at": "when-5"
         },
@@ -9286,7 +9535,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-1"
         },
@@ -9340,7 +9589,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "when-8"
         },
@@ -9367,7 +9616,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-2"
         },
@@ -9376,7 +9625,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 72,
           "at": "store-1"
         },
@@ -9394,7 +9643,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 71,
           "at": "store-1"
         },
@@ -9426,29 +9675,20 @@
           "at": "when-10"
         },
         {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "if",
-          "n": 1,
-          "line": 76,
-          "at": "when-10"
-        },
-        {
           "form": "when",
           "by": "rule",
           "of": "branch",
           "rule": "if",
           "n": 1,
           "line": 76,
-          "at": "when-10"
+          "at": "when-11"
         },
         {
           "form": "op:object-from-entries",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 64,
           "at": "record-3"
         },
@@ -9457,7 +9697,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 78,
           "at": "when-12"
         },
@@ -9466,7 +9706,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 79,
           "at": "when-12"
         },
@@ -9484,7 +9724,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-4"
         },
@@ -9493,7 +9733,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 79,
           "at": "when-14"
         },
@@ -9556,7 +9796,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "when-15"
         },
@@ -9583,7 +9823,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-5"
         },
@@ -9592,7 +9832,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 80,
           "at": "when-17"
         },
@@ -9601,7 +9841,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-6"
         },
@@ -9610,7 +9850,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-7"
         },
@@ -9619,7 +9859,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-8"
         },
@@ -9628,7 +9868,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 83,
           "at": "when-20"
         },
@@ -9637,7 +9877,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-9"
         },
@@ -9727,7 +9967,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 47,
           "at": "when-23"
         },
@@ -9754,7 +9994,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-10"
         },
@@ -9763,7 +10003,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 86,
           "at": "when-25"
         },
@@ -9772,7 +10012,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-11"
         },
@@ -9781,7 +10021,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 86,
           "at": "when-26"
         },
@@ -9790,7 +10030,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-12"
         },
@@ -9799,7 +10039,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 87,
           "at": "when-27"
         },
@@ -9808,7 +10048,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-13"
         },
@@ -9817,7 +10057,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-14"
         },
@@ -9826,7 +10066,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 89,
           "at": "when-29"
         },
@@ -9835,7 +10075,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-15"
         },
@@ -9844,7 +10084,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 90,
           "at": "when-30"
         },
@@ -9853,7 +10093,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-16"
         },
@@ -9957,29 +10197,20 @@
           "at": "when-31"
         },
         {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "if",
-          "n": 1,
-          "line": 97,
-          "at": "when-31"
-        },
-        {
           "form": "when",
           "by": "rule",
           "of": "branch",
           "rule": "if",
           "n": 1,
           "line": 97,
-          "at": "when-31"
+          "at": "when-32"
         },
         {
           "form": "op:object-from-entries",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 64,
           "at": "record-17"
         },
@@ -9988,7 +10219,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 97,
           "at": "when-33"
         },
@@ -10047,29 +10278,20 @@
           "at": "when-33"
         },
         {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "if",
-          "n": 1,
-          "line": 100,
-          "at": "when-33"
-        },
-        {
           "form": "when",
           "by": "rule",
           "of": "branch",
           "rule": "if",
           "n": 1,
           "line": 100,
-          "at": "when-33"
+          "at": "when-34"
         },
         {
           "form": "op:object-from-entries",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 64,
           "at": "record-18"
         },
@@ -10078,7 +10300,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 102,
           "at": "s-1"
         },
@@ -10105,7 +10327,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 102,
           "at": "s-1"
         },
@@ -10141,9 +10363,9 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 103,
-          "at": "when-34"
+          "at": "when-35"
         },
         {
           "form": "op:path",
@@ -10152,7 +10374,7 @@
           "rule": null,
           "n": null,
           "line": 104,
-          "at": "when-34"
+          "at": "when-35"
         },
         {
           "form": "op:equals",
@@ -10161,7 +10383,7 @@
           "rule": "finite",
           "n": 1,
           "line": 104,
-          "at": "when-34"
+          "at": "when-35"
         },
         {
           "form": "op:type",
@@ -10170,7 +10392,7 @@
           "rule": "finite",
           "n": 1,
           "line": 104,
-          "at": "when-34"
+          "at": "when-35"
         },
         {
           "form": "op:if",
@@ -10179,7 +10401,7 @@
           "rule": "at-least",
           "n": 1,
           "line": 104,
-          "at": "when-34"
+          "at": "when-35"
         },
         {
           "form": "op:greater-than",
@@ -10188,7 +10410,7 @@
           "rule": "at-least",
           "n": 1,
           "line": 104,
-          "at": "when-34"
+          "at": "when-35"
         },
         {
           "form": "op:if",
@@ -10197,16 +10419,16 @@
           "rule": "and",
           "n": 1,
           "line": 104,
-          "at": "when-34"
+          "at": "when-35"
         },
         {
           "form": "op:fixed",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 104,
-          "at": "when-35"
+          "at": "when-36"
         },
         {
           "form": "op:fraction-divide",
@@ -10215,14 +10437,14 @@
           "rule": "arithmetic-divide",
           "n": 3,
           "line": 104,
-          "at": "when-35"
+          "at": "when-36"
         },
         {
           "form": "op:merge",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-19"
         },
@@ -10231,9 +10453,9 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 104,
-          "at": "when-36"
+          "at": "when-37"
         },
         {
           "form": "op:path",
@@ -10242,7 +10464,7 @@
           "rule": null,
           "n": null,
           "line": 105,
-          "at": "when-36"
+          "at": "when-37"
         },
         {
           "form": "op:path",
@@ -10251,16 +10473,16 @@
           "rule": null,
           "n": null,
           "line": 105,
-          "at": "when-36"
+          "at": "when-37"
         },
         {
           "form": "op:merge",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 106,
-          "at": "when-36"
+          "at": "when-37"
         },
         {
           "form": "op:path",
@@ -10269,14 +10491,14 @@
           "rule": null,
           "n": null,
           "line": 106,
-          "at": "when-36"
+          "at": "when-37"
         },
         {
           "form": "op:merge",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-20"
         },
@@ -10285,7 +10507,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "record-21"
         },
@@ -10296,7 +10518,7 @@
           "rule": "object",
           "n": 1,
           "line": 103,
-          "at": "when-38"
+          "at": "when-39"
         },
         {
           "form": "op:path",
@@ -10305,16 +10527,7 @@
           "rule": null,
           "n": null,
           "line": 110,
-          "at": "when-38"
-        },
-        {
-          "form": "op:if",
-          "by": "rule",
-          "of": "branch",
-          "rule": "if",
-          "n": 1,
-          "line": 111,
-          "at": "when-38"
+          "at": "when-39"
         },
         {
           "form": "when",
@@ -10323,14 +10536,14 @@
           "rule": "if",
           "n": 1,
           "line": 111,
-          "at": "when-38"
+          "at": "when-40"
         },
         {
           "form": "op:object-from-entries",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 64,
           "at": "record-22"
         },
@@ -10348,7 +10561,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 113,
           "at": "each-1"
         },
@@ -10357,7 +10570,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 63,
           "at": "each-1"
         },
@@ -10375,7 +10588,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 114,
           "at": "answer"
         },
@@ -10393,7 +10606,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 114,
           "at": "answer"
         },
@@ -10402,16 +10615,364 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 117,
           "at": "answer"
+        },
+        {
+          "form": "return:argument",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 1,
+          "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:HOST_OF_DONE"
+        },
+        {
+          "form": "type:base",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "type:arg1",
+          "by": "model",
+          "at": "given"
+        },
+        {
+          "form": "op:let",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:fold",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:filter",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:flat-map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:let",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
+          "line": 51,
+          "at": "named:iterate-2421"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10420,7 +10981,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10429,7 +10990,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10438,7 +10999,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10447,7 +11008,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10456,7 +11017,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10465,7 +11026,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10474,7 +11035,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10483,7 +11044,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10492,7 +11053,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10501,7 +11062,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10510,7 +11071,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10519,7 +11080,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10528,7 +11089,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10537,7 +11098,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10546,7 +11107,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10555,7 +11116,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10564,7 +11125,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10573,7 +11134,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10582,7 +11143,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10591,7 +11152,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10600,7 +11161,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10609,7 +11170,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10618,7 +11179,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10627,7 +11188,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         },
@@ -10636,7 +11197,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 15,
+          "n": 22,
           "line": 51,
           "at": "named:string-value"
         }
@@ -10651,8 +11212,8 @@
           {
             "action": "hostOf",
             "same": true,
-            "original": "sha256:2a14337154570b90e3f9e030e19cd84fa2fca1125c2eb14e209ceb8af9be890c",
-            "generated": "sha256:2a14337154570b90e3f9e030e19cd84fa2fca1125c2eb14e209ceb8af9be890c"
+            "original": "sha256:3c0d1cee7a405e195aa0a21b9558461926bd1132db3b46d57c7467307d825e98",
+            "generated": "sha256:3c0d1cee7a405e195aa0a21b9558461926bd1132db3b46d57c7467307d825e98"
           }
         ]
       },
@@ -10663,8 +11224,8 @@
           {
             "action": "hostOf",
             "same": true,
-            "original": "sha256:89d0f3b04edee621a5c1ac385ff3b5e989d37bfa2d4f97a8142c11561b142974",
-            "generated": "sha256:89d0f3b04edee621a5c1ac385ff3b5e989d37bfa2d4f97a8142c11561b142974"
+            "original": "sha256:1987b58f7d35c1f72062ae440fa407b2dc560392e5a928addc31784f6a38ae5c",
+            "generated": "sha256:1987b58f7d35c1f72062ae440fa407b2dc560392e5a928addc31784f6a38ae5c"
           }
         ]
       },
@@ -10675,8 +11236,8 @@
           {
             "action": "hostOf",
             "same": true,
-            "original": "sha256:8f97bfd7ab0873f9575f1b07e9b20197d9f758dc061db7fd53363a1ec57dbe35",
-            "generated": "sha256:8f97bfd7ab0873f9575f1b07e9b20197d9f758dc061db7fd53363a1ec57dbe35"
+            "original": "sha256:a42e56ee1b02426b91b9145c69ffeb1ab4a9413c26278208b5d2cb9b6be11e83",
+            "generated": "sha256:a42e56ee1b02426b91b9145c69ffeb1ab4a9413c26278208b5d2cb9b6be11e83"
           }
         ]
       }
@@ -10784,7 +11345,8 @@
             },
             {}
           ],
-          "from": "live-circuit/circuit/api-catalogue/host-of.test.mjs"
+          "from": "live-circuit/circuit/api-catalogue/host-of.test.mjs",
+          "identity": true
         },
         {
           "name": "hostOf",
@@ -10836,7 +11398,8 @@
               }
             }
           ],
-          "from": "live-circuit/circuit/api-catalogue/host-of.test.mjs"
+          "from": "live-circuit/circuit/api-catalogue/host-of.test.mjs",
+          "identity": true
         },
         {
           "name": "hostOf",
@@ -10899,9 +11462,74 @@
               }
             }
           ],
-          "from": "live-circuit/circuit/api-catalogue/host-of.test.mjs"
+          "from": "live-circuit/circuit/api-catalogue/host-of.test.mjs",
+          "identity": true
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "api-catalogue-host-of-host-of#done": "HOST_OF_DONE"
+      },
+      "types": {
+        "api-catalogue-host-of-host-of": {
+          "base": "object",
+          "arg1": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The catalogue passed in is returned unchanged when the reading supplies no profile, no host configuration, no run start, no bootstrap capability identifiers and no capability evolution receipt.",
+        "providers": {},
+        "specs": {
+          "api-catalogue-host-of-host-of": {
+            "title": "Host section of the catalogue from a run's reading",
+            "purpose": "Build the catalogue's host, governed, proof and bootstrap sections from a profile, a run's events and a proof, marking each value that could not be read as unread.",
+            "story": {
+              "as": "a caller assembling the catalogue for a run",
+              "want": "the host, governed, proof and bootstrap sections filled from the profile, the run's events and the proof",
+              "soThat": "the catalogue reflects what the run actually recorded and names every value it could not read"
+            },
+            "input": {
+              "base": "the catalogue object whose host, governed, proof, bootstrap and unread sections are copied and replaced",
+              "arg1": "an optional reading object with a profile, a list of run events and a proof holding an output and a run"
+            },
+            "responsibility": "Read the profile's own document, the host configuration, the run start and exit, the bootstrap capability identifiers and the capability evolution receipt, then return the catalogue with each section replaced where its source was found and each unread value marked.",
+            "outcomes": {
+              "HOST_OF_DONE": "The catalogue is returned with the host, governed, proof and bootstrap sections taken from whatever the reading supplied, and with unread marks for values that could not be read."
+            },
+            "scenarios": [
+              {
+                "id": "reading-supplies-values",
+                "title": "Catalogue built from the reading",
+                "given": [
+                  "A catalogue object with host, governed, proof, bootstrap and unread sections.",
+                  "A reading whose profile may hold a hosted execution profile document, whose events may hold a host configuration, a run start, a run exit and bootstrap capability identifiers, and whose proof may hold a capability evolution receipt."
+                ],
+                "when": [
+                  "The profile document is read when its contract identifier matches and its profile text is a string that parses to an object, otherwise no profile is used.",
+                  "The host configuration is taken from the first inline value whose contract identifier matches, whether held directly or as a step result.",
+                  "The run start and run exit are the first events of their kinds, and the bootstrap identifiers are the distinct valid identifiers from the matching examination event.",
+                  "The receipt is used when its contract identifier matches and its run identifier is a string.",
+                  "If no profile, host configuration, run start, bootstrap identifiers or receipt is found, the catalogue is returned unchanged.",
+                  "Otherwise the host section is replaced when an origin, an image or a complete store is present, with each missing value marked unread and the proof's host files used only when the receipt's image matches the run's image.",
+                  "The governed section is replaced when the host configuration holds capability and language lists.",
+                  "The proof section is replaced when a receipt is present, with the run duration in seconds marked unread when it is not a finite non-negative number.",
+                  "The bootstrap section is replaced when identifiers are present, with routes, callers, meaning and digest marked unread for each."
+                ],
+                "ends": "HOST_OF_DONE",
+                "then": [
+                  "The returned catalogue keeps the base sections that were not replaced and carries the replaced host, governed, proof and bootstrap sections.",
+                  "Every value that could not be read is recorded in the unread section under its path."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     },
     "retained": [
       {
@@ -10932,9 +11560,9 @@
     "file": "api-catalogue/host-of.js",
     "fingerprint": "sha256:396889bf32eca95e721a4651478314ed9a3633656b6c210f0ed36c271d945b92",
     "original": "sha256:4dd499c93f47de559f97a026edfcb2177421347e547d2c5aaf6769f0bae69b25",
-    "writing": "sha256:3cf70d38968e6af6959dedd760ccb006ebb01257972fd162fe9f8570f6b4cc83",
-    "revision": 15,
-    "boundary": "sha256:f2f7e8e4840464efc53ed595810c0f951b0fe496e9b0837f60b79ca52f73e9c7",
+    "writing": "sha256:00ff530fe04b4d335c292760d0a8fff6a8cfa67508f48745190a5608567e531c",
+    "boundary": "sha256:52cf80b3cdd56a5b0d112c92696512bef4a99509f2dabf103a361a9e2ba77628",
+    "revision": 22,
     "sources": 1,
     "fixtures": 1,
     "passed": [

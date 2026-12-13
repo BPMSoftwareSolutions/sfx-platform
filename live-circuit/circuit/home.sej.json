@@ -69,7 +69,7 @@
         "original": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
         "parity": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7",
         "boundary": "sha256:11443364954494fbd49a1d3078762a8e999e950450039c91b22ab4c2a01d683e",
-        "digest": "sha256:df94fbca3b5e9d3beb6bb7463ff64baf7423dd0c27b2fc43152125099aeecf72"
+        "digest": "sha256:da0fd205dc06748abe7b8d6415ff7a8f54f1bf90e415f051081d308764823d48"
       }
     ]
   },
@@ -1343,7 +1343,99 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "home-start",
+        "title": "Summarise eligible desktop packages on the home page",
+        "purpose": "Reads the desktop release catalogue and writes into the download summary element which platforms have an eligible package, or that none is published, or that the catalogue could not be read.",
+        "story": {
+          "as": "a visitor to the home page",
+          "want": "to see which desktop platforms have eligible packages",
+          "soThat": "I know whether to check packages and requirements or that none are published"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "summary-written",
+            "title": "Summary written for every catalogue result",
+            "given": [
+              "The download summary element is on the page.",
+              "The desktop release catalogue is requested without credentials and without following redirects."
+            ],
+            "when": [
+              "The response is not successful, so the summary shows the unavailable message with the error text.",
+              "The response is successful and its body is read as a catalogue; for each of Windows, macOS and Linux a release is selected for that platform and kept only when it has an artifact for that platform that is eligible, and the summary shows the kept labels joined with a separator and a prompt to check packages and requirements, or the no-eligible-packages message when none are kept."
+            ],
+            "then": [
+              "it ends DONE",
+              "The summary element's text is set to the eligible platform labels with the prompt, the no-eligible-packages message, or the unavailable message with the error text."
+            ],
+            "fixtures": [
+              "port:start"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "exchange",
+            "step": "exchange1",
+            "takes": [
+              "operation"
+            ],
+            "kind": "platform",
+            "says": "Fetches the desktop releases catalogue from the platform and answers with the response, whose status and JSON body the caller reads."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds and changes page elements and listens to them, as each call's own source describes."
+          },
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds and changes page elements and listens to them, as each call's own source describes."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The summary element shows the eligible platform labels with a prompt to check packages and requirements, the no-eligible-packages message, or the unavailable message with the error text.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "home-start-requested",
+          "responsibility": "Finds the download summary element, reads the desktop release catalogue, and writes the eligible platform labels, a no-packages message, or an unavailable message into that element."
+        },
+        "input": {
+          "contract": "home-start-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The event that raised this source, whole: the script starting.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "home-start-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -2919,6 +3011,70 @@
           }
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "home-start#done": "DONE"
+      },
+      "types": {
+        "home-start": {
+          "event": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The home page start code reads the desktop release catalogue and writes a summary of eligible packages into the download summary element.",
+        "providers": {
+          "exchange.operation": {
+            "kind": "platform",
+            "says": "Fetches the desktop releases catalogue from the platform and answers with the response, whose status and JSON body the caller reads."
+          },
+          "embody": {
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds and changes page elements and listens to them, as each call's own source describes."
+          }
+        },
+        "specs": {
+          "home-start": {
+            "title": "Summarise eligible desktop packages on the home page",
+            "purpose": "Reads the desktop release catalogue and writes into the download summary element which platforms have an eligible package, or that none is published, or that the catalogue could not be read.",
+            "story": {
+              "as": "a visitor to the home page",
+              "want": "to see which desktop platforms have eligible packages",
+              "soThat": "I know whether to check packages and requirements or that none are published"
+            },
+            "input": {
+              "event": "The event that raised this source, whole: the script starting."
+            },
+            "responsibility": "Finds the download summary element, reads the desktop release catalogue, and writes the eligible platform labels, a no-packages message, or an unavailable message into that element.",
+            "outcomes": {
+              "DONE": "The summary element shows the eligible platform labels with a prompt to check packages and requirements, the no-eligible-packages message, or the unavailable message with the error text."
+            },
+            "scenarios": [
+              {
+                "id": "summary-written",
+                "title": "Summary written for every catalogue result",
+                "given": [
+                  "The download summary element is on the page.",
+                  "The desktop release catalogue is requested without credentials and without following redirects."
+                ],
+                "when": [
+                  "The response is not successful, so the summary shows the unavailable message with the error text.",
+                  "The response is successful and its body is read as a catalogue; for each of Windows, macOS and Linux a release is selected for that platform and kept only when it has an artifact for that platform that is eligible, and the summary shows the kept labels joined with a separator and a prompt to check packages and requirements, or the no-eligible-packages message when none are kept."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The summary element's text is set to the eligible platform labels with the prompt, the no-eligible-packages message, or the unavailable message with the error text."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
@@ -2926,8 +3082,8 @@
     "fingerprint": "sha256:4776419c9b15326619ebfa9bacb5553e9a23bd351b189648a7d1684e7c0c5f8d",
     "original": "sha256:8e6517255914193243d1d03a0e6a4a9ee07ab145951f26688278cbb4feaf580c",
     "writing": "sha256:9c975473701d441027dda505004231aa52a99bffedab3ff0d2985442f313b6f7",
-    "revision": 5,
     "boundary": "sha256:11443364954494fbd49a1d3078762a8e999e950450039c91b22ab4c2a01d683e",
+    "revision": 5,
     "sources": 1,
     "fixtures": 1,
     "passed": [

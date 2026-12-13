@@ -187,8 +187,8 @@
     },
     "approval": {
       "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
-      "writing": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
-      "boundary": "sha256:4c93c357e5bd4a2c3ea48b93699b48fcab4f07abecd5761242047629cd61ed00"
+      "writing": "sha256:a548a565704dc628ce66252c478ed8dd2e3c8f0aaea4af4c6ddf1fca5a4b6552",
+      "boundary": "sha256:39ac23b667eaea2646039e44949bf38fe5b764d317aaf4037c97938a6002b88d"
     },
     "checks": [
       "values"
@@ -198,8 +198,8 @@
     "$schema": "../contracts/written.schema.json",
     "module": "sej-js-draw",
     "revision": {
-      "n": 9,
-      "digest": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085"
+      "n": 22,
+      "digest": "sha256:a548a565704dc628ce66252c478ed8dd2e3c8f0aaea4af4c6ddf1fca5a4b6552"
     },
     "app": {
       "state": {},
@@ -255,9 +255,9 @@
         "file": "sej/js/draw.js",
         "retired": "retirement/sej/js/draw.js",
         "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
-        "parity": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
-        "boundary": "sha256:4c93c357e5bd4a2c3ea48b93699b48fcab4f07abecd5761242047629cd61ed00",
-        "digest": "sha256:a2b0062174e849cc451709c99e5854fd803a59059bad5d1232ee179a92eeeb21"
+        "parity": "sha256:a548a565704dc628ce66252c478ed8dd2e3c8f0aaea4af4c6ddf1fca5a4b6552",
+        "boundary": "sha256:39ac23b667eaea2646039e44949bf38fe5b764d317aaf4037c97938a6002b88d",
+        "digest": "sha256:16129c793bfdaeac85ff8a70af605814a76128057bfe9c9df99439de60837855"
       }
     ]
   },
@@ -271,8 +271,8 @@
     "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
     "revisions": [
       {
-        "n": 9,
-        "digest": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
+        "n": 22,
+        "digest": "sha256:a548a565704dc628ce66252c478ed8dd2e3c8f0aaea4af4c6ddf1fca5a4b6552",
         "holds": true,
         "examples": 10,
         "digestOfExamples": "sha256:47af6c92753906df6aacd1885b41f01e17efe3d002752fee87dfe7016344326e"
@@ -285,7 +285,8 @@
       "intent": "Return the value of esc to its caller.",
       "given": [
         {
-          "name": "s"
+          "name": "s",
+          "type": "string"
         }
       ],
       "steps": [
@@ -295,25 +296,21 @@
             "op": "object",
             "fields": {
               "value": {
+                "op": "replace",
                 "pattern": "\"",
                 "all": true,
-                "with": "&quot;",
-                "op": "replace",
                 "value": {
+                  "op": "replace",
                   "pattern": ">",
                   "all": true,
-                  "with": "&gt;",
-                  "op": "replace",
                   "value": {
+                    "op": "replace",
                     "pattern": "<",
                     "all": true,
-                    "with": "&lt;",
-                    "op": "replace",
                     "value": {
+                      "op": "replace",
                       "pattern": "&",
                       "all": true,
-                      "with": "&amp;",
-                      "op": "replace",
                       "value": {
                         "target": "string-value",
                         "op": "call",
@@ -336,10 +333,14 @@
                             "path": "s"
                           }
                         }
-                      }
-                    }
-                  }
-                }
+                      },
+                      "with": "&amp;"
+                    },
+                    "with": "&lt;"
+                  },
+                  "with": "&gt;"
+                },
+                "with": "&quot;"
               }
             }
           }
@@ -456,7 +457,62 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "sej-draw-esc",
+        "title": "Make text safe for HTML",
+        "purpose": "Return the value of esc to its caller as text made safe to stand in HTML, in an attribute or between tags.",
+        "story": {
+          "as": "a caller placing text in HTML",
+          "want": "the text made safe to stand in HTML, in an attribute or between tags",
+          "soThat": "the text can be placed there without breaking the markup"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "safe-text",
+            "title": "Text made safe for HTML",
+            "given": [
+              "A value to make safe, which may be missing or null."
+            ],
+            "when": [
+              "The caller asks esc for the value made safe."
+            ],
+            "then": [
+              "it ends ESC_DONE",
+              "The caller receives the value as text with each ampersand, less-than sign, greater-than sign and double quote replaced by its safe HTML form.",
+              "A missing or null value comes back as empty text."
+            ],
+            "fixtures": [
+              "sej-draw-esc#ESC_DONE"
+            ]
+          }
+        ],
+        "providers": [],
+        "outcomes": [
+          {
+            "id": "ESC_DONE",
+            "says": "The caller receives the given value as text with each ampersand, less-than sign, greater-than sign and double quote replaced by its safe HTML form.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "sej-draw-esc-requested",
+          "responsibility": "Turn the given value into text, replacing each ampersand, less-than sign, greater-than sign and double quote with its safe HTML form, and return the result."
+        },
+        "input": {
+          "contract": "sej-draw-esc-request.v1",
+          "fields": [
+            {
+              "name": "s",
+              "says": "The value to make safe; it is turned into text, and a missing or null value becomes empty text.",
+              "type": "string"
+            }
+          ]
+        },
+        "outcomeContract": "sej-draw-esc-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -469,10 +525,10 @@
     "writer": {
       "command": "read-code-into-circuit",
       "authority": "node-syntax-mappings.v1",
-      "revision": 9,
+      "revision": 22,
       "origin": "local declared-provider qualification",
-      "program": "sha256:6985aeb0e4c561d6c5fe9d119ea054c6d55fa30f81cf3490e78579bbb48f0a13",
-      "mapping": "sha256:d4083fde78d8cc2f1e78deeaad926c7bf4f974afbaec4512fdbd8491bc02aba5"
+      "program": "sha256:68e095c3225a585e973fe27ccfd4703259fe72c420588f990edf237d67782bee",
+      "mapping": "sha256:7b9d106f521c71ca30731f9e1d5cd36ad46d98f27d3d9b436f9cbbf0ba59e0a2"
     },
     "trace": {
       "sej-draw-esc": [
@@ -481,7 +537,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
@@ -517,52 +573,62 @@
           "by": "rule",
           "of": "normalization",
           "rule": "to-string",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
         {
           "form": "op:replace",
           "by": "rule",
-          "of": "normalization",
-          "rule": "text-substitution",
-          "n": 9,
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
         {
           "form": "op:replace",
           "by": "rule",
-          "of": "normalization",
-          "rule": "text-substitution",
-          "n": 9,
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
         {
           "form": "op:replace",
           "by": "rule",
-          "of": "normalization",
-          "rule": "text-substitution",
-          "n": 9,
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 8,
           "at": "answer"
         },
         {
           "form": "op:replace",
           "by": "rule",
-          "of": "normalization",
-          "rule": "text-substitution",
-          "n": 9,
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 22,
           "line": 8,
           "at": "answer"
+        },
+        {
+          "form": "name",
+          "by": "model",
+          "at": "outcome:ESC_DONE"
+        },
+        {
+          "form": "type:s",
+          "by": "model",
+          "at": "given"
         },
         {
           "form": "op:if",
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -571,7 +637,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -580,7 +646,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -589,7 +655,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -598,7 +664,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -607,7 +673,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -616,7 +682,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -625,7 +691,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -634,7 +700,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -643,7 +709,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -652,7 +718,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -661,7 +727,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -670,7 +736,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -679,7 +745,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -688,7 +754,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -697,7 +763,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -706,7 +772,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -715,7 +781,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -724,7 +790,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -733,7 +799,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -742,7 +808,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -751,7 +817,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -760,7 +826,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -769,7 +835,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -778,7 +844,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         },
@@ -787,7 +853,7 @@
           "by": "rule",
           "of": "boundary",
           "rule": "module-bindings",
-          "n": 9,
+          "n": 22,
           "line": 8,
           "at": "named:string-value"
         }
@@ -1003,15 +1069,68 @@
           "from": "live-circuit/circuit/sej/sej.test.mjs"
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "sej-draw-esc#done": "ESC_DONE"
+      },
+      "types": {
+        "sej-draw-esc": {
+          "s": "string"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The esc source turns a value into text that is safe to place in HTML, in an attribute or between tags.",
+        "providers": {},
+        "specs": {
+          "sej-draw-esc": {
+            "title": "Make text safe for HTML",
+            "purpose": "Return the value of esc to its caller as text made safe to stand in HTML, in an attribute or between tags.",
+            "story": {
+              "as": "a caller placing text in HTML",
+              "want": "the text made safe to stand in HTML, in an attribute or between tags",
+              "soThat": "the text can be placed there without breaking the markup"
+            },
+            "input": {
+              "s": "The value to make safe; it is turned into text, and a missing or null value becomes empty text."
+            },
+            "responsibility": "Turn the given value into text, replacing each ampersand, less-than sign, greater-than sign and double quote with its safe HTML form, and return the result.",
+            "outcomes": {
+              "ESC_DONE": "The caller receives the given value as text with each ampersand, less-than sign, greater-than sign and double quote replaced by its safe HTML form."
+            },
+            "scenarios": [
+              {
+                "id": "safe-text",
+                "title": "Text made safe for HTML",
+                "given": [
+                  "A value to make safe, which may be missing or null."
+                ],
+                "when": [
+                  "The caller asks esc for the value made safe."
+                ],
+                "ends": "ESC_DONE",
+                "then": [
+                  "The caller receives the value as text with each ampersand, less-than sign, greater-than sign and double quote replaced by its safe HTML form.",
+                  "A missing or null value comes back as empty text."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
     "file": "sej/draw.js",
     "fingerprint": "sha256:9233ec3e4282737d2f7fbe5d7cdaa5958407b17a77e29ec9c4539f13f0d591ee",
     "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
-    "writing": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
-    "revision": 9,
-    "boundary": "sha256:4c93c357e5bd4a2c3ea48b93699b48fcab4f07abecd5761242047629cd61ed00",
+    "writing": "sha256:a548a565704dc628ce66252c478ed8dd2e3c8f0aaea4af4c6ddf1fca5a4b6552",
+    "boundary": "sha256:39ac23b667eaea2646039e44949bf38fe5b764d317aaf4037c97938a6002b88d",
+    "revision": 22,
     "sources": 1,
     "fixtures": 1,
     "passed": [

@@ -97,7 +97,7 @@
         "original": "sha256:18c7b855882bff391b9fb411027c770215359037424288c60c745344fa1c1a19",
         "parity": "sha256:b8fbf5e588e0640e270f7cd81bd9d6c0ab04c1336c8e1b3de860f7b210a88232",
         "boundary": "sha256:99046242f78cd671dbd0a9de8cb0e88ef931b943bbf35bfcb10073717916b915",
-        "digest": "sha256:4233c87b64436f3d5ba2c80bb5485d73f5400ee25154480881a440ef0d1854fb"
+        "digest": "sha256:761664e3e7b3af235f97df93c551080a31d4b51ed948ac5f231498aa3f100e07"
       },
       {
         "module": "place",
@@ -107,7 +107,7 @@
         "original": "sha256:18c7b855882bff391b9fb411027c770215359037424288c60c745344fa1c1a19",
         "parity": "sha256:b8fbf5e588e0640e270f7cd81bd9d6c0ab04c1336c8e1b3de860f7b210a88232",
         "boundary": "sha256:99046242f78cd671dbd0a9de8cb0e88ef931b943bbf35bfcb10073717916b915",
-        "digest": "sha256:5e3df28e525dafd43f79ae1ae45d7b580a2a48cc71f7745d0e8567dbde44f7c3"
+        "digest": "sha256:26c8e5dcd8904bc2364ad231878a708de069daf8cb94a3817fe9cc58d54b6a0f"
       }
     ]
   },
@@ -1453,7 +1453,102 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "place-start",
+        "title": "Draw the place head on start",
+        "purpose": "On start, find the place and section for the address, mount the shell, and draw the head from the navigation's words, the elsewhere note and, for the workspace, the session the shell holds.",
+        "story": {
+          "as": "a person opening a place at its own address",
+          "want": "the head to name the place and its section and, for the workspace, state the session and offer the account's commands",
+          "soThat": "I know where I am and what the shell holds for me"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "start-draws-head",
+            "title": "Start draws the place head",
+            "given": [
+              "The page was opened at an address that matches a place or one of its sections, or falls back to the workspace."
+            ],
+            "when": [
+              "The script starts and the shell reports what it holds."
+            ],
+            "then": [
+              "it ends DONE",
+              "The head names the place and its section from the navigation's words.",
+              "When this app does not draw the place, the head says where it is drawn and links there.",
+              "For the workspace with a session, the head states the session's state, who is signed in, until when, the workspace, the environment and the release, and offers the account's commands."
+            ],
+            "fixtures": [
+              "port:start"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and listens to them."
+          },
+          {
+            "id": "address",
+            "step": "address3",
+            "takes": [
+              "read"
+            ],
+            "kind": "platform",
+            "says": "Reads the address the page was opened at."
+          },
+          {
+            "id": "embody",
+            "step": "embody13",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and listens to them."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The head is drawn for the place and section found, with the elsewhere note when this app does not draw the place and, for the workspace, the session facts and the account's commands.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "place-start-requested",
+          "responsibility": "Reads the address, picks the place and section, mounts the shell, and draws the head only when what it says changes."
+        },
+        "input": {
+          "contract": "place-start-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The script starting.",
+              "type": "object"
+            },
+            {
+              "name": "state",
+              "says": "The shell's held session and release, kept as the last values the shell reported and the last head drawn.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "place-start-result.v1",
+        "levels": []
+      }
     },
     "place-callback": {
       "id": "place-callback",
@@ -2820,7 +2915,93 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "place-callback",
+        "title": "Redraw the place head when the shell reports",
+        "purpose": "When the shell reports what it holds after a draw, draw the head again only if what it says has changed.",
+        "story": {
+          "as": "a person whose session the shell has just read",
+          "want": "the head to show the session as the shell now holds it",
+          "soThat": "the head never shows a stale session"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "report-redraws-head",
+            "title": "A shell report redraws the head when it changed",
+            "given": [
+              "The place head has been mounted and drawn at least once."
+            ],
+            "when": [
+              "The shell reports the session and release it holds after a draw."
+            ],
+            "then": [
+              "it ends DONE",
+              "The head is drawn again with the reported session and release when what it says differs from the last head drawn.",
+              "The head is left as it was when what it says has not changed."
+            ],
+            "fixtures": [
+              "port:callback",
+              "port:callback"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and listens to them."
+          },
+          {
+            "id": "embody",
+            "step": "embody7",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and listens to them."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The head is left as it was when what it says has not changed, or drawn again with the reported session and release when it has.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "place-callback-requested",
+          "responsibility": "Compares what the head would say with what it last said and redraws the head only when they differ."
+        },
+        "input": {
+          "contract": "place-callback-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "The values the shell reports after a draw: the session and the release.",
+              "type": "object"
+            },
+            {
+              "name": "state",
+              "says": "The last values the shell reported and the last head drawn, kept between runs.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "place-callback-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -9945,6 +10126,112 @@
           ]
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "place-start#done": "DONE",
+        "place-callback#done": "DONE"
+      },
+      "types": {
+        "place-start": {
+          "event": "object",
+          "state": "object"
+        },
+        "place-callback": {
+          "event": "object",
+          "state": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "The place page draws its head from the navigation's words for the place and its section, says where the place is drawn when this app does not draw it, and for the workspace states the session the shell holds with the account's own commands.",
+        "providers": {
+          "embody": {
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Finds, reads and changes the page's elements and listens to them."
+          },
+          "address.read": {
+            "kind": "platform",
+            "says": "Reads the address the page was opened at."
+          }
+        },
+        "specs": {
+          "place-start": {
+            "title": "Draw the place head on start",
+            "purpose": "On start, find the place and section for the address, mount the shell, and draw the head from the navigation's words, the elsewhere note and, for the workspace, the session the shell holds.",
+            "story": {
+              "as": "a person opening a place at its own address",
+              "want": "the head to name the place and its section and, for the workspace, state the session and offer the account's commands",
+              "soThat": "I know where I am and what the shell holds for me"
+            },
+            "input": {
+              "event": "The script starting.",
+              "state": "The shell's held session and release, kept as the last values the shell reported and the last head drawn."
+            },
+            "responsibility": "Reads the address, picks the place and section, mounts the shell, and draws the head only when what it says changes.",
+            "outcomes": {
+              "DONE": "The head is drawn for the place and section found, with the elsewhere note when this app does not draw the place and, for the workspace, the session facts and the account's commands."
+            },
+            "scenarios": [
+              {
+                "id": "start-draws-head",
+                "title": "Start draws the place head",
+                "given": [
+                  "The page was opened at an address that matches a place or one of its sections, or falls back to the workspace."
+                ],
+                "when": [
+                  "The script starts and the shell reports what it holds."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The head names the place and its section from the navigation's words.",
+                  "When this app does not draw the place, the head says where it is drawn and links there.",
+                  "For the workspace with a session, the head states the session's state, who is signed in, until when, the workspace, the environment and the release, and offers the account's commands."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "place-callback": {
+            "title": "Redraw the place head when the shell reports",
+            "purpose": "When the shell reports what it holds after a draw, draw the head again only if what it says has changed.",
+            "story": {
+              "as": "a person whose session the shell has just read",
+              "want": "the head to show the session as the shell now holds it",
+              "soThat": "the head never shows a stale session"
+            },
+            "input": {
+              "event": "The values the shell reports after a draw: the session and the release.",
+              "state": "The last values the shell reported and the last head drawn, kept between runs."
+            },
+            "responsibility": "Compares what the head would say with what it last said and redraws the head only when they differ.",
+            "outcomes": {
+              "DONE": "The head is left as it was when what it says has not changed, or drawn again with the reported session and release when it has."
+            },
+            "scenarios": [
+              {
+                "id": "report-redraws-head",
+                "title": "A shell report redraws the head when it changed",
+                "given": [
+                  "The place head has been mounted and drawn at least once."
+                ],
+                "when": [
+                  "The shell reports the session and release it holds after a draw."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The head is drawn again with the reported session and release when what it says differs from the last head drawn.",
+                  "The head is left as it was when what it says has not changed."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
@@ -9952,8 +10239,8 @@
     "fingerprint": "sha256:9791c5584701f5fcfec6b9695df61a7ffb3f61b35e3d2134be04cb9bf630dd60",
     "original": "sha256:18c7b855882bff391b9fb411027c770215359037424288c60c745344fa1c1a19",
     "writing": "sha256:b8fbf5e588e0640e270f7cd81bd9d6c0ab04c1336c8e1b3de860f7b210a88232",
-    "revision": 7,
     "boundary": "sha256:99046242f78cd671dbd0a9de8cb0e88ef931b943bbf35bfcb10073717916b915",
+    "revision": 7,
     "sources": 2,
     "fixtures": 3,
     "passed": [

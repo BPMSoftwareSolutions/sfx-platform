@@ -151,7 +151,7 @@
         "original": "sha256:590856b2dd029cb2ab9c4e21fbef08608d5e04acfe0b01cd1827534b35ac956d",
         "parity": "sha256:0e6e64cd2ca8f969bff563e7b16144c258ad8b50ba67820708524efae2d14480",
         "boundary": "sha256:345a298afee2b71737c94907b9d73970f1e941770d6543027ba4ceae9c1c340d",
-        "digest": "sha256:b0027e567f2a569c1bd2f3460c3159c3eafd563b29919490e95908815dde8e9f"
+        "digest": "sha256:63f1f8c0aaa38a9ff56766fca84a69ae04873803aebcefb8f38aabde754a61ec"
       },
       {
         "module": "page",
@@ -161,7 +161,7 @@
         "original": "sha256:590856b2dd029cb2ab9c4e21fbef08608d5e04acfe0b01cd1827534b35ac956d",
         "parity": "sha256:0e6e64cd2ca8f969bff563e7b16144c258ad8b50ba67820708524efae2d14480",
         "boundary": "sha256:345a298afee2b71737c94907b9d73970f1e941770d6543027ba4ceae9c1c340d",
-        "digest": "sha256:aa4820a39174ad685dfc7b232f4997edfac727537052cddeaef24410dd43763e"
+        "digest": "sha256:2b529d447c323d62537fabf4d8c36873331e48f197a9709778f1c861bb6dbd6a"
       },
       {
         "module": "page",
@@ -171,7 +171,7 @@
         "original": "sha256:590856b2dd029cb2ab9c4e21fbef08608d5e04acfe0b01cd1827534b35ac956d",
         "parity": "sha256:0e6e64cd2ca8f969bff563e7b16144c258ad8b50ba67820708524efae2d14480",
         "boundary": "sha256:345a298afee2b71737c94907b9d73970f1e941770d6543027ba4ceae9c1c340d",
-        "digest": "sha256:6d443d6e9e3cc71d5c0a9512ecf767e7e4cba3c7e6e92da3d91ca708d5a1ec11"
+        "digest": "sha256:6c42f6e46338f2fcedb042547fcc773aac3f58058c86433e2ec4bea4a770f474"
       },
       {
         "module": "page",
@@ -181,7 +181,7 @@
         "original": "sha256:590856b2dd029cb2ab9c4e21fbef08608d5e04acfe0b01cd1827534b35ac956d",
         "parity": "sha256:0e6e64cd2ca8f969bff563e7b16144c258ad8b50ba67820708524efae2d14480",
         "boundary": "sha256:345a298afee2b71737c94907b9d73970f1e941770d6543027ba4ceae9c1c340d",
-        "digest": "sha256:8829b6b8f45856e97fa08e10fcc8bce13694d17ffd08635503f0a52c66d595af"
+        "digest": "sha256:ff70c65fe4045ccba453f2f65dedb6def20cffe6bc9b6aa89d34244c85b34ffd"
       }
     ]
   },
@@ -284,7 +284,95 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "page-start",
+        "title": "Start the declared page",
+        "purpose": "Reads the page declaration for the current path, renders it through the page runtime, and re-reads on back/forward.",
+        "story": {
+          "as": "a visitor to a declared page",
+          "want": "the page declaration for the current path to be read and rendered",
+          "soThat": "the page content and its declared navigation appear"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "start-page",
+            "title": "Start the page and re-read on back/forward",
+            "given": [
+              "The page root and site navigation elements are present in the document.",
+              "The state holds no bound path and no bound digest."
+            ],
+            "when": [
+              "The script starts, which runs the page load.",
+              "The visitor moves back or forward, which runs the page load again."
+            ],
+            "then": [
+              "it ends DONE",
+              "The page declaration for the current path is read and rendered.",
+              "The footer is mounted."
+            ],
+            "fixtures": [
+              "port:start"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "name",
+              "port"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "name"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The page load has been started and the footer mounted.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "page-start-requested",
+          "responsibility": "Starts the page by loading the declaration for the current path, and re-reads it when the visitor moves back or forward."
+        },
+        "input": {
+          "contract": "page-start-request.v1",
+          "fields": [
+            {
+              "name": "state",
+              "says": "The values kept between runs: the bound path, the bound digest and the read serial.",
+              "type": "object"
+            },
+            {
+              "name": "event",
+              "says": "The script starting, which runs the page load.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "page-start-result.v1",
+        "levels": []
+      }
     },
     "page-after-embody-3": {
       "id": "page-after-embody-3",
@@ -800,7 +888,81 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "page-after-embody-3",
+        "title": "Add a degraded notice after rendering",
+        "purpose": "After the page runtime renders, adds a degraded notice when the served declaration is degraded and adds nothing otherwise.",
+        "story": {
+          "as": "a visitor shown a degraded revision",
+          "want": "a notice saying which revision is shown and why",
+          "soThat": "I know the page is a fallback"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "after-render",
+            "title": "Add a degraded notice only for a degraded declaration",
+            "given": [
+              "The page runtime has rendered the declaration into the page root.",
+              "The declaration's status is either degraded or not degraded."
+            ],
+            "when": [
+              "The render finishes and no newer read has started."
+            ],
+            "then": [
+              "it ends DONE",
+              "When the status is degraded, a notice is prepended to the page root saying the served revision, or the declaration revision, or unknown, and the reason, or that the current revision could not be read.",
+              "When the status is not degraded, nothing is added to the page root."
+            ],
+            "fixtures": [
+              "port:after-embody-3"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The render has finished and any degraded notice has been added.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "page-after-embody-3-requested",
+          "responsibility": "After rendering, prepends a degraded notice when the declaration's status is degraded, and leaves the page as rendered otherwise."
+        },
+        "input": {
+          "contract": "page-after-embody-3-request.v1",
+          "fields": [
+            {
+              "name": "state",
+              "says": "The read serial, used to tell whether a newer read has started.",
+              "type": "object"
+            },
+            {
+              "name": "event",
+              "says": "The page runtime finishing its render.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "page-after-embody-3-result.v1",
+        "levels": []
+      }
     },
     "page-after-exchange-1": {
       "id": "page-after-exchange-1",
@@ -4105,7 +4267,204 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "page-after-exchange-1",
+        "title": "Read and render the page declaration",
+        "purpose": "Reads the page declaration for the current path, binds the served digest, renders the navigation and the page, and shows a named notice when the read fails or is refused.",
+        "story": {
+          "as": "a visitor to a declared page",
+          "want": "the declaration for the current path read and rendered, with a named notice when it cannot be",
+          "soThat": "I see the page or know why it could not be read"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "read-and-render",
+            "title": "Render the declaration, or show a named notice",
+            "given": [
+              "The current path is known and the state may hold a bound path and digest for it.",
+              "The request for the page declaration may fail, may be refused, or may answer with a declaration."
+            ],
+            "when": [
+              "The answer to the page declaration request arrives and no newer read has started."
+            ],
+            "then": [
+              "it ends DONE",
+              "When the request fails, the bound path and digest are cleared, the site navigation is emptied and the page root is replaced by a notice named PAGE_READ_FAILED.",
+              "When the request is refused, the bound path and digest are cleared, the site navigation is emptied and the page root is replaced by a notice named with the refusal code, or PAGE_READ_FAILED when none is given.",
+              "When the declaration answers with a digest and a status other than degraded, the bound path and digest are set for later reads; otherwise they are cleared.",
+              "When the declaration has navigation, the site navigation is replaced by links for its items with safe addresses; otherwise the site navigation is emptied.",
+              "The declaration is rendered into the page root through the page runtime."
+            ],
+            "fixtures": [
+              "port:after-exchange-1",
+              "port:after-exchange-1",
+              "port:after-exchange-1"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody2",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody3",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody4",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody5",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody6",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody7",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody8",
+            "takes": [
+              "action",
+              "target"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody9",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody10",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          {
+            "id": "embody",
+            "step": "embody11",
+            "takes": [
+              "action",
+              "target",
+              "value",
+              "reply",
+              "local"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The declaration has been read and either rendered or replaced by a named notice.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "page-after-exchange-1-requested",
+          "responsibility": "Reads the declaration for the current path, binds the served digest when the revision is current, renders the declared navigation and the page, and replaces the page with a named notice when the read fails or is refused."
+        },
+        "input": {
+          "contract": "page-after-exchange-1-request.v1",
+          "fields": [
+            {
+              "name": "state",
+              "says": "The values kept between runs: the bound path, the bound digest and the read serial.",
+              "type": "object"
+            },
+            {
+              "name": "event",
+              "says": "The answer to the page declaration request arriving.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "page-after-exchange-1-result.v1",
+        "levels": []
+      }
     },
     "page-load": {
       "id": "page-load",
@@ -4271,7 +4630,92 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "page-load",
+        "title": "Request the page declaration",
+        "purpose": "Requests the page declaration for the current path, adding the bound digest when the path matches, and answers with the response or a failure.",
+        "story": {
+          "as": "the page module",
+          "want": "the declaration for the current path requested with the expected digest when one is bound",
+          "soThat": "the page can be rendered or a refusal shown"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "request-declaration",
+            "title": "Request the declaration with the bound digest when the path matches",
+            "given": [
+              "The current address path is known.",
+              "The state may hold a bound path and digest equal to the current path."
+            ],
+            "when": [
+              "The page load runs."
+            ],
+            "then": [
+              "it ends DONE",
+              "The page declaration is requested for the current path.",
+              "When the bound path equals the current path and a digest is bound, the request also carries that digest as the expected page digest.",
+              "The answer or the failure is returned to the caller."
+            ],
+            "fixtures": [
+              "port:load",
+              "port:load"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "address",
+            "step": "address1",
+            "takes": [
+              "read"
+            ],
+            "kind": "platform",
+            "says": "Reads the current address path so the page declaration for that path can be requested."
+          },
+          {
+            "id": "exchange",
+            "step": "exchange2",
+            "takes": [
+              "operation",
+              "path",
+              "reply",
+              "local"
+            ],
+            "kind": "platform",
+            "says": "Sends a request for the page declaration at a path, optionally with an expected digest, and answers with the response or a failure."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The request for the page declaration has been sent and its answer or failure returned.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "page-load-requested",
+          "responsibility": "Reads the current path, requests its page declaration with the bound digest when the path matches, and answers with the response or a failure."
+        },
+        "input": {
+          "contract": "page-load-request.v1",
+          "fields": [
+            {
+              "name": "state",
+              "says": "The values kept between runs: the bound path and the bound digest.",
+              "type": "object"
+            },
+            {
+              "name": "event",
+              "says": "The page load being run.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "page-load-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -9626,6 +10070,204 @@
         "content": "#healthcare-crosswalk-table caption",
         "failure": "[data-refusal=\"PAGE_READ_FAILED\"]"
       }
+    },
+    "turn": {
+      "names": {
+        "page-start#done": "DONE",
+        "page-after-embody-3#done": "DONE",
+        "page-after-exchange-1#done": "DONE",
+        "page-load#done": "DONE"
+      },
+      "types": {
+        "page-start": {
+          "state": "object",
+          "event": "object"
+        },
+        "page-after-embody-3": {
+          "state": "object",
+          "event": "object"
+        },
+        "page-after-exchange-1": {
+          "state": "object",
+          "event": "object"
+        },
+        "page-load": {
+          "state": "object",
+          "event": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "Declared-page entry module for /circuit/<slug>: reads the page declaration for the current path, binds the served digest for later reads, renders through the page runtime and re-reads on back/forward.",
+        "providers": {
+          "embody": {
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Creates and changes the page's elements: builds paragraph notices, builds navigation links, and replaces or prepends children of the page root and the site navigation."
+          },
+          "address.read": {
+            "kind": "platform",
+            "says": "Reads the current address path so the page declaration for that path can be requested."
+          },
+          "exchange": {
+            "kind": "platform",
+            "says": "Sends a request for the page declaration at a path, optionally with an expected digest, and answers with the response or a failure."
+          }
+        },
+        "specs": {
+          "page-start": {
+            "title": "Start the declared page",
+            "purpose": "Reads the page declaration for the current path, renders it through the page runtime, and re-reads on back/forward.",
+            "story": {
+              "as": "a visitor to a declared page",
+              "want": "the page declaration for the current path to be read and rendered",
+              "soThat": "the page content and its declared navigation appear"
+            },
+            "input": {
+              "state": "The values kept between runs: the bound path, the bound digest and the read serial.",
+              "event": "The script starting, which runs the page load."
+            },
+            "responsibility": "Starts the page by loading the declaration for the current path, and re-reads it when the visitor moves back or forward.",
+            "outcomes": {
+              "DONE": "The page load has been started and the footer mounted."
+            },
+            "scenarios": [
+              {
+                "id": "start-page",
+                "title": "Start the page and re-read on back/forward",
+                "given": [
+                  "The page root and site navigation elements are present in the document.",
+                  "The state holds no bound path and no bound digest."
+                ],
+                "when": [
+                  "The script starts, which runs the page load.",
+                  "The visitor moves back or forward, which runs the page load again."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The page declaration for the current path is read and rendered.",
+                  "The footer is mounted."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "page-after-embody-3": {
+            "title": "Add a degraded notice after rendering",
+            "purpose": "After the page runtime renders, adds a degraded notice when the served declaration is degraded and adds nothing otherwise.",
+            "story": {
+              "as": "a visitor shown a degraded revision",
+              "want": "a notice saying which revision is shown and why",
+              "soThat": "I know the page is a fallback"
+            },
+            "input": {
+              "state": "The read serial, used to tell whether a newer read has started.",
+              "event": "The page runtime finishing its render."
+            },
+            "responsibility": "After rendering, prepends a degraded notice when the declaration's status is degraded, and leaves the page as rendered otherwise.",
+            "outcomes": {
+              "DONE": "The render has finished and any degraded notice has been added."
+            },
+            "scenarios": [
+              {
+                "id": "after-render",
+                "title": "Add a degraded notice only for a degraded declaration",
+                "given": [
+                  "The page runtime has rendered the declaration into the page root.",
+                  "The declaration's status is either degraded or not degraded."
+                ],
+                "when": [
+                  "The render finishes and no newer read has started."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "When the status is degraded, a notice is prepended to the page root saying the served revision, or the declaration revision, or unknown, and the reason, or that the current revision could not be read.",
+                  "When the status is not degraded, nothing is added to the page root."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "page-after-exchange-1": {
+            "title": "Read and render the page declaration",
+            "purpose": "Reads the page declaration for the current path, binds the served digest, renders the navigation and the page, and shows a named notice when the read fails or is refused.",
+            "story": {
+              "as": "a visitor to a declared page",
+              "want": "the declaration for the current path read and rendered, with a named notice when it cannot be",
+              "soThat": "I see the page or know why it could not be read"
+            },
+            "input": {
+              "state": "The values kept between runs: the bound path, the bound digest and the read serial.",
+              "event": "The answer to the page declaration request arriving."
+            },
+            "responsibility": "Reads the declaration for the current path, binds the served digest when the revision is current, renders the declared navigation and the page, and replaces the page with a named notice when the read fails or is refused.",
+            "outcomes": {
+              "DONE": "The declaration has been read and either rendered or replaced by a named notice."
+            },
+            "scenarios": [
+              {
+                "id": "read-and-render",
+                "title": "Render the declaration, or show a named notice",
+                "given": [
+                  "The current path is known and the state may hold a bound path and digest for it.",
+                  "The request for the page declaration may fail, may be refused, or may answer with a declaration."
+                ],
+                "when": [
+                  "The answer to the page declaration request arrives and no newer read has started."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "When the request fails, the bound path and digest are cleared, the site navigation is emptied and the page root is replaced by a notice named PAGE_READ_FAILED.",
+                  "When the request is refused, the bound path and digest are cleared, the site navigation is emptied and the page root is replaced by a notice named with the refusal code, or PAGE_READ_FAILED when none is given.",
+                  "When the declaration answers with a digest and a status other than degraded, the bound path and digest are set for later reads; otherwise they are cleared.",
+                  "When the declaration has navigation, the site navigation is replaced by links for its items with safe addresses; otherwise the site navigation is emptied.",
+                  "The declaration is rendered into the page root through the page runtime."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "page-load": {
+            "title": "Request the page declaration",
+            "purpose": "Requests the page declaration for the current path, adding the bound digest when the path matches, and answers with the response or a failure.",
+            "story": {
+              "as": "the page module",
+              "want": "the declaration for the current path requested with the expected digest when one is bound",
+              "soThat": "the page can be rendered or a refusal shown"
+            },
+            "input": {
+              "state": "The values kept between runs: the bound path and the bound digest.",
+              "event": "The page load being run."
+            },
+            "responsibility": "Reads the current path, requests its page declaration with the bound digest when the path matches, and answers with the response or a failure.",
+            "outcomes": {
+              "DONE": "The request for the page declaration has been sent and its answer or failure returned."
+            },
+            "scenarios": [
+              {
+                "id": "request-declaration",
+                "title": "Request the declaration with the bound digest when the path matches",
+                "given": [
+                  "The current address path is known.",
+                  "The state may hold a bound path and digest equal to the current path."
+                ],
+                "when": [
+                  "The page load runs."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The page declaration is requested for the current path.",
+                  "When the bound path equals the current path and a digest is bound, the request also carries that digest as the expected page digest.",
+                  "The answer or the failure is returned to the caller."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
@@ -9633,8 +10275,8 @@
     "fingerprint": "sha256:dc31811d80e536306ba81ae84403748ada0724ecda0ffba087feb291c05fe953",
     "original": "sha256:590856b2dd029cb2ab9c4e21fbef08608d5e04acfe0b01cd1827534b35ac956d",
     "writing": "sha256:0e6e64cd2ca8f969bff563e7b16144c258ad8b50ba67820708524efae2d14480",
-    "revision": 6,
     "boundary": "sha256:345a298afee2b71737c94907b9d73970f1e941770d6543027ba4ceae9c1c340d",
+    "revision": 6,
     "sources": 4,
     "fixtures": 7,
     "passed": [

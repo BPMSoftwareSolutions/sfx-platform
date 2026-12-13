@@ -97,7 +97,7 @@
         "original": "sha256:400bf5387cc37234c36e375c98fccddd1e10486518d22d5c4d57c94817f086b0",
         "parity": "sha256:899822a77c7e3c5d3aa2ab7c862efad0f1002c8d4ace287163041724ca36aa35",
         "boundary": "sha256:200563a6c38360daeb926ebef378fd5fa0d457f5daee5047bf0d167d265604e5",
-        "digest": "sha256:82d96cd3d8a5af19f31b315bc8a7a4a47344349df53bcd4311b8f41aae9f310d"
+        "digest": "sha256:bd28b7ef9772b1a1f94d5a7ac14f44265c544810060eab96084a2a5d18c1e2ae"
       },
       {
         "module": "login",
@@ -107,7 +107,7 @@
         "original": "sha256:400bf5387cc37234c36e375c98fccddd1e10486518d22d5c4d57c94817f086b0",
         "parity": "sha256:899822a77c7e3c5d3aa2ab7c862efad0f1002c8d4ace287163041724ca36aa35",
         "boundary": "sha256:200563a6c38360daeb926ebef378fd5fa0d457f5daee5047bf0d167d265604e5",
-        "digest": "sha256:7a5c96f4f9de9c166a18a4f855ef2ca08c1169aeafef72dce1eea3cb8602293e"
+        "digest": "sha256:70464e9328031c064b2e3c27a3bd393fa54ad6947063c90d706a23ff32cf3693"
       }
     ]
   },
@@ -983,7 +983,102 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "login-start",
+        "title": "Start sign-in at the place the return address belongs to",
+        "purpose": "Reads the return address the visitor asked for, finds the place and section it belongs to, mounts the shell there with the sign-in sheet, and opens the page asked for once the visitor is signed in or already verified, at most once.",
+        "story": {
+          "as": "a visitor arriving at the sign-in page",
+          "want": "the sign-in sheet open over the place my return address belongs to",
+          "soThat": "once I am signed in, or already signed in, the page I asked for opens"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "start-sign-in",
+            "title": "Mount the shell and open the sign-in sheet",
+            "given": [
+              "The page's query may carry a return address, which is read and resolved to a place and section, falling back to the product's home place when it matches none.",
+              "The state holds the address of the page asked for, the place and section it belongs to, and whether the page has been opened yet, all started here."
+            ],
+            "when": [
+              "The script starts."
+            ],
+            "then": [
+              "it ends DONE",
+              "The shell is mounted at the resolved place and section with the sheet title, a reload action, a signed-in action and a changed report.",
+              "The sign-in sheet is opened."
+            ],
+            "fixtures": [
+              "port:start"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "embody",
+            "step": "embody1",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Mounts the shell for a place and section with a subject title, a reload action, a signed-in action and a changed report, and opens the sign-in sheet."
+          },
+          {
+            "id": "address",
+            "step": "address2",
+            "takes": [
+              "returnKey"
+            ],
+            "kind": "platform",
+            "says": "Reads the return address the visitor asked for from the page's query."
+          },
+          {
+            "id": "embody",
+            "step": "embody7",
+            "takes": [
+              "action",
+              "target",
+              "value"
+            ],
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Mounts the shell for a place and section with a subject title, a reload action, a signed-in action and a changed report, and opens the sign-in sheet."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The shell is mounted at the resolved place and section and the sign-in sheet is open.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "login-start-requested",
+          "responsibility": "Reads the return address from the page's query, resolves it to a place and section, falling back to the product's home place, mounts the shell with the sheet title, a reload action, a signed-in action and a changed report, and opens the sign-in sheet."
+        },
+        "input": {
+          "contract": "login-start-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "Whatever raised this source, whole: the script starting.",
+              "type": "object"
+            },
+            {
+              "name": "state",
+              "says": "What this file keeps between its runs: the address of the page asked for, the place and section that address belongs to, and whether the page has been opened yet, which this source starts for the reports that follow.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "login-start-result.v1",
+        "levels": []
+      }
     },
     "login-callback": {
       "id": "login-callback",
@@ -1228,7 +1323,97 @@
           "classification": "success",
           "when": true
         }
-      ]
+      ],
+      "feature": {
+        "id": "login-callback",
+        "title": "Open the page asked for once signed in",
+        "purpose": "On each report of the shell, opens the page asked for when the visitor signs in or the session is verified, and reloads only when the shell asks for one, opening the page at most once.",
+        "story": {
+          "as": "a visitor signing in at the sign-in page",
+          "want": "the page I asked for to open once I am signed in or already verified",
+          "soThat": "I reach the page I asked for without a repeated request or execution"
+        },
+        "status": "proposed-for-review",
+        "scenarios": [
+          {
+            "id": "report-from-shell",
+            "title": "Answer a report from the shell",
+            "given": [
+              "The state holds the address of the page asked for and whether that page has already been opened.",
+              "The report may be the visitor signing in, a session being checked, a session being verified, or a request to reload."
+            ],
+            "when": [
+              "The shell reports."
+            ],
+            "then": [
+              "it ends DONE",
+              "If the visitor signed in or the session is verified and the page has not opened yet, the page asked for opens and the state records that it has opened.",
+              "If the shell asked for a reload, the page reloads.",
+              "If neither applies, nothing opens."
+            ],
+            "fixtures": [
+              "port:callback"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "id": "address",
+            "step": "address1",
+            "takes": [
+              "reload"
+            ],
+            "kind": "platform",
+            "says": "Reloads the page when the shell asks for one."
+          },
+          {
+            "id": "address",
+            "step": "address3",
+            "takes": [
+              "assign"
+            ],
+            "kind": "platform",
+            "says": "Opens the page asked for by navigating to its address."
+          },
+          {
+            "id": "address",
+            "step": "address5",
+            "takes": [
+              "assign"
+            ],
+            "kind": "platform",
+            "says": "Opens the page asked for by navigating to its address."
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "DONE",
+            "says": "The report is answered: the page asked for opens if the visitor signed in or the session is verified and it has not opened yet, a reload happens if the shell asked for one, and otherwise nothing opens.",
+            "classification": "success"
+          }
+        ],
+        "event": {
+          "id": "login-callback-requested",
+          "responsibility": "Opens the page asked for when the visitor signs in or the session is verified, records that it has opened it so it opens at most once, and reloads the page only when the shell asks for one."
+        },
+        "input": {
+          "contract": "login-callback-request.v1",
+          "fields": [
+            {
+              "name": "event",
+              "says": "Whatever raised this source, whole: a report from the shell, such as the visitor signing in, a session being checked, a session being verified, or a request to reload.",
+              "type": "object"
+            },
+            {
+              "name": "state",
+              "says": "What this file keeps between its runs: the address of the page asked for and whether that page has already been opened, which this source reads and, once it opens the page, records as opened.",
+              "type": "object"
+            }
+          ]
+        },
+        "outcomeContract": "login-callback-result.v1",
+        "levels": []
+      }
     }
   },
   "evidence": {
@@ -4249,6 +4434,122 @@
           ]
         }
       ]
+    },
+    "turn": {
+      "names": {
+        "login-start#done": "DONE",
+        "login-callback#done": "DONE"
+      },
+      "types": {
+        "login-start": {
+          "event": "object",
+          "state": "object"
+        },
+        "login-callback": {
+          "event": "object",
+          "state": "object"
+        }
+      },
+      "failures": [],
+      "holes": [],
+      "feature": {
+        "status": "proposed-for-review",
+        "baseline": "Sign-in on the web: the shell at the place the return address belongs to, its sign-in sheet open over it, posting the identifier and password to the same-origin session transport; signed in, or already signed in, the page asked for opens, only for a same-origin circuit or operator address, and never a repeated request or execution.",
+        "providers": {
+          "embody": {
+            "kind": "capability",
+            "spec": "embody",
+            "says": "Mounts the shell for a place and section with a subject title, a reload action, a signed-in action and a changed report, and opens the sign-in sheet."
+          },
+          "address.returnKey": {
+            "kind": "platform",
+            "says": "Reads the return address the visitor asked for from the page's query."
+          },
+          "address.reload": {
+            "kind": "platform",
+            "says": "Reloads the page when the shell asks for one."
+          },
+          "address.assign": {
+            "kind": "platform",
+            "says": "Opens the page asked for by navigating to its address."
+          }
+        },
+        "specs": {
+          "login-start": {
+            "title": "Start sign-in at the place the return address belongs to",
+            "purpose": "Reads the return address the visitor asked for, finds the place and section it belongs to, mounts the shell there with the sign-in sheet, and opens the page asked for once the visitor is signed in or already verified, at most once.",
+            "story": {
+              "as": "a visitor arriving at the sign-in page",
+              "want": "the sign-in sheet open over the place my return address belongs to",
+              "soThat": "once I am signed in, or already signed in, the page I asked for opens"
+            },
+            "input": {
+              "event": "Whatever raised this source, whole: the script starting.",
+              "state": "What this file keeps between its runs: the address of the page asked for, the place and section that address belongs to, and whether the page has been opened yet, which this source starts for the reports that follow."
+            },
+            "responsibility": "Reads the return address from the page's query, resolves it to a place and section, falling back to the product's home place, mounts the shell with the sheet title, a reload action, a signed-in action and a changed report, and opens the sign-in sheet.",
+            "outcomes": {
+              "DONE": "The shell is mounted at the resolved place and section and the sign-in sheet is open."
+            },
+            "scenarios": [
+              {
+                "id": "start-sign-in",
+                "title": "Mount the shell and open the sign-in sheet",
+                "given": [
+                  "The page's query may carry a return address, which is read and resolved to a place and section, falling back to the product's home place when it matches none.",
+                  "The state holds the address of the page asked for, the place and section it belongs to, and whether the page has been opened yet, all started here."
+                ],
+                "when": [
+                  "The script starts."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "The shell is mounted at the resolved place and section with the sheet title, a reload action, a signed-in action and a changed report.",
+                  "The sign-in sheet is opened."
+                ]
+              }
+            ],
+            "levels": []
+          },
+          "login-callback": {
+            "title": "Open the page asked for once signed in",
+            "purpose": "On each report of the shell, opens the page asked for when the visitor signs in or the session is verified, and reloads only when the shell asks for one, opening the page at most once.",
+            "story": {
+              "as": "a visitor signing in at the sign-in page",
+              "want": "the page I asked for to open once I am signed in or already verified",
+              "soThat": "I reach the page I asked for without a repeated request or execution"
+            },
+            "input": {
+              "event": "Whatever raised this source, whole: a report from the shell, such as the visitor signing in, a session being checked, a session being verified, or a request to reload.",
+              "state": "What this file keeps between its runs: the address of the page asked for and whether that page has already been opened, which this source reads and, once it opens the page, records as opened."
+            },
+            "responsibility": "Opens the page asked for when the visitor signs in or the session is verified, records that it has opened it so it opens at most once, and reloads the page only when the shell asks for one.",
+            "outcomes": {
+              "DONE": "The report is answered: the page asked for opens if the visitor signed in or the session is verified and it has not opened yet, a reload happens if the shell asked for one, and otherwise nothing opens."
+            },
+            "scenarios": [
+              {
+                "id": "report-from-shell",
+                "title": "Answer a report from the shell",
+                "given": [
+                  "The state holds the address of the page asked for and whether that page has already been opened.",
+                  "The report may be the visitor signing in, a session being checked, a session being verified, or a request to reload."
+                ],
+                "when": [
+                  "The shell reports."
+                ],
+                "ends": "DONE",
+                "then": [
+                  "If the visitor signed in or the session is verified and the page has not opened yet, the page asked for opens and the state records that it has opened.",
+                  "If the shell asked for a reload, the page reloads.",
+                  "If neither applies, nothing opens."
+                ]
+              }
+            ],
+            "levels": []
+          }
+        }
+      }
     }
   },
   "proof": {
@@ -4256,8 +4557,8 @@
     "fingerprint": "sha256:f59c6ab08366cec8deafd29d7d45a2065ea17b4ddd06f64fd8f67178e4ed4b32",
     "original": "sha256:400bf5387cc37234c36e375c98fccddd1e10486518d22d5c4d57c94817f086b0",
     "writing": "sha256:899822a77c7e3c5d3aa2ab7c862efad0f1002c8d4ace287163041724ca36aa35",
-    "revision": 7,
     "boundary": "sha256:200563a6c38360daeb926ebef378fd5fa0d457f5daee5047bf0d167d265604e5",
+    "revision": 7,
     "sources": 2,
     "fixtures": 2,
     "passed": [

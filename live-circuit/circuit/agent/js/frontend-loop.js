@@ -214,7 +214,7 @@ export function checkTurn(turn, o) {
 /** One admitted conversation, no automatic runs on open. Only a changed answer needs checking.
  * @param {any} context @param {(given: any, accepted?: any) => Promise<any>} ask @param {(turn: any) => Promise<any>} review */
 async function converse(context, ask, review) {
-  const { reading, sources, holes, mechanics, originals } = context;
+  const { reading, sources, holes, mechanics, originals, notes } = context;
   if (!Number.isSafeInteger(reading.plain) || holes.some((/** @type {any} */ x) =>
     !Number.isSafeInteger(x.line) || typeof (x.kind ?? x.node) !== 'string' ||
     !/^[A-Za-z][A-Za-z0-9]*$/.test(x.kind ?? x.node))) return { failed: 'reading' };
@@ -227,7 +227,7 @@ async function converse(context, ask, review) {
   const given = {
     counts: { detections: reading.found.length, plain: reading.plain, model: reading.model.length },
     holes: holes.map((/** @type {any} */ x) => ({ line: x.line, kind: x.kind ?? x.node })),
-    outline: map(sources, (s, id) => ({ ...(originals ? { intent: s.intent, ...(originals[id]?.lines.length ? { original: originals[id].text, lines: originals[id].lines } : {}) } : {}), ...bound(id), inputs: s.given.map((/** @type {any} */ x) => x.name),
+    outline: map(sources, (s, id) => ({ ...(originals ? { intent: s.intent, ...(originals[id]?.lines.length ? { original: originals[id].text, lines: originals[id].lines } : {}) } : {}), ...bound(id), ...(notes?.[id] ? { review: notes[id] } : {}), inputs: s.given.map((/** @type {any} */ x) => x.name),
       success: s.outcomes.find((/** @type {any} */ x) => x.classification === 'success')?.id,
       outcomes: s.outcomes.map((/** @type {any} */ x) => x.id),
       providers: s.steps.filter((/** @type {any} */ step) => step.provider)
@@ -299,7 +299,7 @@ export function modelAdmission(given, selection, lineage, accepted) {
     schema.properties = Object.fromEntries(schema.required.map((/** @type {string} */ k) => [k, schema.properties[k]]));
   }
   const messages = [
-    { role: 'system', content: [role.instruction, ...(lines ? [role.original] : []), ...(shared ? [role.shared] : []), ...(outlined.some((s) => s.bound) ? [role.bound] : []), ...(lines && given.failed === 'spec' ? [role.respec] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
+    { role: 'system', content: [role.instruction, ...(lines ? [role.original] : []), ...(shared ? [role.shared] : []), ...(outlined.some((s) => s.bound) ? [role.bound] : []), ...(outlined.some((s) => s.review) ? [role.reviewed] : []), ...(lines && given.failed === 'spec' ? [role.respec] : []), JSON.stringify(schema), role.review, JSON.stringify(frame)].join('\n') },
     { role: 'user', content: JSON.stringify(given) },
   ];
   const { digest, revision, conversation } = selection;
@@ -383,7 +383,7 @@ export async function completeReading(module, mechanics, conversation, invoke, o
  * @param {(given: any, accepted?: any) => Promise<any>} ask */
 export async function completeWriting(module, mechanics, writing, ask) {
   if (!matchesWriting(module, writing)) return { failed: 'reading' };
-  const context = { ...writing, reading: module.reading, mechanics, fixtures: module.fixtures, originals: module.originals,
+  const context = { ...writing, reading: module.reading, mechanics, fixtures: module.fixtures, originals: module.originals, notes: module.notes,
     established: module.model.failures };
   // Reuse only the previously qualified names and types. The provider still
   // has to supply a complete turn and its own words for this reading.
@@ -401,10 +401,10 @@ export async function completeWriting(module, mechanics, writing, ask) {
 
 /** The caller owns admission. Bind every writing to one selected authority, file and revision.
  * Only the rule reader sees the file whole. The model receives the outline through converse, with each source's own lines where the caller
- * hands the file's text.
+ * hands the file's text, and what a reviewer found wrong with an earlier reply (notes, by source).
  * @param {any} selection @param {(request: any) => Promise<any>} read @param {(given: any, accepted?: any) => Promise<any>} ask */
 export async function generate(selection, read, ask) {
-  const { file, digest, revision, authority, mechanics, fixtures, privateValue, text } = selection;
+  const { file, digest, revision, authority, mechanics, fixtures, privateValue, text, notes } = selection;
   const extension = /\.[^.]+$/.exec(file.toLowerCase())?.[0];
   const command = W.commands.commands.find((/** @type {any} */ c) => c.reads?.includes(extension))?.id;
   if (!command) return { failed: 'reading' };
@@ -430,7 +430,7 @@ export async function generate(selection, read, ask) {
   const first = await write({ names: {}, types: {}, failures: [] });
   if (first.failed) return first;
   const originals = typeof text === 'string' ? originalsOf(text, first.reading.members ?? [], first.written.trace) : undefined;
-  const context = { ...first.written, reading: first.reading, mechanics, fixtures, privateValue, originals };
+  const context = { ...first.written, reading: first.reading, mechanics, fixtures, privateValue, originals, notes };
   /** @type {any} */
   let answer;
   let last = '';
