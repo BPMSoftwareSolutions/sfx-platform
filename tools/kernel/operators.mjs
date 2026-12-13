@@ -11,6 +11,7 @@
  *                                              or one of its parts
  *   node-hash  {op, algorithm, value, from?, encoding}
  *                                              createHash(algorithm).update(value, from).digest(encoding)
+ *   node-text  {op, value}                     String(value): a list joined with commas, an object [object Object]
  *   node-object {op, method, args}            Object.keys, values, entries, fromEntries or hasOwn, in the order
  *                                              Node keeps an object's keys (SEJ's own object operators sort them)
  */
@@ -68,6 +69,7 @@ export const OPERATORS = {
     if (!['hex', 'base64', 'base64url'].includes(x.encoding)) refused('UNKNOWN_ENCODING');
     return createHash(x.algorithm).update(value, x.from === 'base64' ? 'base64' : 'utf8').digest(x.encoding);
   },
+  'node-text': (x, ev) => String(ev(x.value)),
   'node-object': (x, ev) => {
     if (!OBJECT.has(x.method)) refused('UNKNOWN_OBJECT_METHOD');
     const args = ev(x.args);

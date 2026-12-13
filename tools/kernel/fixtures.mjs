@@ -5,7 +5,8 @@
  * `files` call answered as the host itself answers that request where its path does not exist. Every fixture is run
  * back through both kernel paths (the kernel's fixture run with the node-tool contracts, and the shared engine's
  * fixture run with the node-tool kernels document) and must end at the outcome it expects. A sandbox's location is
- * kept as {sandbox}: a mocked answer never reaches the filesystem.
+ * kept as {sandbox}: a mocked answer never reaches the filesystem. A failure that depends on what a file holds is
+ * reached by a case: { label, from: <example label>, read: <the end of the file's path>, answer: <the files answer> }.
  *
  *   import { fixturesOf, verifyFixtures } from './fixtures.mjs';
  */
@@ -72,8 +73,9 @@ async function runBoth(written, fixture) {
 /**
  * @param {any} written
  * @param {{ label: string, runs: any[], sandbox: string }[]} results parity results, each with the kernel's runs
+ * @param {{ label: string, from: string, read: string, answer: any }[]} [cases]
  */
-export async function fixturesOf(written, results) {
+export async function fixturesOf(written, results, cases = []) {
   const source = written.app.ports[written.original.call].source;
   /** @type {Map<string, any>} */
   const found = new Map();
@@ -90,6 +92,19 @@ export async function fixturesOf(written, results) {
     }
   }
   const outcomes = written.sources[source].outcomes.map((/** @type {any} */ o) => o.id);
+  for (const c of cases) {
+    const base = bases.find(b => b.from === c.from);
+    if (!base) throw Error(`Case ${c.label}: no example ${c.from} ends at an outcome`);
+    const run = (await runBoth(written, base)).local;
+    const ends = (/** @type {any} */ request) => PATHS.some(k => typeof request?.[k] === 'string' && request[k].replaceAll('\\', '/').endsWith(c.read));
+    const step = run.steps.find((/** @type {any} */ s) => s.kind === 'call' && s.provider === 'files' && !s.skipped && s.calls.some((/** @type {any} */ x) => ends(x.request)));
+    if (!step) throw Error(`Case ${c.label}: ${c.from} reads no ${c.read}`);
+    const answer = step.each ? step.calls.map((/** @type {any} */ x, /** @type {number} */ i) => ends(x.request) ? c.answer : base.answers[step.name][i]) : c.answer;
+    const answers = { ...base.answers, [step.name]: answer };
+    const outcome = (await runBoth(written, { ...base, answers, expect: null })).local.outcome;
+    if (!outcome) throw Error(`Case ${c.label} ends at no outcome`);
+    if (!found.has(outcome)) found.set(outcome, { ...base, label: `${c.label}: it ends ${outcome}`, answers, expect: { outcome } });
+  }
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-absent-'));
   try {
     const files = hostsOf().files;

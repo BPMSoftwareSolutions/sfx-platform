@@ -12,6 +12,10 @@
     {
       "n": 103,
       "says": "Read more of a tool by rule: a pattern literal tested, an object's keys, values and entries in the order Node keeps them, and a helper named in .map."
+    },
+    {
+      "n": 104,
+      "says": "Join a value into a text as JavaScript does: String(value), a list joined with commas."
     }
   ],
   "rules": [
@@ -1712,6 +1716,18 @@
                   }
                 }
               ]
+            }
+          }
+        },
+        {
+          "n": 104,
+          "says": "Join a value into a text as JavaScript does: String(value), a list joined with commas.",
+          "sej": {
+            "$tool": {
+              "join": {
+                "op": "node-text"
+              },
+              "rules": []
             }
           }
         }

@@ -6,7 +6,8 @@
 // `candidate` reads the tool through the tools revision (no holes), runs each example on the original and on the
 // writing (parity: exit code, output, errors and files), writes fixtures from the kernel's runs that reach every
 // outcome on both kernel paths, and keeps the document under ignored artifacts/node-tool/candidates/.
-// Examples: [{ label, args, files?, cwd? }], `{sandbox}` in an argument naming the example's empty folder.
+// Examples: [{ label, args, files?, cwd? }], `{sandbox}` in an argument naming the example's empty folder, or
+// { examples, cases } with cases as tools/kernel/fixtures.mjs describes them.
 // `retire` makes exactly two changes: the adjacent <name>.sej.json, and the unchanged original moved to
 // tools/retirement/<path>. It then starts the tool by its own address through the loader and compares each example
 // with what the original did; a difference puts the original back.
@@ -34,7 +35,8 @@ async function candidate(file, examplesFile) {
   const { written } = read(file, source);
   if (written.original?.kind !== 'tool') throw Error(file + ' is not read as a tool');
   if (written.holes.length) throw Error(written.holes.map((/** @type {any} */ h) => `${h.line} ${h.node} ${h.text}`).join('\n'));
-  const examples = JSON.parse(fs.readFileSync(examplesFile, 'utf8'));
+  const given = JSON.parse(fs.readFileSync(examplesFile, 'utf8'));
+  const examples = Array.isArray(given) ? given : given.examples, cases = Array.isArray(given) ? [] : given.cases ?? [];
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-candidate-'));
   try {
     const writtenFile = path.join(scratch, 'written.json');
@@ -42,7 +44,7 @@ async function candidate(file, examplesFile) {
     const results = parityOf(file, writtenFile, examples);
     for (const r of results) console.log(r.holds ? 'holds  ' : 'differs', r.label, r.differs.join(', '));
     if (!results.every(r => r.holds)) throw Error('Parity does not hold: revise the rules');
-    const { fixtures, answers } = kept(await fixturesOf(written, results));
+    const { fixtures, answers } = kept(await fixturesOf(written, results, cases));
     const count = await verifyFixtures(written, fixtures, answers);
     console.log('fixtures', count, fixtures.map(f => f.expect.outcome).join(', '));
     const document = {
@@ -50,7 +52,7 @@ async function candidate(file, examplesFile) {
       writer: { command: 'read-code-into-circuit', revision, modules: change.modules, bundle: bundleDigest, tools: toolsDigest },
       written,
       parity: { kernel: engine(), hosts: Object.values(profilesOf())[0].digest,
-        examples: examples.map((/** @type {any} */ e, /** @type {number} */ i) => ({ ...e, observed: results[i].original })) },
+        examples: examples.map((/** @type {any} */ e, /** @type {number} */ i) => ({ ...e, observed: results[i].original })), cases },
       fixtures, answers,
     };
     const out = candidateOf(file);

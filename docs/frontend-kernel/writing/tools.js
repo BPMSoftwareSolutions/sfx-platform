@@ -115,7 +115,7 @@ if (toolRule) {
       if (n.type === 'BinaryExpression' && n.operator === '+' && isText(n)) { add(n.left); add(n.right); return; }
       if (n.type === 'Literal' && typeof n.value === 'string') { items.push(n.value); return; }
       const e = expression(s, n);
-      items.push(isText(n) ? e : { op: 'to-text', value: e });
+      items.push(isText(n) ? e : { op: tool.join?.op ?? 'to-text', value: e });
     };
     for (const p of parts) typeof p === 'string' ? items.push(p) : add(at(node, p.$));
     const joined = items.reduce((list, x) => typeof x === 'string' && typeof list.at(-1) === 'string'
