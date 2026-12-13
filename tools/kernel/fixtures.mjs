@@ -74,7 +74,8 @@ async function runBoth(written, fixture) {
 /**
  * @param {any} written
  * @param {{ label: string, runs: any[], sandbox: string }[]} results parity results, each with the kernel's runs
- * @param {{ label: string, from: string, read: string, answer: any }[]} [cases]
+ * @param {{ label: string, from: string, read?: string, answer?: any, reads?: { read: string, answer: any }[] }[]} [cases]
+ *   a case sets one read's answer, or several (reads) that must agree for a later check to be reached
  */
 export async function fixturesOf(written, results, cases = []) {
   const source = written.app.ports[written.original.call].source;
@@ -97,11 +98,13 @@ export async function fixturesOf(written, results, cases = []) {
     const base = bases.find(b => b.from === c.from);
     if (!base) throw Error(`Case ${c.label}: no example ${c.from} ends at an outcome`);
     const run = (await runBoth(written, base)).local;
-    const ends = (/** @type {any} */ request) => PATHS.some(k => typeof request?.[k] === 'string' && request[k].replaceAll('\\', '/').endsWith(c.read));
-    const step = run.steps.find((/** @type {any} */ s) => s.kind === 'call' && s.provider === 'files' && !s.skipped && s.calls.some((/** @type {any} */ x) => ends(x.request)));
-    if (!step) throw Error(`Case ${c.label}: ${c.from} reads no ${c.read}`);
-    const answer = step.each ? step.calls.map((/** @type {any} */ x, /** @type {number} */ i) => ends(x.request) ? c.answer : base.answers[step.name][i]) : c.answer;
-    const answers = { ...base.answers, [step.name]: answer };
+    const answers = { ...base.answers };
+    for (const { read, answer: given } of c.reads ?? [{ read: /** @type {string} */ (c.read), answer: c.answer }]) {
+      const ends = (/** @type {any} */ request) => PATHS.some(k => typeof request?.[k] === 'string' && request[k].replaceAll('\\', '/').endsWith(read));
+      const step = run.steps.find((/** @type {any} */ s) => s.kind === 'call' && s.provider === 'files' && !s.skipped && s.calls.some((/** @type {any} */ x) => ends(x.request)));
+      if (!step) throw Error(`Case ${c.label}: ${c.from} reads no ${read}`);
+      answers[step.name] = step.each ? step.calls.map((/** @type {any} */ x, /** @type {number} */ i) => ends(x.request) ? given : answers[step.name][i]) : given;
+    }
     const outcome = (await runBoth(written, { ...base, answers, expect: null })).local.outcome;
     if (!outcome) throw Error(`Case ${c.label} ends at no outcome`);
     if (!found.has(outcome)) found.set(outcome, { ...base, label: `${c.label}: it ends ${outcome}`, answers, expect: { outcome } });
@@ -116,8 +119,14 @@ export async function fixturesOf(written, results, cases = []) {
       for (const step of run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && s.provider === 'files' && !s.skipped)) {
         const request = step.calls[0]?.request, key = PATHS.find(k => typeof request?.[k] === 'string');
         if (!key) continue;
+        // A path in a folder that is not there; else, for a request that makes it, a path under a file.
         const absent = path.join(empty, 'absent-' + ++trials, path.basename(request[key]));
-        const answer = hide(files({ ...request, [key]: absent }, {}), spellings(empty), SANDBOX);
+        let answer = hide(files({ ...request, [key]: absent }, {}), spellings(empty), SANDBOX);
+        if (!answer.error) {
+          const blocker = path.join(empty, 'blocked-' + trials);
+          fs.writeFileSync(blocker, '');
+          answer = hide(files({ ...request, [key]: path.join(blocker, path.basename(request[key])) }, {}), spellings(empty), SANDBOX);
+        }
         if (!answer.error) continue;
         const answers = { ...base.answers, [step.name]: step.each ? [answer, ...base.answers[step.name].slice(1)] : answer };
         const trial = { ...base, answers, expect: null };

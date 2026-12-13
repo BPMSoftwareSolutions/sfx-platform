@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { change, qualifyTools, toolSource } from './writing.mjs';
-import { parityOf, spellings } from './parity.mjs';
+import { besideOf, parityOf, spellings } from './parity.mjs';
 import { fixturesOf, kept, verifyFixtures } from './fixtures.mjs';
 import { profilesOf } from './hosts.mjs';
 
@@ -66,6 +66,7 @@ async function candidate(file, examplesFile) {
 function startedAsOriginal(document) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-retired-'));
   const sandbox = path.join(root, 'sandbox');
+  const own = besideOf(path.dirname(path.join(ROOT, document.file)));
   const preloads = ['--import', pathToFileURL(path.join(ROOT, 'tools/kernel/uncaught.mjs')).href,
     '--import', pathToFileURL(path.join(ROOT, 'tools/frontend-kernel/register.mjs')).href];
   try {
@@ -77,19 +78,22 @@ function startedAsOriginal(document) {
         fs.writeFileSync(path.join(sandbox, name), /** @type {string} */ (text));
       }
       const args = e.args.map((/** @type {string} */ a) => a.replaceAll('{sandbox}', sandbox));
+      own.start();
       const r = spawnSync(process.execPath, [...preloads, path.join(ROOT, document.file), ...args],
         { cwd: e.cwd === 'sandbox' ? sandbox : ROOT, encoding: 'utf8', windowsHide: true, timeout: 120_000 });
+      const beside = own.written();
+      own.restore();
       const files = {};
       for (const name of fs.readdirSync(sandbox, { recursive: true }).map(String).sort()) {
         const f = path.join(sandbox, name);
         if (fs.statSync(f).isFile()) /** @type {any} */ (files)[name.replaceAll('\\', '/')] = sha256(fs.readFileSync(f).toString('base64'));
       }
       const forms = spellings(sandbox), hide = (/** @type {string} */ s) => forms.reduce((t, f) => t.replaceAll(f, '{sandbox}'), s);
-      const seen = { status: r.status, stdout: hide(r.stdout), stderr: hide(r.stderr), files };
-      const differs = ['status', 'stdout', 'stderr', 'files'].filter(k => JSON.stringify(/** @type {any} */ (seen)[k]) !== JSON.stringify(e.observed[k]));
+      const seen = { status: r.status, stdout: hide(r.stdout), stderr: hide(r.stderr), files, ...(e.observed.beside ? { beside } : {}) };
+      const differs = ['status', 'stdout', 'stderr', 'files', 'beside'].filter(k => JSON.stringify(/** @type {any} */ (seen)[k]) !== JSON.stringify(e.observed[k]));
       return { label: e.label, differs, seen };
     });
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { own.restore(); fs.rmSync(root, { recursive: true, force: true }); }
 }
 
 /** @param {string} file */

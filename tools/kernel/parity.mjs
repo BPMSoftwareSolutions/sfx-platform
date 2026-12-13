@@ -1,7 +1,8 @@
 // Parity of a tool and its writing. Each example is a real invocation: its arguments, and the files its sandbox
 // holds before it starts. The original and the writing each run in a fresh Node process from the same sandbox state,
 // the writing on the node-tool profile with the arguments the original was given. They agree when their exit codes,
-// their output, their errors and every file they leave in the sandbox are the same.
+// their output, their errors, every file they leave in the sandbox and every file they write beside the tool, in its
+// own folder, are the same. The tool's folder is put back as it was after each run.
 //
 //   node tools/kernel/parity.mjs run <written.json> <original> [args...]   start a writing as the original would start
 //   import { parityOf } from './parity.mjs';  parityOf(original, writtenFile, examples)
@@ -42,6 +43,39 @@ function tree(root) {
   return out;
 }
 
+/**
+ * A tool's own folder, for a tool that writes beside itself: each file a run wrote there since it started, with its
+ * bytes' digest, and null for each it removed; and the folder put back as it was. @param {string} folder
+ */
+export function besideOf(folder) {
+  const list = () => fs.readdirSync(folder, { recursive: true }).map(String)
+    .filter(n => !n.split(path.sep).includes('node_modules') && fs.statSync(path.join(folder, n)).isFile());
+  const names = list();
+  if (names.length > 2000) throw Error('The tool folder is too large to observe: ' + folder);
+  const kept = new Map(names.map(n => [n, fs.readFileSync(path.join(folder, n))]));
+  let since = 0;
+  return {
+    start() { const t = Date.now() + 2; while (Date.now() < t); since = Date.now(); },
+    written() {
+      /** @type {Record<string, string | null>} */
+      const out = {};
+      const now = list();
+      for (const n of now) if (fs.statSync(path.join(folder, n)).mtimeMs >= since) out[n.replaceAll('\\', '/')] = sha256(fs.readFileSync(path.join(folder, n)).toString('base64'));
+      for (const n of kept.keys()) if (!now.includes(n)) out[n.replaceAll('\\', '/')] = null;
+      return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a < b ? -1 : 1));
+    },
+    restore() {
+      for (const n of list()) if (!kept.has(n)) fs.rmSync(path.join(folder, n));
+      for (const [n, bytes] of kept) {
+        const f = path.join(folder, n);
+        if (fs.existsSync(f) && fs.readFileSync(f).equals(bytes)) continue;
+        fs.mkdirSync(path.dirname(f), { recursive: true });
+        fs.writeFileSync(f, bytes);
+      }
+    },
+  };
+}
+
 /** An example's sandbox as it is before the tool starts. @param {string} root @param {Record<string, string>} files */
 function prepare(root, files = {}) {
   fs.rmSync(root, { recursive: true, force: true });
@@ -68,23 +102,28 @@ export function parityOf(original, written, examples) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-parity-'));
   const sandbox = path.join(root, 'sandbox');
   const runner = fileURLToPath(import.meta.url);
+  const own = besideOf(path.dirname(path.join(ROOT, original)));
   try {
     return examples.map(example => {
       const args = example.args.map(a => a.replaceAll(SANDBOX, sandbox));
       const cwd = example.cwd === 'sandbox' ? sandbox : ROOT;
       prepare(sandbox, example.files);
-      const before = observe([path.join(ROOT, original), ...args], cwd, sandbox);
+      own.start();
+      const before = { ...observe([path.join(ROOT, original), ...args], cwd, sandbox), beside: own.written() };
+      own.restore();
       prepare(sandbox, example.files);
       const kept = path.join(root, 'runs.json');
-      const after = observe([runner, 'run', written, path.join(ROOT, original), ...args], cwd, sandbox, { ...process.env, NODE_TOOL_RUNS: kept });
+      own.start();
+      const after = { ...observe([runner, 'run', written, path.join(ROOT, original), ...args], cwd, sandbox, { ...process.env, NODE_TOOL_RUNS: kept }), beside: own.written() };
+      own.restore();
       const runs = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')) : [];
       fs.rmSync(kept, { force: true });
-      const differs = ['status', 'stdout', 'stderr', 'files'].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+      const differs = ['status', 'stdout', 'stderr', 'files', 'beside'].filter(k => JSON.stringify(/** @type {any} */ (before)[k]) !== JSON.stringify(/** @type {any} */ (after)[k]));
       const forms = spellings(sandbox), hide = (/** @type {string} */ s) => forms.reduce((t, f) => t.replaceAll(f, SANDBOX), s);
       const view = (/** @type {any} */ o) => ({ ...o, stdout: hide(o.stdout), stderr: hide(o.stderr) });
       return { label: example.label, holds: !differs.length, differs, original: view(before), written: view(after), runs, sandbox };
     });
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { own.restore(); fs.rmSync(root, { recursive: true, force: true }); }
 }
 
 async function run([written, original, ...args]) {
