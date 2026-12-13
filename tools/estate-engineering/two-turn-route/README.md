@@ -44,4 +44,4 @@ node tools/estate-engineering/check-maintenance.mjs
 
 `prepare-tests.mjs` only generates qualification text. Its fixture mode requires the existing isolated `SfxTypedLoopFixture` and refuses any other database. Never execute `regression-tests.sql` against the estate. The four owner scripts above are the installation path.
 
-After a successful isolated SQL run, `node tools/estate-engineering/two-turn-route/record-qualification.mjs <fixture-results.txt>` retains its exact transcript and candidate binding. It cannot issue native acceptance. Module readback normalizes only the initial `CREATE`/`ALTER` keyword; every remaining definition byte must match.
+After a successful isolated SQL run, `node --import ./tools/frontend-kernel/register.mjs tools/estate-engineering/two-turn-route/record-qualification.mjs <fixture-results.txt>` retains its exact transcript and candidate binding. It cannot issue native acceptance. Module readback normalizes only the initial `CREATE`/`ALTER` keyword; every remaining definition byte must match.
