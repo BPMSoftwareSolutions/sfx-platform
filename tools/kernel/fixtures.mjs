@@ -18,6 +18,7 @@ import { fixtureRun } from '../../live-circuit/circuit/kernel/js/kernel.js';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { fixtureRunOf } from '../../live-circuit/circuit/sej/js/from-sej.js';
 import { contractsOf, declaration, hostsOf, profilesOf } from './hosts.mjs';
+import { spellings } from './parity.mjs';
 import './operators.mjs';
 
 const SANDBOX = '{sandbox}';
@@ -82,7 +83,7 @@ export async function fixturesOf(written, results, cases = []) {
   /** @type {any[]} each example's run: a refusal is reached from any of them */
   const bases = [];
   for (const result of results) {
-    const places = [result.sandbox, pathToFileURL(result.sandbox).href];
+    const places = spellings(result.sandbox);
     for (const r of result.runs) {
       if (r.source !== source || r.caught || !r.outcome) continue;
       const fixture = hide({ label: `${result.label}: it ends ${r.outcome}`, from: result.label, given: r.given,
@@ -116,7 +117,7 @@ export async function fixturesOf(written, results, cases = []) {
         const request = step.calls[0]?.request, key = PATHS.find(k => typeof request?.[k] === 'string');
         if (!key) continue;
         const absent = path.join(empty, 'absent-' + ++trials, path.basename(request[key]));
-        const answer = hide(files({ ...request, [key]: absent }, {}), [empty, pathToFileURL(empty).href], SANDBOX);
+        const answer = hide(files({ ...request, [key]: absent }, {}), spellings(empty), SANDBOX);
         if (!answer.error) continue;
         const answers = { ...base.answers, [step.name]: step.each ? [answer, ...base.answers[step.name].slice(1)] : answer };
         const trial = { ...base, answers, expect: null };

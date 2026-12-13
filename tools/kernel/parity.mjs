@@ -17,6 +17,21 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SANDBOX = '{sandbox}';
 const preload = pathToFileURL(fileURLToPath(new URL('./uncaught.mjs', import.meta.url))).href;
 
+/**
+ * Every way a run can spell a folder: as given, its long form, with forward slashes, as a file URL, and each of those
+ * escaped in JSON, longest first. A document keeps none of them: each becomes {sandbox}. @param {string} folder
+ */
+export function spellings(folder) {
+  const forms = new Set();
+  const long = (/** @type {string} */ p) => {
+    try { return fs.realpathSync.native(p); } catch { const up = path.dirname(p); return up === p ? p : path.join(long(up), path.basename(p)); }
+  };
+  for (const p of new Set([folder, long(folder)])) {
+    for (const s of [p, p.replaceAll('\\', '/'), pathToFileURL(p).href]) { forms.add(s); forms.add(JSON.stringify(s).slice(1, -1)); }
+  }
+  return [...forms].sort((a, b) => b.length - a.length);
+}
+
 /** Every file under a folder, by its relative path, with its bytes' digest. @param {string} root */
 function tree(root) {
   const out = {};
@@ -65,7 +80,7 @@ export function parityOf(original, written, examples) {
       const runs = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')) : [];
       fs.rmSync(kept, { force: true });
       const differs = ['status', 'stdout', 'stderr', 'files'].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
-      const hide = (/** @type {string} */ s) => s.replaceAll(sandbox, SANDBOX);
+      const forms = spellings(sandbox), hide = (/** @type {string} */ s) => forms.reduce((t, f) => t.replaceAll(f, SANDBOX), s);
       const view = (/** @type {any} */ o) => ({ ...o, stdout: hide(o.stdout), stderr: hide(o.stderr) });
       return { label: example.label, holds: !differs.length, differs, original: view(before), written: view(after), runs, sandbox };
     });

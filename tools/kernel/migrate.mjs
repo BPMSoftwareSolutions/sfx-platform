@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { change, qualifyTools, toolSource } from './writing.mjs';
-import { parityOf } from './parity.mjs';
+import { parityOf, spellings } from './parity.mjs';
 import { fixturesOf, kept, verifyFixtures } from './fixtures.mjs';
 import { profilesOf } from './hosts.mjs';
 
@@ -84,7 +84,8 @@ function startedAsOriginal(document) {
         const f = path.join(sandbox, name);
         if (fs.statSync(f).isFile()) /** @type {any} */ (files)[name.replaceAll('\\', '/')] = sha256(fs.readFileSync(f).toString('base64'));
       }
-      const seen = { status: r.status, stdout: r.stdout.replaceAll(sandbox, '{sandbox}'), stderr: r.stderr.replaceAll(sandbox, '{sandbox}'), files };
+      const forms = spellings(sandbox), hide = (/** @type {string} */ s) => forms.reduce((t, f) => t.replaceAll(f, '{sandbox}'), s);
+      const seen = { status: r.status, stdout: hide(r.stdout), stderr: hide(r.stderr), files };
       const differs = ['status', 'stdout', 'stderr', 'files'].filter(k => JSON.stringify(/** @type {any} */ (seen)[k]) !== JSON.stringify(e.observed[k]));
       return { label: e.label, differs, seen };
     });
