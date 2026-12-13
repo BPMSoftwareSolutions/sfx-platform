@@ -31,12 +31,12 @@ for (const journal of journals) {
     if (row.file !== relative) continue;
     assert.ok(row.test && typeof row.test === 'string' && Array.isArray(row.args) &&
       Object.hasOwn(row, 'result') !== Object.hasOwn(row, 'failure'), 'Incomplete observation');
-    const key = JSON.stringify([row.export, row.args, row.failure, row.result]);
+    const key = JSON.stringify([row.export, row.args, row.failure, row.result, row.callbacks]);
     if (seen.has(key)) continue;
     seen.add(key);
     const { export: name, test: from, args } = row;
     if (row.retained) references.push(...row.retained);
-    calls.push({ name, from, args, ...(row.failure ? { failure: row.failure } : { result: row.result }) });
+    calls.push({ name, from, args, callbacks: row.callbacks, ...(row.failure ? { failure: row.failure } : { result: row.result }) });
   }
 }
 const doc = await valueCandidate({ file, relative, answer, ...reader,

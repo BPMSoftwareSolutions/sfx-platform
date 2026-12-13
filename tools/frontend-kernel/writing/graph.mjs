@@ -44,7 +44,13 @@ function exportsOf(answer) {
     if (!descriptor || !source || !written.sources[source] || !written.trace[source]?.length) return;
     const { type, params } = descriptor;
     if (type !== 'function' && type !== 'value') return;
-    bindings.push([name, { source, params: params.map(param => param.name), type }]);
+    const { steps, named, outcomes } = written.sources[source];
+    const pure = type === 'function' && !descriptor.returnArgument && !descriptor.projectArguments &&
+      steps.length === 1 && steps[0].expression && !steps[0].runs && !steps[0].provider &&
+      outcomes.length === 1 && outcomes[0].when === true && outcomes[0].classification === 'success';
+    bindings.push([name, { source, params: params.map(param => param.name), type,
+      ...(pure ? { transform: { expression: steps[0].expression, named: named ?? [] } } : {}),
+      ...(outcomes.some(o => o.classification === 'failure') ? { fallible: true } : {}) }]);
   }
   if (bindings.length !== descriptors.size) return;
   return Object.fromEntries(bindings);

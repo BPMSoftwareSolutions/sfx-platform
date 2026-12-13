@@ -218,6 +218,30 @@ const server = createServer(async (req, res) => {
   send(asset[2] ?? fs.readFileSync(path.join(CIRCUIT, asset[0])), asset[1]);
 });
 
+// Self-contained so the installed Node import and both clients replay the
+// same calls. A retained callback position is checked by reference only.
+async function observeValues({ url, json }) {
+  const api = await import(url);
+  return JSON.parse(json).map(({ name, args, identity, callbacks }) => {
+    if (!Object.hasOwn(api, name)) throw Error('Missing export ' + name);
+    const actual = [...args];
+    for (const i of Object.values(callbacks ?? {})) {
+      if (!Number.isSafeInteger(i) || i < 0 || args[i]?.$callback !== i) throw Error('Invalid callback reference');
+      actual[i] = () => { throw Error('Unexpected callback invocation'); };
+    }
+    let value;
+    try { value = typeof api[name] === 'function' ? api[name](...actual) : api[name]; }
+    catch (error) { return { action: name, observation: { error: error.message } }; }
+    for (const [key, i] of Object.entries(callbacks ?? {})) {
+      if (!Object.hasOwn(value, key) || value[key] !== actual[i]) throw Error('Changed callback reference');
+      value = { ...value, [key]: args[i] };
+    }
+    const observation = { value };
+    if (identity) observation.argument = value && typeof value === 'object' ? args.indexOf(value) : -1;
+    return { action: name, observation };
+  });
+}
+
 async function compare(client, open) {
   async function exercise(reference) {
     if (process.env.SFX_TRACE) console.log(client, reference ? 'original' : 'generated');
@@ -237,20 +261,7 @@ async function compare(client, open) {
         await page.goto(origin + '/qualification');
         // Observations have already round-tripped as JSON. Transfer one
         // string so the browser driver need not marshal each event field.
-        const results = await page.evaluate(async ({ url, json }) => {
-          const api = await import(url);
-          return JSON.parse(json).map(({ name, args, identity }) => {
-            if (!Object.hasOwn(api, name)) throw Error('Missing export ' + name);
-            try {
-              const value = typeof api[name] === 'function' ? api[name](...args) : api[name];
-              const observation = { value };
-              if (identity) observation.argument = value && typeof value === 'object' ? args.indexOf(value) : -1;
-              return { action: name, observation };
-            } catch (error) {
-              return { action: name, observation: { error: error.message } };
-            }
-          });
-        }, { url, json: JSON.stringify(scenario.calls) });
+        const results = await page.evaluate(observeValues, { url, json: JSON.stringify(scenario.calls) });
         assert.deepEqual(errors, []);
         observations.push(...results);
       } else if (doc.written.original.kind === 'library') {
@@ -281,15 +292,8 @@ async function compare(client, open) {
   const a = await exercise(true), b = await exercise(false);
   assert.deepEqual(b, a);
   if (row.pattern === 'values' && row.retired) {
-    const api = await import(pathToFileURL(path.join(CIRCUIT, row.relative)).href);
-    for (const [i, { name, args, identity }] of scenario.calls.entries()) {
-      let answer;
-      try { answer = { value: typeof api[name] === 'function' ? api[name](...args) : api[name] }; }
-      catch (error) { answer = { error: error.message }; }
-      if (identity && Object.hasOwn(answer, 'value'))
-        answer.argument = answer.value && typeof answer.value === 'object' ? args.indexOf(answer.value) : -1;
-      assert.deepEqual(answer, a[i].observation);
-    }
+    assert.deepEqual(await observeValues({ url: pathToFileURL(path.join(CIRCUIT, row.relative)).href,
+      json: JSON.stringify(scenario.calls) }), a);
   }
   const steps = doc.evidence.examples.flatMap(e => e.steps);
   assert.equal(a.length, steps.length);

@@ -417,6 +417,42 @@ test('returning a positional argument preserves identity and a copy stays indepe
     ids.map((id, i) => ({ id, i })).sort((a, b) => a.id.localeCompare(b.id)));
 });
 
+test('a projection keeps references outside SEJ and returns their exact positions', () => {
+  const w = read('test/record.js', `
+    export const pair = (open, label) => ({ label, next: open, again: open });
+    export const copy = label => ({ label: label.text });
+  `).written;
+  assert.deepEqual(w.holes, []);
+  assert.equal(w.original.construct[0].projectArguments, true);
+  assert.equal(w.original.construct[1].projectArguments, undefined);
+  const k = createKernel({ app:w.app, sources:w.sources, profiles:{}, hosts:{}, synchronous:true });
+  const api = standIn(w, () => k);
+  const open = () => assert.fail('An untouched callback cannot be invoked'), label = { text:'test' };
+  const result = api.pair(open, label);
+  assert.equal(result.next, open);
+  assert.equal(result.again, open);
+  assert.equal(result.label, label);
+  assert.deepEqual(k.runs.at(-1).given, { open:0, label:1 });
+  assert.deepEqual(api.copy(label), { label:'test' });
+});
+
+test('a nested import uses its pure expression inside the branch and leaves unsupported bindings open', () => {
+  const dep = read('test/words.js', 'export const clean = x => String(x).trim();').written;
+  const source = dep.app.ports.clean.source, { steps, named } = dep.sources[source];
+  const transform = { expression:steps[0].expression, named: named ?? [] };
+  const code = "import {clean as show} from './words.js'; export const labels = xs => xs.map(x => x.on ? show(x.text) : '');";
+  const write = options => read('test/labels.js', code, undefined,
+    { './words.js': { clean: { type:'function', params:['x'], source, ...options } } }).written;
+  assert(write({}).holes.length);
+  assert(write({ transform, fallible:true }).holes.length);
+  const w = write({ transform });
+  assert.deepEqual(w.holes, []);
+  const id = w.app.ports.labels.source;
+  assert(w.trace[id].some(t => t.form === 'call:' + source));
+  const k = createKernel({ app:w.app, sources:w.sources, profiles:{}, hosts:{}, synchronous:true });
+  assert.deepEqual(standIn(w, () => k).labels([{on:true, text:' a '}, {on:false, text:{toString:1}}]), ['a', '']);
+});
+
 test('pattern callbacks preserve unmatched text, nested captures and query interpolation', () => {
   const cases = [
     ['return x.replace(/ab/g, "x");', 'abbab', 'xbx'],

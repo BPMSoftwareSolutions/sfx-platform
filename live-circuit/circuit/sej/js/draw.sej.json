@@ -1006,7 +1006,7 @@
   },
   "proof": {
     "file": "sej/draw.js",
-    "fingerprint": "sha256:9a22a53476664eb3ce4ca29a2d673027fdb95d60f64fea45894829c7868540e5",
+    "fingerprint": "sha256:96999321e91c340cd386e3a530c26b218f690790c37637cc695b9deb4b6d3468",
     "original": "sha256:a97f54fd4547973733af997465c70a2eb9d21b3d5fb34054623e64882c5e5311",
     "writing": "sha256:e2492df1dbaa2bd9bd6f0fdd40d04889dd0deeb2e80aaac9188874c08fcda085",
     "revision": 9,
@@ -1015,16 +1015,6 @@
     "fixtures": 1,
     "passed": [
       "values"
-    ],
-    "carriedFrom": {
-      "fingerprint": "sha256:9ab08a53a2976a7d1b2f5f5c383a571bce82dab8b7494c25d6df52d9719d35b1",
-      "unchangedOperators": {
-        "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
-        "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
-        "added": "locale-sort",
-        "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
-      },
-      "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths."
-    }
+    ]
   }
 }

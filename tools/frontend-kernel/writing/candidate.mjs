@@ -25,16 +25,26 @@ function jsonCopy(value, where) {
   return copy;
 }
 
-function observe(api, name, args, identity) {
+function observe(api, name, args, identity, callbacks) {
   const copy = structuredClone(args);
+  const actual = [...copy];
+  for (const i of Object.values(callbacks ?? {})) {
+    assert.ok(Number.isSafeInteger(i) && i >= 0 && i < args.length);
+    assert.deepEqual(args[i], { $callback: i });
+    actual[i] = () => { throw Error('Unexpected callback invocation'); };
+  }
   let value;
   try {
-    value = typeof api[name] === 'function' ? api[name](...copy) : api[name];
+    value = typeof api[name] === 'function' ? api[name](...actual) : api[name];
   } catch (error) {
     assert.ok(typeof error?.message === 'string', name + ': no error message');
     return { error: error.message };
   } finally {
     assert.ok(isDeepStrictEqual(copy, args), name + ': changed its arguments');
+  }
+  for (const [key, i] of Object.entries(callbacks ?? {})) {
+    assert.ok(Object.hasOwn(value, key) && value[key] === actual[i], name + ': callback identity changed');
+    value = { ...value, [key]: args[i] };
   }
   const observation = { value: jsonCopy(value, name + ' result') };
   if (identity) observation.argument = value && typeof value === 'object' ? copy.indexOf(value) : -1;
@@ -141,8 +151,9 @@ export async function valueCandidate({ file, relative, answer, authority, bundle
     assert.ok(entry.type !== 'value' || !call.args.length, 'Arguments given to a value export: ' + name);
     const args = jsonCopy(call.args, name + ' arguments');
     const used = kernel.runs.length;
-    const legacyObservation = observe(legacy, name, args, entry.returnArgument);
-    const generatedObservation = observe(generated, name, args, entry.returnArgument);
+    if (call.callbacks) assert.ok(entry.projectArguments && Object.keys(call.callbacks).length, 'Expected a record projection');
+    const legacyObservation = observe(legacy, name, args, entry.returnArgument, call.callbacks);
+    const generatedObservation = observe(generated, name, args, entry.returnArgument, call.callbacks);
     if (Object.hasOwn(call, 'result'))
       assert.ok(Object.hasOwn(legacyObservation, 'value') && isDeepStrictEqual(legacyObservation.value, call.result), 'Recorded result changed: ' + name);
     if (Object.hasOwn(call, 'failure'))
@@ -160,7 +171,8 @@ export async function valueCandidate({ file, relative, answer, authority, bundle
       assert.equal(outcome.classification, 'success', 'Return did not reach success: ' + name);
       successes.add(name);
     }
-    callList.push({ name, args, from, ...(entry.returnArgument ? { identity: true } : {}) });
+    callList.push({ name, args, from, ...(entry.returnArgument ? { identity: true } : {}),
+      ...(call.callbacks ? { callbacks: call.callbacks } : {}) });
     examples.push({ from, holds: true, steps: [{
       action: name, same: true,
       original: hash({ action: name, observation: legacyObservation }),

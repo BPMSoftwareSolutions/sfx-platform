@@ -187,6 +187,13 @@ if (toolRule) {
     mark(s, node, r, 'provider:' + r.sej.provider);
     return path(name + '.' + r.sej.answer);
   };
+  // A value is kept under its name in the form a step's name takes: TRANSLATIONS as translations.
+  const baseKeep = keep;
+  keep = function toolKeep(s, base, value, ordinal) {
+    const named = !inTool || /^[a-z][a-zA-Z0-9-]*$/.test(base) ? base
+      : String(base).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^[^a-z]+/, '') || 'value';
+    return baseKeep(s, named, value, ordinal);
+  };
   const labels = new Map();
   // An outcome is named by its message's first words, short enough for an id with its count.
   const named = label => {
@@ -197,6 +204,7 @@ if (toolRule) {
   const raise = (s, node, when, error, label) => {
     const c = s.c;
     if (s.loop) return loopFailure(s, when, error);
+    if (s.mapped) { if (when !== false) s.mapped.push({ when: bool(when), error }); return; }
     label = named(label);
     if (when === false) return;
     if (c.inline) return hole(s, node);
@@ -527,6 +535,12 @@ if (toolRule) {
     look(body, env);
     return found;
   };
+  // A body that fails: a throw or an assertion of its own.
+  const failsIn = body => {
+    let found = false;
+    visit(body, x => { if (fn(x) && x !== body) return false; if (x.type === 'ThrowStatement' || (x.type === 'ExpressionStatement' && assertOf(x.expression))) found = true; });
+    return found;
+  };
   // A helper named in its place is called with the item and its index, as .map calls it.
   const helper = (s, f) => {
     const v = f?.type === 'Identifier' ? lookup(s.env, f.name)?.get(f.name) : null;
@@ -538,17 +552,30 @@ if (toolRule) {
     const list = expression(s, node.callee.object);
     const item = fresh('item').slice(1), env = scope(outer), ctx = { list, item, name: null };
     f.params.forEach((p, i) => env.vars.set(p.name, scalar(path('', i ? item + 'Index' : item))));
-    // A body of constants and a return: each constant is its value, written where it is used.
+    // A body of constants, assertions and failures, and a return: each constant is its value, written where it is
+    // used. Every item is computed, then the first item's first failure is raised, as the map would have thrown it.
     let body = f.body;
+    const failures = [], sub = { ...s, env, each: ctx, mapped: failures };
     if (body.type === 'BlockStatement') {
       const last = body.body.at(-1), lets = body.body.slice(0, -1);
-      if (last?.type !== 'ReturnStatement' || !last.argument || lets.some(d => d.type !== 'VariableDeclaration' || d.kind !== 'const' ||
-          d.declarations.some(x => x.id.type !== 'Identifier' || !x.init))) return scalar(hole(s, node));
-      for (const d of lets) for (const x of d.declarations) env.vars.set(x.id.name, read({ ...s, env, each: ctx }, x.init));
+      const throws = x => x.type === 'ThrowStatement' || (x.type === 'BlockStatement' && x.body.length === 1 && x.body[0].type === 'ThrowStatement');
+      if (last?.type !== 'ReturnStatement' || !last.argument || lets.some(d => !(d.type === 'VariableDeclaration' && d.kind === 'const' &&
+          d.declarations.every(x => x.id.type === 'Identifier' && x.init)) && !(d.type === 'ExpressionStatement' && assertOf(d.expression)) &&
+          !(d.type === 'IfStatement' && !d.alternate && throws(d.consequent)))) return scalar(hole(s, node));
+      for (const d of lets) {
+        if (d.type === 'VariableDeclaration') for (const x of d.declarations) env.vars.set(x.id.name, read(sub, x.init));
+        else statement(sub, d);
+      }
       body = last.argument;
     }
-    const value = expression({ ...s, env, each: ctx }, body);
+    const value = expression(sub, body);
     mark(s, node, ruleOf('each'), 'op:map');
+    if (failures.length) {
+      const acc = fresh('acc'), first = failures.reduceRight((rest, x) => choose(x.when, x.error, rest), null);
+      const failure = keep(s, 'failure', choose(guard(s), { op: 'fold', from: list, as: item, into: acc, initial: null,
+        value: choose(nothing(path('', acc)), first, path('', acc)) }, null))();
+      raise(s, node, test(s, and(guard(s), not(nothing(failure)))), failure, 'map failed');
+    }
     return scalar({ op: 'map', from: list, as: item, value });
   };
   // A loop whose body reads, fails or writes, staged so that what a person sees is unchanged:
@@ -792,7 +819,7 @@ if (toolRule) {
           }
         }
         const h = matches(ruleOf('each'), node) && helper(s, node.arguments[0]), f = h?.f;
-        if (f && usesEach(f.body, h.env)) return eachMap(s, node);
+        if (f && (usesEach(f.body, h.env) || failsIn(f.body))) return eachMap(s, node);
         if (f && node.arguments[0].type === 'Identifier') return mapNamed(s, node);
         break;
       }
@@ -818,6 +845,67 @@ if (toolRule) {
     ports[tool.port] = { says: toolRule.says, source: id, given: object(events([tool.given])), commit: '', answer: 'state' };
     return { kind: 'tool', call: tool.port, async: s.c.async, given: tool.given, out: {} };
   };
+  // A library of tools: each export is its own port, started as its own top, after the module's own declarations
+  // (functions, then each constant in order). A port answers its value and the error it failed with.
+  const toolLibrary = () => {
+    const r = ruleOf('library'), out = Object.create(null), construct = [], used = new Set();
+    const exported = [];
+    for (const item of syntax.body) {
+      if (item.type === 'ExportNamedDeclaration' && item.declaration && !item.specifiers.length) {
+        const d = item.declaration;
+        if (d.type === 'FunctionDeclaration') exported.push([d.id.name, d]);
+        else if (d.type === 'VariableDeclaration') for (const x of d.declarations) exported.push([x.id.type === 'Identifier' ? x.id.name : null, x.init ?? x]);
+        else exported.push([null, d]);
+      } else if (item.type.startsWith('Export')) exported.push([null, item]);
+    }
+    for (const [name, node] of exported) {
+      let port = kebab(name ?? 'export').replace(/[^a-z0-9-]/g, '-');
+      if (!/^[a-z]/.test(port)) port = 'export-' + port;
+      while (used.has(port)) port += '-next';
+      used.add(port);
+      const s = start(port);
+      s.c.id = file.replace(/\.m?js$/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-') + '-' + port;
+      Object.assign(s.c, { top: s.c, hoisted: new Map(), error: null, async: false });
+      const count = holes.length;
+      if (!name) { hole(s, node); continue; }
+      const params = [], data = [], isFn = fn(node);
+      out[name] = port;
+      construct.push({ port, params, type: isFn ? 'function' : 'value' });
+      mark(s, node, r, 'library');
+      for (const item of syntax.body) {
+        const d = item.type === 'ExportNamedDeclaration' ? item.declaration : item;
+        if (d?.type === 'FunctionDeclaration') s.env.vars.set(d.id.name, closure(d, s.env, d.id.name));
+      }
+      for (const item of syntax.body) {
+        const d = item.type === 'ExportNamedDeclaration' ? item.declaration : item;
+        if (item.type === 'ImportDeclaration') { if (!item.source.value.startsWith('node:')) hole(s, item); }
+        else if (d?.type === 'VariableDeclaration') statement(s, d);
+        else if (d && d.type !== 'FunctionDeclaration' && d.type !== 'EmptyStatement') hole(s, d);
+      }
+      let value;
+      if (isFn) {
+        if (node.async || node.generator) hole(s, node);
+        for (const p of node.params) {
+          if (p.type !== 'Identifier' || data.includes(p.name)) { hole(s, p); continue; }
+          params.push({ name: p.name, mode: 'value' });
+          data.push(p.name);
+        }
+        value = emit(s, node, invoke(s, closure(node, s.env), data.map(k => scalar(path(k)))));
+      } else value = emit(s, node, lookup(s.env, name)?.get(name) ?? scalar(null));
+      if (holes.length !== count) continue;
+      const id = finish(s, port, object({ value }), data, r.says.replace('{name}', () => name));
+      sources[id].steps.at(-1).expression = object({ value: choose(not(s.c.thrown), value, null), error: s.c.error ?? null });
+      for (const form of trace[id]) if (form.by === 'read') form.by = 'plain';
+      ports[port] = { says: name, source: id, given: object(events(data)), commit: '', answer: 'state' };
+    }
+    return { kind: 'library', call: Object.keys(out)[0] ?? 'initialize', out, construct, throws: {} };
+  };
+  if (revision !== undefined && ruleOf('library') && syntax.body.some(x => x.type.startsWith('Export'))) {
+    inTool = true;
+    const original = toolLibrary();
+    inTool = false;
+    return { n, sources, trace, holes, app: { state: {}, views, ports }, original };
+  }
   if (revision !== undefined && startsTool()) {
     inTool = true;
     const original = toolBoundary();

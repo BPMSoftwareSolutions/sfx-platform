@@ -12600,7 +12600,7 @@
   },
   "proof": {
     "file": "workbench/models-of.js",
-    "fingerprint": "sha256:b5b271ad95b0362e9b3f9896167145f4ee367ea8761dd05cc61bf1fd3b7e8917",
+    "fingerprint": "sha256:95e4e1212dd6b827f7ac5ad218f64589eefa4ca54ee96a05ae46639a99660c46",
     "original": "sha256:c8a16bfbc566ba67a23c56f0095789ac31c12ed0fa3a6d38ee46ea5449ca78b6",
     "writing": "sha256:9ee0739e18b849693734e1c6705711a9d42b03786476f8069d29bf68adbe4c9f",
     "revision": 12,
@@ -12609,16 +12609,6 @@
     "fixtures": 2,
     "passed": [
       "values"
-    ],
-    "carriedFrom": {
-      "fingerprint": "sha256:5e23573a0dc8ff7e4b2431e2e8278817a44d15544d9fe340485d37bd3d6fb9a2",
-      "unchangedOperators": {
-        "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
-        "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
-        "added": "locale-sort",
-        "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
-      },
-      "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths."
-    }
+    ]
   }
 }

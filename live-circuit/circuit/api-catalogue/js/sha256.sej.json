@@ -304,7 +304,7 @@
   },
   "proof": {
     "file": "api-catalogue/sha256.js",
-    "fingerprint": "sha256:24b26f477a756579ba0ae7d8f82ba410051d646dbc5a4134bb7493f8252c6070",
+    "fingerprint": "sha256:5a7781f0773536f561a07d56abfc25a060543bed2d662ffce8cb4413b587f8fe",
     "original": "sha256:28541b4667a00cc605c65a693ffe883675642edd9d9650cf4e099c3095814ea1",
     "writing": "sha256:d697713552049bbc43ac428a65075f410a7150d29f857b138fa01a9c9fa8b0f0",
     "revision": 11,
@@ -313,16 +313,6 @@
     "fixtures": 1,
     "passed": [
       "values"
-    ],
-    "carriedFrom": {
-      "fingerprint": "sha256:e996c4355fdc1f6ff706b67c73459aef6227601cc7ca76f86a96039f309e9768",
-      "unchangedOperators": {
-        "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
-        "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
-        "added": "locale-sort",
-        "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
-      },
-      "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths."
-    }
+    ]
   }
 }

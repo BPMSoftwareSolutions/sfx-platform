@@ -44,6 +44,10 @@
     {
       "n": 111,
       "says": "Split a text by a pattern, test a pattern with its flags, read the date as ISO text, and name an outcome by its message's first words."
+    },
+    {
+      "n": 112,
+      "says": "Read a library of tools: each export is its own port, after the module's own declarations, answering its value or the error it failed with."
     }
   ],
   "rules": [
@@ -2460,6 +2464,26 @@
                     },
                     "answer": "iso"
                   }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 112,
+          "says": "Read a library of tools: each export its own port.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "library",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "Export {name} of a library of tools, after the module's own declarations: it answers its value, or the error it failed with.",
+                  "node": [
+                    "Program"
+                  ],
+                  "sej": {}
                 }
               ]
             }

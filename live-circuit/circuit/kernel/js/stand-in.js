@@ -25,13 +25,22 @@ export function standIn(module, kernel, references = {}) {
         const k = values ??= kernel({});
         const read = (/** @type {any[]} */ ...args) => {
           const data = Object.create(null);
-          for (const [i, p] of entry.params.entries()) data[p.name] = input(args[i]) ?? null;
+          for (const [i, p] of entry.params.entries()) data[p.name] = entry.projectArguments ? i : input(args[i]) ?? null;
           const { run, failed } = k.raiseSync(port, data);
           if (failed) {
             const message = Object.keys(original.throws ?? {}).find(key => original.throws[key] === run.outcome);
             throw Error(message ?? run.outcome);
           }
           if (!run?.outcome || run.caught || !Object.hasOwn(run.result ?? {}, 'value')) throw Error(name);
+          // A pure record projection carries only argument positions. A
+          // callback stays with its caller and is never cloned or invoked.
+          if (entry.projectArguments) {
+            const fields = /** @type {Record<string, number>} */ (run.result.value);
+            return Object.fromEntries(Object.entries(fields).map(([key, i]) => {
+              if (!Number.isSafeInteger(i) || i < 0 || i >= entry.params.length) throw Error(name);
+              return [key, args[i]];
+            }));
+          }
           if (entry.returnArgument && run.result.argument !== null) {
             // SEJ selects the argument. Only the adapter retains its identity.
             const i = run.result.argument;

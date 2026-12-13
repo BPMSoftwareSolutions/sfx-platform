@@ -54140,7 +54140,7 @@
   },
   "proof": {
     "file": "circuit/experience-document.js",
-    "fingerprint": "sha256:1088bb3b8b6b61a9143a84f6cb5ce3bb0248d583215c5bbb1a6aae72ffe0e70b",
+    "fingerprint": "sha256:8a634d1afcd35f302ecd44c8868c622f85691ba79d3ec5e39f33ac531fad9b5e",
     "original": "sha256:53e7217041fea377d5b6742f327891a09013a90880e2b555528f480cdc8f78c3",
     "writing": "sha256:73412f67c48d16c856200513884048f55cff01a40261f547d10e91ef1a0d0ada",
     "revision": 16,
@@ -54149,16 +54149,6 @@
     "fixtures": 3,
     "passed": [
       "values"
-    ],
-    "carriedFrom": {
-      "fingerprint": "sha256:dfd6894a4d5b57bbf0b139488681b24bcbef447e3cf256b6d183b958c37276cc",
-      "unchangedOperators": {
-        "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
-        "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
-        "added": "locale-sort",
-        "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
-      },
-      "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths."
-    }
+    ]
   }
 }

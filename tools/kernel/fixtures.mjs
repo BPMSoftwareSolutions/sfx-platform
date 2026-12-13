@@ -61,9 +61,12 @@ const answersOf = run => Object.fromEntries(run.steps.filter((/** @type {any} */
 /** The kernels document a shared fixture run resolves through: the node-tool kernel and its providers' profiles. */
 const kernels = () => ({ kernels: [declaration.kernel], profiles: profilesOf() });
 
+/** The ports a writing's fixtures must reach: a tool's start, or each export of a library. @param {any} written */
+const portsOf = written => written.original.kind === 'library' ? Object.values(written.original.out) : [written.original.call];
+
 /** @param {any} written @param {any} fixture */
 async function runBoth(written, fixture) {
-  const source = written.sources[written.app.ports[written.original.call].source];
+  const source = written.sources[written.app.ports[fixture.port ?? written.original.call].source];
   const contracts = contractsOf(), profiles = profilesOf();
   const local = await fixtureRun(source, fixture, { world: written.sources, contractsOf: (/** @type {string} */ p) => contracts[p],
     resolutionOf: (/** @type {string} */ p) => profiles[p] });
@@ -73,27 +76,33 @@ async function runBoth(written, fixture) {
 
 /**
  * @param {any} written
- * @param {{ label: string, runs: any[], sandbox: string }[]} results parity results, each with the kernel's runs
+ * @param {{ label: string, runs: any[], sandbox: string, call?: string }[]} results parity results, each with the kernel's
+ *   runs (and, for a library, the export it called)
  * @param {{ label: string, from: string, read?: string, answer?: any, reads?: { read: string, answer: any }[] }[]} [cases]
  *   a case sets one read's answer, or several (reads) that must agree for a later check to be reached
  */
 export async function fixturesOf(written, results, cases = []) {
-  const source = written.app.ports[written.original.call].source;
+  const library = written.original.kind === 'library';
+  /** Each outcome of each port, by its source and id. */
+  const reach = (/** @type {any} */ f, /** @type {string} */ outcome) => written.app.ports[f.port ?? written.original.call].source + '#' + outcome;
   /** @type {Map<string, any>} */
   const found = new Map();
   /** @type {any[]} each example's run: a refusal is reached from any of them */
   const bases = [];
   for (const result of results) {
     const places = spellings(result.sandbox);
+    const port = library ? written.original.out[/** @type {string} */ (result.call)] : written.original.call;
+    const source = written.app.ports[port].source;
     for (const r of result.runs) {
       if (r.source !== source || r.caught || !r.outcome) continue;
-      const fixture = hide({ label: `${result.label}: it ends ${r.outcome}`, from: result.label, given: r.given,
+      const fixture = hide({ label: `${result.label}: it ends ${r.outcome}`, from: result.label, ...(library ? { port } : {}), given: r.given,
         answers: answersOf(r), expect: { outcome: r.outcome } }, places, SANDBOX);
       bases.push(fixture);
-      if (!found.has(r.outcome)) found.set(r.outcome, fixture);
+      if (!found.has(reach(fixture, r.outcome))) found.set(reach(fixture, r.outcome), fixture);
     }
   }
-  const outcomes = written.sources[source].outcomes.map((/** @type {any} */ o) => o.id);
+  const outcomes = portsOf(written).flatMap(p => written.sources[written.app.ports[p].source].outcomes
+    .map((/** @type {any} */ o) => written.app.ports[p].source + '#' + o.id));
   for (const c of cases) {
     const base = bases.find(b => b.from === c.from);
     if (!base) throw Error(`Case ${c.label}: no example ${c.from} ends at an outcome`);
@@ -107,7 +116,7 @@ export async function fixturesOf(written, results, cases = []) {
     }
     const outcome = (await runBoth(written, { ...base, answers, expect: null })).local.outcome;
     if (!outcome) throw Error(`Case ${c.label} ends at no outcome`);
-    if (!found.has(outcome)) found.set(outcome, { ...base, label: `${c.label}: it ends ${outcome}`, answers, expect: { outcome } });
+    if (!found.has(reach(base, outcome))) found.set(reach(base, outcome), { ...base, label: `${c.label}: it ends ${outcome}`, answers, expect: { outcome } });
   }
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'node-tool-absent-'));
   try {
@@ -132,8 +141,8 @@ export async function fixturesOf(written, results, cases = []) {
         const trial = { ...base, answers, expect: null };
         const tried = (await runBoth(written, trial)).local, ends = tried.outcome;
         if (process.env.NODE_TOOL_DEBUG) console.error('refuse', step.name, '->', ends, JSON.stringify(tried.caught)?.slice(0, 300));
-        if (!ends || found.has(ends)) continue;
-        found.set(ends, { ...base, label: `${base.from}, where ${step.name} is refused: it ends ${ends}`, answers, expect: { outcome: ends } });
+        if (!ends || found.has(reach(base, ends))) continue;
+        found.set(reach(base, ends), { ...base, label: `${base.from}, where ${step.name} is refused: it ends ${ends}`, answers, expect: { outcome: ends } });
       }
     }
   } finally { fs.rmSync(empty, { recursive: true, force: true }); }
@@ -146,12 +155,12 @@ export async function fixturesOf(written, results, cases = []) {
  */
 export async function verifyFixtures(written, fixtures, answers) {
   fixtures = expanded(fixtures, answers);
-  const source = written.sources[written.app.ports[written.original.call].source];
-  const remaining = new Set(source.outcomes.map((/** @type {any} */ o) => o.id));
+  const remaining = new Set(portsOf(written).flatMap(p => written.sources[written.app.ports[p].source].outcomes
+    .map((/** @type {any} */ o) => written.app.ports[p].source + '#' + o.id)));
   for (const f of fixtures) {
     const { local, shared, holds } = await runBoth(written, f);
     if (!holds) throw Error(`${f.label} does not hold: ${local.outcome ?? JSON.stringify(local.caught)} / ${shared.outcome ?? JSON.stringify(shared.caught)}`);
-    remaining.delete(local.outcome);
+    remaining.delete(written.app.ports[f.port ?? written.original.call].source + '#' + local.outcome);
   }
   if (remaining.size) throw Error('Unreached: ' + [...remaining].join(', '));
   return fixtures.length;

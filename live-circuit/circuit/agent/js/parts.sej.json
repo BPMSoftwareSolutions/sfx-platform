@@ -1,0 +1,6404 @@
+{
+  "file": "agent/js/parts.js",
+  "imports": [
+    "sej/js/draw.js"
+  ],
+  "boundary": {
+    "callers": {
+      "agent/app.js": [
+        "fill",
+        "guide",
+        "icon",
+        "said"
+      ],
+      "agent/group.js": [
+        "fill"
+      ],
+      "agent/inspection.js": [
+        "icon",
+        "p",
+        "rel",
+        "said",
+        "waiting"
+      ],
+      "agent/repairs.js": [
+        "icon"
+      ],
+      "agent/repo.js": [
+        "fill",
+        "icon",
+        "kv",
+        "p",
+        "rel",
+        "ul"
+      ],
+      "agent/reuse.js": [
+        "fill",
+        "guide",
+        "icon",
+        "kv",
+        "p",
+        "rel",
+        "ul"
+      ],
+      "client/agent/agent.test.mjs": [
+        "fill"
+      ],
+      "client/agent/program.test.mjs": [
+        "fill"
+      ]
+    },
+    "approval": {
+      "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+      "writing": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+      "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75"
+    },
+    "checks": [
+      "values"
+    ]
+  },
+  "written": {
+    "$schema": "../contracts/written.schema.json",
+    "module": "agent-js-parts",
+    "revision": {
+      "n": 18,
+      "digest": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb"
+    },
+    "app": {
+      "state": {},
+      "views": [],
+      "ports": {
+        "icon": {
+          "says": "icon",
+          "source": "agent-parts-icon",
+          "given": {
+            "op": "object",
+            "fields": {
+              "n": {
+                "op": "path",
+                "from": "event",
+                "path": "n"
+              },
+              "cls": {
+                "op": "path",
+                "from": "event",
+                "path": "cls"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "fill": {
+          "says": "fill",
+          "source": "agent-parts-fill",
+          "given": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "from": "event",
+                "path": "s"
+              },
+              "v": {
+                "op": "path",
+                "from": "event",
+                "path": "v"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "rel": {
+          "says": "rel",
+          "source": "agent-parts-rel",
+          "given": {
+            "op": "object",
+            "fields": {
+              "id": {
+                "op": "path",
+                "from": "event",
+                "path": "id"
+              },
+              "word": {
+                "op": "path",
+                "from": "event",
+                "path": "word"
+              },
+              "node": {
+                "op": "path",
+                "from": "event",
+                "path": "node"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "p": {
+          "says": "p",
+          "source": "agent-parts-p",
+          "given": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "from": "event",
+                "path": "s"
+              },
+              "cls": {
+                "op": "path",
+                "from": "event",
+                "path": "cls"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "kv": {
+          "says": "kv",
+          "source": "agent-parts-kv",
+          "given": {
+            "op": "object",
+            "fields": {
+              "rows": {
+                "op": "path",
+                "from": "event",
+                "path": "rows"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "ul": {
+          "says": "ul",
+          "source": "agent-parts-ul",
+          "given": {
+            "op": "object",
+            "fields": {
+              "items": {
+                "op": "path",
+                "from": "event",
+                "path": "items"
+              },
+              "cls": {
+                "op": "path",
+                "from": "event",
+                "path": "cls"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "guide": {
+          "says": "guide",
+          "source": "agent-parts-guide",
+          "given": {
+            "op": "object",
+            "fields": {
+              "glyph": {
+                "op": "path",
+                "from": "event",
+                "path": "glyph"
+              },
+              "title": {
+                "op": "path",
+                "from": "event",
+                "path": "title"
+              },
+              "says": {
+                "op": "path",
+                "from": "event",
+                "path": "says"
+              },
+              "inner": {
+                "op": "path",
+                "from": "event",
+                "path": "inner"
+              },
+              "cls": {
+                "op": "path",
+                "from": "event",
+                "path": "cls"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "said": {
+          "says": "said",
+          "source": "agent-parts-said",
+          "given": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "from": "event",
+                "path": "s"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        },
+        "waiting": {
+          "says": "waiting",
+          "source": "agent-parts-waiting",
+          "given": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "from": "event",
+                "path": "s"
+              }
+            }
+          },
+          "commit": "",
+          "answer": "state"
+        }
+      }
+    },
+    "original": {
+      "kind": "library",
+      "call": "icon",
+      "out": {
+        "icon": "icon",
+        "fill": "fill",
+        "rel": "rel",
+        "p": "p",
+        "kv": "kv",
+        "ul": "ul",
+        "guide": "guide",
+        "said": "said",
+        "waiting": "waiting"
+      },
+      "construct": [
+        {
+          "port": "icon",
+          "params": [
+            {
+              "name": "n",
+              "mode": "value"
+            },
+            {
+              "name": "cls",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        },
+        {
+          "port": "fill",
+          "params": [
+            {
+              "name": "s",
+              "mode": "value"
+            },
+            {
+              "name": "v",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        },
+        {
+          "port": "rel",
+          "params": [
+            {
+              "name": "id",
+              "mode": "value"
+            },
+            {
+              "name": "word",
+              "mode": "value"
+            },
+            {
+              "name": "node",
+              "mode": "value"
+            }
+          ],
+          "type": "function",
+          "projectArguments": true
+        },
+        {
+          "port": "p",
+          "params": [
+            {
+              "name": "s",
+              "mode": "value"
+            },
+            {
+              "name": "cls",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        },
+        {
+          "port": "kv",
+          "params": [
+            {
+              "name": "rows",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        },
+        {
+          "port": "ul",
+          "params": [
+            {
+              "name": "items",
+              "mode": "value"
+            },
+            {
+              "name": "cls",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        },
+        {
+          "port": "guide",
+          "params": [
+            {
+              "name": "glyph",
+              "mode": "value"
+            },
+            {
+              "name": "title",
+              "mode": "value"
+            },
+            {
+              "name": "says",
+              "mode": "value"
+            },
+            {
+              "name": "inner",
+              "mode": "value"
+            },
+            {
+              "name": "cls",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        },
+        {
+          "port": "said",
+          "params": [
+            {
+              "name": "s",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        },
+        {
+          "port": "waiting",
+          "params": [
+            {
+              "name": "s",
+              "mode": "value"
+            }
+          ],
+          "type": "function"
+        }
+      ],
+      "throws": {}
+    },
+    "sources": [
+      "agent-parts-icon",
+      "agent-parts-fill",
+      "agent-parts-rel",
+      "agent-parts-p",
+      "agent-parts-kv",
+      "agent-parts-ul",
+      "agent-parts-guide",
+      "agent-parts-said",
+      "agent-parts-waiting",
+      "sej-draw-esc"
+    ]
+  },
+  "manifest": {
+    "sources": [
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-icon",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:c5fcea93a8f3116545f3293d65ce8f198cdbcdad40f8ffcde97f6cc8aae58710"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-fill",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:37daa7ede2d7bf1c0a5554c7fa375c31bbbe71d86ebcdd226211b43b764293e2"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-rel",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:187113139872f55b692772c5de0a55fd6c563203d37118d46317ed9dc033ee39"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-p",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:098684c1df05008f0d4ff91485028ec53864b398a4c4d8d5f93f6ec58781c276"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-kv",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:14ec1d1ad5139c82a9f074a28c3af1ebe3ee7845e58a5752ced2841f2b93f10d"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-ul",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:a39dbe414c1700eb5c112836d53a53c64b44eebc86ad137e9bd69c59927dd921"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-guide",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:90359118ae94a17cf949cd73dfe8706c7b7e098d72367b9936ba620454d1bf64"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-said",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:4b23661daa47d958dc2c347b7b6ba2be4c34e9cbfa8e1cf56934f0e1ce22c172"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "agent-parts-waiting",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:12d22effb931e85750899a4aae952ab9b605d1655443bec7c7bce9c6f7fe1feb"
+      },
+      {
+        "module": "agent-js-parts",
+        "id": "sej-draw-esc",
+        "file": "agent/js/parts.js",
+        "retired": "retirement/agent/js/parts.js",
+        "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+        "parity": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+        "digest": "sha256:a2b0062174e849cc451709c99e5854fd803a59059bad5d1232ee179a92eeeb21"
+      }
+    ]
+  },
+  "parity": {
+    "module": "agent-js-parts",
+    "copy": {
+      "digest": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+      "path": "retirement/agent/js/parts.js"
+    },
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
+    "revisions": [
+      {
+        "n": 18,
+        "digest": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+        "holds": true,
+        "examples": 14,
+        "digestOfExamples": "sha256:f1481d791d038d43697b9cf290ddcde2a9939b99375eb57d58b517faf28f6455"
+      }
+    ]
+  },
+  "sources": {
+    "agent-parts-icon": {
+      "id": "agent-parts-icon",
+      "intent": "Return the value of icon to its caller.",
+      "given": [
+        {
+          "name": "n"
+        },
+        {
+          "name": "cls"
+        }
+      ],
+      "steps": [
+        {
+          "name": "invoke-1",
+          "runs": "sej-draw-esc",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "path": "n"
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    "<svg class=\"wb-i",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "cls"
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": "wb-i-xs",
+                          "else": {
+                            "op": "path",
+                            "path": "cls"
+                          }
+                        },
+                        "then": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              " ",
+                              {
+                                "op": "call",
+                                "target": "string-value",
+                                "value": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "cls"
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": "wb-i-xs",
+                                  "else": {
+                                    "op": "path",
+                                    "path": "cls"
+                                  }
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          "separator": ""
+                        },
+                        "else": ""
+                      }
+                    },
+                    "\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#i-",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "path",
+                        "path": "invoke-1.value"
+                      }
+                    },
+                    "\"/></svg>"
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "ICON_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "agent-parts-fill": {
+      "id": "agent-parts-fill",
+      "intent": "Return the value of fill to its caller.",
+      "given": [
+        {
+          "name": "s"
+        },
+        {
+          "name": "v"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "let",
+                "bindings": {
+                  "$text2": {
+                    "target": "string-value",
+                    "op": "call",
+                    "value": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "s"
+                          }
+                        },
+                        "right": "null"
+                      },
+                      "then": "",
+                      "else": {
+                        "op": "path",
+                        "path": "s"
+                      }
+                    }
+                  }
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "matches-all",
+                        "pattern": "\\{([\\w.]+)\\}",
+                        "value": {
+                          "op": "path",
+                          "from": "$text2",
+                          "path": ""
+                        }
+                      }
+                    },
+                    "right": 0
+                  },
+                  "then": {
+                    "op": "join",
+                    "value": {
+                      "op": "map",
+                      "as": "$match1",
+                      "from": {
+                        "op": "matches-all",
+                        "pattern": "(?:\\{([\\w.]+)\\})|([\\s\\S])",
+                        "value": {
+                          "op": "path",
+                          "from": "$text2",
+                          "path": ""
+                        }
+                      },
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "$match1",
+                              "path": "groups.1"
+                            }
+                          },
+                          "right": "null"
+                        },
+                        "then": {
+                          "op": "call",
+                          "target": "string-value",
+                          "value": {
+                            "op": "let",
+                            "bindings": {
+                              "$x6": {
+                                "op": "fold",
+                                "from": {
+                                  "op": "map",
+                                  "as": "$element3",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$element3",
+                                    "path": "groups.0"
+                                  },
+                                  "from": {
+                                    "op": "matches-all",
+                                    "pattern": "\\.([^.]*)",
+                                    "value": {
+                                      "op": "join",
+                                      "value": {
+                                        "op": "array",
+                                        "items": [
+                                          ".",
+                                          {
+                                            "op": "path",
+                                            "from": "$match1",
+                                            "path": "groups.0"
+                                          }
+                                        ]
+                                      },
+                                      "separator": ""
+                                    }
+                                  }
+                                },
+                                "as": "$element4",
+                                "into": "$acc5",
+                                "initial": {
+                                  "op": "path",
+                                  "path": "v"
+                                },
+                                "value": {
+                                  "op": "member-at",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$acc5",
+                                    "path": ""
+                                  },
+                                  "key": {
+                                    "op": "path",
+                                    "from": "$element4",
+                                    "path": ""
+                                  }
+                                }
+                              }
+                            },
+                            "value": {
+                              "op": "if",
+                              "when": {
+                                "op": "equals",
+                                "left": {
+                                  "op": "type",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$x6",
+                                    "path": ""
+                                  }
+                                },
+                                "right": "null"
+                              },
+                              "then": {
+                                "op": "path",
+                                "from": "$match1",
+                                "path": "match"
+                              },
+                              "else": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "type",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "$x6",
+                                      "path": ""
+                                    }
+                                  },
+                                  "right": "array"
+                                },
+                                "then": {
+                                  "separator": ", ",
+                                  "op": "join",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$x6",
+                                    "path": ""
+                                  }
+                                },
+                                "else": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "structural-equals",
+                                    "left": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "includes",
+                                        "in": [
+                                          "array",
+                                          "null"
+                                        ],
+                                        "value": {
+                                          "op": "type",
+                                          "value": {
+                                            "op": "path",
+                                            "from": "$x6",
+                                            "path": ""
+                                          }
+                                        }
+                                      },
+                                      "then": "object",
+                                      "else": {
+                                        "op": "type",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "$x6",
+                                          "path": ""
+                                        }
+                                      }
+                                    },
+                                    "right": "object"
+                                  },
+                                  "then": {
+                                    "op": "json-stringify",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "$x6",
+                                      "path": ""
+                                    }
+                                  },
+                                  "else": {
+                                    "target": "string-value",
+                                    "op": "call",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "$x6",
+                                      "path": ""
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "op": "path",
+                          "from": "$match1",
+                          "path": "match"
+                        }
+                      }
+                    },
+                    "separator": ""
+                  },
+                  "else": {
+                    "op": "path",
+                    "from": "$text2",
+                    "path": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "FILL_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "agent-parts-rel": {
+      "id": "agent-parts-rel",
+      "intent": "Return the value of rel to its caller.",
+      "given": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "word"
+        },
+        {
+          "name": "node"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "fields": {
+                  "id": {
+                    "op": "path",
+                    "path": "id"
+                  },
+                  "word": {
+                    "op": "path",
+                    "path": "word"
+                  },
+                  "node": {
+                    "op": "path",
+                    "path": "node"
+                  }
+                },
+                "op": "object"
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "REL_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "agent-parts-p": {
+      "id": "agent-parts-p",
+      "intent": "Return the value of p to its caller.",
+      "given": [
+        {
+          "name": "s"
+        },
+        {
+          "name": "cls"
+        }
+      ],
+      "steps": [
+        {
+          "name": "invoke-1",
+          "runs": "sej-draw-esc",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "path": "s"
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    "<p class=\"ca-p",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "cls"
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": "",
+                          "else": {
+                            "op": "path",
+                            "path": "cls"
+                          }
+                        },
+                        "then": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              " ",
+                              {
+                                "op": "call",
+                                "target": "string-value",
+                                "value": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "cls"
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": "",
+                                  "else": {
+                                    "op": "path",
+                                    "path": "cls"
+                                  }
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          "separator": ""
+                        },
+                        "else": ""
+                      }
+                    },
+                    "\">",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "path",
+                        "path": "invoke-1.value"
+                      }
+                    },
+                    "</p>"
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "P_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "agent-parts-kv": {
+      "id": "agent-parts-kv",
+      "intent": "Return the value of kv to its caller.",
+      "given": [
+        {
+          "name": "rows"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    "<dl class=\"ca-kv\">",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "separator": "",
+                        "op": "join",
+                        "value": {
+                          "op": "map",
+                          "as": "$element7",
+                          "from": {
+                            "op": "path",
+                            "path": "rows"
+                          },
+                          "value": {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                "<dt>",
+                                {
+                                  "op": "call",
+                                  "target": "string-value",
+                                  "value": {
+                                    "op": "let",
+                                    "bindings": {
+                                      "$8": {
+                                        "op": "call",
+                                        "target": "import-sej-draw-esc",
+                                        "value": {
+                                          "op": "object",
+                                          "fields": {
+                                            "s": {
+                                              "op": "path",
+                                              "from": "$element7",
+                                              "path": "0"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "value": {
+                                      "op": "path",
+                                      "from": "$8",
+                                      "path": "value"
+                                    }
+                                  }
+                                },
+                                "</dt><dd>",
+                                {
+                                  "op": "call",
+                                  "target": "string-value",
+                                  "value": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "structural-equals",
+                                      "left": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "includes",
+                                          "in": [
+                                            "array",
+                                            "null"
+                                          ],
+                                          "value": {
+                                            "op": "type",
+                                            "value": {
+                                              "op": "path",
+                                              "from": "$element7",
+                                              "path": "1"
+                                            }
+                                          }
+                                        },
+                                        "then": "object",
+                                        "else": {
+                                          "op": "type",
+                                          "value": {
+                                            "op": "path",
+                                            "from": "$element7",
+                                            "path": "1"
+                                          }
+                                        }
+                                      },
+                                      "right": "string"
+                                    },
+                                    "then": {
+                                      "op": "let",
+                                      "bindings": {
+                                        "$9": {
+                                          "op": "call",
+                                          "target": "import-sej-draw-esc",
+                                          "value": {
+                                            "op": "object",
+                                            "fields": {
+                                              "s": {
+                                                "op": "path",
+                                                "from": "$element7",
+                                                "path": "1"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "value": {
+                                        "op": "path",
+                                        "from": "$9",
+                                        "path": "value"
+                                      }
+                                    },
+                                    "else": {
+                                      "op": "path",
+                                      "from": "$element7",
+                                      "path": "1.html"
+                                    }
+                                  }
+                                },
+                                "</dd>"
+                              ]
+                            },
+                            "separator": ""
+                          }
+                        }
+                      }
+                    },
+                    "</dl>"
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "KV_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "import-sej-draw-esc",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "replace",
+                "pattern": "\"",
+                "all": true,
+                "value": {
+                  "op": "replace",
+                  "pattern": ">",
+                  "all": true,
+                  "value": {
+                    "op": "replace",
+                    "pattern": "<",
+                    "all": true,
+                    "value": {
+                      "op": "replace",
+                      "pattern": "&",
+                      "all": true,
+                      "value": {
+                        "target": "string-value",
+                        "op": "call",
+                        "value": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "s"
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": "",
+                          "else": {
+                            "op": "path",
+                            "path": "s"
+                          }
+                        }
+                      },
+                      "with": "&amp;"
+                    },
+                    "with": "&lt;"
+                  },
+                  "with": "&gt;"
+                },
+                "with": "&quot;"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "agent-parts-ul": {
+      "id": "agent-parts-ul",
+      "intent": "Return the value of ul to its caller.",
+      "given": [
+        {
+          "name": "items"
+        },
+        {
+          "name": "cls"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    "<ul class=\"ca-ul",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "cls"
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": "",
+                          "else": {
+                            "op": "path",
+                            "path": "cls"
+                          }
+                        },
+                        "then": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              " ",
+                              {
+                                "op": "call",
+                                "target": "string-value",
+                                "value": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "cls"
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": "",
+                                  "else": {
+                                    "op": "path",
+                                    "path": "cls"
+                                  }
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          "separator": ""
+                        },
+                        "else": ""
+                      }
+                    },
+                    "\">",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "separator": "",
+                        "op": "join",
+                        "value": {
+                          "op": "map",
+                          "as": "$element10",
+                          "from": {
+                            "op": "path",
+                            "path": "items"
+                          },
+                          "value": {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                "<li>",
+                                {
+                                  "op": "call",
+                                  "target": "string-value",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "$element10",
+                                    "path": ""
+                                  }
+                                },
+                                "</li>"
+                              ]
+                            },
+                            "separator": ""
+                          }
+                        }
+                      }
+                    },
+                    "</ul>"
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "UL_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "agent-parts-guide": {
+      "id": "agent-parts-guide",
+      "intent": "Return the value of guide to its caller.",
+      "given": [
+        {
+          "name": "glyph"
+        },
+        {
+          "name": "title"
+        },
+        {
+          "name": "says"
+        },
+        {
+          "name": "inner"
+        },
+        {
+          "name": "cls"
+        }
+      ],
+      "steps": [
+        {
+          "name": "invoke-1",
+          "runs": "sej-draw-esc",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "path": "glyph"
+              }
+            }
+          }
+        },
+        {
+          "name": "invoke-2",
+          "runs": "sej-draw-esc",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "path": "title"
+              }
+            }
+          }
+        },
+        {
+          "name": "invoke-3",
+          "runs": "sej-draw-esc",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "path": "says"
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    "<span class=\"ca-guide",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "inner"
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": "",
+                          "else": {
+                            "op": "path",
+                            "path": "inner"
+                          }
+                        },
+                        "then": " ca-guide-wide",
+                        "else": ""
+                      }
+                    },
+                    "",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "cls"
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": "",
+                          "else": {
+                            "op": "path",
+                            "path": "cls"
+                          }
+                        },
+                        "then": {
+                          "op": "join",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              " ",
+                              {
+                                "op": "call",
+                                "target": "string-value",
+                                "value": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "cls"
+                                      }
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": "",
+                                  "else": {
+                                    "op": "path",
+                                    "path": "cls"
+                                  }
+                                }
+                              },
+                              ""
+                            ]
+                          },
+                          "separator": ""
+                        },
+                        "else": ""
+                      }
+                    },
+                    "\" tabindex=\"0\">",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "join",
+                        "value": {
+                          "op": "array",
+                          "items": [
+                            "<svg class=\"wb-i",
+                            {
+                              "op": "call",
+                              "target": "string-value",
+                              "value": {
+                                "op": "if",
+                                "when": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": "wb-i-sm"
+                                    },
+                                    "right": "null"
+                                  },
+                                  "then": "wb-i-xs",
+                                  "else": "wb-i-sm"
+                                },
+                                "then": {
+                                  "op": "join",
+                                  "value": {
+                                    "op": "array",
+                                    "items": [
+                                      " ",
+                                      {
+                                        "op": "call",
+                                        "target": "string-value",
+                                        "value": {
+                                          "op": "if",
+                                          "when": {
+                                            "op": "equals",
+                                            "left": {
+                                              "op": "type",
+                                              "value": "wb-i-sm"
+                                            },
+                                            "right": "null"
+                                          },
+                                          "then": "wb-i-xs",
+                                          "else": "wb-i-sm"
+                                        }
+                                      },
+                                      ""
+                                    ]
+                                  },
+                                  "separator": ""
+                                },
+                                "else": ""
+                              }
+                            },
+                            "\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#i-",
+                            {
+                              "op": "call",
+                              "target": "string-value",
+                              "value": {
+                                "op": "path",
+                                "path": "invoke-1.value"
+                              }
+                            },
+                            "\"/></svg>"
+                          ]
+                        },
+                        "separator": ""
+                      }
+                    },
+                    "",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "path": "inner"
+                            }
+                          },
+                          "right": "null"
+                        },
+                        "then": "",
+                        "else": {
+                          "op": "path",
+                          "path": "inner"
+                        }
+                      }
+                    },
+                    "<span class=\"ca-guide-pop\" role=\"tooltip\"><b>",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "path",
+                        "path": "invoke-2.value"
+                      }
+                    },
+                    "</b>",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "path",
+                        "path": "invoke-3.value"
+                      }
+                    },
+                    "</span></span>"
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "GUIDE_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "agent-parts-said": {
+      "id": "agent-parts-said",
+      "intent": "Return the value of said to its caller.",
+      "given": [
+        {
+          "name": "s"
+        }
+      ],
+      "steps": [
+        {
+          "name": "invoke-1",
+          "runs": "sej-draw-esc",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "path": "s"
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    "<p class=\"ca-p ca-quiet\" role=\"status\">",
+                    {
+                      "op": "call",
+                      "target": "string-value",
+                      "value": {
+                        "op": "path",
+                        "path": "invoke-1.value"
+                      }
+                    },
+                    "</p>"
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "SAID_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "agent-parts-waiting": {
+      "id": "agent-parts-waiting",
+      "intent": "Return the value of waiting to its caller.",
+      "given": [
+        {
+          "name": "s"
+        }
+      ],
+      "steps": [
+        {
+          "name": "invoke-1",
+          "runs": "sej-draw-esc",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "s": {
+                "op": "path",
+                "path": "s"
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "fields": {
+                  "body": {
+                    "op": "join",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        "<p class=\"ca-p ca-quiet\" role=\"status\">",
+                        {
+                          "op": "call",
+                          "target": "string-value",
+                          "value": {
+                            "op": "path",
+                            "path": "invoke-1.value"
+                          }
+                        },
+                        "</p>"
+                      ]
+                    },
+                    "separator": ""
+                  },
+                  "more": {
+                    "op": "array",
+                    "items": []
+                  }
+                },
+                "op": "object"
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "WAITING_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "sej-draw-esc": {
+      "id": "sej-draw-esc",
+      "intent": "Return the value of esc to its caller.",
+      "given": [
+        {
+          "name": "s"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "value": {
+                "op": "replace",
+                "pattern": "\"",
+                "all": true,
+                "value": {
+                  "op": "replace",
+                  "pattern": ">",
+                  "all": true,
+                  "value": {
+                    "op": "replace",
+                    "pattern": "<",
+                    "all": true,
+                    "value": {
+                      "op": "replace",
+                      "pattern": "&",
+                      "all": true,
+                      "value": {
+                        "target": "string-value",
+                        "op": "call",
+                        "value": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "s"
+                              }
+                            },
+                            "right": "null"
+                          },
+                          "then": "",
+                          "else": {
+                            "op": "path",
+                            "path": "s"
+                          }
+                        }
+                      },
+                      "with": "&amp;"
+                    },
+                    "with": "&lt;"
+                  },
+                  "with": "&gt;"
+                },
+                "with": "&quot;"
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "ESC_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ],
+      "named": [
+        {
+          "id": "string-value",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              },
+              "right": "array"
+            },
+            "then": {
+              "op": "join",
+              "separator": ",",
+              "value": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": ""
+                },
+                "as": "element",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "element",
+                        "path": ""
+                      }
+                    },
+                    "right": "null"
+                  },
+                  "then": "",
+                  "else": {
+                    "op": "call",
+                    "target": "string-value",
+                    "value": {
+                      "op": "path",
+                      "from": "element",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": "object"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "some",
+                  "from": {
+                    "op": "object-entries",
+                    "value": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  "as": "field",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "key",
+                      "from": "field"
+                    },
+                    "right": "toString"
+                  }
+                },
+                "then": {
+                  "op": "refuse",
+                  "code": "OPERAND_NOT_CONVERTIBLE"
+                },
+                "else": "[object Object]"
+              },
+              "else": {
+                "op": "to-text",
+                "value": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "reading": {
+      "file": "agent/parts.js",
+      "digest": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+      "bytes": 3292,
+      "detections": 43
+    },
+    "writer": {
+      "command": "read-code-into-circuit",
+      "authority": "node-syntax-mappings.v1",
+      "revision": 18,
+      "origin": "local declared-provider qualification",
+      "program": "sha256:531f1a6f9b4b1ec7373580b3a99ec06ffadde1d2a6da18dedd9051cc1d8c85bf",
+      "mapping": "sha256:b339e29a1f788b8d9282de38b52e9c2a64ee4e66bf6d98711aba7e6937eaa8e2"
+    },
+    "trace": {
+      "agent-parts-icon": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 16,
+          "at": "invoke-1"
+        },
+        {
+          "form": "runs:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "named:string-value"
+        }
+      ],
+      "agent-parts-fill": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "to-string",
+          "n": 18,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "pattern:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 18,
+          "at": "answer"
+        },
+        {
+          "form": "op:member-at",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 18,
+          "at": "answer"
+        },
+        {
+          "form": "op:fold",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 18,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-nothing",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-nothing",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-list",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "is-list",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "join",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:includes",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:json-stringify",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "json",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "to-string",
+          "n": 18,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 20,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 20,
+          "at": "named:string-value"
+        }
+      ],
+      "agent-parts-rel": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 22,
+          "at": "answer"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 22,
+          "at": "answer"
+        },
+        {
+          "form": "return:fields",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 1,
+          "at": "answer"
+        }
+      ],
+      "agent-parts-p": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 23,
+          "at": "invoke-1"
+        },
+        {
+          "form": "runs:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 23,
+          "at": "named:string-value"
+        }
+      ],
+      "agent-parts-kv": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "call:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:includes",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "validation",
+          "rule": "typeof",
+          "n": 1,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:structural-equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "call:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:path",
+          "by": "plain",
+          "of": null,
+          "rule": null,
+          "n": null,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "join",
+          "n": 1,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 25,
+          "at": "named:import-sej-draw-esc"
+        }
+      ],
+      "agent-parts-ul": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "answer"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 27,
+          "at": "answer"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "answer"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "answer"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "serialization",
+          "rule": "join",
+          "n": 1,
+          "line": 27,
+          "at": "answer"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 27,
+          "at": "named:string-value"
+        }
+      ],
+      "agent-parts-guide": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 32,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 32,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "branch",
+          "rule": "conditional",
+          "n": 1,
+          "line": 16,
+          "at": "invoke-1"
+        },
+        {
+          "form": "runs:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 16,
+          "at": "invoke-2"
+        },
+        {
+          "form": "runs:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "invoke-2"
+        },
+        {
+          "form": "runs:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "invoke-3"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 32,
+          "at": "named:string-value"
+        }
+      ],
+      "agent-parts-said": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "invoke-1"
+        },
+        {
+          "form": "runs:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "named:string-value"
+        }
+      ],
+      "agent-parts-waiting": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "invoke-1"
+        },
+        {
+          "form": "runs:sej-draw-esc",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "invoke-1"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 34,
+          "at": "answer"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 36,
+          "at": "answer"
+        },
+        {
+          "form": "op:object",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "object",
+          "n": 1,
+          "line": 36,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 36,
+          "at": "named:string-value"
+        }
+      ],
+      "sej-draw-esc": [
+        {
+          "form": "function",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "fallback",
+          "rule": "nullish",
+          "n": 1,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "normalization",
+          "rule": "to-string",
+          "n": 18,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:replace",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "answer"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:join",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:call",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:type",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:if",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:some",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:object-entries",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:equals",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:refuse",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:to-text",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        },
+        {
+          "form": "op:path",
+          "by": "rule",
+          "of": "boundary",
+          "rule": "module-bindings",
+          "n": 18,
+          "line": 8,
+          "at": "named:string-value"
+        }
+      ]
+    },
+    "holes": [],
+    "examples": [
+      {
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "p",
+            "same": true,
+            "original": "sha256:74a7ccebee40316fc0a7dbe2e62c6eec30bd3447a4b56b626c40c7e348f43921",
+            "generated": "sha256:74a7ccebee40316fc0a7dbe2e62c6eec30bd3447a4b56b626c40c7e348f43921"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/agent.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "icon",
+            "same": true,
+            "original": "sha256:9860ef53f42edec924452a589b4e858b7fce6c4e16f64be378ed5fe90b1a8c90",
+            "generated": "sha256:9860ef53f42edec924452a589b4e858b7fce6c4e16f64be378ed5fe90b1a8c90"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/agent.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "icon",
+            "same": true,
+            "original": "sha256:df4a1fcf5ea7d72a50190a5f3ef652508a9907a3b11cb25011567f274173ae67",
+            "generated": "sha256:df4a1fcf5ea7d72a50190a5f3ef652508a9907a3b11cb25011567f274173ae67"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "said",
+            "same": true,
+            "original": "sha256:b8fca1261b46a1097fbea2fc0490dadff793b090529bd836d4796fd7a1bca7c0",
+            "generated": "sha256:b8fca1261b46a1097fbea2fc0490dadff793b090529bd836d4796fd7a1bca7c0"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/agent.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:42bb48832dcabb9bc095877fb201e28889d20771b2f1b0d9dba675fce4f82cdc",
+            "generated": "sha256:42bb48832dcabb9bc095877fb201e28889d20771b2f1b0d9dba675fce4f82cdc"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/agent.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "fill",
+            "same": true,
+            "original": "sha256:144800525c048c381e2cf9544cf8264a311fd55f5dd89b21c464802d89f83fd8",
+            "generated": "sha256:144800525c048c381e2cf9544cf8264a311fd55f5dd89b21c464802d89f83fd8"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/agent.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "guide",
+            "same": true,
+            "original": "sha256:b9e0e357b912f0c30252b3067bb2cc019894834c73fd884989062cb505f5a1c5",
+            "generated": "sha256:b9e0e357b912f0c30252b3067bb2cc019894834c73fd884989062cb505f5a1c5"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/reuse.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "guide",
+            "same": true,
+            "original": "sha256:2b40735ca3db19d1f199223192e8531aab5e28c2c4a929d733604b4a05ac9024",
+            "generated": "sha256:2b40735ca3db19d1f199223192e8531aab5e28c2c4a929d733604b4a05ac9024"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "rel",
+            "same": true,
+            "original": "sha256:15aa0eb1fc2bb5e80bed5a2344772d40011da49c90600ab3b2b6b774bcf56670",
+            "generated": "sha256:15aa0eb1fc2bb5e80bed5a2344772d40011da49c90600ab3b2b6b774bcf56670"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/reuse.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "rel",
+            "same": true,
+            "original": "sha256:c184cc372b6fc19f55556bc5b16086b459c21f655af426e323537c52cb89268f",
+            "generated": "sha256:c184cc372b6fc19f55556bc5b16086b459c21f655af426e323537c52cb89268f"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/repository.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "rel",
+            "same": true,
+            "original": "sha256:da2c27c56cd5dfeca93526ca75014b33e6200e83a04917e5ba33fd7d9ca99cbc",
+            "generated": "sha256:da2c27c56cd5dfeca93526ca75014b33e6200e83a04917e5ba33fd7d9ca99cbc"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "waiting",
+            "same": true,
+            "original": "sha256:4138e63b9cff3269d666f073e57c68c564939628af733ca36975890f2dfc4782",
+            "generated": "sha256:4138e63b9cff3269d666f073e57c68c564939628af733ca36975890f2dfc4782"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/reuse.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "ul",
+            "same": true,
+            "original": "sha256:c99a569bebb9346e6db49b0c9ddb2e7828ae1934145cb7e503bc4dbe1b41f082",
+            "generated": "sha256:c99a569bebb9346e6db49b0c9ddb2e7828ae1934145cb7e503bc4dbe1b41f082"
+          }
+        ]
+      },
+      {
+        "from": "live-circuit/circuit/agent/repository.test.mjs",
+        "holds": true,
+        "steps": [
+          {
+            "action": "kv",
+            "same": true,
+            "original": "sha256:8aac7a4bacffec31582df8661f6ec0fc891886ee3d95973e08c28187d914e0ac",
+            "generated": "sha256:8aac7a4bacffec31582df8661f6ec0fc891886ee3d95973e08c28187d914e0ac"
+          }
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "source": "agent-parts-p",
+        "given": {
+          "s": "SHORT",
+          "cls": null
+        },
+        "answers": {},
+        "label": "agent-parts-p#P_DONE",
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "expect": {
+          "outcome": "P_DONE"
+        }
+      },
+      {
+        "source": "sej-draw-esc",
+        "given": {
+          "s": "SHORT"
+        },
+        "answers": {},
+        "label": "sej-draw-esc#ESC_DONE",
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "expect": {
+          "outcome": "ESC_DONE"
+        }
+      },
+      {
+        "source": "agent-parts-icon",
+        "given": {
+          "n": "wand",
+          "cls": null
+        },
+        "answers": {},
+        "label": "agent-parts-icon#ICON_DONE",
+        "from": "live-circuit/circuit/agent/agent.test.mjs",
+        "expect": {
+          "outcome": "ICON_DONE"
+        }
+      },
+      {
+        "source": "agent-parts-said",
+        "given": {
+          "s": "Reading the program…"
+        },
+        "answers": {},
+        "label": "agent-parts-said#SAID_DONE",
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "expect": {
+          "outcome": "SAID_DONE"
+        }
+      },
+      {
+        "source": "agent-parts-fill",
+        "given": {
+          "s": "r{n}",
+          "v": {
+            "n": 1
+          }
+        },
+        "answers": {},
+        "label": "agent-parts-fill#FILL_DONE",
+        "from": "live-circuit/circuit/agent/agent.test.mjs",
+        "expect": {
+          "outcome": "FILL_DONE"
+        }
+      },
+      {
+        "source": "agent-parts-guide",
+        "given": {
+          "glyph": "braces",
+          "title": "Java r2",
+          "says": "· 27 rules read this repository",
+          "inner": null,
+          "cls": null
+        },
+        "answers": {},
+        "label": "agent-parts-guide#GUIDE_DONE",
+        "from": "live-circuit/circuit/agent/agent.test.mjs",
+        "expect": {
+          "outcome": "GUIDE_DONE"
+        }
+      },
+      {
+        "source": "agent-parts-rel",
+        "given": {
+          "id": 0,
+          "word": 1,
+          "node": 2
+        },
+        "answers": {},
+        "label": "agent-parts-rel#REL_DONE",
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "expect": {
+          "outcome": "REL_DONE"
+        }
+      },
+      {
+        "source": "agent-parts-waiting",
+        "given": {
+          "s": "The recorded evidence is missing or does not match this line."
+        },
+        "answers": {},
+        "label": "agent-parts-waiting#WAITING_DONE",
+        "from": "live-circuit/circuit/agent/inspection.test.mjs",
+        "expect": {
+          "outcome": "WAITING_DONE"
+        }
+      },
+      {
+        "source": "agent-parts-ul",
+        "given": {
+          "items": [
+            "<code>circuit/console/registry.json</code>",
+            "<code>package.json</code>"
+          ],
+          "cls": null
+        },
+        "answers": {},
+        "label": "agent-parts-ul#UL_DONE",
+        "from": "live-circuit/circuit/agent/reuse.test.mjs",
+        "expect": {
+          "outcome": "UL_DONE"
+        }
+      },
+      {
+        "source": "agent-parts-kv",
+        "given": {
+          "rows": [
+            [
+              "Profiles",
+              "JavaScript r1 · 59 rules"
+            ],
+            [
+              "Read",
+              "126 of 127 constructs by rule, 1 by the model"
+            ]
+          ]
+        },
+        "answers": {},
+        "label": "agent-parts-kv#KV_DONE",
+        "from": "live-circuit/circuit/agent/repository.test.mjs",
+        "expect": {
+          "outcome": "KV_DONE"
+        }
+      }
+    ],
+    "scenario": {
+      "calls": [
+        {
+          "name": "p",
+          "args": [
+            "SHORT"
+          ],
+          "from": "live-circuit/circuit/agent/inspection.test.mjs"
+        },
+        {
+          "name": "icon",
+          "args": [
+            "wand"
+          ],
+          "from": "live-circuit/circuit/agent/agent.test.mjs"
+        },
+        {
+          "name": "icon",
+          "args": [
+            "folder",
+            ""
+          ],
+          "from": "live-circuit/circuit/agent/agent.test.mjs"
+        },
+        {
+          "name": "said",
+          "args": [
+            "Reading the program…"
+          ],
+          "from": "live-circuit/circuit/agent/inspection.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "r{n}",
+            {
+              "n": 1
+            }
+          ],
+          "from": "live-circuit/circuit/agent/agent.test.mjs"
+        },
+        {
+          "name": "fill",
+          "args": [
+            "1 conversation",
+            {
+              "n": 1
+            }
+          ],
+          "from": "live-circuit/circuit/agent/agent.test.mjs"
+        },
+        {
+          "name": "guide",
+          "args": [
+            "braces",
+            "Java r2",
+            "· 27 rules read this repository"
+          ],
+          "from": "live-circuit/circuit/agent/agent.test.mjs"
+        },
+        {
+          "name": "guide",
+          "args": [
+            "hourglass",
+            "Answers later · 23",
+            "It answers a promise, the page's way of waiting. A function that does this stays code.",
+            "<small>23</small>"
+          ],
+          "from": "live-circuit/circuit/agent/reuse.test.mjs"
+        },
+        {
+          "name": "rel",
+          "args": [
+            "sej",
+            "SEJ",
+            {
+              "$callback": 2
+            }
+          ],
+          "from": "live-circuit/circuit/agent/inspection.test.mjs",
+          "callbacks": {
+            "node": 2
+          }
+        },
+        {
+          "name": "rel",
+          "args": [
+            "source",
+            "Open dom.js",
+            {
+              "$callback": 2
+            }
+          ],
+          "from": "live-circuit/circuit/agent/reuse.test.mjs",
+          "callbacks": {
+            "node": 2
+          }
+        },
+        {
+          "name": "rel",
+          "args": [
+            "build",
+            "Open pom.xml",
+            {
+              "$callback": 2
+            }
+          ],
+          "from": "live-circuit/circuit/agent/repository.test.mjs",
+          "callbacks": {
+            "node": 2
+          }
+        },
+        {
+          "name": "waiting",
+          "args": [
+            "The recorded evidence is missing or does not match this line."
+          ],
+          "from": "live-circuit/circuit/agent/inspection.test.mjs"
+        },
+        {
+          "name": "ul",
+          "args": [
+            [
+              "<code>circuit/console/registry.json</code>",
+              "<code>package.json</code>"
+            ]
+          ],
+          "from": "live-circuit/circuit/agent/reuse.test.mjs"
+        },
+        {
+          "name": "kv",
+          "args": [
+            [
+              [
+                "Profiles",
+                "JavaScript r1 · 59 rules"
+              ],
+              [
+                "Read",
+                "126 of 127 constructs by rule, 1 by the model"
+              ]
+            ]
+          ],
+          "from": "live-circuit/circuit/agent/repository.test.mjs"
+        }
+      ]
+    }
+  },
+  "proof": {
+    "file": "agent/parts.js",
+    "fingerprint": "sha256:995e00de51227715ee9ff8c51d8524e12a8e0b7072b71309d3dc8da1a2640739",
+    "original": "sha256:cdca52615de71b8331c81776ee820c0809bce35f8c54d5b344793d8b67a31f0b",
+    "writing": "sha256:692d8f784c240ae10c581a1f1b570482d33fc72d262d0f83640e1afc30870beb",
+    "revision": 18,
+    "boundary": "sha256:b32f47c5f525b57057f5273ad0b3994a09f2e57e7f7669871702bb508bb29c75",
+    "sources": 10,
+    "fixtures": 10,
+    "passed": [
+      "values"
+    ]
+  }
+}

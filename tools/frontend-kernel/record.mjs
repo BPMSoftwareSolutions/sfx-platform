@@ -91,7 +91,10 @@ export function recordingOf() {
         try { args = new Set(options.args.map(args => JSON.stringify(snapshot(args)))); }
         catch { throw Error('Frontend recording allowlist contains an unsafe or oversized argument'); }
       }
-      selected.set(name, { args });
+      const callbacks = options.callbacks ?? [];
+      if (!Array.isArray(callbacks) || callbacks.some(i => !Number.isSafeInteger(i) || i < 0) ||
+          new Set(callbacks).size !== callbacks.length) throw Error('Invalid callback positions');
+      selected.set(name, { args, callbacks });
     }
     if (!selected.size) throw Error('Frontend recording target requires an explicitly selected export');
     modules.set(file, { exports: selected, hasDefault: names.$default === true });
@@ -122,7 +125,10 @@ export function recordExport(file, name, fn) {
       let args;
       if (seen.size < maxRows && written < maxBytes) {
         try {
-          args = snapshot(values);
+          if (selected.callbacks.length) {
+            if (!selected.callbacks.every(i => typeof values[i] === 'function')) throw unsafe;
+            args = snapshot(values.map((v, i) => selected.callbacks.includes(i) ? { $callback: i } : v));
+          } else args = snapshot(values);
           if (selected.args && !selected.args.has(JSON.stringify(args))) args = undefined;
         } catch { /* Keep the original call even when its arguments cannot be kept. */ }
       }
@@ -131,7 +137,7 @@ export function recordExport(file, name, fn) {
       catch (error) {
         // An exception can contain private data. Retain only a digest for
         // matching a declared failure when the real input is replayed.
-        if (args) try {
+        if (args && !selected.callbacks.length) try {
           const message = ownValue(error, 'message')?.value;
           if (typeof message === 'string') {
             const failure = 'sha256:' + createHash('sha256').update(message).digest('hex');
@@ -141,7 +147,24 @@ export function recordExport(file, name, fn) {
         throw error;
       }
       if (args) {
-        try { save(journal(config.test, file, name, args, snapshot(result)), config.prefix); }
+        try {
+          if (!selected.callbacks.length) save(journal(config.test, file, name, args, snapshot(result)), config.prefix);
+          else {
+            // Only a reference returned unchanged in a plain record. Never
+            // inspect a function or evaluate an accessor to record a call.
+            if (!result || types.isProxy(result) || Object.getPrototypeOf(result) !== Object.prototype) throw unsafe;
+            const fields = Object.create(null), callbacks = Object.create(null);
+            for (const key of Reflect.ownKeys(result)) {
+              const d = ownValue(result, key);
+              if (!d.enumerable || !Object.hasOwn(d, 'value')) throw unsafe;
+              const i = selected.callbacks.find(index => values[index] === d.value);
+              if (i !== undefined) callbacks[key] = i;
+              fields[key] = i === undefined ? d.value : args[i];
+            }
+            if (!selected.callbacks.every(i => Object.values(callbacks).includes(i))) throw unsafe;
+            save(JSON.stringify({ test: config.test, file, export: name, args, result: snapshot(fields), callbacks }), config.prefix);
+          }
+        }
         catch { /* Collection must not change the call result. */ }
       }
       return result;
