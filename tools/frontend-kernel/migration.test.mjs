@@ -5,8 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { CIRCUIT, mine, moduleOf } from './compose.mjs';
 import { inventoryOf, inspect, nextStep, verifyOutcomes } from './migration.mjs';
-import { retire } from './retire.mjs';
-import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { retire, checkDelta } from './retire.mjs';
+import { CIRCUIT_FILES, resolveModules } from '../../live-circuit/circuit/web-assets.mjs';
 
 const inventory = inventoryOf();
 const clock = await inspect(inventory.find(r => r.file === 'circuit/playback-clock.js'));
@@ -18,12 +20,17 @@ test('the inventory keeps its original identities across retirement and checks t
   assert.equal(clock.stage, 'retired', clock.next);
   assert.equal(clock.sources, 10);
   assert.equal(clock.fixtures, 13);
-  assert.equal(CIRCUIT_FILES.has('/circuit/playback-clock.js'), false);
+  for (const { relative } of [clock, nav]) {
+    const [file, type, body] = CIRCUIT_FILES.get('/circuit/' + relative);
+    assert.equal(file, relative.slice(0, -3) + '.sej.json');
+    assert.match(type, /javascript/);
+    assert.match(body.toString(), /bootDocument/);
+    assert.doesNotMatch(body.toString(), /retirement/);
+  }
   assert.equal(CIRCUIT_FILES.get('/circuit/retirement/playback-clock.js')[0], 'retirement/playback-clock.js');
   assert.equal(nav.stage, 'retired', nav.next);
   assert.deepEqual(nav.uncovered, []);
   assert.ok(nav.covered && nav.retired);
-  assert.equal(CIRCUIT_FILES.has('/circuit/navigation.js'), false);
   assert.equal(CIRCUIT_FILES.get('/circuit/retirement/navigation.js')[0], 'retirement/navigation.js');
   assert.equal(CIRCUIT_FILES.get('/circuit/retirement/dom.js')[0], 'dom.js');
   assert.equal(CIRCUIT_FILES.get('/circuit/dom.js')[0], 'dom.js');
@@ -50,63 +57,87 @@ test('each declared outcome needs an actual matching run through both kernel pat
   await assert.rejects(verifyOutcomes(sources, altered, examples), /failed/);
 });
 
-// Rehearse the transition on a private copy of the actual file and pins.
-function beforeMove(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-clock-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const name = 'playback-clock.js', active = path.join(root, name), target = path.join(root, 'retirement', name);
-  const put = (file, doc) => {
-    const location = path.join(root, 'kernel', file);
-    fs.mkdirSync(path.dirname(location), { recursive: true });
-    fs.writeFileSync(location, JSON.stringify(doc));
-    return location;
-  };
+// Start from the real caller and each original in a private Git tree. A second
+// tracked edit, an extra untracked file, or changed bytes must fail the same
+// diff check used for a real migration.
+function beforeMove(t, subject = clock) {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-retire-'));
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }));
+  const root = path.join(repo, 'live-circuit/circuit');
+  fs.mkdirSync(root, { recursive: true });
+  const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+  const name = subject.relative, active = path.join(root, name), target = path.join(root, 'retirement', name);
+  const caller = path.join(root, 'circuit-runtime.js');
+  const output = active.slice(0, -3) + '.sej.json';
+  const doc = JSON.parse(fs.readFileSync(path.join(CIRCUIT, name.slice(0, -3) + '.sej.json')));
   fs.copyFileSync(path.join(CIRCUIT, 'retirement', name), active);
-  const pins = mine('manifest.json');
-  for (const p of pins.sources) if (p.module === clock.module) delete p.retired;
-  const manifest = put('manifest.json', pins);
-  const mod = put('modules/playback-clock.json', { ...mine('modules/playback-clock.json'), copy: name });
-  const parity = mine('parity/playback-clock.json');
-  parity.copy.path = name;
-  const evidence = put('parity/playback-clock.json', parity);
-  const row = { ...clock, stage: 'retire', retired: false };
-  return { root, active, target, manifest, mod, evidence, row };
+  fs.copyFileSync(path.join(CIRCUIT, 'circuit-runtime.js'), caller);
+  const row = { ...subject, stage: 'retire', retired: false };
+  git('init', '-q');
+  git('add', '.');
+  const tree = git('write-tree');
+  return { repo, root, active, caller, target, output, row, doc, tree, git };
 }
 
-test('a proven switch moves only the original and points every source at the identical retired bytes', t => {
-  const { root, active, target, manifest, mod, row } = beforeMove(t);
-  const original = fs.readFileSync(active);
-  retire(root, row, id => {
-    assert.equal(id, clock.module);
-    assert.ok(!fs.existsSync(active));
-    assert.deepEqual(fs.readFileSync(target), original);
-    const copy = JSON.parse(fs.readFileSync(mod)).copy;
-    assert.equal(copy, 'retirement/playback-clock.js');
-    const pins = JSON.parse(fs.readFileSync(manifest)).sources;
-    assert.deepEqual(pins.filter(p => p.module === clock.module).map(p => p.retired), Array(10).fill(copy));
+for (const subject of [clock, nav]) {
+  test(subject.file + ' needs only one SEJ and one unchanged move with the same importer', t => {
+    const { repo, root, active, caller, target, output, row, doc, tree, git } = beforeMove(t, subject);
+    const original = fs.readFileSync(active), importer = fs.readFileSync(caller);
+    retire(root, row, doc, () => {
+      assert.ok(!fs.existsSync(active));
+      assert.deepEqual(fs.readFileSync(target), original);
+      assert.deepEqual(fs.readFileSync(caller), importer);
+      assert.deepEqual(JSON.parse(fs.readFileSync(output)), doc);
+      checkDelta(repo, row.relative, tree);
+    });
+    git('add', '.');
+    checkDelta(repo, row.relative, tree);
+    fs.appendFileSync(caller, '\n// workaround');
+    assert.throws(() => checkDelta(repo, row.relative, tree), /Expected only/);
+    fs.writeFileSync(caller, importer);
+    fs.appendFileSync(target, ' ');
+    assert.throws(() => checkDelta(repo, row.relative, tree), /original differs/);
+    fs.writeFileSync(target, original);
+    fs.writeFileSync(path.join(root, 'glue.js'), '');
+    assert.throws(() => checkDelta(repo, row.relative, tree), /glue.js/);
   });
-  assert.ok(!fs.existsSync(active) && fs.existsSync(target));
+}
+
+test('a failed check restores the original and removes only the attempted migration', t => {
+  const { root, active, target, output, row, doc } = beforeMove(t);
+  const original = fs.readFileSync(active);
+  assert.throws(() => retire(root, row, doc, () => { throw Error('caller mismatch'); }), /caller mismatch/);
+  assert.deepEqual(fs.readFileSync(active), original);
+  assert.ok(!fs.existsSync(target) && !fs.existsSync(output));
 });
 
-test('post-move refusal restores the original, module, manifest and parity evidence', t => {
-  const { root, active, target, manifest, mod, evidence, row } = beforeMove(t);
-  const files = [active, manifest, mod, evidence];
-  const before = files.map(f => fs.readFileSync(f));
-  assert.throws(() => retire(root, row, () => {
-    fs.writeFileSync(evidence, JSON.stringify(mine('parity/playback-clock.json')));
-    throw Error('caller mismatch');
-  }), /caller mismatch/);
-  assert.deepEqual(files.map(f => fs.readFileSync(f)), before);
+test('unqualified, changed and occupied files cannot replace a live module', t => {
+  const { root, active, target, output, row, doc } = beforeMove(t);
+  assert.throws(() => retire(root, { ...row, approved: false }, doc, assert.fail), /not qualified/);
+  assert.throws(() => retire(root, { ...row, digest: null }, doc, assert.fail), /Original changed/);
+  assert.throws(() => retire(root, row, { ...doc, sources: {} }, assert.fail), /Unproved document/);
+  fs.writeFileSync(output, 'existing SEJ');
+  assert.throws(() => retire(root, row, doc, assert.fail), { code: 'EEXIST' });
   assert.ok(!fs.existsSync(target));
-});
-
-test('an approval mismatch, changed original or occupied destination preserves both copies', t => {
-  const { root, active, target, row } = beforeMove(t);
-  assert.throws(() => retire(root, { ...row, approved: false }, assert.fail), /not qualified/);
-  assert.throws(() => retire(root, { ...row, digest: null }, assert.fail), /Original changed/);
-  fs.mkdirSync(path.dirname(target));
+  assert.equal(fs.readFileSync(output, 'utf8'), 'existing SEJ');
   fs.writeFileSync(target, 'prior retirement');
-  assert.throws(() => retire(root, row, assert.fail), { code: 'EEXIST' });
+  assert.throws(() => retire(root, row, doc, assert.fail), { code: 'EEXIST' });
   assert.ok(fs.existsSync(active));
   assert.equal(fs.readFileSync(target, 'utf8'), 'prior retirement');
+});
+
+test('a registered address refuses an incomplete switch, duplicate original or changed retirement', t => {
+  const { root, active, target, output, row, doc } = beforeMove(t);
+  const resolve = () => resolveModules(new Map([['/circuit/' + row.relative, [row.relative, 'text/javascript']]]),
+    pathToFileURL(root + path.sep));
+  resolve();
+  fs.writeFileSync(output, JSON.stringify(doc));
+  assert.throws(resolve, /Incomplete/);
+  fs.mkdirSync(path.dirname(target));
+  fs.copyFileSync(active, target);
+  assert.throws(resolve, /Incomplete/);
+  fs.unlinkSync(active);
+  resolve();
+  fs.appendFileSync(target, ' ');
+  assert.throws(resolve, /Invalid migration/);
 });

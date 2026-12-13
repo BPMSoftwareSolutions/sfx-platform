@@ -1,6 +1,7 @@
 // The writer and parity runner supply the data. No generated JavaScript, registry,
 // caller, manifest or test is written to the checkout by a retirement.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { canonical, sha256 } from '../../live-circuit/circuit/sej/js/declaration.js';
 import { verifiedSources } from '../../live-circuit/circuit/kernel/js/boot.js';
@@ -24,6 +25,24 @@ export function documentOf({ file, imports, written, sources, parity, boundary }
       revisions: [{ ...revision, holds: true, examples: run.examples.length, digestOfExamples: sha256(canonical(run.examples)) }] },
     sources,
   };
+}
+
+// Compare with the tree before one migration. Include untracked files and
+// staged changes. A rename alone cannot establish byte identity.
+export function checkDelta(root, relative, base = 'HEAD') {
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  const tree = git('rev-parse', '--verify', '--end-of-options', base + '^{tree}').trim();
+  const prefix = 'live-circuit/circuit/', active = prefix + relative;
+  const copy = prefix + 'retirement/' + relative, output = active.slice(0, -3) + '.sej.json';
+  const delta = git('diff', '--no-renames', '--name-status', '-z', tree, '--').split('\0');
+  const changes = [];
+  for (let i = 0; i < delta.length - 1; i += 2) changes.push(delta[i] + ' ' + delta[i + 1]);
+  for (const file of git('ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean))
+    changes.push('A ' + file);
+  if (changes.sort().join('\n') !== ['D ' + active, 'A ' + copy, 'A ' + output].sort().join('\n'))
+    throw Error('Expected only a SEJ document and one retirement. Found: ' + changes.join(', '));
+  const before = git('show', tree + ':' + active);
+  if (digest(before) !== digest(fs.readFileSync(path.join(root, copy)))) throw Error('Retired original differs');
 }
 
 export function retire(root, row, doc, verify) {

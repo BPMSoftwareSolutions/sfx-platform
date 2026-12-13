@@ -41,7 +41,7 @@ design is a reference only. Nothing in sfx-platform reads, imports, links or pin
    (`node-page/<host>`), entry and code digest, with its request and answer held to its contracts.
 5. **A file leaves only when the browser says so.** Parity holds on every example at every step, and every outcome of
    every source is reached by a fixture through the kernel, run both by `fixtureRun` and by the shared engine's
-   `fixtureRunOf` on `node-page`. Then the file is removed, its sources pinned by digest in `kernel/manifest.json`, and
+   `fixtureRunOf` on `node-page`. The adjacent SEJ document pins its own sources and
    `kernel/js/boot.js` runs only sources whose digest matches. A helper a removed file imported stays until the last
    file importing it has left (`dom.js` stays).
 6. **No words in code.** The view's words are `agent/frontend/data/surface.json`, a module's ports, calls and throws the
@@ -69,13 +69,20 @@ a port, its parameters to inputs and its return to a value port. Mutable module 
 
 ### One file at a time
 
-The console's replay clock runs on the retained revision 3 writing. Its original is in
-`live-circuit/circuit/retirement/playback-clock.js` for parity. `circuit-runtime.js` boots the machine once,
-then each replay gets an independent kernel through `standIn`. A failed pin check holds replay
-and leaves the rest of the console available. Load and restore the rate by direct assignment.
-Only a speed control calls the speed method. Keep receipts at the caller and pass offsets and
-indexes to the clock. The [caller record](../../frontend-kernel/README.md#the-first-console-import)
-describes the proof and the limit of the first machine adapter.
+**A migration has exactly two changes.** Add `<name>.sej.json` beside the former module and
+move the original, byte for byte, to `live-circuit/circuit/retirement/<relative-path>.js`.
+Existing imports, tests, registries, deployment files, shared manifests and documentation stay
+unchanged. A missing pattern stops the migration. Qualify shared support in a separate change.
+
+The shared asset map preserves the JavaScript import address in the browser and desktop.
+It supplies the named exports in memory from one verified SEJ document. The document contains
+the writing, source pins, caller bindings, approvals and evidence for that file. A missing
+or stale document must never select the retired code. The pilot bench retains its independent
+revision history. Never copy that directory layout for a migration.
+
+The console's replay clock uses revision 3. Each replay has an independent kernel through
+`standIn`. The declared input mapping keeps receipt objects with the caller and sends offsets
+and indexes to the clock. See [the caller checks](../../frontend-kernel/README.md#the-first-console-import).
 
 The declaration view uses the four pinned navigation sources. The inspector mounts the unique
 top-level `nav` element of the same generated view through `embody`. Mounting a part preserves its
@@ -90,28 +97,27 @@ original inventory id, which stays the same after retirement.
 | `status` or `status --json` | Summarize the ten use cases, or list every file with its current evidence and next action. |
 | `next` | Prioritize broken retirements, then the next outstanding file in use-case order. |
 | `status circuit/navigation.js` | Identify the next missing check for one file. |
-| `prove circuit/navigation.js circuit/playback-clock.js` | Run the registered checks and retain one receipt per file. Both can share a desktop run. |
+| `prove circuit/navigation.js circuit/playback-clock.js` | Run both client checks. Fresh receipts go under ignored `artifacts/frontend-kernel/proofs/`. |
 | `retire circuit/navigation.js` | Move a qualified and approved file and check its new location. An already retired file stays in place. |
+| `diff circuit/navigation.js <base>` | Compare the whole checkout with the tree immediately before one migration. Include staged and untracked paths. The base defaults to HEAD. |
 | `check` | Fail on broken pins, changed evidence, invalid retirements or missing originals. Pending new readings remain visible. |
 
 1. Keep the original under its inventory path while recording use. A changed byte digest requires
    a fresh reading. Read through the active estate rules. Do not extend the retained two examples
    by hand. The live reading and new module boundaries still need catalogue admission.
-2. Check hosts, the writer's boundary and holes. Compare the caller's actual exports with the
-   exposed calls. Add a test for any projected part. Give a parity difference to the writing rules.
-3. Register the caller checks in `tools/frontend-kernel/migrate.mjs` and the caller requirements in
-   [the migration record](../../frontend-kernel/migrations.json). Run parity and both fixture paths
-   on the selected writing. Run the caller checks against the actual input and compare outputs.
-4. Record the person's approval for the original, writing and boundary digests. Proof alone cannot
-   supply approval. A receipt binds the test inputs and both clients' checks. Repeat proof after
-   changes. A shared kernel change requires another parity run and caller checks for all affected files.
-5. Retire the original under `live-circuit/circuit/retirement/`, preserving relative directories
-   and exact bytes. The command refuses to overwrite a file. It rechecks browser parity, packaging
-   and both clients after moving, and restores the checked files if that verification fails.
-   Only the bench can need the retired code. A helper stays active through its last caller.
+2. Check hosts, the writer's boundary, imported names and holes. Record examples from actual use.
+   Compare browser parity and reach every outcome on both fixture paths. A difference goes back
+   to the writing rules. Keep the original in service until this succeeds.
+3. Use the approved pattern's checks for both clients. The candidate belongs under ignored
+   `artifacts/frontend-kernel/candidates/<relative-path>.sej.json`. The person's approval and
+   the evidence must identify the same original, writing and boundary. A proof cannot grant approval.
+4. Retire exactly one file. The tool refuses to overwrite either destination and restores the
+   original on a failed check. Run `diff` against the pre-migration tree before accepting the change.
+   The automated rehearsal starts each pilot from its original and rejects a changed caller,
+   an extra file or an altered original.
 
-These commands qualify the registered callers. They do not infer exports by parsing JavaScript,
-change production imports on their own, publish a declaration or commit changes.
+The two pilots have retained writer evidence and client checks. Other shapes still require
+qualification. The commands do not publish a declaration or commit changes.
 
 ## The loop
 
@@ -241,9 +247,8 @@ comparison skips when the retained results are absent. Keep the environment set 
 waits until it is idle before its next action: `raise` answers once its own event has run, while the ports it raised
 are still draining.
 
-The manifest currently pins candidates for the bench. Both original files remain. Before removal, prove the
-[caller requirements](../../frontend-kernel/README.md#caller-requirements-before-replacement), obtain approval and check
-that the console and coding agent tests still pass unchanged. The plan's coverage map
+The shared manifest pins the two pilot histories for the bench. Both originals are under
+`retirement/`. The plan's coverage map
 is `docs/coverage/frontend-kernel.json`, and its gate is `node tools/coverage/coverage.mjs frontend-kernel`.
 
 ## What it needs from other owners

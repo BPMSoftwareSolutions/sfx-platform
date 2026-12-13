@@ -89,8 +89,11 @@ through the declarations that provide it and their results. Never require a sepa
   SDA kernel. The estate's reading
   (`read-code-into-circuit`, `node-syntax-mappings`) detects mechanics and writes SEJ by rule. No SEJ is written by
   hand, no model writes a form a rule writes, and parity differences require a revision of the rules. A file
-  leaves only when parity holds and fixtures reach every outcome. Its importers use `standIn` with the writer's
-  boundary. Convert in use-case order, approved by pattern, bringing back only exceptions. Visual sampling
+  leaves only when parity holds and fixtures reach every outcome. Each migration adds only the adjacent
+  `<name>.sej.json` and moves the unchanged original to `retirement/<relative-path>.js`. Existing imports
+  resolve through the shared loader. Never edit callers, routes, manifests, tests or proof files for a migration.
+  If a pattern needs shared support, qualify that separately before migrating. Convert in use-case order,
+  approved by pattern, bringing back only exceptions. Visual sampling
   never delays a conversion decided by parity and fixtures. Read the [frontend kernel skill](docs/implementation-skills/frontend-kernel/README.md)
   before working on it.
 - Run analysis (`/circuit/run-analysis`) reads every kept run the way an engineer reads a database. Its SQL is the API

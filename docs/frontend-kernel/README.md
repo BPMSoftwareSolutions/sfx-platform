@@ -66,7 +66,7 @@ Chromium. A difference calls for a writing rule revision. Every file is then wri
 
 The scene selections pin navigation at revision 2 (`8e4094c6…`) and the clock at revision 3
 (`aa31e7e1…`). Navigation's repeat writing at revision 3 (`7fe6c3a4…`) has its own parity result.
-`kernel/manifest.json` identifies each candidate by its full digest, boundary, original and parity.
+`kernel/manifest.json` identifies the pilot bench candidates by digest, boundary, original and parity. Each live SEJ document carries its own pins.
 A changed source or missing proof stops loading. A pin confers no replacement approval.
 
 All 19 fixtures reached their declared outcomes through both `fixtureRun` and the shared engine's
@@ -170,6 +170,22 @@ then revise the reads and prove all 25 answers through the catalogue. No candida
 or local qualification is accepted as an activation. Only the verified generation can feed
 source regeneration, parity and the two live file checks.
 
+### Migration invariant
+
+A qualified migration adds **one SEJ document** and moves the original **unchanged** into
+`retirement/` with the same relative path. The caller, tests, asset map, manifests and
+documentation stay untouched. If the existing loader or writer cannot express the boundary,
+qualify that shared change separately before retiring the file.
+
+The shared browser and desktop asset map resolves the original JavaScript address to named
+exports backed by the adjacent SEJ document. The generated import wiring exists only in memory.
+The console keeps its original imports. The loader verifies the document, source and original
+digests, the parity result, the kernel and the providers. It never executes a retired fallback.
+
+The migration tests rehearse each move independently against a temporary Git tree containing
+the original and the real caller. `node tools/frontend-kernel/migrate.mjs diff <file> <base>`
+checks the entire change against the tree immediately before that migration.
+
 ### The first console import
 
 The owner approved switching replay to SEJ while retaining the original for parity. Both clients
@@ -193,7 +209,7 @@ callbacks needs an ordered parameter mapping from the writer.
 
 `node tools/frontend-kernel/replay.mjs` compares the actual console controls in Chromium
 against the original clock outside the page. It checks the receipt prefix at each action,
-the displayed position and rate, and that the page requests all ten sources and no original.
+the displayed position and rate, and that the page requests the single clock document with ten sources and no retired implementation.
 
 | Retained run | Frames | Receipts | Actions matched |
 | --- | ---: | ---: | ---: |
@@ -220,12 +236,12 @@ request to the retirement folder. Browser parity also passed at revision 3. The 
 gate for promoting the new writing remains in place.
 
 Use [the lifecycle guide](../implementation-skills/frontend-kernel/README.md#one-file-at-a-time)
-for further files. [Caller requirements and approvals](migrations.json) are distinct from the
-[clock](proofs/playback-clock.json) and [navigation](proofs/navigation.json) receipts. The
-report checks the current original, rules, sources, fixtures, caller and verification code.
-A changed proof input requires another check. Only the two qualified modules have caller
-checks registered today. Their retained writings supply no general reading of the remaining
-files. None of the migration commands activates a catalogue revision or approves a pattern.
+for further files. The [clock](../../live-circuit/circuit/playback-clock.sej.json) and
+[navigation](../../live-circuit/circuit/navigation.sej.json) documents contain the approved
+caller bindings and proof. The earlier separate receipts and approval list are historical.
+Rechecks write to ignored artifacts. Only the two pilots have qualified caller checks.
+Their retained evidence covers the exports used by the console. It does not qualify other
+modules or activate the catalogue reading.
 
 ## The bench
 

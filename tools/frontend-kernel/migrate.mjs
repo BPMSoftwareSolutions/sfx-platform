@@ -4,9 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, CIRCUIT } from './compose.mjs';
-import { retire } from './retire.mjs';
+import { retire, checkDelta } from './retire.mjs';
 import { inspect, inventoryOf, proofFile, documentFile } from './migration.mjs';
 
+// Exercise an approved use case as a whole. Only the qualified patterns have checks.
 const required = {
   'playback-clock': ['stand-in', 'console-replay', 'desktop-console'],
   navigation: ['navigation', 'desktop-console'],
@@ -25,10 +26,9 @@ function run(...args) {
 
 function requireChecks(row) {
   if (!['prove', 'approval', 'retire', 'retired'].includes(row.stage)) throw Error(row.file + ': ' + row.next);
-  // A caller check is accepted only for the module the test actually exercises.
-  const expected = required[row.module];
+  const expected = required[row.use];
   if (!expected || row.checks.length !== expected.length || expected.some(name => !row.checks.includes(name)))
-    throw Error('Register both client checks for ' + row.file);
+    throw Error('No qualified client checks for this use case: ' + row.use);
 }
 
 function prove(batch) {
@@ -60,13 +60,18 @@ function record(row) {
 const args = process.argv.slice(2);
 const [action = 'status', file, ...extra] = args.filter(arg => arg !== '--json');
 const json = args.includes('--json');
-const files = file ? [file, ...extra] : [];
+const files = file ? [file, ...(action === 'prove' ? extra : [])] : [];
 const selected = inventoryOf().filter(r => !file || files.includes(r.file));
-if ((extra.length && action !== 'prove') || (file && selected.length !== files.length) || !selected.length || !['status', 'next', 'prove', 'check', 'retire'].includes(action) ||
-    (['prove', 'retire'].includes(action) && (!file || json))) throw Error('Use status [folder/file.js] [--json], next, check, prove folder/file.js or retire folder/file.js');
+if ((extra.length && action !== 'prove' && !(action === 'diff' && extra.length === 1)) || (file && selected.length !== files.length) || !selected.length || !['status', 'next', 'prove', 'check', 'diff', 'retire'].includes(action) ||
+    (['prove', 'retire', 'diff'].includes(action) && (!file || json))) throw Error('Use status [folder/file.js] [--json], next, check, diff folder/file.js [base], prove folder/file.js or retire folder/file.js');
 const rows = await Promise.all(selected.map(inspect));
 const next = rows.find(r => r.problem || (r.retired && r.stage !== 'retired')) ?? rows.find(r => r.stage !== 'retired');
-if (action === 'retire') {
+if (action === 'diff') {
+  const [row] = rows;
+  checkDelta(ROOT, row.relative, extra[0]);
+  if (row.stage !== 'retired') throw Error(row.next);
+  console.log(row.file + ' changed only by a verified SEJ and retirement.');
+} else if (action === 'retire') {
   const row = rows[0];
   if (row.stage === 'retired') console.log(row.file + ' is already retired.');
   else {

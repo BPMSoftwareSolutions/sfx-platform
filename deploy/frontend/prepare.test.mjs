@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
+import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import test from 'node:test';
 import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
@@ -11,6 +12,8 @@ test('the image ships exactly the registered browser assets and their local modu
   t.after(() => rm(root, { recursive: true, force: true }));
   const context = path.join(root, 'image');
   await prepare(context);
+  const packaged = await import(pathToFileURL(path.join(context, 'live-circuit/circuit/web-assets.mjs')).href);
+  assert.deepEqual(packaged.CIRCUIT_FILES, CIRCUIT_FILES, 'packaged imports resolve exactly as in the checkout');
   const files = new Set([...CIRCUIT_FILES.values()].map(([name]) => name));
   const entries = await readdir(path.join(context, 'public'), { withFileTypes: true, recursive: true });
   const shipped = entries.filter(e => e.isFile()).map(e => path.relative(path.join(context, 'public'), path.join(e.parentPath, e.name)).split(path.sep).join('/'));
