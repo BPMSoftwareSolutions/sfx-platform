@@ -51,8 +51,28 @@ curl -sS -D "$context/place" -o /dev/null "$origin/circuit/workspace"
 grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fworkspace[[:space:]]*$' "$context/place"
 curl -sS -D "$context/section" -o /dev/null "$origin/circuit/projects/portfolio"
 grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fprojects%2Fportfolio[[:space:]]*$' "$context/section"
-curl -fsS "$origin/circuit/place.js" -o "$context/place-module"
-cmp "$context/place-module" "$context/image/public/place.js"
+for entry in login place; do
+  [[ $(curl -fsS -o "$context/$entry-module" -w '%{content_type}' "$origin/circuit/$entry.js") == text/javascript* ]]
+  if [[ -f "$context/image/public/$entry.js" ]]; then
+    cmp "$context/$entry-module" "$context/image/public/$entry.js"
+  else
+    node --input-type=module - "$context" "$entry" <<'NODE'
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const [context, entry] = process.argv.slice(2);
+const { CIRCUIT_FILES } = await import(pathToFileURL(path.join(context, 'image/live-circuit/circuit/web-assets.mjs')).href);
+const [file, , adapter] = CIRCUIT_FILES.get('/circuit/' + entry + '.js');
+assert.equal(file, entry + '.sej.json');
+assert.ok(adapter);
+assert.deepEqual(await readFile(path.join(context, entry + '-module')), adapter);
+NODE
+    curl -fsS "$origin/circuit/$entry.sej.json" -o "$context/$entry-document"
+    cmp "$context/$entry-document" "$context/image/public/$entry.sej.json"
+  fi
+done
 curl -fsS "$origin/healthz" | grep -q '"status":"ok"'
 for route in /sfx/v1/session /circuit/evidence-store.mjs /CIRCUIT/EXPLORER; do
   [[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin$route") == 404 ]]

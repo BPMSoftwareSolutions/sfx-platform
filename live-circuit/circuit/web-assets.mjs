@@ -185,7 +185,7 @@ const codeDigest = (root, file) => sha(readFileSync(new URL(file, root), 'utf8')
 
 export function moduleScript(url, bundle, seal, root = assetRoot) {
   const { file, written, boundary } = bundle;
-  const names = written.original.kind === 'script' ? Object.keys(written.original.out) :
+  const names = ['script', 'library'].includes(written.original.kind) ? Object.keys(written.original.out) :
     [written.original.call, ...Object.keys(boundary.parts ?? {}), ...Object.keys(boundary.mount?.values ?? {})];
   if (new Set(names).size !== names.length || names.some(n => !/^[a-zA-Z_$][\w$]*$/.test(n)))
     throw Error('Invalid export: ' + file);
@@ -242,7 +242,10 @@ export function resolveModules(routes, root) {
     const alias = '/circuit/retirement/' + file;
     const asset = routes.get('/circuit/' + file);
     if (!asset) throw Error('Missing dependency: ' + file);
-    if (!routes.has(alias)) routes.set(alias, asset);
+    // Keep a named import's own module-relative dependencies and JSON
+    // registry URLs anchored in the active module's directory.
+    if (!routes.has(alias)) routes.set(alias, [asset[0], asset[1],
+      Buffer.from('export * from ' + JSON.stringify('/circuit/' + file) + ';')]);
   }
 }
 resolveModules(CIRCUIT_FILES, assetRoot);

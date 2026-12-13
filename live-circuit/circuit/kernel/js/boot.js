@@ -96,7 +96,7 @@ export async function bootModule(id, read = readText, bundle) {
     startup = null;
     return api;
   }
-  if (!bundle) return main;
+  if (!bundle || written.original.kind === 'library') return main;
   const { call } = written.original;
   const result = Object.create(null);
   result[call] = main;

@@ -128,6 +128,66 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
     return { value: true };
   }
 
+  // Factory calls return the actual objects the caller uses. The writing
+  // distinguishes a fresh subtree from a closure returning a captured node.
+  /** @param {any} result */
+  function deliver(result) {
+    const { argument, deliver } = bindings.calls;
+    if (result.kind === 'element') deliver(make(result.node, false));
+    else if (result.kind === 'factories') {
+      const pairs = Object.entries(/** @type {Record<string,any>} */ (result.entries));
+      deliver(Object.fromEntries(pairs.map(([name, entry]) => {
+        const build = () => entry.nodes.map((/** @type {any} */ node) => make(node, false));
+        const retained = entry.retain ? build() : null;
+        return [name, () => retained ? retained.slice() : build()];
+      })));
+    } else if (result.kind === 'mount') {
+      const root = argument(result.root, 'region'), slots = argument(result.slots, 'slots');
+      const pane = make({ ...result.pane, children: [] }, false), hosts = new Map();
+      for (const child of result.pane.children) {
+        if (!Object.hasOwn(slots, child.slot)) throw Error('Unknown slot');
+        const node = make(child, false);
+        node.append(...(0, slots[child.slot])());
+        pane.append(node);
+        hosts.set(child.slot, node);
+      }
+      root.replaceChildren(pane);
+      deliver(hosts);
+    } else throw Error('Unknown factory result');
+    return { value: true };
+  }
+
+  // Import the client's own shell and its checked registry. The SEJ selects
+  // its place, section, options and callbacks; the shell owns the page.
+  /** @type {any} */
+  let shellTarget;
+  /** @param {string} action @param {any} value @param {any} ctx */
+  async function frame(action, value, ctx) {
+    const [{ mountShell, client }, { navigation, shells, blocks, sizes }] = await Promise.all([
+      import(new URL('../../shell.js', import.meta.url).href),
+      import(new URL('../../shell-data.js', import.meta.url).href),
+    ]);
+    if (action === 'shell-data') return { value: { navigation, shells, client } };
+    if (action === 'shell') {
+      const options = { ...value.options };
+      for (const [kind, port] of Object.entries(value.ports)) {
+        if (!['signedIn', 'changed', 'reload'].includes(kind)) throw Error('Unsupported callback');
+        options[kind] = (/** @type {any} */ held) => { ctx.raise(port, { kind, value: held ?? null }); };
+      }
+      const shell = mountShell(options);
+      if (value.child) {
+        shellTarget = make(value.child, false);
+        shell.page.append(shellTarget);
+      }
+      if (value.invoke === 'signIn') shell.signIn();
+    } else if (action === 'redraw' && shellTarget) {
+      const { withBlocks, redraw, block } = await import(new URL('../../console-blocks.js', import.meta.url).href);
+      withBlocks({ blocks, sizes, links: new RegExp(value.links) },
+        () => redraw(shellTarget, (/** @type {any} */ node) => block(node, value.block, value.slots)));
+    } else throw Error('No shell target');
+    return { value: true };
+  }
+
   // Existing markup is addressed by a serializable selector. Never return a
   // DOM node, an input value or the text of a keystroke to a scenario.
   /** @param {any} q @param {any} ctx */
@@ -135,6 +195,11 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
     const { action, target, name, value } = q;
     const win = doc.defaultView;
     if (!win) throw Error('Missing window');
+    if (action === 'locale-time') return { value: new Date(value).toLocaleString() };
+    if (['shell-data', 'shell', 'redraw'].includes(action)) return frame(action, value, ctx);
+    if (action === 'dataset') return { value: bindings.calls.argument(value.arg, 'region').dataset[value.key] ?? null };
+    if (action === 'slot-names') return { value: Object.keys(bindings.calls.argument(value.arg, 'slots')) };
+    if (action === 'deliver') return deliver(value);
     if (action === 'select') return { value: Array.from(doc.querySelectorAll(target.css),
       (_, index) => ({ css: target.css, index })) };
     const node = target.window ? null : target.id !== undefined ? doc.getElementById(target.id)
@@ -174,10 +239,17 @@ export function hostsOf(doc, bindings = {}, mount = {}) {
   }
 
   return {
-    /** @param {{ read?: boolean, reload?: boolean }} q */
+    /** @param {{ read?: boolean, reload?: boolean, returnKey?: string, assign?: string }} q */
     address(q) {
       const win = doc.defaultView;
       if (!win) throw Error('Missing window');
+      if (q.returnKey || q.assign) {
+        return import(new URL('../../access-policy.mjs', import.meta.url).href).then(({ safeReturn }) => {
+          const href = safeReturn(q.assign ?? new URLSearchParams(win.location.search).get(q.returnKey ?? ''));
+          if (q.assign) win.location.assign(href);
+          return { href, pathname: new URL(href, win.location.origin).pathname };
+        });
+      }
       if (q.reload) win.location.reload();
       else if (!q.read) throw Error('Unsupported address operation');
       return { host: win.location.host, pathname: win.location.pathname };

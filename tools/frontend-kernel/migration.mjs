@@ -101,7 +101,9 @@ function fingerprint(row, m, decision, parity, fixtures, pins) {
   if (decision.checks.includes('navigation')) paths.push('tools/frontend-kernel/navigation.mjs',
     'live-circuit/circuit/dom.js');
   if (decision.checks.includes('mounted-view')) paths.push('tools/frontend-kernel/mounted-view.mjs');
-  if (decision.checks.includes('script')) {
+  if (decision.checks.includes('panes')) paths.push('tools/frontend-kernel/panes.mjs',
+    'live-circuit/circuit/' + callerFile('circuit/' + m.entry));
+  if (decision.checks.includes('script') || decision.checks.includes('panes')) {
     paths.push('tools/frontend-kernel/script.mjs', 'live-circuit/circuit/download-host.mjs');
     for (const file of m.imports) {
       if (!/^[a-z][a-z0-9-]*\.m?js$/.test(file) || !CIRCUIT_FILES.has('/circuit/' + file)) throw Error('Unknown import');
@@ -125,9 +127,11 @@ async function inspectDocument(row, location) {
   const { written, sources, parity, manifest, evidence, boundary } = doc;
   const { reading, trace, holes, examples, fixtures, writer } = evidence;
   const { module: id, revision, original } = written;
-  const script = original.kind === 'script';
+  const library = original.kind === 'library', script = original.kind === 'script' || library;
+  if (library && (!original.out?.[original.call] || !Object.values(original.out).every(port => written.app.ports[port]?.source) ||
+      !evidence.scenario?.args || boundary.checks?.length !== 1 || boundary.checks[0] !== 'panes')) throw Error('Missing library boundary');
   if (doc.file !== row.relative || !/^[a-z][a-z0-9-]*$/.test(id) ||
-      (script ? !original.out || !written.app.ports[original.call] || !evidence.scenario : original.kind !== 'view' || !boundary.mount) ||
+      (script ? !original.out || (!library && !written.app.ports[original.call]) || !evidence.scenario : original.kind !== 'view' || !boundary.mount) ||
       writer.command !== 'read-code-into-circuit' || writer.revision !== revision.n ||
       !writer.mapping || !writer.program || reading.file !== row.file || !reading.digest)
     throw Error('Missing writer identity or boundary');
@@ -169,10 +173,10 @@ async function inspectDocument(row, location) {
     boundary.callers[f].some(key => !exports.has(key)));
   if (!callers.length) row.uncovered.push('caller');
   row.checks = boundary.checks;
-  row.pattern = script ? 'script' : 'mounted-view';
-  if (script && (hash(row.checks) !== hash(['script']) || !callers.includes('circuit/' + evidence.scenario.entry)))
+  row.pattern = library ? 'panes' : script ? 'script' : 'mounted-view';
+  if (script && !library && (hash(row.checks) !== hash(['script']) || !callers.includes('circuit/' + evidence.scenario.entry)))
     throw Error('Missing entry check');
-  row.fingerprint = fingerprint(row, { importedBy: callers, imports: doc.imports }, boundary, { examples }, fixtures, manifest.sources);
+  row.fingerprint = fingerprint(row, { importedBy: callers, imports: doc.imports, entry: evidence.scenario?.entry }, boundary, { examples }, fixtures, manifest.sources);
   const approval = boundary.approval;
   row.approved = approval?.original === row.digest && approval.writing === row.writing &&
     approval.boundary === row.boundary && (script || approval.mount === hash(boundary.mount));

@@ -113,7 +113,14 @@
                   "mount",
                   "render",
                   "replaceChildren",
-                  "prepend"
+                  "prepend",
+                  "dataset",
+                  "slot-names",
+                  "deliver",
+                  "locale-time",
+                  "shell-data",
+                  "shell",
+                  "redraw"
                 ]
               },
               "target": {
@@ -405,6 +412,13 @@
           },
           "reload": {
             "const": true
+          },
+          "returnKey": {
+            "const": "return"
+          },
+          "assign": {
+            "type": "string",
+            "minLength": 1
           }
         }
       },

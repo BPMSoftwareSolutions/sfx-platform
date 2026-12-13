@@ -167,7 +167,8 @@
           "enum": [
             "view",
             "machine",
-            "script"
+            "script",
+            "library"
           ]
         },
         "call": {

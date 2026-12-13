@@ -204,7 +204,8 @@ const server = createServer(async (req, res) => {
   const address = new URL(req.url, 'http://localhost');
   const key = address.pathname;
   const send = (data, type) => res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(data);
-  if (key === scenario.path)
+  if (key === '/qualification') return send('<!doctype html><body></body>', 'text/html; charset=utf-8');
+  if ([scenario, ...(scenario.routes ?? [])].some(s => key === new URL(s.path, 'http://localhost').pathname))
     return send(fs.readFileSync(path.join(CIRCUIT, scenario.entry)), 'text/html; charset=utf-8');
   if (key === '/favicon.ico') return res.writeHead(204).end();
   const retained = scenario.reads?.[key + address.search];
@@ -226,7 +227,25 @@ async function compare(client, open) {
       if (reference) await page.route('**' + url, route => route.fulfill({
         contentType: 'text/javascript', path: path.join(CIRCUIT, row.retired ? 'retirement' : '.', row.relative),
       }));
-      const observations = await observe(page, 'http://127.0.0.1:' + server.address().port, scenario);
+      const origin = 'http://127.0.0.1:' + server.address().port;
+      const observations = [];
+      if (doc.written.original.kind === 'library') {
+        const { observe: inspectPanes } = await import('./panes.mjs');
+        const html = fs.readFileSync(path.join(CIRCUIT, scenario.entry), 'utf8');
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        await page.goto(origin + '/qualification');
+        const result = await inspectPanes(page, url, { ...scenario.args, html });
+        assert.deepEqual(errors, []);
+        assert.ok(![...requests].some(p => p.startsWith('/workspace/')));
+        for (const [action, observation] of Object.entries(result)) observations.push({ action, observation });
+      } else {
+        for (const route of [scenario, ...(scenario.routes ?? [])]) {
+          const observed = await observe(page, origin, route);
+          observations.push(...observed);
+          if (observed.overlap) observations.overlap = observed.overlap;
+        }
+      }
       assert.ok(requests.has(url));
       if (!reference) {
         assert.ok(requests.has(data) && requests.has('/circuit/kernel/js/kernel.js'));

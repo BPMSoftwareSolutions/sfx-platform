@@ -12,6 +12,31 @@ export function standIn(module, kernel, references = {}) {
   // boundary as null, so the source's own type guard selects its failure.
   const input = (/** @type {any} */ v) => typeof v === 'number' && !Number.isFinite(v) ? null : v;
   const { original, app: { ports } } = module;
+  if (original.kind === 'library') {
+    // References (nodes, callbacks, maps) never enter a scenario or its state.
+    const api = Object.create(null);
+    for (const [name, port] of Object.entries(/** @type {Record<string,string>} */ (original.out))) {
+      const entry = original.construct.find((/** @type {any} */ e) => e.port === port);
+      if (!entry || !ports[port]?.source) throw Error(name);
+      api[name] = (/** @type {any[]} */ ...args) => {
+        const data = Object.create(null);
+        for (const [index, arg] of entry.params.entries()) if (arg.mode === 'value') data[arg.name] = args[index];
+        let delivered = false, result;
+        const calls = {
+          argument: (/** @type {number} */ i, /** @type {string} */ mode) => {
+            if (entry.params[i]?.mode !== mode || mode === 'value') throw Error(name);
+            return args[i];
+          },
+          deliver: (/** @type {any} */ value) => { result = value; delivered = true; },
+        };
+        const k = kernel({ calls });
+        const r = k.raiseSync(port, data);
+        if (!r.run?.outcome || r.run.caught || r.failed || !delivered) throw Error(name);
+        return result;
+      };
+    }
+    return api;
+  }
   if (original.kind === 'script') {
     const k = kernel({});
     k.on('fault', error => { throw new Error(error.source + ' failed at ' + error.caught?.step); });

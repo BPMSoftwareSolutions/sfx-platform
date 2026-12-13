@@ -18,6 +18,31 @@ import { safeReturn } from './access-policy.mjs';
 const circuit = new URL('./', import.meta.url), home = new URL('./shell/', import.meta.url), consoleHome = new URL('./console/', import.meta.url);
 const read = async (file, at = home) => JSON.parse(await readFile(new URL(file, at), 'utf8'));
 const text = file => readFile(new URL(file, circuit), 'utf8');
+async function shellEntry(page, moduleName, ...sourceChecks) {
+  const url = '/circuit/' + moduleName;
+  assert.match(await text(page), new RegExp('<script type="module" src="' + url.replaceAll('.', '\\.') + '">'));
+  const asset = CIRCUIT_FILES.get(url);
+  assert.ok(asset, url);
+  const [file, type, generated] = asset;
+  assert.match(type, /^text\/javascript\b/);
+  if (!generated) assert.equal(file, moduleName);
+  else {
+    assert.equal(file, moduleName.replace(/\.js$/, '.sej.json'));
+    assert.equal(CIRCUIT_FILES.get('/circuit/' + file)?.[0], file);
+    assert.match(generated.toString(), /\b(?:bootDocument|startDocument)\(/);
+    assert.ok(generated.includes(JSON.stringify('/circuit/' + file)));
+    const copy = 'retirement/' + moduleName;
+    assert.equal(CIRCUIT_FILES.get('/circuit/' + copy)?.[0], copy);
+    const bundle = await read(file, circuit);
+    assert.equal(bundle.file, moduleName);
+    assert.equal(bundle.parity.copy.path, copy);
+    assert.equal(bundle.evidence.scenario.entry, page);
+    assert.ok(bundle.boundary.callers['circuit/' + page].includes(bundle.written.original.call));
+    assert.ok(bundle.proof.passed.includes('script'));
+  }
+  const original = await text(generated ? 'retirement/' + moduleName : moduleName);
+  for (const pattern of sourceChecks) assert.match(original, pattern, moduleName);
+}
 const registry = await read('registry.json'), consoleRegistry = await read('registry.json', consoleHome);
 const listed = ['registry.json', ...registry.documents.map(d => d.file), ...registry.contracts];
 const filesIn = async dir => (await readdir(dir, { recursive: true, withFileTypes: true })).filter(e => e.isFile()).map(e => path.join(e.parentPath, e.name));
@@ -120,15 +145,14 @@ test('the places the web does not draw yet stand as their heads, each saying whe
   const drawn = new Set(['explorer', 'maintenance', 'api-catalogue', 'agent', 'run-analysis', 'workspace']), web = shells.web;
   assert.deepEqual(web.elsewhere.map(e => e.place).sort(), nav.places.filter(p => !drawn.has(p.id)).map(p => p.id).sort());
   assert.deepEqual(shells.desktop.elsewhere ?? [], []);
-  for (const file of ['place.html', 'place.js']) assert([...CIRCUIT_FILES.values()].some(([f]) => f === file), file);
-  assert.match(await text('place.js'), /mountShell\(/);
+  assert([...CIRCUIT_FILES.values()].some(([file]) => file === 'place.html'));
+  await shellEntry('place.html', 'place.js', /mountShell\(/);
 });
 
 test("signing in on the web is the shell's sign-in sheet, over the shell, returning to the page asked for", async () => {
-  const html = await text('login.html'), login = await text('login.js');
+  const html = await text('login.html');
   assert.match(html, /<link rel="stylesheet" href="\/circuit\/shell\.css">/);
-  assert.match(login, /mountShell\(/);
-  assert.match(login, /safeReturn\(/);
+  await shellEntry('login.html', 'login.js', /mountShell\(/, /safeReturn\(/);
 });
 
 // The pages the parity check observes draw the shell, and none of the bars or section panels they drew of their own.

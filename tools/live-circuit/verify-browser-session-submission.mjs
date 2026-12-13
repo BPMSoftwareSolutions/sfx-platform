@@ -7,8 +7,11 @@ import { once } from 'node:events';
 import { pathToFileURL } from 'node:url';
 import { recordBrowserPageErrors } from './browser-page-errors.mjs';
 import { submitBrowserSession } from './browser-session-submission.mjs';
+import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
+const root = new URL('../../live-circuit/circuit/', import.meta.url);
+const form = '[data-pp-form="sign-in"]';
 let mode = 'rejected';
 const server = http.createServer(async (req, res) => {
   if (req.url === '/workspace/session') {
@@ -18,10 +21,11 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify(req.method === 'POST' ? { disposition: mode === 'unavailable' ? 'IDENTITY_UNAVAILABLE' : 'AUTHENTICATION_REJECTED' } : { authenticated: false }));
     return;
   }
-  const file = req.url === '/circuit/login' ? 'login.html' : req.url?.match(/^\/circuit\/(login\.js|site\.js|website\.js|access-policy\.mjs)$/)?.[1];
-  if (!file) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'content-type': file.endsWith('.html') ? 'text/html' : 'text/javascript' });
-  res.end(await fs.readFile(new URL('../../live-circuit/circuit/' + file, import.meta.url)));
+  const asset = CIRCUIT_FILES.get(new URL(req.url, 'http://localhost').pathname);
+  if (!asset) { res.writeHead(404); res.end(); return; }
+  const [file, type, generated] = asset;
+  res.writeHead(200, { 'content-type': type });
+  res.end(generated ?? await fs.readFile(new URL(file, root)));
 });
 server.listen(0, '127.0.0.1'); await once(server, 'listening');
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -33,13 +37,14 @@ try {
     const page = await browser.newPage(), reports = [];
     const pageErrors = recordBrowserPageErrors(page, () => name);
     await page.goto(origin + '/circuit/login');
-    await page.locator('#identifier').fill('private-fixture-identifier');
-    if (name !== 'missing') await page.locator('#password').fill('private-fixture-password');
-    if (name === 'script') await page.evaluate(() => document.querySelector('#sign-in').addEventListener('submit', event => {
+    await page.locator(form + ' input[name="username"]').fill('private-fixture-identifier');
+    if (name !== 'missing') await page.locator(form + ' input[name="password"]').fill('private-fixture-password');
+    if (name === 'script') await page.evaluate(selector => document.querySelector(selector).addEventListener('submit', event => {
       event.preventDefault(); event.stopImmediatePropagation(); throw new Error('private-fixture-password');
-    }, { capture: true }));
+    }, { capture: true }), form);
     const before = Object.fromEntries(['request', 'response', 'requestfailed', 'pageerror', 'close'].map(event => [event, page.listenerCount(event)]));
-    const result = submitBrowserSession(page, origin, { phase: name, requestTimeout: name === 'missing' ? 1000 : 30000,
+    const result = submitBrowserSession(page, origin, { phase: name, submit: () => page.locator(form + ' button[type="submit"]').click(),
+      requestTimeout: name === 'missing' ? 1000 : 30000,
       responseTimeout: name === 'pending' ? 200 : 145000, onProgress: entry => reports.push(entry) });
     if (name === 'rejected' || name === 'unavailable') {
       const response = await result;

@@ -6,19 +6,32 @@
 // (specification rule 7: clients hold no conditions on capability content).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { CIRCUIT_FILES } from './web-assets.mjs';
 import { workspaceUrl } from './workspace-url.mjs';
 import { workspace, nodeStatus, nodeRows } from './explorer-model.mjs';
 const [base, ...capabilities] = process.argv.slice(2);
 assert(base && capabilities.length, 'Supply base URL and capability IDs');
+const [shellSource] = CIRCUIT_FILES.get('/circuit/retirement/explorer-shell.js') ?? CIRCUIT_FILES.get('/circuit/explorer-shell.js');
+const readSource = file => readFile(new URL(`./${file}`, import.meta.url), 'utf8');
 const sources = Object.fromEntries(await Promise.all(['explorer.js', 'explorer-model.mjs', 'explorer.html', 'explorer-shell.js', 'maintenance.js', 'objective-run.js']
-  .map(async file => [file, await readFile(new URL(`./${file}`, import.meta.url), 'utf8')])));
+  .map(async file => [file, await readSource(file === 'explorer-shell.js' ? shellSource : file)])));
 const client = Object.values(sources).join('\n');
 // Explorer is the capability console and nothing else: one console region, its
 // map, lens and run strip mounted by the shell, and no legacy tree, context or
 // splitter layout beside it.
 assert.match(sources['explorer.html'], /<div id="region-console" data-region="console" class="console-surface"><\/div>/, 'The console region is declared');
-for (const id of ['cm-bar', 'cm-map', 'cm-lens', 'cm-dock', 'scenario', 'replay', 'pause', 'step', 'live', 'speed'])
+for (const id of ['cm-bar', 'cm-map', 'cm-lens', 'cm-dock'])
   assert.match(sources['explorer-shell.js'], new RegExp(`['"]${id}['"]`), `The shell mounts #${id}`);
+const stripPage = JSON.parse(await readSource('console/data/pages/run-strip.json'));
+const stripBlock = await readSource('console/data/blocks/run-strip.json');
+assert.match(sources['explorer-shell.js'], /['"]run-strip['"]:/, 'The console mounts a slot for the run strip');
+const strip = stripPage.blocks.find(block => block.block === 'run-strip');
+assert(strip, 'The console declares a run strip');
+const actions = [...strip.controls, ...strip.return].map(control => control.name);
+for (const action of ['replay', 'pause', 'step', 'live'])
+  assert(actions.includes(action), `The run strip declares the ${action} action`);
+for (const input of ['scenario', 'speed'])
+  assert.match(stripBlock, new RegExp(`"data-strip-input"\\s*:\\s*"${input}"`), `The run strip mounts the ${input} input`);
 for (const legacy of ['resizer-tree', 'resizer-context', 'tree-nodes', 'view-linear', 'view-paged', 'createPaneLayout', 'pane-layout.js'])
   assert(!client.includes(legacy), `Explorer carries no legacy ${legacy}`);
 // Every landmark and control mounts before the first workspace read.
