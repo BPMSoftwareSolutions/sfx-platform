@@ -112,6 +112,10 @@
     {
       "n": 128,
       "says": "Assert inside a loop, failing at the first item that fails; a function gathering its rest takes it as one list. A loop's item taken apart by a pattern; an inner loop's failure fails its outer item."
+    },
+    {
+      "n": 129,
+      "says": "A loop body may print more than once: an item's prints, in body order, are one list of outputs."
     }
   ],
   "rules": [
@@ -3181,6 +3185,26 @@
                   "of": "node",
                   "explicit": true,
                   "says": "A loop whose item is taken apart by a pattern reads, fails and writes as a loop over a name does; an inner loop's failure fails its outer item.",
+                  "node": [
+                    "ForOfStatement"
+                  ],
+                  "sej": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "n": 129,
+          "says": "Prints in a loop.",
+          "sej": {
+            "$tool": {
+              "rules": [
+                {
+                  "id": "loop-prints",
+                  "of": "node",
+                  "explicit": true,
+                  "says": "A loop body may print more than once: an item's prints, in body order, are one list of outputs, in the order Node makes them.",
                   "node": [
                     "ForOfStatement"
                   ],

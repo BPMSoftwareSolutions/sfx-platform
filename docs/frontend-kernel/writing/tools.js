@@ -878,7 +878,7 @@ if (toolRule) {
     const request = fillTool(s, node, r.sej.request);
     if (loop.round === 2) {
       const prints = loop.effects.filter(e => e.r.sej.provider === 'output' && e.node !== node);
-      if (r.sej.provider === 'output' && prints.length) return scalar(hole(s, node));
+      if (r.sej.provider === 'output' && prints.length && !ruleOf('loop-prints')) return scalar(hole(s, node));
       loop.effects.push({ r, node, request, when: bool(guard(s)) });
     }
     mark(s, node, r, 'provider:' + r.sej.provider);
@@ -903,8 +903,21 @@ if (toolRule) {
     const body = inner(s);
     round(body);
     if (body.frame.live !== true || body.c.raises.length || body.c.throws.length) return hole(s, node);
-    if (parent && ((loop.failures.length && !ruleOf('loop-patterns')) || [...parent.effects, ...loop.effects].filter(e => e.r.sej.provider === 'output').length > 1))
+    if (parent && ((loop.failures.length && !ruleOf('loop-patterns')) ||
+      (!ruleOf('loop-prints') && [...parent.effects, ...loop.effects].filter(e => e.r.sej.provider === 'output').length > 1)))
       return hole(s, node);
+    // Every print of an item, in body order, is one list of outputs: the items' prints in the order Node makes them.
+    const outs = loop.effects.filter(e => e.r.sej.provider === 'output');
+    if (ruleOf('loop-prints') && outs.length > 1) {
+      const merged = { r: outs[0].r, node: outs[0].node, when: true,
+        list: concat(outs.map(e => choose(e.when, e.list ?? array([e.request]), empty))) };
+      loop.effects.splice(loop.effects.indexOf(outs[0]), 1, merged);
+      for (const e of outs.slice(1)) loop.effects.splice(loop.effects.indexOf(e), 1);
+      if (parent) {
+        const kept = parent.effects.filter(e => e.r.sej.provider === 'output');
+        if (kept.length) return hole(s, node);
+      }
+    }
     credit(s, node, r);
     const fields = nextFields(body, node, carry);
     fields['#failure'] = loop.failures.reduceRight((rest, f) => choose(f.when, f.error, rest), null);
